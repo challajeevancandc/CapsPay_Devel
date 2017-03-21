@@ -86,7 +86,7 @@ AS
 		   INSERT INTO #zz_dd_info
 		   SELECT ps.Eor_Employee_Id,
 				Pp.check_number,
-				pp.Acct_Type
+				COALESCE(pp.Acct_Type, ''C'') AS Acct_Type
 		   FROM   Capspay.Pr_Invoice_Group ig
 				INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
 						 AND ps.is_deleted = 0
@@ -175,7 +175,7 @@ AS
 					   bank.Ach_Batch_control_Service_Class_Code                        AS achBatchcontrolServiceClassCode,
 					   bank.Ach_file_Control_Record_Type                                AS achFileControlRecordType
 				    FROM #zz_dd_info t1
-				    INNER JOIN CapsPay.Ps_Payment pm ON pm.Check_Number = t1.Check_Number
+				    INNER JOIN CapsPay.Ps_Payment pm ON pm.Check_Number = t1.Check_Number AND COALESCE(pm.Acct_Type, ''C'') = t1.Acct_Type
 				    INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON  sheet.Pay_Sheet_Id = pm.Pay_Sheet_Id
 				    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
 				    INNER JOIN CapsPay.Aa_Bank bank ON bank.Bank_Id = ig.Bank_Id
@@ -193,7 +193,7 @@ AS
 				    AND bank.Is_Deleted = 0 
 				    AND cl.Is_Deleted = 0 
 				    AND eor.Is_Deleted = 0
-				    AND pm.Payment_Type = ''D''
+					AND pm.Payment_Type = ''D''
 				    AND Isnull(pm.payment_status, '''') != ''V'' ) a WHERE 1 = 1 '
 				    + Iif((@P_Filter_Param LIKE '%batchIds%' OR @P_Filter_Param LIKE '%invoiceIds%'), '', @P_Filter_Param)
 			END
