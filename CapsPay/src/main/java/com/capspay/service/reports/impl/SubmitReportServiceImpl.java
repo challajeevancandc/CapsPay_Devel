@@ -1753,7 +1753,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
 						
-						gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "Processed");
+						gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
 					
 						try {
 							// Client disk export 
