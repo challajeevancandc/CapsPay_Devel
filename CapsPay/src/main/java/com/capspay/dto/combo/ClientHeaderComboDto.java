@@ -69,7 +69,8 @@ public class ClientHeaderComboDto implements Serializable {
 	private String feinNumber;
 	private Integer invoiceGroupCount;
 	private Integer isHasOutstandingBalance;
-	private Long ccProdCo;	
+
+	
 	
 	public Long getCostGroupId() {
 		return costGroupId;
@@ -567,12 +568,5 @@ public class ClientHeaderComboDto implements Serializable {
 		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
-	public Long getCcProdCo() {
-		return ccProdCo;
-	}
-
-	public void setCcProdCo(Long ccProdCo) {
-		this.ccProdCo = ccProdCo;
-	}
 	
 }
