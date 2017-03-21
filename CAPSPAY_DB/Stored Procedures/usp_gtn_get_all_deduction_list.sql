@@ -229,7 +229,7 @@ AS
           DELETE FROM #tmp_eoremp_deds
           WHERE  dup_child_ded = 1
 
-          IF OBJECT_ID('tempdb.._#tmp_union_deds') IS NOT NULL
+          IF OBJECT_ID('tempdb..#tmp_union_deds') IS NOT NULL
             DROP TABLE #tmp_union_deds;
 
           SELECT          emp.eor_employee_id,
@@ -237,7 +237,7 @@ AS
                           un_ded.union_contract_id,
                           un_ded.deduction_type_id,
                           MAX(COALESCE(un_ded.effective_date, '2001-01-01')) AS effective_date,
-                          tcg.work_start_date
+                          NULL AS work_start_date
           INTO            #tmp_union_deds
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
