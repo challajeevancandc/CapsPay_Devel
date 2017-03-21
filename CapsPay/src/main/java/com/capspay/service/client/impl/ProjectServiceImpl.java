@@ -126,14 +126,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			throw e;
 		}
 	}
-	
-	private Long getCCProjectNumber(Integer projectId, Long ccProdCo) {
-		Long ccProject = projectDao.checkProjectNumberExist(projectId);
-		if (ccProject == null) {
-			ccProject = projectDao.getCCProjectNumber(ccProdCo);
-		}
-		return ccProject;
-	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, rollbackFor=Exception.class)
@@ -141,7 +133,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		logger.info("ProjectServiceImpl -> saveOrUpdateProject");
 		try {
 			Project project = new Project();
-			
 			// check for Concurrency Control
 			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
 				project = getEntityById(Project.class, projectDto.getProjectId());
@@ -211,8 +202,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (projectDto.getAmJobNumber() == null) {
 				projectDto.setAmJobNumber(0);
 			}
-			
-			projectDto.setCcProject(getCCProjectNumber(projectDto.getProjectId(), projectDto.getCcProdCo()));
+
 			// Save/Update
 			if (projectDto.getProjectId() == null || projectDto.getProjectId() <= 0) {
 				if (duplicateProjectName) {
