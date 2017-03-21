@@ -924,7 +924,7 @@
 			AND (rva.union_contract_id = #{unionContractId} OR rva.union_contract_id IS NULL)
 		    AND (rva.schedule_id = #{scheduleId} OR rva.schedule_id IS NULL)
 		    AND (rva.project_category_id = #{projectCategoryId} OR COALESCE(rva.project_category_id, '') = '')
-		    AND (rva.project_special_rule = #{projectSpecialRuleId} OR rva.project_special_rule IS NULL)
+		    AND (rva.project_special_rule = #{projectSpecialRuleId} OR COALESCE(rva.project_special_rule, '') = '')
 		    AND (rva.budget_type_id = #{budgetId}  OR rva.budget_type_id IS NULL)
 		    AND (rva.schedule_occupation_id = #{scheduleOccupationId} OR rva.schedule_occupation_id IS NULL) 
 		    AND rva.is_prod IN (#{prod}, '') 
