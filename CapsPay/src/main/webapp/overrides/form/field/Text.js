@@ -51,6 +51,11 @@ Ext.apply(Ext.util.Format, {
 			return faxNumber.substr(0, 3);
 		}
 		return value;		
+    },
+    bankAccount: function (value) {
+        var bankAccount = value.replace(/\./g, '').replace(/-/g, '').replace(/[^0-9]/g, '');
+      
+        return value;
     }
 });
 
@@ -95,6 +100,17 @@ Ext.ux.plugin.FormatFax = Ext.extend(Ext.form.TextField, {
     }
 });
 
+Ext.ux.plugin.FormatBankAccount = Ext.extend(Ext.form.TextField, {
+    init: function (c) {
+        c.on('change', this.onChange, this);
+        c.on('focus', this.onChange, this);
+        c.on('blur', this.onChange, this);
+    },
+    onChange: function (c) {
+        c.setValue(Ext.util.Format.bankAccount(c.getValue()));
+    }
+});
+
 Ext.define('Ext.overrides.form.field.Text', {
     override: 'Ext.form.field.Text',
 		initComponent : function() {
@@ -129,6 +145,12 @@ Ext.define('Ext.overrides.form.field.Text', {
 					me.plugins.push(new Ext.ux.plugin.FormatFax());
 					me.emptyText = '___-___-____';
 					me.maxLength = 12;
+					me.enforceMaxLength = true;
+					break;
+				case 'bankAccount':
+					me.plugins.push(new Ext.ux.plugin.FormatBankAccount());
+					me.emptyText = '';
+					me.maxLength = 20;
 					me.enforceMaxLength = true;
 					break;
 				}
