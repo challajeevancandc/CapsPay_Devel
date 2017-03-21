@@ -111,6 +111,9 @@ public class ClientDaoImpl implements ClientDao {
 	@Override
 	public String checkClientProdCoNumberExist(Integer clientId, Long ccProdCo) {
 		logger.info("ClientDaoImpl -> checkClientProdCoNumberExist");
+		if (clientId == null) {
+			clientId = 0;
+		}
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("ccProdCo", ccProdCo);
 		params.put("clientId", clientId);
