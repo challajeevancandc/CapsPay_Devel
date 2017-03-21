@@ -188,6 +188,7 @@ AS
 				    AND bank.Is_Deleted = 0 
 				    AND cl.Is_Deleted = 0 
 				    AND eor.Is_Deleted = 0
+				    AND pm.Payment_Type = ''D''
 				    AND Isnull(pm.payment_status, '''') != ''V'' ) a WHERE 1 = 1 '
 				    + Iif((@P_Filter_Param LIKE '%batchIds%' OR @P_Filter_Param LIKE '%invoiceIds%'), '', @P_Filter_Param)
 			END
