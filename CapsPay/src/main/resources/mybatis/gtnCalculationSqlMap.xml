@@ -575,7 +575,7 @@
 	 
 	 <update id="setChecksPrinted" parameterType="java.lang.Long">
 	 	UPDATE CapsPay.Pr_Invoice_Group
-		SET Is_Checks_Printed = 1, status = 'Processed'
+		SET Is_Checks_Printed = 1
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	 </update>
 	 

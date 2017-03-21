@@ -43,20 +43,6 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
-
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -96,6 +82,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.GtnConstants;
 import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.ReportCollatedNameType;
 import com.capspay.utils.reports.AuditReportUtil;
@@ -130,6 +117,20 @@ import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
+
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
 
 
 @Service(value = "submitReportService")
@@ -1432,7 +1433,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// update invoice group status if it is generate report from the application
 		
 		if (!isAutomated) {
-			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "Running");
+			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 		}
 	
 		eorId = eorId != null && eorId != 0 ? eorId : invoiceGroup.getEorId();
@@ -1744,7 +1745,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						collatedAuditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
 						collatedAuditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 						collatedAuditRow.setRemoveDatetime(null);
-						// gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "RUNNING");
+						// gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 						
 						logger.info("invoiceGroupId : " + invoiceGroupId);
 						collatedAuditRow = gtnCalculationService.saveReportAuditRow(collatedAuditRow);
@@ -1752,9 +1753,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
 						
-						if (!isAutomated) {
-							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "Processed");
-						}
+						gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "Processed");
 					
 						try {
 							// Client disk export 

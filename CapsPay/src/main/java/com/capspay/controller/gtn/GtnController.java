@@ -24,7 +24,7 @@ import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.InvoiceGroupStatusEnum;
+import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintType;
 
 @RestController
@@ -127,7 +127,7 @@ public class GtnController  extends ErrorHandlingController {
 			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
 				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
 				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-				invoiceData.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
+				invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
 				invoiceData.setReportGroupId((int) job.getReportGroupId());
 				invoiceData.setProjectId(job.getProjectId());
 				invoiceData.setIsCheckReissue(job.getCheckReissue());
