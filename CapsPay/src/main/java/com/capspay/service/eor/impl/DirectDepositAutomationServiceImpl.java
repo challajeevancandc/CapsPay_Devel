@@ -205,7 +205,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						+ StringUtils.rightPad(ddInfo.getEmployerBankAccountNumber(), 17, EMPTY_STRING) 
 						+ StringUtils.leftPad(totalChecksAmount.toString().replace(STR_PERIOD, EMPTY_STRING), 10, STR_ZERO)
 						+ StringUtils.rightPad(ddInfo.getAchBatchHeaderCompanyId(), 15, EMPTY_STRING)
-						+ StringUtils.rightPad(ddInfo.getCorpName(), 22, EMPTY_STRING) + EMPTY_SPACE + EMPTY_SPACE + STR_ZERO
+						+ StringUtils.rightPad(ddInfo.getCorpName(), 22, EMPTY_STRING).substring(0, 22) + EMPTY_SPACE + EMPTY_SPACE + STR_ZERO
 						+ ddInfo.getAchBatchHeaderImmediateOriginDfi() 
 						+ StringUtils.leftPad(sequenceNumber.toString(), 7, STR_ZERO);
 
