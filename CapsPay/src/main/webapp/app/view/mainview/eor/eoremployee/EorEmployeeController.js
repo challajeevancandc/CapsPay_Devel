@@ -769,7 +769,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.onClearEorEmployeeDeductionNoteBtnClick();
 		}
 		// Reset Direct Desopit info
-		me.lookupReference('isDirectDepositCb').setValue(0);
+		var isDirectDepositCb = me.lookupReference('isDirectDepositCb');
+		if (isDirectDepositCb) {
+			isDirectDepositCb.setValue(0);
+		}
+		
 		if (!me.lookupReference('directDepositTab').tab.isHidden()) {
 			me.onClearEorEmployeeDirectDepositBtnClick();
 			me.onClearEorEmployeeDirectDepositNoteBtnClick();
@@ -2748,7 +2752,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.getStore('eorEmployeeDataNoteList').removeAll();
 		me.lookupReference('eorEmployeeI9Form').reset();
 		me.lookupReference('stateW4Cmb').reset();
-		me.lookupReference('isDirectDepositCb').setValue(0);
+		
+		var isDirectDepositCb = me.lookupReference('isDirectDepositCb');
+		if (isDirectDepositCb) {
+			isDirectDepositCb.setValue(0);
+		}
+		
 		if (!me.lookupReference('garnishmentsTab').tab.isHidden()) {
 			me.onClearEorEmployeeGarnishmentBtnClick();
 			me.onClearEorEmployeeGarnishmentNoteBtnClick();
