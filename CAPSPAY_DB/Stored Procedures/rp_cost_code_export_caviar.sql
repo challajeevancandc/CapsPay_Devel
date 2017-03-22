@@ -16,27 +16,11 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
 /*
-1000648518
-1000651638
-1000646028
-1000646270
-	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000648518',
-	@P_Invoice_Number_To  = '1000648518',
+	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000663307',
+	@P_Invoice_Number_To  = '1000663307',
 	@P_Rpt_Format = 'TXT',
 	@P_User_Id = 707,
 	@P_Eor_Id = 1; 
-
-	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000651638',
-	@P_Invoice_Number_To  = '1000651638',
-	@P_Rpt_Format = 'TXT',
-	@P_User_Id = 707,
-	@P_Eor_Id = 1; 
-
-	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000650018',
-	@P_Invoice_Number_To  = '1000650018',
-	@P_Rpt_Format = 'TXT',
-	@P_User_Id = 707,
-	@P_Eor_Id= 1; 
 
 */
       DECLARE @Swgv_Field_Delimiter VARCHAR(20)
@@ -305,6 +289,11 @@ AS
         NULL,
         NULL,
         @P_Eor_Id
+
+
+
+	  /* Caviar fix to remove the leading "C" from the job number: "CO-12345" to match the format Entertainment Partners used */
+	  UPDATE #tworking SET po_number = SUBSTRING(po_number, 2, LEN(po_number)) WHERE LEFT(po_number, 1) = 'C' AND SUBSTRING(po_number, 3, 1) = '-';
 
       INSERT INTO #tresult
                   (record_type,
@@ -646,11 +635,9 @@ AS
                LEFT(CONVERT(VARCHAR, #tresultearnings.invoice_date, 1)+SPACE(8), 8)
              END), 
 			 SUBSTRING(ISNULL(#tresultearnings.pono, '')+SPACE(10), 1, 7),
-			 SUBSTRING(CONCAT(
-			 isnull(RTRIM(LTRIM(#tresultearnings.cattype)), ' '), 
+			 SUBSTRING(CONCAT(isnull(#tresultearnings.cattype, ' '), SPACE(10)), 1, 1), 
 			 ': ',
-			 isnull(#tresultearnings.occupation, '') + SPACE(30)),
-			  1, 10),
+			 substring(CONCAT(isnull(#tresultearnings.occupation, ''), SPACE(30)), 1, 7), 
 			 '12',
 			 RIGHT('0000' + isnull((#tresultearnings.tk1), '0000') , 4),
 			 SUBSTRING(isnull((#tresultearnings.formatted_social_security), SPACE(11)), 1, 11),
