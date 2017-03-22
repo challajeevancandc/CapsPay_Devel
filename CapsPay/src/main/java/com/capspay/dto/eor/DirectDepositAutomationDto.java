@@ -54,6 +54,7 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String employerBankAccountNumber;
 	private String checkDate;
 	private int batchNumber;
+	private Long psPaymentId;
 	
 	private List<PaymentRecordUpdateDto> checkNumbers = new ArrayList<PaymentRecordUpdateDto>();;
 	
@@ -417,6 +418,14 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setBatchNumber(int batchNumber) {
 		this.batchNumber = batchNumber;
+	}
+
+	public Long getPsPaymentId() {
+		return psPaymentId;
+	}
+
+	public void setPsPaymentId(Long psPaymentId) {
+		this.psPaymentId = psPaymentId;
 	}
 
 }

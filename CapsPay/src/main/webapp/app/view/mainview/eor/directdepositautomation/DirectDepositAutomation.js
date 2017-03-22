@@ -86,7 +86,12 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			dataIndex : 'isSent',
 			minWidth : 100,
 			hidden : true
-		},{
+		}, {
+			text : 'psPaymentId',
+			dataIndex : 'psPaymentId',
+			minWidth : 100,
+			hidden : true
+		}, {
 			text : 'Check #',
 			dataIndex : 'checkNumber',
 			minWidth : 100,

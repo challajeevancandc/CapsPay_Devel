@@ -85,7 +85,11 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			text : 'Inv Grp',
 			dataIndex : 'invoiceGroupId',
 			minWidth : 100,
-			flex : 1,
+			hidden : true
+		}, {
+			text : 'psPaymentId',
+			dataIndex : 'psPaymentId',
+			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Employee #',

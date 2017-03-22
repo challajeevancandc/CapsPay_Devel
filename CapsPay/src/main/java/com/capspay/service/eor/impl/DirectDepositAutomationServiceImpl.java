@@ -115,7 +115,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 		PaymentRecordUpdateDto paymentRecordUpdateDto = new PaymentRecordUpdateDto();
 		
 		if (directDepositData != null) {
-			String uniqueFileName = (directDepositData.get(0).getEorId() == 1 ? "CAPS_" : "PAI_") + directDepositData.get(0).getEmployerBankAccountNumber() + UNDER_SCORE + directDepositData.get(0).getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
+			String uniqueFileName = (directDepositData.get(0).getEorId() == 1 ? "CAPS_DD_" : "PAI_DD_") + directDepositData.get(0).getEmployerBankAccountNumber() + UNDER_SCORE + directDepositData.get(0).getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
 			String directoryName = environment.getProperty("DD_FILESERVER_OUTPATH");
 			DirectDepositAutomationDto ddInfo = directDepositData.get(0);
 			BufferedWriter bfw = null;
@@ -183,6 +183,8 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					totalChecksAmount = totalChecksAmount.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
 					paymentRecordUpdateDto.setCheckNumber(directDepositAutomationDto.getCheckNumber());
 					paymentRecordUpdateDto.setBatchNumber(ddInfo.getBatchNumber());
+					paymentRecordUpdateDto.setPsPaymentId(directDepositAutomationDto.getPsPaymentId());
+					
 					if (directDepositAutomationDto.getAchEntryDetailRecordType().equals("6")) {
 						sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()) + sumOfRoutingNumbers;
 					}
