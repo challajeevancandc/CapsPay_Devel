@@ -78,9 +78,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			Date convertedPayDate = null;
 			int period = 0;
 			try {
-				if (gtnData.getOrigW4PayDate() != null && !gtnData.getOrigW4PayDate().isEmpty()) {
+				if (StringUtils.isNotBlank(gtnData.getOrigW4PayDate())) {
 					convertedPayDate = DateUtil.parseDate(gtnData.getOrigW4PayDate());
-				} else if (gtnData.getOrigAddressPayDate() != null && !gtnData.getOrigAddressPayDate().isEmpty()) {
+				} else if (StringUtils.isNotBlank(gtnData.getOrigAddressPayDate())) {
 					convertedPayDate = DateUtil.parseDate(gtnData.getOrigAddressPayDate());
 				} else {
 					convertedPayDate = DateUtil.parseDate(gtnData.getPayDate());
@@ -89,8 +89,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring(4, 6));
 			} catch (Exception e) {
 				// should not happen
-				e.printStackTrace();
-				logger.error(e.getMessage());
+				try {
+					period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring((EMPTY_STRING + gtnData.getWorkPeriod()).length() - 1));
+				} catch (Exception ex) {
+					ex.printStackTrace();
+					logger.error(ex.getMessage());
+				}
 			}
 			
 			ste.setPayrollRunParameters(convertedPayDate, getAnnualPeriods(gtnData.getPayFrequncey()), period);	
@@ -551,12 +555,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					for (GtnStateGrossDataDetails stateGrossDetail : gtnData.getStateGrossDetails()) {
 						
-						// Assign prorated pre-tax deduction only taxable states
-						// Don't add 401K deductions for PA and Dont add S125 deductions for NJ
-						if (GtnServiceHelper.stateHasSwt(stateGrossDetail.getStateCode())
-								|| (deductionType.equals(com.symmetry.ste.BenefitType._125) && !"34".equals(stateGrossDetail.getStateCode()))
-								|| ((deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) 
-										&& !"42".equals(stateGrossDetail.getStateCode()))) {
+						// Assign prorated pre-tax deduction only taxable states						
+						if (GtnServiceHelper.stateHasSwt(stateGrossDetail.getStateCode())) {
+							
+							// Don't add 401K deductions for PA & NJ and Dont add S125 deductions for NJ
+							if ((deductionType.equals(com.symmetry.ste.BenefitType._125) && "34".equals(stateGrossDetail.getStateCode()))
+									|| ((deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) 
+												 && ("42".equals(stateGrossDetail.getStateCode()) || "34".equals(stateGrossDetail.getStateCode())))) {
+								continue;
+							}
 							
 							state = stateGrossDetail.getStateCode();
 							
@@ -567,9 +574,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								stateWages = stateWages.add(gtnData.getTotalNonTaxableStateWages());
 							}
 							
-							if (deductionType.equals(com.symmetry.ste.BenefitType._401K)) {
-								// Exclude PA wages
-								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalPaWages());
+							if (deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) {
+								// Exclude PA wages & NJ wages
+								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalPaWages()).subtract(gtnData.getTotalNjWages());
 							} else if (deductionType.equals(com.symmetry.ste.BenefitType._125)) {
 								// Exclude NJ wages
 								taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNjWages());
@@ -1091,7 +1098,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (!gtnData.getResStateCode().equals(stateGrossDto.getStateCode())  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
 					nonResCertificate = true;
 				}
-				
 				ste.setStateParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()), // is Exempt
