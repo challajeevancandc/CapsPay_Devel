@@ -42,5 +42,8 @@ Ext.define('CapsPay.model.eor.DirectDepositAutomation', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
+	}, {
+		name : 'psPaymentId',
+		type: 'int'
 	}]
 });

@@ -119,7 +119,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			Long sumOfCheckNumbers = 0L;
 			
 			PositivePayAutomationFileDto positivePayData = positivePayFileData.get(0);
-			String uniqueFileName = (positivePayData.getEorId() == 1 ? "CAPS_" : "PAI_") + positivePayData.getEmployerBankAccountNumber() + UNDER_SCORE + positivePayData.getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
+			String uniqueFileName = (positivePayData.getEorId() == 1 ? "CAPS_POS_" : "PAI_POS_") + positivePayData.getEmployerBankAccountNumber() + UNDER_SCORE + positivePayData.getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
 			try {
 				sourceFileName = new File(directoryName, uniqueFileName);
 				bfw = new BufferedWriter(new FileWriter(sourceFileName));
@@ -148,6 +148,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 					totalChecksAmount = totalChecksAmount.add(positivePayAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
 					sumOfCheckNumbers = sumOfCheckNumbers + positivePayAutomationDto.getCheckNumber();
 					paymentRecordUpdateDto.setCheckNumber(positivePayAutomationDto.getCheckNumber());
+					paymentRecordUpdateDto.setPsPaymentId(positivePayAutomationDto.getPsPaymentId());
 					paymentList.add(paymentRecordUpdateDto);
 				}
 				

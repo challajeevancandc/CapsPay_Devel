@@ -39,5 +39,8 @@ Ext.define('CapsPay.model.eor.PositivePayAutomation', {
 	}, {
 		name : 'checkAmount',
 		type : 'string'
+	}, {
+		name : 'psPaymentId',
+		type: 'int'
 	}]
 });

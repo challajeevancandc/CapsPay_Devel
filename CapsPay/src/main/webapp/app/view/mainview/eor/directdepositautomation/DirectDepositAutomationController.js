@@ -68,6 +68,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.batchId = selectedRecords[i].get('batchId');
 				directDepositData.bankId = me.lookupReference('gridBankCmb').getValue();
 				directDepositData.checkNumber = selectedRecords[i].get('checkNumber');
+				directDepositData.psPaymentId = selectedRecords[i].get('psPaymentId');
 				directDepositData.invoiceId = selectedRecords[i].get('invoiceId');
 				directDepositData.ssn = selectedRecords[i].get('ssn');
 				directDepositData.employeeName = selectedRecords[i].get('employeeName');

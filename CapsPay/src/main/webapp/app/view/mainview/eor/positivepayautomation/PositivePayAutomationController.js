@@ -64,6 +64,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 				
 				positivePayFileData.employeeBankAccountNumber =  selectedRecords[i].get('employeeBankAccountNumber');
 				positivePayFileData.checkNumber = selectedRecords[i].get('checkNumber');
+				positivePayFileData.psPaymentId = selectedRecords[i].get('psPaymentId'); 
 				positivePayFileData.checkAmount = selectedRecords[i].get('checkAmount');
 				positivePayFileData.checkDate = selectedRecords[i].get('checkDate');
 				positivePayFileData.paymentTypeIndication = selectedRecords[i].get('paymentTypeIndication');

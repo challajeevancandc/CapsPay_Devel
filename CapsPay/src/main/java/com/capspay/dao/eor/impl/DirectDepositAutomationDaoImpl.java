@@ -79,7 +79,7 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 	public void updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) {
 		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
 		int numOfChecks = checkNumbers.size(); 
-		int increament = 200; 
+		int increament = 150; 
 		// update only hundred checks 
 		for (int i = 0; i < numOfChecks; i += increament) {
 			sessionTemplate.update("directDepositAutomationSqlMap.updateChecksAsSentToBank", checkNumbers.subList(i, Math.min(numOfChecks, i + increament)));
