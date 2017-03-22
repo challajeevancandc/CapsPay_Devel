@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
+alter PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
                                                    @P_Proj_Name_From        VARCHAR(100),
@@ -34,6 +34,100 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       /*
+
+select count(*), pay_date from capspay.pr_invoice_group where is_sent_to_accounting = 1 and is_deleted = 0 group by pay_date order by pay_date
+
+
+
+select distinct idProject 
+from zzz_rp_invoice_to_oracle_out
+
+
+
+
+SELECT distinct [client id] as idclient FROM [dbo].[TCA Hierarchy]
+
+select distinct proj.*
+from capspay.cl_project proj
+join
+(
+select
+*
+from
+(
+select c.*, cc.*
+FROM
+(
+select distinct idproject as project_id from zzz_rp_invoice_to_oracle_out where pay_date <= '2016-12-15'
+) c
+full outer join
+(
+SELECT distinct [idproject] as idproject FROM [dbo].[TCA Hierarchy]
+) cc
+on c.project_id = cc.idproject
+) cons
+where project_id is null or idproject is null
+) t1
+on proj.project_id = t1.project_id
+
+
+
+
+select cli.*
+from capspay.cl_client cli
+join
+(
+select
+*
+from
+(
+select c.*, cc.*
+FROM
+(
+select distinct idclient as client_id from zzz_rp_invoice_to_oracle_out where pay_date <'2016-11-15'
+) c
+full outer join
+(
+SELECT distinct [client id] as idclient FROM [dbo].[TCA Hierarchy]
+) cc
+on c.client_id = cc.idclient
+) cons
+where client_id is null or idclient is null
+) t1
+on cli.client_id = t1.client_id
+
+
+
+
+SELECT distinct [client id] as idclient FROM [dbo].[TCA Hierarchy]
+select cli.*
+from capspay.cl_client cli
+join
+(
+select
+*
+from
+(
+select c.*, cc.*
+FROM
+(
+select distinct idclient as client_id from [dbo].[caps_client_project_list2$]
+) c
+full outer join
+(
+SELECT distinct [client id] as idclient FROM [dbo].[TCA Hierarchy]
+) cc
+on c.client_id = cc.idclient
+) cons
+where client_id is null or idclient is null
+) t1
+on cli.client_id = t1.client_id
+
+
+
+
+
+
          select ig.eor_id, ig.pay_date, ig.invoice_group_id, inv.invoice_num
          from capspay.pr_invoice_group ig
          join capspay.pr_invoice inv
@@ -64,8 +158,8 @@ AS
       	DECLARE @P_Invoice_Number_To bigint=  1000657689
       	DECLARE @P_Batch_Id_From int
       	DECLARE @P_Batch_Id_To int
-      	DECLARE @P_Invoice_Date_From date -- = '2017-02-23'
-      	DECLARE @P_Invoice_Date_To date -- = '2017-02-23'
+      	DECLARE @P_Invoice_Date_From date = '2016-12-29'
+      	DECLARE @P_Invoice_Date_To date = '2016-12-29'
       	DECLARE @P_Work_Start_Date_From date
       	DECLARE @P_Work_Start_Date_To date
       	DECLARE @P_Invoice_State smallint
@@ -80,14 +174,14 @@ AS
       	DECLARE @P_Client_Name_To varchar(100)
       	DECLARE @P_Proj_Name_From varchar(100)
       	DECLARE @P_Proj_Name_To varchar(100)
-      	DECLARE @P_Invoice_Group_Id_From int -- = 300855
-      	DECLARE @P_Invoice_Group_Id_To int -- = 300855
+      	DECLARE @P_Invoice_Group_Id_From int 
+      	DECLARE @P_Invoice_Group_Id_To int 
       	DECLARE @P_Invoice_Number_From bigint
       	DECLARE @P_Invoice_Number_To bigint
       	DECLARE @P_Batch_Id_From int
       	DECLARE @P_Batch_Id_To int
-      	DECLARE @P_Invoice_Date_From date = '2016-12-08'
-      	DECLARE @P_Invoice_Date_To date = '2016-12-08'
+      	DECLARE @P_Invoice_Date_From date = '2016-01-01'
+      	DECLARE @P_Invoice_Date_To date  = '2017-03-17'
       	DECLARE @P_Work_Start_Date_From date
       	DECLARE @P_Work_Start_Date_To date
       	DECLARE @P_Invoice_State smallint
@@ -3093,7 +3187,7 @@ GO
       INNER JOIN Capspay.Ps_Payment chk ON ps.pay_sheet_id = chk.pay_sheet_id
                                            AND chk.is_deleted = 0
       INNER JOIN Capspay.Aa_Bank b ON b.bank_id = COALESCE(chk.bank_id, ig.bank_id, ig.bank_dd_id)
-                                      AND b.is_deleted = 0
+                            
       -- WHERE      batch.is_deleted = 0
       GROUP      BY
         ig.invoice_group_id,
@@ -3401,7 +3495,7 @@ GO
 	  INTO #tmpExclude
 	  FROM #tmpTxOut
 	  WHERE idInvoice_group IN (SELECT DISTINCT idinvoice_group FROM #tmpTxOut WHERE item_type = 'Invoice total' AND item_amount = 0)
-		OR (ISNULL(cc_project, 0) = 0)
+--		OR (ISNULL(cc_project, 0) = 0)
 
 	  DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude);
 
@@ -3476,11 +3570,40 @@ GO
                ELSE
                  gl_account
              END AS GL_Account
+--	  INTO  zzz_rp_invoice_to_oracle_out_20160101_20170317
       FROM   #tmpTxOut
+--	  where (isnull(cc_project, 0) = 0 or isnull(cc_prodco, 0) = 0)
 	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
+	  /*
+	  SELECT count(*), ig.pay_date
+	  FROm capspay.pr_invoice_group ig
+	  join capspay.pr_invoice inv 
+		on ig.invoice_group_id = inv.invoice_group_id
+		and ig.is_deleted = 0
+		and inv.is_deleted = 0
+		where ig.is_sent_to_accounting = 1
+		and ig.pay_date >= '2017-03-01'
+		group by pay_date
 
---	  SELECT idinvoice_group, sum(item_amount) item_amount FROM #tmpTxOut group by idinvoice_group
+	  DROP TABLE 
+ select * from zzz_rp_invoice_to_oracle_out_20160101_20170228
 
+ select * from zzz_rp_invoice_to_oracle_out_20160101_20170228 where idInvoice_group = 203430 order by item_type, item_description
+	  SELECT idinvoice_group, sum(item_amount) item_amount FROM zzz_rp_invoice_to_oracle_out_20160101_20170228 group by idinvoice_group having sum(item_amount) = 0
+	  SELECT idinvoice_group, pay_date, sum(item_amount) item_amount FROM zzz_rp_invoice_to_oracle_out_20160101_20170317 group by idinvoice_group, pay_date  having sum(item_amount) != 0 order by pay_date;
+	  select * from capspay.aa_bank where bank_id = 3
+	  select ig.*, ps.*
+	  from capspay.pr_invoice_group ig
+	  join capspay.pr_invoice inv
+		on ig.invoice_group_id = inv.invoice_group_id
+		and ig.is_deleted = 0
+		and ig.is_sent_to_accounting = 1
+		and inv.is_deleted = 0
+	  join capspay.ps_pay_sheet ps
+		on ig.invoice_group_id = ps.invoice_group_id
+		and ps.is_deleted = 0
+	  where ig.invoice_group_id = 203430
+*/
 
 
 	/*
