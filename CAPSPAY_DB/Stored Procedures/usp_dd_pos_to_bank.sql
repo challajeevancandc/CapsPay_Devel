@@ -8,7 +8,7 @@ GO
 -- Description:	stored procedure to fetch DD & Positive Pay information for automation
 -- ===================================================================================
 
-CREATE PROCEDURE [CapsPay].[usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
+ALTER PROCEDURE [CapsPay].[usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
                                                 @P_Payment_Type VARCHAR(1),
                                                 @P_Order_By     VARCHAR(100),
                                                 @P_Page_Offset  BIGINT,
@@ -39,6 +39,7 @@ AS
 	 
 	 CREATE TABLE #tmp_results
         (
+	       psPaymentId					         BIGINT,
            checknumber                           BIGINT,
            employeename                          VARCHAR(300),
            ssn                                   VARCHAR(15),
@@ -135,8 +136,10 @@ AS
 
             SET @V_Sql = 'Insert Into #tmp_results SELECT * FROM ('
 		  SET @V_Sql = @V_Sql + N'		 
-				    SELECT 
-					   DISTINCT t1.check_number                                                  AS checkNumber,
+				    SELECT
+					   DISTINCT 
+					   pm.Ps_Payment_Id AS psPaymentId,
+					   t1.check_number                                                  AS checkNumber,
 					   Concat(sheet.last_name, '' '', sheet.first_name, '' '', sheet.middle_initial) AS employeeName,
 					   sheet.ssn                                                           AS ssn,
 					   cl.Am_Customer_Num                                               AS amCustomerNumber,
@@ -201,7 +204,9 @@ AS
 						  BEGIN
 							 SET @V_Sql='Insert Into #tmp_results Select *'
 							 SET @V_Sql=@V_Sql + N'From (
-				    SELECT     distinct Pp.check_number AS checkNumber,
+				    SELECT     DISTINCT 
+				    pp.Ps_Payment_Id AS psPaymentId,
+				    Pp.check_number AS checkNumber,
 				    concat(Ps.last_name, '' '', Ps.first_name, '' '', Ps.middle_initial) AS employeeName,
 				    Ps.ssn AS ssn,
 				    cl.Am_Customer_Num AS amCustomerNumber,
