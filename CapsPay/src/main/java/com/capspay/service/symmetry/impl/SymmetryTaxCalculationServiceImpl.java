@@ -1593,6 +1593,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								}
 								ste.setNexus(gtnData.getResLocationCode(), true);
 								ste.setCityParameters(gtnData.getResLocationCode(), false, true, 0, new Money(0.0));
+							} else if (fullLocation.substring(0, 2).equals("26")) {
+								// Michigan
+								if (gtnData.getApplicableTaxList().containsKey(tax.getUniqueTaxID())) {
+									boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
+									ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, 0, new Money(0.0));
+								}
 							} else {
 								boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
 								ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, 0, new Money(0.0));
