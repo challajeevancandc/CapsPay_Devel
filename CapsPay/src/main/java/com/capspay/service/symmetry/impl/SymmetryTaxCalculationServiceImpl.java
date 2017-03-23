@@ -532,7 +532,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					ste.setCustomBenefitType (deductionType, "%CITY%");
 				}
 				
-				if (gtnData.getNumberOfNonWhStates() > 0) {
+				if (gtnData.getNumberOfNonWhStates() > 0 && gtnData.getTotalNonTaxableStateWages().compareTo(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())) != 0) {
 					// If there more than one non-withholding states,
 					ste.setBenefits(TAX_CODE_FEDERAL, deductionType.toString(), // benefitReferenceCode 
 							deductionType, //  benefitType
@@ -595,7 +595,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					BigDecimal partialDecimalValue = preTaxDeductions.get(deductionType).subtract(totalPreTax);
 					
-					preTaxStates.put(state, preTaxStates.get(state).add(partialDecimalValue));
+					if (preTaxStates.containsKey(state)) {
+						preTaxStates.put(state, preTaxStates.get(state).add(partialDecimalValue));
+					}
 					
 					while (preTaxIterator.hasNext()) {
 						String key = preTaxIterator.next();
