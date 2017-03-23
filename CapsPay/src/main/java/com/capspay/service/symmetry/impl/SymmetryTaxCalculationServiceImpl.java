@@ -1021,10 +1021,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				BigDecimal correctTaxable = resStateTaxable.subtract(nonresStateTaxable);
 				
 				if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) {
-					correctTaxable = BigDecimal.ZERO;
+					correctTaxable = resStateTaxable;
+				} else {
+					correctTaxable = correctTaxable.add(nonTaxableStateWages);	
 				}
 				
-				correctTaxable = correctTaxable.add(nonTaxableStateWages);
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStatTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
