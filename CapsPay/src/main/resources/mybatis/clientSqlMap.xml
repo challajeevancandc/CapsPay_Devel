@@ -202,7 +202,7 @@
     </select>
     
     <select id="checkClientProdCoNumberExist" parameterType="java.util.Map" resultType="java.lang.String">
-    	SELECT t1.client_name AS clientName
+    	SELECT TOP 1 CONCAT(COALESCE(t1.client_name, ''), ' - ', COALESCE(t1.am_customer_num, '')) AS clientName
 		FROM   Capspay.Cl_Client t1
 		WHERE  t1.is_deleted = 0
 		       AND t1.cc_prodco = #{ccProdCo}
