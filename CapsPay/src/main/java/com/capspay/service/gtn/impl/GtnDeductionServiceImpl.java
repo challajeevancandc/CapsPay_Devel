@@ -2,6 +2,7 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -62,183 +63,192 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		DeductionDto detailDeduction = new DeductionDto();
 		
 		if (gtnDeductionList != null && !gtnDeductionList.isEmpty()) {
-
-			Integer previousEorEmployeeId = -1;
-			Long previousTimecardHeaderId = -1L;
-			Integer previousWorkPeriod = -1;
-			String previousUnionId = ApplicationConstants.EMPTY_STRING;
-
-			Integer preTaxSequence = 1;
-			Integer postTaxSequence = 1;
 			
-			Iterator<HtgDeductionDto> listIterator = gtnDeductionList.iterator();
-			
-			if (listIterator.hasNext()) {
-				gtnDeductionDto = listIterator.next();
+			if (gtnDeductionList.get(0).getErrorMessage() != null) {
+				List <GtnDeductionDto> erroredList = new ArrayList<GtnDeductionDto>();
+				GtnDeductionDto errorDto = new GtnDeductionDto();
+				errorDto.setErrorMessage(gtnDeductionList.get(0).getErrorMessage());
+				erroredList.add(errorDto);
+				employeeDeductions.put(-1, erroredList);
 			} else {
-				gtnDeductionDto = null;
-			}
-			
-			while (gtnDeductionDto != null) {
+				Integer previousEorEmployeeId = -1;
+				Long previousTimecardHeaderId = -1L;
+				Integer previousWorkPeriod = -1;
+				String previousUnionId = ApplicationConstants.EMPTY_STRING;
 
-				if (!gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
-					preTaxSequence = 1;
-					postTaxSequence = 1;
-					//gtnSavedDeduction = new ArrayList<GtnDeductionDto>();
-				}
-				Integer previousContractUnionId = -1;
-				previousEorEmployeeId = gtnDeductionDto.getEorEmployeeId();
-				previousTimecardHeaderId = gtnDeductionDto.getTimecardHeaderId();
-				previousUnionId = gtnDeductionDto.getUnionId();
-				previousWorkPeriod = gtnDeductionDto.getWorkPeriod();
-
-				BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
-				deductionDto.setDeductionTypes(gtnDeductionDto.getDeductionType());
-				deductionDto.setInvoiceGroupId(invoiceGroupId);
-				deductionDto.setPayDate(payDate);
+				Integer preTaxSequence = 1;
+				Integer postTaxSequence = 1;
 				
-				while (gtnDeductionDto != null && gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) 
-						&& gtnDeductionDto.getTimecardHeaderId().equals(previousTimecardHeaderId) 
-						&& gtnDeductionDto.getWorkPeriod().equals(previousWorkPeriod) 
-						&& gtnDeductionDto.getUnionId().equalsIgnoreCase(previousUnionId)) {
-					
-					logger.info("SSN:" + gtnDeductionDto.getSsn() + ", Work period: " + gtnDeductionDto.getWorkPeriod() + ", Union : " + gtnDeductionDto.getUnionId() + ",  Deduction: " + gtnDeductionDto.getDescription());
+				Iterator<HtgDeductionDto> listIterator = gtnDeductionList.iterator();
+				
+				if (listIterator.hasNext()) {
+					gtnDeductionDto = listIterator.next();
+				} else {
+					gtnDeductionDto = null;
+				}
+				
+				while (gtnDeductionDto != null) {
+
+					if (!gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
+						preTaxSequence = 1;
+						postTaxSequence = 1;
+						//gtnSavedDeduction = new ArrayList<GtnDeductionDto>();
+					}
+					Integer previousContractUnionId = -1;
+					previousEorEmployeeId = gtnDeductionDto.getEorEmployeeId();
+					previousTimecardHeaderId = gtnDeductionDto.getTimecardHeaderId();
+					previousUnionId = gtnDeductionDto.getUnionId();
+					previousWorkPeriod = gtnDeductionDto.getWorkPeriod();
 
 					BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
-					
-					deductionDto.setPayDate(payDate);
 					deductionDto.setDeductionTypes(gtnDeductionDto.getDeductionType());
+					deductionDto.setInvoiceGroupId(invoiceGroupId);
+					deductionDto.setPayDate(payDate);
 					
-					if (!gtnDeductionDto.getContractUnionId().equals(previousContractUnionId)) {
+					while (gtnDeductionDto != null && gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) 
+							&& gtnDeductionDto.getTimecardHeaderId().equals(previousTimecardHeaderId) 
+							&& gtnDeductionDto.getWorkPeriod().equals(previousWorkPeriod) 
+							&& gtnDeductionDto.getUnionId().equalsIgnoreCase(previousUnionId)) {
 						
-						//Change of Contract - get updated totals
-						getEmployeeTotalsForPeriod(deductionDto);
-						if (deductionDto.getContractUnionDeductionId() == null || deductionDto.getContractUnionDeductionId() <= 0) {
-							previousContractUnionId = gtnDeductionDto.getContractUnionId();
+						logger.info("SSN:" + gtnDeductionDto.getSsn() + ", Work period: " + gtnDeductionDto.getWorkPeriod() + ", Union : " + gtnDeductionDto.getUnionId() + ",  Deduction: " + gtnDeductionDto.getDescription());
+
+						BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
+						
+						deductionDto.setPayDate(payDate);
+						deductionDto.setDeductionTypes(gtnDeductionDto.getDeductionType());
+						
+						if (!gtnDeductionDto.getContractUnionId().equals(previousContractUnionId)) {
+							
+							//Change of Contract - get updated totals
+							getEmployeeTotalsForPeriod(deductionDto);
+							if (deductionDto.getContractUnionDeductionId() == null || deductionDto.getContractUnionDeductionId() <= 0) {
+								previousContractUnionId = gtnDeductionDto.getContractUnionId();
+							}
+						}
+
+						logger.info("gtnDeductionDto.getTimecardDeductionId() === " + gtnDeductionDto.getTimecardDeductionId());
+	        			
+						switch (gtnDeductionDto.getSymmetryTaxId()) {
+						case 1:
+							deductionDto.setDeductionType(BenefitType._125);
+							break;
+						case 2:
+							deductionDto.setDeductionType(BenefitType._401K);
+							break;
+						case 3:
+							deductionDto.setDeductionType(BenefitType._403B);
+							break;
+						case 4:
+							deductionDto.setDeductionType(BenefitType._457);
+							break;
+						case 6:
+							deductionDto.setDeductionType(BenefitType._Roth401K);
+							break;
+						case 7:
+							deductionDto.setDeductionType(BenefitType._Roth403B);
+							break;
+						case 8:
+							deductionDto.setDeductionType(BenefitType._FSA);
+							break;
+						case 9:
+							deductionDto.setDeductionType(BenefitType._HSA);
+							break;
+						case 10:
+							deductionDto.setDeductionType(BenefitType._SimpleIRA);
+							break;
+						case 100:
+							deductionDto.setDeductionType(BenefitType._Custom);
+							break;
+						case 101:
+							deductionDto.setDeductionType(nqdc);
+							break;
+						default:
+							deductionDto.setDeductionType(null);
+						}
+
+						deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
+						//deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
+						
+						if (gtnDeductionDto.getIsNotTaken() == 0) {
+
+							// Calculating Deductions
+							calculateDeductions(deductionDto);
+
+							if (deductionDto.getIsActive() == 1) {
+
+								if (deductionDto.getPayCycle().equals("AP") && deductionDto.getAmountCalculatedOn().compareTo(BigDecimal.ZERO) > 0) {
+
+									//Current Period Limit or Flat
+									if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) > 0 || (deductionDto.getCalcOn().equals("F") && deductionDto.getCalculateRate().compareTo(BigDecimal.ZERO) > 0)) {
+
+										if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) == 0 || deductionDto.getCalculateRate().compareTo(deductionDto.getCapWorkPeriodAmount()) < 0) {
+											deductionDto.setCapWorkPeriodAmount(deductionDto.getCalculateRate());
+										}
+										checkWorkPeriodLimit(deductionDto);
+									}
+								}
+								
+								if ((deductionDto.getPayCycle().equals("AP") || deductionDto.getPayCycle().equals("PC") || deductionDto.getPayCycle().equals("OT") || deductionDto.getPayCycle().equals("BD")) 
+										&& (deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) > 0)) {
+
+									// if CAP Monthly limit Amount is specified check MTD
+									if ((deductionDto.getCapMonthAmount().compareTo(BigDecimal.ZERO) > 0)) {
+										checkMonthLimit(deductionDto);
+									}
+									
+									//if CAP Annual limit Amount is specified check YTD
+									if ((deductionDto.getCapYtdAmount().compareTo(BigDecimal.ZERO) > 0)) {
+										checkYtdLimit(deductionDto);
+									}
+									
+									//if CAP Life time limit Amount is specified check LTD
+									if (deductionDto.getCapLifetimeAmount().compareTo(BigDecimal.ZERO) > 0) {
+										checkLtdLimit(deductionDto);
+									}
+								}
+							} 
+
+						} else {
+							deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
+							deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+						}
+						
+						detailDeduction = new DeductionDto();
+						BeanUtils.copyProperties(deductionDto, detailDeduction);
+						if (gtnDeductionDto.getIsPreTax() == 1) {
+							// Pre Tax Deductions
+							detailDeduction.setSequence(preTaxSequence);
+							deductionDto.preTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + preTaxSequence , detailDeduction);
+							preTaxSequence++;
+
+						} else {
+							//Post Tax deductions
+							detailDeduction.setSequence(postTaxSequence);
+							deductionDto.postTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + postTaxSequence , detailDeduction);
+							postTaxSequence++;
+						}
+						
+						if (listIterator.hasNext()) {
+							gtnDeductionDto  = listIterator.next();
+						} else {
+							gtnDeductionDto = null;
 						}
 					}
-
-					logger.info("gtnDeductionDto.getTimecardDeductionId() === " + gtnDeductionDto.getTimecardDeductionId());
-        			
-					switch (gtnDeductionDto.getSymmetryTaxId()) {
-					case 1:
-						deductionDto.setDeductionType(BenefitType._125);
-						break;
-					case 2:
-						deductionDto.setDeductionType(BenefitType._401K);
-						break;
-					case 3:
-						deductionDto.setDeductionType(BenefitType._403B);
-						break;
-					case 4:
-						deductionDto.setDeductionType(BenefitType._457);
-						break;
-					case 6:
-						deductionDto.setDeductionType(BenefitType._Roth401K);
-						break;
-					case 7:
-						deductionDto.setDeductionType(BenefitType._Roth403B);
-						break;
-					case 8:
-						deductionDto.setDeductionType(BenefitType._FSA);
-						break;
-					case 9:
-						deductionDto.setDeductionType(BenefitType._HSA);
-						break;
-					case 10:
-						deductionDto.setDeductionType(BenefitType._SimpleIRA);
-						break;
-					case 100:
-						deductionDto.setDeductionType(BenefitType._Custom);
-						break;
-					case 101:
-						deductionDto.setDeductionType(nqdc);
-						break;
-					default:
-						deductionDto.setDeductionType(null);
-					}
-
-					deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
-					deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
-					//deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
 					
-					if (gtnDeductionDto.getIsNotTaken() == 0) {
-
-						// Calculating Deductions
-						calculateDeductions(deductionDto);
-
-						if (deductionDto.getIsActive() == 1) {
-
-							if (deductionDto.getPayCycle().equals("AP") && deductionDto.getAmountCalculatedOn().compareTo(BigDecimal.ZERO) > 0) {
-
-								//Current Period Limit or Flat
-								if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) > 0 || (deductionDto.getCalcOn().equals("F") && deductionDto.getCalculateRate().compareTo(BigDecimal.ZERO) > 0)) {
-
-									if (deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) == 0 || deductionDto.getCalculateRate().compareTo(deductionDto.getCapWorkPeriodAmount()) < 0) {
-										deductionDto.setCapWorkPeriodAmount(deductionDto.getCalculateRate());
-									}
-									checkWorkPeriodLimit(deductionDto);
-								}
-							}
-							
-							if ((deductionDto.getPayCycle().equals("AP") || deductionDto.getPayCycle().equals("PC") || deductionDto.getPayCycle().equals("OT") || deductionDto.getPayCycle().equals("BD")) 
-									&& (deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) > 0)) {
-
-								// if CAP Monthly limit Amount is specified check MTD
-								if ((deductionDto.getCapMonthAmount().compareTo(BigDecimal.ZERO) > 0)) {
-									checkMonthLimit(deductionDto);
-								}
-								
-								//if CAP Annual limit Amount is specified check YTD
-								if ((deductionDto.getCapYtdAmount().compareTo(BigDecimal.ZERO) > 0)) {
-									checkYtdLimit(deductionDto);
-								}
-								
-								//if CAP Life time limit Amount is specified check LTD
-								if (deductionDto.getCapLifetimeAmount().compareTo(BigDecimal.ZERO) > 0) {
-									checkLtdLimit(deductionDto);
-								}
-							}
-						} 
-
-					} else {
-						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
-						deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
-					}
-					
-					detailDeduction = new DeductionDto();
-					BeanUtils.copyProperties(deductionDto, detailDeduction);
-					if (gtnDeductionDto.getIsPreTax() == 1) {
-						// Pre Tax Deductions
-						detailDeduction.setSequence(preTaxSequence);
-						deductionDto.preTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + preTaxSequence , detailDeduction);
-						preTaxSequence++;
-
-					} else {
-						//Post Tax deductions
-						detailDeduction.setSequence(postTaxSequence);
-						deductionDto.postTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + postTaxSequence , detailDeduction);
-						postTaxSequence++;
-					}
-					
-					if (listIterator.hasNext()) {
-						gtnDeductionDto  = listIterator.next();
-					} else {
-						gtnDeductionDto = null;
-					}
+					if ((gtnDeductionDto == null && previousEorEmployeeId > 0) || !gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
+						// Save calculated Deductions
+						deductionDto.setIsGTN(true);
+						deductionDto.setDeductionDate(payDate);
+						deductionDto.setUpdateUser(updateUser);
+						List <GtnDeductionDto> deductionList = saveOrUpdateTimecardDeductions(deductionDto);
+						
+						if (deductionList != null && !deductionList.isEmpty()) {
+							employeeDeductions.put(deductionDto.getEorEmployeeId(), deductionList);
+						}
+					} 
 				}
 				
-				if ((gtnDeductionDto == null && previousEorEmployeeId > 0) || !gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
-					// Save calculated Deductions
-					deductionDto.setIsGTN(true);
-					deductionDto.setDeductionDate(payDate);
-					deductionDto.setUpdateUser(updateUser);
-					List <GtnDeductionDto> deductionList = saveOrUpdateTimecardDeductions(deductionDto);
-					
-					if (deductionList != null && !deductionList.isEmpty()) {
-						employeeDeductions.put(deductionDto.getEorEmployeeId(), deductionList);
-					}
-				} 
 			}
 		}
 		return employeeDeductions;

@@ -1516,6 +1516,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
 					me.modifiedRecords = [];
+					var errorList = [];
 					if (response != undefined) {
 						var hourcardDetail = Ext.decode(response.responseText);
 						if (hourcardDetail.hourTimecardGrossList != null) {
@@ -1528,6 +1529,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.prevTypeCardTypeId = null;
 						me.rateUnits = '';
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
+						if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
+							errorList.push(hourcardDetail.message);
+							me.showErrors(errorList);
+						}
 						// Ext.MessageBox.hide();
 						if (hourcardDetail.fringeStatus == 'fringeError') {
 							Ext.MessageBox.hide();
@@ -1567,6 +1572,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		});
 
 	},
+	
+	showErrors : function(errorList) {
+		var errorWindow = Ext.create('CapsPay.view.timecard.ClientValidationWindow');
+		var errorTextAreaField = Ext.ComponentQuery.query('#clientValidationWindowId', errorWindow)[0];
+		errorWindow.setTitle('Error');
+		var errorText = "";
+		for (var i = 0; i < errorList.length; i++ ) {
+			if (i == 0) {
+				errorText = errorList[i];
+			} else {
+				errorText += "\n" + errorList[i];
+			}
+		}
+		errorTextAreaField.setValue(errorText);
+	},
+	
 	onViewFringesBtnClick : function() {
 		var me = this;
 		if (me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.data.timecardHeaderId != null && me.hourcardHeaderDetail.data.timecardHeaderId > 0) {
