@@ -89,6 +89,7 @@ public class HtgDeductionDto implements Serializable {
 	private String strdeductionType;
 	private String note;
 	private String effectiveDate;
+	private String errorMessage;
 	
 	public String getDeductionType() {
 		return deductionType;
@@ -736,6 +737,14 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
 	}
 	
 }

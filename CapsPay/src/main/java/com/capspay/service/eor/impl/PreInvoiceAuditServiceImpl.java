@@ -6,6 +6,7 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -355,8 +356,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Calculate new deductions
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions");
-			Map<Integer, List<GtnDeductionDto>> deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
-
+			Map<Integer, List<GtnDeductionDto>> deductionList = new HashMap<Integer, List<GtnDeductionDto>>();
+			deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
+			if (deductionList.get(-1) != null) {
+				return ERRORED;
+			}
+			
+			
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 			// Calculate EOR Taxes
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes");

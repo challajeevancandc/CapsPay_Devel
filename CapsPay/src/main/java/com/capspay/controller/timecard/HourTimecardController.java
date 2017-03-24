@@ -108,7 +108,10 @@ public class HourTimecardController extends ErrorHandlingController {
 					timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 				}
 				// Calculating Deductions
-				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+				if (error != null && !error.isEmpty()) {
+					hourTimecardDto.setMessage(error);
+				}
 			}
 			return hourTimecardDto;
 		} catch (Exception e) {
