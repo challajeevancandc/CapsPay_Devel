@@ -528,7 +528,8 @@ AS
 			 MAX(rate_abs) as rate_abs,
 			 MAX(rate_flag) as rate_flag,
 			 SUM(transaction_amount_2_abs) transaction_amount_2_abs,
-			 MAX(transaction_amount_2_flag) transaction_amount_2_flag
+			 MAX(transaction_amount_2_flag) transaction_amount_2_flag,
+			 work_date
       INTO   #tresultearnings
       FROM   #tresult
       WHERE  record_type = 'Earnings'
@@ -555,7 +556,8 @@ AS
         cattype,
 		rate,
 		employee_phone,
-		employee_birthdate
+		employee_birthdate,
+		work_date;
 
       SELECT invoice_number,
              invoice_date,
@@ -629,10 +631,10 @@ AS
 			 '"',
 			 LEFT(isnull(#tresultearnings.invoice_number, SPACE(10)) + SPACE(10), 10),
 			 (CASE
-             WHEN #tresultearnings.invoice_date IS NULL THEN
+             WHEN #tresultearnings.work_date IS NULL THEN
                SPACE(8)
              ELSE
-               LEFT(CONVERT(VARCHAR, #tresultearnings.invoice_date, 1)+SPACE(8), 8)
+               LEFT(CONVERT(VARCHAR, #tresultearnings.work_date, 1)+SPACE(8), 8)
              END), 
 			 SUBSTRING(ISNULL(#tresultearnings.pono, '')+SPACE(10), 1, 7),
 			 SUBSTRING(CONCAT(isnull(#tresultearnings.cattype, ' '), SPACE(10)), 1, 1), 
