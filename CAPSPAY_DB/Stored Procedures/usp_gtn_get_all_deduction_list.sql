@@ -56,7 +56,7 @@ AS
                            NULL,
                            NULL,
                            'GTN',
-                           MAX(CONCAT('Deduction calculation is aborted, SSN ', emp_master.ssn, ' has Deductions in invalid date range.')),
+                           (CONCAT('Deduction calculation is aborted, Timecard ', tch.Timecard_Header_Id, ' has union deductions with effective dates between the date range specified.')),
                            0,
                            GETDATE(),
                            MAX(inv.updated_by),
@@ -86,7 +86,7 @@ AS
            INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                 AND emp_type.is_deleted = 0
            INNER JOIN      Capspay.Hg_Union_Contract_Deduction un_ded ON proj_emp.union_contract_id = un_ded.union_contract_id
-                                                                         AND COALESCE(un_ded.effective_date, '2001-01-01') >= tcg.work_start_date
+                                                                         AND COALESCE(un_ded.effective_date, '2001-01-01') > tcg.work_start_date
                                                                          AND COALESCE(un_ded.effective_date, '2001-01-01') <= tcg.work_end_date
                                                                          AND (COALESCE(un_ded.pay_cycle, '') = ''
                                                                                OR COALESCE(un_ded.pay_cycle, '') = 'AP'
