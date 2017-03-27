@@ -118,6 +118,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.client.clientbillingcontact.ClientBillingContactDetail',
               'CapsPay.view.adminview.client.clientfees.ClientFee',
               'CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickTimeAccrualRules',
+              'CapsPay.view.adminview.client.clientbankinginformation.ClientBankingInformation',
 			  
 			   /*OT rules view*/
               'CapsPay.view.adminview.rules.otrules.OtRule',
