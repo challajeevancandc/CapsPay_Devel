@@ -69,7 +69,8 @@ public class ClientHeaderComboDto implements Serializable {
 	private String feinNumber;
 	private Integer invoiceGroupCount;
 	private Integer isHasOutstandingBalance;
-
+	private Integer isACHDebitConsolidateToOneTransaction;
+	private Integer isACHDebitSpecialRequirements;
 	
 	
 	public Long getCostGroupId() {
@@ -568,5 +569,20 @@ public class ClientHeaderComboDto implements Serializable {
 		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
+	public Integer getIsACHDebitConsolidateToOneTransaction() {
+		return isACHDebitConsolidateToOneTransaction;
+	}
+
+	public void setIsACHDebitConsolidateToOneTransaction(Integer isACHDebitConsolidateToOneTransaction) {
+		this.isACHDebitConsolidateToOneTransaction = isACHDebitConsolidateToOneTransaction;
+	}
+
+	public Integer getIsACHDebitSpecialRequirements() {
+		return isACHDebitSpecialRequirements;
+	}
+
+	public void setIsACHDebitSpecialRequirements(Integer isACHDebitSpecialRequirements) {
+		this.isACHDebitSpecialRequirements = isACHDebitSpecialRequirements;
+	}
 	
 }

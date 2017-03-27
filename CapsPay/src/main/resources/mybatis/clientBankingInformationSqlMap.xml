@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientBankingInformationSqlMap">
+     <select id="getClientBankingInformationList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientBankingInformationDto">
+		SELECT    cb.client_bank_id AS Clientbankinginformationid,
+		          cb.client_id AS Clientid,
+		          cb.is_active AS Isactive,
+		          cb.bank_name AS Bankname,
+		          cb.bank_route AS Bankroute,
+		          cb.bank_acct AS Bankaccount,
+		          cb.acct_type AS Accounttype,
+		          cb.sequence AS Sequence,
+		          cb.limit_amount AS Limitamount,
+		          cb.prenote_status AS Prenotestatus,
+		          cb.prenote_status_date AS Prenotestatusdate,
+		          cb.comments AS Comments,
+		          cb.is_deleted AS Deleted,
+		          cb.update_count AS Updatecount,
+		          cb.updated_on AS Updatedatetime,
+		          cb.updated_by AS Updateuser,
+		          su.user_id AS Userid
+		FROM      capspay.cl_client_bank cb
+		LEFT JOIN capspay.sys_security_user su ON su.security_user_id = cb.updated_by
+		                                          AND su.is_deleted = 0
+		WHERE     cb.client_id = #{clientId}
+		          AND cb.is_deleted = 0
+		ORDER     BY  cb.sequence ASC; 
+
+    </select>
+    
+    <update id="updateACHDebitInClient" parameterType="java.util.Map">
+      UPDATE capspay.cl_client
+      SET	ach_debit_consolidate_to_one_transaction = #{isACHDebitConsolidateToOneTransaction},
+      		ach_debit_special_requirements = #{isACHDebitSpecialRequirements}
+      WHERE client_id = #{clientId}
+    </update>
+</mapper>
