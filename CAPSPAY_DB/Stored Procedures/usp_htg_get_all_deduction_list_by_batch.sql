@@ -7,8 +7,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_all_deduction_list_by_batch] @P_Batch_Id           BIGINT,
-                                                                    @P_Timecard_Header_Id BIGINT,
-                                                                    @P_Pay_Date           DATE
+                                                                     @P_Timecard_Header_Id BIGINT,
+                                                                     @P_Pay_Date           DATE
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -21,65 +21,96 @@ AS
 
           DECLARE @V_Invalid_Hrc_Deductions INT = 0;
 
-          SELECT @V_Invalid_Hrc_Deductions = COUNT(*)
-          FROM   (SELECT          (un_ded.union_contract_deduction_id)
-                  FROM            Capspay.Tc_Timecard_Header tch
-                  INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-                                                         AND tch.batch_id = @P_Batch_Id
-                                                         AND pb.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-                                                             AND proj.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
-                                                          AND cl.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                 AND tcd.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                   AND tcd.timecard_day_id = tcg.timecard_day_id
-                                                                   AND tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = ISNULL(tcg.project_employee_id, tch.project_employee_id)
-                                                                          AND proj_emp.is_deleted = 0
-                  INNER JOIN      Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
-                                                                AND proj_emp.is_deleted = 0
-                  INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
-                                                                 AND cl.eor_id = emp.eor_id
-                                                                 AND emp.is_deleted = 0
-                  INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
-                                                                       AND emp_type.is_deleted = 0
-                  INNER JOIN      Capspay.Hg_Union_Contract_Deduction un_ded ON proj_emp.union_contract_id = un_ded.union_contract_id
-                                                                                AND COALESCE(un_ded.effective_date, '2001-01-01') <= tcg.work_end_date
-                                                                                AND COALESCE(un_ded.effective_date, '2001-01-01') >= tcg.work_start_date
-                                                                                AND (COALESCE(un_ded.pay_cycle, '') = ''
-                                                                                      OR COALESCE(un_ded.pay_cycle, '') = 'AP'
-                                                                                      OR COALESCE(un_ded.pay_cycle, '') = 'C'
-                                                                                      OR COALESCE(un_ded.pay_cycle, '') = 'PC'
-                                                                                      OR COALESCE(un_ded.pay_cycle, '') = emp.pay_frequency)
-                                                                                AND un_ded.is_deleted = 0
-																AND un_ded.Is_Active = 1
-                  INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_ded.union_contract_id = un_cont.union_contract_id
-                                                                       AND ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                                       AND un_cont.is_deleted = 0
-                  INNER JOIN      Capspay.Ax_Union_Local un ON un_cont.union_local_id = un.union_local_id
-                                                               AND un.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                                AND tcha.is_deleted = 0
-                  WHERE           pb.batch_id = @P_Batch_Id
-                                  AND tch.timecard_header_id = @P_Timecard_Header_Id
-                                  AND tch.is_deleted = 0
-                                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
-                                  AND tcg.work_start_date != tcg.work_end_date
-                                  AND ISNULL(tch.timecard_type_id, 0) = 5
-                  GROUP           BY
-                   emp.eor_employee_id,
-                   tch.timecard_header_id,
-                   un_cont.union_contract_id,
-                   un_ded.deduction_type_id,
-                   un_ded.union_contract_deduction_id,
-                   COALESCE(un_ded.effective_date, '2001-01-01')) a
+          INSERT INTO CapsPay.Tc_Timecard_Msgs
+                      (batch_id,
+                       timecard_header_id,
+                       ssn,
+                       created_on,
+                       process_type,
+                       severity,
+                       compute_msg,
+                       is_deleted,
+                       updated_by)
+          (SELECT          DISTINCT
+                           @P_Batch_Id,-- Batch_Id - bigint
+                           @P_Timecard_Header_Id,-- Timecard_Header_Id - bigint
+                           NULL,-- SSN - varchar(10)
+                           GETDATE(),-- Created_On - datetime
+                           'HTG',-- Process_Type - varchar(10)
+                           'E',-- Severity - varchar(3)
+                           'Deduction calculation is aborted, union deductions have effective dates between the date range specified.',
+                           0,-- Is_Deleted - smallint
+                           MAX(tch.updated_by) -- Updated_By - int
+           FROM            Capspay.Tc_Timecard_Header tch
+           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                  AND tch.batch_id = @P_Batch_Id
+                                                  AND pb.is_deleted = 0
+           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                      AND proj.is_deleted = 0
+           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
+                                                   AND cl.is_deleted = 0
+           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                          AND tcd.is_deleted = 0
+           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                            AND tcd.timecard_day_id = tcg.timecard_day_id
+                                                            AND tcg.is_deleted = 0
+           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = ISNULL(tcg.project_employee_id, tch.project_employee_id)
+                                                                   AND proj_emp.is_deleted = 0
+           INNER JOIN      Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
+                                                         AND proj_emp.is_deleted = 0
+           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
+                                                          AND cl.eor_id = emp.eor_id
+                                                          AND emp.is_deleted = 0
+           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+                                                                AND emp_type.is_deleted = 0
+           INNER JOIN      Capspay.Hg_Union_Contract_Deduction un_ded ON proj_emp.union_contract_id = un_ded.union_contract_id
+                                                                         AND COALESCE(un_ded.effective_date, '2001-01-01') <= tcg.work_end_date
+                                                                         AND COALESCE(un_ded.effective_date, '2001-01-01') > tcg.work_start_date
+                                                                         AND (COALESCE(un_ded.pay_cycle, '') = ''
+                                                                               OR COALESCE(un_ded.pay_cycle, '') = 'AP'
+                                                                               OR COALESCE(un_ded.pay_cycle, '') = 'C'
+                                                                               OR COALESCE(un_ded.pay_cycle, '') = 'PC'
+                                                                               OR COALESCE(un_ded.pay_cycle, '') = emp.pay_frequency)
+                                                                         AND un_ded.is_deleted = 0
+                                                                         AND un_ded.is_active = 1
+           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_ded.union_contract_id = un_cont.union_contract_id
+                                                                AND ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                                AND un_cont.is_deleted = 0
+           INNER JOIN      Capspay.Ax_Union_Local un ON un_cont.union_local_id = un.union_local_id
+                                                        AND un.is_deleted = 0
+           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                         AND tcha.is_deleted = 0
+           WHERE           pb.batch_id = @P_Batch_Id
+                           AND tch.timecard_header_id = @P_Timecard_Header_Id
+                           AND tch.is_deleted = 0
+                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+                           AND tcg.work_start_date != tcg.work_end_date
+                           AND ISNULL(tch.timecard_type_id, 0) = 5
+           GROUP           BY
+            emp.eor_employee_id,
+            tch.timecard_header_id,
+            un_cont.union_contract_id,
+            un_ded.deduction_type_id,
+            un_ded.union_contract_deduction_id,
+            COALESCE(un_ded.effective_date, '2001-01-01'))
+
+          SET @V_Invalid_Hrc_Deductions = @@ROWCOUNT
 
           IF @V_Invalid_Hrc_Deductions > 0
-            SELECT 'Deduction calculation is aborted, deductions are in invalid date Range.' AS errorMessage
+            BEGIN
+                SELECT 'Deduction calculation is aborted, Union Deductions have effective dates between the date range specified.' AS errorMessage
+
+                -- Mark TC as Errored
+                UPDATE CapsPay.Tc_Timecard_Header
+                SET    is_calc_error = 1
+                WHERE  timecard_header_id = @P_Timecard_Header_Id
+            END
           ELSE
             BEGIN
+                UPDATE CapsPay.Tc_Timecard_Header
+                SET    is_calc_error = 0
+                WHERE  timecard_header_id = @P_Timecard_Header_Id
+
                 IF OBJECT_ID('tempdb..#tmp_eoremp_deds') IS NOT NULL
                   DROP TABLE #tmp_eoremp_deds
 
