@@ -1,4 +1,4 @@
-ALTER PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
                                                            @P_Work_State         VARCHAR(50),
                                                            @P_Office             TINYINT,
                                                            @P_Client_Ids         VARCHAR(Max),
@@ -246,7 +246,8 @@ AS
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_address_res_id = Emp_addr.eor_employee_address_id
+              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.Eor_Employee_Id = emp_addr.Eor_Employee_Id
+			                                                         AND emp_addr.Is_Latest=1 AND emp_addr.Addr_Type='P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
@@ -330,7 +331,8 @@ AS
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_address_res_id = Emp_addr.eor_employee_address_id
+              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.Eor_Employee_Id = emp_addr.Eor_Employee_Id
+			                                                         AND emp_addr.Is_Latest=1 AND emp_addr.Addr_Type='P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
@@ -415,7 +417,8 @@ AS
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_address_res_id = Emp_addr.eor_employee_address_id
+              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.Eor_Employee_Id = emp_addr.Eor_Employee_Id
+			                                                         AND emp_addr.Is_Latest=1 AND emp_addr.Addr_Type='P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tch.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
