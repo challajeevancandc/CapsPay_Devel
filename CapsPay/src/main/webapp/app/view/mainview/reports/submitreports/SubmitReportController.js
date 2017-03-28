@@ -1694,7 +1694,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			// Generic Text
 			if (me.lookupReference('txtGeneric' + i) != null) {
 				if (me.lookupReference('txtGeneric' + i).getValue() != '') {
-					params.add(name, me.lookupReference('txtGeneric' + i).getValue());
+					if (name == 'pInvoice') {
+						params.add(name + '_from', me.lookupReference('txtGeneric' + i).getValue());
+						params.add(name + '_to', me.lookupReference('txtGeneric' + i).getValue());
+					} else {
+						params.add(name, me.lookupReference('txtGeneric' + i).getValue());
+					}
 				} else {
 					params.add(name, null);
 				}
