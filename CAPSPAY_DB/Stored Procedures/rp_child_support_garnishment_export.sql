@@ -1,6 +1,6 @@
 CREATE PROCEDURE Capspay.rp_child_support_garnishment_export (@P_Client_Id         INT,
-                                                              @P_Invoice_Date_From DATE,
-                                                              @P_Invoice_Date_To   DATE,
+                                                              @P_Check_Date_From DATE,
+                                                              @P_Check_Date_To   DATE,
                                                               @P_Rpt_Format        VARCHAR(10),
                                                               @P_User_Id           INT,
                                                               @P_Eor_Id            TINYINT)
@@ -15,11 +15,11 @@ AS
         WHERE  eor_id = @P_Eor_Id
                AND is_deleted = 0)
       DECLARE @V_Profile_Name VARCHAR(100)=(SELECT UPPER(@V_Eor_Name) + '_'
-               + LEFT(DATENAME(Month, @P_Invoice_Date_From), 3)
-               + CONVERT(VARCHAR, format(DAY(@P_Invoice_Date_From), '00'))
+               + LEFT(DATENAME(Month, @P_Check_Date_From), 3)
+               + CONVERT(VARCHAR, format(DAY(@P_Check_Date_From), '00'))
                + '_'
-               + LEFT(DATENAME(Month, @P_Invoice_Date_To), 3)
-               + CONVERT(VARCHAR, format(DAY(@P_Invoice_Date_To), '00')))
+               + LEFT(DATENAME(Month, @P_Check_Date_To), 3)
+               + CONVERT(VARCHAR, format(DAY(@P_Check_Date_To), '00')))
 
       IF OBJECT_ID('tempdb..#tmp_garnishment') IS NOT NULL
         DROP TABLE #tmp_garnishment
@@ -61,7 +61,7 @@ AS
       WHERE      pd.is_deleted = 0
                  AND ig.eor_id = @P_Eor_Id
                  AND garn.garnishment_type_id = 5
-                 AND ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                 AND ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
                  AND (@P_Client_Id IS NULL
                        OR ig.client_id = @P_Client_Id)
 	 GROUP BY garn.state,
