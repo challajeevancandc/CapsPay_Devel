@@ -1,0 +1,1 @@
+UPDATE CapsPay.Rp_Report_Param SET Param_Id=9 WHERE Param_Id=8 AND Report_Id=(SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_CHILD_SUPPORT_GARNISHMENT_EXPORT') AND Is_Deleted=0
