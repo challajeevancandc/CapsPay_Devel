@@ -218,7 +218,7 @@ AS
                          sched_occ.description AS occ_description
               FROM       Capspay.Tc_Timecard_Gross tcg
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           AND tch.is_deleted = 0
+                                                           AND tch.is_deleted = 0 AND tcg.Is_Deleted=0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -257,7 +257,7 @@ AS
                          sched_occ.description AS occ_description
               FROM       Capspay.Tc_Expense tce
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
-                                                           AND tch.is_deleted = 0
+                                                           AND tch.is_deleted = 0 AND tce.Is_Deleted=0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -296,7 +296,7 @@ AS
                          sched_occ.description AS occ_description
               FROM       Capspay.Tc_Other_Pay tco
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
-                                                           AND tch.is_deleted = 0
+                                                           AND tch.is_deleted = 0 AND tco.Is_Deleted=0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -492,7 +492,7 @@ AS
                                 gross_lines.occ_description,
                                 gross_lines.pay_amount
                          FROM   #tmp_gross_lines gross_lines
-                         WHERE  gross_lines.is_regular_pay = 1
+                         WHERE  gross_lines.is_regular_pay = 1 AND gross_lines.description = 'DOUBLE-TIME'
                          UNION
                          -- meal penalty
                          SELECT gross_lines.idclient,
