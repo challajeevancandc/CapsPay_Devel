@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-alter PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
+CREATE PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
                                                    @P_Proj_Name_From        VARCHAR(100),
@@ -34,6 +34,8 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       /*
+ #2361: AR Automation to Oracle
+ #2552: Capspay AR Invoice to Oracle
 
 select count(*), pay_date from capspay.pr_invoice_group where is_sent_to_accounting = 1 and is_deleted = 0 group by pay_date order by pay_date
 
