@@ -19,6 +19,7 @@ CREATE PROCEDURE [capspay].[rp_ap_interface_to_oracle] (@P_Office_Id_From       
                                                    @P_User_Id               INT)
 AS
   BEGIN
+  /* #2818: AP Interface Capspay to Oracle Automation */
        DECLARE @P_Work_Start_Date_From  DATE,  
 		@P_Work_Start_Date_To    DATE;
 
@@ -27,94 +28,95 @@ AS
 
       /*
 
+DECLARE @RC int
+DECLARE @P_Office_Id_From int
+DECLARE @P_Client_Name_From varchar(100)
+DECLARE @P_Client_Name_To varchar(100)
+DECLARE @P_Proj_Name_From varchar(100)
+DECLARE @P_Proj_Name_To varchar(100)
+DECLARE @P_Invoice_Group_Id_From int
+DECLARE @P_Invoice_Group_Id_To int
+DECLARE @P_Invoice_Number_From bigint
+DECLARE @P_Invoice_Number_To bigint
+DECLARE @P_Batch_Id_From int
+DECLARE @P_Batch_Id_To int
+DECLARE @P_Invoice_Date_From date = '2016-12-01'
+DECLARE @P_Invoice_Date_To date= '2016-12-31'
+DECLARE @P_Check_Date_From date
+DECLARE @P_Check_Date_To date
+DECLARE @P_Invoice_State smallint
+DECLARE @P_Order_By varchar(100)
+DECLARE @P_Eor_Id tinyint = 1
+DECLARE @P_User_Id int = 707
+
+EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle] 
+   @P_Office_Id_From
+  ,@P_Client_Name_From
+  ,@P_Client_Name_To
+  ,@P_Proj_Name_From
+  ,@P_Proj_Name_To
+  ,@P_Invoice_Group_Id_From
+  ,@P_Invoice_Group_Id_To
+  ,@P_Invoice_Number_From
+  ,@P_Invoice_Number_To
+  ,@P_Batch_Id_From
+  ,@P_Batch_Id_To
+  ,@P_Invoice_Date_From
+  ,@P_Invoice_Date_To
+  ,@P_Check_Date_From
+  ,@P_Check_Date_To
+  ,@P_Invoice_State
+  ,@P_Order_By
+  ,@P_Eor_Id
+  ,@P_User_Id
+GO
+
 
      
       */
-      CREATE TABLE #rp_invoice_to_am
+      CREATE TABLE #rp_invoice
         (
-           [is_virtual_office]         [INT] NULL,
-           [process_center_name]       [CHAR](45) NULL,
-           [addr_line_1]               [CHAR](50) NULL,
-           [addr_line_2]               [CHAR](50) NULL,
-           [addr_city]                 [CHAR](50) NULL,
-           [addr_state]                [CHAR](15) NULL,
-           [addr_zip]                  [CHAR](10) NULL,
-           [addr_country]              [CHAR](25) NULL,
-           [phone]                     [CHAR](20) NULL,
-           [fax]                       [CHAR](20) NULL,
-           [email]                     [VARCHAR](100) NULL,
-           [remit_process_center_name] [CHAR](45) NULL,
-           [remit_addr_line_1]         [CHAR](45) NULL,
-           [remit_addr_line_2]         [CHAR](45) NULL,
-           [remit_addr_city]           [CHAR](45) NULL,
-           [remit_addr_state]          [CHAR](15) NULL,
-           [remit_addr_zip]            [CHAR](10) NULL,
-           [remit_country]             [CHAR](25) NULL,
-           [remit_phone]               [CHAR](20) NULL,
-           [remit_fax]                 [CHAR](20) NULL,
-           [remit_email]               [CHAR](35) NULL,
-           [idclient]                  [INT] NULL,
-           [am_customer_num]           [CHAR](15) NULL,
-           [client_name]               [VARCHAR](100) NULL,
-           [ccompany2]                 [VARCHAR] (100) NULL,
-           [cpcustno]                  [CHAR] (15) NULL,
-           [client_parent_id]          INT NULL,
-           [ccurrcode]                 [CHAR] (3) NULL,
-           [client_type]               [CHAR](20) NULL,
-           [billto_addr_line_1]        [CHAR](50) NULL,
-           [billto_addr_line_2]        [CHAR](50) NULL,
-           [billto_addr_city]          [CHAR](50) NULL,
-           [billto_addr_state]         [CHAR](15) NULL,
-           [billto_addr_zip]           [CHAR](10) NULL,
-           [billto_addr_country]       [CHAR](25) NULL,
-           [billto_contact]            [CHAR](100) NULL,
-           [proj_name]                 [VARCHAR](45) NULL,
-           [job_number]                [VARCHAR](45) NULL,
-           [idproject]                 [INT] NULL,
-           [idinvoice_group]           [INT] NULL,
-           [pay_date]                  [DATETIME] NULL,
-           [idinvoice]                 [INT] NULL,
-           [invoice_num]               [CHAR](10) NULL,
-           [invoice_title]             [CHAR](100) NULL,
+           [accountmate_db]            [VARCHAR](45) NULL,
+		   [invoice_num]               [CHAR](10) NULL,
+		   [ar_date]                  [DATETIME] NULL,
            [min_work_date]             [DATETIME] NULL,
            [max_work_date]             [DATETIME] NULL,
-           [taxable_gross]             [MONEY] NULL,
-           [taxable_vacation]          [MONEY] NULL,
-           [taxable_holiday]           [MONEY] NULL,
-           [corporate_gross]           [MONEY] NULL,
-           [corporate_vacation]        [MONEY] NULL,
-           [corporate_holiday]         [MONEY] NULL,
-           [total_gross]               [MONEY] NULL,
-           [total_billed]              [MONEY] NULL,
-           [vacation_paid]             [MONEY] NULL,
-           [holiday_accrued]           [MONEY] NULL,
-           [username]                  [CHAR](100) NULL,
-           [aggregate_by]              [CHAR](100) NULL,
-           [logo_path]                 [CHAR](200) NULL,
-           [comment]                   [VARCHAR](Max) NULL,
-           [rev_mask]                  [CHAR](30) NULL,
-           [exp_mask]                  [CHAR](30) NULL,
-           [rev_mask_corp]             [CHAR](30) NULL,
-           [exp_mask_corp]             [CHAR](30) NULL,
-           [ideor]                     [INT] NULL,
-           [accountmate_db]            [VARCHAR](45) NULL,
-           [idproduct_line]            [INT] NULL,
-           [acct_mask]                 [CHAR](30) NULL,
-           [due_date]                  [DATETIME] NULL,
-           [credit_terms]              [CHAR](15) NULL,
-           [credit_limit]              [DECIMAL](18, 2) NULL,
-           [batches]                   [VARCHAR](Max) NULL,
-           [sbatches]                  [VARCHAR](Max) NULL,
-           [idoffice]                  [INT] NULL,
-           [product_line]              [VARCHAR] (10) NULL,
            [cc_prodco]                 [INT] NULL,
            [cc_project]                [INT] NULL,
-           [pr_num]                    [INT] NULL,
-           [pr_name]                   [VARCHAR] (50) NULL,
-           [mj_num]                    [INT] NULL,
-           [mj_name]                   [VARCHAR] (50) NULL,
-           [ms_num]                    [INT] NULL,
-           [ms_name]                   [VARCHAR] (50) NULL
+           [am_customer_num]           [CHAR](15) NULL,
+           [Invoice_group]           [INT] NULL,
+           [Batch]                  [BIGINT] NULL,
+           [Proj_Name]                 [VARCHAR](45) NULL,
+           [Client_Name]               [VARCHAR](100) NULL,
+           [remit_Process_Center_Name] [CHAR](45) NULL,
+           [client_type]               [CHAR](20) NULL,
+           [TYPE]                      [CHAR](20) NULL,
+		   [Employee_Name]             [VARCHAR](100) NULL,
+		   [SSN]                       [VARCHAR](11) NULL,
+		   [Amount]                    [DECIMAL](18, 2) NULL,
+		   [Vendor_No]                 [VARCHAR] (15) NULL,
+		   [Vendor_Name]               [VARCHAR] (50) NULL,
+		   [Vendor_No2]                [VARCHAR] (15) NULL,
+		   [Vendor_Name2]              [VARCHAR] (50) NULL,
+		   [Additional_Info]           [CHAR](45) NULL,
+           [state]         [CHAR](15) NULL,
+           [lia_gl_acct]                  [CHAR](30) NULL,
+           [exp_gl_acct]                  [CHAR](30) NULL,
+		   [eor_id]					INT NULL,
+		   [invoice_group_id]			BIGINT NULL,
+		   [pay_sheet_id]				BIGINT NULL,
+		   [eor_employee_id]			BIGINT NULL,
+		   [check_number]				BIGINT NULL,
+		   [timecard_deduction_id]	BIGINT NULL,
+		   [ps_deduction_id]			BIGINT NULL,
+		   [ps_eor_tax_id]			BIGINT NULL,
+		   [timecard_billing_tax_id]	BIGINT NULL,
+		   [timecard_billing_deduction_id]	BIGINT NULL,
+		   [timecard_billing_workers_comp_id]	BIGINT NULL,
+		   [eor_employee_minor_trust_fund_id]	BIGINT NULL,
+		   [Eor_Employee_Garnishment_Id] BIGINT NULL,
+		   [Eor_Employee_Deduction_Id] BIGINT NULL,
+		   [tc_fringe_id]	BIGINT NULL
         );
 
       IF @P_Invoice_State IS NULL
@@ -321,7 +323,155 @@ AS
 	) detail
    ORDER BY invoice_group_id, check_number
 
-   SELECT * FROM #tmp_detail;
+   INSERT INTO #rp_invoice (eor_id, invoice_group_id, pay_sheet_id, eor_employee_id, check_number, timecard_deduction_id, ps_deduction_id, eor_employee_minor_trust_fund_id, amount, TYPE)
+   SELECT eor_id, invoice_group_id, pay_sheet_id, eor_employee_id, check_number, timecard_deduction_id, ps_deduction_id, eor_employee_minor_trust_fund_id, amount, 'TRUST'
+   FROM #tmp_detail;
+
+
+
+   UPDATE #rp_invoice
+   SET
+		#rp_invoice.min_work_date = min_work_start_date,
+		#rp_invoice.max_work_date = max_work_start_date
+	FROM #rp_invoice
+	JOIN
+	( 
+    SELECT
+		ps.pay_sheet_id,
+		MIN(tcg.work_start_date) AS min_work_start_date,
+		MAX(tcg.work_start_date) AS max_work_start_date 
+	FROM #rp_invoice
+	JOIN CapsPay.pr_invoice_group ig
+	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
+		AND ig.is_deleted = 0
+	JOIN CapsPay.pr_invoice inv 
+		ON inv.invoice_group_id = ig.invoice_group_id
+			AND inv.is_deleted = 0
+	JOIN Capspay.pa_batch ba
+		ON inv.invoice_id = ba.invoice_id
+		AND ba.is_deleted = 0
+	JOIN Capspay.ps_pay_sheet ps
+		ON ps.invoice_group_id = ig.invoice_group_id
+			AND ps.is_deleted = 0
+	JOIN CapsPay.tc_timecard_header tch
+		ON tch.pay_sheet_id = ps.pay_sheet_id
+		AND tch.is_deleted = 0
+	JOIN CapsPay.tc_timecard_gross tcg
+		ON tch.timecard_header_id = tcg.timecard_header_id
+		AND tcg.is_deleted = 0
+	GROUP BY ps.pay_sheet_id
+	) agg
+	ON agg.Pay_Sheet_Id = #rp_invoice.pay_sheet_id;
+
+   UPDATE #rp_invoice
+   SET
+	#rp_invoice.accountmate_db = eor.Accountmate_Db,
+	#rp_invoice.invoice_num = inv.Invoice_Num,
+	#rp_invoice.AR_Date = ps.pay_date,
+	--#rp_invoice.min_work_date,
+	--#rp_invoice.max_work_date, 
+	#rp_invoice.CC_ProdCo = cli.CC_ProdCo,
+	#rp_invoice.CC_Project = proj.CC_Project,
+	#rp_invoice.invoice_group = ig.invoice_group_id,
+	#rp_invoice.am_customer_num = cli.am_customer_num,
+	#rp_invoice.Batch = ba.batch_id, 
+	#rp_invoice.Proj_Name = proj.Proj_Name, 
+	#rp_invoice.Client_Name = cli.client_name,
+	#rp_invoice.remit_Process_Center_Name = office.[Process_Center_Name],
+	#rp_invoice.client_type = ct.client_type , 
+	#rp_invoice.TYPE = CASE WHEN #rp_invoice.tc_fringe_id IS NOT NULL THEN 'PEN' WHEN #rp_invoice.eor_employee_minor_trust_fund_id IS NOT NULL THEN 'TRUST' WHEN #rp_invoice.ps_eor_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_workers_comp_id IS NOT NULL THEN 'WC' WHEN #rp_invoice.eor_employee_garnishment_id IS NOT NULL THEN 'GARN' WHEN #rp_invoice.timecard_deduction_id IS NOT NULL THEN 'DED' WHEN #rp_invoice.ps_deduction_id IS NOT NULL THEN 'DED' WHEN eor_employee_deduction_id IS NOT NULL THEN 'DED' END,
+	#rp_invoice.Employee_Name = CONCAT(eem.last_name, ' ', eem.first_name),
+	#rp_invoice.SSN = eem.ssn,
+-- 	#rp_invoice.Amount,
+	#rp_invoice.Vendor_No = COALESCE(vend.[Am_Vendor_No], ''),
+	#rp_invoice.Vendor_Name = COALESCE(vend.[Vendor_Name], ''),
+	#rp_invoice.Vendor_No2 = COALESCE(vend2.[Am_Vendor_No], ''),
+	#rp_invoice.Vendor_Name2= COALESCE(vend2.[Vendor_Name], ''),
+	#rp_invoice.Additional_Info = COALESCE(mtf.[Account_Number], ''),
+	#rp_invoice.State = COALESCE(mtf.[State], ''),
+	#rp_invoice.Lia_Gl_Acct = COALESCE(gl.[Gl_Acct], ''),
+	#rp_invoice.Exp_Gl_Acct = COALESCE(gl.[Gl_Acct], '')
+	FROM #rp_invoice
+	JOIN CapsPay.pr_invoice_group ig
+	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
+		AND ig.is_deleted = 0
+	JOIN CapsPay.pr_invoice inv 
+		ON inv.invoice_group_id = ig.invoice_group_id
+			AND inv.is_deleted = 0
+	JOIN Capspay.pa_batch ba
+		ON inv.invoice_id = ba.invoice_id
+		AND ba.is_deleted = 0
+	JOIN Capspay.ps_pay_sheet ps
+		on ps.invoice_group_id = ig.invoice_group_id
+		and ps.is_deleted = 0
+	JOIN CapsPay.tc_timecard_header tch
+		ON tch.pay_sheet_id = ps.pay_sheet_id
+		AND tch.is_deleted = 0
+	JOIN CapsPay.cl_project proj
+		ON proj.project_id = ba.project_id
+		AND proj.is_deleted = 0
+	JOIN Capspay.cl_client cli
+		ON proj.client_id = cli.client_id
+		AND cli.is_deleted = 0
+	join capspay.Cl_Client_Type ct (NOLOCK)
+		on cli.client_type_id = ct.Client_Type_Id
+		and ct.is_deleted = 0
+	JOIN capspay.hg_contract_type con (NOLOCK)
+		ON proj.Contract_Type_Id = con.contract_type_id
+		AND con.is_deleted = 0
+	JOIN [CapsPay].Ax_Office office 
+		ON ba.office_id = office.office_id
+             AND office.is_deleted = 0
+	JOIN CapsPay.aa_eor eor
+		ON eor.eor_id = ig.eor_id
+		AND eor.is_deleted = 0
+	JOIN Capspay.eo_eor_employee ee
+		ON ee.eor_employee_id = #rp_invoice.eor_employee_id
+		AND ee.is_deleted = 0
+	JOIN Capspay.eo_eor_employee_master eem
+		ON ee.eor_employee_master_id = eem.eor_employee_master_id
+		AND eem.is_deleted = 0
+    LEFT JOIN [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] mtf
+		ON #rp_invoice.[Eor_Employee_Minor_Trust_Fund_Id] = mtf.[Eor_Employee_Minor_Trust_Fund_Id]
+		and mtf.is_deleted = 0
+	LEFT JOIN [CapsPay].[Pr_Vendor] vend
+		ON vend.[Pr_Vendor_Id] = mtf.[Pr_Vendor_Id]
+		and vend.is_deleted = 0
+	LEFT JOIN [CapsPay].[Pr_Vendor] vend2
+		ON vend2.[Pr_Vendor_Id] = mtf.[Pr_Vendor2_Id]
+		and vend2.is_deleted = 0
+    LEFT JOIN CapsPay.su_minor_trust gl ON  mtf.state = gl.state
+		;
+
+   SELECT * FROM #rp_invoice;
+
+   SELECT accountmate_db,
+	invoice_num,
+	AR_Date,
+	min_work_date,
+	max_work_date, 
+	CC_ProdCo,
+	CC_Project,
+	am_customer_num,
+	Invoice_group,
+	Batch, 
+	Proj_Name, 
+	Client_Name,
+	remit_Process_Center_Name,
+	client_type, 
+	TYPE,
+	Employee_Name,
+	SSN,
+	Amount,
+	Vendor_No,
+	Vendor_Name,
+	Vendor_No2,
+	Vendor_Name2,
+	Additional_Info,
+	State,
+	Lia_Gl_Acct,
+	Exp_Gl_Acct
+	FROM #rp_invoice;
 
 	/*
   GROUP  BY
