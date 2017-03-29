@@ -1,6 +1,8 @@
 CREATE VIEW Capspay.Vw_invoice_subtotal
 AS
+-- #2361: AR Automation to Oracle
 -- select sum(amount) from Capspay.Vw_invoice_subtotal where invoice_num = 1000657689
+-- select * from Capspay.Vw_invoice_subtotal where invoice_num = 1000657968
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
@@ -219,4 +221,82 @@ AS
 	ig.pay_date,
     inv.invoice_num,
     ba.batch_id
+  UNION ALL
+  SELECT ig.eor_id,
+         ig.invoice_group_id,
+		 ig.pay_date,
+         inv.invoice_num,
+         ba.batch_id,
+         SUM(bf.amount) AS amount,
+         SUBSTRING(concat('billing_batch_fees', SPACE(20)), 1, 20) AS record_type,
+         1 AS Invoice,
+         0 AS Paycheck
+  FROM   Capspay.Pr_Invoice_Group ig
+  JOIN   Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                   AND ig.is_deleted = 0
+                                   AND inv.is_deleted = 0
+  JOIN   Capspay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+                                AND ba.is_deleted = 0
+  JOIN   Capspay.Pa_Batch_Fee bf ON ba.batch_id = bf.batch_id
+                                           AND bf.is_deleted = 0
+  GROUP  BY
+    ig.eor_id,
+    ig.invoice_group_id,
+	ig.pay_date,
+    inv.invoice_num,
+    ba.batch_id
+  UNION ALL
+  SELECT ig.eor_id,
+         ig.invoice_group_id,
+		 ig.pay_date,
+         inv.invoice_num,
+         ba.batch_id,
+         SUM(bb.amount) AS amount,
+         SUBSTRING(concat('billing_batch_billing', SPACE(20)), 1, 20) AS record_type,
+         1 AS Invoice,
+         0 AS Paycheck
+  FROM   Capspay.Pr_Invoice_Group ig
+  JOIN   Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                   AND ig.is_deleted = 0
+                                   AND inv.is_deleted = 0
+  JOIN   Capspay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+                                AND ba.is_deleted = 0
+  JOIN   Capspay.Pa_Batch_Billing bb ON ba.batch_id = bb.batch_id
+                                           AND bb.is_deleted = 0
+  GROUP  BY
+    ig.eor_id,
+    ig.invoice_group_id,
+	ig.pay_date,
+    inv.invoice_num,
+    ba.batch_id
+  UNION ALL
+  -- select * from capspay.pa_batch_deduction;
+  SELECT ig.eor_id,
+         ig.invoice_group_id,
+		 ig.pay_date,
+         inv.invoice_num,
+         ba.batch_id,
+         -SUM(ISNULL(bd.Calc_Rate, 0)) AS amount,
+         SUBSTRING(concat('billing_batch_billing', SPACE(20)), 1, 20) AS record_type,
+         1 AS Invoice,
+         0 AS Paycheck
+  FROM   Capspay.Pr_Invoice_Group ig
+  JOIN   Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                   AND ig.is_deleted = 0
+                                   AND inv.is_deleted = 0
+  JOIN   Capspay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+                                AND ba.is_deleted = 0
+  JOIN   Capspay.Pa_Batch_Deduction bd ON ba.batch_id = bd.batch_id
+                                           AND bd.is_deleted = 0
+  GROUP  BY
+    ig.eor_id,
+    ig.invoice_group_id,
+	ig.pay_date,
+    inv.invoice_num,
+    ba.batch_id
+
+
+
+
+
 

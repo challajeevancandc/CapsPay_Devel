@@ -1,5 +1,6 @@
 CREATE VIEW CapsPay.Vw_Invoice_Summary
 AS
+-- #2361: AR Automation to Oracle
 -- select * from Capspay.Vw_invoice_summary where invoice_num = 1000657689
 	SELECT 
 		cli.cc_prodco, MIN(proj.cc_project) AS cc_project, cli.client_name, 
@@ -18,4 +19,5 @@ AS
 	LEFT JOIN Capspay.Cl_Client_Billing_Contact cbc
 		ON cli.client_id = cbc.client_id
 		AND cbc.is_deleted = 0
+		AND cbc.Addr_Type = 'P'
 	GROUP BY cli.cc_prodco, cli.client_name, t.invoice_num, t.pay_date
