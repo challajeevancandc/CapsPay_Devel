@@ -1,6 +1,7 @@
 CREATE PROCEDURE CapsPay.rp_ar_ach_debit_summary
 AS
 BEGIN
+/* #2361: AR Automation to Oracle */
 DECLARE @invoice_list TABLE (invoice_num BIGINT);
 INSERT INTO @invoice_list (invoice_num) values (1000657689);
 INSERT INTO @invoice_list (invoice_num) values (1000656451);
