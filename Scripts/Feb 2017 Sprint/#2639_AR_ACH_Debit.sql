@@ -10,14 +10,12 @@ GO
 SET ANSI_PADDING ON
 GO
 
+
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client' AND COLUMN_NAME = 'ACH_Debit_Consolidate_To_One_Transaction')
-	ALTER TABLE capspay.cl_client ADD ACH_Debit_Consolidate_To_One_Transaction BIT DEFAULT (0);
+	ALTER TABLE capspay.cl_client ADD ACH_Debit_Consolidate_To_One_Transaction BIT NOT NULL CONSTRAINT Cl_Client_ACH_Debit_Consolidate_To_One_Transaction DEFAULT (0);
 
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client' AND COLUMN_NAME = 'ACH_Debit_Special_Requirements')
-	ALTER TABLE capspay.cl_client ADD ACH_Debit_Special_Requirements BIT DEFAULT (0);
-
-IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client' AND COLUMN_NAME = 'ACH_Debit_Consolidate_To_One_Transaction')
-	ALTER TABLE capspay.cl_client ADD ACH_Debit_Consolidate_To_One_Transaction BIT DEFAULT (0);
+	ALTER TABLE capspay.cl_client ADD ACH_Debit_Special_Requirements BIT NOT NULL CONSTRAINT Cl_Client_ACH_Debit_Special_Requirements DEFAULT (0);
 
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Pr_Invoice' AND COLUMN_NAME = 'Credit_Terms')
 	ALTER TABLE CapsPay.Pr_Invoice ADD Credit_Terms VARCHAR(10) NULL DEFAULT '';
@@ -28,6 +26,11 @@ IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'Cap
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Pr_Invoice' AND COLUMN_NAME = 'Is_Payment_On_Hold')
 	ALTER TABLE CapsPay.Pr_Invoice ADD Is_Payment_On_Hold BIT DEFAULT (0);
 
+GO
+
+UPDATE capspay.cl_client SET ACH_Debit_Consolidate_To_One_Transaction = 0 WHERE ACH_Debit_Consolidate_To_One_Transaction IS NULL
+
+UPDATE capspay.cl_client SET ACH_Debit_Special_Requirements = 0 WHERE ACH_Debit_Special_Requirements IS NULL;
 
 
 GO
@@ -107,6 +110,7 @@ BEGIN
 		[Prenote_Status] [varchar](2) NULL,
 		[Prenote_Status_Date] DATE,
 		[Comments] [nvarchar](255) NULL,
+		[Sequence] [int] NULL DEFAULT ((10)),
 		[Is_Active] [bit] NULL  CONSTRAINT [DF_cl_client_bank_Is_Active]  DEFAULT ((1)),
 		[Is_Deleted] [bit] NULL CONSTRAINT [DF_cl_client_bank_Is_Deleted]  DEFAULT ((0)),
 		[Update_Count] [int] NULL CONSTRAINT [DF_cl_client_bank_Update_Count]  DEFAULT ((0)),
@@ -121,7 +125,10 @@ BEGIN
 	ALTER TABLE [CapsPay].[Cl_Client_Bank]  WITH NOCHECK ADD  CONSTRAINT [FK_cl_client_bank_client_id] FOREIGN KEY([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 	ALTER TABLE [CapsPay].[Cl_Client_Bank] CHECK CONSTRAINT [FK_cl_client_bank_client_id]
 END
+GO
 
+UPDATE [CapsPay].[Cl_Client_Bank] set is_active = 1, Sequence = 10 WHERE is_active IS NULL
+GO
 
 IF NOT EXISTS (SELECT 1 FROM capspay.aa_bank WHERE is_deleted = 0 AND bank_no = 'BOFA ACH' AND eor_id = 1)
 BEGIN
