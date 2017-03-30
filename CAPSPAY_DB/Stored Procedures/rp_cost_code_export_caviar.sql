@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER OFF
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER OFF
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From VARCHAR(50),
@@ -16,8 +16,8 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
 /*
-	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000663307',
-	@P_Invoice_Number_To  = '1000663307',
+	EXEC [CapsPay].[rp_cost_code_export_caviar] @P_Invoice_Number_From = '1000665093',
+	@P_Invoice_Number_To  = '1000665093',
 	@P_Rpt_Format = 'TXT',
 	@P_User_Id = 707,
 	@P_Eor_Id = 1; 
@@ -593,7 +593,8 @@ AS
 			 MAX(rate_abs) as rate_abs,
 			 MAX(rate_flag) as rate_flag,
 			 SUM(transaction_amount_2_abs) transaction_amount_2_abs,
-			 MAX(transaction_amount_2_flag) transaction_amount_2_flag
+			 MAX(transaction_amount_2_flag) transaction_amount_2_flag,
+			 work_date
       INTO   #tresultfringes
       FROM   #tresult
       WHERE  isnull((record_type), '') <> 'Earnings'
@@ -619,8 +620,49 @@ AS
              employee_state,
              employee_zip,
 			 employee_phone,
-			 employee_birthdate
+			 employee_birthdate,
+			 work_date
 
+	  ALTER TABLE #tresultearnings ADD transaction_cents CHAR(1);
+	  ALTER TABLE #tresultfringes ADD transaction_cents CHAR(1);
+	  UPDATE #tresultearnings SET transaction_cents = ISNULL(RIGHT(FORMAT(transaction_amount, '###,###,##0.00'), 1), 0)
+	  UPDATE #tresultfringes SET transaction_cents = ISNULL(RIGHT(FORMAT(transaction_amount, '###,###,##0.00'), 1), 0)
+
+	  UPDATE #tresultearnings SET transaction_amount_flag = transaction_cents;
+	  UPDATE #tresultfringes  SET transaction_amount_flag = transaction_cents;
+
+
+	  UPDATE #tresultearnings 
+	  SET transaction_amount_flag = 
+		CASE 
+			WHEN transaction_cents = 0 THEN '}'
+			WHEN transaction_cents = 1 THEN 'J'
+			WHEN transaction_cents = 2 THEN 'K'
+			WHEN transaction_cents = 3 THEN 'L'
+			WHEN transaction_cents = 4 THEN 'M'
+			WHEN transaction_cents = 5 THEN 'N'
+			WHEN transaction_cents = 6 THEN 'O'
+			WHEN transaction_cents = 7 THEN 'P'
+			WHEN transaction_cents = 8 THEN 'Q'
+			WHEN transaction_cents = 9 THEN 'R'
+		END
+	  WHERE transaction_amount < 0;
+
+	  UPDATE #tresultfringes
+	  SET transaction_amount_flag = 
+		CASE 
+			WHEN transaction_cents = 0 THEN '}'
+			WHEN transaction_cents = 1 THEN 'J'
+			WHEN transaction_cents = 2 THEN 'K'
+			WHEN transaction_cents = 3 THEN 'L'
+			WHEN transaction_cents = 4 THEN 'M'
+			WHEN transaction_cents = 5 THEN 'N'
+			WHEN transaction_cents = 6 THEN 'O'
+			WHEN transaction_cents = 7 THEN 'P'
+			WHEN transaction_cents = 8 THEN 'Q'
+			WHEN transaction_cents = 9 THEN 'R'
+		END
+	  WHERE transaction_amount < 0;
 
       SET @Swgv_Detline = '\t'; -- CAST(0 AS VARCHAR(8000))
       INSERT #texport
@@ -684,7 +726,8 @@ AS
         #tresultearnings.invoice_number,
         #tresultearnings.fringe_section_category,
         #tresultearnings.social_security,
-        #tresultearnings.tk1
+        #tresultearnings.tk1,
+		#tresultearnings.work_date
 
       INSERT #texport
              (record_order,
@@ -694,10 +737,10 @@ AS
 			 '"',
 			 LEFT(isnull(#tresultfringes.invoice_number, SPACE(10)) + SPACE(10), 10),
 			 (CASE
-             WHEN #tresultfringes.invoice_date IS NULL THEN
+             WHEN #tresultfringes.work_date IS NULL THEN
                SPACE(8)
              ELSE
-               LEFT(CONVERT(VARCHAR, #tresultfringes.invoice_date, 1)+SPACE(8), 8)
+               LEFT(CONVERT(VARCHAR, #tresultfringes.work_date, 1)+SPACE(8), 8)
              END), 
 			 SUBSTRING(CONCAT(ISNULL(#tresultfringes.pono, ''), SPACE(10)), 1, 7),
 			 SUBSTRING(CONCAT(isnull(#tresultfringes.cattype, ' '), SPACE(10)), 1, 1), 
@@ -716,8 +759,9 @@ AS
 			'000000000',
 			CASE WHEN isnull(#tresultfringes.transaction_amount, 0) < 0 THEN '}' ELSE '0' END,
 --			SUBSTRING(FORMAT(isnull(#tresultfringes.transaction_amount, 0), '000000000'), 1, 9),
-			RIGHT(CONCAT('0000000000', REPLACE(FORMAT(ISNULL(#tresultfringes.transaction_amount, 0), '000000000000.00'), '.', '')), 9),
-		    CASE WHEN isnull(#tresultfringes.transaction_amount, 0) < 0 THEN '}' ELSE '' END,
+			LEFT(RIGHT(CONCAT('0000000000', REPLACE(FORMAT(ISNULL(#tresultfringes.transaction_amount, 0), '000000000000.00'), '.', '')), 9), 8),
+			transaction_amount_flag,
+		    -- CASE WHEN isnull(#tresultfringes.transaction_amount, 0) < 0 THEN '}' ELSE '' END,
 			RIGHT('0000000000' + isnull(CONVERT(VARCHAR, #tresultfringes.check_number), ''), 10), 
 			 (CASE                                                                                                                                                                                            
 				WHEN
@@ -739,7 +783,8 @@ AS
         #tResultfringes.invoice_number,
         #tResultfringes.fringe_section_category,
         #tResultfringes.social_security,
-        #tResultfringes.tk1
+        #tResultfringes.tk1,
+        #tResultfringes.work_date
 
       INSERT #texport
              (record_order,
@@ -755,7 +800,7 @@ AS
 
 --	SELECT * FROM #tresult;
 -- SELECT * FROM #tresultearnings;
---	SELECT * FROM #tresultfringes;
+-- SELECT * FROM #tresultfringes;
 
 		
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
@@ -777,6 +822,3 @@ AS
         DROP TABLE #tworking
   END
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_caviar] TO [db_executor]
-GO
