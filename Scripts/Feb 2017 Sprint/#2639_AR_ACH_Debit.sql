@@ -16,8 +16,8 @@ IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'Cap
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client' AND COLUMN_NAME = 'ACH_Debit_Special_Requirements')
 	ALTER TABLE capspay.cl_client ADD ACH_Debit_Special_Requirements BIT DEFAULT (0);
 
-IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Project' AND COLUMN_NAME = 'ACH_Debit_Consolidate_To_One_Transaction')
-	ALTER TABLE capspay.cl_project ADD ACH_Debit_Consolidate_To_One_Transaction BIT DEFAULT (0);
+IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client' AND COLUMN_NAME = 'ACH_Debit_Consolidate_To_One_Transaction')
+	ALTER TABLE capspay.cl_client ADD ACH_Debit_Consolidate_To_One_Transaction BIT DEFAULT (0);
 
 IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Pr_Invoice' AND COLUMN_NAME = 'Credit_Terms')
 	ALTER TABLE CapsPay.Pr_Invoice ADD Credit_Terms VARCHAR(10) NULL DEFAULT '';
@@ -123,7 +123,7 @@ BEGIN
 END
 
 
-IF NOT EXISTS (SELECT 1 FROM capspay.aa_bank WHERE is_deleted = 0 AND bank_no = 'BOFA ACH')
+IF NOT EXISTS (SELECT 1 FROM capspay.aa_bank WHERE is_deleted = 0 AND bank_no = 'BOFA ACH' AND eor_id = 1)
 BEGIN
 INSERT INTO [CapsPay].[Aa_Bank]
            ([Eor_Id]
@@ -231,11 +231,11 @@ INSERT INTO [CapsPay].[Aa_Bank]
            ,[Ach_Include_Blocking_Factor_Record]
            ,[Dd_Batch_Num])
 		SELECT [Eor_Id]
-           ,[Bank_No]
+           ,'BOFA ACH'
            ,[Disbursement_Type]
            ,[Bank_Name]
            ,[Bank_Account]
-           ,'BOFA - AR Collections'
+           ,'Bank Of America - AR Collections'
            ,[Bank_Route]
            ,[Gl_Acct]
            ,[Acct_Type]
@@ -338,7 +338,7 @@ INSERT INTO [CapsPay].[Aa_Bank]
 END
 
 
-IF NOT EXISTS (SELECT 1 FROM capspay.aa_bank WHERE is_deleted = 0 AND bank_no = 'BOFA ACH')
+IF NOT EXISTS (SELECT 1 FROM capspay.aa_bank WHERE is_deleted = 0 AND bank_no = 'BOFA ACH' AND eor_id = 3)
 BEGIN
 INSERT INTO [CapsPay].[Aa_Bank]
            ([Eor_Id]
@@ -446,7 +446,7 @@ INSERT INTO [CapsPay].[Aa_Bank]
            ,[Ach_Include_Blocking_Factor_Record]
            ,[Dd_Batch_Num])
 		SELECT [Eor_Id]
-           ,[Bank_No]
+           ,'BOFA ACH'
            ,[Disbursement_Type]
            ,[Bank_Name]
            ,[Bank_Account]
