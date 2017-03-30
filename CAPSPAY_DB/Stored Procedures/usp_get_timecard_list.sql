@@ -131,12 +131,29 @@ AS
                       AND txt.comment IS NOT NULL
                       AND txt.comment <> ''
                GROUP  BY
-                txt.parent_key)
+                txt.parent_key),
+           Tc_work_loc(timecard_header_id, work_loc)
+           AS (SELECT DISTINCT
+                      tch.timecard_header_id,
+                      STUFF((SELECT     DISTINCT
+                                        concat(',', ISNULL(loc.Loc_Code,''))
+                             FROM       Capspay.Tc_Timecard_Header Itch
+                             LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Itch.timecard_header_id
+                                                                       AND Tcd.is_deleted = 0
+                             LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
+                                                                         AND tcg.is_deleted = 0
+                             LEFT JOIN CapsPay.Su_Location loc ON loc.Location_Id = COALESCE(tcg.Location_Id,tcd.Location_Id,tch.Location_Id) AND loc.Is_Deleted=0
+					    WHERE      Tch.timecard_header_id = Itch.timecard_header_id
+                                        AND itch.is_deleted = 0
+                             FOR Xml Path('')), 1, 1, '') AS work_loc
+               FROM   Capspay.Tc_Timecard_Header tch
+               WHERE  tch.is_deleted = 0
+                      AND tch.batch_id = @P_Batch_Id)
       --------------------------------------------------------------------------------------
       SELECT          DISTINCT
-                      emp_keys.cl_last_name AS lastName,
-                      emp_keys.cl_first_name AS firstName,
-                      emp_keys.cl_ssn AS ssn,
+                      cl_emp.last_name AS lastName,
+                      cl_emp.first_name AS firstName,
+                      cl_emp.ssn AS ssn,
                       isnull(tch.start_of_week, pb.work_start_date) AS startOfWeek,
                       isnull(Tc_occ_code.occ_code, '***') AS occupationCode,
                       isnull(Tc_occ_desc.occ_desc, '***') AS jobTitle,
@@ -208,10 +225,12 @@ AS
                       IIF(ISNULL(pb.Batch_Status,'') NOT IN ('Open','InReview','Submitted'),1,IIF(#tmp_Scale_Rate_Exists.timecard_header_id IS NULL, 0, 1)) AS isScaleRateExists,
 				  IIF(ISNULL(pb.Batch_Status,'') NOT IN ('Open','InReview','Submitted'),NULL,#tmp_eff_scale_rate_msg.eff_scale_rate_msg) AS effectiveScaleRateMessage,
                       '01-details' AS detail_type,
-				  emp_keys.Employee_Id AS clientEmployeeId
+				  cl_emp.Employee_Id AS clientEmployeeId,
+				  Tc_work_loc.work_loc AS workLocation
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
-      INNER JOIN      Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
+      INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = tch.Project_Employee_Id AND proj_emp.Is_Deleted=0
+	 INNER JOIN CapsPay.Em_Employee cl_emp ON cl_emp.Employee_Id = proj_emp.Employee_Id AND cl_emp.Is_Deleted=0
       INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
@@ -220,7 +239,7 @@ AS
                                                                  AND tch_adj_to.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.timecard_header_id = tch.timecard_header_id
                                                                        AND tch_adj.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
+      LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                      AND emp.is_deleted = 0
                                                      AND emp.[status] = 'A'
       LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
@@ -237,9 +256,10 @@ AS
       LEFT OUTER JOIN Tc_occ_desc ON Tc_occ_desc.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN #tmp_scale_rate_exists ON #tmp_Scale_Rate_Exists.timecard_header_id = tch.timecard_header_id
 	 LEFT OUTER JOIN #tmp_eff_scale_rate_msg ON #tmp_eff_scale_rate_msg.timecard_header_id = tch.timecard_header_id
-      WHERE           tch.batch_id = @P_Batch_Id
+      LEFT OUTER JOIN Tc_work_loc ON Tc_work_loc.timecard_header_id = tch.Timecard_Header_Id
+	 WHERE           tch.batch_id = @P_Batch_Id
                       AND (@P_Last_Name IS NULL
-                            OR emp_keys.cl_last_name LIKE '%' + @P_Last_Name + '%')
+                            OR cl_emp.Last_Name LIKE '%' + @P_Last_Name + '%')
                       AND tch.is_deleted = 0
                       AND (@P_Show_Notes IS NULL
                             OR (@P_Show_Notes = 1
@@ -308,7 +328,8 @@ AS
              0 AS isScaleRateExists,
 		   '' AS effectiveScaleRateMessage,
              '02-Totals' AS detail_type,
-		   0 AS clientEmployeeId
+		   0 AS clientEmployeeId,
+		   '' AS workLocation
       FROM   #tc_list
 
       SELECT *
