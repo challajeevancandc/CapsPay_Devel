@@ -323,16 +323,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		// write code here on office selection
 		var me = this;
 		me.lookupReference('officeNameColumn').show();
-		this.fetchInvoiceList();
+		//this.fetchInvoiceList();
 	},
-	onInvoiceActiveSelect : function(field, newValue, oldValue, eOpts) {
+	/*onInvoiceActiveSelect : function(field, newValue, oldValue, eOpts) {
 		// Write code here on Active select
 		this.fetchInvoiceList();
-	},
-	onInvoiceAllUsersSelect : function(field, newValue, oldValue, eOpts) {
+	},*/
+	/*onInvoiceAllUsersSelect : function(field, newValue, oldValue, eOpts) {
 		// write code here on all user check box select
 		this.fetchInvoiceList();
-	},
+	},*/
 	onInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
@@ -342,7 +342,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			me.lookupReference('clientNameColumn').hide();
 		}
-		me.fetchInvoiceList();
+		//me.fetchInvoiceList();
 	},
 	onInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
@@ -352,7 +352,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			me.lookupReference('projectNameColumn').hide();
 		}
-		me.fetchInvoiceList();
+		//me.fetchInvoiceList();
 	},
 	onClearBtnClick : function(btn) {
 		var me = this;
