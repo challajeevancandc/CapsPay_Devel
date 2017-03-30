@@ -559,9 +559,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						if (GtnServiceHelper.stateHasSwt(stateGrossDetail.getStateCode())) {
 							
 							// Don't add 401K deductions for PA & NJ and Dont add S125 deductions for NJ
-							if ((deductionType.equals(com.symmetry.ste.BenefitType._125) && "34".equals(stateGrossDetail.getStateCode()))
-									|| ((deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) 
-												 && ("42".equals(stateGrossDetail.getStateCode()) || "34".equals(stateGrossDetail.getStateCode())))) {
+							if (("34".equals(stateGrossDetail.getStateCode()) && 
+									(deductionType.equals(com.symmetry.ste.BenefitType._125) || deductionType.equals(com.symmetry.ste.BenefitType._Custom)))
+									|| ((deductionType.equals(com.symmetry.ste.BenefitType._401K)
+											|| deductionType.equals(com.symmetry.ste.BenefitType._403B)
+											|| deductionType.equals(com.symmetry.ste.BenefitType._SimpleIRA)
+											|| "NQDC".equalsIgnoreCase(deductionType.toString()))
+											&& ("42".equals(stateGrossDetail.getStateCode()) || "34".equals(stateGrossDetail.getStateCode())))) {
 								continue;
 							}
 							
