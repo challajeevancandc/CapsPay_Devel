@@ -788,45 +788,27 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
-					me.onRefreshBtnClick();
 					var batchId = Helper.getBatchId();
 					var msg = '';
 					if (result.status == "Errored") {
 						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId + '.<br/>' + '<br/>' + " GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
-					} else {
-						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-					}					
-					Ext.Msg.show({
-						title : 'Info',
-						msg : msg,
-						buttons : Ext.Msg.OK,
-						icon : null,
-						fn : function(btn) {
-							if (btn === 'ok') {
-								var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
-								if (invoiceView != undefined) {
-									var invoiceController = invoiceView.getController();
-									invoiceController.onRefreshBtnClick();
+						Ext.Msg.show({
+							title : 'Info',
+							msg : msg,
+							buttons : Ext.Msg.OK,
+							icon : null,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									me.onRefreshBtnClick();
+									me.finalizePreInvoiceComplete();
+								} else {
+									return;
 								}
-								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-								if (timecardView != undefined) {
-									var timecardController = timecardView.getController();
-									timecardController.getTimecardList();
-									Ext.MessageBox.hide();
-									timecardController.setButtonsDisabled();
-								}
-								var batchesView = Ext.ComponentQuery.query('project-batches')[0];
-								if (batchesView != undefined) {
-									var batchesController = batchesView.getController();
-									Ext.MessageBox.hide();
-									batchesController.refreshGrid();
-								}
-							} else {
-								return;
 							}
-						}
-					});
-					
+						});
+					} else {
+						me.finalizePreInvoiceComplete();
+					}					
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -843,6 +825,28 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				}
 			}
 		});
+	},
+	
+	finalizePreInvoiceComplete : function() {
+		var me = this;
+		var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
+		if (invoiceView != undefined) {
+			var invoiceController = invoiceView.getController();
+			invoiceController.onRefreshBtnClick();
+		}
+		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+		if (timecardView != undefined) {
+			var timecardController = timecardView.getController();
+			timecardController.getTimecardList();
+			Ext.MessageBox.hide();
+			timecardController.setButtonsDisabled();
+		}
+		var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+		if (batchesView != undefined) {
+			var batchesController = batchesView.getController();
+			Ext.MessageBox.hide();
+			batchesController.refreshGrid();
+		}
 	},
 
 	onPreInvoiceSearchBtnClick : function(btn) {
