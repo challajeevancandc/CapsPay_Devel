@@ -2418,7 +2418,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					me.lookupReference('viewDeductionButton').enable();
 					me.lookupReference('viewFringeButton').enable();
 				}
-				if (hourcardGrossRecord.get('isContractActive') == 0) {
+				if (hourcardGrossRecord.get('isContractActive') == 0 && !me.isOpen()) {
 					me.lookupReference('contractCombo').hide();
 					me.lookupReference('contractComboDspField').show();
 					me.lookupReference('contractComboDspField').setValue(hourcardGrossRecord.get('contractName'));
@@ -2429,11 +2429,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					me.lookupReference('contractCombo').show();
 					me.lookupReference('contractComboDspField').hide();
 					me.lookupReference('contractComboDspField').setValue('');
-					if (me.isOpen()) {
-						me.lookupReference('saveAsNewButton').enable();
-						me.lookupReference('updateButton').enable();
-						me.lookupReference('deleteButton').enable();
-					}
 				}
 				me.createDynamicTabIndexes(true, true); //onHourTimecardSelect
 			} else {
@@ -2696,6 +2691,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			});
 		} else {
 			Ext.MessageBox.hide();
+			// load form data
+			if (selectedRecord) {
+				me.lookupReference('hourcardForm').loadRecord(selectedRecord);
+				if (selectedRecord.getData().payTypeCode != null) {
+					me.lookupReference('payTypeDescription').setValue(selectedRecord.getData().payTypeDescription);
+					me.getPayTypeDetailByPayType();
+				}
+				if (selectedRecord.getData().payUnits == selectedRecord.getData().pensionHours) {
+					me.lookupReference('pensionHoursField').setValue();
+				}
+			}
 		}
 	},
 
