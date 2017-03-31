@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	onProjectEmployeeViewRender : function() {
 		var me = this;
 		me.enableOrDisableButtons(true, true);
+		me.onSelectProjectEmployeeData = 0;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		/* var contractType = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getSelectedRecord().get('contractType'); */
 		var contractType = Helper.getCurrentProjectData().contractType;
@@ -1065,7 +1066,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.lookupReference('txtFirstName').setReadOnly(true);
 			me.lookupReference('txtSSN').setReadOnly(true);
 			me.lookupReference('btnReimbursement').show();
-			
+			me.onSelectProjectEmployeeData = 1;
 			var contractNameCmb = me.lookupReference('contractNameCmb');			
 			var contractNameCmbDspField = me.lookupReference('contractNameCmbDspField');
 			
@@ -1190,7 +1191,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 										if (success) {
 											// load form data
 											me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
-											me.setOTFields();
+											if (me.onSelectProjectEmployeeData = 0) {
+												me.setOTFields();
+											}
 											Ext.MessageBox.hide();
 										}
 									});
@@ -1505,6 +1508,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.modifiedRecords.length = 0;
 		me.modifiedRecords = [];
 		me.resetOccButtons();
+		me.onSelectProjectEmployeeData = 0;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(false);
@@ -1556,6 +1560,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 
 	reloadGrid : function(currentGrid, currentForm) { // onRefreshBtnClick
 		var me = this;
+		me.onSelectProjectEmployeeData = 0;
 		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
 		// disbale refresh button
 		if (refreshBtn != undefined) {
