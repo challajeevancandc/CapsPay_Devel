@@ -97,6 +97,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer isTimecardFound = 0;
 	private BigDecimal totalExpenses = BigDecimal.ZERO;
 	private Integer isSickTimeAccrual = 0;
+	private Integer isContractActive;
 	
 	private int eorId;
 	
@@ -796,6 +797,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
 		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public Integer getIsContractActive() {
+		return isContractActive;
+	}
+
+	public void setIsContractActive(Integer isContractActive) {
+		this.isContractActive = isContractActive;
 	}
 
 }
