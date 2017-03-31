@@ -356,6 +356,9 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
+          INNER JOIN      CapsPay.Pr_Pay_Type ppt ON tcg.pay_type_id = ppt.pay_type_id
+                                                     AND ppt.is_deleted = 0
+                                                     AND ppt.is_fringeable = 1
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
