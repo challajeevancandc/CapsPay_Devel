@@ -97,7 +97,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer isTimecardFound = 0;
 	private BigDecimal totalExpenses = BigDecimal.ZERO;
 	private Integer isSickTimeAccrual = 0;
-	private Integer isContractActive;
+	private Integer isContractActive = 0;
 	
 	private int eorId;
 	
