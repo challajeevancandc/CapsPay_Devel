@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
+alter PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
                                                    @P_Proj_Name_From        VARCHAR(100),
@@ -182,8 +182,8 @@ on cli.client_id = t1.client_id
       	DECLARE @P_Invoice_Number_To bigint
       	DECLARE @P_Batch_Id_From int
       	DECLARE @P_Batch_Id_To int
-      	DECLARE @P_Invoice_Date_From date = '2016-01-01'
-      	DECLARE @P_Invoice_Date_To date  = '2017-03-17'
+      	DECLARE @P_Invoice_Date_From date = '2017-02-23'
+      	DECLARE @P_Invoice_Date_To date  = '2017-02-23'
       	DECLARE @P_Work_Start_Date_From date
       	DECLARE @P_Work_Start_Date_To date
       	DECLARE @P_Invoice_State smallint
@@ -877,12 +877,14 @@ GO
                  -ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
                  SPACE(30) AS acct_id,
                  SPACE(2) AS tax_state,
-                 LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
+                 LEFT(dedType.gl_acct_debit, 20) AS gl_acct_deduction,
+				 -- LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
                  '0000-00-00' AS rev_mask,
                  '0000-00-00' AS exp_mask,
                  '0000-00-00' AS rev_mask_corp,
                  '0000-00-00' AS exp_mask_corp,
-                 LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
+				 LEFT(dedType.gl_acct_debit, 20) AS gl_acct_deduction,
+                 -- LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
                  '0000-00-00' AS exp_gl_acct
@@ -903,7 +905,7 @@ GO
         tch.timecard_header_id,
         dedType.description,
         billing.deduction_type_id,
-        dedType.gl_acct,
+        dedType.gl_acct_debit,
         batch.invoice_id,
         batch.batch_id,
         billing.work_state;
@@ -2194,8 +2196,8 @@ GO
                  '01' AS sort_order,
                  SUM(isnull(ded.amount_calculated_on, 0)) AS billed_on,
                  -(isnull(ROUND(SUM(isnull(ded.amount, 0)), 2), 0)) AS item_amount,
-                 LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
-                 LEFT(dedType.gl_acct, 20) AS gl_acct_deduction
+                 LEFT(dedType.gl_acct_credit, 20) AS gl_acct_deduction,
+                 LEFT(dedType.gl_acct_credit, 20) AS gl_acct_deduction
       FROM       #tmpkeys (Nolock)
       JOIN       [CapsPay].Pa_Batch batch (Nolock) ON #tmpkeys.invoice_id = batch.invoice_id
                                                       AND batch.is_deleted = 0
@@ -2213,7 +2215,7 @@ GO
         tch.timecard_header_id,
         dedType.description,
         ded.deduction_type_id,
-        dedType.gl_acct,
+        dedType.gl_acct_credit,
         batch.invoice_id,
         batch.batch_id;
 
