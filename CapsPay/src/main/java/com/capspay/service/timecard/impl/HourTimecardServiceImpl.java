@@ -164,7 +164,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				
 				// Insert Or Update ClientEmployee - Assign clientEmployeeId
-				if ((hourTimecardDto.getClientEmployeeId() == null || hourTimecardDto.getClientEmployeeId() < 1)) {
+				if ((hourTimecardDto.getClientEmployeeId() == null || hourTimecardDto.getClientEmployeeId() < 1) && hourTimecardGrossDto.getDeleted() == 0) {
 					BeanUtils.copyProperties(hourTimecardDto, clientEmployee);
 					
 					clientEmployee.setDeleted(0);
@@ -183,7 +183,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				
 				projectEmployeeForTimecardDto = hourTimecardDao.getExistingProjectEmployee(hourTimecardDto.getClientEmployeeId(), hourTimecardDto.getContractId(), hourTimecardDto.getContractUnionId(), hourTimecardDto.getContractUnionScheduleId(), hourTimecardDto.getProjectId());
 				
-				if (projectEmployeeForTimecardDto == null) {
+				if (projectEmployeeForTimecardDto == null && hourTimecardGrossDto.getDeleted() == 0) {
 					// Create EmProjectEmployee 
 					projectEmployee.setIsActive(1);
 					hourTimecardDto.setProjectEmployeeId(null);
@@ -195,6 +195,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 						projectEmployee.setDepartmentId(null);
+					}
+					if (projectEmployee.getContractId() == null || projectEmployee.getContractId() == 0) {
+						projectEmployee.setContractId(null);
 					}
 					projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 					hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
@@ -212,7 +215,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
 					hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 				} else {
-					if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
+					if (projectEmployeeForTimecardDto != null && projectEmployeeForTimecardDto.getProjectEmployeeId() != null && hourTimecardGrossDto.getDeleted() == 0) {
 						hourTimecardDto.setProjectEmployeeId(projectEmployeeForTimecardDto.getProjectEmployeeId());
 						projectEmployeeOccupationDto = hourTimecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), hourTimecardDto.getHourTimecardGrossList().get(0).getContractUnionScheduleOccupationId());
 						
@@ -541,7 +544,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							BeanUtils.copyProperties(hourTimecardGross, timecardGrossDto);
 							// Check Existing Project Employee with same contractId and unionId and scheduleId
 							
-							if (hourTimecardDto.getContractId().equals(hourTimecardGross.getContractId()) &&  hourTimecardDto.getContractUnionId().equals(hourTimecardGross.getContractUnionId()) && 
+							if (hourTimecardGross.getDeleted() == 0 && hourTimecardDto.getContractId().equals(hourTimecardGross.getContractId()) &&  hourTimecardDto.getContractUnionId().equals(hourTimecardGross.getContractUnionId()) && 
 									hourTimecardDto.getContractUnionScheduleId().equals(hourTimecardGross.getContractUnionScheduleId())) {
 								
 								timecardGrossDto.setProjectEmployeeId(timecardHeader.getProjectEmployeeId());
@@ -571,7 +574,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									timecardGrossDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
 								}
 								
-							} else {
+							} else if (hourTimecardGross.getDeleted() == 0 ) {
 								projectEmployeeForTimecardDto = hourTimecardDao.getExistingProjectEmployee(hourTimecardDto.getClientEmployeeId(), 
 										hourTimecardGross.getContractId(), hourTimecardGross.getContractUnionId(), hourTimecardGross.getContractUnionScheduleId(), hourTimecardDto.getProjectId());
 								
