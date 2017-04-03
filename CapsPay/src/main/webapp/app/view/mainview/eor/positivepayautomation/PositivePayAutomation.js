@@ -75,12 +75,31 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 		selType : 'checkboxmodel',
 		selModel : {
 			checkOnly : true,
-			mode : "MULTI"
+			mode : "MULTI",
+			listeners: {
+	            select: 'onGridCheckBoxSelect',
+	            deselect: 'onGridCheckBoxSelect'
+	        }
 		},
 		// for paging
 		enablePaging : {
 			storeName : '{positivePayAutomationList}'
 		},
+		dockedItems : [{
+			xtype : 'toolbar',
+			dock : 'bottom',
+			layout : 'hbox',
+			style : 'background-color:white;',
+			padding : '5 0 0 0',
+			items : [{
+				xtype : 'displayfield',
+				reference : 'posTotalAmount',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 95,
+				renderer : Ext.util.Format.numberRenderer('0,000.00'),
+				fieldLabel : 'Total Amount'
+			}]
+		}],
 		columns : [{
 			text : 'Inv Grp',
 			dataIndex : 'invoiceGroupId',
@@ -108,6 +127,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			dataIndex : 'checkAmount',
 			flex : 1,
 			minWidth : 100,
+			renderer : Ext.util.Format.numberRenderer('0,000.00'),
 			filterField : true
 		}, /*{
 			text : 'Check Date',
