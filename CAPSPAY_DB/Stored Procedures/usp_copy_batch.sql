@@ -1194,7 +1194,7 @@ AS
                        hg_change_of_day_rule_id,
                        hg_rest_violation_rule_id,
                        night_premium_id)
-          SELECT          Zz.timecard_header_id_new,
+          SELECT          DISTINCT Zz.timecard_header_id_new,
                           Tcd.g_grid_index,
                           --tcd.idpremiumpay,
                           --tcd.oldidtracking_key,
@@ -1389,8 +1389,8 @@ AS
                           AND @V_Is_Allow_Employee_Punches = 0
                           AND Tcd_new.timecard_day_id IS NULL
           ORDER           BY
-            Zz.timecard_header_id,
-            Tcd.g_date;
+            Zz.timecard_header_id_new,
+            DATEADD(DAY, @V_Batches_Work_Start_Date_Diff, Tcd.g_date);
 
           -- Insert project-employee expenses when copying into the same project
           INSERT INTO Capspay.Tc_Expense
@@ -1416,7 +1416,7 @@ AS
                        updated_on,
                        updated_by,
                        project_location_id)
-          SELECT     Proj_emp_exp_new.expense_definition_id,
+          SELECT     DISTINCT Proj_emp_exp_new.expense_definition_id,
                      Zz.timecard_header_id_new AS Idtimecard_header,
                      Proj_emp_exp_new.tk1_val,
                      Proj_emp_exp_new.tk2_val,
@@ -1471,7 +1471,7 @@ AS
                        updated_on,
                        updated_by,
                        project_location_id)
-          SELECT     Tce.expense_definition_id,
+          SELECT     DISTINCT Tce.expense_definition_id,
                      Zz.timecard_header_id_new AS Idtimecard_header,
                      Tce.tk1_val,
                      Tce.tk2_val,
