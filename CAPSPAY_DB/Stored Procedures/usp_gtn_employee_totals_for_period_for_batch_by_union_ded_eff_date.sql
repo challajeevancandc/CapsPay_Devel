@@ -19,6 +19,12 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
+		  IF OBJECT_ID('tempdb..#tmp_gross_by_work_start_date') IS NOT NULL
+		  DROP TABLE #tmp_gross_by_work_start_date
+
+		  IF OBJECT_ID('tempdb..#tmp_union_cont_ded') IS NOT NULL
+		  DROP TABLE #tmp_union_cont_ded
+
       BEGIN Try
           IF @P_Batch_Id IS NULL
               OR @P_Timecard_Header_Id IS NULL
@@ -1046,14 +1052,14 @@ AS
           INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                       AND tcg.is_deleted = 0
           INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.contract_id = tcg.contract_id
-                                                          AND un_cont.union_local_id = tcg.union_local_id
+                                                          AND un_cont.union_local_id = COALESCE(tcg.union_local_id, tch.union_local_id)
                                                           AND un_cont.is_deleted = 0
           INNER JOIN Capspay.Hg_Union_Contract_Deduction cont_ded ON cont_ded.union_contract_id = un_cont.union_contract_id
                                                                      AND cont_ded.is_deleted = 0
           WHERE      tch.batch_id = @P_Batch_Id
                      AND tch.timecard_header_id = @P_Timecard_Header_Id
                      AND tch.is_deleted = 0
-                     AND (@P_Union_Contract_Id IS NULL
+                     AND (ISNULL(@P_Union_Contract_Id,0)=0
                            OR @P_Union_Contract_Id = un_cont.union_contract_id)
                      AND (@P_Union_Local_Id IS NULL
                            OR (COALESCE(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
@@ -1080,6 +1086,13 @@ AS
             tcg.workperiod,
             tcg.wagetype,
             ded.effective_date
+
+		  IF OBJECT_ID('tempdb..#tmp_gross_by_work_start_date') IS NOT NULL
+		  DROP TABLE #tmp_gross_by_work_start_date
+
+		  IF OBJECT_ID('tempdb..#tmp_union_cont_ded') IS NOT NULL
+		  DROP TABLE #tmp_union_cont_ded
+
       END Try
 
       BEGIN Catch
