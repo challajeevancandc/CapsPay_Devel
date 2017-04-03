@@ -30,7 +30,6 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 		var bankId = me.lookupReference('gridBankCmb').getValue();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if (bankId) {
-			me.lookupReference('effectiveDate').setValue(new Date());
 			var positivePayStore = me.getStore('positivePayAutomationList');
 			positivePayStore.removeAll();
 			positivePayStore.getProxy().setExtraParams({
@@ -45,6 +44,16 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 	},
 
+	onGridCheckBoxSelect : function(model, record, index, eOpts) {
+		var me = this;
+		var selectedRecords = me.lookupReference('positivePayAutomationGrid').getSelection();
+		var totalAmount = 0;
+		for (var i = 0; i < selectedRecords.length; i++ ) {			
+			totalAmount += parseFloat(selectedRecords[i].get('checkAmount'));
+		}
+		me.lookupReference('posTotalAmount').setValue(totalAmount);
+	},
+	
 	onGeneratePositivePayFileBtnClick : function() {
 		var me = this;
 		var selectedRecords = me.lookupReference('positivePayAutomationGrid').getSelection();

@@ -75,12 +75,31 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		selType:'checkboxmodel',
 		selModel: {
             checkOnly: true,
-            mode: "MULTI"
+            mode: "MULTI",
+			listeners: {
+	            select: 'onGridCheckBoxSelect',
+	            deselect: 'onGridCheckBoxSelect'
+	        }
         },
 		// for paging
 		enablePaging : {
 			storeName : '{directDepositAutomationList}'
 		},
+		dockedItems : [{
+			xtype : 'toolbar',
+			dock : 'bottom',
+			layout : 'hbox',
+			style : 'background-color:white;',
+			padding : '5 0 0 0',
+			items : [{
+				xtype : 'displayfield',
+				reference : 'ddTotalAmount',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 95,
+				renderer : Ext.util.Format.numberRenderer('0,000.00'),
+				fieldLabel : 'Total Amount'
+			}]
+		}],
 		columns : [{
 			text : 'Sent',
 			dataIndex : 'isSent',
@@ -145,6 +164,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			dataIndex : 'checkAmount',
 			flex : 1,
 			minWidth : 100,
+			renderer : Ext.util.Format.numberRenderer('0,000.00'),
 			filterField : true
 		}],
 		bind : { 

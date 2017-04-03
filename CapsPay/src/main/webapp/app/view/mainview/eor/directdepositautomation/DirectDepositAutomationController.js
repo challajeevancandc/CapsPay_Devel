@@ -31,7 +31,6 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if (bankId) {
 			var directDepositStore = me.getStore('directDepositAutomationList');
-			me.lookupReference('effectiveDate').setValue(new Date());
 			directDepositStore.removeAll();
 			directDepositStore.getProxy().setExtraParams({
 				'bankId' : bankId,
@@ -43,6 +42,16 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+	},
+	
+	onGridCheckBoxSelect : function(model, record, index, eOpts) {
+		var me = this;
+		var selectedRecords = me.lookupReference('directDepositAutomationGrid').getSelection();
+		var totalAmount = 0;
+		for (var i = 0; i < selectedRecords.length; i++ ) {			
+			totalAmount += parseFloat(selectedRecords[i].get('checkAmount'));
+		}
+		me.lookupReference('ddTotalAmount').setValue(totalAmount);
 	},
 
 	onGenerateDDFileBtnClick : function() {
@@ -71,7 +80,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.psPaymentId = selectedRecords[i].get('psPaymentId');
 				directDepositData.invoiceId = selectedRecords[i].get('invoiceId');
 				directDepositData.ssn = selectedRecords[i].get('ssn');
-				directDepositData.employeeName = selectedRecords[i].get('employeeName');
+				directDepositData.employeeName = selectedRecords[i].get('employeeName').replace(/,/g, "");
 				directDepositData.checkAmount = selectedRecords[i].get('checkAmount');
 				directDepositData.employeeBankRouteNumber = selectedRecords[i].get('employeeBankRouteNumber');
 				directDepositData.employeeBankAccountNumber = selectedRecords[i].get('employeeBankAccountNumber');

@@ -8,7 +8,7 @@ GO
 -- Description:	stored procedure to fetch DD & Positive Pay information for automation
 -- ===================================================================================
 
-ALTER PROCEDURE [CapsPay].[usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
+CREATE PROCEDURE [CapsPay].[usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
                                                 @P_Payment_Type VARCHAR(1),
                                                 @P_Order_By     VARCHAR(100),
                                                 @P_Page_Offset  BIGINT,
@@ -140,7 +140,7 @@ AS
 					   DISTINCT 
 					   pm.Ps_Payment_Id AS psPaymentId,
 					   t1.check_number                                                  AS checkNumber,
-					   Concat(sheet.last_name, '' '', sheet.first_name, '' '', sheet.middle_initial) AS employeeName,
+					   Concat(sheet.last_name, '', '', sheet.first_name) AS employeeName,
 					   sheet.ssn                                                           AS ssn,
 					   cl.Am_Customer_Num                                               AS amCustomerNumber,
 					   Ig.invoice_group_id                                              AS invoiceGroupId,
@@ -207,7 +207,7 @@ AS
 				    SELECT     DISTINCT 
 				    pp.Ps_Payment_Id AS psPaymentId,
 				    Pp.check_number AS checkNumber,
-				    concat(Ps.last_name, '' '', Ps.first_name, '' '', Ps.middle_initial) AS employeeName,
+				    concat(Ps.last_name, '', '', Ps.first_name) AS employeeName,
 				    Ps.ssn AS ssn,
 				    cl.Am_Customer_Num AS amCustomerNumber,
 				    Ig.invoice_group_id AS invoiceGroupId,
