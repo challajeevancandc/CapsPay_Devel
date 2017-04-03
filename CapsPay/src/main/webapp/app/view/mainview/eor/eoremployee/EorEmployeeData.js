@@ -377,7 +377,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						maxWidth : 210,
 						allowBlank : false,
 						format : Helper.getDefaultDateFormat(),
-						maxValue : new Date(),
 						// itemId : 'eorHireDate',
 						// vtype : 'daterange',
 						// startDateField : 'birthDate',
