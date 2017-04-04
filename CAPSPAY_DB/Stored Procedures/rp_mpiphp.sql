@@ -484,6 +484,42 @@ AS
              AND frLine.is_incl_holiday = 0
              AND frLine.is_incl_gross = 0), 1, 0)
 
+
+	 SELECT frd.Schedule_Occupation_Id,MAX(scale_rate.Effective_Date) AS v_start_date
+INTO #scale_v_start
+FROM   #fringe_data frd
+INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON frd.timecard_header_id=tcg.Timecard_Header_Id
+AND frd.timecard_day_id=tcg.timecard_day_id AND frd.schedule_occupation_id=tcg.Schedule_Occupation_Id
+LEFT JOIN CapsPay.Hg_Scale_Rate scale_rate ON scale_rate.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id AND scale_rate.is_deleted=0
+WHERE tcg.Is_Deleted=0
+AND scale_rate.Effective_Date <= tcg.Work_Start_Date
+GROUP BY frd.Schedule_Occupation_Id
+
+
+SELECT frd.Schedule_Occupation_Id,MIN(scale_rate.Effective_Date) AS v_end_date
+INTO #scale_v_end
+FROM   #fringe_data frd
+INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON frd.timecard_header_id=tcg.Timecard_Header_Id
+AND frd.timecard_day_id=tcg.timecard_day_id AND frd.schedule_occupation_id=tcg.Schedule_Occupation_Id
+LEFT JOIN CapsPay.Hg_Scale_Rate scale_rate ON scale_rate.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id AND scale_rate.is_deleted=0
+WHERE tcg.Is_Deleted=0
+AND scale_rate.Effective_Date > tcg.Work_Start_Date
+GROUP BY frd.Schedule_Occupation_Id
+
+SELECT frd.Schedule_Occupation_Id,MAX((CASE WHEN scale_rate.benefit_hourly_scale_rate IS NULL OR scale_rate.benefit_hourly_scale_rate = 0 THEN ISNULL(scale_rate.hourly_scale_rate, 0) ELSE scale_rate.benefit_hourly_scale_rate END ) ) AS benefit_hourly_scale_rate
+INTO #sched_occ_scale_rate
+FROM   #fringe_data frd
+INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON frd.timecard_header_id=tcg.Timecard_Header_Id
+AND frd.timecard_day_id=tcg.timecard_day_id AND frd.schedule_occupation_id=tcg.Schedule_Occupation_Id
+LEFT JOIN CapsPay.Hg_Scale_Rate scale_rate ON scale_rate.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id AND scale_rate.is_deleted=0
+LEFT JOIN #scale_v_start AS scale_v_start ON scale_v_start.Schedule_Occupation_Id = frd.Schedule_Occupation_Id 
+LEFT JOIN #scale_v_end AS scale_v_end ON scale_v_end.Schedule_Occupation_Id = frd.Schedule_Occupation_Id
+
+WHERE tcg.Is_Deleted=0
+AND ((scale_rate.Effective_Date = scale_v_start.v_start_date AND scale_v_end.v_end_date IS NULL)
+OR (scale_rate.Effective_Date BETWEEN scale_v_start.v_start_date AND scale_v_end.v_end_date AND scale_v_end.v_end_date IS NOT NULL))
+GROUP BY frd.Schedule_Occupation_Id
+
       SELECT     DISTINCT
                  inv.invoice_num,
                  tcHeader.pay_sheet_id,
@@ -592,10 +628,10 @@ AS
       SET    effective_scale_rate = CASE
                                       WHEN multiplier_code != '1XNGHWG' THEN
                                         CASE
-                                          WHEN [CapsPay].[fn_get_scale_rate_by_schedule_occupation_id](pcGross.schedule_occupation_id, pcGross.work_start_date) = 0 THEN
+                                          WHEN ISNULL(sosr.benefit_hourly_scale_rate,0) = 0 THEN
                                             pcGross.g_calc_pay_rate
                                           ELSE
-                                            [CapsPay].[fn_get_scale_rate_by_schedule_occupation_id](pcGross.schedule_occupation_id, pcGross.work_start_date)
+								    ISNULL(sosr.benefit_hourly_scale_rate,0)
                                         END
                                       ELSE
                                         CASE
@@ -612,6 +648,7 @@ AS
                                                          AND pcGross.schedule_occupation_id = fd.schedule_occupation_id
                                                          AND pcGross.is_deleted = 0
              INNER JOIN Capspay.Pr_Pay_Type pt ON pcGross.pay_type_id = pt.pay_type_id
+		   LEFT JOIN #sched_occ_scale_rate sosr ON sosr.Schedule_Occupation_Id = fd.Schedule_Occupation_Id
       WHERE  pt.is_fringeable = 1;
 
       UPDATE #mpip_keys
@@ -631,10 +668,10 @@ AS
              [effective_scale_rate] = CASE
                                         WHEN multiplier_code != '1XNGHWG' THEN
                                           CASE
-                                            WHEN [CapsPay].[fn_get_scale_rate_by_schedule_occupation_id](pcGross.schedule_occupation_id, pcGross.work_start_date) = 0 THEN
+                                            WHEN ISNULL(sosr.benefit_hourly_scale_rate,0) = 0 THEN
                                               ROUND(pcGross.g_calc_pay_rate, 1)
                                             ELSE
-                                              ROUND([CapsPay].[fn_get_scale_rate_by_schedule_occupation_id](pcGross.schedule_occupation_id, pcGross.work_start_date), 1)
+                                              ROUND(ISNULL(sosr.benefit_hourly_scale_rate,0), 1)
                                           END
                                         ELSE
                                           CASE
@@ -651,6 +688,7 @@ AS
                                                          AND pcGross.is_deleted = 0
              JOIN [CapsPay].Pr_Pay_Type pt ON pcGross.pay_type_id = pt.pay_type_id
                                               AND pt.is_fringeable = 1
+LEFT JOIN #sched_occ_scale_rate sosr ON sosr.Schedule_Occupation_Id = keys.Schedule_Occupation_Id
 
       SELECT keys.ssn,
              keys.timecard_header_id,
@@ -1070,6 +1108,11 @@ AS
       INTO   #mpi_detail_data
       FROM   #mpi_data
 
+	 CREATE INDEX IX_#ps_fringe_data2 ON #ps_fringe_data2(pay_sheet_id,proj_name,qual_period,rate_group,union_code,occ_code,fringe_rate_group,effective_scale_rate,schedule_occupation_id,is_negative_adjustment,timecard_day_id) INCLUDE(max_pension_hours,fringe_amount)
+	 CREATE INDEX IX_#fringe_data ON #fringe_data(pay_sheet_id,proj_name,qual_period,rate_group,union_code,occ_code,fringe_rate_group,effective_scale_rate,schedule_occupation_id,is_negative_adjustment,timecard_day_id) INCLUDE(invoice_num,contract_type,contract_name,production_code,fringe_rate,pay_card_id,union_id,is_dga_vacation,group_effective_date,occ_description,fringe_description)
+
+
+
       INSERT INTO #mpi_detail_data
                   (invoice_num,
                    contract_type,
@@ -1201,7 +1244,7 @@ AS
                  sheet.pay_sheet_id,
                  CASE
                    WHEN #fringe_Data.multiplier_code != '1XNGHWG' THEN
-                     ROUND([CapsPay].[fn_get_scale_rate_by_schedule_occupation_id](pcGross.schedule_occupation_id, pcGross.work_start_date), 4)
+                     ROUND(sosr.benefit_hourly_scale_rate, 4)
                    ELSE
                      -- pcGross.calc_rate
                      CASE
@@ -1261,6 +1304,7 @@ AS
       INNER JOIN [CapsPay].Eo_Eor_Employee_Master eem ON eor_emp.eor_employee_master_id = eem.eor_employee_master_id
       INNER JOIN [CapsPay].Aa_Eor eor ON eor_emp.eor_id = eor.eor_id
       LEFT JOIN  [CapsPay].Eo_Eor_Employee_Address eor_emp_addr ON sheet.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
+	 LEFT JOIN #sched_occ_scale_rate sosr ON sosr.Schedule_Occupation_Id = #fringe_data.Schedule_Occupation_Id
 
       INSERT INTO #mpi_data
                   (invoice_num,
