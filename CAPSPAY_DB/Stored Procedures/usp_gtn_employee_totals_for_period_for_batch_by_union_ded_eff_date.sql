@@ -1044,9 +1044,9 @@ AS
                      tcg.contract_id,
                      cont_ded.deduction_type_id,
                      cont_ded.effective_date,
-                     REPLACE(lead(cont_ded.effective_date, 1, 0)
+                     REPLACE(lead(cont_ded.effective_date, 1, DATEADD(day, 1, tcg.work_start_date))
                                OVER(
-                                 ORDER BY cont_ded.effective_date), 'Jan  1 1900 12:00AM', DATEADD(day, 1, tcg.work_start_date)) AS next_Effective_Date--,tcg.Work_Start_Date
+                                 ORDER BY cont_ded.effective_date,tcg.Work_Start_Date), 'Jan  1 1900 12:00AM', DATEADD(day, 1, tcg.work_start_date)) AS next_Effective_Date--,tcg.Work_Start_Date
           INTO       #tmp_union_cont_ded
           FROM       Capspay.Tc_Timecard_Header tch
           INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
