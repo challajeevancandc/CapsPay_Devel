@@ -920,6 +920,10 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			    		timecardGross.setTcFringePayoutId(null);
 			    	}
 			    	
+			    	if (timecardGross.getHourlyOtRate() != null && timecardGross.getHourlyOtRate().compareTo(BigDecimal.ZERO) != 0) {
+			    		timecardGross.setCalcPayRate(timecardGross.getHourlyOtRate());
+			    	}
+			    	
 					timecardDao.saveOrUpdateTimecardGross(timecardGross);
 				}
 			}
