@@ -482,7 +482,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				
         			} else if (zeroNetDeduction) {
         				// Normal check amount
-						BigDecimal deductionAmount = totalExpenseAmount.add(netZeroDeduction);
+						BigDecimal deductionAmount = totalExpenseAmount.add(netZeroDeduction).add(net);
 						
 						updatePaySheetZeroNetDeduction(invoiceGroupId, prevPaySheetId, prevName, prevSsn,
 								deductionTypeId, prevNetZeroTimecardHeaderId, deductionAmount, isBillableDeduction, tk1,
