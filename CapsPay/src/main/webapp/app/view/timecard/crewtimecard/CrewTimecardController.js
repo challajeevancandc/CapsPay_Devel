@@ -6081,10 +6081,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var gridDate = record.get('gridDate');
 		var gridIndex = record.get('gridIndex');
 		var dayId = record.get('id');
+		var timecardDayId = record.get('timecardDayId');
 		var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
 		Ext.apply(timecardDay.data, copyRow.data);
 		Ext.apply(record.data, timecardDay.data);
-		record.set('timecardDayId', 0);
+		record.set('timecardDayId', timecardDayId);
 		record.set('gridDate', gridDate);
 		record.set('gridIndex', gridIndex);
 		record.set('isHoliday', false);
