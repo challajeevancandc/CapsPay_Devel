@@ -122,6 +122,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 	onClearAdjustBillingNoteBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('adjustBillingNoteForm').reset();
+		me.lookupReference('deleteAdjustBillingNote').setDisabled(true);
 	},
 
 	onDeleteAdjustBillingNoteBtnClick : function(btn) {
@@ -238,6 +239,34 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 			}
 			amountField.resumeEvents();			
 		}
+	},
+	
+	onBilledChange : function(field, newVal, oldVal, e) {		
+		var taxableAmountBilledOn = field.getValue(), form = field.up('form').getForm();
+
+		if (form) {
+			if (e && e.event) e.event.stopEvent();
+			var taxRateField = form.findField('taxRate'), amountField = form.findField('amount'), calculateBy = form.findField("calculateBy");
+			var newAmount = 0, newTaxRate = taxRateField.getValue();
+			amountField.suspendEvents();
+			switch (calculateBy.getValue()) {
+				case '%':
+					newAmount = (taxableAmountBilledOn * newTaxRate) / 100;
+					//console.log('amountField', newAmount);
+					amountField.setValue(newAmount);
+					break;
+				case 'FLATC':
+					//newAmount = taxableAmountBilledOn - newTaxRate;
+					//console.log('amountField', newAmount);
+					amountField.setValue(newTaxRate);
+					break;
+				case 'FLATH':
+					//newAmount = taxableAmountBilledOn - newTaxRate;
+					//console.log('amountField', newAmount);
+					amountField.setValue(newTaxRate);
+					break;
+			}
+			amountField.resumeEvents();			
+		}
 	}
-// ,
 });
