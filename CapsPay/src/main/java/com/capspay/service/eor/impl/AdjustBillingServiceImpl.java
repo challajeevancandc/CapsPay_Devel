@@ -59,6 +59,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				BillingTax billingTax = getEntityById(BillingTax.class, billingDto.getTimecardBillingId());
 				billingTax.setAmount(billingDto.getAmount());
 				billingTax.setCalculateBy(billingDto.getCalculateBy());
+				billingTax.setAmountBilledOn(billingDto.getAmountBilledOn());
 				billingTax.setTaxRate(billingDto.getTaxRate());
 				billingTax.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
 				billingTax.setWorkDate(billingDto.getWorkDate());
@@ -78,6 +79,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				BillingFee billingFee = getEntityById(BillingFee.class, billingDto.getTimecardBillingId());
 				billingFee.setAmount(billingDto.getAmount());
 				billingFee.setCalculateBy(billingDto.getCalculateBy());
+				billingFee.setAmountBilledOn(billingDto.getAmountBilledOn());
 				billingFee.setTaxRate(billingDto.getTaxRate());
 				billingFee.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
 				billingFee.setWorkDate(billingDto.getWorkDate());
@@ -114,6 +116,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				BillingDeduction billingDeduction = getEntityById(BillingDeduction.class, billingDto.getTimecardBillingId());
 				billingDeduction.setAmount(billingDto.getAmount());
 				billingDeduction.setCalculateBy(billingDto.getCalculateBy());
+				billingDeduction.setAmountBilledOn(billingDto.getAmountBilledOn());
 				billingDeduction.setTaxRate(billingDto.getTaxRate());
 				billingDeduction.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
 				billingDeduction.setWorkDate(billingDto.getWorkDate());
@@ -140,6 +143,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				BillingWorkersComp billingWorkersComp = getEntityById(BillingWorkersComp.class, billingDto.getTimecardBillingId());
 				billingWorkersComp.setAmount(billingDto.getAmount());
 				billingWorkersComp.setCalculateBy(billingDto.getCalculateBy());
+				billingWorkersComp.setAmountBilledOn(billingDto.getAmountBilledOn());
 				billingWorkersComp.setTaxRate(billingDto.getTaxRate());
 				billingWorkersComp.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
 				billingWorkersComp.setWorkDate(billingDto.getWorkDate());
