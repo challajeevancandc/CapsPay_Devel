@@ -491,6 +491,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						// Update Zero-Net Deductions
 						updatePaySheetNet(prevPaySheetId, BigDecimal.ZERO, updateUser);
 	
+						net = BigDecimal.ZERO;
 						// update ps_payment table for zero net check.
 						zeroNetDeduction = false;
         			}
