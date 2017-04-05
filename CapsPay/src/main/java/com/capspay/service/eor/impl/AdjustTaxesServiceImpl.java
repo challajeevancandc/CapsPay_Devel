@@ -123,6 +123,9 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
 				// Determine the delta amount and update the ps_eor_tax rows
 				for (EorTaxDto taxRow : paySheetList.get(paySheetId)) {
+					if (taxRow.getChangedAmount() == null || taxRow.getChangedAmount() == BigDecimal.ZERO) {
+						taxRow.setChangedAmount(BigDecimal.ZERO);
+					}
 					deltaAmount = deltaAmount.add(taxRow.getAmount().subtract(taxRow.getChangedAmount()));
 					taxRow.setAmount(taxRow.getAmount());
 				    taxRow.setUpdateUser(updateUser);
