@@ -1449,7 +1449,7 @@ AS
              dinvoice,
              dinvworkstart,
              dinvworkend,
-             ccompany,
+			 REPLACE(ccompany,'&amp;','&') AS ccompany,
              REPLACE(cjobname,'&amp;','&') AS cjobname,
              cpono,
              cjobprod,
