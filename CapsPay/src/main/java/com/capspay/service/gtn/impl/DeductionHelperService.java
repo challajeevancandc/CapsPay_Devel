@@ -123,7 +123,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			timecardDeduction = new TimecardDeduction();
 			
 			if (deductionDetailDto.getIsOneTimeDeduction() != null && deductionDetailDto.getIsOneTimeDeduction() == 0) {
-				if (deductionDetailDto.getIsActive() == 0 || (deductionDetailDto.getNote() != null && deductionDetailDto.getNote().toString().length() > 0)) {
+				if (deductionDetailDto.getIsActive() == 0) {
 					deductionDetailDto.setIsNotTaken(1);
 				} else {
 					deductionDetailDto.setIsNotTaken(0);
@@ -198,7 +198,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			timecardDeduction = new TimecardDeduction();
 			
 			if (deductionDetailDto.getIsOneTimeDeduction() != null && deductionDetailDto.getIsOneTimeDeduction() == 0) {
-				if (deductionDetailDto.getIsActive() == 0 || (deductionDetailDto.getNote() != null && deductionDetailDto.getNote().toString().length() > 0 )) {
+				if (deductionDetailDto.getIsActive() == 0) {
 					deductionDetailDto.setIsNotTaken(1);
 				} else {
 					deductionDetailDto.setIsNotTaken(0);
