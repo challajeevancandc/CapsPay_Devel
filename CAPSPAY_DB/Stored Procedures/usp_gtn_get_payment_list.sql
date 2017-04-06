@@ -236,10 +236,10 @@ AS
                            ELSE
                              0
                          END) AS employeeDeductions,
-                     CASE 
-						WHEN tcha.Timecard_Header_Adjustment_Id IS NOT NULL THEN 0
+                     MAX(CASE 
+						WHEN tc_ded.Amount < 0 THEN 0
 						ELSE tc_ded.is_zero_net 
-					 END AS isZeroNet,
+						END) AS isZeroNet,
                      ded_type.deduction_type_id AS deductionTypeId,
                      ded_type.is_billable_deduction AS isBillableDeduction,
                      COALESCE(tc_ded.tk1_val, '') AS tk1,
