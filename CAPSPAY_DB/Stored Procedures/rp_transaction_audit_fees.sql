@@ -346,7 +346,8 @@ AS
                  NULL AS wcomp_type_code,
                  1 AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
+                 -- isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
+				 CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE ROUND((100.0 * (SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))), 2) END  AS calc_rate,
                  billing.calc_by AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount
       FROM       #bea2keys
