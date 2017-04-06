@@ -2008,7 +2008,7 @@ AS
                'IAP Dollars', @Swgv_Field_Delimiter, 'Union Code', @Swgv_Field_Delimiter, 'Occupation Code', @Swgv_Field_Delimiter, 'Schedule', @Swgv_Field_Delimiter, 'Rate Group',
                @Swgv_Field_Delimiter
                ,
-               'Rate Group Extension', @Swgv_Field_Delimiter, 'Code', @Swgv_Field_Delimiter, 'Employee Ientifier', @Swgv_Field_Delimiter, 'Filler') AS Mpi_record
+               'Rate Group Extension', @Swgv_Field_Delimiter, 'Code', @Swgv_Field_Delimiter, 'Employee Identifier', @Swgv_Field_Delimiter, 'Filler') AS Mpi_record
 
       -- filler: rate group ext
       INSERT #mpi_export
