@@ -32,69 +32,6 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-      /*
-      
-      
-      
-      
-      EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
-                                                           @P_Client_Id  = NULL,
-                                                           @P_Project_Id  = NULL,
-                                                           @P_Invoice_Group_From  = NULL,
-                                                           @P_Invoice_Group_To  = NULL,
-                                                           @P_Invoice_Num_From =  '1000612880',
-                                                           @P_Invoice_Num_To  =  '1000612880',
-                                                           @P_Batch_Id_From  = NULL,
-                                                           @P_Batch_Id_To   = NULL,
-                                                           @P_Union_From  = NULL,
-                                                           @P_Union_To  = NULL,
-                                                           @P_Contract_From  = NULL,
-                                                           @P_Contract_To  = NULL,
-                                                           @P_Work_State_From  = NULL,
-                                                           @P_Invoice_Date_From  = NULL,
-                                                           @P_Invoice_Date_To  = NULL,
-                                                           @P_Check_Date_From   = NULL,
-                                                           @P_Check_Date_To  = NULL,
-                                                           @P_Work_Date_From   = NULL,
-                                                           @P_Work_Date_To  = NULL,
-                                                           @P_Transmission_Date  = NULL,
-                                                           @P_Rpt_Fmt = 'CSV',
-                                                           @P_User_Id = 707,
-                                                           @P_Eor = 1
-      
-      
-      EXEC [CapsPay].[rp_monthly_union_export_summary] @P_Office = NULL,
-                                                           @P_Client_Id  = NULL,
-                                                           @P_Project_Id  = NULL,
-                                                           @P_Invoice_Group_From  = NULL,
-                                                           @P_Invoice_Group_To  = NULL,
-                                                           @P_Invoice_Num_From =   NULL,
-                                                           @P_Invoice_Num_To  =  NULL,
-                                                           @P_Batch_Id_From  = NULL,
-                                                           @P_Batch_Id_To   = NULL,
-                                                           @P_Union_From  = NULL,
-                                                           @P_Union_To  = NULL,
-                                                           @P_Contract_From  = NULL,
-                                                           @P_Contract_To  = NULL,
-                                                           @P_Work_State_From  = NULL,
-                                                           @P_Invoice_Date_From  = NULL,
-                                                           @P_Invoice_Date_To  = NULL,
-                                                           @P_Check_Date_From   = '2016-09-05',
-                                                           @P_Check_Date_To  = '2016-09-11',
-                                                           @P_Work_Date_From   = NULL,
-                                                           @P_Work_Date_To  = NULL,
-                                                           @P_Transmission_Date  = NULL,
-                                                           @P_Rpt_Fmt = 'CSV',
-                                                           @P_User_Id = 707,
-                                                           @P_Eor = 1
-      
-      
-      
-      
-      
-      
-      */
       DECLARE @SWGV_username VARCHAR(8000);
       DECLARE @SWGV_field_delimiter VARCHAR(8000);
       DECLARE @SWGV_pTransmissionDate VARCHAR(8000);
@@ -997,7 +934,7 @@ AS
         @P_Check_Date_From,
         @P_Check_Date_To
 
-      EXECUTE [CapsPay].rp_stt_fringes_v2
+      EXECUTE [CapsPay].rp_stt_fringes_v4
         @P_Eor,
         @P_Invoice_Group_From,
         @P_Invoice_Group_To,
@@ -1270,6 +1207,7 @@ AS
                        AND (@P_Invoice_Group_From IS NOT NULL
                              OR @P_Invoice_Num_From IS NOT NULL
                              OR @P_Batch_Id_From IS NOT NULL)))
+
 	 CREATE INDEX IX_#stt_fringes_2 ON #stt_fringes(idfr_fringe_line,idfr_fringe_type,is_sent_to_accounting,is_checks_printed)
       INSERT INTO #tFringe
                   (aggregate1,
@@ -1711,7 +1649,9 @@ AS
                    work_end_date,
                    eor_employer_number,
                    eor_corp_name,
-                   user_name)
+				   rate_group,
+                   user_name
+				   )
       SELECT     e.aggregate1,
                  e.aggregate2,
                  e.aggregate3,
@@ -1775,6 +1715,7 @@ AS
                  e.work_end_date AS work_end_date,
                  e.eor_employer_number,
                  e.eor_corp_name,
+				 e.rate_group,
                  @SWGV_username
       FROM       #tEarningsSum e
       /*
@@ -1966,6 +1907,7 @@ AS
                    sort1,
                    eor_employer_number,
                    eor_corp_name,
+				   rate_group,
                    user_name,
                    group_effective_date)
       SELECT    f.aggregate1,
@@ -1997,6 +1939,7 @@ AS
                 f.sort1,
                 f.eor_employer_number,
                 f.eor_corp_name,
+				f.rate_group,
                 f.user_name,
                 f.group_effective_date
       FROM
@@ -2202,6 +2145,7 @@ AS
                    sort1,
                    eor_employer_number,
                    eor_corp_name,
+				   rate_group,
                    user_name,
                    parameters,
                    group_effective_date)
@@ -2261,6 +2205,7 @@ AS
              sort1,
              eor_employer_number,
              eor_corp_name,
+			 rate_group,
              user_name,
              @SWGV_paramStr,
              group_effective_date
@@ -2289,6 +2234,7 @@ AS
              #tresult.dcheck,
              #tresult.cfeedesc,
              #tresult.cratetype,
+			 #tResult.rate_group,
              SPACE(200) AS cgrossdesc,
              #tresult.cratedesc,
              #tresult.nrate,
@@ -2316,6 +2262,7 @@ AS
         -- #tResult.cgrossdesc,
         #tresult.cratedesc,
         #tresult.cratetype,
+		#tResult.rate_group,
         #tresult.nrate,
         #tresult.group_effective_date
       ORDER  BY
@@ -2374,6 +2321,8 @@ AS
                     + @SWGV_field_delimiter
                     + [CapsPay].rpad('AMOUNT', 10, ' ')
                     + @SWGV_field_delimiter
+					+ [CapsPay].rpad('Rate Group', 10, ' ')
+                    + @SWGV_field_delimiter
                     + [CapsPay].rpad('', 1, ' ')
                     + @SWGV_field_delimiter AS data_record
       FROM   #tResultAgg #tResult
@@ -2419,6 +2368,8 @@ AS
              + [CapsPay].rpad(#tResult.cratedesc, 50, ' ')
              + @SWGV_field_delimiter
              + [CapsPay].rpad(#tResult.namount, 10, ' ')
+             + @SWGV_field_delimiter
+			 + [CapsPay].rpad(#tResult.rate_group, 10, ' ')
              + @SWGV_field_delimiter
              + [CapsPay].rpad('', 5, ' ')
              + @SWGV_field_delimiter
