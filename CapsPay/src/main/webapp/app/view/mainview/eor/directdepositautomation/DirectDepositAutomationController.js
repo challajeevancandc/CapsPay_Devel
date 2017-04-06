@@ -159,6 +159,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 						fn : function(btn) {
 							if (btn === 'ok') {
 								me.onBankSelect();
+								me.lookupReference('effectiveDate').setValue('');
 							} else {
 								return;
 							}
