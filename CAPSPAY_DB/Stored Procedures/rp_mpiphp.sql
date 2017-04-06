@@ -968,7 +968,6 @@ AS
         Fl.fr_fringe_line_id,
         Fl.fr_fringe_type_id,
         Fd.expiry_date --,		fd.amount
-
       -- ----------------------------------------------------------
       -- ----------------------------------------------------------
       -- 2.) get a list of all fringes that are have multiple rates
@@ -1842,8 +1841,7 @@ AS
              JOIN #iap_amount2 ON #mpi_Data.timecard_header_id = #iap_Amount2.timecard_header_id
                                   AND #iap_Amount2.schedule_occupation_id = #mpi_Data.schedule_occupation_id
 
-      SELECT DISTINCT
-             mpiphp_client_number,
+      SELECT mpiphp_client_number,
              client_name,
              mpiphp_employer_number,
              mpiphp_production_id,
@@ -1862,13 +1860,13 @@ AS
              gender,
              birth_date,
              weeks_worked,
-             period_begin_date,
-             period_end_date,
+             MIN(period_begin_date) AS period_begin_date,
+             MAX(period_end_date) AS period_end_date,
              effective_scale_rate,
-             iap_hours,
-             iap_amount,
+             SUM(iap_hours) AS iap_hours,
+             SUM(iap_amount) AS iap_amount,
              union_code,
-             MIN(rate_group) AS Rate_group,
+             rate_group,
              plan_code,
              ref_id,
              invoice_num,
@@ -1876,7 +1874,72 @@ AS
              contract_type,
              contract_name
       INTO   #mpi_data_2
-      FROM   #mpi_data
+      FROM   (SELECT mpiphp_client_number,
+                     client_name,
+                     mpiphp_employer_number,
+                     mpiphp_production_id,
+                     proj_name,
+                     mpiphp_production_code,
+                     ssn,
+                     employee_name,
+                     corp_name,
+                     address_1,
+                     address_2,
+                     city,
+                     state,
+                     zip,
+                     country,
+                     foreign_address,
+                     gender,
+                     birth_date,
+                     weeks_worked,
+                     period_begin_date,
+                     period_end_date,
+                     effective_scale_rate,
+                     iap_hours AS iap_hours,
+                     iap_amount AS iap_amount,
+                     union_code,
+                     MIN(rate_group) AS Rate_group,
+                     plan_code,occ_code,
+                     ref_id,
+                     invoice_num,
+                     union_id,
+                     contract_type,
+                     contract_name
+              FROM   #mpi_data
+              GROUP  BY
+               mpiphp_client_number,
+               client_name,
+               mpiphp_employer_number,
+               mpiphp_production_id,
+               proj_name,
+               mpiphp_production_code,
+               ssn,
+               employee_name,
+               corp_name,			
+               address_1,
+               address_2,
+               city,
+               state,
+               zip,
+               country,
+               foreign_address,
+               gender,
+               birth_date,
+               weeks_worked,
+               period_begin_date,
+               period_end_date,
+               effective_scale_rate,
+               effective_scale_rate,
+               iap_hours,
+               iap_amount,
+               union_code,
+               plan_code,occ_code,
+               ref_id,
+               invoice_num,
+               union_id,
+               contract_type,
+               contract_name) AS a
       GROUP  BY
         mpiphp_client_number,
         client_name,
@@ -1889,6 +1952,7 @@ AS
         corp_name,
         address_1,
         address_2,
+	   rate_group,
         city,
         state,
         zip,
@@ -1897,14 +1961,10 @@ AS
         gender,
         birth_date,
         weeks_worked,
-        period_begin_date,
-        period_end_date,
         effective_scale_rate,
         effective_scale_rate,
-        iap_hours,
-        iap_amount,
         union_code,
-        plan_code,
+        plan_code,occ_code,
         ref_id,
         invoice_num,
         union_id,
@@ -2012,6 +2072,7 @@ AS
         FROM   #mpi_export
         ORDER  BY
           id --record_order
+
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
       IF OBJECT_ID('tempdb..#fringe_data2') IS NOT NULL
