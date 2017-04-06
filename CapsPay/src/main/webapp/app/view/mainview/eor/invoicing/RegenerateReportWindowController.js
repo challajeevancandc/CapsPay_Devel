@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 				try {
 //					var result = Ext.decode(response.responseText);
 					if (response.responseText == 'success') {
-						me.parentViewController.onRefreshBtnClick();
+						me.parentViewController.fetchInvoiceList();
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
