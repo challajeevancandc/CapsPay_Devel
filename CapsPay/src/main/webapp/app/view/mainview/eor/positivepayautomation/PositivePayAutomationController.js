@@ -110,6 +110,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 						fn : function(btn) {
 							if (btn === 'ok') {
 								me.onBankSelect();
+								me.lookupReference('effectiveDate').setValue('');
 							} else {
 								return;
 							}
