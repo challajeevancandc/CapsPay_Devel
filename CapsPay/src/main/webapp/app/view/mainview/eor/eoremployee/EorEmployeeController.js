@@ -2348,7 +2348,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 
 			if (clientHireDate.getValue() != null) {
-				if (((new Date(clientHireDate.getValue()).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 20) > 30)) {
+				if (((new Date(clientHireDate.getValue()).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24) > 30)) {
 					Helper.showMessage('Employee Data Error', "Client hire date Cannot be after 30 days from today", null, Ext.MessageBox.INFO);
 					clientHireDate.focus();
 					return false;
@@ -2365,7 +2365,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 
 			if (clientHireDate.getValue() != null && rehireDate.getValue() != null) {
-				if (((new Date(rehireDate.getValue()).getTime() - new Date(clientHireDate.getValue()).getTime()) / (1000 * 60 * 60 * 20) < 30)) {
+				if (((new Date(rehireDate.getValue()).getTime() - new Date(clientHireDate.getValue()).getTime()) / (1000 * 60 * 60 * 24) < 30)) {
 					Helper.showMessage('Employee Data Error', "Rehire date must be after 30 days of client hire date.", null, Ext.MessageBox.INFO);
 					rehireDate.focus();
 					return false;
