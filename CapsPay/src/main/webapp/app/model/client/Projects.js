@@ -224,6 +224,9 @@ Ext.define('CapsPay.model.client.Projects', {
 		name : 'diskFormatId',
 		type : 'int'
 	}, {
+		name : 'productLineId',
+		type : 'int'
+	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {

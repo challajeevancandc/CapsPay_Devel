@@ -232,6 +232,9 @@ public class Project implements Serializable {
 	@Column(name = "Garnishment_Work_Week")
 	private Integer garnishmentWorkWeek;
 	
+	@Column(name = "Product_Line_Id")
+	private Integer productLineId;
+	
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -799,6 +802,14 @@ public class Project implements Serializable {
 
 	public void setGarnishmentWorkWeek(Integer garnishmentWorkWeek) {
 		this.garnishmentWorkWeek = garnishmentWorkWeek;
+	}
+
+	public Integer getProductLineId() {
+		return productLineId;
+	}
+
+	public void setProductLineId(Integer productLineId) {
+		this.productLineId = productLineId;
 	}
 	
 }

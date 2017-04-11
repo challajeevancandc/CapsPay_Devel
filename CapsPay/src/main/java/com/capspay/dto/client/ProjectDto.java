@@ -85,6 +85,7 @@ public class ProjectDto implements Serializable {
 	private int isSickTimeAccrual;
 	private String creditTerms;
 	private Integer diskFormatId;
+	private Integer productLineId;
 
 	private int deleted;
 	private int updateCount;
@@ -709,6 +710,14 @@ public class ProjectDto implements Serializable {
 
 	public void setDiskFormatId(Integer diskFormatId) {
 		this.diskFormatId = diskFormatId;
+	}
+
+	public Integer getProductLineId() {
+		return productLineId;
+	}
+
+	public void setProductLineId(Integer productLineId) {
+		this.productLineId = productLineId;
 	}
 
 	public int getDeleted() {

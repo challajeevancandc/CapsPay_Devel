@@ -180,6 +180,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (projectDto.getWcGroupId() == null || projectDto.getWcGroupId() == 0) {
 				projectDto.setWcGroupId(null);
 			}
+			if (projectDto.getProductLineId() == null || projectDto.getProductLineId() == 0) {
+				projectDto.setProductLineId(null);
+			}
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;

@@ -46,6 +46,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.lookupReference('cmbGarnishmentWorkWeek').hide();
 			me.lookupReference('txtCreditTerms').hide();
 			me.lookupReference('creditTermsHiddenDsp').show();
+			me.lookupReference('productLineCmb').hide();
 			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 			if (deleteBtn != undefined) {
 				deleteBtn.hide();
