@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Cl_Project ADD Product_Line_Id TINYINT DEFAULT NULL
