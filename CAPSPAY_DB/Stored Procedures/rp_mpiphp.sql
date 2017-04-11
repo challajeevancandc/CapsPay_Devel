@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office            VARCHAR(50),
                                       @P_Client_Id         VARCHAR(Max),
@@ -153,6 +150,13 @@ AS
 
       EXEC sp_executesql
         @Sql
+
+      -- invoice number to
+	 IF( @P_Invoice_Num_To IS NULL OR @P_Invoice_Num_To = 0) AND @P_Invoice_Num_From IS NOT NULL
+	   SET @P_Invoice_Num_To = @P_Invoice_Num_From;
+      -- batch number to
+	 IF( @P_Batch_Id_To IS NULL OR @P_Batch_Id_To = 0) AND @P_Batch_Id_From IS NOT NULL
+	   SET @P_Batch_Id_To = @P_Batch_Id_From;
 
       CREATE TABLE #mpi_data
         (
