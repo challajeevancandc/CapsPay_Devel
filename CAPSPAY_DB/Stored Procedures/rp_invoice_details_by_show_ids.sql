@@ -593,7 +593,18 @@ AS
               INNER JOIN Capspay.Cl_Client cl ON cl.client_id = cp.client_id
                                                  AND cl.is_deleted = 0
               INNER JOIN Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
-                                                  AND tcf.is_deleted = 0) t1
+                                                  AND tcf.is_deleted = 0
+			  UNION ALL
+			  SELECT	inv.invoice_num AS invoiceNum,
+						pab.tk2_val,
+						ROUND(pab.amount,2) AS pay_amount
+			  FROM		#tmpkeys
+			  INNER JOIN CapsPay.Pr_Invoice inv on #tmpkeys.invoice_id = inv.invoice_id
+												and inv.is_deleted = 0
+			  INNER JOIN CapsPay.Pa_Batch batch	on inv.invoice_id = batch.invoice_id
+												and batch.is_deleted = 0
+			  INNER JOIN CapsPay.Pa_Batch_Billing pab on batch.batch_id = pab.batch_id
+														and pab.is_deleted = 0) t1
       GROUP  BY
         t1.invoicenum,
         t1.tk2_val
