@@ -2855,6 +2855,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				// me.lookupReference('tbTCReportBtnSep').show();
 				me.setClientTypeButtons();
 			}
+			
+			if (batchType == 'Reissue-Checks') {
+				me.lookupReference('newTimecardBtn').disable();
+				me.lookupReference('newHourcardBtn').disable();
+			}
 		}
 	},
 
