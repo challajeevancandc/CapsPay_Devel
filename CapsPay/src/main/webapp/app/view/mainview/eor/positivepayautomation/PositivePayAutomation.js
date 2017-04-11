@@ -76,10 +76,10 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 		selModel : {
 			checkOnly : true,
 			mode : "MULTI",
-			listeners: {
-	            select: 'onGridCheckBoxSelect',
-	            deselect: 'onGridCheckBoxSelect'
-	        }
+			listeners : {
+				select : 'onGridCheckBoxSelect',
+				deselect : 'onGridCheckBoxSelect'
+			}
 		},
 		// for paging
 		enablePaging : {
@@ -129,15 +129,11 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			minWidth : 100,
 			renderer : Ext.util.Format.numberRenderer('0,000.00'),
 			filterField : true
-		}, /*{
-			text : 'Check Date',
-			dataIndex : 'checkDate',
-			minWidth : 100,
-			flex : 1,
-			filterField : true
-		},*/ {
+		}, /*
+			 * { text : 'Check Date', dataIndex : 'checkDate', minWidth : 100, flex : 1, filterField : true },
+			 */{
 			text : 'Payee Name',
-			dataIndex : 'employeeName',
+			dataIndex : 'empName',
 			minWidth : 200,
 			flex : 1,
 			filterField : true

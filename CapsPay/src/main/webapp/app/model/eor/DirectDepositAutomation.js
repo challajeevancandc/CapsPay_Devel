@@ -19,6 +19,9 @@ Ext.define('CapsPay.model.eor.DirectDepositAutomation', {
 		name : 'employeeName',
 		type : 'string'
 	}, {
+		name : 'empName',
+		type : 'string'
+	}, {
 		name : 'amCustomerNumber',
 		type : 'string'
 	}, {
@@ -44,6 +47,6 @@ Ext.define('CapsPay.model.eor.DirectDepositAutomation', {
 		}
 	}, {
 		name : 'psPaymentId',
-		type: 'int'
+		type : 'int'
 	}]
 });

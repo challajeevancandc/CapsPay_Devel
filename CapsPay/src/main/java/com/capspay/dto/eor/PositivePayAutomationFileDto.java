@@ -22,6 +22,7 @@ public class PositivePayAutomationFileDto implements Serializable {
 	private Long invoiceGroupId;
 	private String invoiceIds;
 	private String employeeName;
+	private String empName;
 	private String ssn;
 	private BigDecimal totalChecksAmount;
 	private String checkNumbersSentToBank;
@@ -127,6 +128,14 @@ public class PositivePayAutomationFileDto implements Serializable {
 
 	public void setEmployeeName(String employeeName) {
 		this.employeeName = employeeName;
+	}
+
+	public String getEmpName() {
+		return empName;
+	}
+
+	public void setEmpName(String empName) {
+		this.empName = empName;
 	}
 
 	public String getSsn() {

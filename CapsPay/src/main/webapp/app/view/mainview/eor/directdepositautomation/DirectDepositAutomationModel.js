@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				}
 			}
 		},
-		
+
 		bankAccountList : {
 			model : 'CapsPay.model.eor.BankAccount',
 			autoLoad : false,
