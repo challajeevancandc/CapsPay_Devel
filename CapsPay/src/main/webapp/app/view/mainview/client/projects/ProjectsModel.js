@@ -329,6 +329,19 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			// ...
 			]
 		*/},
+		//	For Product Line Combo List
+		productLineComboList : {
+			model : 'CapsPay.model.setup.ProductLine',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'productLineController/getProductLineComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// For Employee Citizen Status Combo List
 		garnishmentWorkWeekComboList : {
 			fields : ['garnishmentWorkWeek', 'garnishmentWorkWeekDesc'],

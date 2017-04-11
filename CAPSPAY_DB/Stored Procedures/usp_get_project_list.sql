@@ -106,6 +106,7 @@ AS
                       t1.is_allow_pay_below_scale AS isAllowPayBelowScale,
                       dpt.department_id AS departmentId,
                       dpt.department_name AS amDepartment,
+					  COALESCE(t1.product_line_id, 0) AS productLineId,
                       COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
                       COALESCE(t1.is_default_on_prod, '0') AS isDefaultOnProd,
                       COALESCE(t1.default_time_in, '0') AS defaultTimeIn,
@@ -257,7 +258,7 @@ AS
       [budget]
       , [budgetTypeId], [isAllowWalkingMeals], [isWaiveMP], [isNoBillingCutOffs], [isOptionToWaiveMP], [jobNumber], [isUseFrenchHours], [isIgnorePremiumOT], [isForceZeroScale], [isActive],
       [contactName]
-      , [contactEmail], [contactPhone], [startOfProducersWeek], [amJobNumber], [trackingKeySetId], [clientId], [hireLocationId], [isAllowPayBelowScale], [departmentId], [amDepartment],
+      , [contactEmail], [contactPhone], [startOfProducersWeek], [amJobNumber], [trackingKeySetId], [clientId], [hireLocationId], [isAllowPayBelowScale], [departmentId], [amDepartment], [productLineId],
       [defaultWorkZone]
       , [isDefaultOnProd], [defaultTimeIn], [defaultTimeM1Out], [defaultTimeM1In], [defaultTimeOut], [projectCategoryId], [projectCategory], [projectSpecialRuleId], [projectSpecialRule],
       [projectUserId]
@@ -471,6 +472,7 @@ AS
              0 AS isAllowPayBelowScale,
              0 AS departmentId,
              '' AS amDepartment,
+			 0 AS productLineId,
              '' AS defaultWorkZone,
              0 AS isDefaultOnProd,
              0 AS defaultTimeIn,

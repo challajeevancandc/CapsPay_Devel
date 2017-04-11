@@ -917,21 +917,22 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'txtCreditTerms',
 				name : 'creditTerms'
-			}, {
-				fieldLabel : 'Default On-Prod',
+			},{
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Product Line',
 				labelWidth : 120,
+				width : '30%',
+				maxWidth : 300,
 				margin : '0 0 0 10',
-				width : '25%',
-				maxWidth : 150,
-				name : 'isDefaultOnProd'
-			}, {
-				fieldLabel : 'No Billing Cutoffs',
-				labelWidth : 120,
-				margin : '0 0 0 10',
-				width : '25%',
-				maxWidth : 150,
-				reference : 'isNoBillingCutOffsCb',
-				name : 'isNoBillingCutOffs'
+				valueField : 'productLineId',
+				displayField : 'productLine',
+				queryMode : 'local',
+				bind : {
+					store : '{productLineComboList}'
+				},
+				reference : 'productLineCmb',
+				name : 'productLineId'
 			}]
 		}, {
 			xtype : 'fieldcontainer',
@@ -958,6 +959,55 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				reference : 'wcGroupCmb',
 				name : 'wcGroupId'
 			}, {
+				fieldLabel : 'Default On-Prod',
+				labelWidth : 120,
+				margin : '0 0 0 10',
+				width : '25%',
+				maxWidth : 150,
+				name : 'isDefaultOnProd'
+			}, {
+				fieldLabel : 'No Billing Cutoffs',
+				labelWidth : 120,
+				margin : '0 0 0 10',
+				width : '25%',
+				maxWidth : 150,
+				reference : 'isNoBillingCutOffsCb',
+				name : 'isNoBillingCutOffs'
+			}]
+		}, {
+			xtype : 'fieldcontainer',
+			anchor : '100%',
+			layout : 'hbox',
+			defaults : {
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [{
+				xtype : 'datefield',
+				fieldLabel : 'Principal Photo Start Date',
+				labelWidth : 140,
+				width : '25%',
+				maxWidth : 250,
+				format : Helper.getDefaultDateFormat(),
+				name : 'principalPhotoStartDate'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Client/Production Job Number',
+				selectOnFocus : true,
+				labelWidth : 110,
+				width : '30%',
+				maxWidth : 300,
+				margin : '0 0 0 10',
+				valueField : 'clientProductionJobNumberId',
+				displayField : 'productionJobNumberDescription',
+				queryMode : 'local',
+				bind : {
+					store : '{clientProdJobNumberComboList}'
+				},
+				reference : 'clientProductionJobNumberCmb',
+				name : 'clientProductionJobNumberId'
+			},  {
 				fieldLabel : 'Earning Type is Session',
 				labelWidth : 120,
 				margin : '0 0 0 10',
@@ -975,42 +1025,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				name : 'isActive'
 			}]
 		}, {
+
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : 'hbox',
-			defaults : {
-				xtype : 'combo'
-			},
 			items : [{
-				xtype : 'datefield',
-				fieldLabel : 'Principal Photo Start Date',
+				xtype : 'textfield',
+				fieldLabel : 'Signatory Number',
 				labelWidth : 140,
 				width : '25%',
 				maxWidth : 250,
-				format : Helper.getDefaultDateFormat(),
-				name : 'principalPhotoStartDate'
-			}, {
-				fieldLabel : 'Client/Production Job Number',
-				selectOnFocus : true,
-				labelWidth : 110,
-				width : '30%',
-				maxWidth : 300,
-				margin : '0 0 0 10',
-				valueField : 'clientProductionJobNumberId',
-				displayField : 'productionJobNumberDescription',
-				queryMode : 'local',
-				bind : {
-					store : '{clientProdJobNumberComboList}'
-				},
-				reference : 'clientProductionJobNumberCmb',
-				name : 'clientProductionJobNumberId'
-			}, {
-				xtype : 'textfield',
-				fieldLabel : 'Signatory Number',
-				labelWidth : 120,
-				width : '25%',
-				maxWidth : 250,
-				margin : '5 0 0 10',
+				margin : '5 0 0 0',
 				reference : 'txtSignatoryNumber',
 				name : 'signatoryNumber'
 			}, {
@@ -1023,7 +1048,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 					click : 'onFindSignatoryBtnClick'
 				}
 			}]
-		}, {
+		},{
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
