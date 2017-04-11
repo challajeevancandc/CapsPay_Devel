@@ -335,11 +335,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		loadStateMiscellaneousParams(ste, gtnData, stateCode);
 		
 		// SET regular wages for SDI
-		
 		if (gtnData.getIsSupplementalPay() == 0) {
-			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), Money.zero());
+			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), Money.zero());
 		} else {
-			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUPPLEMENTAL, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), Money.zero());
+			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUPPLEMENTAL, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), Money.zero());
 		}
 		
 		GtnGrossYtdData ytdSutaGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-ER_SUTA-000");
