@@ -43,12 +43,12 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 	},
-	
+
 	onGridCheckBoxSelect : function(model, record, index, eOpts) {
 		var me = this;
 		var selectedRecords = me.lookupReference('directDepositAutomationGrid').getSelection();
 		var totalAmount = 0;
-		for (var i = 0; i < selectedRecords.length; i++ ) {			
+		for (var i = 0; i < selectedRecords.length; i++ ) {
 			totalAmount += parseFloat(selectedRecords[i].get('checkAmount'));
 		}
 		me.lookupReference('ddTotalAmount').setValue(totalAmount);
@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.psPaymentId = selectedRecords[i].get('psPaymentId');
 				directDepositData.invoiceId = selectedRecords[i].get('invoiceId');
 				directDepositData.ssn = selectedRecords[i].get('ssn');
-				directDepositData.employeeName = selectedRecords[i].get('employeeName').replace(/,/g, "");
+				directDepositData.employeeName = selectedRecords[i].get('employeeName');
 				directDepositData.checkAmount = selectedRecords[i].get('checkAmount');
 				directDepositData.employeeBankRouteNumber = selectedRecords[i].get('employeeBankRouteNumber');
 				directDepositData.employeeBankAccountNumber = selectedRecords[i].get('employeeBankAccountNumber');
@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.employerBankAccountNumber = selectedRecords[i].get('employerBankAccountNumber');
 				directDepositData.bankName = selctedBank.get('bankNumber');
 				directDepositData.eorId = Helper.getEorId();
-				
+
 				directDepositData.achFileHeaderRecordType = selectedRecords[i].get('achFileHeaderRecordType');
 				directDepositData.achFileHeaderImmediateDestination = selectedRecords[i].get('achFileHeaderImmediateDestination');
 				directDepositData.achFileHeaderImmediateOrigin = selectedRecords[i].get('achFileHeaderImmediateOrigin');
@@ -97,7 +97,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.achBatchHeaderRecordType = selectedRecords[i].get('achBatchHeaderRecordType');
 				directDepositData.achBatchHeaderServiceClassCode = selectedRecords[i].get('achBatchHeaderServiceClassCode');
 				directDepositData.achBatchHeaderCompanyName = selectedRecords[i].get('achBatchHeaderCompanyName');
-				directDepositData.achBatchHeaderDiscretionaryData =	 selectedRecords[i].get('achBatchHeaderDiscretionaryData');
+				directDepositData.achBatchHeaderDiscretionaryData = selectedRecords[i].get('achBatchHeaderDiscretionaryData');
 				directDepositData.achBatchHeaderCompanyId = selectedRecords[i].get('achBatchHeaderCompanyId');
 				directDepositData.achBatchHeaderCompanyEntryDescription = selectedRecords[i].get('achBatchHeaderCompanyEntryDescription');
 				directDepositData.achBatchHeaderImmediateOriginDfi = selectedRecords[i].get('achBatchHeaderImmediateOriginDfi');
@@ -109,11 +109,11 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.achBatchControlServiceClassCode = selectedRecords[i].get('achBatchControlServiceClassCode');
 				directDepositData.achFileControlRecordType = selectedRecords[i].get('achFileControlRecordType');
 				directDepositData.employerTransactionCode = selectedRecords[i].get('employerTransactionCode');
-				
+
 				directDepositData.corpName = corpName;
-				
+
 				directDepositData.effectiveDate = Ext.util.Format.date(new Date(effectiveDate.getValue()), Helper.getDefaultDateFormat());
-				
+
 				totalAmount += parseFloat(directDepositData.checkAmount);
 				directDepositList.push(directDepositData);
 			}
@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 					}
 				}
 			});
-			
+
 		}
 	},
 

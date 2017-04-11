@@ -42,6 +42,7 @@ AS
 	       psPaymentId					         BIGINT,
            checknumber                           BIGINT,
            employeename                          VARCHAR(300),
+		   empname								 VARCHAR(300),
            ssn                                   VARCHAR(15),
            amcustomernumber                      VARCHAR(20),
            invoicegroupid                        BIGINT,
@@ -140,7 +141,8 @@ AS
 					   DISTINCT 
 					   pm.Ps_Payment_Id AS psPaymentId,
 					   t1.check_number                                                  AS checkNumber,
-					   Concat(sheet.last_name, '', '', sheet.first_name) AS employeeName,
+					   Concat(sheet.last_name, '' '', sheet.first_name, '' '', sheet.middle_initial) AS employeeName,
+					   Concat(sheet.last_name, '', '', sheet.first_name) AS empName,
 					   sheet.ssn                                                           AS ssn,
 					   cl.Am_Customer_Num                                               AS amCustomerNumber,
 					   Ig.invoice_group_id                                              AS invoiceGroupId,
@@ -207,7 +209,8 @@ AS
 				    SELECT     DISTINCT 
 				    pp.Ps_Payment_Id AS psPaymentId,
 				    Pp.check_number AS checkNumber,
-				    concat(Ps.last_name, '', '', Ps.first_name) AS employeeName,
+					concat(Ps.last_name, '' '', Ps.first_name, '' '', Ps.middle_initial) AS employeeName,
+				    concat(Ps.last_name, '', '', Ps.first_name) AS empName,
 				    Ps.ssn AS ssn,
 				    cl.Am_Customer_Num AS amCustomerNumber,
 				    Ig.invoice_group_id AS invoiceGroupId,

@@ -50,10 +50,10 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				listConfig : {
 					minWidth : 350
 				},
-				listeners : { 
-					select : 'onBankSelect' 
+				listeners : {
+					select : 'onBankSelect'
 				}
-			},{
+			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Effective Date',
 				labelWidth : 90,
@@ -68,19 +68,19 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				margin : '0 0 0 10',
 				reference : 'generateDDFilebtn',
 				listeners : {
-					click : 'onGenerateDDFileBtnClick' 
-				} 
+					click : 'onGenerateDDFileBtnClick'
+				}
 			}]
 		}],
-		selType:'checkboxmodel',
-		selModel: {
-            checkOnly: true,
-            mode: "MULTI",
-			listeners: {
-	            select: 'onGridCheckBoxSelect',
-	            deselect: 'onGridCheckBoxSelect'
-	        }
-        },
+		selType : 'checkboxmodel',
+		selModel : {
+			checkOnly : true,
+			mode : "MULTI",
+			listeners : {
+				select : 'onGridCheckBoxSelect',
+				deselect : 'onGridCheckBoxSelect'
+			}
+		},
 		// for paging
 		enablePaging : {
 			storeName : '{directDepositAutomationList}'
@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			filterField : true
 		}, {
 			text : 'Employee',
-			dataIndex : 'employeeName',
+			dataIndex : 'empName',
 			minWidth : 100,
 			flex : 1,
 			filterField : true
@@ -158,7 +158,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			flex : 1,
 			minWidth : 100,
 			filterField : true
-		
+
 		}, {
 			text : 'Check Amount',
 			dataIndex : 'checkAmount',
@@ -167,9 +167,9 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			renderer : Ext.util.Format.numberRenderer('0,000.00'),
 			filterField : true
 		}],
-		bind : { 
+		bind : {
 			store : '{directDepositAutomationList}'
-		}, 
+		},
 		flex : 1,
 		split : true
 	}],

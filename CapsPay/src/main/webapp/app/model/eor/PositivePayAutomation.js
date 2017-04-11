@@ -31,6 +31,9 @@ Ext.define('CapsPay.model.eor.PositivePayAutomation', {
 		name : 'employeeName',
 		type : 'string'
 	}, {
+		name : 'empName',
+		type : 'string'
+	}, {
 		name : 'amCustomerNumber',
 		type : 'string'
 	}, {

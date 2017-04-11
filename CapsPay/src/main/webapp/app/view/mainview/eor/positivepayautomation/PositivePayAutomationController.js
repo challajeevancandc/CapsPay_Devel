@@ -48,12 +48,12 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 		var me = this;
 		var selectedRecords = me.lookupReference('positivePayAutomationGrid').getSelection();
 		var totalAmount = 0;
-		for (var i = 0; i < selectedRecords.length; i++ ) {			
+		for (var i = 0; i < selectedRecords.length; i++ ) {
 			totalAmount += parseFloat(selectedRecords[i].get('checkAmount'));
 		}
 		me.lookupReference('posTotalAmount').setValue(totalAmount);
 	},
-	
+
 	onGeneratePositivePayFileBtnClick : function() {
 		var me = this;
 		var selectedRecords = me.lookupReference('positivePayAutomationGrid').getSelection();
@@ -70,10 +70,10 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 		} else {
 			for (var i = 0; i < selectedRecords.length; i++ ) {
 				var positivePayFileData = {};
-				
-				positivePayFileData.employeeBankAccountNumber =  selectedRecords[i].get('employeeBankAccountNumber');
+
+				positivePayFileData.employeeBankAccountNumber = selectedRecords[i].get('employeeBankAccountNumber');
 				positivePayFileData.checkNumber = selectedRecords[i].get('checkNumber');
-				positivePayFileData.psPaymentId = selectedRecords[i].get('psPaymentId'); 
+				positivePayFileData.psPaymentId = selectedRecords[i].get('psPaymentId');
 				positivePayFileData.checkAmount = selectedRecords[i].get('checkAmount');
 				positivePayFileData.checkDate = selectedRecords[i].get('checkDate');
 				positivePayFileData.paymentTypeIndication = selectedRecords[i].get('paymentTypeIndication');
