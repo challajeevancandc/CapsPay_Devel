@@ -68,7 +68,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				turnOffPMLogonBtn.hide();
 			}
 		}
-
+		if (!Permission.isUserAuthorized('ClProject_ProductLine', null)) {
+			me.lookupReference('productLineCmb').disable();
+		}
 		me.clearFields();
 
 		if (clientCmb.getValue()) {
@@ -187,6 +189,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if (Permission.isUserAuthorized('ClProject_AllowDuplicateJobNumbers', null)) {
 			formFieldValues.duplicateJobNumber = true;
 		}
+		formFieldValues.productLineId = me.lookupReference('productLineCmb').getValue();
 		formFieldValues.userIdPrefix = userIdPrefix;
 		formFieldValues.isExternalUser = Helper.isClientUser() ? 1 : 0; // if External user then mail will send
 		var cmbLocationId1 = me.lookupReference('cmbLocationId1');
@@ -381,7 +384,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
-	
+
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		var store = me.getStore('projectsList');
@@ -796,7 +799,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'COMMERCIAL') {
 			me.lookupReference('isAllowWalkingMealsCb').setValue(true);
 		}
-		
+
 		var isSickTimeAccrualCb = me.lookupReference('isSickTimeAccrualCb');
 		var isUseCostcodeMappingCb = me.lookupReference('isUseCostcodeMappingCb');
 		var isIgnorePremiumOTCb = me.lookupReference('isIgnorePremiumOTCb');
@@ -903,12 +906,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}
 		me.setDefaultValue();
-		
+
 		var txtProjName = me.lookupReference('txtProjectName');
 		var txtJobNumber = me.lookupReference('txtJobNumber');
 		txtProjName.setReadOnly(false);
 		txtJobNumber.setReadOnly(false);
-		
+
 		if (Helper.isClientUser()) {
 			var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
 			if (turnOffPMLogonBtn != undefined) {
@@ -920,7 +923,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.prevLocation2 = null;
 		me.prevLocation3 = null;
 		me.prevLocation4 = null;
-		
+
 		me.lookupReference('cmbLocationId1').setReadOnly(false);
 		me.lookupReference('cmbZip1').setReadOnly(false);
 		me.lookupReference('cmbLocationId2').setReadOnly(false);
@@ -936,7 +939,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			// Getting the current form object
 			me = this;
 			me.currentForm = me.lookupReference('projectsForm');
-			
+
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			if (selectedRecord.get('locationId1') != 0) {
@@ -991,7 +994,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				me.lookupReference('cmbLocationId4').setReadOnly(false);
 				me.lookupReference('cmbZip4').setReadOnly(false);
 			}
-			
+
 			if (selectedRecord.get('isActive') == 'Active') {
 				me.lookupReference('isActiveRef').setValue(true);
 			} else {
@@ -1061,13 +1064,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 		}
 	},
-	submitAjaxRequest : function (paramProjectId) {
-		
+	submitAjaxRequest : function(paramProjectId) {
+
 		var me = this;
 		var paramsObject = {
 			projectId : paramProjectId
 		};
-		
+
 		Ext.Ajax.request({
 			url : 'projectController/turnOffPmLogOn',
 			timeout : 360000,
@@ -1086,6 +1089,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				}
 			}
 		});
-		
+
 	}
 });
