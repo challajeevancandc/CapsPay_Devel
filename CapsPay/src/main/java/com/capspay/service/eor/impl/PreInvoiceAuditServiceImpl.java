@@ -438,9 +438,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				return ERRORED;
 			}
 			
-			// Ticket #1842 -- Deduct garnishments from zero net check deductions 
-			gtnService.updateZeroNetDeductionWithGarnishments(invoiceGroupId);
-			
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcProration");
 			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto);
@@ -466,7 +463,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			logger.info("-------------------------------------------------------");
 			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
 			logger.info("-------------------------------------------------------");
-
 			
 			return PROCESSED;
 		} catch (Exception e) {

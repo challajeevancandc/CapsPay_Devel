@@ -130,7 +130,4 @@
 		EXEC Capspay.usp_recoup_deduction #{invoiceGroupId}, #{updateUser};
 	</update>
 	
-	<update id="updateZeroNetDeductionWithGarnishments" parameterType = "java.lang.Long">
-		EXEC CapsPay.usp_update_zero_net_check_ded_garnishments #{invoiceGroupId};	
-	</update>
 </mapper>

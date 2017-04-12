@@ -110,6 +110,4 @@ public interface GtnService {
 
 	void deletePsPaymentsByPaySheetId(Long paySheetId) throws Exception;
 	
-	void updateZeroNetDeductionWithGarnishments(Long invoiceGroupId) throws Exception;
-
 }
