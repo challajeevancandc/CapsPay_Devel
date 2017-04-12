@@ -974,11 +974,4 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		return checkNumberDto;
 	}
 
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	@Override
-	public void updateZeroNetDeductionWithGarnishments(Long invoiceGroupId) throws Exception {
-		preInvoiceAuditDao.updateZeroNetDeductionWithGarnishments(invoiceGroupId);
-	}
-
-	
 }

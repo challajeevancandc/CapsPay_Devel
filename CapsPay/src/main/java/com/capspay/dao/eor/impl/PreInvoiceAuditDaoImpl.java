@@ -276,14 +276,6 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		sessionTemplate.update("preInvoiceAuditSqlMap.createRecoupDeduction", params);
 		
 	}
-	
-	@Override
-	public void updateZeroNetDeductionWithGarnishments(Long invoiceGroupId) throws Exception {
-		logger.info("PreInvoiceAuditDaoImpl -> updateZeroNetDeductionWithGarnishments");
-		sessionTemplate.update("preInvoiceAuditSqlMap.updateZeroNetDeductionWithGarnishments", invoiceGroupId);
-		
-	}
-
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;

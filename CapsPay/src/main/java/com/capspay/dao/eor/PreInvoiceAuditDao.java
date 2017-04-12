@@ -52,6 +52,4 @@ public interface PreInvoiceAuditDao {
 	
 	void createRecoupDeduction(Long invoiceGroupId, Integer updateUser) throws Exception;
 	
-	void updateZeroNetDeductionWithGarnishments(Long invoiceGroupId) throws Exception;
-	
 }
