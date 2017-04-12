@@ -125,9 +125,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			if (deductionDetailDto.getIsOneTimeDeduction() != null && deductionDetailDto.getIsOneTimeDeduction() == 0) {
 				if (deductionDetailDto.getIsActive() == 0) {
 					deductionDetailDto.setIsNotTaken(1);
-				} else {
-					deductionDetailDto.setIsNotTaken(0);
-				}
+				} 
 			}
 			
 			deductionDetailDto.setTk1Value(StringUtils.isBlank(deductionDetailDto.getTk1Value()) ? null : deductionDetailDto.getTk1Value());
@@ -200,9 +198,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			if (deductionDetailDto.getIsOneTimeDeduction() != null && deductionDetailDto.getIsOneTimeDeduction() == 0) {
 				if (deductionDetailDto.getIsActive() == 0) {
 					deductionDetailDto.setIsNotTaken(1);
-				} else {
-					deductionDetailDto.setIsNotTaken(0);
-				}
+				} 
 			}
 			
 			deductionDetailDto.setTk1Value(StringUtils.isBlank(deductionDetailDto.getTk1Value()) ? null : deductionDetailDto.getTk1Value());
