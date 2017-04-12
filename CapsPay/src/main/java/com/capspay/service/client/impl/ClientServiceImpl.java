@@ -137,15 +137,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client = getEntityById(Client.class, clientDto.getClientId());
 				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 			}
-			String clientName = "";
-			if (clientDto.getDeleted() == 0) {
-				clientName = clientDao.checkClientProdCoNumberExist(clientDto.getClientId(), clientDto.getCcProdCo());
-				if (clientName != null) {
-					clientDto.setUpdateCount(-1);
-					clientDto.setMessage("ProdCo Number is already used in Client Name : " + clientName);
-					return clientDto;
-				}
-			}
 			BeanUtils.copyProperties(clientDto, client);
 			//Save/Update
 			if (client.getClientId() == null || client.getClientId() <= 0) {
