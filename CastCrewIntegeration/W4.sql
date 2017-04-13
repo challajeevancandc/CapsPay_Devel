@@ -1,0 +1,52 @@
+
+DELETE FROM dbo.w4
+
+INSERT INTO dbo.w4
+        ( SSN,
+          PAYROLL_COMPANY,
+          PRODUCTION_COMP,
+          MARITAL_STATUS,
+          NUMB_OF_EXEMPTS,
+          W4_ON_FILE,
+          HIRE_DATE,
+          TERMINATION_DATE,
+          CT_WITHHOLD_CODE,
+          SPECIAL_OPTIONS,
+          ENTRY_LOGIN_NAME,
+          DATE_ENTERED,
+          TIME_ENTERED,
+          IN_USE
+        )
+
+SELECT DISTINCT emp.SSN AS SSN,
+       CASE
+         WHEN eo.Eor_Id = 3 THEN 'PAI'
+         ELSE 'CAPS'
+       END                           AS PAYROLL_COMPANY,
+       NULL                          PRODUCTION_COMP,-- in caps we dont store i9 for each client. it is at employee level
+       CASE
+         WHEN fed.filing_status = 1
+               OR fed.filing_status = 3 THEN 'S'
+         WHEN fed.filing_status = 2 THEN 'M'
+         WHEN fed.filing_status = 4 THEN 'A'
+         ELSE NULL
+       END                           AS MARITAL_STATUS,
+       fed.Num_Allowances            AS NUMB_OF_EXEMPTS,
+       'Y'                          AS W4_ON_FILE,
+       UPPER(FORMAT(eo.Eor_Hire_Date, 'dd-MMM-yy'))              AS HIRE_DATE,
+       NULL                          AS TERMINATION_DATE,
+       NULL                          AS CT_WITHHOLD_CODE,
+       NULL                          AS SPECIAL_OPTIONS,
+       'caps'                        AS ENTRY_LOGIN_NAME,
+	  UPPER(FORMAT(fed.Created_On, 'dd-MMM-yy'))     AS DATE_ENTERED,
+	  UPPER(FORMAT(fed.Created_On, 'hh:mm'))           AS TIME_ENTERED,                   
+	  0 AS in_use
+FROM   CapsPay.Eo_Eor_Employee_Master emast
+       INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
+       INNER JOIN dbo.employee emp ON REPLACE(emp.SSN, '-', '') = emast.SSN
+	  LEFT JOIN CapsPay.Eo_Eor_Employee_W4_Fed fed ON fed.Eor_Employee_Id = eo.Eor_Employee_Id
+                                                       AND fed.Is_Deleted = 0
+                                                       AND fed.Is_Latest = 1
+WHERE  emast.Is_Deleted = 0
+       AND eo.Is_Deleted = 0
+
