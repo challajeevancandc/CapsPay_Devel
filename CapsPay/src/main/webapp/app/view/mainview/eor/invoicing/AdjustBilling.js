@@ -32,7 +32,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			},
 
 			items : [{
-				// columnWidth : 0.25,
 				xtype : 'fieldcontainer',
 				layout : 'vbox',
 				defaults : {
@@ -41,7 +40,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'Invoice Group',
-					// labelWidth : 120,
 					reference : 'eorBillingInvoiceGroup',
 					name : 'invoiceGroupId'
 				}, {
@@ -56,8 +54,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 					queryMode : 'local',
 					fieldLabel : 'Employee (search using Last name)',
 					cls : 'tbLblCls',
-					// minWidth : 350,
-//					forceSelection : true,
 					reference : 'employeeNameCombo',
 					name : 'eorEmployeeId',
 					minWidth : 350,
@@ -159,7 +155,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
-			// enableOverflow : true,
 			reference : 'adjustBilling',
 			items : [{
 				xtype : 'button',

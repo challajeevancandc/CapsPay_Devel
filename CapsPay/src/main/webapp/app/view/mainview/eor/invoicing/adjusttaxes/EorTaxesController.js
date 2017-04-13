@@ -40,12 +40,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		eorTaxListStore.load(function(records, operation, success) {
 			if (success) {
 				if (records.length > 0) {
-					me.changeNetTotal();					
+					me.changeNetTotal();
 				}
 			}
 		});
 		me.loadAdujustTaxesNoteList();
-
 	},
 
 	changeNetTotal : function(field, newVal, oldVal) {
@@ -54,15 +53,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		var netTotalField = me.lookupReference('eorTaxesNetTotal');
 		var recoupField = me.lookupReference('eorTaxesRecoupTotal');
 		var currentVal = netTotalField.getValue();
-		var currentRecoup = recoupField.getValue();	
-		if (me.isRecouped === undefined) me.isRecouped = false; 
+		var currentRecoup = recoupField.getValue();
+		if (me.isRecouped === undefined)
+			me.isRecouped = false;
 		if (!me.netAmount) {
 			me.netAmount = eorTaxListStore.getCount() > 0 ? eorTaxListStore.getAt(0).get('netAmount') : 0;
 		}
 		if (!me.recoupAmount) {
-			me.recoupAmount = eorTaxListStore.getCount() > 0 ? eorTaxListStore.getAt(0).get('recoupAmount') : 0;			
+			me.recoupAmount = eorTaxListStore.getCount() > 0 ? eorTaxListStore.getAt(0).get('recoupAmount') : 0;
 		}
-		
 		if (me.recoupAmount != 0) {
 			me.isRecouped = true;
 		} else {
@@ -71,48 +70,46 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 				me.recoupAmount = -1 * me.netAmount;
 			}
 		}
-		
+
 		var netAmount = me.netAmount;
-		
-		console.log('Before Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);	
+
+		console.log('Before Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);
 		if (field && newVal >= 0) {
 			if (me.isRecouped && currentRecoup && currentRecoup.length > 0) {
 				var calcNetAmount = currentRecoup.split('$').length > 1 ? currentRecoup.split('$')[1] : "X";
 				if (Ext.isNumeric(calcNetAmount)) {
-					netAmount =  Number.parseFloat(calcNetAmount);
+					netAmount = Number.parseFloat(calcNetAmount);
 					netAmount = -1 * netAmount;
 				}
 			} else if (currentVal && currentVal.length > 0) {
 				var calcNetAmount = currentVal.split('$').length > 1 ? currentVal.split('$')[1] : "X";
 				if (Ext.isNumeric(calcNetAmount)) {
-					netAmount =  Number.parseFloat(calcNetAmount);
+					netAmount = Number.parseFloat(calcNetAmount);
 				}
 			}
-			
-			oldVal = oldVal ? oldVal : 0;			
+			oldVal = oldVal ? oldVal : 0;
 			netAmount = netAmount + (oldVal - newVal);
 			me.netAmount = netAmount;
-			
+
 			if (netAmount < 0) {
 				me.recoupAmount = -1 * netAmount;
 			} else {
 				me.recoupAmount = 0;
 			}
-		}		
-				
+		}
 		if (netAmount < 0) {
-			me.isRecouped = true;			
+			me.isRecouped = true;
 			netTotalField.setValue('US$' + '0.00');
 			recoupField.setValue('US$' + Ext.util.Format.number(me.recoupAmount, '0.00'));
-		} else {	
-			me.isRecouped = false;			
+		} else {
+			me.isRecouped = false;
 			netTotalField.setValue('US$' + Ext.util.Format.number(netAmount, '0.00'));
-			recoupField.setValue('US$' + Ext.util.Format.number(me.recoupAmount, '0.00'));			
-		}	
-		console.log('After Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);	
+			recoupField.setValue('US$' + Ext.util.Format.number(me.recoupAmount, '0.00'));
+		}
+		console.log('After Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);
 	},
-	
-	setNetAmountAfterBlur: function(field, e) {		
+
+	setNetAmountAfterBlur : function(field, e) {
 		var me = this;
 		var eorTaxListStore = me.getStore('eorTaxList');
 		var netTotalField = me.lookupReference('eorTaxesNetTotal');
@@ -120,7 +117,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		var currentVal = netTotalField.getValue();
 		var currentRecoup = recoupField.getValue();
 		var netAmount = eorTaxListStore.getCount() > 0 ? eorTaxListStore.getAt(0).get('netAmount') : 0;
-		
+
 		if (!me.netAmount) {
 			me.netAmount = netAmount;
 		}
@@ -196,7 +193,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			return;
 		} else {
 			var netTotal = me.netAmount;
-			//console.log('NetTotal Before save', netTotal);
 			if (netTotal < 0 && !me.isRecouped) {
 				Ext.MessageBox.show({
 					title : 'Error',
@@ -226,9 +222,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			method : 'POST',
 			jsonData : requestObject,
 			success : function(response) {
-				if (me.netAmount) delete me.netAmount;	
-				if (me.recoupAmount) delete me.recoupAmount;	
-				me.reloadGrid(me.lookupReference('eorTaxesListGrid'), me.lookupReference('eorTaxesForm'));				
+				if (me.netAmount)
+					delete me.netAmount;
+				if (me.recoupAmount)
+					delete me.recoupAmount;
+				me.reloadGrid(me.lookupReference('eorTaxesListGrid'), me.lookupReference('eorTaxesForm'));
 			},
 			failure : function(response) {
 				console.log('failure');
@@ -238,17 +236,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 
 	resetNetTotal : function(netTotal, recoupTotal, isAdjustmentBatch) {
 		var me = this;
-
 		if (isAdjustmentBatch == 1) {
 			me.lookupReference('eorTaxesRecoupTotal').show();
 		} else {
 			me.lookupReference('eorTaxesRecoupTotal').hide();
 			recoupTotal = 0;
 		}
-		/*
-		 * var netTotalNum = netTotal; var recoupTotalNum = recoupTotal;
-		 */
-
 		me.lookupReference('eorTaxesNetTotal').setValue('US$' + netTotal);
 		me.lookupReference('eorTaxesRecoupTotal').setValue('US$' + recoupTotal);
 	},
@@ -268,7 +261,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -293,22 +285,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 				fn : function(btn) {
 					if (btn == "yes") {
 						me.reloadGrid(me.lookupReference('eorTaxesListGrid'), me.lookupReference('eorTaxesForm'));
-						// me.lookupReference('cmbEmployee').reset();
-
 					}
 				}
-
 			});
 		} else {
 			me.reloadGrid(me.lookupReference('eorTaxesListGrid'), me.lookupReference('eorTaxesForm'));
-			// me.lookupReference('cmbEmployee').reset();
 		}
 	},
 
-	reloadGrid : function(currentGrid, currentForm) { // onRefreshBtnClick
-		/*
-		 * //Showing the progress bar this.showProgressWindow('Loading, please wait...', 'Loading...');
-		 */
+	reloadGrid : function(currentGrid, currentForm) {
 		var me = this;
 		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
 		// disbale refresh button
@@ -322,14 +307,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		currentGrid.getStore().removeAll();
 		// To remove the all filters from grid columns
 		if (currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
-			// currentGrid.clearFilters(true);
 			// enable refresh button
 			if (refreshBtn != undefined) {
 				refreshBtn.enable();
 			}
 			// Hide the progress bar upon success of operation
 		} else {
-			// currentGrid.clearFilters(true);
 			// reload the store of grid
 			currentGrid.getStore().load(function() {
 				// enable refresh button
@@ -342,7 +325,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 				if (me.recoupAmount) {
 					delete me.recoupAmount;
 				}
-				
 				me.changeNetTotal();
 			});
 		}
