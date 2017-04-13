@@ -82,6 +82,8 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDatetime = null;
+		selectedRecord.isACHDebitConsolidateToOneTransaction = me.lookupReference('consolidateACHDebit').getValue() == true ? 1 : 0;
+		selectedRecord.isACHDebitSpecialRequirements = me.lookupReference('achDebitProcessing').getValue() == true ? 1 : 0;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
 	
@@ -120,7 +122,6 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						// me.showPageSpecificMessageBasedUponUpdateCount(record);
 						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
 							if (currentGrid.modelName != undefined) {
 								if (isGridListRefresh == null || !isGridListRefresh) {
@@ -135,7 +136,6 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid, currentForm);
-									// me.lookupReference(me.getView().gridReference).reload();
 								}
 								var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 								headerController.getCurrentClientDetail(Helper.getClientId());
@@ -157,8 +157,6 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -206,10 +204,10 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		var me = this;
 		var gridListStore = me.lookupReference('clientBankingInformationGrid').getStore();
 		var recordCount = gridListStore.getCount();
-		if (recordCount > 1) {
+		if (recordCount > 0) {
 			for (var i = 0; i < recordCount; i++ ) {
 				var record = gridListStore.data.items[i];
-				if ((formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount'))) {
+				if ((formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount')) && (record.get('clientBankingInformationId') != formFieldValues.clientBankingInformationId)) {
 					return true;
 				}
 			}
@@ -219,28 +217,16 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 	
 	checkForGreatestLimit : function() {
 		var me = this;
-		var seq = 0;
-		var rows = new Ext.util.HashMap();
 		var gridListStore = me.lookupReference('clientBankingInformationGrid').getStore();
 		var recordCount = gridListStore.getCount();
-		for (var i = 0; i < recordCount; i++ ) {
-			var record = gridListStore.data.items[i];
-			if (record.get('clientBankingInformationId') == me.lookupReference('clientBankingInformationId').getValue()) {
-				continue;
+		if (recordCount > 0) {
+			for (var i = 0; i < recordCount; i++ ) {
+				var record = gridListStore.data.items[i];
+				if (record.get('sequence') == me.lookupReference('sequence').getValue() && record.get('clientBankingInformationId') != me.lookupReference('clientBankingInformationId').getValue()) {
+					Helper.showMessage('Payment Error', "All Payments must have unique sequence numbers", null, Ext.MessageBox.INFO);
+					return false;
+				}
 			}
-			rows.add(record.get('sequence'), record.get('limitAmount'));
-			seq++;
-		}
-		var currentSeq = me.lookupReference('sequence').getValue();
-		if (me.lookupReference('limitAmount').getValue() == '0.00') {
-			me.lookupReference('sequence').setValue(10);
-		}
-		rows.add(me.lookupReference('sequence').getValue(), me.lookupReference('limitAmount').getValue());
-		seq++;
-		if (seq != rows.length) {
-			Helper.showMessage('Payment Error', "All Payments must have unique sequence numbers and only one may be a value of 0.00.", null, Ext.MessageBox.INFO);
-//			me.lookupReference('sequence').setValue(currentSeq);
-			return false;
 		}
 		return true;
 	}

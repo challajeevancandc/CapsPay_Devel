@@ -20,9 +20,6 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		anchor : '100%',
 		labelSeparator : ''
 	},
-	defaults : {
-	// maxWidth : 700
-	},
 	items : [
 	/* hidden field is used to save the form */
 	{
@@ -42,48 +39,47 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		xtype : 'container',
 		layout : 'vbox',
 		items : [{
-		xtype : 'checkbox',
-		fieldLabel : 'Active',
-		labelWidth : 120,
-		minWidth : 290,
-		inputValue : 1,
-		uncheckedValue : 0,
-		name : 'isActive'
+			xtype : 'checkbox',
+			fieldLabel : 'Active',
+			labelWidth : 120,
+			minWidth : 290,
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'isActive'
+		}, {
+			xtype : 'numberfield',
+			fieldLabel : 'Order of Payment',
+			labelWidth : 120,
+			minWidth : 290,
+			minValue : 1,
+			maxValue : 6,
+			value : 1,
+			hideTrigger : true,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
+			reference : 'sequence',
+			name : 'sequence'
+		}, {
+			xtype : 'customtextfield',
+			fieldLabel : 'Bank Name',
+			labelWidth : 120,
+			minWidth : 290,
+			maxLength : 45,
+			allowBlank : false,
+			reference : 'bankNameField',
+			name : 'bankName'
+		}, {
+			xtype : 'customtextfield',
+			fieldLabel : 'Bank Route',
+			labelWidth : 120,
+			minWidth : 290,
+			maxLength : 9,
+			allowBlank : false,
+			reference : 'bankRouteField',
+			name : 'bankRoute'
+		}]
 	}, {
-		xtype : 'numberfield',
-		fieldLabel : 'Order of Payment',
-		labelWidth : 120,
-		minWidth : 290,
-		minValue : 1,
-		maxValue : 10,
-		value : 1,
-		hideTrigger: true,
-        keyNavEnabled: false,
-        mouseWheelEnabled: false,
-		reference : 'sequence',
-		name : 'sequence'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'Bank Name',
-		labelWidth : 120,
-		minWidth : 290,
-		maxLength : 45,
-		allowBlank : false,
-		reference : 'bankNameField',
-		name : 'bankName'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'Bank Route',
-		labelWidth : 120,
-		minWidth : 290,
-		maxLength : 9,
-		allowBlank : false,
-		reference : 'bankRouteField',
-		name : 'bankRoute'
-	}]}, 
-	{
 		xtype : 'container',
-		// anchor : '100%',
 		layout : {
 			type : 'hbox',
 			pack : 'start'
@@ -111,7 +107,6 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Limit Amount',
-				// anchor : '40%',
 				maxWidth : 300,
 				reference : 'limitAmount',
 				name : 'limitAmount'
@@ -135,7 +130,6 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				displayField : 'accTypeDesc',
 				queryMode : 'local',
 				forceSelection : true,
-				// anchor : '25%',
 				maxWidth : 220,
 				margin : '0 0 0 10',
 				bind : {
@@ -145,7 +139,6 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Prenote Status',
-				// anchor : '25%',
 				maxWidth : 220,
 				margin : '5 0 0 10',
 				name : 'preNoteStatus'
@@ -170,30 +163,26 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Prenote Status Date',
-				// anchor : '30%',
 				labelWidth : 130,
 				minWidth : 300,
 				margin : '5 0 0 10',
 				name : 'preNoteStatusDate'
 			}]
 		}]
-	},
-	{
+	}, {
 		xtype : 'container',
-		// anchor : '100%',
 		layout : {
 			type : 'hbox',
 			pack : 'start'
 		},
 		items : [{
-		xtype : 'textareafield',
-		fieldLabel : 'Comments',
-		labelWidth : 120,
-		minWidth : 525,
-		name : 'comments'
-	}]
-	},
-	 {
+			xtype : 'textareafield',
+			fieldLabel : 'Comments',
+			labelWidth : 120,
+			minWidth : 525,
+			name : 'comments'
+		}]
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

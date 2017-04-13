@@ -14,8 +14,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 	viewModel : {
 		type : 'client-clientbankinginformation-viewmodel'
 	},
-	// added property to get the grid object and form
-	// dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'clientBankingInformationGrid',
 	formReference : 'clientBankingInformationForm',
 	// End
@@ -107,6 +106,5 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		header : false,
 		permissionType : 'ClientBankingInformation',
 		reference : 'clientBankingInformationForm'
-	}
-	]
+	}]
 });

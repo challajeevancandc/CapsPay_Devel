@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				}
 			}
 		},
-		
+
 		accountTypeList : {
 			fields : ['accType', 'accTypeDesc'],
 			data : [{
@@ -30,8 +30,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			}, {
 				"accType" : "S",
 				"accTypeDesc" : "SAVINGS"
-			}
-			]
+			}]
 		}
 	}
 
