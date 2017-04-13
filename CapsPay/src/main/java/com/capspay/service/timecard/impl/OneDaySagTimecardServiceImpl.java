@@ -487,7 +487,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					hours = HtgServiceHelper.calculateHours(otRule, "D", hours);	
 				}
 				
-				BigDecimal newRate = oneDaySagHeaderDto.getNegotiationRate().add(totalOtBump).divide(oneDaySagHeaderDto.getGuaranteeHours(), 2, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP);
+				BigDecimal newRate = oneDaySagHeaderDto.getNegotiationRate().add(totalOtBump).divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP);
 				
 				CrewTimecardDayDto tcdDto = new CrewTimecardDayDto();
 				tcdDto = crewTimecardDto.getTimecardDayList().get(0);
