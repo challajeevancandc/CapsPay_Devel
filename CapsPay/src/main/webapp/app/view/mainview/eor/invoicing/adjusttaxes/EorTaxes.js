@@ -35,7 +35,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 			listeners : {
 				beforeedit : 'onGridEditorBeforeEdit'
 			}
-
 		}],
 		reference : 'eorTaxesListGrid',
 		titleText : 'Taxes',
@@ -143,7 +142,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 				minValue : 0,
 				listeners : {
 					change : 'changeNetTotal',
-					blur: 'setNetAmountAfterBlur'				
+					blur : 'setNetAmountAfterBlur'
 				}
 			}
 		}, {
@@ -157,11 +156,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 				decimalPrecision : 2,
 				allowBlank : false,
 				name : 'amountCalculatedOn',
-				minValue : 0/*,
-				listeners : {
-					change : 'changeNetTotal',
-					blur: 'setNetAmountAfterBlur'				
-				}*/
+				minValue : 0
 			}
 		}, {
 			text : 'Pay Date',
@@ -178,8 +173,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
-			// enableOverflow : true,
-			// reference : 'invoiceBottomToolbar',
 			items : [{
 				xtype : 'button',
 				text : 'Save',
@@ -212,7 +205,5 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		hideCollapseTool : true,
 		header : false,
 		reference : 'eorTaxesForm'
-	}
-
-	]
+	}]
 });

@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingModel', {
 				}
 			}
 		},
-		
+
 		billingTypeComboList : {
 			fields : ['billingTypeId', 'billingTypeDescription', 'billingType'],
 			autoLoad : false,

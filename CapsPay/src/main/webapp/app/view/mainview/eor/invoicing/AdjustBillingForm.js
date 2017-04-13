@@ -60,7 +60,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					fieldCls : 'displayfield-AdjustBilling',
 					width : 150,
 					name : 'lineTypeDescription'
-				// reference : 'lineTypeField'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Fee Type',
@@ -76,7 +75,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					inputValue : 1,
 					uncheckedValue : 0
 				}, {
-					xtype : 'customtextfield', //customnumberfield
+					xtype : 'customtextfield',
 					fieldLabel : 'Tax Rate',
 					width : 150,
 					name : 'taxRate',
@@ -104,8 +103,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				}, {
 					xtype : 'datefield',
 					fieldLabel : 'Work Date',
-					// width : '100%',
-					// maxWidth : 210,
 					maxLength : 10,
 					value : Ext.util.Format.date(new Date(), 'm-d-Y'),
 					name : 'workDate'
@@ -219,9 +216,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					labelWidth : 100,
 					width : '100%'
 				},
-				items : [{/*
-							 * xtype : 'displayfield', fieldLabel : 'Line', width : 150, name : 'line', // value : 1, reference : 'lineField'
-							 */}, {
+				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'DeductionType',
 					width : 150,
@@ -232,7 +227,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Billed On',
 					maxWidth : 250,
-					// fieldCls : 'displayfield-AdjustBilling',
 					name : 'amountBilledOn',
 					reference : 'billedOnField',
 					decimalPrecision : 2,					
@@ -252,8 +246,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			{
 				columnWidth : .25,
 				xtype : 'container',
-				// maxWidth : 750,
-				// margin : '0 0 0 10',
 				layout : {
 					type : 'vbox',
 					align : 'stretch',
@@ -314,13 +306,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 
 	{
 		xtype : 'fieldcontainer',
-		// flex: 1,
 		items : [{
 			xtype : 'grid',
 			reference : 'adjustBillingNoteGrid',
 			modelName : 'CapsPay.model.common.Notes',
 			margin : '10 0 0 0',
-			// width : '85%',
 			height : 100,
 			border : true,
 			autoScroll : true,
@@ -332,12 +322,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			}, {
 				text : 'By',
 				dataIndex : 'userId',
-				// flex : 1,
 				minWidth : 120
 			}, {
 				text : 'Date',
 				dataIndex : 'updateDatetime',
-				// flex : 1,
 				minWidth : 120
 			}],
 			bind : {
@@ -362,7 +350,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			items : [{
 				xtype : 'button',
 				text : 'Add / Update',
-				handler : 'onAddUpdateAdujustBillingNoteBtnClick'// onSaveBtnClick
+				handler : 'onAddUpdateAdujustBillingNoteBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Clear',
@@ -390,7 +378,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			xtype : 'customtextarea',
 			fieldLabel : 'Note',
 			labelAlign : 'top',
-			// margin : '5 0 0 0',
 			width : '60%',
 			height : '20',
 			name : 'note',
@@ -399,7 +386,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
-			// anchor : '80%',
 			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Updated Userid',
