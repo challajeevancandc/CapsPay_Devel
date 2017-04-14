@@ -1,26 +1,29 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office            VARCHAR(50),
-                                      @P_Client_Id         VARCHAR(Max),
-                                      @P_Union_From        VARCHAR(50),
-                                      @P_Contract_From     VARCHAR(50),
-                                      @P_Project_Id        VARCHAR(Max),
-                                      @P_Job_From          VARCHAR(50),
-                                      @P_Invoice_Num_From  BIGINT,
-                                      @P_Invoice_Num_To    BIGINT,
-                                      @P_Batch_Id_From     BIGINT,
-                                      @P_Batch_Id_To       BIGINT,
-                                      @P_Invoice_Date_From DATE,
-                                      @P_Invoice_Date_To   DATE,
-                                      @P_Check_Date_From   DATE,
-                                      @P_Check_Date_To     DATE,
-                                      @P_Transmission_Date VARCHAR(10),
-                                      @P_Rpt_Fmt           VARCHAR(50),
-                                      @P_User_Id           INT,
-                                      @P_Eor               TINYINT
+                                       @P_Client_Id         VARCHAR(Max),
+                                       @P_Union_From        VARCHAR(50),
+                                       @P_Contract_From     VARCHAR(50),
+                                       @P_Project_Id        VARCHAR(Max),
+                                       @P_Job_From          VARCHAR(50),
+                                       @P_Invoice_Num_From  BIGINT,
+                                       @P_Invoice_Num_To    BIGINT,
+                                       @P_Batch_Id_From     BIGINT,
+                                       @P_Batch_Id_To       BIGINT,
+                                       @P_Invoice_Date_From DATE,
+                                       @P_Invoice_Date_To   DATE,
+                                       @P_Check_Date_From   DATE,
+                                       @P_Check_Date_To     DATE,
+                                       @P_Transmission_Date VARCHAR(10),
+                                       @P_Rpt_Fmt           VARCHAR(50),
+                                       @P_User_Id           INT,
+                                       @P_Eor               TINYINT
 AS
   BEGIN
       SET Nocount ON;
@@ -152,11 +155,16 @@ AS
         @Sql
 
       -- invoice number to
-	 IF( @P_Invoice_Num_To IS NULL OR @P_Invoice_Num_To = 0) AND @P_Invoice_Num_From IS NOT NULL
-	   SET @P_Invoice_Num_To = @P_Invoice_Num_From;
+      IF(@P_Invoice_Num_To IS NULL
+          OR @P_Invoice_Num_To = 0)
+        AND @P_Invoice_Num_From IS NOT NULL
+        SET @P_Invoice_Num_To = @P_Invoice_Num_From;
+
       -- batch number to
-	 IF( @P_Batch_Id_To IS NULL OR @P_Batch_Id_To = 0) AND @P_Batch_Id_From IS NOT NULL
-	   SET @P_Batch_Id_To = @P_Batch_Id_From;
+      IF(@P_Batch_Id_To IS NULL
+          OR @P_Batch_Id_To = 0)
+        AND @P_Batch_Id_From IS NOT NULL
+        SET @P_Batch_Id_To = @P_Batch_Id_From;
 
       CREATE TABLE #mpi_data
         (
@@ -536,7 +544,7 @@ AS
                  MAX((CASE
                         WHEN Scale_rate.benefit_hourly_scale_rate IS NULL
                               OR Scale_rate.benefit_hourly_scale_rate = 0 THEN
-                          isnull(Scale_rate.hourly_scale_rate, 0)
+                          iif(isnull(Scale_rate.hourly_scale_rate, 0) > 0, isnull(Scale_rate.hourly_scale_rate, 0), tcg.g_calc_pay_rate)
                         ELSE
                           Scale_rate.benefit_hourly_scale_rate
                       END)) AS Benefit_hourly_scale_rate
@@ -1904,7 +1912,8 @@ AS
                      iap_amount AS iap_amount,
                      union_code,
                      MIN(rate_group) AS Rate_group,
-                     plan_code,occ_code,
+                     plan_code,
+                     occ_code,
                      ref_id,
                      invoice_num,
                      union_id,
@@ -1920,7 +1929,7 @@ AS
                mpiphp_production_code,
                ssn,
                employee_name,
-               corp_name,			
+               corp_name,
                address_1,
                address_2,
                city,
@@ -1938,7 +1947,8 @@ AS
                iap_hours,
                iap_amount,
                union_code,
-               plan_code,occ_code,
+               plan_code,
+               occ_code,
                ref_id,
                invoice_num,
                union_id,
@@ -1956,7 +1966,7 @@ AS
         corp_name,
         address_1,
         address_2,
-	   rate_group,
+        rate_group,
         city,
         state,
         zip,
@@ -1968,7 +1978,8 @@ AS
         effective_scale_rate,
         effective_scale_rate,
         union_code,
-        plan_code,occ_code,
+        plan_code,
+        occ_code,
         ref_id,
         invoice_num,
         union_id,
