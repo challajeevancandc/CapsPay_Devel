@@ -1,4 +1,22 @@
 --SELECT * FROM htgpdju
+DELETE FROM dbo.htgpdju;
+
+INSERT INTO dbo.htgpdju
+        ( production_comp,
+          hju_proj_pj_prdco,
+          hju_proj_pj_num,
+          htg_contract_id,
+          union_id,
+          effective_date,
+          expiration_date,
+          valid,
+          comments,
+          special_options,
+          entry_login_name,
+          date_entered,
+		time_entered,
+		in_use
+        )
 SELECT NULL AS production_comp,
        cl.CC_ProdCo                                   AS HJU_PROJ_PJ_PRDCO,
        cp.CC_Project                                  AS HJU_PROJ_PJ_NUM,
@@ -18,7 +36,6 @@ FROM   CapsPay.Cl_Project cp
                                           AND cl.Is_Deleted = 0
        INNER JOIN CapsPay.Cl_Client_Contract cl_cont ON cl_cont.Client_Id = cl.Client_Id
                                                         AND cl_cont.Is_Deleted = 0
---INNER JOIN CapsPay.Hg_Union_Contract uncont ON uncont.Contract_Id = cl_cont.Contract_Id
---                                             AND uncont.Is_Deleted = 0
 WHERE  cl_cont.Is_Deleted = 0
        AND cl.Eor_Id = 3 
+	  AND cp.CC_Project IS NOT NULL      
