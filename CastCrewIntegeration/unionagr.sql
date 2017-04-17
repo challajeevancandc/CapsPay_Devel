@@ -1,0 +1,88 @@
+DELETE FROM dbo.Unionagr;
+
+INSERT INTO dbo.Unionagr
+        ( production_comp,
+          ua_proj_pj_prdco,
+          ua_proj_pj_num,
+          assume_type,
+          union_id,
+          client_signator,
+          comments,
+          date_sent,
+          date_received,
+          memorandum_used,
+          group_id,
+          contract_id,
+          studio_type,
+          fringe_cat,
+          valid,
+          entity_id,
+          signator_code,
+          signator_number,
+          signator_name,
+          sig_request_sent,
+          con_letter_sent,
+          con_letter_rcvd,
+          sig_letter_sent,
+          sig_letter_rcvd,
+          sig_number_rcvd,
+          effective_date,
+          expiration_date,
+          starting_year,
+          ending_year,
+          starting_episode,
+          ending_episode,
+          has_bond,
+          special_options,
+          entry_login_name,
+          date_entered,
+          time_entered,
+          in_use
+        )
+
+SELECT    DISTINCT
+	     NULL production_comp,
+          cl.cc_prodco AS ua_proj_pj_prdco,
+          cp.CC_Project AS ua_proj_pj_num,
+          NULL AS assume_type,
+          'NONE' AS union_id,
+          'C' AS client_signator,
+          NULL AS comments,
+          NULL AS date_sent,
+          NULL AS date_received,
+          NULL AS memorandum_used,
+          NULL AS group_id,
+          'NONUMT' AS contract_id,
+          NULL AS studio_type,
+          NULL AS fringe_cat,
+          'Y' AS valid,
+          NULL AS entity_id,
+          NULL AS signator_code,
+          NULL AS signator_number,
+          NULL AS signator_name,
+          NULL AS sig_request_sent,
+          NULL AS con_letter_sent,
+          NULL AS con_letter_rcvd,
+          NULL AS sig_letter_sent,
+          NULL AS sig_letter_rcvd,
+          NULL AS sig_number_rcvd,
+          NULL AS effective_date,
+          NULL AS expiration_date,
+          NULL AS starting_year,
+          NULL AS ending_year,
+          NULL AS starting_episode,
+          NULL AS ending_episode,
+          'N' AS has_bond,
+          NULL AS special_options,
+		'caps'                                         AS entry_login_name,
+          UPPER(Format(cl_cont.updated_on, 'dd-MMM-yy')) AS DATE_ENTERED,
+          UPPER(Format(cl_cont.updated_on, 'hh:mm'))     AS TIME_ENTERED,
+          0                                              AS in_use
+FROM      Capspay.Cl_Client_Contract cl_cont
+JOIN      Capspay.Cl_Client cl ON cl.client_id = cl_cont.client_id
+                                  AND cl.is_deleted = 0
+INNER JOIN CapsPay.Cl_Project cp ON cp.Client_Id = cl.Client_Id AND cp.Is_Deleted = 0 
+LEFT JOIN CapsPay.Hg_Union_Contract uncont ON uncont.Contract_Id = cl_cont.Contract_Id AND uncont.Is_Deleted=0
+WHERE     cl_cont.is_deleted = 0
+AND cl.Eor_Id = 3
+AND cp.CC_Project IS NOT NULL
