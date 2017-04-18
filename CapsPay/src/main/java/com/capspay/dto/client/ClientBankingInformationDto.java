@@ -26,10 +26,6 @@ public class ClientBankingInformationDto implements Serializable {
 	private Integer updateUser;
 	private String comments;
 	private String userId;
-	
-	private Integer isACHDebitConsolidateToOneTransaction;
-	private Integer isACHDebitSpecialRequirements;
-	private Integer isClientBankingACHDebit;
 
 	public Integer getClientBankingInformationId() {
 		return clientBankingInformationId;
@@ -173,30 +169,6 @@ public class ClientBankingInformationDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
-	}
-
-	public Integer getIsACHDebitConsolidateToOneTransaction() {
-		return isACHDebitConsolidateToOneTransaction;
-	}
-
-	public void setIsACHDebitConsolidateToOneTransaction(Integer isACHDebitConsolidateToOneTransaction) {
-		this.isACHDebitConsolidateToOneTransaction = isACHDebitConsolidateToOneTransaction;
-	}
-
-	public Integer getIsACHDebitSpecialRequirements() {
-		return isACHDebitSpecialRequirements;
-	}
-
-	public void setIsACHDebitSpecialRequirements(Integer isACHDebitSpecialRequirements) {
-		this.isACHDebitSpecialRequirements = isACHDebitSpecialRequirements;
-	}
-
-	public Integer getIsClientBankingACHDebit() {
-		return isClientBankingACHDebit;
-	}
-
-	public void setIsClientBankingACHDebit(Integer isClientBankingACHDebit) {
-		this.isClientBankingACHDebit = isClientBankingACHDebit;
 	}
 
 }

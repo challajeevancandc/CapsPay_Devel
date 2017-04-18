@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -64,6 +65,13 @@ public class ClientBankingInformationController extends ErrorHandlingController 
 		} catch (Exception e) {
 			throw e;
 		}
+	}
+	
+	@RequestMapping(value = "/clientBankingInformationController/clientACHDebitUpdate", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer clientACHDebitUpdate(@RequestParam Integer clientId, @RequestParam Integer isACHDebitConsolidateToOneTransaction, @RequestParam Integer isACHDebitSpecialRequirements) throws Exception {
+		logger.info("clientBankingInformationController -> clientACHDebitUpdate");
+		return clientBankingInformationService.clientACHDebitUpdate(clientId, isACHDebitConsolidateToOneTransaction, isACHDebitSpecialRequirements);
 	}
 
 	public void setClientBankingInformationService(ClientBankingInformationService clientBankingInformationService) {

@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			labelWidth : 120,
 			minWidth : 290,
 			minValue : 1,
-			maxValue : 6,
+			/*maxValue : 6,*/
 			value : 1,
 			hideTrigger : true,
 			keyNavEnabled : false,

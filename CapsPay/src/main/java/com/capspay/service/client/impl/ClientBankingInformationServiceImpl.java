@@ -67,17 +67,22 @@ public class ClientBankingInformationServiceImpl extends ConcurrencyControllServ
 			clientBankingInformation.setUpdateDatetime(new Date());
 			clientBankingInformation = this.clientBankingInformationDao.saveOrUpdateClientBankingInformation(clientBankingInformation);
 			BeanUtils.copyProperties(clientBankingInformation, clientBankingInformationDto);
-			
-			//update ACHDebit flags in client
-			if (clientBankingInformationDto.getIsClientBankingACHDebit() == 1) {
-				this.clientBankingInformationDao.updateACHDebitInClient(clientBankingInformationDto.getClientId(), clientBankingInformationDto.getIsACHDebitConsolidateToOneTransaction(),
-						clientBankingInformationDto.getIsACHDebitSpecialRequirements());
-			}
 			return clientBankingInformationDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	@Override
+	public Integer clientACHDebitUpdate(Integer clientId, Integer isACHDebitConsolidateToOneTransaction, Integer isACHDebitSpecialRequirements) {
+		logger.info("ClientBankingInformationServiceImpl -> clientACHDebitUpdate");
+		try {
+			return clientBankingInformationDao.clientACHDebitUpdate(clientId, isACHDebitConsolidateToOneTransaction, isACHDebitSpecialRequirements);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}		
 	}
 
 	public void setClientBankingInformationDao(ClientBankingInformationDao clientBankingInformationDao) {

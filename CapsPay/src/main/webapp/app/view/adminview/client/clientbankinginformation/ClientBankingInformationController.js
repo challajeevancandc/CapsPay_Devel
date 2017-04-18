@@ -61,9 +61,6 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			var formFieldValues = me.currentForm.getValues();
 			formFieldValues.clientId = Helper.getClientId();
 			formFieldValues.userId = Helper.getLoginData().userId;
-			formFieldValues.isACHDebitConsolidateToOneTransaction = me.lookupReference('consolidateACHDebit').getValue() == true ? 1 : 0;
-			formFieldValues.isACHDebitSpecialRequirements = me.lookupReference('achDebitProcessing').getValue() == true ? 1 : 0;
-			formFieldValues.isClientBankingACHDebit = me.isClientBankingACHDebit;
 			if (me.isClientBankingValidContent(formFieldValues)) {
 				// update the record
 				if (formFieldValues.clientBankingInformationId != null && formFieldValues.clientBankingInformationId != '') {
@@ -82,86 +79,9 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDatetime = null;
-		selectedRecord.isACHDebitConsolidateToOneTransaction = me.lookupReference('consolidateACHDebit').getValue() == true ? 1 : 0;
-		selectedRecord.isACHDebitSpecialRequirements = me.lookupReference('achDebitProcessing').getValue() == true ? 1 : 0;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
 	
-	// common function to save/update the form
-	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
-		formFieldValues.deleted = 0;
-		if (!currentForm.isValid()) {
-			return;
-		}
-		if (isUpdate) {
-			// Showing the progress bar
-			this.showProgressWindow('Updating, please wait...', 'Updating...');
-		} else {
-			// Showing the progress bar
-			this.showProgressWindow('Saving, please wait...', 'Saving...');
-		}
-		// code to save record(create/update operation)
-		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
-	},
-	
-	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
-		// add login user id
-		formValues.updateUser = Helper.getLoginUserId();
-		var me = this;
-		// Validating form data
-		if (!currentForm.isValid()) {
-			return;
-		}
-		Ext.Ajax.setTimeout(6000000);
-		Ext.Ajax.request({
-			url : currentForm.url,
-			timeout : 6000000, // 120 seconds
-			method : 'POST',
-			jsonData : formValues,
-			success : function(response) {
-				try {
-					var record = Ext.decode(response.responseText);
-					if (record != undefined) {
-						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
-							if (currentGrid.modelName != undefined) {
-								if (isGridListRefresh == null || !isGridListRefresh) {
-									var modelObj = Ext.create(currentGrid.modelName);
-									// copy all record data to model object
-									Ext.apply(modelObj.data, record);
-									var uniqueFieldNameToSearch = modelObj.getIdProperty();
-									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-									if (record.updateCount != undefined && record.updateCount >= 0) {
-										me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
-									}
-								} else {
-									// reload grid data if isGridListRefresh = true
-									me.reloadGrid(currentGrid, currentForm);
-								}
-								var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-								headerController.getCurrentClientDetail(Helper.getClientId());
-							} else {
-								// Hide the progress bar upon success of operation
-								Ext.MessageBox.hide();
-							}
-						}
-					}
-				} catch (ex) {
-					// Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					if (ex.Message) {
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-					}
-
-				}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
-			}
-		});
-	},
-
 	isClientBankingValid : function() {
 		var me = this;
 		var bankRouteField = me.lookupReference('bankRouteField');
@@ -229,5 +149,38 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			}
 		}
 		return true;
+	},
+	
+	onACHUpdateBtnClick : function() {
+		var me = this;
+		var paramsObject = {
+			clientId : Helper.getClientId(),
+			isACHDebitConsolidateToOneTransaction : me.lookupReference('consolidateACHDebit').getValue() == true ? 1 : 0,
+			isACHDebitSpecialRequirements : me.lookupReference('achDebitProcessing').getValue() == true ? 1 : 0
+		};
+		Ext.Ajax.request({
+			url : 'clientBankingInformationController/clientACHDebitUpdate',
+			timeout : 6000000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					me.onRefreshBtnClick();
+					var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+					headerController.getCurrentClientDetail(Helper.getClientId());
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	}
 });
