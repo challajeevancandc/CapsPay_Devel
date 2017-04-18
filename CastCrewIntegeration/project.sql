@@ -41,7 +41,7 @@ SELECT DISTINCT cl.cc_prodco                                              AS pro
                 Concat(cbc.contact_last_name, ' ', cbc.contact_last_name) AS ar_contact,
                 NULL                                                      AS ar_phone_number,/*need to understand what this field is,*/
                 NULL                                                      AS ar_fax_number,/*need to understand what this field is,*/
-                NULL                                                      AS negative_pickup,
+                'N'                                                       AS negative_pickup,
                 NULL                                                      AS studio,/*we do not have information what the studio is*/
                 NULL                                                      AS studio_city,/*we do not have information what the studio is*/
                 NULL                                                      AS shoot_location,/*location not at project level*/
@@ -91,7 +91,7 @@ SELECT DISTINCT cl.cc_prodco                                              AS pro
                 NULL                                                      AS ff2_digits,
                 NULL                                                      AS ff3_digits,
                 NULL                                                      AS ff4_digits,
-                NULL                                                      AS use_rec_rate,
+                'N'                                                       AS use_rec_rate,
                 NULL                                                      AS afm_contract,
                 NULL                                                      AS budget_high_low,/*distinct values are "H" and "L", need to come up with the limits and add a case when based on budget type*/
                 NULL                                                      AS tier_code,
@@ -215,7 +215,7 @@ SELECT DISTINCT cl.cc_prodco                                              AS pro
                 NULL                                                      AS disney_studio_pr,
                 NULL                                                      AS incl_in_invwrks,
                 NULL                                                      AS always_ded_trust,
-                NULL                                                      AS arl_staff_pyrl,
+                'N'                                                       AS arl_staff_pyrl,
                 NULL                                                      AS poet_output,
                 NULL                                                      AS wci_talent_dga,
                 NULL                                                      AS default_due_date,
@@ -224,7 +224,7 @@ SELECT DISTINCT cl.cc_prodco                                              AS pro
                 NULL                                                      AS one_mail_per_inv,
                 NULL                                                      AS override_jbdsc,
                 NULL                                                      AS on_site_checks,
-                NULL                                                      AS auto_terminate,
+                'N'                                                       AS auto_terminate,
                 NULL                                                      AS project_id,
                 NULL                                                      AS otp_exempt,
                 NULL                                                      AS vcom_wbselement,
