@@ -2636,6 +2636,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (batchType == 'Reissue-Checks') {
 				me.lookupReference('newTimecardBtn').disable();
 				me.lookupReference('newHourcardBtn').disable();
+				me.lookupReference('tbComputeBatchBtn').disable();
 			}
 		}
 	},
