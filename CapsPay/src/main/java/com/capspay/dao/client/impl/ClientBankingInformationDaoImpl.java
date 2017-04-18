@@ -53,13 +53,13 @@ public class ClientBankingInformationDaoImpl implements ClientBankingInformation
 	}
 
 	@Override
-	public void updateACHDebitInClient(Integer clientId, Integer isACHDebitConsolidateToOneTransaction, Integer isACHDebitSpecialRequirements) {
-		logger.info("ClientBankingInformationDaoImpl -> updateACHDebitInClient");
+	public Integer clientACHDebitUpdate(Integer clientId, Integer isACHDebitConsolidateToOneTransaction, Integer isACHDebitSpecialRequirements) {
+		logger.info("ClientBankingInformationDaoImpl -> clientACHDebitUpdate");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("isACHDebitConsolidateToOneTransaction", isACHDebitConsolidateToOneTransaction);
 		params.put("isACHDebitSpecialRequirements", isACHDebitSpecialRequirements);
-		sessionTemplate.update("clientBankingInformationSqlMap.updateACHDebitInClient", params);
+		return sessionTemplate.update("clientBankingInformationSqlMap.clientACHDebitUpdate", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

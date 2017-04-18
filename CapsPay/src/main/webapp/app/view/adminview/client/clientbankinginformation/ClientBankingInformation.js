@@ -30,28 +30,40 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		modelName : 'CapsPay.model.client.ClientBankingInformation',
 		reference : 'clientBankingInformationGrid',
 		tbar : [{
-			xtype : 'checkbox',
-			fieldLabel : 'Consolidate ACH Debit to One Transaction',
-			labelSeparator : '',
-			reference : 'consolidateACHDebit',
-			labelWidth : 230,
-			name : 'isACHDebitConsolidateToOneTransaction'
-		}, {
-			xtype : 'checkbox',
-			fieldLabel : 'ACH Debit Processing - Special Requirements',
-			labelSeparator : '',
-			reference : 'achDebitProcessing',
-			margin : '0 0 0 40',
-			labelWidth : 250,
-			name : 'isACHDebitSpecialRequirements'
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			items : [{
+				xtype : 'checkbox',
+				fieldLabel : 'Consolidate ACH Debit to One Transaction',
+				labelSeparator : '',
+				reference : 'consolidateACHDebit',
+				labelWidth : 230,
+				name : 'isACHDebitConsolidateToOneTransaction'				
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'ACH Debit Processing - Special Requirements',
+				labelSeparator : '',
+				reference : 'achDebitProcessing',
+				margin : '0 0 0 30',
+				labelWidth : 250,
+				name : 'isACHDebitSpecialRequirements'
+			}, {
+				xtype : 'button',
+				text : 'ACH Update',
+				margin : '0 0 0 30',
+				reference : 'achUpdatebtn',
+				listeners : {
+					click : 'onACHUpdateBtnClick'
+				}
+			}]
 		}],
 		columns : [{
 			xtype : 'rownumberer'
 		}, {
-			text : 'clientBankingId',
+			text : 'clientBankingInformationId',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'clientBankingId'
+			dataIndex : 'clientBankingInformationId'
 		}, {
 			text : 'Order of Payment',
 			dataIndex : 'sequence',

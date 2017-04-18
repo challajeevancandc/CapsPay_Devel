@@ -9,4 +9,6 @@ public interface ClientBankingInformationService {
 	List<ClientBankingInformationDto> getClientBankingInformationList(Integer clientId) throws Exception;
 
 	ClientBankingInformationDto saveOrUpdateClientBankingInformation(ClientBankingInformationDto clientBankingInformationDto) throws Exception;
+	
+	public Integer clientACHDebitUpdate(Integer clientId, Integer isACHDebitConsolidateToOneTransaction, Integer isACHDebitSpecialRequirements);
 }
