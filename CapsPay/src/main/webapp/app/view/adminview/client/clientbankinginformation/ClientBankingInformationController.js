@@ -26,11 +26,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		clientBankingInformationListStore.load();
 		
 		if (!Permission.isUserAuthorized("ClientBanking_ACHDebit_Update",null)) {
-			consolidateACHDebit.disable();
-			achDebitProcessing.disable();
-			me.isClientBankingACHDebit = 0;
-		} else {
-			me.isClientBankingACHDebit = 1;
+			me.lookupReference('achSavebtn').disable();
 		}
 	},
 	
@@ -151,7 +147,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		return true;
 	},
 	
-	onACHUpdateBtnClick : function() {
+	onACHSaveBtnClick : function() {
 		var me = this;
 		var paramsObject = {
 			clientId : Helper.getClientId(),

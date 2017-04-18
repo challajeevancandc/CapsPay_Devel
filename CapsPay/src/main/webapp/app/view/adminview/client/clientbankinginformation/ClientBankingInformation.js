@@ -49,11 +49,11 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				name : 'isACHDebitSpecialRequirements'
 			}, {
 				xtype : 'button',
-				text : 'ACH Update',
+				text : 'Save',
 				margin : '0 0 0 30',
-				reference : 'achUpdatebtn',
+				reference : 'achSavebtn',
 				listeners : {
-					click : 'onACHUpdateBtnClick'
+					click : 'onACHSaveBtnClick'
 				}
 			}]
 		}],
