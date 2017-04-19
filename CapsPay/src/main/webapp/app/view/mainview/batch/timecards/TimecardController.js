@@ -2637,6 +2637,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('newTimecardBtn').disable();
 				me.lookupReference('newHourcardBtn').disable();
 				me.lookupReference('tbComputeBatchBtn').disable();
+				me.lookupReference('tbMatchBtn').disable();
+				me.lookupReference('changeLocationBtn').disable();
+				me.lookupReference('formSaveBtn').disable();
+				me.lookupReference('tbSaveBtn').disable();
 			}
 		}
 	},
