@@ -32,10 +32,10 @@ SELECT NULL AS production_comp,
        Upper(Format(cl_cont.updated_on, 'hh:mm'))     AS TIME_ENTERED,
        0                                              AS in_use
 FROM   CapsPay.Cl_Project cp
+	  
        INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                           AND cl.Is_Deleted = 0
        INNER JOIN CapsPay.Cl_Client_Contract cl_cont ON cl_cont.Client_Id = cl.Client_Id
                                                         AND cl_cont.Is_Deleted = 0
-WHERE  cl_cont.Is_Deleted = 0
-       AND cl.Eor_Id = 3 
-	  AND cp.CC_Project IS NOT NULL      
+       INNER JOIN dbo.project t1 ON cl.CC_ProdCo = t1.production_comp AND cp.CC_Project = t1.project_number
+WHERE  cl_cont.Is_Deleted = 0   

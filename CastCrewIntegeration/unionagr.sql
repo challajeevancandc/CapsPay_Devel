@@ -83,6 +83,5 @@ JOIN      Capspay.Cl_Client cl ON cl.client_id = cl_cont.client_id
                                   AND cl.is_deleted = 0
 INNER JOIN CapsPay.Cl_Project cp ON cp.Client_Id = cl.Client_Id AND cp.Is_Deleted = 0 
 LEFT JOIN CapsPay.Hg_Union_Contract uncont ON uncont.Contract_Id = cl_cont.Contract_Id AND uncont.Is_Deleted=0
+INNER JOIN dbo.project t1 ON cl.CC_ProdCo = t1.production_comp AND cp.CC_Project = t1.project_number
 WHERE     cl_cont.is_deleted = 0
-AND cl.Eor_Id = 3
-AND cp.CC_Project IS NOT NULL
