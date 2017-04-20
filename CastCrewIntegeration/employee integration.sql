@@ -16,7 +16,7 @@ SELECT     DISTINCT
                iif((isnull(emast.is_ssn_verified, 0) = 0
                     AND SUBSTRING(emast.ssn, 1, 1) = 9), 'P' + SUBSTRING(emast.ssn, 2, LEN(emast.ssn)), emast.ssn)
            END AS SSN,
-           UPPER(concat(iif(emast.last_name = '.', '', emast.last_name), ', ', emast.first_name)) AS NAME,
+           UPPER(concat(iif((emast.last_name = '.' OR emast.last_name =','), '', emast.last_name), ', ', emast.first_name)) AS NAME,
            UPPER(padd.addr_line_1) AS ADDRESS_LINE_1,
            UPPER(iif(padd.addr_line_2 = '`', NULL, padd.addr_line_2)) AS ADDRESS_LINE_2,
            '' AS ADDRESS_LINE_3,
@@ -112,7 +112,7 @@ SELECT     DISTINCT
            0 AS BAL_FWD_OVERPAY,-- need to check on recoup
            0 AS INTERNAL_OVERPAY,
            0 AS BAL_FWD_IOVER,
-           UPPER(iif(emast.last_name = '.', NULL, emast.last_name)) AS last_name,
+           UPPER(iif((emast.last_name = '.' OR emast.last_name =','), NULL, emast.last_name)) AS last_name,
            UPPER(emast.first_name) AS first_name,
            UPPER(REPLACE(emast.middle_initial,6,'')) AS middle_initial,
            NULL AS TITLE,
