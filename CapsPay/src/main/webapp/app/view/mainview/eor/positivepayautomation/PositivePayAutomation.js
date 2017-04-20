@@ -83,7 +83,14 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 		},
 		// for paging
 		enablePaging : {
-			storeName : '{positivePayAutomationList}'
+			storeName : '{positivePayAutomationList}',
+			refresh : false,
+			buttons : [{
+				text : 'Refresh',
+				handler : 'onRefreshBtnClick',
+				iconCls: 'x-fa fa-refresh color-green small-btn-font-size',
+				reference : 'refreshBtn'
+			}]
 		},
 		dockedItems : [{
 			xtype : 'toolbar',
@@ -93,7 +100,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			padding : '5 0 0 0',
 			items : [{
 				xtype : 'displayfield',
-				reference : 'posTotalAmount',
+				reference : 'refTotalAmount',
 				labelStyle : 'font-weight : bold',
 				labelWidth : 95,
 				renderer : Ext.util.Format.numberRenderer('0,000.00'),
@@ -129,17 +136,13 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			minWidth : 100,
 			renderer : Ext.util.Format.numberRenderer('0,000.00'),
 			filterField : true
-		}, /*
-			 * { text : 'Check Date', dataIndex : 'checkDate', minWidth : 100, flex : 1, filterField : true },
-			 */{
+		}, {
 			text : 'Payee Name',
 			dataIndex : 'empName',
 			minWidth : 200,
 			flex : 1,
 			filterField : true
-		} /*
-			 * , { text : 'Bank Account Number', dataIndex : 'employeeBankAccountNumber', minWidth : 100, flex : 1, filterField : true },{ text : 'Bank Route Number', dataIndex : 'employeeBankRouteNumber', minWidth : 100, flex : 1, filterField : true }
-			 */],
+		}],
 		bind : {
 			store : '{positivePayAutomationList}'
 		},

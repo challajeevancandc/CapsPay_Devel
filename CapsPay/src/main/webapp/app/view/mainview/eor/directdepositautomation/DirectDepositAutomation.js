@@ -83,7 +83,14 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		},
 		// for paging
 		enablePaging : {
-			storeName : '{directDepositAutomationList}'
+			storeName : '{directDepositAutomationList}',
+			refresh : false,
+			buttons : [{
+				text : 'Refresh',
+				handler : 'onRefreshBtnClick',
+				iconCls: 'x-fa fa-refresh color-green small-btn-font-size',
+				reference : 'refreshBtn'
+			}]
 		},
 		dockedItems : [{
 			xtype : 'toolbar',
@@ -93,7 +100,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			padding : '5 0 0 0',
 			items : [{
 				xtype : 'displayfield',
-				reference : 'ddTotalAmount',
+				reference : 'refTotalAmount',
 				labelStyle : 'font-weight : bold',
 				labelWidth : 95,
 				renderer : Ext.util.Format.numberRenderer('0,000.00'),

@@ -34,7 +34,10 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 					rootProperty : 'data',
 					totalProperty : 'total'
 				}
-			}
+			},
+			listeners: {
+		        beforeload : 'onSortingPOSGridColumn'
+		    }
 		},
 
 		bankAccountList : {

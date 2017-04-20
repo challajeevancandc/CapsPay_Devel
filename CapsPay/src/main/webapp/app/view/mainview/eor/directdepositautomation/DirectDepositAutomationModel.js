@@ -34,7 +34,10 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 					rootProperty : 'data',
 					totalProperty : 'total'
 				}
-			}
+			},
+			listeners: {
+		        beforeload : 'onSortingDDGridColumn'
+		    }
 		},
 
 		bankAccountList : {

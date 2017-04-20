@@ -567,6 +567,16 @@ Ext.define('CapsPay.util.grid.MultiSearch', {
 			field.resetOriginalValue();
 			me.doFieldChange(field);
 		}
+		/*to clear total amount in direct deposit and Positive pay automation*/
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var activeTab = tabPanel.getActiveTab();
+		if (activeTab != undefined) {
+			if (activeTab.xtype == 'eor-directdepositautomation' || activeTab.xtype == 'eor-positivepayautomation') {
+				var tabController = Ext.ComponentQuery.query(activeTab.xtype, tabPanel)[0].getController();
+				tabController.lookupReference('refTotalAmount').setValue();
+			}
+		}
+		/*Ends*/
 	} // eo function onChange
 
 	/**
