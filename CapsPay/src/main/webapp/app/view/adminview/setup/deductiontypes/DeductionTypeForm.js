@@ -100,7 +100,6 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				valueField : 'calculateOnValue',
 				displayField : 'calculateOnDescription',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'calculateOn'
 			}, {
 				xtype : 'combo',
@@ -127,7 +126,6 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				valueField : 'glAccount',
 				displayField : 'glAccountName',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'payableAccount'
 			}, {
 				xtype : 'combo',
@@ -140,7 +138,6 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				valueField : 'glAccount',
 				displayField : 'glAccountName',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'glDebitAccount'
 			}, {
 				xtype : 'combo',
@@ -153,7 +150,6 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				valueField : 'glAccount',
 				displayField : 'glAccountName',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'glCreditAccount'
 			}]
 		}, {
