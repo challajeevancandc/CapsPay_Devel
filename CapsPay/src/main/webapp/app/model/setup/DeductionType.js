@@ -38,6 +38,12 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 		name : 'payableAccount', // glAccount
 		type : 'string'
 	}, {
+		name : 'glDebitAccount',
+		type : 'string'
+	}, {
+		name : 'glCreditAccount',
+		type : 'string'
+	}, {
 		name : 'capLifeTimeAmount',
 		type : 'float'
 	}, {

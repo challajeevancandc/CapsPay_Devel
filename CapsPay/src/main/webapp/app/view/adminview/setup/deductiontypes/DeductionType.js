@@ -109,6 +109,16 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			dataIndex : 'payableAccount',
 			filterField : true
 		}, {
+			text : 'GL Debit Account',
+			minWidth : 200,
+			dataIndex : 'glDebitAccount',
+			filterField : true
+		}, {
+			text : 'GL Credit Account',
+			minWidth : 200,
+			dataIndex : 'glCreditAccount',
+			filterField : true
+		}, {
 			text : 'Description',
 			minWidth : 200,
 			flex : 1,

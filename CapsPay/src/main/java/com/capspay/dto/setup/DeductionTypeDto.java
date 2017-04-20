@@ -34,6 +34,8 @@ public class DeductionTypeDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	private String glDebitAccount;
+	private String glCreditAccount;
 	
 	private Integer isRestrictToClient;
 	private Integer isRecoup;
@@ -245,6 +247,22 @@ public class DeductionTypeDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getGlDebitAccount() {
+		return glDebitAccount;
+	}
+
+	public void setGlDebitAccount(String glDebitAccount) {
+		this.glDebitAccount = glDebitAccount;
+	}
+
+	public String getGlCreditAccount() {
+		return glCreditAccount;
+	}
+
+	public void setGlCreditAccount(String glCreditAccount) {
+		this.glCreditAccount = glCreditAccount;
 	}
 
 	public Integer getIsRestrictToClient() {

@@ -50,6 +50,32 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeModel', {
 				}
 			}
 		},
+		revenueGlDebitAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		revenueGlCreditAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for Calculate On Combo list
 		calculateOnList : {
 			fields : ['calculateOnValue', 'calculateOnDescription'],
