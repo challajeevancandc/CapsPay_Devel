@@ -41,7 +41,8 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	// config property to enable the pagination
 	enablePaging : {
 		storeName : '',
-		buttons : null
+		buttons : null,
+		refresh : true
 	},
 	viewConfig : {
 		loadMask : true,
@@ -88,6 +89,9 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					displayMsg : 'Displaying records {0} - {1} of {2}',
 					emptyMsg : "No records to display"
 				});
+				if (me.enablePaging.refresh == false) {
+					pagingToolbar.down('#refresh').hide()
+				}
 			} else {
 
 				pagingToolbar = Ext.create('Ext.PagingToolbar', {

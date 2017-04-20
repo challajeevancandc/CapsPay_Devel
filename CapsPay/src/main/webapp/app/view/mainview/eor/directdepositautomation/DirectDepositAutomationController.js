@@ -25,6 +25,40 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		bankAccountStore.load();
 	},
 
+	onSortingDDGridColumn : function() {
+		var me = this;
+		me.lookupReference('refTotalAmount').setValue();
+	},
+	
+	onRefreshBtnClick: function() {
+		var me = this;
+		var refreshBtn = me.lookupReference('refreshBtn');
+		var currentGrid = me.lookupReference('directDepositAutomationGrid');
+		me.lookupReference('refTotalAmount').setValue();
+		// clearing the store of grid
+		currentGrid.getStore().removeAll();
+		// To remove the all filters from grid columns
+		if (currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
+			if (currentGrid.getStore().remoteFilter && currentGrid.getStore().getFilters().length > 0) {
+				currentGrid.getStore().clearFilter();
+				if (refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+			} else {
+				// reload the store of grid
+				currentGrid.getStore().load(function(records, operation, success) {
+					// Hide the progress bar upon success of operation
+					if (success) {
+						// enable refresh button
+						if (refreshBtn != undefined) {
+							refreshBtn.enable();
+						}
+					}
+				});
+			}
+		}
+    },
+	
 	onBankSelect : function() {
 		var me = this;
 		var bankId = me.lookupReference('gridBankCmb').getValue();
@@ -38,6 +72,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			});
 			directDepositStore.loadPage(1);
 			directDepositStore.clearFilter();
+			me.lookupReference('refTotalAmount').setValue();
 		}
 	},
 
@@ -51,7 +86,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		for (var i = 0; i < selectedRecords.length; i++ ) {
 			totalAmount += parseFloat(selectedRecords[i].get('checkAmount'));
 		}
-		me.lookupReference('ddTotalAmount').setValue(totalAmount);
+		me.lookupReference('refTotalAmount').setValue(totalAmount);
 	},
 
 	onGenerateDDFileBtnClick : function() {
