@@ -1,62 +1,62 @@
-CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(MAX),
-                                                 @P_Project_Id             VARCHAR(MAX),
-                                                 @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
-                                                 @P_Invoice_Group_Id_From  BIGINT,
-                                                 @P_Invoice_Group_Id_To    BIGINT,
-                                                 @P_Invoice_Num_From       BIGINT,
-                                                 @P_Invoice_Num_To         BIGINT,
-                                                 @P_Batch_Id_From          BIGINT,
-                                                 @P_Batch_Id_To            BIGINT,
-                                                 @P_Ssn_From               VARCHAR(10),
-                                                 @P_Ssn_To                 VARCHAR(10),
-                                                 @P_Invoice_Date_From      DATE,
-                                                 @P_Invoice_Date_To        DATE,
-                                                 @P_Aggregate_By           VARCHAR(50),
-                                                 @P_Eor_Id                 TINYINT,
-                                                 @P_User_Id                INT,
-                                                 @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
-                                                 @P_Is_Gtn_Process         BIT
+CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARCHAR(Max),
+                                                  @P_Project_Id             VARCHAR(Max),
+                                                  @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                                  @P_Invoice_Group_Id_From  BIGINT,
+                                                  @P_Invoice_Group_Id_To    BIGINT,
+                                                  @P_Invoice_Num_From       BIGINT,
+                                                  @P_Invoice_Num_To         BIGINT,
+                                                  @P_Batch_Id_From          BIGINT,
+                                                  @P_Batch_Id_To            BIGINT,
+                                                  @P_Ssn_From               VARCHAR(10),
+                                                  @P_Ssn_To                 VARCHAR(10),
+                                                  @P_Invoice_Date_From      DATE,
+                                                  @P_Invoice_Date_To        DATE,
+                                                  @P_Aggregate_By           VARCHAR(50),
+                                                  @P_Eor_Id                 TINYINT,
+                                                  @P_User_Id                INT,
+                                                  @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
+                                                  @P_Is_Gtn_Process         BIT
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       --  variables
       DECLARE @V_Username VARCHAR(255);
       DECLARE @V_Eor_Name VARCHAR(255);
       DECLARE @V_Logo_Path VARCHAR(500);
       DECLARE @V_Cliprod_Count INT;
-      DECLARE @Sql NVARCHAR(MAX);
-      DECLARE @V_Print_Params VARCHAR(MAX);
-	 DECLARE @V_Batch_Count INT;
+      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @V_Print_Params VARCHAR(Max);
+      DECLARE @V_Batch_Count INT;
 
-	 -- Changes made as per Ticket# 1834
-	 SET @V_Batch_Count = ( SELECT   ISNULL(COUNT(DISTINCT pb.batch_id), 0)
-                             FROM     CapsPay.Pa_Batch pb
-                                      INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                                AND inv.is_deleted = 0
-                                      INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
-                                                                AND invg.is_deleted = 0
-                             WHERE    inv.invoice_group_id = ISNULL(@P_Invoice_Group_Id_From, 0)
-                          );
+      -- Changes made as per Ticket# 1834
+      SET @V_Batch_Count = (SELECT     isnull(COUNT(DISTINCT pb.batch_id), 0)
+                            FROM       Capspay.Pa_Batch pb
+                            INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                                 AND inv.is_deleted = 0
+                            INNER JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
+                                                                        AND invg.is_deleted = 0
+                            WHERE      inv.invoice_group_id = isnull(@P_Invoice_Group_Id_From, 0));
 
       IF @P_Aggregate_By IS NULL
-      SET @P_Aggregate_By = ( CASE WHEN @V_Batch_Count > 1 THEN 'Invoice'
-                                   ELSE 'Timecard'
-                              END );
-
+        SET @P_Aggregate_By = (CASE
+                                 WHEN @V_Batch_Count > 1 THEN
+                                   'Invoice'
+                                 ELSE
+                                   'Timecard'
+                               END);
 
       --IF @P_Aggregate_By IS NULL
       --  SET @P_Aggregate_By = 'Timecard';
-
-      SET @V_Username = (SELECT CONCAT(ISNULL(Usr.first_name, ''), ' ', ISNULL(Usr.last_name, ''))
+      SET @V_Username = (SELECT concat(isnull(Usr.first_name, ''), ' ', isnull(Usr.last_name, ''))
                          FROM   Capspay.Sys_Security_User usr
                          WHERE  Usr.security_user_id = @P_User_Id);
       SET @V_Eor_Name = (SELECT corp_name
                          FROM   Capspay.Aa_Eor
                          WHERE  eor_id = @P_Eor_Id
                                 AND is_deleted = 0);
-      SET @V_Logo_Path = (SELECT ISNULL(RTRIM(LTRIM(logo_path)), '')
+      SET @V_Logo_Path = (SELECT isnull(RTRIM(LTRIM(logo_path)), '')
                           FROM   Capspay.Aa_Eor
                           WHERE  eor_id = @P_Eor_Id
                                  AND is_deleted = 0);
@@ -174,8 +174,8 @@ AS
            prod_job_desc          VARCHAR(60) DEFAULT '' NOT NULL,
            work_start_date        DATETIME DEFAULT NULL,
            work_end_date          DATETIME DEFAULT NULL,
-           ac_ln1                 VARCHAR(MAX),
-           ac_ln2                 VARCHAR(MAX),
+           ac_ln1                 VARCHAR(Max),
+           ac_ln2                 VARCHAR(Max),
            tk1_val                VARCHAR(20) DEFAULT NULL,
            tk2_val                VARCHAR(15) DEFAULT NULL,
            tk3_val                VARCHAR(15) DEFAULT NULL,
@@ -229,8 +229,8 @@ AS
            prod_job_desc          VARCHAR(60) DEFAULT '' NOT NULL,
            work_start_date        DATETIME DEFAULT NULL,
            work_end_date          DATETIME DEFAULT NULL,
-           ac_ln1                 VARCHAR(MAX),
-           ac_ln2                 VARCHAR(MAX),
+           ac_ln1                 VARCHAR(Max),
+           ac_ln2                 VARCHAR(Max),
            tk1_val                VARCHAR(20) DEFAULT NULL,
            tk2_val                VARCHAR(15) DEFAULT NULL,
            tk3_val                VARCHAR(15) DEFAULT NULL,
@@ -309,19 +309,19 @@ AS
         BEGIN
             INSERT INTO #beakeys
             SELECT          DISTINCT
-                            ISNULL(Proj.tracking_key_set_id, Cl.tracking_key_set_id) AS Tracking_key_set_id,
+                            isnull(Proj.tracking_key_set_id, Cl.tracking_key_set_id) AS Tracking_key_set_id,
                             Tch.project_employee_id,
                             Cl_emp.eor_employee_id,
                             Pb.batch_id,
                             Tch.pay_sheet_id,
                             Tch.timecard_header_id,
                             Tch.start_of_week,
-                            ISNULL(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
+                            isnull(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
                             CASE
-                              WHEN ISNULL(Ps.pay_frequency, emp.pay_frequency) IS NULL THEN
+                              WHEN isnull(Ps.pay_frequency, emp.pay_frequency) IS NULL THEN
                                 'W'
                               ELSE
-                                ISNULL(Ps.pay_frequency, emp.pay_frequency)
+                                isnull(Ps.pay_frequency, emp.pay_frequency)
                             END AS Pay_frequency,
                             CASE
                               WHEN Ig.pay_date IS NULL THEN
@@ -331,13 +331,13 @@ AS
                             END AS As_of_date,
                             CASE
                               WHEN Cl.is_force_no_fringe_calc = 1
-                                    OR ISNULL(Tch.is_no_pension, 0) = 1 THEN
+                                    OR isnull(Tch.is_no_pension, 0) = 1 THEN
                                 1
                               ELSE
                                 0
                             END AS Is_suppress_pension,
-                            IIF(emp.employee_type_id = 2, 1, 0) AS Is_corp,
-                            ISNULL(Ig.invoice_group_id, 0) AS Invoice_group_id,
+                            iif(emp.employee_type_id = 2, 1, 0) AS Is_corp,
+                            isnull(Ig.invoice_group_id, 0) AS Invoice_group_id,
                             CASE
                               WHEN emp.is_direct_deposit = 1 THEN
                                 1
@@ -359,7 +359,7 @@ AS
                               WHEN @P_Aggregate_By = 'Invoice' THEN
                                 CONVERT(VARCHAR, Inv.invoice_num)
                               WHEN @P_Aggregate_By = 'CPJN' THEN
-                                CONVERT(VARCHAR, ISNULL(Cpjn.client_prod_job_num_id, 0))
+                                CONVERT(VARCHAR, isnull(Cpjn.client_prod_job_num_id, 0))
                               WHEN @P_Aggregate_By = 'Project' THEN
                                 Proj.proj_name
                               ELSE
@@ -417,112 +417,112 @@ AS
 
             IF @P_Client_Id IS NOT NULL
               BEGIN
-                  SET @V_Print_Params = CONCAT(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
-                                                                                                   CONCAT(';', icl.am_customer_num)
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                                   concat(';', icl.am_customer_num)
                                                                                             FROM   Capspay.Cl_Client icl
                                                                                             JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
                                                                                             ORDER  BY
-                                                                                             CONCAT(';', icl.am_customer_num)
-                                                                                            FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
+                                                                                             concat(';', icl.am_customer_num)
+                                                                                            FOR Xml Path ('')), 1, 1, '') AS Client_name), ';    ')
               END
 
             IF @P_Project_Id IS NOT NULL
               BEGIN
-                  SET @V_Print_Params = CONCAT(@V_Print_Params, 'Project : ', (SELECT DISTINCT
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Project : ', (SELECT DISTINCT
                                                                                       STUFF((SELECT DISTINCT
-                                                                                                    CONCAT(';', icl.proj_name)
+                                                                                                    concat(';', icl.proj_name)
                                                                                              FROM   Capspay.Cl_Project icl
                                                                                              JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
                                                                                              ORDER  BY
-                                                                                              CONCAT(';', icl.proj_name)
-                                                                                             FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
+                                                                                              concat(';', icl.proj_name)
+                                                                                             FOR Xml Path ('')), 1, 1, '') AS Proj_Name), ';    ')
               END
 
             IF @P_Client_Prod_Job_Num_Id IS NOT NULL
               BEGIN
-                  SET @V_Print_Params = CONCAT(@V_Print_Params, 'Job : ', (SELECT DISTINCT
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Job : ', (SELECT DISTINCT
                                                                                   STUFF((SELECT DISTINCT
-                                                                                                CONCAT(';', icl.prod_job_num)
+                                                                                                concat(';', icl.prod_job_num)
                                                                                          FROM   Capspay.Cl_Client_Prod_Job_Num icl
                                                                                          JOIN   #tmp_client_prod_job_num_id ON #tmp_Client_Prod_Job_Num_Id.client_prod_job_num_id = icl.prod_job_num
                                                                                          ORDER  BY
-                                                                                          CONCAT(';', icl.prod_job_num)
-                                                                                         FOR XML PATH ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
+                                                                                          concat(';', icl.prod_job_num)
+                                                                                         FOR Xml Path ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
               END
 
             IF @P_Invoice_Group_Id_From IS NOT NULL
               BEGIN
-                  SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Group : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Group : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_From))
 
                   IF @P_Invoice_Group_Id_To IS NOT NULL
                      AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
                   ELSE
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
               END
 
             IF @P_Invoice_Num_From IS NOT NULL
               BEGIN
-                  SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Invoice : ', CONVERT(VARCHAR, @P_Invoice_Num_From))
 
                   IF @P_Invoice_Num_To IS NOT NULL
                      AND @P_Invoice_Num_To != @P_Invoice_Num_From
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Num_To))
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Invoice_Num_To))
                   ELSE
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
               END
 
             IF @P_Batch_Id_From IS NOT NULL
               BEGIN
-                  SET @V_Print_Params = CONCAT(@V_Print_Params, 'Batch : ', CONVERT(VARCHAR, @P_Batch_Id_From))
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Batch : ', CONVERT(VARCHAR, @P_Batch_Id_From))
 
                   IF @P_Batch_Id_To IS NOT NULL
                      AND @P_Batch_Id_To != @P_Batch_Id_From
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Batch_Id_To))
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', CONVERT(VARCHAR, @P_Batch_Id_To))
                   ELSE
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
               END
 
             IF @P_Ssn_From IS NOT NULL
               BEGIN
-                  SET @V_Print_Params = CONCAT(@V_Print_Params, 'SSN : ', @P_Ssn_From)
+                  SET @V_Print_Params = concat(@V_Print_Params, 'SSN : ', @P_Ssn_From)
 
                   IF @P_Ssn_To IS NOT NULL
                      AND @P_Ssn_To != @P_Ssn_From
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', @P_Ssn_To)
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', @P_Ssn_To)
                   ELSE
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
               END
 
             IF @P_Invoice_Date_From IS NOT NULL
               BEGIN
-                  SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Date : ', FORMAT(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+                  SET @V_Print_Params = concat(@V_Print_Params, 'Invoice Date : ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
 
                   IF @P_Invoice_Date_To IS NOT NULL
                      AND @P_Invoice_Date_To != @P_Invoice_Date_From
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ' to ', FORMAT(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+                    SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
                   ELSE
-                    SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
+                    SET @V_Print_Params = concat(@V_Print_Params, ';    ')
               END
 
             IF @P_Aggregate_By IS NOT NULL
-              SET @V_Print_Params = CONCAT(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+              SET @V_Print_Params = concat(@V_Print_Params, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
             INSERT INTO #beakeys
             SELECT          DISTINCT
-                            ISNULL(Proj.tracking_key_set_id, Cl.tracking_key_set_id) AS Tracking_key_set_id,
+                            isnull(Proj.tracking_key_set_id, Cl.tracking_key_set_id) AS Tracking_key_set_id,
                             Tch.project_employee_id,
                             Cl_emp.eor_employee_id,
                             Pb.batch_id,
                             Tch.pay_sheet_id,
                             Tch.timecard_header_id,
                             Tch.start_of_week,
-                            ISNULL(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
+                            isnull(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
                             CASE
-                              WHEN ISNULL(Ps.pay_frequency, emp.pay_frequency) IS NULL THEN
+                              WHEN isnull(Ps.pay_frequency, emp.pay_frequency) IS NULL THEN
                                 'W'
                               ELSE
-                                ISNULL(Ps.pay_frequency, emp.pay_frequency)
+                                isnull(Ps.pay_frequency, emp.pay_frequency)
                             END AS Pay_frequency,
                             CASE
                               WHEN Ig.pay_date IS NULL THEN
@@ -532,13 +532,13 @@ AS
                             END AS As_of_date,
                             CASE
                               WHEN Cl.is_force_no_fringe_calc = 1
-                                    OR ISNULL(Tch.is_no_pension, 0) = 1 THEN
+                                    OR isnull(Tch.is_no_pension, 0) = 1 THEN
                                 1
                               ELSE
                                 0
                             END AS Is_suppress_pension,
-                            IIF(emp.employee_type_id = 2, 1, 0) AS Is_corp,
-                            ISNULL(Ig.invoice_group_id, 0) AS Invoice_group_id,
+                            iif(emp.employee_type_id = 2, 1, 0) AS Is_corp,
+                            isnull(Ig.invoice_group_id, 0) AS Invoice_group_id,
                             CASE
                               WHEN emp.is_direct_deposit = 1 THEN
                                 1
@@ -560,7 +560,7 @@ AS
                               WHEN @P_Aggregate_By = 'Invoice' THEN
                                 CONVERT(VARCHAR, Inv.invoice_num)
                               WHEN @P_Aggregate_By = 'CPJN' THEN
-                                CONVERT(VARCHAR, ISNULL(Cpjn.client_prod_job_num_id, 0))
+                                CONVERT(VARCHAR, isnull(Cpjn.client_prod_job_num_id, 0))
                               WHEN @P_Aggregate_By = 'Project' THEN
                                 Proj.proj_name
                               ELSE
@@ -628,13 +628,13 @@ AS
                          tcg.timecard_gross_id,
                          NULL AS Timecard_Expense_Id,
                          NULL AS Timecard_Other_Pay_Id,
-                         ISNULL(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
+                         isnull(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
                          tch.eor_employee_id,
-                         ISNULL(tcg.contract_id, tch.contract_id) AS contract_id,
+                         isnull(tcg.contract_id, tch.contract_id) AS contract_id,
                          un.union_local_id,
                          un.union_id,
                          tch.hire_location_id,
-                         ISNULL(tcg.voucher_number, tch.voucher_number) AS Voucher_Number,
+                         isnull(tcg.voucher_number, tch.voucher_number) AS Voucher_Number,
                          loc.location_id,
                          proj_loc.project_location_id,
                          COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
@@ -647,8 +647,8 @@ AS
                          COALESCE(tcg.hourly_pay_rate, tcd.hourly_pay_rate, tch.hourly_pay_rate) AS Hourly_Pay_Rate,
                          COALESCE(tcg.hourly_ot_rate, tcd.hourly_ot_rate, tch.hourly_ot_rate) AS Hourly_Ot_Rate,
                          --tcd.g_guarantee_hours,
-                         ISNULL(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
-                         ISNULL(tcg.work_end_date, tcd.g_date) AS Work_End_Date,
+                         isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
+                         isnull(tcg.work_end_date, tcd.g_date) AS Work_End_Date,
                          --tcd.g_grid_index,
                          tch.rate_units,
                          --ISNULL(tcg.work_day_num, tcd.g_work_day_num) AS Work_Day_Num,
@@ -723,7 +723,7 @@ AS
               INNER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id)
               INNER JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                                     AND loc.is_deleted = 0
-              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
+              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                       AND un.is_deleted = 0
               WHERE      tch.is_deleted = 0
               --Hourcard expenses with timecard day is null
@@ -733,13 +733,13 @@ AS
                          tcg.timecard_gross_id,
                          NULL AS Timecard_Expense_Id,
                          NULL AS Timecard_Other_Pay_Id,
-                         ISNULL(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
+                         isnull(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
                          tch.eor_employee_id,
-                         ISNULL(tcg.contract_id, tch.contract_id) AS contract_id,
+                         isnull(tcg.contract_id, tch.contract_id) AS contract_id,
                          un.union_local_id,
                          un.union_id,
                          tch.hire_location_id,
-                         ISNULL(tcg.voucher_number, tch.voucher_number) AS Voucher_Number,
+                         isnull(tcg.voucher_number, tch.voucher_number) AS Voucher_Number,
                          loc.location_id,
                          proj_loc.project_location_id,
                          COALESCE(tcg.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
@@ -824,7 +824,7 @@ AS
               INNER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
               INNER JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                     AND loc.is_deleted = 0
-              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
+              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                       AND un.is_deleted = 0
               INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
               WHERE      tch.is_deleted = 0
@@ -878,7 +878,7 @@ AS
                          tce.expense_quantity AS pay_units,
                          tce.expense_amount AS pay_amount,
                          0 AS actual_work_hours,
-                         IIF(tce.is_fringeable = 1, IIF(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
+                         iif(tce.is_fringeable = 1, iif(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
                          0 AS hourly_scale_rate,
                          0 AS benefit_hourly_scale_rate,
                          tce.sort_order AS sort_order,
@@ -924,7 +924,7 @@ AS
               INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                      AND sched_occ.is_deleted = 0
-              INNER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
+              INNER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
               INNER JOIN Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                                     AND loc.is_deleted = 0
               INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
@@ -933,7 +933,7 @@ AS
                                                                   AND exp_def.is_deleted = 0
               INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
               WHERE      tch.is_deleted = 0
-                         AND ISNULL(tch.timecard_type_id, 0) != 5
+                         AND isnull(tch.timecard_type_id, 0) != 5
               --Other Pay
               UNION ALL
               SELECT     tch.timecard_header_id,
@@ -983,7 +983,7 @@ AS
                          tco.other_pay_quantity AS pay_units,
                          tco.other_pay_total_gross AS pay_amount,
                          0 AS actual_work_hours,
-                         IIF(tco.is_fringeable = 1, IIF(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
+                         iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
                          0 AS hourly_scale_rate,
                          0 AS benefit_hourly_scale_rate,
                          sort_order AS sort_order,
@@ -1038,20 +1038,19 @@ AS
                                                                           AND other_pay_def.is_deleted = 0
               INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
               WHERE      tch.is_deleted = 0
-                         AND ISNULL(tch.timecard_type_id, 0) != 5) gl
+                         AND isnull(tch.timecard_type_id, 0) != 5) gl
 
       CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
         ON #tmp_gross_lines(timecard_header_id)
 
-
-	  /* as 1278 update Job title with expense job title */
+      /* as 1278 update Job title with expense job title */
       SELECT a.*
       INTO   #tmp_gross_occ
       FROM   (SELECT     tch.timecard_header_id,
                          sched_occ.schedule_occupation_id,
                          sched_occ.occ_code,
                          sched_occ.[description] AS occ_desc,
-                         ISNULL(tcg.work_start_date, tcd.g_date) AS Work_Start_Date
+                         isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date
               FROM       Capspay.Tc_Timecard_Header tch
               INNER JOIN #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
               INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -1091,7 +1090,7 @@ AS
 
       --Holiday Amount
       SELECT     #beakeys.timecard_header_id,
-                 SUM(ISNULL(Tcf.fringe_amount, 0)) AS Holiday_accrued
+                 SUM(isnull(Tcf.fringe_amount, 0)) AS Holiday_accrued
       INTO       #beahol
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -1107,7 +1106,7 @@ AS
 
       --Vacation Amount
       SELECT tcg.timecard_header_id,
-             SUM(IIF(tcg.is_vacation = 1, ISNULL(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
+             SUM(iif(tcg.is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
       INTO   #beavac
       FROM   #tmp_gross_lines tcg
       WHERE  tcg.is_deleted = 0
@@ -1123,12 +1122,12 @@ AS
                  1 AS Tx_type,
                  Un.union_id,
                  Tcg.work_state,
-                 IIF(@P_Report_Id IN (2, 3)
-                     AND pt.is_show_hours = 1, IIF((tcg.expense_location IS NULL
+                 iif(@P_Report_Id IN (2, 3)
+                     AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
                                                      OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), loc.loc_code) AS loc_code,
-                 IIF(@P_Report_Id IN (2, 3)
+                 iif(@P_Report_Id IN (2, 3)
                      AND pt.is_show_hours = 1, '', loc.loc_name) AS loc_name,
-                 IIF(@P_Report_Id IN (2, 3)
+                 iif(@P_Report_Id IN (2, 3)
                      AND pt.is_show_hours = 1, '', loc.loc_state) AS loc_state,
                  Cont_Type.contract_type,
                  Cont.[contract_name],
@@ -1137,139 +1136,156 @@ AS
                  COALESCE(Sched_occ.occ_code, '') AS Occ_code,
                  COALESCE(Sched_occ.[description], '') AS Occ_description,
                  cpjn.client_prod_job_num_id,
-                 ISNULL(Cpjn.prod_job_num, '') AS Prod_job_num,
-                 ISNULL(Cpjn.[description], '') AS Prod_job_desc,
+                 isnull(Cpjn.prod_job_num, '') AS Prod_job_num,
+                 isnull(Cpjn.[description], '') AS Prod_job_desc,
                  Tcg.work_start_date AS Work_start_date,
                  Tcg.work_end_date AS Work_end_date,
-                 IIF(@P_Report_Id IN (1, 2), REPLACE((CONCAT('<SPAN STYLE="white-space: pre">', CASE
-                                                                                                  WHEN ISNULL(Tks.tk1_name, '') = '' THEN
+                 iif(@P_Report_Id IN (1, 2), REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                                                  WHEN isnull(Tks.tk1_name, '') = '' THEN
                                                                                                     ''
                                                                                                   ELSE
-                                                                                                    CONCAT(Tks.tk1_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk1_Val,'')='',tcg.tk1_val,tcga.tk1_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                                    concat(Tks.tk1_name, ' : <b>', LEFT(iif(isnull(tcga.tk1_val, '')='', tcg.tk1_val, tcga.tk1_val)
+                                                                                                                                        + REPLICATE('^', 20), 20), '</b>')
                                                                                                 END, CASE
-                                                                                                       WHEN ISNULL(Tks.tk2_name, '') = '' THEN
+                                                                                                       WHEN isnull(Tks.tk2_name, '') = '' THEN
                                                                                                          ''
                                                                                                        ELSE
-                                                                                                         CONCAT(Tks.tk2_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk2_Val,'')='',tcg.tk2_val,tcga.tk2_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                                         concat(Tks.tk2_name, ' : <b>', LEFT(iif(isnull(tcga.tk2_val, '')='', tcg.tk2_val, tcga.tk2_val)
+                                                                                                                                             + REPLICATE('^', 20), 20), '</b>')
                                                                                                      END, CASE
-                                                                                                            WHEN ISNULL(Tks.tk3_name, '') = '' THEN
+                                                                                                            WHEN isnull(Tks.tk3_name, '') = '' THEN
                                                                                                               ''
                                                                                                             ELSE
-                                                                                                              CONCAT(Tks.tk3_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk3_Val,'')='',tcg.tk3_val,tcga.tk3_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                                              concat(Tks.tk3_name, ' : <b>', LEFT(iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val,
+                                                                                                                                                  tcga.tk3_val)
+                                                                                                                                                  + REPLICATE('^', 20), 20), '</b>')
                                                                                                           END, CASE
-                                                                                                                 WHEN ISNULL(Tks.tk4_name, '') = '' THEN
+                                                                                                                 WHEN isnull(Tks.tk4_name, '') = '' THEN
                                                                                                                    ''
                                                                                                                  ELSE
-                                                                                                                   CONCAT(Tks.tk4_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk4_Val,'')='',tcg.tk4_val,tcga.tk4_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                   concat(Tks.tk4_name, ' : <b>', LEFT(iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val,
+                                                                                                                                                       tcga.tk4_val)
+                                                                                                                                                       + REPLICATE('^', 20), 20), '</b>')
                                                                                                                END, CASE
-                                                                                                                      WHEN ISNULL(Tks.tk5_name, '') = '' THEN
+                                                                                                                      WHEN isnull(Tks.tk5_name, '') = '' THEN
                                                                                                                         ''
                                                                                                                       ELSE
-                                                                                                                        CONCAT(Tks.tk5_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk5_Val,'')='',tcg.tk5_val,tcga.tk5_Val) + REPLICATE('^', 20), 20),
-                                                                                                                        '</b>')
-                                                                                                                    END, '</SPAN>')), '^', '&nbsp;'),
-                 REPLACE((CONCAT('<SPAN STYLE="white-space: pre">', CASE
-                          WHEN ISNULL(Tks.tk3_name, '') = '' THEN
-                            ''
-                          ELSE
-                            CONCAT(Tks.tk3_name, ' : <b>', LEFT(
-                            IIF(ISNULL(tcga.tk3_Val,'')='',tcg.tk3_val,tcga.tk3_Val) + REPLICATE('^', 20), 20), '</b>'
-                            )
-                                END, CASE
-                                       WHEN ISNULL(Tks.tk2_name, '') = ''
-                                     THEN
-                                         ''
-                                       ELSE
-                                         CONCAT(Tks.tk2_name, ' : <b>',
-                                         LEFT(IIF(ISNULL(tcga.tk2_Val,'')='',tcg.tk2_val,tcga.tk2_Val) + REPLICATE('^'
-                                              , 20), 20),
-                                         '</b>')
-                                     END, CASE
-                                            WHEN ISNULL(Tks.tk1_name, '')
-                                                 = '' THEN
-                                              ''
-                                            ELSE
-                                              CONCAT(Tks.tk1_name,
-                                              ' : <b>', LEFT(
-                                              IIF(ISNULL(tcga.tk1_Val,'')='',tcg.tk1_val,tcga.tk1_Val) + REPLICATE('^'
-                                              , 20), 20),
-                                              '</b>')
-                                          END, CASE
-                                                 WHEN
-                          ISNULL(Tks.tk4_name, '') = ''
-                                               THEN
-                                                   ''
-                                                 ELSE
-                          CONCAT(Tks.tk4_name, ' : <b>',
-                          LEFT(
-                          IIF(ISNULL(tcga.tk4_Val,'')='',tcg.tk4_val,tcga.tk4_Val) + REPLICATE('^', 20), 20), '</b>')
-                                               END, CASE
-                                                      WHEN
-                          ISNULL(Tks.tk5_name, '') = '' THEN
-                                                        ''
-                                                      ELSE
-                          CONCAT(Tks.tk5_name, ' : <b>', LEFT(
-                          IIF(ISNULL(tcga.tk5_Val,'')='',tcg.tk5_val,tcga.tk5_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                    END, '</SPAN>')), '^', '&nbsp;')
-                 )AS Ac_ln1,
-                 REPLACE((CONCAT('<SPAN STYLE="white-space: pre">', CASE
-                                                                      WHEN ISNULL(Tks.tk6_name, '') = '' THEN
+                                                                                                                        concat(Tks.tk5_name, ' : <b>', LEFT(
+                                                                                                                        iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val,
+                                                                                                                        tcga.tk5_val)
+                                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                    END, '</SPAN>')), '^', '&nbsp;'), REPLACE((
+                 concat('<SPAN STYLE="white-space: pre">', CASE
+                 WHEN isnull(Tks.tk3_name, '') = '' THEN
+                   ''
+                 ELSE
+                   concat(Tks.tk3_name, ' : <b>', LEFT(
+                   iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val,
+                   tcga.tk3_val)
+                   + REPLICATE('^', 20), 20), '</b>')
+                       END, CASE
+                              WHEN isnull(Tks.tk2_name, '') = ''
+                            THEN
+                                ''
+                              ELSE
+                                concat(Tks.tk2_name, ' : <b>',
+                                LEFT(iif( isnull(tcga.tk2_val,
+                                     '')='',
+                                     tcg.tk2_val, tcga.tk2_val)
+                                     + REPLICATE('^', 20), 20),
+                                '</b>')
+                            END, CASE
+                                   WHEN isnull(Tks.tk1_name, '')
+                                        = '' THEN
+                                     ''
+                                   ELSE
+                                     concat(Tks.tk1_name,
+                                     ' : <b>', LEFT(
+                                     iif(isnull(tcga.tk1_val, ''
+                                     )='',
+                                     tcg.tk1_val, tcga.tk1_val)
+                                     + REPLICATE('^', 20), 20),
+                                     '</b>')
+                                 END, CASE
+                                        WHEN
+                 isnull(Tks.tk4_name, '') = ''
+                                      THEN
+                                          ''
+                                        ELSE
+                 concat(Tks.tk4_name, ' : <b>',
+                 LEFT(
+                 iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val, tcga.tk4_val)
+                 + REPLICATE('^', 20), 20), '</b>')
+                                      END, CASE
+                                             WHEN isnull(Tks.tk5_name, '') = '' THEN
+                                               ''
+                                             ELSE
+                                               concat(Tks.tk5_name, ' : <b>', LEFT(iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val, tcga.tk5_val)
+                                                                                   + REPLICATE('^', 20), 20), '</b>')
+                                           END, '</SPAN>')), '^', '&nbsp;'))AS Ac_ln1,
+                 REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                      WHEN isnull(Tks.tk6_name, '') = '' THEN
                                                                         ''
                                                                       ELSE
-                                                                        CONCAT(Tks.tk6_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk6_Val,'')='',tcg.tk6_val,tcga.tk6_Val)+ REPLICATE('^', 20), 20), '</b>')
+                                                                        concat(Tks.tk6_name, ' : <b>', LEFT(iif(isnull(tcga.tk6_val, '')='', tcg.tk6_val, tcga.tk6_val)
+                                                                                                            + REPLICATE('^', 20), 20), '</b>')
                                                                     END, CASE
-                                                                           WHEN ISNULL(Tks.tk7_name, '') = '' THEN
+                                                                           WHEN isnull(Tks.tk7_name, '') = '' THEN
                                                                              ''
                                                                            ELSE
-                                                                             CONCAT(Tks.tk7_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk7_Val,'')='',tcg.tk7_val,tcga.tk7_Val)+ REPLICATE('^', 20), 20), '</b>')
+                                                                             concat(Tks.tk7_name, ' : <b>', LEFT(iif(isnull(tcga.tk7_val, '')='', tcg.tk7_val, tcga.tk7_val)
+                                                                                                                 + REPLICATE('^', 20), 20), '</b>')
                                                                          END, CASE
-                                                                                WHEN ISNULL(Tks.tk8_name, '') = '' THEN
+                                                                                WHEN isnull(Tks.tk8_name, '') = '' THEN
                                                                                   ''
                                                                                 ELSE
-                                                                                  CONCAT(Tks.tk8_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk8_Val,'')='',tcg.tk8_val,tcga.tk8_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                  concat(Tks.tk8_name, ' : <b>', LEFT(iif(isnull(tcga.tk8_val, '')='', tcg.tk8_val, tcga.tk8_val)
+                                                                                                                      + REPLICATE('^', 20), 20), '</b>')
                                                                               END, CASE
-                                                                                     WHEN ISNULL(Tks.tk9_name, '') = '' THEN
+                                                                                     WHEN isnull(Tks.tk9_name, '') = '' THEN
                                                                                        ''
                                                                                      ELSE
-                                                                                       CONCAT(Tks.tk9_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk9_Val,'')='',tcg.tk9_val,tcga.tk9_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                       concat(Tks.tk9_name, ' : <b>', LEFT(iif(isnull(tcga.tk9_val, '')='', tcg.tk9_val, tcga.tk9_val)
+                                                                                                                           + REPLICATE('^', 20), 20), '</b>')
                                                                                    END, CASE
-                                                                                          WHEN ISNULL(Tks.tk10_name, '') = '' THEN
+                                                                                          WHEN isnull(Tks.tk10_name, '') = '' THEN
                                                                                             ''
                                                                                           ELSE
-                                                                                            CONCAT(Tks.tk10_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk10_Val,'')='',tcg.tk10_val,tcga.tk10_Val) + REPLICATE('^', 20), 20), '</b>')
+                                                                                            concat(Tks.tk10_name, ' : <b>', LEFT(iif(isnull(tcga.tk10_val, '')='', tcg.tk10_val, tcga.tk10_val)
+                                                                                                                                 + REPLICATE('^', 20), 20), '</b>')
                                                                                         END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln2,
-				 COALESCE(tcga.tk1_val, Tcg.tk1_val, '') AS tk1_val,
-                 ISNULL(tcga.tk2_val, Tcg.tk2_val) AS tk2_val,
-                 ISNULL(tcga.tk3_val, Tcg.tk3_val) AS tk3_val,
-                 ISNULL(tcga.tk4_val, Tcg.tk4_val) AS tk4_val,
-                 ISNULL(tcga.tk5_val, Tcg.tk5_val) AS tk5_val,
-                 ISNULL(tcga.tk6_val, Tcg.tk6_val) AS tk6_val,
-                 ISNULL(tcga.tk7_val, Tcg.tk7_val) AS tk7_val,
-                 ISNULL(tcga.tk8_val, Tcg.tk8_val) AS tk8_val,
-                 ISNULL(tcga.tk9_val, Tcg.tk9_val) AS tk9_val,
-                 ISNULL(tcga.tk10_val, Tcg.tk10_val) AS tk10_val,
-                 ISNULL(Tks.tk1_name, '') AS Cost_code_hdr,
-				 COALESCE(tcga.tk1_val, Tcg.tk1_val, '') AS Cost_code,              
-                 IIF(@P_Report_Id IN (2, 3)
-                     AND #beakeys.timecard_type = 'HRC', CONCAT(pt.pay_type, ' - ', pt.[description]), CONCAT(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])) AS payment_type,
-                 SUM(IIF(@P_Report_Id IN (2, 3)
+                 COALESCE(tcga.tk1_val, Tcg.tk1_val, '') AS tk1_val,
+                 isnull(tcga.tk2_val, Tcg.tk2_val) AS tk2_val,
+                 isnull(tcga.tk3_val, Tcg.tk3_val) AS tk3_val,
+                 isnull(tcga.tk4_val, Tcg.tk4_val) AS tk4_val,
+                 isnull(tcga.tk5_val, Tcg.tk5_val) AS tk5_val,
+                 isnull(tcga.tk6_val, Tcg.tk6_val) AS tk6_val,
+                 isnull(tcga.tk7_val, Tcg.tk7_val) AS tk7_val,
+                 isnull(tcga.tk8_val, Tcg.tk8_val) AS tk8_val,
+                 isnull(tcga.tk9_val, Tcg.tk9_val) AS tk9_val,
+                 isnull(tcga.tk10_val, Tcg.tk10_val) AS tk10_val,
+                 isnull(Tks.tk1_name, '') AS Cost_code_hdr,
+                 COALESCE(tcga.tk1_val, Tcg.tk1_val, '') AS Cost_code,
+                 iif(@P_Report_Id IN (2, 3)
+                     AND #beakeys.timecard_type = 'HRC', concat(pt.pay_type, ' - ', pt.[description]), concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])) AS payment_type,
+                 SUM(iif(@P_Report_Id IN (2, 3)
                          AND pt.is_show_hours = 1, 0, COALESCE(tcga.split_hours, Tcg.pay_units, 0))) AS pay_units,
                  Tcg.calc_rate,
-                 SUM(COALESCE(tcga.split_gross,Tcg.pay_amount, 0)) AS Pay_amount,
+                 SUM(COALESCE(tcga.split_gross, Tcg.pay_amount, 0)) AS Pay_amount,
                  SUM(CASE
                        WHEN is_suppress_pension = 1 THEN
                          NULL
                        ELSE
-                         ISNULL(Tcg.pension_hours, 0)
+                         isnull(Tcg.pension_hours, 0)
                      END) AS Pension_hours,
-                 IIF(@P_Report_Id IN (2, 3)
+                 iif(@P_Report_Id IN (2, 3)
                      AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units) AS rate_units,
                  tcg.is_hide_rate,
-                 ISNULL(vac.vac_hol_paid, 0) AS Vac_hol_paid,
-                 ISNULL(Hol.holiday_accrued, 0) AS Holiday_accrued,
+                 isnull(vac.vac_hol_paid, 0) AS Vac_hol_paid,
+                 isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
                  0 AS Is_billable_deduction,
-                 SUM(IIF(@P_Report_Id IN (2, 3)
-                         AND pt.is_show_hours = 1,COALESCE(tcga.split_hours,tcg.pay_units, 0), 0)) AS hour_units,
+                 SUM(iif(@P_Report_Id IN (2, 3)
+                         AND pt.is_show_hours = 1, COALESCE(tcga.split_hours, tcg.pay_units, 0), 0)) AS hour_units,
                  #beakeys.timecard_type
       FROM       #beakeys
       INNER JOIN #tmp_gross_lines Tcg ON #beakeys.timecard_header_id = Tcg.timecard_header_id
@@ -1286,9 +1302,8 @@ AS
       LEFT JOIN  #beavac vac ON vac.timecard_header_id = #beakeys.timecard_header_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                         AND Cpjn.is_deleted = 0
-	  LEFT JOIN  CapsPay.Tc_Timecard_Gross_Alloc tcga ON tcga.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-                                                     AND tcga.is_deleted = 0
-
+      LEFT JOIN  Capspay.Tc_Timecard_Gross_Alloc tcga ON tcga.timecard_gross_id = tcg.timecard_gross_id
+                                                         AND tcga.is_deleted = 0
       WHERE      (@P_Client_Prod_Job_Num_Id IS NULL
                    OR Cpjn.prod_job_num IN (SELECT *
                                             FROM   #tmp_client_prod_job_num_id))
@@ -1298,12 +1313,12 @@ AS
         #beakeys.timecard_type,
         Un.union_id,
         Tcg.work_state,
-        IIF(@P_Report_Id IN (2, 3)
-            AND pt.is_show_hours = 1, IIF((tcg.expense_location IS NULL
+        iif(@P_Report_Id IN (2, 3)
+            AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
                                             OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), loc.loc_code),
-        IIF(@P_Report_Id IN (2, 3)
+        iif(@P_Report_Id IN (2, 3)
             AND pt.is_show_hours = 1, '', loc.loc_name),
-        IIF(@P_Report_Id IN (2, 3)
+        iif(@P_Report_Id IN (2, 3)
             AND pt.is_show_hours = 1, '', loc.loc_state),
         Cont_Type.contract_type,
         Cont.[contract_name],
@@ -1312,127 +1327,143 @@ AS
         COALESCE(Sched_occ.occ_code, ''),
         COALESCE(Sched_occ.[description], ''),
         cpjn.client_prod_job_num_id,
-        ISNULL(Cpjn.prod_job_num, ''),
-        ISNULL(Cpjn.[description], ''),
+        isnull(Cpjn.prod_job_num, ''),
+        isnull(Cpjn.[description], ''),
         Tcg.work_start_date,
         Tcg.work_end_date,
-             IIF(@P_Report_Id IN (1, 2), REPLACE((CONCAT('<SPAN STYLE="white-space: pre">', CASE
-                                                                                                  WHEN ISNULL(Tks.tk1_name, '') = '' THEN
-                                                                                                    ''
-                                                                                                  ELSE
-                                                                                                    CONCAT(Tks.tk1_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk1_Val,'')='',tcg.tk1_val,tcga.tk1_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                                                                END, CASE
-                                                                                                       WHEN ISNULL(Tks.tk2_name, '') = '' THEN
-                                                                                                         ''
-                                                                                                       ELSE
-                                                                                                         CONCAT(Tks.tk2_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk2_Val,'')='',tcg.tk2_val,tcga.tk2_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                                                                     END, CASE
-                                                                                                            WHEN ISNULL(Tks.tk3_name, '') = '' THEN
-                                                                                                              ''
-                                                                                                            ELSE
-                                                                                                              CONCAT(Tks.tk3_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk3_Val,'')='',tcg.tk3_val,tcga.tk3_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                                                                          END, CASE
-                                                                                                                 WHEN ISNULL(Tks.tk4_name, '') = '' THEN
-                                                                                                                   ''
-                                                                                                                 ELSE
-                                                                                                                   CONCAT(Tks.tk4_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk4_Val,'')='',tcg.tk4_val,tcga.tk4_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                                                                               END, CASE
-                                                                                                                      WHEN ISNULL(Tks.tk5_name, '') = '' THEN
-                                                                                                                        ''
-                                                                                                                      ELSE
-                                                                                                                        CONCAT(Tks.tk5_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk5_Val,'')='',tcg.tk5_val,tcga.tk5_Val) + REPLICATE('^', 20), 20),
-                                                                                                                        '</b>')
-                                                                                                                    END, '</SPAN>')), '^', '&nbsp;'),
-                 REPLACE((CONCAT('<SPAN STYLE="white-space: pre">', CASE
-                          WHEN ISNULL(Tks.tk3_name, '') = '' THEN
-                            ''
-                          ELSE
-                            CONCAT(Tks.tk3_name, ' : <b>', LEFT(
-                            IIF(ISNULL(tcga.tk3_Val,'')='',tcg.tk3_val,tcga.tk3_Val) + REPLICATE('^', 20), 20), '</b>'
-                            )
-                                END, CASE
-                                       WHEN ISNULL(Tks.tk2_name, '') = ''
-                                     THEN
-                                         ''
-                                       ELSE
-                                         CONCAT(Tks.tk2_name, ' : <b>',
-                                         LEFT(IIF(ISNULL(tcga.tk2_Val,'')='',tcg.tk2_val,tcga.tk2_Val) + REPLICATE('^'
-                                              , 20), 20),
-                                         '</b>')
-                                     END, CASE
-                                            WHEN ISNULL(Tks.tk1_name, '')
-                                                 = '' THEN
-                                              ''
-                                            ELSE
-                                              CONCAT(Tks.tk1_name,
-                                              ' : <b>', LEFT(
-                                              IIF(ISNULL(tcga.tk1_Val,'')='',tcg.tk1_val,tcga.tk1_Val) + REPLICATE('^'
-                                              , 20), 20),
-                                              '</b>')
-                                          END, CASE
-                                                 WHEN
-                          ISNULL(Tks.tk4_name, '') = ''
-                                               THEN
-                                                   ''
-                                                 ELSE
-                          CONCAT(Tks.tk4_name, ' : <b>',
-                          LEFT(
-                          IIF(ISNULL(tcga.tk4_Val,'')='',tcg.tk4_val,tcga.tk4_Val) + REPLICATE('^', 20), 20), '</b>')
-                                               END, CASE
-                                                      WHEN
-                          ISNULL(Tks.tk5_name, '') = '' THEN
-                                                        ''
-                                                      ELSE
-                          CONCAT(Tks.tk5_name, ' : <b>', LEFT(
-                          IIF(ISNULL(tcga.tk5_Val,'')='',tcg.tk5_val,tcga.tk5_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                    END, '</SPAN>')), '^', '&nbsp;')
-                 ),
-                 REPLACE((CONCAT('<SPAN STYLE="white-space: pre">', CASE
-                                                                      WHEN ISNULL(Tks.tk6_name, '') = '' THEN
-                                                                        ''
-                                                                      ELSE
-                                                                        CONCAT(Tks.tk6_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk6_Val,'')='',tcg.tk6_val,tcga.tk6_Val)+ REPLICATE('^', 20), 20), '</b>')
-                                                                    END, CASE
-                                                                           WHEN ISNULL(Tks.tk7_name, '') = '' THEN
-                                                                             ''
-                                                                           ELSE
-                                                                             CONCAT(Tks.tk7_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk7_Val,'')='',tcg.tk7_val,tcga.tk7_Val)+ REPLICATE('^', 20), 20), '</b>')
-                                                                         END, CASE
-                                                                                WHEN ISNULL(Tks.tk8_name, '') = '' THEN
-                                                                                  ''
-                                                                                ELSE
-                                                                                  CONCAT(Tks.tk8_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk8_Val,'')='',tcg.tk8_val,tcga.tk8_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                                              END, CASE
-                                                                                     WHEN ISNULL(Tks.tk9_name, '') = '' THEN
-                                                                                       ''
-                                                                                     ELSE
-                                                                                       CONCAT(Tks.tk9_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk9_Val,'')='',tcg.tk9_val,tcga.tk9_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                                                   END, CASE
-                                                                                          WHEN ISNULL(Tks.tk10_name, '') = '' THEN
-                                                                                            ''
-                                                                                          ELSE
-                                                                                            CONCAT(Tks.tk10_name, ' : <b>', LEFT(IIF(ISNULL(tcga.tk10_Val,'')='',tcg.tk10_val,tcga.tk10_Val) + REPLICATE('^', 20), 20), '</b>')
-                                                                                        END, '</SPAN>')), '^', '&nbsp;'),
-				 COALESCE(tcga.tk1_val, Tcg.tk1_val, ''),
-                 ISNULL(tcga.tk2_val, Tcg.tk2_val),
-                 ISNULL(tcga.tk3_val, Tcg.tk3_val),
-                 ISNULL(tcga.tk4_val, Tcg.tk4_val),
-                 ISNULL(tcga.tk5_val, Tcg.tk5_val),
-                 ISNULL(tcga.tk6_val, Tcg.tk6_val),
-                 ISNULL(tcga.tk7_val, Tcg.tk7_val),
-                 ISNULL(tcga.tk8_val, Tcg.tk8_val),
-                 ISNULL(tcga.tk9_val, Tcg.tk9_val),
-                 ISNULL(tcga.tk10_val, Tcg.tk10_val),
-        ISNULL(Tks.tk1_name, ''),
-        ISNULL(Tcg.tk1_val, ''),
-        IIF(@P_Report_Id IN (2, 3)
-            AND #beakeys.timecard_type = 'HRC', CONCAT(pt.pay_type, ' - ', pt.[description]), CONCAT(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])),
+        iif(@P_Report_Id IN (1, 2), REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                                         WHEN isnull(Tks.tk1_name, '') = '' THEN
+                                                                                           ''
+                                                                                         ELSE
+                                                                                           concat(Tks.tk1_name, ' : <b>', LEFT(iif(isnull(tcga.tk1_val, '')='', tcg.tk1_val, tcga.tk1_val)
+                                                                                                                               + REPLICATE('^', 20), 20), '</b>')
+                                                                                       END, CASE
+                                                                                              WHEN isnull(Tks.tk2_name, '') = '' THEN
+                                                                                                ''
+                                                                                              ELSE
+                                                                                                concat(Tks.tk2_name, ' : <b>', LEFT(iif(isnull(tcga.tk2_val, '')='', tcg.tk2_val, tcga.tk2_val)
+                                                                                                                                    + REPLICATE('^', 20), 20), '</b>')
+                                                                                            END, CASE
+                                                                                                   WHEN isnull(Tks.tk3_name, '') = '' THEN
+                                                                                                     ''
+                                                                                                   ELSE
+                                                                                                     concat(Tks.tk3_name, ' : <b>', LEFT(iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val, tcga.tk3_val)
+                                                                                                                                         + REPLICATE('^', 20), 20), '</b>')
+                                                                                                 END, CASE
+                                                                                                        WHEN isnull(Tks.tk4_name, '') = '' THEN
+                                                                                                          ''
+                                                                                                        ELSE
+                                                                                                          concat(Tks.tk4_name, ' : <b>', LEFT(iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val,
+                                                                                                                                              tcga.tk4_val)
+                                                                                                                                              + REPLICATE('^', 20), 20), '</b>')
+                                                                                                      END, CASE
+                                                                                                             WHEN isnull(Tks.tk5_name, '') = '' THEN
+                                                                                                               ''
+                                                                                                             ELSE
+                                                                                                               concat(Tks.tk5_name, ' : <b>', LEFT(iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val,
+                                                                                                                                                   tcga.tk5_val)
+                                                                                                                                                   + REPLICATE('^', 20), 20), '</b>')
+                                                                                                           END, '</SPAN>')), '^', '&nbsp;'), REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                                                                                                      WHEN isnull(Tks.tk3_name, '') = '' THEN
+                                                                                                                                                        ''
+                                                                                                                                                      ELSE
+                                                                                                                                                        concat(Tks.tk3_name, ' : <b>', LEFT(
+                                                                                                                                                        iif(isnull(tcga.tk3_val, '')='', tcg.tk3_val,
+                                                                                                                                                        tcga.tk3_val)
+                                                                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                                                                                                            END, CASE
+                                                                                                                                                                   WHEN isnull(Tks.tk2_name, '') = ''
+                                                                                                                                                                 THEN
+                                                                                                                                                                     ''
+                                                                                                                                                                   ELSE
+                                                                                                                                                                     concat(Tks.tk2_name, ' : <b>',
+                                                                                                                                                                     LEFT(iif( isnull(tcga.tk2_val, '')=
+                                                                                                                                                                          ''
+                                                                                                                                                                          ,
+                                                                                                                                                                          tcg.tk2_val, tcga.tk2_val)
+                                                                                                                                                                          + REPLICATE('^', 20), 20),
+                                                                                                                                                                     '</b>')
+                                                                                                                                                                 END, CASE
+                                                                                                                                                                        WHEN isnull(Tks.tk1_name, '') =
+                                                                                                                                                                             ''
+                                                                                                                                                                      THEN
+                                                                                                                                                                          ''
+                                                                                                                                                                        ELSE
+                                                                                                                                                                          concat(Tks.tk1_name, ' : <b>',
+                                                                                                                                                                          LEFT(
+                                                                                                                                                                          iif(isnull(tcga.tk1_val, '')=
+                                                                                                                                                                          '',
+                                                                                                                                                                          tcg.tk1_val, tcga.tk1_val)
+                                                                                                                                                                          + REPLICATE('^', 20), 20),
+                                                                                                                                                                          '</b>')
+                                                                                                                                                                      END, CASE
+                                                                                                                                                                             WHEN
+                                                                                                                                                      isnull(Tks.tk4_name, '') = ''
+                                                                                                                                                                           THEN
+                                                                                                                                                                               ''
+                                                                                                                                                                             ELSE
+                                                                                                                                                      concat(Tks.tk4_name, ' : <b>',
+                                                                                                                                                      LEFT(
+        iif(isnull(tcga.tk4_val, '')='', tcg.tk4_val, tcga.tk4_val)
+        + REPLICATE('^', 20), 20), '</b>')
+                             END, CASE
+                                    WHEN isnull(Tks.tk5_name, '') = '' THEN
+                                      ''
+                                    ELSE
+                                      concat(Tks.tk5_name, ' : <b>', LEFT(iif(isnull(tcga.tk5_val, '')='', tcg.tk5_val, tcga.tk5_val)
+                                                                          + REPLICATE('^', 20), 20), '</b>')
+                                  END, '</SPAN>')), '^', '&nbsp;')),
+        REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                             WHEN isnull(Tks.tk6_name, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat(Tks.tk6_name, ' : <b>', LEFT(iif(isnull(tcga.tk6_val, '')='', tcg.tk6_val, tcga.tk6_val)
+                                                                                                   + REPLICATE('^', 20), 20), '</b>')
+                                                           END, CASE
+                                                                  WHEN isnull(Tks.tk7_name, '') = '' THEN
+                                                                    ''
+                                                                  ELSE
+                                                                    concat(Tks.tk7_name, ' : <b>', LEFT(iif(isnull(tcga.tk7_val, '')='', tcg.tk7_val, tcga.tk7_val)
+                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                END, CASE
+                                                                       WHEN isnull(Tks.tk8_name, '') = '' THEN
+                                                                         ''
+                                                                       ELSE
+                                                                         concat(Tks.tk8_name, ' : <b>', LEFT(iif(isnull(tcga.tk8_val, '')='', tcg.tk8_val, tcga.tk8_val)
+                                                                                                             + REPLICATE('^', 20), 20), '</b>')
+                                                                     END, CASE
+                                                                            WHEN isnull(Tks.tk9_name, '') = '' THEN
+                                                                              ''
+                                                                            ELSE
+                                                                              concat(Tks.tk9_name, ' : <b>', LEFT(iif(isnull(tcga.tk9_val, '')='', tcg.tk9_val, tcga.tk9_val)
+                                                                                                                  + REPLICATE('^', 20), 20), '</b>')
+                                                                          END, CASE
+                                                                                 WHEN isnull(Tks.tk10_name, '') = '' THEN
+                                                                                   ''
+                                                                                 ELSE
+                                                                                   concat(Tks.tk10_name, ' : <b>', LEFT(iif(isnull(tcga.tk10_val, '')='', tcg.tk10_val, tcga.tk10_val)
+                                                                                                                        + REPLICATE('^', 20), 20), '</b>')
+                                                                               END, '</SPAN>')), '^', '&nbsp;'),
+        COALESCE(tcga.tk1_val, Tcg.tk1_val, ''),
+        isnull(tcga.tk2_val, Tcg.tk2_val),
+        isnull(tcga.tk3_val, Tcg.tk3_val),
+        isnull(tcga.tk4_val, Tcg.tk4_val),
+        isnull(tcga.tk5_val, Tcg.tk5_val),
+        isnull(tcga.tk6_val, Tcg.tk6_val),
+        isnull(tcga.tk7_val, Tcg.tk7_val),
+        isnull(tcga.tk8_val, Tcg.tk8_val),
+        isnull(tcga.tk9_val, Tcg.tk9_val),
+        isnull(tcga.tk10_val, Tcg.tk10_val),
+        isnull(Tks.tk1_name, ''),
+        isnull(Tcg.tk1_val, ''),
+        iif(@P_Report_Id IN (2, 3)
+            AND #beakeys.timecard_type = 'HRC', concat(pt.pay_type, ' - ', pt.[description]), concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])),
         Tcg.calc_rate,
-        IIF(@P_Report_Id IN (2, 3)
+        iif(@P_Report_Id IN (2, 3)
             AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units),
         tcg.is_hide_rate,
-        ISNULL(Hol.holiday_accrued, 0),
-        ISNULL(vac.vac_hol_paid, 0)
+        isnull(Hol.holiday_accrued, 0),
+        isnull(vac.vac_hol_paid, 0)
 
       IF @P_Report_Id IN (2, 3)
         BEGIN
@@ -1445,17 +1476,17 @@ AS
             INSERT INTO #working_table
             SELECT table_id,
                    consecutive_group_id,
-                   ROW_NUMBER()
+                   row_number()
                      OVER(
-                       PARTITION BY consecutive_group_id
+                       Partition BY consecutive_group_id
                        ORDER BY work_start_date),
                    consecutive_group_id,
                    prev_work_end_date,
                    work_start_date,
-                   IIF(@P_Report_Id = 3
-                       AND occ_description LIKE '%exempt%', 1, IIF(@P_Report_Id = 2, 1, 0)) AS is_Exempt
+                   iif(@P_Report_Id = 3
+                       AND occ_description LIKE '%exempt%', 1, iif(@P_Report_Id = 2, 1, 0)) AS is_Exempt
             FROM   (SELECT table_id,
-                           DENSE_RANK()
+                           dense_rank()
                              OVER(
                                ORDER BY project_employee_id, a.timecard_header_id, tx_type, union_id, work_state, loc_code, loc_name, loc_state, contract_type, [contract_name], wcomp_type_code,
                              sort_order,
@@ -1468,9 +1499,9 @@ AS
                            a.prev_work_end_date,
                            a.work_start_date,
                            a.occ_description
-                    FROM   (SELECT LAG(work_end_date)
+                    FROM   (SELECT lag(work_end_date)
                                      OVER(
-                                       PARTITION BY project_employee_id, timecard_header_id, tx_type, union_id, work_state, loc_code, loc_name, loc_state, contract_type, [contract_name],
+                                       Partition BY project_employee_id, timecard_header_id, tx_type, union_id, work_state, loc_code, loc_name, loc_state, contract_type, [contract_name],
                                      wcomp_type_code
                                      ,
                                      sort_order,
@@ -1609,114 +1640,114 @@ AS
                  NULL,
                  NULL,
                  2 AS Tx_type,
-                 ISNULL(Ded_type.is_billable_deduction, 0),
+                 isnull(Ded_type.is_billable_deduction, 0),
                  100000 AS Sort_order,--    ded_type.sort_order,
-                 IIF(@P_Report_Id = 3, CONCAT(CASE
-                                                WHEN ISNULL(ded.tk3_val, '') > '' THEN
+                 iif(@P_Report_Id = 3, concat(CASE
+                                                WHEN isnull(ded.tk3_val, '') > '' THEN
                                                   ded.tk3_val
                                                 ELSE
                                                   ''
                                               END, CASE
-                                                     WHEN ISNULL(ded.tk2_val, '') > '' THEN
-                                                       CONCAT(' | ', ded.tk2_val)
+                                                     WHEN isnull(ded.tk2_val, '') > '' THEN
+                                                       concat(' | ', ded.tk2_val)
                                                      ELSE
                                                        ''
                                                    END, CASE
-                                                          WHEN ISNULL(ded.tk1_val, '') = '' THEN
+                                                          WHEN isnull(ded.tk1_val, '') = '' THEN
                                                             ''
                                                           ELSE
-                                                            CONCAT(' | ', ISNULL(ded.tk1_val, ''))
+                                                            concat(' | ', isnull(ded.tk1_val, ''))
                                                         END, CASE
-                                                               WHEN ISNULL(ded.tk4_val, '') > '' THEN
-                                                                 CONCAT(' | ', ded.tk4_val)
+                                                               WHEN isnull(ded.tk4_val, '') > '' THEN
+                                                                 concat(' | ', ded.tk4_val)
                                                                ELSE
                                                                  ''
                                                              END, CASE
-                                                                    WHEN ISNULL(ded.tk5_val, '') > '' THEN
-                                                                      CONCAT(' |', ded.tk5_val)
+                                                                    WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                                      concat(' |', ded.tk5_val)
                                                                     ELSE
                                                                       ''
                                                                   END, CASE
-                                                                         WHEN ISNULL(ded.tk6_val, '') > '' THEN
-                                                                           CONCAT(' | ', ded.tk6_val)
+                                                                         WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                                           concat(' | ', ded.tk6_val)
                                                                          ELSE
                                                                            ''
                                                                        END, CASE
-                                                                              WHEN ISNULL(ded.tk7_val, '') > '' THEN
-                                                                                CONCAT(' | ', ded.tk7_val)
+                                                                              WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                                                concat(' | ', ded.tk7_val)
                                                                               ELSE
                                                                                 ''
                                                                             END, CASE
-                                                                                   WHEN ISNULL(ded.tk8_val, '') > '' THEN
-                                                                                     CONCAT(' | ', ded.tk8_val)
+                                                                                   WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                                                     concat(' | ', ded.tk8_val)
                                                                                    ELSE
                                                                                      ''
                                                                                  END, CASE
-                                                                                        WHEN ISNULL(ded.tk9_val, '') > '' THEN
-                                                                                          CONCAT(' | ', ded.tk9_val)
+                                                                                        WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                                          concat(' | ', ded.tk9_val)
                                                                                         ELSE
                                                                                           ''
                                                                                       END, CASE
-                                                                                             WHEN ISNULL(ded.tk10_val, '') > '' THEN
-                                                                                               CONCAT(' | ', ded.tk10_val)
+                                                                                             WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                                               concat(' | ', ded.tk10_val)
                                                                                              ELSE
                                                                                                ''
-                                                                                           END), CONCAT(CASE
+                                                                                           END), concat(CASE
                                                                                                           WHEN ded.tk1_val = '' THEN
                                                                                                             ''
                                                                                                           ELSE
-                                                                                                            ISNULL(ded.tk1_val, '')
+                                                                                                            isnull(ded.tk1_val, '')
                                                                                                         END, CASE
-                                                                                                               WHEN ISNULL(ded.tk2_val, '') > '' THEN
-                                                                                                                 CONCAT(' | ', ded.tk2_val)
+                                                                                                               WHEN isnull(ded.tk2_val, '') > '' THEN
+                                                                                                                 concat(' | ', ded.tk2_val)
                                                                                                                ELSE
                                                                                                                  ''
                                                                                                              END, CASE
-                                                                                                                    WHEN ISNULL(ded.tk3_val, '') > '' THEN
-                                                                                                                      CONCAT(' | ', ded.tk3_val)
+                                                                                                                    WHEN isnull(ded.tk3_val, '') > '' THEN
+                                                                                                                      concat(' | ', ded.tk3_val)
                                                                                                                     ELSE
                                                                                                                       ''
                                                                                                                   END, CASE
-                                                                                                                         WHEN ISNULL(ded.tk4_val, '') > '' THEN
-                                                                                                                           CONCAT(' | ', ded.tk4_val)
+                                                                                                                         WHEN isnull(ded.tk4_val, '') > '' THEN
+                                                                                                                           concat(' | ', ded.tk4_val)
                                                                                                                          ELSE
                                                                                                                            ''
                                                                                                                        END, CASE
-                                                                                                                              WHEN ISNULL(ded.tk5_val, '') > '' THEN
-                                                                                                                                CONCAT(' |', ded.tk5_val)
+                                                                                                                              WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                                                                                                concat(' |', ded.tk5_val)
                                                                                                                               ELSE
                                                                                                                                 ''
                                                                                                                             END, CASE
-                                                                                                                                   WHEN ISNULL(ded.tk6_val, '') > '' THEN
-                                                                                                                                     CONCAT(' | ', ded.tk6_val)
+                                                                                                                                   WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                                                                                                     concat(' | ', ded.tk6_val)
                                                                                                                                    ELSE
                                                                                                                                      ''
                                                                                                                                  END, CASE
-                                                                                                                                        WHEN ISNULL(ded.tk7_val, '') > '' THEN
-                                                                                                                                          CONCAT(' | ', ded.tk7_val)
+                                                                                                                                        WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                                                                                                          concat(' | ', ded.tk7_val)
                                                                                                                                         ELSE
                                                                                                                                           ''
                                                                                                                                       END, CASE
-                                                                                                                                             WHEN ISNULL(ded.tk8_val, '') > '' THEN
-                                                                                                                                               CONCAT(' | ', ded.tk8_val)
+                                                                                                                                             WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                                                                                                               concat(' | ', ded.tk8_val)
                                                                                                                                              ELSE
                                                                                                                                                ''
                                                                                                                                            END, CASE
-                                                                                                                                                  WHEN ISNULL(ded.tk9_val, '') > '' THEN
-                                                                                                                                                    CONCAT(' | ', ded.tk9_val)
+                                                                                                                                                  WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                                                                                                    concat(' | ', ded.tk9_val)
                                                                                                                                                   ELSE
                                                                                                                                                     ''
                                                                                                                                                 END, CASE
-                                                                                                                                                       WHEN ISNULL(ded.tk10_val, '') > '' THEN
-                                                                                                                                                         CONCAT(' | ', ded.tk10_val)
+                                                                                                                                                       WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                                                                                                         concat(' | ', ded.tk10_val)
                                                                                                                                                        ELSE
                                                                                                                                                          ''
                                                                                                                                                      END)) AS Cost_code,
                  Ded_type.deduction_type + ' - '
                  + Ded_type.[description] AS Payment_type,
-                 SUM(ISNULL(ded.amount, 0)) AS Pay_amount,
-                 ISNULL(hol.holiday_accrued, 0),
-                 ISNULL(vac.vac_hol_paid, 0)
+                 SUM(isnull(ded.amount, 0)) AS Pay_amount,
+                 isnull(hol.holiday_accrued, 0),
+                 isnull(vac.vac_hol_paid, 0)
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
@@ -1730,114 +1761,114 @@ AS
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
-        ISNULL(hol.holiday_accrued, 0),
-        ISNULL(vac.vac_hol_paid, 0),
-        ISNULL(Ded_type.is_billable_deduction, 0),
-        IIF(@P_Report_Id = 3, CONCAT(CASE
-                                       WHEN ISNULL(ded.tk3_val, '') > '' THEN
+        isnull(hol.holiday_accrued, 0),
+        isnull(vac.vac_hol_paid, 0),
+        isnull(Ded_type.is_billable_deduction, 0),
+        iif(@P_Report_Id = 3, concat(CASE
+                                       WHEN isnull(ded.tk3_val, '') > '' THEN
                                          ded.tk3_val
                                        ELSE
                                          ''
                                      END, CASE
-                                            WHEN ISNULL(ded.tk2_val, '') > '' THEN
-                                              CONCAT(' | ', ded.tk2_val)
+                                            WHEN isnull(ded.tk2_val, '') > '' THEN
+                                              concat(' | ', ded.tk2_val)
                                             ELSE
                                               ''
                                           END, CASE
-                                                 WHEN ISNULL(ded.tk1_val, '') = '' THEN
+                                                 WHEN isnull(ded.tk1_val, '') = '' THEN
                                                    ''
                                                  ELSE
-                                                   CONCAT(' | ', ISNULL(ded.tk1_val, ''))
+                                                   concat(' | ', isnull(ded.tk1_val, ''))
                                                END, CASE
-                                                      WHEN ISNULL(ded.tk4_val, '') > '' THEN
-                                                        CONCAT(' | ', ded.tk4_val)
+                                                      WHEN isnull(ded.tk4_val, '') > '' THEN
+                                                        concat(' | ', ded.tk4_val)
                                                       ELSE
                                                         ''
                                                     END, CASE
-                                                           WHEN ISNULL(ded.tk5_val, '') > '' THEN
-                                                             CONCAT(' |', ded.tk5_val)
+                                                           WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                             concat(' |', ded.tk5_val)
                                                            ELSE
                                                              ''
                                                          END, CASE
-                                                                WHEN ISNULL(ded.tk6_val, '') > '' THEN
-                                                                  CONCAT(' | ', ded.tk6_val)
+                                                                WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                                  concat(' | ', ded.tk6_val)
                                                                 ELSE
                                                                   ''
                                                               END, CASE
-                                                                     WHEN ISNULL(ded.tk7_val, '') > '' THEN
-                                                                       CONCAT(' | ', ded.tk7_val)
+                                                                     WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                                       concat(' | ', ded.tk7_val)
                                                                      ELSE
                                                                        ''
                                                                    END, CASE
-                                                                          WHEN ISNULL(ded.tk8_val, '') > '' THEN
-                                                                            CONCAT(' | ', ded.tk8_val)
+                                                                          WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                                            concat(' | ', ded.tk8_val)
                                                                           ELSE
                                                                             ''
                                                                         END, CASE
-                                                                               WHEN ISNULL(ded.tk9_val, '') > '' THEN
-                                                                                 CONCAT(' | ', ded.tk9_val)
+                                                                               WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                                 concat(' | ', ded.tk9_val)
                                                                                ELSE
                                                                                  ''
                                                                              END, CASE
-                                                                                    WHEN ISNULL(ded.tk10_val, '') > '' THEN
-                                                                                      CONCAT(' | ', ded.tk10_val)
+                                                                                    WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                                      concat(' | ', ded.tk10_val)
                                                                                     ELSE
                                                                                       ''
-                                                                                  END), CONCAT(CASE
+                                                                                  END), concat(CASE
                                                                                                  WHEN ded.tk1_val = '' THEN
                                                                                                    ''
                                                                                                  ELSE
-                                                                                                   ISNULL(ded.tk1_val, '')
+                                                                                                   isnull(ded.tk1_val, '')
                                                                                                END, CASE
-                                                                                                      WHEN ISNULL(ded.tk2_val, '') > '' THEN
-                                                                                                        CONCAT(' | ', ded.tk2_val)
+                                                                                                      WHEN isnull(ded.tk2_val, '') > '' THEN
+                                                                                                        concat(' | ', ded.tk2_val)
                                                                                                       ELSE
                                                                                                         ''
                                                                                                     END, CASE
-                                                                                                           WHEN ISNULL(ded.tk3_val, '') > '' THEN
-                                                                                                             CONCAT(' | ', ded.tk3_val)
+                                                                                                           WHEN isnull(ded.tk3_val, '') > '' THEN
+                                                                                                             concat(' | ', ded.tk3_val)
                                                                                                            ELSE
                                                                                                              ''
                                                                                                          END, CASE
-                                                                                                                WHEN ISNULL(ded.tk4_val, '') > '' THEN
-                                                                                                                  CONCAT(' | ', ded.tk4_val)
+                                                                                                                WHEN isnull(ded.tk4_val, '') > '' THEN
+                                                                                                                  concat(' | ', ded.tk4_val)
                                                                                                                 ELSE
                                                                                                                   ''
                                                                                                               END, CASE
-                                                                                                                     WHEN ISNULL(ded.tk5_val, '') > '' THEN
-                                                                                                                       CONCAT(' |', ded.tk5_val)
+                                                                                                                     WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                                                                                       concat(' |', ded.tk5_val)
                                                                                                                      ELSE
                                                                                                                        ''
                                                                                                                    END, CASE
-                                                                                                                          WHEN ISNULL(ded.tk6_val, '') > '' THEN
-                                                                                                                            CONCAT(' | ', ded.tk6_val)
+                                                                                                                          WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                                                                                            concat(' | ', ded.tk6_val)
                                                                                                                           ELSE
                                                                                                                             ''
                                                                                                                         END, CASE
-                                                                                                                               WHEN ISNULL(ded.tk7_val, '') > '' THEN
-                                                                                                                                 CONCAT(' | ', ded.tk7_val)
+                                                                                                                               WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                                                                                                 concat(' | ', ded.tk7_val)
                                                                                                                                ELSE
                                                                                                                                  ''
                                                                                                                              END, CASE
-                                                                                                                                    WHEN ISNULL(ded.tk8_val, '') > '' THEN
-                                                                                                                                      CONCAT(' | ', ded.tk8_val)
+                                                                                                                                    WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                                                                                                      concat(' | ', ded.tk8_val)
                                                                                                                                     ELSE
                                                                                                                                       ''
                                                                                                                                   END, CASE
-                                                                                                                                         WHEN ISNULL(ded.tk9_val, '') > '' THEN
-                                                                                                                                           CONCAT(' | ', ded.tk9_val)
+                                                                                                                                         WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                                                                                           concat(' | ', ded.tk9_val)
                                                                                                                                          ELSE
                                                                                                                                            ''
                                                                                                                                        END, CASE
-                                                                                                                                              WHEN ISNULL(ded.tk10_val, '') > '' THEN
-                                                                                                                                                CONCAT(' | ', ded.tk10_val)
+                                                                                                                                              WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                                                                                                concat(' | ', ded.tk10_val)
                                                                                                                                               ELSE
                                                                                                                                                 ''
                                                                                                                                             END)),
         Ded_type.deduction_type + ' - '
         + Ded_type.[description]
       HAVING
-        SUM(ISNULL(ded.amount, 0)) != 0
+        SUM(isnull(ded.amount, 0)) != 0
 
       --  Garnishments
       INSERT INTO #beatxgartrust
@@ -1859,13 +1890,13 @@ AS
                  2 AS Tx_type,
                  300000 AS Sort_order,--    eor_garn.sort_order,
                  '' AS Cost_code,
-                 CONCAT(garn_type.garnishment_type, ISNULL(CONCAT(' - ', CASE
+                 concat(garn_type.garnishment_type, isnull(concat(' - ', CASE
                                                                            WHEN COALESCE(Eo_garn.case_identifier, Eo_garn.order_identifier) = '' THEN
                                                                              NULL
                                                                            ELSE
                                                                              COALESCE(Eo_garn.case_identifier, Eo_garn.order_identifier)
                                                                          END), '')) AS Payment_type,
-                 SUM(ISNULL(Pd.amount, 0)) AS Pay_amount
+                 SUM(isnull(Pd.amount, 0)) AS Pay_amount
       FROM       #beakeys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #beakeys.pay_sheet_id = Ps.pay_sheet_id
                                             AND Ps.is_deleted = 0
@@ -1878,7 +1909,7 @@ AS
         #beakeys.project_employee_id,
         #beakeys.pay_sheet_id,
         #beakeys.timecard_header_id,
-        CONCAT(garn_type.garnishment_type, ISNULL(CONCAT(' - ', CASE
+        concat(garn_type.garnishment_type, isnull(concat(' - ', CASE
                                                                   WHEN COALESCE(Eo_garn.case_identifier, Eo_garn.order_identifier) = '' THEN
                                                                     NULL
                                                                   ELSE
@@ -1905,13 +1936,13 @@ AS
                  2 AS Tx_type,
                  400000 AS Sort_order,
                  '' AS Cost_code,
-                 CONCAT('Trust Fund', ISNULL(CONCAT(' - ', CASE
+                 concat('Trust Fund', isnull(concat(' - ', CASE
                                                              WHEN COALESCE(Vendor2.vendor_name, Vendor.vendor_name) = '' THEN
                                                                NULL
                                                              ELSE
                                                                COALESCE(Vendor2.vendor_name, Vendor.vendor_name)
                                                            END), '')) AS Payment_type,
-                 SUM(ISNULL(Pd.amount, 0)) AS Pay_amount
+                 SUM(isnull(Pd.amount, 0)) AS Pay_amount
       FROM       #beakeys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #beakeys.pay_sheet_id = Ps.pay_sheet_id
                                             AND Ps.is_deleted = 0
@@ -1924,7 +1955,7 @@ AS
         #beakeys.project_employee_id,
         #beakeys.pay_sheet_id,
         #beakeys.timecard_header_id,
-        CONCAT('Trust Fund', ISNULL(CONCAT(' - ', CASE
+        concat('Trust Fund', isnull(concat(' - ', CASE
                                                     WHEN COALESCE(Vendor2.vendor_name, Vendor.vendor_name) = '' THEN
                                                       NULL
                                                     ELSE
@@ -2030,7 +2061,7 @@ AS
            [state]         VARCHAR(20),
            info_date       DATETIME,
            w4source        VARCHAR(15),
-           w4_parms        VARCHAR(MAX)
+           w4_parms        VARCHAR(Max)
         );
 
       EXECUTE Capspay.rp_get_allowances_for_states;
@@ -2052,19 +2083,19 @@ AS
       SELECT    DISTINCT
                 #beakeys.pay_sheet_id AS Pay_sheet_id,
                 #beakeys.eor_employee_id,
-                CONCAT('<SPAN STYLE="white-space: pre">', 'Res State:', REPLICATE('&nbsp;', 5), '<b>', Eor_emp_addr.[state], REPLICATE('&nbsp;', 18), '</b>', ISNULL(W4_res.w4_parms, ''), '</SPAN>') AS
+                concat('<SPAN STYLE="white-space: pre">', 'Res State:', REPLICATE('&nbsp;', 5), '<b>', Eor_emp_addr.[state], REPLICATE('&nbsp;', 18), '</b>', isnull(W4_res.w4_parms, ''), '</SPAN>') AS
                 Res_statetaxfiling,
                 CASE
                   WHEN W4_non_res.[state] IS NULL THEN
                     NULL
                   ELSE
                     '<SPAN STYLE="white-space: pre">'
-                    + STUFF(( SELECT DISTINCT CONCAT('Oth State:', REPLICATE('&nbsp;', 5), '<b>', ISNULL(W4_non_res1.state, ''), REPLICATE('&nbsp;', 18), '</b>', ISNULL(W4_non_res1.w4_parms, ''),
+                    + STUFF(( SELECT DISTINCT concat('Oth State:', REPLICATE('&nbsp;', 5), '<b>', isnull(W4_non_res1.state, ''), REPLICATE('&nbsp;', 18), '</b>', isnull(W4_non_res1.w4_parms, ''),
                     '<br>'
                     )
                     FROM
                     #tmp_ig_employee_state_w42 w4_non_res1 WHERE W4_non_res1.eor_employee_id = Eor_emp_addr.eor_employee_id AND Eor_emp_addr.[state] != W4_non_res1.state AND W4_non_res1.info_date =
-                    #beakeys.as_of_date FOR XML PATH( '' ), TYPE ).value( '.', 'NVARCHAR(MAX)' ), 1, 0, '')
+                    #beakeys.as_of_date FOR Xml Path( '' ), Type ).value( '.', 'NVARCHAR(MAX)' ), 1, 0, '')
                     + '</SPAN>'
                 END AS Other_statetaxfiling,
                 #beakeys.as_of_date
@@ -2127,91 +2158,91 @@ AS
                          @P_Aggregate_By AS Aggregate_by_header,
                          Keys.invoice_group_id AS Invoice_group_id,
                          CASE
-                           WHEN ISNULL(Claddr.production_company, '') != '' THEN
+                           WHEN isnull(Claddr.production_company, '') != '' THEN
                              Claddr.production_company
                            ELSE
                              Cl.client_name
                          END AS Client_name,
                          cl.client_id,
                          STUFF((SELECT    DISTINCT
-                                          CONCAT(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
+                                          concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
                                 FROM      Capspay.Cl_Client cli1
                                 LEFT JOIN Capspay.Cl_Client inv_cli1 ON Ig.client_id = Inv_cli1.client_id
                                 WHERE     Proj.client_id = Cli1.client_id
                                 ORDER     BY
-                                 CONCAT(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
-                                FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
+                                 concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
                          REPLACE(STUFF((SELECT DISTINCT
-                                               CONCAT(',', proj_cont_type.contract_type)
+                                               concat(',', proj_cont_type.contract_type)
                                         FROM   Capspay.Cl_Project proj1
                                         JOIN   Capspay.Hg_Contract_Type proj_cont_type ON proj_cont_type.contract_type_id = proj1.contract_type_id
                                                                                           AND proj_cont_type.is_deleted = 0
                                         WHERE  Pb.project_id = Proj1.project_id
                                         ORDER  BY
-                                         CONCAT(',', proj_cont_type.contract_type)
-                                        FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS client_type,
+                                         concat(',', proj_cont_type.contract_type)
+                                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS client_type,
                          CASE
                            WHEN @P_Aggregate_By = 'CPJN' THEN
                              REPLACE((STUFF((SELECT     DISTINCT
-                                                        CONCAT(',', Proj1.proj_name)
+                                                        concat(',', Proj1.proj_name)
                                              FROM       #beakeys keys1
                                              INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
                                                                                    AND Batch1.is_deleted = 0
                                              INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
                                              WHERE      Keys1.client_prod_job_num_id = Keys.client_prod_job_num_id
                                              ORDER      BY
-                                              CONCAT(',', Proj1.proj_name)
-                                             FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                                              concat(',', Proj1.proj_name)
+                                             FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
                            ELSE
                              REPLACE((STUFF((SELECT DISTINCT
-                                                    CONCAT(',', Proj1.proj_name)
+                                                    concat(',', Proj1.proj_name)
                                              FROM   Capspay.Cl_Project proj1
                                              WHERE  Pb.project_id = Proj1.project_id
                                              ORDER  BY
-                                              CONCAT(',', Proj1.proj_name)
-                                             FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                                              concat(',', Proj1.proj_name)
+                                             FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
                          END AS Proj_name,
                          proj.project_id,
                          STUFF((SELECT DISTINCT
-                                       CONCAT(',', Proj1.job_number)
+                                       concat(',', Proj1.job_number)
                                 FROM   Capspay.Cl_Project proj1
                                 WHERE  Pb.project_id = Proj1.project_id
                                 ORDER  BY
-                                 CONCAT(',', Proj1.job_number)
-                                FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
+                                 concat(',', Proj1.job_number)
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
                          REPLACE(STUFF((SELECT DISTINCT
-                                               CONCAT(',', Proj1.[description])
+                                               concat(',', Proj1.[description])
                                         FROM   Capspay.Cl_Project proj1
                                         WHERE  Pb.project_id = Proj1.project_id
                                         ORDER  BY
-                                         CONCAT(',', Proj1.[description])
-                                        FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
+                                         concat(',', Proj1.[description])
+                                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
                          STUFF((SELECT DISTINCT
-                                       CONCAT(',', Proj1.am_job_num)
+                                       concat(',', Proj1.am_job_num)
                                 FROM   Capspay.Cl_Project proj1
                                 WHERE  Pb.project_id = Proj1.project_id
                                 ORDER  BY
-                                 CONCAT(',', Proj1.am_job_num)
-                                FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
+                                 concat(',', Proj1.am_job_num)
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
                          CASE
                            WHEN @P_Aggregate_By = 'Timecard'
                                  OR @P_Aggregate_By = 'Batch'
                                  OR @P_Aggregate_By = 'Invoice' THEN
                              STUFF((SELECT DISTINCT
-                                           CONCAT(',', Batch1.batch_id)
+                                           concat(',', Batch1.batch_id)
                                     FROM   Capspay.Pa_Batch batch1
                                     WHERE  Keys.batch_id = Batch1.batch_id
                                            AND Batch1.is_deleted = 0
                                     ORDER  BY
-                                     CONCAT(',', Batch1.batch_id)
-                                    FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
+                                     concat(',', Batch1.batch_id)
+                                    FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
                            ELSE
                              ''
                          END AS Batches,
                          CASE
                            WHEN @P_Aggregate_By = 'Timecard' THEN
                              REPLACE(STUFF((SELECT     DISTINCT
-                                                       CONCAT(', ', Batchmsg.batch_notes)
+                                                       concat(', ', Batchmsg.batch_notes)
                                             -- 	batch notes
                                             FROM       #beakeys keys1
                                             INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
@@ -2226,13 +2257,13 @@ AS
                                             LEFT JOIN  (SELECT     DISTINCT
                                                                    #beakeys.batch_id,
                                                                    REPLACE(STUFF((SELECT DISTINCT
-                                                                                         CONCAT('; ', S.comment)
+                                                                                         concat('; ', S.comment)
                                                                                   FROM   Capspay.Su_Text s
                                                                                   WHERE  B.batch_id = S.parent_key
                                                                                          AND S.parent_table IN('VABN', 'BAT')
                                                                                          AND S.is_show_on_invoice = 1
                                                                                          AND S.is_deleted = 0
-                                                                                  FOR XML PATH( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                                                  FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
                                                         FROM       #beakeys
                                                         INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
                                                                                          AND B.is_deleted = 0
@@ -2242,11 +2273,11 @@ AS
                                                                                         AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
                                             WHERE      Keys.timecard_header_id = Keys1.timecard_header_id
                                             ORDER      BY
-                                             CONCAT(', ', Batchmsg.batch_notes)
-                                            FOR XML PATH( '' )), 1, 2, ''), '&amp;', '&')
+                                             concat(', ', Batchmsg.batch_notes)
+                                            FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
                            WHEN @P_Aggregate_By = 'Batch' THEN
                              REPLACE(STUFF((SELECT     DISTINCT
-                                                       CONCAT(', ', Batchmsg.batch_notes)
+                                                       concat(', ', Batchmsg.batch_notes)
                                             -- 	batch notes
                                             FROM       #beakeys keys1
                                             INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
@@ -2261,13 +2292,13 @@ AS
                                             LEFT JOIN  (SELECT     DISTINCT
                                                                    #beakeys.batch_id,
                                                                    REPLACE(STUFF((SELECT DISTINCT
-                                                                                         CONCAT('; ', S.comment)
+                                                                                         concat('; ', S.comment)
                                                                                   FROM   Capspay.Su_Text s
                                                                                   WHERE  B.batch_id = S.parent_key
                                                                                          AND S.parent_table IN('VABN', 'BAT')
                                                                                          AND S.is_show_on_invoice = 1
                                                                                          AND S.is_deleted = 0
-                                                                                  FOR XML PATH( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                                                  FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
                                                         FROM       #beakeys
                                                         INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
                                                                                          AND B.is_deleted = 0
@@ -2277,11 +2308,11 @@ AS
                                                                                         AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
                                             WHERE      Pb.batch_id = Batch1.batch_id
                                             ORDER      BY
-                                             CONCAT(', ', Batchmsg.batch_notes)
-                                            FOR XML PATH( '' )), 1, 2, ''), '&amp;', '&')
+                                             concat(', ', Batchmsg.batch_notes)
+                                            FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
                            WHEN @P_Aggregate_By = 'Invoice' THEN
                              REPLACE(STUFF((SELECT     DISTINCT
-                                                       CONCAT(', ', Batchmsg.batch_notes)
+                                                       concat(', ', Batchmsg.batch_notes)
                                             -- 	batch notes
                                             FROM       #beakeys keys1
                                             INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
@@ -2296,13 +2327,13 @@ AS
                                             LEFT JOIN  (SELECT     DISTINCT
                                                                    #beakeys.batch_id,
                                                                    REPLACE(STUFF((SELECT DISTINCT
-                                                                                         CONCAT('; ', S.comment)
+                                                                                         concat('; ', S.comment)
                                                                                   FROM   Capspay.Su_Text s
                                                                                   WHERE  B.batch_id = S.parent_key
                                                                                          AND S.parent_table IN('VABN', 'BAT')
                                                                                          AND S.is_show_on_invoice = 1
                                                                                          AND S.is_deleted = 0
-                                                                                  FOR XML PATH( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                                                  FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
                                                         FROM       #beakeys
                                                         INNER JOIN Capspay.Pa_Batch b ON #beakeys.batch_id = B.batch_id
                                                                                          AND B.is_deleted = 0
@@ -2312,8 +2343,8 @@ AS
                                                                                         AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
                                             WHERE      Inv.invoice_num = Inv1.invoice_num
                                             ORDER      BY
-                                             CONCAT(', ', Batchmsg.batch_notes)
-                                            FOR XML PATH( '' )), 1, 2, ''), '&amp;', '&')
+                                             concat(', ', Batchmsg.batch_notes)
+                                            FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
                            ELSE
                              ''
                          END AS Batch_notes
@@ -2347,13 +2378,13 @@ AS
                  @V_Eor_Name AS eor_name,
                  @V_Logo_Path AS logo_path,
                  Ofc.process_center_name AS Process_center_name,
-                 ISNULL(Ofc.addr_line_1, '') AS Addr_Line_1,
-                 ISNULL(Ofc.addr_line_2, '') AS Addr_Line_2,
-                 ISNULL(Ofc.addr_city, '') AS Addr_City,
-                 ISNULL(Ofc.addr_state, '') AS Addr_State,
-                 ISNULL(Ofc.addr_zip, '') AS Addr_Zip,
-                 ISNULL(Ofc.addr_country, '') AS Addr_Country,
-                 ISNULL(Ofc.phone, '') AS phone,
+                 isnull(Ofc.addr_line_1, '') AS Addr_Line_1,
+                 isnull(Ofc.addr_line_2, '') AS Addr_Line_2,
+                 isnull(Ofc.addr_city, '') AS Addr_City,
+                 isnull(Ofc.addr_state, '') AS Addr_State,
+                 isnull(Ofc.addr_zip, '') AS Addr_Zip,
+                 isnull(Ofc.addr_country, '') AS Addr_Country,
+                 isnull(Ofc.phone, '') AS phone,
                  #beaagg.client_name AS Client_Name,
                  #beaagg.am_customer_num AS am_customer_num,
                  #beaagg.client_type AS client_type,
@@ -2374,77 +2405,77 @@ AS
                  Ig.pay_date AS pay_date,
                  emp_keys.project_employee_id AS idproject_employee,
                  emp_keys.eor_employee_id AS ideor_employee,
-                 (ISNULL(emp_keys.eor_last_name + ', ', '')) + ISNULL(emp_keys.eor_first_name, '') + (ISNULL(' ' + emp_keys.eor_middle_initial, '')) AS employee_name,
+                 (isnull(emp_keys.eor_last_name + ', ', '')) + isnull(emp_keys.eor_first_name, '') + (isnull(' ' + emp_keys.eor_middle_initial, '')) AS employee_name,
                  CASE
-                   WHEN LEN(ISNULL(emp_keys.eor_ssn, '')) > 8 THEN
+                   WHEN LEN(isnull(emp_keys.eor_ssn, '')) > 8 THEN
                      STUFF((STUFF(emp_keys.eor_ssn, 4, 0, '-')), 7, 0, '-')
                    ELSE
                      emp_keys.eor_ssn
                  END AS SSN,
                  eor_ssn_masked AS SSN_masked,
                  emp_keys.am_employee_num AS employee_number,
-                 COALESCE(RTRIM(LTRIM(ISNULL(Eor_emp_addr_mail.addr_line_1, NULL))) + (CASE
-                                                                                         WHEN RTRIM(LTRIM(ISNULL(Eor_emp_addr_mail.addr_line_2, ''))) = '' THEN
+                 COALESCE(RTRIM(LTRIM(isnull(Eor_emp_addr_mail.addr_line_1, NULL))) + (CASE
+                                                                                         WHEN RTRIM(LTRIM(isnull(Eor_emp_addr_mail.addr_line_2, ''))) = '' THEN
                                                                                            ', '
                                                                                          ELSE
                                                                                            ' ' + Eor_emp_addr_mail.addr_line_2 + ', '
-                                                                                       END) + ISNULL(Eor_emp_addr_mail.city, '') + ', ' + ISNULL(Eor_emp_addr_mail.[state], '') + ' ' + ISNULL(
+                                                                                       END) + isnull(Eor_emp_addr_mail.city, '') + ', ' + isnull(Eor_emp_addr_mail.[state], '') + ' ' + isnull(
                           Eor_emp_addr_mail.zip, '')
                           + ' ' + (CASE
-                                   WHEN(ISNULL(Eor_emp_addr_mail.country, 'US') = 'US') THEN
+                                   WHEN(isnull(Eor_emp_addr_mail.country, 'US') = 'US') THEN
                                      ''
                                    ELSE
                                      Eor_emp_addr_mail.country
-                                   END), RTRIM(LTRIM(ISNULL(Eor_emp_addr.addr_line_1, NULL))) + (CASE
-                                                                                                   WHEN RTRIM(LTRIM(ISNULL(Eor_emp_addr.addr_line_2, ''))) = '' THEN
+                                   END), RTRIM(LTRIM(isnull(Eor_emp_addr.addr_line_1, NULL))) + (CASE
+                                                                                                   WHEN RTRIM(LTRIM(isnull(Eor_emp_addr.addr_line_2, ''))) = '' THEN
                                                                                                      ', '
                                                                                                    ELSE
                                                                                                      ' ' + Eor_emp_addr.addr_line_2 + ', '
-                                                                                                 END) + ISNULL(Eor_emp_addr.city, '') + ', ' + ISNULL(Eor_emp_addr.[state], '') + ' ' + ISNULL(
+                                                                                                 END) + isnull(Eor_emp_addr.city, '') + ', ' + isnull(Eor_emp_addr.[state], '') + ' ' + isnull(
                                          Eor_emp_addr.zip, '') +
                                          ' ' + (CASE
-                                                                 WHEN(ISNULL(Eor_emp_addr.country, 'US') = 'US') THEN
+                                                                 WHEN(isnull(Eor_emp_addr.country, 'US') = 'US') THEN
                                                                    ''
                                                                  ELSE
                                                                    Eor_emp_addr.country
                                                 END)) AS emp_address,
                  Agent.agent_name AS agent_name,
-                 RTRIM(LTRIM(ISNULL(Agent.addr_line_1, NULL))) + (CASE
-                                                                    WHEN RTRIM(LTRIM(ISNULL(Agent.addr_line_2, ''))) = '' THEN
+                 RTRIM(LTRIM(isnull(Agent.addr_line_1, NULL))) + (CASE
+                                                                    WHEN RTRIM(LTRIM(isnull(Agent.addr_line_2, ''))) = '' THEN
                                                                       ', '
                                                                     ELSE
                                                                       ' ' + Agent.addr_line_2 + ', '
-                                                                  END) + ISNULL(Agent.city, '') + ', ' + ISNULL(Agent.[state], '') + ' ' + ISNULL(Agent.zip, '') + ' ' + (CASE
+                                                                  END) + isnull(Agent.city, '') + ', ' + isnull(Agent.[state], '') + ' ' + isnull(Agent.zip, '') + ' ' + (CASE
                                                                                                                                                                             WHEN(
-                 ISNULL(Agent.country, 'US') = 'US') THEN
+                 isnull(Agent.country, 'US') = 'US') THEN
                                                                                                                                                                               ''
                                                                                                                                                                             ELSE
                                                                                                                                                                               Agent.country
                                                                                                                                                                           END) AS agent_address,
                  Loan_out.corp_name AS corp_name,
                  Loan_out.fed_id,
-                 COALESCE(RTRIM(LTRIM(ISNULL(Eor_emp_addr_mail.addr_line_1, NULL))) + (CASE
-                                                                                         WHEN RTRIM(LTRIM(ISNULL(Eor_emp_addr_mail.addr_line_2, ''))) = '' THEN
+                 COALESCE(RTRIM(LTRIM(isnull(Eor_emp_addr_mail.addr_line_1, NULL))) + (CASE
+                                                                                         WHEN RTRIM(LTRIM(isnull(Eor_emp_addr_mail.addr_line_2, ''))) = '' THEN
                                                                                            ', '
                                                                                          ELSE
                                                                                            ' ' + Eor_emp_addr_mail.addr_line_2 + ', '
-                                                                                       END) + ISNULL(Eor_emp_addr_mail.city, '') + ', ' + ISNULL(Eor_emp_addr_mail.[state], '') + ' ' + ISNULL(
+                                                                                       END) + isnull(Eor_emp_addr_mail.city, '') + ', ' + isnull(Eor_emp_addr_mail.[state], '') + ' ' + isnull(
                           Eor_emp_addr_mail.zip, '')
                           + ' ' + (CASE
-                                   WHEN(ISNULL(Eor_emp_addr_mail.country, 'US') = 'US') THEN
+                                   WHEN(isnull(Eor_emp_addr_mail.country, 'US') = 'US') THEN
                                      ''
                                    ELSE
                                      Eor_emp_addr_mail.country
-                                   END), RTRIM(LTRIM(ISNULL(Loan_out.addr_line_1, NULL))) + (CASE
-                                                                                               WHEN RTRIM(LTRIM(ISNULL(Loan_out.addr_line_2, ''))) = '' THEN
+                                   END), RTRIM(LTRIM(isnull(Loan_out.addr_line_1, NULL))) + (CASE
+                                                                                               WHEN RTRIM(LTRIM(isnull(Loan_out.addr_line_2, ''))) = '' THEN
                                                                                                  ', '
                                                                                                ELSE
                                                                                                  ' ' + Loan_out.addr_line_2 + ', '
-                                                                                             END) + ISNULL(Loan_out.city, '') + ', ' + ISNULL(Loan_out.[state], '') + ' ' + ISNULL (Loan_out.zip, '') +
+                                                                                             END) + isnull(Loan_out.city, '') + ', ' + isnull(Loan_out.[state], '') + ' ' + isnull (Loan_out.zip, '') +
                                          ' ' +
                                          (CASE
                                             WHEN(
-                                                                 ISNULL(Loan_out.country, 'US') = 'US') THEN
+                                                                 isnull(Loan_out.country, 'US') = 'US') THEN
                                             ''
                                           ELSE
                                          Loan_out.country
@@ -2457,7 +2488,7 @@ AS
                  -- --3166 
                  -- When a corporation is listed, the FWT Exempt should default to YES, instead of NO 
                  -- w4_fed.is_fwt_exempt,
-                 IIF(@P_Report_Id = 1
+                 iif(@P_Report_Id = 1
                      AND Emp_type.description = 'Corporation', 1, W4_fed.is_fwt_exempt) AS is_fwt_exempt,
                  W4_fed.exempt_expiry AS exempt_expiry,
                  Eor_emp_addr.[state] AS res_state,
@@ -2528,17 +2559,17 @@ AS
                      0
                  END AS is_CPJN_report,
                  CASE
-                   WHEN LEN(ISNULL(tk2_val, '') + ISNULL(tk3_val, '')
-                            + ISNULL(tk4_val, '') + ISNULL(tk5_val, '')) > 0
+                   WHEN LEN(isnull(tk2_val, '') + isnull(tk3_val, '')
+                            + isnull(tk4_val, '') + isnull(tk5_val, '')) > 0
                          OR #beakeys.is_features = 1 THEN
                      1
                    ELSE
                      0
                  END AS is_print_ln1,
                  CASE
-                   WHEN LEN(ISNULL(tk6_val, '') + ISNULL(tk7_val, '')
-                            + ISNULL(tk8_val, '') + ISNULL(tk9_val, '')
-                            + ISNULL(tk10_val, '')) > 0 THEN
+                   WHEN LEN(isnull(tk6_val, '') + isnull(tk7_val, '')
+                            + isnull(tk8_val, '') + isnull(tk9_val, '')
+                            + isnull(tk10_val, '')) > 0 THEN
                      1
                    ELSE
                      0
@@ -2546,7 +2577,7 @@ AS
                  #beakeys.is_dd AS is_DD,
                  #beakeys.is_paper_less AS is_paper_less,
                  @V_Username AS UserName,
-                 IIF(@P_Report_Id IN (2, 3), #beatx.hour_units, 0) AS hour_units,
+                 iif(@P_Report_Id IN (2, 3), #beatx.hour_units, 0) AS hour_units,
                  CASE
                    WHEN @P_Aggregate_By = 'Timecard' THEN
                      #beaagg.batches
@@ -2555,7 +2586,7 @@ AS
                    WHEN @P_Aggregate_By = 'Invoice' THEN
                      #beaagg.aggregate_by
                    WHEN @P_Aggregate_By = 'CPJN' THEN
-                     ISNULL(#beatx.prod_job_num + ' : '
+                     isnull(#beatx.prod_job_num + ' : '
                             + #beatx.prod_job_desc, '')
                    WHEN @P_Aggregate_By = 'Project' THEN
                      #beaagg.proj_name
@@ -2568,7 +2599,9 @@ AS
                    WHEN @P_Aggregate_By = 'Timecard' THEN
                      #beakeys.start_of_week
                  END AS start_of_week,
-				 #beakeys.batch_id /*batch id column is required for consolidated batches same employee in two batches with same info. Ex: 303154*/
+                 #beakeys.batch_id /*batch id column is required for consolidated batches same employee in two batches with same info. Ex: 303154*/
+                 ,
+                 tch.timecard_header_id
       INTO       #tmp_results
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -2720,6 +2753,113 @@ AS
              cost_code_hdr,
              cost_code,
              payment_type,
+             pay_units AS pay_units,
+             calc_rate,
+             pay_amount AS pay_amount,
+             pension_hours AS pension_hours,
+             rate_units,
+             is_hide_rate,
+             vac_hol_paid AS vac_hol_paid,
+             holiday_accrued AS holiday_accrued,
+             is_billable_deduction,
+             is_cpjn_report,
+             is_print_ln1,
+             is_print_ln2,
+             is_dd,
+             is_paper_less,
+             username,
+             hour_units,
+             sort_by_aggregate,
+             start_of_week,
+             @V_Print_Params AS Params,
+             dense_rank()
+               OVER(
+                 Partition BY contract_type, contract_name, union_id, loc_code, occ_description, cost_code, work_start_date, work_end_date, payment_type, pay_units, pay_amount, pension_hours,
+               wcomp_type_code
+                 ORDER BY timecard_header_id) AS dr
+      INTO   #tmp_pre_results
+      FROM   #tmp_results
+
+      SELECT eor_name,
+             logo_path,
+             process_center_name,
+             addr_line_1,
+             addr_line_2,
+             addr_city,
+             addr_state,
+             addr_zip,
+             addr_country,
+             phone,
+             client_name,
+             am_customer_num,
+             client_type,
+             proj_name,
+             project_id,
+             job_number,
+             description,
+             am_job_num,
+             aggregate_by,
+             aggregate_by_header,
+             batches,
+             batch_notes,
+             pay_date,
+             idproject_employee,
+             ideor_employee,
+             employee_name,
+             ssn,
+             ssn_masked,
+             employee_number,
+             emp_address,
+             agent_name,
+             agent_address,
+             corp_name,
+             fed_id,
+             corp_address,
+             employee_type,
+             filing_status,
+             num_allowances,
+             additional_wh,
+             is_fwt_exempt,
+             exempt_expiry,
+             res_state,
+             pay_frequency,
+             res_statetaxfiling,
+             other_statetaxfiling,
+             sui_state,
+             idinvoice_group,
+             invoice_num,
+             client_prod_job_num_id,
+             prod_job_num,
+             prod_job_desc,
+             work_start_date,
+             work_end_date,
+             tx_type,
+             union_id,
+             work_state,
+             loc_code,
+             loc_name,
+             loc_state,
+             contract_type,
+             contract_name,
+             wcomp_type_code,
+             sort_order,
+             occ_code,
+             occ_description,
+             ac_ln1,
+             ac_ln2,
+             tk1_val,
+             tk2_val,
+             tk3_val,
+             tk4_val,
+             tk5_val,
+             tk6_val,
+             tk7_val,
+             tk8_val,
+             tk9_val,
+             tk10_val,
+             cost_code_hdr,
+             cost_code,
+             payment_type,
              SUM(pay_units) AS pay_units,
              calc_rate,
              SUM(pay_amount) AS pay_amount,
@@ -2739,7 +2879,7 @@ AS
              sort_by_aggregate,
              start_of_week,
              @V_Print_Params AS Params
-      FROM   #tmp_results
+      FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
         logo_path,
@@ -2764,7 +2904,7 @@ AS
         batches,
         batch_notes,
         pay_date,
-	    idproject_employee,
+        idproject_employee,
         ideor_employee,
         employee_name,
         ssn,
@@ -2833,7 +2973,8 @@ AS
         username,
         hour_units,
         sort_by_aggregate,
-        start_of_week
+        start_of_week,
+        dr
       ORDER  BY
         sort_by_aggregate,
         employee_name,
@@ -2845,7 +2986,7 @@ AS
         work_start_date,
         sort_order,
         payment_type,
-        IIF(@P_Report_Id = 1, loc_code, NULL);
+        iif(@P_Report_Id = 1, loc_code, NULL);
 
       IF OBJECT_ID('tempdb..#BEAKeys') IS NOT NULL
         DROP TABLE #beakeys;
@@ -2875,5 +3016,4 @@ AS
         DROP TABLE #tmp_results;
   END;
 
-GO 
-
+Go 
