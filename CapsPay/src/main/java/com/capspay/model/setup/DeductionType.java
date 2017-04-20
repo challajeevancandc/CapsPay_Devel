@@ -90,6 +90,12 @@ public class DeductionType implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Gl_Acct_Debit")
+	private String glDebitAccount;
+	
+	@Column(name = "Gl_Acct_Credit")
+	private String glCreditAccount;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -281,6 +287,22 @@ public class DeductionType implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getGlDebitAccount() {
+		return glDebitAccount;
+	}
+
+	public void setGlDebitAccount(String glDebitAccount) {
+		this.glDebitAccount = glDebitAccount;
+	}
+
+	public String getGlCreditAccount() {
+		return glCreditAccount;
+	}
+
+	public void setGlCreditAccount(String glCreditAccount) {
+		this.glCreditAccount = glCreditAccount;
 	}
 
 }

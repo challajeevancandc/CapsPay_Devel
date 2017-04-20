@@ -14,6 +14,8 @@
 		        t1.calc_on AS calculateOn,
 		        t1.calc_rate AS calculateRate,
 		        t1.gl_acct AS payableAccount,
+		        t1.gl_acct_debit AS glDebitAccount,
+		        t1.gl_acct_credit AS glCreditAccount,
 		        t1.cap_lifetime_amt AS capLifeTimeAmount,
 		        t1.cap_ytd_amt AS capYtdAmount,
 		        t1.cap_work_period_amt AS capWorkPeriodAmount,

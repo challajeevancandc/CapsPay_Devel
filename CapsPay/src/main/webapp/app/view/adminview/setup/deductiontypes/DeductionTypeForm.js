@@ -129,6 +129,32 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'payableAccount'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'GL Debit Account',
+				maxWidth : 500,
+				bind : {
+					store : '{revenueGlDebitAccountList}'
+				},
+				valueField : 'glAccount',
+				displayField : 'glAccountName',
+				queryMode : 'local',
+				forceSelection : true,
+				name : 'glDebitAccount'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'GL Credit Account',
+				maxWidth : 500,
+				bind : {
+					store : '{revenueGlCreditAccountList}'
+				},
+				valueField : 'glAccount',
+				displayField : 'glAccountName',
+				queryMode : 'local',
+				forceSelection : true,
+				name : 'glCreditAccount'
 			}]
 		}, {
 			columnWidth : 0.5,
@@ -251,32 +277,29 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					reference : 'cbIsAllowForTc',
 					name : 'isAllowForTc'
 				}]
+			}, {
+				xtype : 'container',
+				layout : 'hbox',
+				padding : '5 5 0 0',
+				items : [{
+					xtype : 'displayfield',
+					labelWidth : 145,
+					fieldLabel : 'Last updated By'
+				}, {
+					xtype : 'displayfield',
+					name : 'userId'
+				}, {
+					xtype : 'displayfield',
+					labelSeparator : '',
+					margin : '0 0 0 5',
+					labelWidth : 15,
+					fieldLabel : ' @ '
+				}, {
+					xtype : 'displayfield',
+					margin : '0 0 0 10',
+					name : 'updateDatetime'
+				}]
 			}]
-		}]
-	}, {
-		xtype : 'tbspacer',
-		height : 10,
-		anchor : '100%'
-	}, {
-		xtype : 'container',
-		layout : 'hbox',
-		padding : '5 5 0 0',
-		items : [{
-			xtype : 'displayfield',
-			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'displayfield',
-			name : 'userId'
-		}, {
-			xtype : 'displayfield',
-			labelSeparator : '',
-			margin : '0 0 0 10',
-			labelWidth : 15,
-			fieldLabel : ' @ '
-		}, {
-			xtype : 'displayfield',
-			margin : '0 0 0 10',
-			name : 'updateDatetime'
 		}]
 	}]
 });
