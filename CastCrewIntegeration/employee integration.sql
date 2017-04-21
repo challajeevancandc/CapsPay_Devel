@@ -51,7 +51,7 @@ SELECT DISTINCT CASE
                   WHEN fed.filing_status = 4 THEN 'A'
                   ELSE 'S'
                 END                                                                                                                                                                AS MARITAL_STATUS,
-                Upper(emast.gender)                                                                                                                                                AS SEX,
+                Upper(ISNULL(emast.gender, 'N'))                                                                                                                                                AS SEX,
                 CASE
                   WHEN emast.ethnicity = 'W' THEN 'WH'
                   WHEN emast.ethnicity = 'I' THEN 'AN'
@@ -275,6 +275,10 @@ ALTER TABLE #zz_employee2
   DROP COLUMN dr
 
 GO
+
+UPDATE #zz_employee2
+SET SEX = 'N'
+WHERE SEX = '';
 
 INSERT INTO Dbo.Employee
             (ssn,
