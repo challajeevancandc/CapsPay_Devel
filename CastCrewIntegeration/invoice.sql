@@ -1,41 +1,39 @@
 IF OBJECT_ID('tempdb..#tmp_inv') IS NOT NULL
   DROP TABLE #tmp_inv;
 
-SELECT     invoice_num										  AS INVOICE_NUMBER,							 
-           cc.CC_ProdCo										  AS I_PROJ_PJ_PRDCO,				
-           cp.CC_Project										  AS I_PROJ_PJ_NUM,				
-           pb.batch_type										  AS INVOICE_TYPE,				
-           NULL											  AS SYSTEM_LOCATION,		/*not specified and no clue, please provide info*/
-           NULL											  AS INV_FORM_CODE,			/*Required column - default values not given, for now leaving it as null*/  
-           eor.Corp_Code										  AS PAYROLL_COMPANY,		
-           ofc.process_center_name								  AS PROFIT_CENTER,
-           NULL											  AS WORK_COUNTRY,			/*default values not given, for now leaving it as null*/
-           NULL											  AS WORK_STATE,			/*default values not given, for now leaving it as null*/
-           NULL											  AS WORK_COUNTY,			/*default values not given, for now leaving it as null*/
-           NULL											  AS WORK_CITY,			/*default values not given, for now leaving it as null*/
-		 CASE 
-		 WHEN ISNULL(pb.Default_Work_Zone, '') = 'Distant' THEN 'D'
-		 WHEN  ISNULL(pb.Default_Work_Zone, '') = 'Studio' THEN 'S' 
-		 ELSE NULL END										 AS ON_LOCATION,			/*Required column - caps pay has four distinct values for work zone unlike c&c, mapped for distant and studio. Remaining loading as null*/ 
-           invg.pay_date										 AS PAY_DATE,
+SELECT     invoice_num										 AS INVOICE_NUMBER,							 
+           cc.CC_ProdCo										 AS I_PROJ_PJ_PRDCO,				
+           cp.CC_Project										 AS I_PROJ_PJ_NUM,				
+           pb.batch_type										 AS INVOICE_TYPE,				
+           NULL											 AS SYSTEM_LOCATION,		/*not specified and no clue, please provide info*/
+           'STD'											 AS INV_FORM_CODE,			/*Required column - Added default value*/  
+           'PAI'/*eor.Corp_Code*/								 AS PAYROLL_COMPANY,		/*Required column - Hard coded temporarily*/
+           ofc.process_center_name								 AS PROFIT_CENTER,
+           NULL											 AS WORK_COUNTRY,			/*default values not given, for now leaving it as null*/
+           NULL											 AS WORK_STATE,			/*default values not given, for now leaving it as null*/
+           NULL											 AS WORK_COUNTY,			/*default values not given, for now leaving it as null*/
+           NULL											 AS WORK_CITY,				/*default values not given, for now leaving it as null*/
+		 'S'												 AS ON_LOCATION,			/*Required column - caps pay has four distinct values for work zone unlike c&c, mapped for distant and studio. Remaining loading as null.
+																				temporarily Hard coded, for music tours*/ 
+		 invg.pay_date										 AS PAY_DATE, 
            YEAR(invg.Pay_Date)								 AS PAY_YEAR,										 
            DATEPART(WEEK, invg.Pay_Date)						 AS PAY_WEEK,								
            MONTH(invg.Pay_Date)								 AS PAY_MONTH,									
            NULL											 AS IS_FINAL_PR_4_YR,		/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
            NULL											 AS EYU_SUBMISSION,			/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
-           NULL											 AS WEEK_ENDING_DATE,		/*Required column - not specified and no clue, please provide info*/ 
+           ''												 AS WEEK_ENDING_DATE,		/*Required column - not specified and no clue, please provide info*/ 
            invg.pay_date										 AS INVOICE_DATE,			
            NULL											 AS INVOICE_TOTAL,			/*Required column - need to be discussed, we don't have physical column, do we have to calculate and load it?*/	   
-           NULL											 AS BANK_CODE,				/*Required column - not specified and no clue, please provide info, for now leaving it as null*/    
+           'CA'											 AS BANK_CODE,				/*Required column Hard coded tempororily - not specified and no clue, please provide info, for now leaving it as null*/    
            NULL											 AS CHARGE_DESCRIPT,		/*default values not given and found no clue, please provide info*/
            NULL											 AS DATE_POSTED,			/*default values not given and found no clue, please provide info*/
            NULL											 AS TIME_POSTED,			/*default values not given and found no clue, please provide info*/
            NULL											 AS APPROVED,				/*No clear information, need to discuss. C&C table has 'H, A,C, N, E' AS distinct values for approved column*/  
            NULL											 AS PRINT_PRIORITY,			/*No clear information, need to discuss. */
-           ''												 AS COMBINE_CHECKS,			/*Required column - Combine checks with checks from other invoices (Y,N,etc)? --SAMPLE DATA*/ -- VARCHAR2(1)  			
+           'N'												 AS COMBINE_CHECKS,			/*Required column - Combine checks with checks from other invoices (Y,N,etc)? --SAMPLE DATA*/ -- VARCHAR2(1)  			
            NULL											 AS REIMBURSE_ONLY,			/*C&C invoice table has 'N'/ NULL as values for this column, should i load 'N' for all ?*/
            CONVERT(NVARCHAR(MAX), '')							 AS REMARKS,   			/*mapping it from su_text whose parent table is invg*/
-           NULL											 AS HANDLING_TYPE,			/*Required column - default values not given, for now leaving it as null*/
+           'N'												 AS HANDLING_TYPE,			/*Required column - default values not given, for now leaving it as null*/
            NULL											 AS INTERFACE_STATUS,		/*Required column - Interface Status (Y=Send, N=Don't send, Sent, X=Can't send) - needs clarity on it*/
            NULL											 AS POSTED_TO_AR,			/*default values not given and found no clue, please provide info*/
            NULL											 AS EXPORTED_TO_AR,			/*default values not given and found no clue, please provide info*/
@@ -110,9 +108,9 @@ SELECT     invoice_num										  AS INVOICE_NUMBER,
 FROM       CapsPay.Pr_Invoice inv
 JOIN       CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
                                             AND invg.is_deleted = 0
-								    INNER JOIN CapsPay.Cl_Client cc ON cc.Client_Id = invg.Client_Id AND cc.Is_Deleted = 0
-								    INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = invg.Project_Id AND cp.Is_Deleted = 0
-								    INNER JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = invg.Eor_Id AND eor.Is_Deleted = 0
+INNER JOIN CapsPay.Cl_Client cc ON cc.Client_Id = invg.Client_Id AND cc.Is_Deleted = 0
+INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = invg.Project_Id AND cp.Is_Deleted = 0
+--INNER JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = invg.Eor_Id AND eor.Is_Deleted = 0
 INNER JOIN CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                   AND pb.is_deleted = 0
 INNER JOIN CapsPay.Ax_Office ofc ON ofc.office_id = invg.office_id
@@ -122,17 +120,50 @@ LEFT JOIN  CapsPay.Sys_Security_User sys_user ON sys_user.security_user_id = inv
 									    AND inv.Is_Deleted = 0
 
 
-UPDATE #tmp_inv
-SET    combine_checks = (SELECT iif(COUNT(inv.invoice_num) > 1, 'Y', 'N') AS isCombined
-                         FROM   #tmp_inv tmp
-                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = tmp.invoice_group_id
-                                                          AND inv.is_deleted = 0); 
+--UPDATE #tmp_inv
+--SET    combine_checks = (SELECT iif(COUNT(inv.invoice_num) > 1, 'Y', 'N') AS isCombined
+--                         FROM   #tmp_inv tmp
+--                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = tmp.invoice_group_id
+--                                                          AND inv.is_deleted = 0); 
 UPDATE #tmp_inv
 SET    remarks = txt.comment
 FROM   CapsPay.Su_Text txt
        JOIN #tmp_inv inv ON inv.invoice_group_id = txt.parent_key
 WHERE  txt.is_deleted = 0
        AND txt.parent_table = 'INVG' ;
+
+-- WEEK_ENDING_DATE
+UPDATE #tmp_inv
+SET    week_ending_date = a.week_ending_date
+FROM   #tmp_inv t_inv
+       JOIN (SELECT     CASE
+                          WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Saturday' THEN
+                            MAX(tcg.work_start_date)
+                          WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Friday' THEN
+                            DATEADD(dd, 1, MAX(tcg.work_start_date))
+                          WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Thursday' THEN
+                            DATEADD(dd, 2, MAX(tcg.work_start_date))
+                          WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Wednesday' THEN
+                            DATEADD(dd, 3, MAX(tcg.work_start_date))
+                          WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Tuesday' THEN
+                            DATEADD(dd, 4, MAX(tcg.work_start_date))
+                          WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Monday' THEN
+                            DATEADD(dd, 5, MAX(tcg.work_start_date))
+                          WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Sunday' THEN
+                            DATEADD(dd, 6, MAX(tcg.work_start_date))
+                        END AS week_ending_date,
+                        inv.invoice_group_id
+             FROM       CapsPay.Pr_Invoice inv
+             INNER JOIN CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                               AND pb.is_deleted = 0
+             INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                          AND tch.is_deleted = 0
+             INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                         AND tcg.is_deleted = 0
+             WHERE      inv.is_deleted = 0
+             GROUP      BY
+              inv.invoice_group_id) a ON a.invoice_group_id = t_inv.invoice_group_id 
+
 
 --INSERT INTO dbo.Invoice
 --        ( INVOICE_NUMBER,
@@ -339,4 +370,3 @@ SELECT   INVOICE_NUMBER,
           TIME_ENTERED,
           IN_USE
          FROM #tmp_inv;
-
