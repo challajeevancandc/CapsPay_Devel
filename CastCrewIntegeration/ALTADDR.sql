@@ -26,16 +26,16 @@ SELECT
      empl.SSN AS SSN,
      1 AS ADDRESS_NUMBER,
 	UPPER(FORMAT(addr.Effective_Date, 'dd-MMM-yy')) AS ADDRESS_DATE,
-     CONCAT(empm.First_Name,', ',empm.Last_Name) AS NAME,
-     addr.Addr_Line_1 AS ADDRESS_LINE_1,
-     addr.Addr_Line_2 AS ADDRESS_LINE_2,
+     UPPER(CONCAT(empm.First_Name,', ',empm.Last_Name)) AS NAME,
+     UPPER(addr.Addr_Line_1) AS ADDRESS_LINE_1,
+     UPPER(addr.Addr_Line_2) AS ADDRESS_LINE_2,
      NULL AS ADDRESS_LINE_3,
      NULL AS ADDRESS_LINE_4,
-     addr.City AS CITY,
+     UPPER(addr.City) AS CITY,
      NULL AS COUNTY_CODE,
-     addr.State AS STATE,
-     addr.Zip AS ZIP_CODE,
-     addr.Country AS COUNTRY_CODE,
+     UPPER(addr.State) AS STATE,
+     UPPER(addr.Zip) AS ZIP_CODE,
+     UPPER(addr.Country) AS COUNTRY_CODE,
      NULL AS REASON, --to be discussed
      NULL AS ADDRESS_STYLE_ID, -- to be discussed
      NULL AS SPECIAL_OPTIONS, -- to be discussed 
