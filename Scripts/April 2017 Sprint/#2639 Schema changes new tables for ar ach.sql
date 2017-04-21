@@ -16,6 +16,10 @@ GO
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Pr_Invoice' AND COLUMN_NAME = 'Credit_Terms')
 	ALTER TABLE [CapsPay].[Pr_Invoice] ADD [Credit_Terms] [varchar](10) NOT NULL CONSTRAINT [pr_invoice_credit_terms]  DEFAULT ('');
 GO
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Pr_Invoice' AND COLUMN_NAME = 'Invoice_Balance')
+	ALTER TABLE [CapsPay].[Pr_Invoice] ADD [Invoice_Balance] [Decimal](18, 2) NOT NULL CONSTRAINT [pr_invoice_Invoice_Balance]  DEFAULT (0);
+GO
+
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Pr_Invoice_Payment_Batch')
 CREATE TABLE [CapsPay].[Pr_Invoice_Payment_Batch](
 	[Invoice_Payment_Batch_Id] [bigint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
