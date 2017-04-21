@@ -14,42 +14,44 @@ SELECT DISTINCT CASE
                                                                    AND Substring(emast.ssn, 1, 1) = 9 ), 'P' + Substring(emast.ssn, 2, Len(emast.ssn)), emast.ssn), 4, 0, '-') ), 7, 0, '-')
                   ELSE Iif(( Isnull(emast.is_ssn_verified, 0) = 0
                              AND Substring(emast.ssn, 1, 1) = 9 ), 'P' + Substring(emast.ssn, 2, Len(emast.ssn)), emast.ssn)
-                END                                                                                                                                                                  AS SSN,
-                Upper(Concat(Replace(Replace(emast.last_name, ',', ''), '.', ''), ', ', emast.first_name))                                                                           AS NAME,
-                Upper(padd.addr_line_1)                                                                                                                                              AS ADDRESS_LINE_1,
-                Upper(Iif(padd.addr_line_2 = '`', NULL, padd.addr_line_2))                                                                                                           AS ADDRESS_LINE_2,
-                ''                                                                                                                                                                   AS ADDRESS_LINE_3,
-                ''                                                                                                                                                                   AS ADDRESS_LINE_4,
-                Upper(padd.city)                                                                                                                                                     AS city,
-                Upper(padd.state)                                                                                                                                                    AS state,
+                END                                                                                                                                                                AS SSN,
+                Upper(Concat(Replace(Replace(emast.last_name, ',', ''), '.', ''), ', ', Replace(Replace(emast.first_name, ',', ''), '.', '')))                                                                         AS NAME,
+                Upper(padd.addr_line_1)                                                                                                                                            AS ADDRESS_LINE_1,
+                Upper(Iif(padd.addr_line_2 = '`', NULL, padd.addr_line_2))                                                                                                         AS ADDRESS_LINE_2,
+                ''                                                                                                                                                                 AS ADDRESS_LINE_3,
+                ''                                                                                                                                                                 AS ADDRESS_LINE_4,
+                Upper(padd.city)                                                                                                                                                   AS city,
+                Upper(padd.state)                                                                                                                                                  AS state,
                 padd.zip,
-                ''                                                                                                                                                                   AS RESIDENT_COUNTY,
-                ''                                                                                                                                                                   AS TAX_COUNTY,
-                Upper(padd.country)                                                                                                                                                  AS COUNTRY_CODE,
-                ''                                                                                                                                                                   AS FOREIGN_PROVINCE,
-                Iif(emast.phone1 IS NOT NULL AND emast.phone1 != '', Concat('(', LEFT(emast.phone1, 3), ')', ' ', Substring(emast.phone1, 3, 3), '-', Substring(emast.phone1, 7, Len(emast.phone1))), NULL) AS PHONE_NUMBER,
-                Iif(emast.phone2 IS NOT NULL AND emast.phone2 != '', Concat('(', LEFT(emast.phone2, 3), ')', ' ', Substring(emast.phone2, 3, 3), '-', Substring(emast.phone2, 7, Len(emast.phone2))), NULL) AS MOBILE_PHONE,
-                ''                                                                                                                                                                   AS COMMENTS,-- Still needs to check whether to get all comments
-                0                                                                                                                                                                    AS OVER_PAYMENT,-- still needs to get from recoup
-                ''                                                                                                                                                                   AS OVERPAY_HISTORY,
-                Upper(Format(emast.birth_date, 'dd-MMM-yy'))                                                                                                                         AS BIRTH_DATE,
-                Upper(padd.country)                                                                                                                                                  AS HOME_COUNTRY,
-                Upper(padd.state)                                                                                                                                                    AS HOME_STATE,
-                NULL                                                                                                                                                                 AS HOME_CITY,
+                ''                                                                                                                                                                 AS RESIDENT_COUNTY,
+                ''                                                                                                                                                                 AS TAX_COUNTY,
+                Upper(padd.country)                                                                                                                                                AS COUNTRY_CODE,
+                ''                                                                                                                                                                 AS FOREIGN_PROVINCE,
+                Iif(emast.phone1 IS NOT NULL
+                    AND emast.phone1 != '', Concat('(', LEFT(emast.phone1, 3), ')', ' ', Substring(emast.phone1, 3, 3), '-', Substring(emast.phone1, 7, Len(emast.phone1))), NULL) AS PHONE_NUMBER,
+                Iif(emast.phone2 IS NOT NULL
+                    AND emast.phone2 != '', Concat('(', LEFT(emast.phone2, 3), ')', ' ', Substring(emast.phone2, 3, 3), '-', Substring(emast.phone2, 7, Len(emast.phone2))), NULL) AS MOBILE_PHONE,
+                ''                                                                                                                                                                 AS COMMENTS,-- Still needs to check whether to get all comments
+                0                                                                                                                                                                  AS OVER_PAYMENT,-- still needs to get from recoup
+                ''                                                                                                                                                                 AS OVERPAY_HISTORY,
+                Upper(Format(emast.birth_date, 'dd-MMM-yy'))                                                                                                                       AS BIRTH_DATE,
+                Upper(padd.country)                                                                                                                                                AS HOME_COUNTRY,
+                Upper(padd.state)                                                                                                                                                  AS HOME_STATE,
+                NULL                                                                                                                                                               AS HOME_CITY,
                 CASE
                   WHEN padd.city = 'PA' THEN 'PSD'
                   ELSE NULL
-                END                                                                                                                                                                  AS HOME_SUB_DIV_TYP,
-                NULL                                                                                                                                                                 AS HOME_SUB_DIV_COD,
-                'N'                                                                                                                                                                  AS LOCK_OUT,-- Need to check 
+                END                                                                                                                                                                AS HOME_SUB_DIV_TYP,
+                NULL                                                                                                                                                               AS HOME_SUB_DIV_COD,
+                'N'                                                                                                                                                                AS LOCK_OUT,-- Need to check 
                 CASE
                   WHEN fed.filing_status = 1
                         OR fed.filing_status = 3 THEN 'S'
                   WHEN fed.filing_status = 2 THEN 'M'
                   WHEN fed.filing_status = 4 THEN 'A'
                   ELSE 'S'
-                END                                                                                                                                                                  AS MARITAL_STATUS,
-                Upper(emast.gender)                                                                                                                                                  AS SEX,
+                END                                                                                                                                                                AS MARITAL_STATUS,
+                Upper(emast.gender)                                                                                                                                                AS SEX,
                 CASE
                   WHEN emast.ethnicity = 'W' THEN 'WH'
                   WHEN emast.ethnicity = 'I' THEN 'AN'
@@ -58,121 +60,121 @@ SELECT DISTINCT CASE
                   WHEN emast.ethnicity = 'H' THEN 'H'
                   WHEN emast.ethnicity = 'P' THEN 'AP'
                   ELSE 'NG'
-                END                                                                                                                                                                  AS ETHNIC_CODE,
-                0                                                                                                                                                                    AS LAST_DEALMEMO,
-                0                                                                                                                                                                    AS LAST_ADDRESS,
-                NULL                                                                                                                                                                 AS DIRECT_DEPOSIT,
-                NULL                                                                                                                                                                 AS DD_DELIVERY_METH,
+                END                                                                                                                                                                AS ETHNIC_CODE,
+                0                                                                                                                                                                  AS LAST_DEALMEMO,
+                0                                                                                                                                                                  AS LAST_ADDRESS,
+                NULL                                                                                                                                                               AS DIRECT_DEPOSIT,
+                NULL                                                                                                                                                               AS DD_DELIVERY_METH,
                 CASE
                   WHEN eoi9.created_on IS NOT NULL THEN Upper(Format(eoi9.created_on, 'dd-MMM-yy'))
                   ELSE NULL
-                END                                                                                                                                                                  AS DATE_I9_RECEIVED,
+                END                                                                                                                                                                AS DATE_I9_RECEIVED,
                 CASE
                   WHEN eoi9.a_expiry_date != NULL THEN Upper(Format(eoi9.a_expiry_date, 'dd-MMM-yy'))
                   WHEN eoi9.b_expiry_date != NULL THEN Upper(Format(eoi9.b_expiry_date, 'dd-MMM-yy'))
                   WHEN eoi9.c_expiry_date != NULL THEN Upper(Format(eoi9.c_expiry_date, 'dd-MMM-yy'))
                   ELSE NULL
-                END                                                                                                                                                                  AS I9_END_DATE,
-                NULL                                                                                                                                                                 AS INDEMNIFICATION,
-                NULL                                                                                                                                                                 AS LOCK_EXEMPTIONS,-- check how to populate data
+                END                                                                                                                                                                AS I9_END_DATE,
+                NULL                                                                                                                                                               AS INDEMNIFICATION,
+                NULL                                                                                                                                                               AS LOCK_EXEMPTIONS,-- check how to populate data
                 CASE
                   WHEN eoc.fed_id IS NOT NULL THEN Concat(Substring(eoc.fed_id, 0, 3), '-', Substring(eoc.fed_id, 3, Len(eoc.fed_id)))
                   ELSE NULL
-                END                                                                                                                                                                  AS TAX_ID_NUMBER,
-                NULL                                                                                                                                                                 AS AGENT_NUMBER,-- need to map it separately
+                END                                                                                                                                                                AS TAX_ID_NUMBER,
+                NULL                                                                                                                                                               AS AGENT_NUMBER,-- need to map it separately
                 CASE
                   WHEN madd.eor_employee_id IS NOT NULL THEN 1
                   ELSE NULL
-                END                                                                                                                                                                  AS ADDRESS_NUMBER,
-                NULL                                                                                                                                                                 AS LAST_NAME_CHANGE,--all null values in C&C  DB
-                0                                                                                                                                                                    AS BAL_FWD_OVERPAY,-- need to check on recoup
-                0                                                                                                                                                                    AS INTERNAL_OVERPAY,
-                0                                                                                                                                                                    AS BAL_FWD_IOVER,
-                Upper(Replace(Replace(emast.last_name, ',', ''), '.', ''))                                                                                                           AS last_name,
-                Upper(emast.first_name)                                                                                                                                              AS first_name,
-                Upper(Replace(emast.middle_initial, 6, ''))                                                                                                                          AS middle_initial,
-                NULL                                                                                                                                                                 AS TITLE,
-                NULL                                                                                                                                                                 AS W2_NAME,
-                NULL                                                                                                                                                                 AS W2_ADDRESS_1,
-                NULL                                                                                                                                                                 AS W2_ADDRESS_2,
-                NULL                                                                                                                                                                 AS W2_ADDRESS_3,
-                NULL                                                                                                                                                                 AS W2_ADDRESS_4,
-                NULL                                                                                                                                                                 AS W2_CITY,
-                NULL                                                                                                                                                                 AS W2_COUNTY_CODE,
-                NULL                                                                                                                                                                 AS W2_STATE,
-                NULL                                                                                                                                                                 AS W2_ZIP_CODE,
-                NULL                                                                                                                                                                 AS W2_COUNTRY,
-                'N'                                                                                                                                                                  I9_STATUS,-- caps does not store any data related to this
+                END                                                                                                                                                                AS ADDRESS_NUMBER,
+                NULL                                                                                                                                                               AS LAST_NAME_CHANGE,--all null values in C&C  DB
+                0                                                                                                                                                                  AS BAL_FWD_OVERPAY,-- need to check on recoup
+                0                                                                                                                                                                  AS INTERNAL_OVERPAY,
+                0                                                                                                                                                                  AS BAL_FWD_IOVER,
+                Upper(Replace(Replace(emast.last_name, ',', ''), '.', ''))                                                                                                         AS last_name,
+                Upper(Replace(Replace(emast.first_name, ',', ''), '.', ''))                                                                                                        AS first_name,
+                Upper(Replace(Replace(emast.middle_initial, ',', ''), '.', ''))                                                                                                    AS middle_initial,
+                NULL                                                                                                                                                               AS TITLE,
+                NULL                                                                                                                                                               AS W2_NAME,
+                NULL                                                                                                                                                               AS W2_ADDRESS_1,
+                NULL                                                                                                                                                               AS W2_ADDRESS_2,
+                NULL                                                                                                                                                               AS W2_ADDRESS_3,
+                NULL                                                                                                                                                               AS W2_ADDRESS_4,
+                NULL                                                                                                                                                               AS W2_CITY,
+                NULL                                                                                                                                                               AS W2_COUNTY_CODE,
+                NULL                                                                                                                                                               AS W2_STATE,
+                NULL                                                                                                                                                               AS W2_ZIP_CODE,
+                NULL                                                                                                                                                               AS W2_COUNTRY,
+                'N'                                                                                                                                                                I9_STATUS,-- caps does not store any data related to this
                 CASE
                   WHEN eo.eor_id = 3
                         OR fed.is_sui_res_state = 1 THEN 'Y'
                   ELSE 'N'
-                END                                                                                                                                                                  AS TAX_AS_RESIDENT,
-                NULL                                                                                                                                                                 GST_NUMBER,
-                NULL                                                                                                                                                                 DATE_GST_ENTERED,
-                NULL                                                                                                                                                                 DEDUCT_GST,
-                NULL                                                                                                                                                                 GST_YEAR_END,
-                NULL                                                                                                                                                                 LAST_ADDR_CHANGE,/*perminent/mailing address?*/
+                END                                                                                                                                                                AS TAX_AS_RESIDENT,
+                NULL                                                                                                                                                               GST_NUMBER,
+                NULL                                                                                                                                                               DATE_GST_ENTERED,
+                NULL                                                                                                                                                               DEDUCT_GST,
+                NULL                                                                                                                                                               GST_YEAR_END,
+                NULL                                                                                                                                                               LAST_ADDR_CHANGE,/*perminent/mailing address?*/
                 CASE
                   WHEN emp_type.employee_type LIKE 'NRA%'
                         OR ( emast.citizen_status != 'G'
                              AND emast.citizen_status != 'C' ) THEN 'N'
                   ELSE 'R'
-                END                                                                                                                                                                  RESIDENT_STATUS,
-                NULL                                                                                                                                                                 DECEASED,
-                NULL                                                                                                                                                                 QST_NUMBER,
-                NULL                                                                                                                                                                 HR_REMARK,-- need to check
-                NULL                                                                                                                                                                 ADDRESS_STYLE_ID,
-                NULL                                                                                                                                                                 AS DIR_DEP_NUMBER,
-                NULL                                                                                                                                                                 AS HST_NUMBER,
+                END                                                                                                                                                                RESIDENT_STATUS,
+                NULL                                                                                                                                                               DECEASED,
+                NULL                                                                                                                                                               QST_NUMBER,
+                NULL                                                                                                                                                               HR_REMARK,-- need to check
+                NULL                                                                                                                                                               ADDRESS_STYLE_ID,
+                NULL                                                                                                                                                               AS DIR_DEP_NUMBER,
+                NULL                                                                                                                                                               AS HST_NUMBER,
                 CASE
                   WHEN ps.max_pay_date != NULL THEN Upper(Format(ps.max_pay_date, 'dd-MMM-yy'))
                   ELSE NULL
-                END                                                                                                                                                                  AS LAST_PAYMENT,
-                NULL                                                                                                                                                                 AS LAST_COMMGPAY,
-                lga.amount                                                                                                                                                           AS LAST_GARNISH,
-                Upper(Iif(emast.middle_initial = ',', '', emast.middle_initial))                                                                                                     AS MIDDLE_NAME,
-                NULL                                                                                                                                                                 AS OTH_TAX_ID,--to be discussed
-                NULL                                                                                                                                                                 AS EMPLOYEE_ID_NUM,--to be discussed 
-                NULL                                                                                                                                                                 AS EMPLOYEE_ID_TYPE,
-                NULL                                                                                                                                                                 AS FAKE_EIN,
-                NULL                                                                                                                                                                 AS VALID_EIN_STATUS,
-                NULL                                                                                                                                                                 AS MM_LETTER_SENT,
-                NULL                                                                                                                                                                 AS MM_LETTER_NUMBER,
-                NULL                                                                                                                                                                 AS DIRDEP_SCHEDULE,
-                NULL                                                                                                                                                                 AS NAME_SUFFIX,
-                NULL                                                                                                                                                                 AS VERIFIED_DATE,/*caps pay doesn't have this info*/
-                NULL                                                                                                                                                                 AS VERIFIED_BY,/*caps pay doesn't have this info*/
-                emast.email                                                                                                                                                          AS EMAIL_ADDRESS,
+                END                                                                                                                                                                AS LAST_PAYMENT,
+                NULL                                                                                                                                                               AS LAST_COMMGPAY,
+                lga.amount                                                                                                                                                         AS LAST_GARNISH,
+                Upper(Iif(emast.middle_initial = ',', '', emast.middle_initial))                                                                                                   AS MIDDLE_NAME,
+                NULL                                                                                                                                                               AS OTH_TAX_ID,--to be discussed
+                NULL                                                                                                                                                               AS EMPLOYEE_ID_NUM,--to be discussed 
+                NULL                                                                                                                                                               AS EMPLOYEE_ID_TYPE,
+                NULL                                                                                                                                                               AS FAKE_EIN,
+                NULL                                                                                                                                                               AS VALID_EIN_STATUS,
+                NULL                                                                                                                                                               AS MM_LETTER_SENT,
+                NULL                                                                                                                                                               AS MM_LETTER_NUMBER,
+                NULL                                                                                                                                                               AS DIRDEP_SCHEDULE,
+                NULL                                                                                                                                                               AS NAME_SUFFIX,
+                NULL                                                                                                                                                               AS VERIFIED_DATE,/*caps pay doesn't have this info*/
+                NULL                                                                                                                                                               AS VERIFIED_BY,/*caps pay doesn't have this info*/
+                emast.email                                                                                                                                                        AS EMAIL_ADDRESS,
                 CASE
                   WHEN Len(emast.ssn) > 8 THEN Stuff(( Stuff(Iif(( Isnull(emast.is_ssn_verified, 0) = 0
                                                                    AND Substring(emast.ssn, 1, 1) = 9 ), 'P' + Substring(emast.ssn, 2, Len(emast.ssn)), emast.ssn), 4, 0, '-') ), 7, 0, '-')
                   ELSE Iif(( Isnull(emast.is_ssn_verified, 0) = 0
                              AND Substring(emast.ssn, 1, 1) = 9 ), 'P' + Substring(emast.ssn, 2, Len(emast.ssn)), emast.ssn)
-                END                                                                                                                                                                  AS ORIGINAL_SSN,
-                NULL                                                                                                                                                                 AS SSN_CHANGE_DATE,/*caps pay doesn't have track of it*/
-                NULL                                                                                                                                                                 AS ATTRIBUTE,--all null values in C&C  DB
-                NULL                                                                                                                                                                 AS SEPARATED_VET,--to be discussed
-                NULL                                                                                                                                                                 AS DISCHARGE_DATE,--all null values in C&C  DB
-                Replace(i9.a_document_num, ' ', '')                                                                                                                                  AS PASSPORT_NUMBER,
+                END                                                                                                                                                                AS ORIGINAL_SSN,
+                NULL                                                                                                                                                               AS SSN_CHANGE_DATE,/*caps pay doesn't have track of it*/
+                NULL                                                                                                                                                               AS ATTRIBUTE,--all null values in C&C  DB
+                NULL                                                                                                                                                               AS SEPARATED_VET,--to be discussed
+                NULL                                                                                                                                                               AS DISCHARGE_DATE,--all null values in C&C  DB
+                Replace(i9.a_document_num, ' ', '')                                                                                                                                AS PASSPORT_NUMBER,
                 CASE
                   WHEN i9.a_expiry_date != NULL THEN Upper(Format(i9.a_expiry_date, 'dd-MMM-yy'))
                   ELSE NULL
-                END                                                                                                                                                                  AS PASSPORT_EXPIRY,
-                NULL                                                                                                                                                                 AS NATIONALITY,--all null values in C&C  DB
-                NULL                                                                                                                                                                 AS COUNTRY_OF_RES,--all null values in C&C  DB
-                NULL                                                                                                                                                                 AS EXPAT_STATUS,--all null values in C&C  DB
-                NULL                                                                                                                                                                 AS EEA_CITIZEN,--to be discussed 
-                NULL                                                                                                                                                                 AS PARTNER_SSN,--all null values in C&C  DB
-                NULL                                                                                                                                                                 AS PARTNER_LAST,--all null values in C&C  DB
-                NULL                                                                                                                                                                 AS PARTNER_FIRST,--all null values in C&C  DB
-                NULL                                                                                                                                                                 AS PARTNER_INITIAL,--all null values in C&C  DB
-                NULL                                                                                                                                                                 AS PARTNER_MIDDLE,---all null values in C&C  DB
-                NULL                                                                                                                                                                 AS SPECIAL_OPTIONS,--to be discussed 
-                'caps'                                                                                                                                                               AS ENTRY_LOGIN_NAME,
-                Upper(Format(emast.created_on, 'dd-MMM-yy'))                                                                                                                         AS DATE_ENTERED,
-                Upper(Format(emast.created_on, 'hh:mm'))                                                                                                                             AS TIME_ENTERED,
-                0                                                                                                                                                                    AS IN_USE /*need to be discussed*/
+                END                                                                                                                                                                AS PASSPORT_EXPIRY,
+                NULL                                                                                                                                                               AS NATIONALITY,--all null values in C&C  DB
+                NULL                                                                                                                                                               AS COUNTRY_OF_RES,--all null values in C&C  DB
+                NULL                                                                                                                                                               AS EXPAT_STATUS,--all null values in C&C  DB
+                NULL                                                                                                                                                               AS EEA_CITIZEN,--to be discussed 
+                NULL                                                                                                                                                               AS PARTNER_SSN,--all null values in C&C  DB
+                NULL                                                                                                                                                               AS PARTNER_LAST,--all null values in C&C  DB
+                NULL                                                                                                                                                               AS PARTNER_FIRST,--all null values in C&C  DB
+                NULL                                                                                                                                                               AS PARTNER_INITIAL,--all null values in C&C  DB
+                NULL                                                                                                                                                               AS PARTNER_MIDDLE,---all null values in C&C  DB
+                NULL                                                                                                                                                               AS SPECIAL_OPTIONS,--to be discussed 
+                'caps'                                                                                                                                                             AS ENTRY_LOGIN_NAME,
+                Upper(Format(emast.created_on, 'dd-MMM-yy'))                                                                                                                       AS DATE_ENTERED,
+                Upper(Format(emast.created_on, 'hh:mm'))                                                                                                                           AS TIME_ENTERED,
+                0                                                                                                                                                                  AS IN_USE /*need to be discussed*/
 INTO   #zz_employee
 FROM   Capspay.Eo_Eor_Employee_Master emast WITH (Nolock)
        INNER JOIN Capspay.Eo_Eor_Employee eo WITH (Nolock) ON eo.eor_employee_master_id = emast.eor_employee_master_id
@@ -386,4 +388,4 @@ INSERT INTO Dbo.Employee
 SELECT *
 FROM   #zz_employee2;
 
-GO
+GO 
