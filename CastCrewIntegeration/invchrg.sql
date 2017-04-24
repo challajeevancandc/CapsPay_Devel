@@ -27,9 +27,16 @@ INSERT INTO Dbo.Invchrg
              date_entered,
              time_entered,
              in_use)
-SELECT     DISTINCT
+SELECT     DISTINCT 
            CONCAT('9', RIGHT(inv.invoice_num, 7)) AS INVOICE_NUMBER,
-           feetype.fee_type AS PAY_CODE,
+           CASE WHEN feetype.fee_type IN ('POS','POSG','POST') 
+		   THEN 'POSTAGE'
+		   WHEN feetype.Fee_Type LIKE 'HF%' 
+		   THEN 'HANDLING' 
+		   WHEN feetype.Fee_Type ='PENADJ'
+		   THEN 'PENSION'
+		   ELSE feetype.fee_type
+		   END AS PAY_CODE,/*Assigned paycodes matching with C&C remaing loading as it is. Please confirm */
            feetype.description AS DESCRIPTION,
            NULL AS RATE_DESCRIPTION,/*Found all null values in C&C table, no relevant column found in Capspay.*/
            billfee.amount AS CHARGE_AMOUNT,
@@ -68,4 +75,5 @@ WHERE      inv.is_deleted = 0
            AND invg.eor_id = 3 
 
 
-SELECT * FROM Invchrg
+
+		  
