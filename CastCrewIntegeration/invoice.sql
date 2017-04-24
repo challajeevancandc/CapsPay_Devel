@@ -1,5 +1,8 @@
 IF OBJECT_ID('tempdb..#tmp_inv') IS NOT NULL
-  DROP TABLE #tmp_inv;
+DROP TABLE #tmp_inv;
+
+IF OBJECT_ID('tempdb..#tmp_inv_max_work_date') IS NOT NULL
+DROP TABLE #tmp_inv_max_work_date;
 
 IF OBJECT_ID('tempdb..#tmp_ig_net_amount') IS NOT NULL
   DROP TABLE #tmp_ig_net_amount
@@ -181,10 +184,10 @@ SELECT          DISTINCT
                 Ig.invoice_group_id,
                 Inv.invoice_num,
                 isnull(Na.net_amount, '0.00') AS Netamount,
-                format(ROUND(isnull(Igb.bill_amount, 0)
+                ROUND(isnull(Igb.bill_amount, 0)
                              + isnull(Igf.fringe_amount, 0)
                              + isnull(Igg.pay_amount, 0)
-                             + isnull(Fee_only_batches.bill_amount, 0), 2), 'N') AS Invoicetotal
+                             + isnull(Fee_only_batches.bill_amount, 0), 2) AS Invoicetotal
 INTO            #tmp_inv_total
 FROM            Capspay.Pr_Invoice_Group Tig
 INNER JOIN      Capspay.Pr_Invoice_Group Ig ON Tig.invoice_group_id = Ig.invoice_group_id
@@ -213,14 +216,14 @@ SELECT     inv.invoice_num AS INVOICE_NUMBER,
              ELSE
                'N'
            END AS INVOICE_TYPE,
-           NULL AS SYSTEM_LOCATION,
+           CONVERT(VARCHAR, NULL) AS SYSTEM_LOCATION,
            'STD' AS INV_FORM_CODE,
            'PAI'/*eor.Corp_Code*/ AS PAYROLL_COMPANY,
-           NULL AS PROFIT_CENTER,
+           CONVERT(VARCHAR, NULL) AS PROFIT_CENTER,
            CONVERT(VARCHAR, NULL) AS WORK_COUNTRY,
-           NULL AS WORK_STATE,
-           NULL AS WORK_COUNTY,
-           NULL AS WORK_CITY,
+           CONVERT(VARCHAR, NULL) AS WORK_STATE,
+           CONVERT(VARCHAR, NULL) AS WORK_COUNTY,
+           CONVERT(VARCHAR, NULL) AS WORK_CITY,
            'S' AS ON_LOCATION,
            /*Required column - caps pay has four distinct values for work zone unlike c&c, mapped for distant and studio. Remaining loading as null.
                                                                                                                                                                                                                                                                                																	temporarily Hard coded, for music tours*/
@@ -228,88 +231,88 @@ SELECT     inv.invoice_num AS INVOICE_NUMBER,
            YEAR(invg.pay_date) AS PAY_YEAR,
            DATEPART(Week, invg.pay_date) AS PAY_WEEK,
            MONTH(invg.pay_date) AS PAY_MONTH,
-           NULL AS IS_FINAL_PR_4_YR,/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
-           NULL AS EYU_SUBMISSION,/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
-           '' AS WEEK_ENDING_DATE,/*Required column - not specified and no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS IS_FINAL_PR_4_YR,/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
+           CONVERT(VARCHAR, NULL) AS EYU_SUBMISSION,/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
+           CONVERT(VARCHAR, NULL) AS WEEK_ENDING_DATE,/*Required column - not specified and no clue, please provide info*/
            UPPER(format(invg.pay_date, 'dd-MMM-yy')) AS INVOICE_DATE,
            invt.invoicetotal AS INVOICE_TOTAL,/*Required column - need to be discussed, we don't have physical column, do we have to calculate and load it?*/
            'PAI' AS BANK_CODE,/*Required column Hard coded tempororily - not specified and no clue, please provide info, for now leaving it as null*/
-           NULL AS CHARGE_DESCRIPT,/*default values not given and found no clue, please provide info*/
-           NULL AS DATE_POSTED,/*default values not given and found no clue, please provide info*/
-           NULL AS TIME_POSTED,/*default values not given and found no clue, please provide info*/
-           NULL AS APPROVED,/*No clear information, need to discuss. C&C table has 'H, A,C, N, E' AS distinct values for approved column*/
+           CONVERT(VARCHAR, NULL) AS CHARGE_DESCRIPT,/*default values not given and found no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS DATE_POSTED,/*default values not given and found no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS TIME_POSTED,/*default values not given and found no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS APPROVED,/*No clear information, need to discuss. C&C table has 'H, A,C, N, E' AS distinct values for approved column*/
            NULL AS PRINT_PRIORITY,/*No clear information, need to discuss. */
            'N' AS COMBINE_CHECKS,/*Required column - Combine checks with checks from other invoices (Y,N,etc)? --SAMPLE DATA*/ -- VARCHAR2(1)  			
-           NULL AS REIMBURSE_ONLY,/*C&C invoice table has 'N'/ NULL as values for this column, should i load 'N' for all ?*/
-           '' AS REMARKS,
+           CONVERT(VARCHAR, NULL) AS REIMBURSE_ONLY,/*C&C invoice table has 'N'/ NULL as values for this column, should i load 'N' for all ?*/
+           CONVERT(VARCHAR, NULL) AS REMARKS,
            'N' AS HANDLING_TYPE,/*Required column - default values not given, for now leaving it as null*/
-           NULL AS INTERFACE_STATUS,/*Required column - Interface Status (Y=Send, N=Don't send, Sent, X=Can't send) - needs clarity on it*/
-           NULL AS POSTED_TO_AR,/*default values not given and found no clue, please provide info*/
-           NULL AS EXPORTED_TO_AR,/*default values not given and found no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS INTERFACE_STATUS,/*Required column - Interface Status (Y=Send, N=Don't send, Sent, X=Can't send) - needs clarity on it*/
+           CONVERT(VARCHAR, NULL) AS POSTED_TO_AR,/*default values not given and found no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS EXPORTED_TO_AR,/*default values not given and found no clue, please provide info*/
            NULL AS REFERENCE_INV,/*default values not given and found no clue, please provide info*/
-           NULL AS SEPARATE_CHECKS,/*default values not given and found no clue, please provide info*/
-           NULL AS SESSION_DATE,/*default values not given and found no clue, please provide info*/
-           NULL AS INVOICE_MEMO,/*default values not given and found no clue, please provide info*/
-           NULL AS APPROVED_BY,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS DATE_APPROVED,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS TAX_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS PEN_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS WCI_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS WKD_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS GRN_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS FWC_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS EMPR_OF_RECORD,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS DONT_COMP_DEDS,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-           NULL AS CHECK_DESC,/*default values not given,no relevant column in capspay, please provide info*/
-           NULL AS MARKET_TYPE,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
+           CONVERT(VARCHAR, NULL) AS SEPARATE_CHECKS,/*default values not given and found no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS SESSION_DATE,/*default values not given and found no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS INVOICE_MEMO,/*default values not given and found no clue, please provide info*/
+           CONVERT(VARCHAR, NULL) AS APPROVED_BY,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS DATE_APPROVED,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS TAX_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS PEN_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS WCI_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS WKD_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS GRN_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS FWC_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS EMPR_OF_RECORD,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS DONT_COMP_DEDS,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
+           CONVERT(VARCHAR, NULL) AS CHECK_DESC,/*default values not given,no relevant column in capspay, please provide info*/
+           CONVERT(VARCHAR, NULL) AS MARKET_TYPE,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
            NULL AS RUN_NUMBER,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-           NULL AS PRODUCT_MASTER,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-           NULL AS PRODUCT_ID,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-           NULL AS POSTED_TO_AP,/*default values not given,no relevant column in capspay, please provide info- date column*/
-           NULL AS EXPORTED_TO_AP,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-           NULL AS I_CMU_CMU_CMV_CMV_CMR,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-           NULL AS I_CMU_CMU_CMV_CMV_NUM,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-           NULL AS I_CMU_CMU_CYCL,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-           NULL AS PO_NUMBER,/*I see only one value 2000466941 for distinct records, I did not find any data in Capspay relevant to this. Will this be hard coded for all?*/
-           NULL AS UNION_ID,/*I see C&C union_id column has all NULL values, if i map, it is going to have duplicate lines as it is 1-to-many. Please suggest. */
+           CONVERT(VARCHAR, NULL) AS PRODUCT_MASTER,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
+           CONVERT(VARCHAR, NULL) AS PRODUCT_ID,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
+           CONVERT(VARCHAR, NULL) AS POSTED_TO_AP,/*default values not given,no relevant column in capspay, please provide info- date column*/
+           CONVERT(VARCHAR, NULL) AS EXPORTED_TO_AP,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
+           CONVERT(VARCHAR, NULL) AS I_CMU_CMU_CMV_CMV_CMR,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
+           CONVERT(VARCHAR, NULL) AS I_CMU_CMU_CMV_CMV_NUM,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
+           CONVERT(VARCHAR, NULL) AS I_CMU_CMU_CYCL,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
+           CONVERT(VARCHAR, NULL) AS PO_NUMBER,/*I see only one value 2000466941 for distinct records, I did not find any data in Capspay relevant to this. Will this be hard coded for all?*/
+           CONVERT(VARCHAR, NULL) AS UNION_ID,/*I see C&C union_id column has all NULL values, if i map, it is going to have duplicate lines as it is 1-to-many. Please suggest. */
            NULL AS PR_COST_PERCENT,/*Found all null values in C&C table, no relevant column found in Capspay.*/
            NULL AS PEN_COST_PERCENT,/*Found all null values in C&C table, no relevant column found in Capspay.*/
            NULL AS HANDLING_PERCENT,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            NULL AS HANDLING_FLAT,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            NULL AS HOLD_CYCLE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS FAX_RTN_RECEIPT,/*CLOB type data, did not find data for this column in C&C table*/
+           CONVERT(VARCHAR, NULL) AS FAX_RTN_RECEIPT,/*CLOB type data, did not find data for this column in C&C table*/
            NULL AS MASTER_INVOICE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            UPPER(format(pb.due_date, 'dd-MMM-yy')) AS INVOICE_DUE_DATE,
            UPPER(format(pb.due_date, 'dd-MMM-yy')) AS CHECKS_DUE_DATE,
            NULL AS USE_WEEKS_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            NULL AS OLD_ESTIMATE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS CLIENT_JOB_NUM,/*Found all null values for distinct records in C&C table, relevant column found in Capspay is - Client_Prod_Job_Num_Id of pa_batch*/
-           NULL AS DATE_OF_PRINTING,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS CLIENT_PRINT_DT,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS I_CMU2_CMU_CMV_CMV_CMR,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS I_CMU2_CMU_CMV_CMV_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS CLIENT_JOB_NUM,/*Found all null values for distinct records in C&C table, relevant column found in Capspay is - Client_Prod_Job_Num_Id of pa_batch*/
+           CONVERT(VARCHAR, NULL) AS DATE_OF_PRINTING,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS CLIENT_PRINT_DT,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS I_CMU2_CMU_CMV_CMV_CMR,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS I_CMU2_CMU_CMV_CMV_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            NULL AS I_CMU2_CMU_CYCL,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS DIVISION_CODE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS DIVISION_CODE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            NULL AS SHOW_NUMBER,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS SHOW_NAME,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS SHOW_DATE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS SHOW_NAME,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS SHOW_DATE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            NULL AS SHOW_TIMES,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS UNION_OFFICE_CTY,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS UNION_OFFICE_ST,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS ESTIMATE_NUMBER,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS UNION_OFFICE_CTY,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS UNION_OFFICE_ST,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS ESTIMATE_NUMBER,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            NULL AS USE_WEEKS_NUM2,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
            NULL AS SHOW_NUMBER2,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS SEASON_CODE,/*No relevant column found in Capspay. No default Value provided.*/
-           NULL AS ALT_CLNT_NAME,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS PROCESS_OFFICE,/*Office_Abrev(Length - varchar(10)) or Addr_State(Length - varchar(15))*/
-           NULL AS ON_SITE_CHECKS,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS WRK_SUB_DIV_TYPE,
+           CONVERT(VARCHAR, NULL) AS SEASON_CODE,/*No relevant column found in Capspay. No default Value provided.*/
+           CONVERT(VARCHAR, NULL) AS ALT_CLNT_NAME,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS PROCESS_OFFICE,/*Office_Abrev(Length - varchar(10)) or Addr_State(Length - varchar(15))*/
+           CONVERT(VARCHAR, NULL) AS ON_SITE_CHECKS,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS WRK_SUB_DIV_TYPE,
            /*Found 'PSD' and null as values for distinct records in C&C table, no relevant column found in Capspay. Should it be hard coded for all records.? Please confirm. */
-           NULL AS WRK_SUB_DIV_CODE,
+           CONVERT(VARCHAR, NULL) AS WRK_SUB_DIV_CODE,
            /*Found '700102', '510101' and null as values for distinct records in C&C table, no relevant column found in Capspay. On what basis we need to update this column data ? Please confirm.*/
            NULL AS RELATED_INVOICE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS OFF_CYCLE_ACH,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-           NULL AS SPECIAL_OPTIONS,/*No relevant column found in Capspay. No default Value provided. Please provide info.*/
+           CONVERT(VARCHAR, NULL) AS OFF_CYCLE_ACH,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+           CONVERT(VARCHAR, NULL) AS SPECIAL_OPTIONS,/*No relevant column found in Capspay. No default Value provided. Please provide info.*/
            'caps' AS ENTERED_BY_USER,
            UPPER(format(inv.updated_on, 'dd-MMM-yy')) AS DATE_ENTERED,
            UPPER(format(inv.updated_on, 'hh:mm')) AS TIME_ENTERED,
@@ -506,7 +509,7 @@ INSERT INTO Dbo.Invoice
              date_entered,
              time_entered,
              in_use)
-SELECT concat('9', RIGHT(invoice_number, 7)) AS invoice_number,
+SELECT CONCAT('9', RIGHT(invoice_number, 7)) AS invoice_number,
        i_proj_pj_prdco,
        i_proj_pj_num,
        invoice_type,
@@ -529,7 +532,7 @@ SELECT concat('9', RIGHT(invoice_number, 7)) AS invoice_number,
        invoice_date,
        invoice_total,
        bank_code,
-       charge_descript,
+	  charge_descript,
        date_posted,
        time_posted,
        approved,
