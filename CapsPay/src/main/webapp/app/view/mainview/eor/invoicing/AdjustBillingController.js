@@ -4,6 +4,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-invoice-adjustBilling-viewctrl',
 	requires : ['CapsPay.view.mainview.eor.invoicing.CPJNSearchWindow'],
+	clientId : null,
 
 	onEmployeeSelect : function() {
 		var me = this;
@@ -242,12 +243,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 		var me = this;
 		var cpjnSearchWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.CPJNSearchWindow');
 		var cpjnSearchViewController = cpjnSearchWindow.getController();
-		var clientId = Helper.getClientId();
 		if (me.lookupReference('txtclientProductionJobNumber').getValue().trim() != '') {
 			cpjnSearchViewController.lookupReference('txtclientProductionJobNumber').setValue(me.lookupReference('txtclientProductionJobNumber').getValue());
+			cpjnSearchViewController.clientId = me.clientId;
 			var cpjnSearchStore = cpjnSearchViewController.getStore('cpjnSearchList');
 			cpjnSearchStore.getProxy().setExtraParams({
-				'clientId' : Helper.getClientId(),
+				'clientId' : me.clientId,
 				'productionJobNumber' : me.lookupReference('txtclientProductionJobNumber').getValue().trim()
 			});
 			cpjnSearchStore.load(function(records, operation, success) {
