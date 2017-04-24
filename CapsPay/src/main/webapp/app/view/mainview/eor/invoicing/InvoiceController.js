@@ -651,6 +651,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var adjustBillingView = Ext.ComponentQuery.query('main-eor-invoice-adjustBilling')[0];
 		var adjustBillingViewController = adjustBillingView.getController();
 		adjustBillingViewController.lookupReference('eorBillingInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
+		adjustBillingViewController.clientId = selectedRecord.clientId;
 		var employeeListStore = adjustBillingViewController.getStore('employeeList');
 		employeeListStore.getProxy().setExtraParams({
 			'invoiceGroupId' : selectedRecord.invoiceGroupId

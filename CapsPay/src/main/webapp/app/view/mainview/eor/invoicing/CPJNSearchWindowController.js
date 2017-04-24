@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CPJNSearchWindowController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.eor-invoicing-cpjnsearch-viewctrl',
 	parentViewController : null,
+	clientId : null,
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
@@ -31,7 +32,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CPJNSearchWindowController', {
 		if (cpjnCmb == 'productionJobNumber') {
 			cpjnSearchStore.getProxy().setExtraParams({
 				'productionJobNumber' : txtclientProductionJobNumber,
-				'clientId' : Helper.getClientId()
+				'clientId' : me.clientId
 			});
 			cpjnSearchStore.load(function(records, operation, success) {
 				if (success) {
@@ -43,7 +44,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CPJNSearchWindowController', {
 		} else if (cpjnCmb == 'productionJobNumberDescription') {
 			cpjnSearchStore.getProxy().setExtraParams({
 				'productionJobNumberDescription' : txtclientProductionJobNumber,
-				'clientId' : Helper.getClientId()
+				'clientId' : me.clientId
 			});
 			cpjnSearchStore.load(function(records, operation, success) {
 				if (success) {
