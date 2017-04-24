@@ -701,6 +701,62 @@ AS
                      AND ISNULL(ded_amount, 0) = 0
                      AND ISNULL(is_cfwt_exempt, 0) = 0
 
+		-- Check Invalid cc_prodco
+		INSERT INTO Capspay.Pr_Invoice_Messages
+					(invoice_id,
+					 invoice_sheet_id,
+					 message_type,-- AS Process_Type,
+					 [message],-- AS compute_msg,
+					 is_deleted,-- AS Deleted,
+					 created_on,
+					 created_by,
+					 invoice_group_id,
+					 severity)
+		SELECT     NULL AS Invoice_id,
+				   NULL AS Invoice_sheet_id,
+				   'GTN' AS Message_type,
+				   CONCAT('Client - ', cl.client_name, ' has invalid ccProd Co. Please contact C&C') AS [Message],
+				   0 AS Deleted,
+				   GETDATE() AS Created_on,
+				   @P_User_Id AS Created_by,
+				   invoice_group_id,
+				   'E' AS Severity
+		FROM       Capspay.Pr_Invoice_Group invg
+		INNER JOIN Capspay.Cl_Client cl ON cl.client_id = invg.client_id
+										   AND cl.is_deleted = 0
+		WHERE      (cl.cc_prodco IS NULL
+					 OR cl.cc_prodco = 0)
+				   AND invg.is_deleted = 0
+				   AND invg.invoice_group_id = @P_Invoice_Group_Id 
+
+		-- Check Invalid cc_project
+		INSERT INTO Capspay.Pr_Invoice_Messages
+					(invoice_id,
+					 invoice_sheet_id,
+					 message_type,-- AS Process_Type,
+					 [message],-- AS compute_msg,
+					 is_deleted,-- AS Deleted,
+					 created_on,
+					 created_by,
+					 invoice_group_id,
+					 severity)
+		SELECT     NULL AS Invoice_id,
+				   NULL AS Invoice_sheet_id,
+				   'GTN' AS Message_type,
+				   CONCAT('Project - ', proj.Proj_Name, ' has invalid ccProject. Please contact C&C') AS [Message],
+				   0 AS Deleted,
+				   GETDATE() AS Created_on,
+				   @P_User_Id AS Created_by,
+				   invoice_group_id,
+				   'E' AS Severity
+		FROM       Capspay.Pr_Invoice_Group invg
+		INNER JOIN Capspay.Cl_Project proj ON proj.Project_Id = invg.Project_Id
+										   AND proj.is_deleted = 0
+		WHERE      (proj.CC_Project IS NULL
+					 OR proj.CC_Project = 0)
+				   AND invg.is_deleted = 0
+				   AND invg.invoice_group_id = @P_Invoice_Group_Id 
+
           --canada taxes exempt
           INSERT INTO Capspay.Pr_Invoice_Messages
                       (invoice_id,
