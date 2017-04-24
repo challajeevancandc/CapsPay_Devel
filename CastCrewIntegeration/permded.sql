@@ -65,7 +65,7 @@ SELECT DISTINCT emp.ssn                                            AS SSN,
                   WHEN emp_ded.Calc_By = 'F' THEN emp_ded.Calc_Rate
                   ELSE 0
                 END                                                AS FLAT_AMOUNT,
-                Upper(Format(emp_ded.Created_On, 'dd-MMM-yy'))     AS DATE_ADDED,
+                Upper(Format(emp_ded.Created_On, 'MM/dd/yyyy'))     AS DATE_ADDED,
                 0                                                  AS REMAINING_BAL,-- need to check
                 'Y'                                                AS DEDUCT_FROM_BAL,-- need to check
                 'A'                                                AS LMT_LIMIT_ON,
@@ -81,12 +81,12 @@ SELECT DISTINCT emp.ssn                                            AS SSN,
                 NULL                                               AS VENDOR_ID,
                 0                                                  AS EARNINGS_MINIMUM,
                 NULL                                               AS EXPIRE_DATE,
-                Upper(Format(emp_ded.Effective_Date, 'dd-MMM-yy')) AS ACTIVATION_DATE,
+                Upper(Format(emp_ded.Effective_Date, 'MM/dd/yyyy')) AS ACTIVATION_DATE,
                 NULL                                               AS UNION_ID,
                 NULL                                               AS GEO_BASIS,
                 NULL                                               AS SPECIAL_OPTIONS,
                 'caps'                                             AS ENTRY_LOGIN_NAME,
-                Upper(Format(emp_ded.Created_On, 'dd-MMM-yy'))     AS DATE_ENTERED,
+                Upper(Format(emp_ded.Created_On, 'MM/dd/yyyy'))     AS DATE_ENTERED,
                 Upper(Format(emp_ded.Created_On, 'hh:mm'))         AS TIME_ENTERED,
                 0                                                  AS IN_USE
 FROM   CapsPay.Eo_Eor_Employee_Master emaster

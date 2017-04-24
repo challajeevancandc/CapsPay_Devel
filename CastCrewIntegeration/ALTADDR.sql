@@ -25,7 +25,7 @@ INSERT INTO dbo.altaddr
 SELECT
      empl.SSN AS SSN,
      1 AS ADDRESS_NUMBER,
-	UPPER(FORMAT(addr.Effective_Date, 'dd-MMM-yy')) AS ADDRESS_DATE,
+	UPPER(FORMAT(addr.Effective_Date, 'MM/dd/yyyy')) AS ADDRESS_DATE,
      UPPER(CONCAT(empm.First_Name,', ',empm.Last_Name)) AS NAME,
      UPPER(addr.Addr_Line_1) AS ADDRESS_LINE_1,
      UPPER(addr.Addr_Line_2) AS ADDRESS_LINE_2,
@@ -40,7 +40,7 @@ SELECT
      NULL AS ADDRESS_STYLE_ID, -- to be discussed
      NULL AS SPECIAL_OPTIONS, -- to be discussed 
      'caps' AS ENTRY_LOGIN_NAME, -- to be discussed
-     UPPER(FORMAT(addr.Created_On, 'dd-MMM-yy'))     AS DATE_ENTERED,
+     UPPER(FORMAT(addr.Created_On, 'MM/dd/yyyy'))     AS DATE_ENTERED,
 	UPPER(FORMAT(addr.Created_On, 'hh:mm'))           AS TIME_ENTERED, 
      0 IN_USE     -- to be discussed
 FROM CapsPay.Eo_Eor_Employee_Master empm

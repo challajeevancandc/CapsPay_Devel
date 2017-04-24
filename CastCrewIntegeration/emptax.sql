@@ -83,7 +83,7 @@ SELECT DISTINCT eo.Eor_Employee_Id,
                 NULL                                       AS end_eff_date,
                 NULL                                       AS special_options,
                 'caps'                                     AS entry_login_name,
-                Upper(Format(fed.Created_On, 'dd-MMM-yy')) AS DATE_ENTERED,
+                Upper(Format(fed.Created_On, 'MM/dd/yyyy')) AS DATE_ENTERED,
                 Upper(Format(fed.Created_On, 'hh:mm'))     AS TIME_ENTERED,
                 NULL                                       AS in_use
 INTO   #zz_emp_tax
