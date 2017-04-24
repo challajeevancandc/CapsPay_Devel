@@ -52,3 +52,4 @@ AND LEN(Concat(empm.last_name, ', ', empm.first_name) ) < 30
 AND LEN(addr.city) < 20
 	   AND LEN(addr.Addr_Line_1) < 30
 	   AND LEN(COALESCE(addr.Addr_Line_2, '')) < 30
+ORDER BY SSN

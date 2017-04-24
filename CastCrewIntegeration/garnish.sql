@@ -54,7 +54,8 @@ FROM   CapsPay.Eo_Eor_Employee_Master empm
        LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
                                                      AND loc.Is_Deleted = 0
        LEFT JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id = garn.Updated_By
-WHERE  garn.Is_Active = 1;
+WHERE  garn.Is_Active = 1
+ORDER BY ssn;
 
 UPDATE #zz_garish
 SET    pay_code = CASE

@@ -100,6 +100,7 @@ FROM   CapsPay.Eo_Eor_Employee_Master emaster
        INNER JOIN dbo.employee emp ON Replace(emp.SSN, '-', '') = emaster.SSN 
 	  LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = emp_ded.Client_Id AND cl.Is_Deleted = 0
 WHERE LEN(pdt.Deduction_Type) < 8
+ORDER BY SSN
 
 ;
 
