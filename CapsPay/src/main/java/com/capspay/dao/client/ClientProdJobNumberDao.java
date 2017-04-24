@@ -14,4 +14,6 @@ public interface ClientProdJobNumberDao {
 	List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId);
 
 	List<ClientProdJobNumberDto> getClientProdJobNumberComboListForTimecard(Integer clientId, Integer projectId, Integer batchId);
+	
+	List<ClientProdJobNumberDto> getClientProdJobNumberSearchList(Integer clientId, String productionJobNumber, String productionJobNumberDescription);
 }

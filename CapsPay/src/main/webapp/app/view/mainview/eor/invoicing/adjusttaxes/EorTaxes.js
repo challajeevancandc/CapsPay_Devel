@@ -150,14 +150,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 			minWidth : 100,
 			align : 'right',
 			renderer : Ext.util.Format.usMoney,
-			dataIndex : 'amountCalculatedOn',
-			editor : {
-				xtype : 'customnumberfield',
-				decimalPrecision : 2,
-				allowBlank : false,
-				name : 'amountCalculatedOn',
-				minValue : 0
-			}
+			dataIndex : 'amountCalculatedOn'
 		}, {
 			text : 'Pay Date',
 			minWidth : 100,

@@ -59,9 +59,9 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				BillingTax billingTax = getEntityById(BillingTax.class, billingDto.getTimecardBillingId());
 				billingTax.setAmount(billingDto.getAmount());
 				billingTax.setCalculateBy(billingDto.getCalculateBy());
-				billingTax.setAmountBilledOn(billingDto.getAmountBilledOn());
 				billingTax.setTaxRate(billingDto.getTaxRate());
 				billingTax.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingTax.setIsFlat(billingDto.getIsFlat());
 				billingTax.setWorkDate(billingDto.getWorkDate());
 				billingTax.setUpdateDatetime(new Date());
 				billingTax.setUpdateUser(billingDto.getUpdateUser());
@@ -79,9 +79,9 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				BillingFee billingFee = getEntityById(BillingFee.class, billingDto.getTimecardBillingId());
 				billingFee.setAmount(billingDto.getAmount());
 				billingFee.setCalculateBy(billingDto.getCalculateBy());
-				billingFee.setAmountBilledOn(billingDto.getAmountBilledOn());
 				billingFee.setTaxRate(billingDto.getTaxRate());
 				billingFee.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingFee.setIsFlat(billingDto.getIsFlat());
 				billingFee.setWorkDate(billingDto.getWorkDate());
 				billingFee.setUpdateDatetime(new Date());
 				billingFee.setUpdateUser(billingDto.getUpdateUser());
@@ -116,9 +116,9 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				BillingDeduction billingDeduction = getEntityById(BillingDeduction.class, billingDto.getTimecardBillingId());
 				billingDeduction.setAmount(billingDto.getAmount());
 				billingDeduction.setCalculateBy(billingDto.getCalculateBy());
-				billingDeduction.setAmountBilledOn(billingDto.getAmountBilledOn());
 				billingDeduction.setTaxRate(billingDto.getTaxRate());
 				billingDeduction.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingDeduction.setIsFlat(billingDto.getIsFlat());
 				billingDeduction.setWorkDate(billingDto.getWorkDate());
 				billingDeduction.setUpdateDatetime(new Date());
 				billingDeduction.setUpdateUser(billingDto.getUpdateUser());
@@ -143,9 +143,9 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				BillingWorkersComp billingWorkersComp = getEntityById(BillingWorkersComp.class, billingDto.getTimecardBillingId());
 				billingWorkersComp.setAmount(billingDto.getAmount());
 				billingWorkersComp.setCalculateBy(billingDto.getCalculateBy());
-				billingWorkersComp.setAmountBilledOn(billingDto.getAmountBilledOn());
 				billingWorkersComp.setTaxRate(billingDto.getTaxRate());
 				billingWorkersComp.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingWorkersComp.setIsFlat(billingDto.getIsFlat());
 				billingWorkersComp.setWorkDate(billingDto.getWorkDate());
 				billingWorkersComp.setUpdateDatetime(new Date());
 				billingWorkersComp.setUpdateUser(billingDto.getUpdateUser());
