@@ -15,11 +15,11 @@ INSERT INTO dbo.corpres
 SELECT Concat(Substring(eocc.Fed_Id, 0, 3), '-', Substring(eocc.Fed_Id, 3, Len(eocc.Fed_Id))) AS tax_id_number,
        eocs.State                                                                             AS STATE,
        eocs.State_Registration_Id                                                             AS STATE_ID_NUMBER,
-       Upper(Format(eocs.Updated_On, 'dd-MMM-yy'))                                            VALIDATE_DATE,
+       Upper(Format(eocs.Updated_On, 'MM/dd/yyyy'))                                            VALIDATE_DATE,
        'V'                                                                                    VALIDATE_STATUS,
        NULL                                                                                   SPECIAL_OPTIONS,
        'caps'                                                                                 ENTRY_LOGIN_NAME,
-       Upper(Format(eocs.Updated_On, 'dd-MMM-yy'))                                            AS DATE_ENTERED,
+       Upper(Format(eocs.Updated_On, 'MM/dd/yyyy'))                                            AS DATE_ENTERED,
        Upper(Format(eocs.Updated_On, 'hh:mm'))                                                AS TIME_ENTERED,
        0                                                                                      AS IN_USE
 FROM   CapsPay.Eo_Eor_Loan_Out_Corp_State eocs

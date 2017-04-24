@@ -71,7 +71,7 @@ SELECT
        NULL AS BUILDING_SOC_REF,
        NULL AS SPECIAL_OPTIONS,
        'caps' AS ENTRY_LOGIN_NAME,
-       UPPER(FORMAT(eop.Created_On, 'dd-MMM-yy'))     AS DATE_ENTERED,
+       UPPER(FORMAT(eop.Created_On, 'MM/dd/yyyy'))     AS DATE_ENTERED,
 	  UPPER(FORMAT(eop.Created_On, 'hh:mm'))           AS TIME_ENTERED, 
        0 AS IN_USE
 FROM CapsPay.Eo_Eor_Employee_Master emast

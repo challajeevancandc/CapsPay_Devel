@@ -2,46 +2,49 @@ DROP TABLE #zz_garish;
 
 DELETE FROM dbo.garnish;
 
-SELECT empl.SSN                                        AS ssn,
-	  CASE WHEN loc.Fed_Id IS NOT NULL THEN 
-		       CONCAT(SUBSTRING(loc.Fed_Id, 0, 3), '-',  SUBSTRING(loc.Fed_Id, 3, LEN(loc.Fed_Id))) 
-		  ELSE NULL
-	   END  AS tax_id_number,
+SELECT empl.SSN                                         AS ssn,
+       CASE
+         WHEN loc.Fed_Id IS NOT NULL THEN Concat(Substring(loc.Fed_Id, 0, 3), '-', Substring(loc.Fed_Id, 3, Len(loc.Fed_Id)))
+         ELSE NULL
+       END                                              AS tax_id_number,
        Cast(Dense_rank()
               OVER(
                 PARTITION BY garn.Eor_Employee_Id
-                ORDER BY garn.Priority) AS VARCHAR(2)) AS garn_number,
-       garn.Employee_Ganishment_Description            AS Employee_Ganishment_Description,
+                ORDER BY garn.Priority) AS VARCHAR(2))  AS garn_number,
+       garn.Employee_Ganishment_Description             AS Employee_Ganishment_Description,
        pt.Garnishment_Type,
-       Cast('' AS VARCHAR(8))                          AS pay_code,
-       'GROSS'                                         AS basis_type,
-       garn.Priority                                   AS garn_priority,
-       garn.Amt_Due                                    AS garnish_amount,
-       garn.Min_Wage_Multiplier                        AS limit_amount,/*to be discussed on how to get state min wage multiplier*/
-       garn.Pay_Cycle                                  AS limit_frequency,
-       NULL                                            AS min_limit_amount,
-       NULL                                            AS allow_percent,
-       garn.Pay_Period_Exempt_Amt                      AS weekly_exemption,
-       NULL                                            AS add_weekly_exm,
-       garn.Ccpa_Max                                   AS max_total_pcnt,
-       NULL                                            AS deduct_from_bal,
-       NULL                                            AS remaining_gbal,
-       NULL                                            AS comments,
-       garn.Pr_Vendor_Id                               AS vendor_id,
-       garn.Inactive_Reason                            AS release_code,
-       garn.Expiry_Date                                AS release_date,
-       garn.Case_Identifier                            AS case_number,
-       garn.Effective_Date                             AS effective_date,
-       NULL                                            AS ending_date,
-       NULL                                            AS production_comp,
-       NULL                                            AS producer_number,
-       NULL                                            AS client_number,
-       NULL                                            AS payroll_company,
-       NULL                                            AS special_options,
-       usr.User_Id                                     AS entry_login_name,
-       Upper(Format(garn.Created_On, 'dd-MMM-yy'))     AS DATE_ENTERED,
-       Upper(Format(garn.Created_On, 'hh:mm'))         AS TIME_ENTERED,
-       0                                               AS in_use
+       Cast('' AS VARCHAR(8))                           AS pay_code,
+       'GROSS'                                          AS basis_type,
+       garn.Priority                                    AS garn_priority,
+       garn.Amt_Due                                     AS garnish_amount,
+       garn.Min_Wage_Multiplier                         AS limit_amount,/*to be discussed on how to get state min wage multiplier*/
+       garn.Pay_Cycle                                   AS limit_frequency,
+       NULL                                             AS min_limit_amount,
+       NULL                                             AS allow_percent,
+       garn.Pay_Period_Exempt_Amt                       AS weekly_exemption,
+       NULL                                             AS add_weekly_exm,
+       garn.Ccpa_Max                                    AS max_total_pcnt,
+       NULL                                             AS deduct_from_bal,
+       NULL                                             AS remaining_gbal,
+       NULL                                             AS comments,
+       garn.Pr_Vendor_Id                                AS vendor_id,
+       garn.Inactive_Reason                             AS release_code,
+       CASE
+         WHEN garn.Expiry_Date IS NOT NULL THEN Upper(Format(garn.Expiry_Date, 'MM/dd/yyyy'))
+         ELSE NULL
+       END                                              AS release_date,
+       garn.Case_Identifier                             AS case_number,
+       Upper(Format(garn.Effective_Date, 'MM/dd/yyyy')) AS effective_date,
+       NULL                                             AS ending_date,
+       NULL                                             AS production_comp,
+       NULL                                             AS producer_number,
+       NULL                                             AS client_number,
+       NULL                                             AS payroll_company,
+       NULL                                             AS special_options,
+       usr.User_Id                                      AS entry_login_name,
+       Upper(Format(garn.Created_On, 'MM/dd/yyyy'))     AS DATE_ENTERED,
+       Upper(Format(garn.Created_On, 'hh:mm'))          AS TIME_ENTERED,
+       0                                                AS in_use
 INTO   #zz_garish
 FROM   CapsPay.Eo_Eor_Employee_Master empm
        JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
@@ -55,7 +58,7 @@ FROM   CapsPay.Eo_Eor_Employee_Master empm
                                                      AND loc.Is_Deleted = 0
        LEFT JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id = garn.Updated_By
 WHERE  garn.Is_Active = 1
-ORDER BY ssn;
+ORDER  BY ssn;
 
 UPDATE #zz_garish
 SET    pay_code = CASE
@@ -118,7 +121,7 @@ SELECT SSN,
        MAX_TOTAL_PCNT,
        DEDUCT_FROM_BAL,
        REMAINING_GBAL,
-       '' AS COMMENTS,
+       ''     AS COMMENTS,
        VENDOR_ID,
        RELEASE_CODE,
        RELEASE_DATE,
@@ -134,7 +137,6 @@ SELECT SSN,
        DATE_ENTERED,
        TIME_ENTERED,
        IN_USE
-FROM   #zz_garish 
-WHERE LEN(case_number) < 20
-
+FROM   #zz_garish
+WHERE  Len(case_number) < 20
 -- SELECT MAX(LEN(CASE_NUMBER)) FROM #zz_garish

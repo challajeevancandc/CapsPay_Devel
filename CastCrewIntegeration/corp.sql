@@ -41,7 +41,7 @@ SELECT
        NULL                             AS home_country,
        NULL                             AS special_options,
        'caps'                      AS entry_login_name,
-       Upper(Format(loc.Updated_On, 'dd-MMM-yy'))     AS DATE_ENTERED,
+       Upper(Format(loc.Updated_On, 'MM/dd/yyyy'))     AS DATE_ENTERED,
        Upper(Format(loc.Updated_On, 'hh:mm'))         AS TIME_ENTERED,
        0                             AS in_use
 INTO #zz_corp

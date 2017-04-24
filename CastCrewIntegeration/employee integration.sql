@@ -34,7 +34,7 @@ SELECT DISTINCT CASE
                 ''                                                                                                                                                                 AS COMMENTS,-- Still needs to check whether to get all comments
                 0                                                                                                                                                                  AS OVER_PAYMENT,-- still needs to get from recoup
                 ''                                                                                                                                                                 AS OVERPAY_HISTORY,
-                Upper(Format(emast.birth_date, 'dd-MMM-yy'))                                                                                                                       AS BIRTH_DATE,
+                Upper(Format(emast.birth_date, 'MM/dd/yyyy'))                                                                                                                       AS BIRTH_DATE,
                 Upper(padd.country)                                                                                                                                                AS HOME_COUNTRY,
                 Upper(padd.state)                                                                                                                                                  AS HOME_STATE,
                 NULL                                                                                                                                                               AS HOME_CITY,
@@ -66,13 +66,13 @@ SELECT DISTINCT CASE
                 NULL                                                                                                                                                               AS DIRECT_DEPOSIT,
                 NULL                                                                                                                                                               AS DD_DELIVERY_METH,
                 CASE
-                  WHEN eoi9.created_on IS NOT NULL THEN Upper(Format(eoi9.created_on, 'dd-MMM-yy'))
+                  WHEN eoi9.created_on IS NOT NULL THEN Upper(Format(eoi9.created_on, 'MM/dd/yyyy'))
                   ELSE NULL
                 END                                                                                                                                                                AS DATE_I9_RECEIVED,
                 CASE
-                  WHEN eoi9.a_expiry_date != NULL THEN Upper(Format(eoi9.a_expiry_date, 'dd-MMM-yy'))
-                  WHEN eoi9.b_expiry_date != NULL THEN Upper(Format(eoi9.b_expiry_date, 'dd-MMM-yy'))
-                  WHEN eoi9.c_expiry_date != NULL THEN Upper(Format(eoi9.c_expiry_date, 'dd-MMM-yy'))
+                  WHEN eoi9.a_expiry_date != NULL THEN Upper(Format(eoi9.a_expiry_date, 'MM/dd/yyyy'))
+                  WHEN eoi9.b_expiry_date != NULL THEN Upper(Format(eoi9.b_expiry_date, 'MM/dd/yyyy'))
+                  WHEN eoi9.c_expiry_date != NULL THEN Upper(Format(eoi9.c_expiry_date, 'MM/dd/yyyy'))
                   ELSE NULL
                 END                                                                                                                                                                AS I9_END_DATE,
                 NULL                                                                                                                                                               AS INDEMNIFICATION,
@@ -128,7 +128,7 @@ SELECT DISTINCT CASE
                 NULL                                                                                                                                                               AS DIR_DEP_NUMBER,
                 NULL                                                                                                                                                               AS HST_NUMBER,
                 CASE
-                  WHEN ps.max_pay_date != NULL THEN Upper(Format(ps.max_pay_date, 'dd-MMM-yy'))
+                  WHEN ps.max_pay_date != NULL THEN Upper(Format(ps.max_pay_date, 'MM/dd/yyyy'))
                   ELSE NULL
                 END                                                                                                                                                                AS LAST_PAYMENT,
                 NULL                                                                                                                                                               AS LAST_COMMGPAY,
@@ -158,7 +158,7 @@ SELECT DISTINCT CASE
                 NULL                                                                                                                                                               AS DISCHARGE_DATE,--all null values in C&C  DB
                 Replace(i9.a_document_num, ' ', '')                                                                                                                                AS PASSPORT_NUMBER,
                 CASE
-                  WHEN i9.a_expiry_date != NULL THEN Upper(Format(i9.a_expiry_date, 'dd-MMM-yy'))
+                  WHEN i9.a_expiry_date != NULL THEN Upper(Format(i9.a_expiry_date, 'MM/dd/yyyy'))
                   ELSE NULL
                 END                                                                                                                                                                AS PASSPORT_EXPIRY,
                 NULL                                                                                                                                                               AS NATIONALITY,--all null values in C&C  DB
@@ -172,7 +172,7 @@ SELECT DISTINCT CASE
                 NULL                                                                                                                                                               AS PARTNER_MIDDLE,---all null values in C&C  DB
                 NULL                                                                                                                                                               AS SPECIAL_OPTIONS,--to be discussed 
                 'caps'                                                                                                                                                             AS ENTRY_LOGIN_NAME,
-                Upper(Format(emast.created_on, 'dd-MMM-yy'))                                                                                                                       AS DATE_ENTERED,
+                Upper(Format(emast.created_on, 'MM/dd/yyyy'))                                                                                                                       AS DATE_ENTERED,
                 Upper(Format(emast.created_on, 'hh:mm'))                                                                                                                           AS TIME_ENTERED,
                 0                                                                                                                                                                  AS IN_USE /*need to be discussed*/
 INTO   #zz_employee
