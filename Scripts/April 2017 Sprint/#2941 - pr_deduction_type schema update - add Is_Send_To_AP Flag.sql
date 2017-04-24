@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Pr_Deduction_Type ADD Is_Send_To_AP BIT NOT NULL CONSTRAINT Pr_Deduction_Type_Is_Send_To_AP DEFAULT (1);
