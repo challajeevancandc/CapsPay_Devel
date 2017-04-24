@@ -100,6 +100,29 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 		}
 	}
 	
+	@Override
+	public List<ClientProdJobNumberDto> getClientProdJobNumberSearchList(Integer clientId, String productionJobNumber, String productionJobNumberDescription) throws Exception {
+		logger.info("ClientProdJobNumberServiceImpl -> getClientProdJobNumberSearchList");
+		List<ClientProdJobNumberDto> clientProdJobNumberList = new ArrayList<ClientProdJobNumberDto>();
+		try {
+			if (productionJobNumber == null) {
+				productionJobNumber = "%";
+			} else {
+				productionJobNumber = "%" + productionJobNumber + "%";
+			}
+			if (productionJobNumberDescription == null) {
+				productionJobNumberDescription = "%";
+			} else {
+				productionJobNumberDescription = productionJobNumberDescription + "%";
+			}
+			clientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberSearchList(clientId, productionJobNumber, productionJobNumberDescription);
+			return clientProdJobNumberList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setClientProdJobNumberDao(ClientProdJobNumberDao clientProdJobNumberDao) {
 		this.clientProdJobNumberDao = clientProdJobNumberDao;
 	}

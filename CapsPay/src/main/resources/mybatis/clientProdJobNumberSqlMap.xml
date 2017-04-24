@@ -59,6 +59,18 @@
 				t1.is_deleted = 0
 				AND t1.client_id = #{clientId}
 		ORDER BY productionJobNumberDescription;
-</select>
+	</select>
+	
+	<select id="getClientProdJobNumberSearchList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientProdJobNumberDto">
+		SELECT  t1.client_prod_job_num_id AS clientProductionJobNumberId,
+				t1.prod_job_num AS productionJobNumber,
+				t1.description AS productionJobNumberDescription
+		FROM capspay.cl_client_prod_job_num t1
+			LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE t1.is_deleted = 0
+			AND (t1.prod_job_num LIKE #{productionJobNumber} AND t1.description LIKE #{productionJobNumberDescription})
+        	AND t1.client_id = #{clientId}
+		ORDER BY t1.description;
+    </select>
 </mapper>
 

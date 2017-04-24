@@ -186,7 +186,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 						flex : 1
 					}, {
 						xtype : 'textfield',
-						name : 'clientProductionJobNumber',
+						name : 'productionJobNumber',
 						reference : 'txtclientProductionJobNumber',
 						maxWidth : 130,
 						listeners : {
@@ -198,7 +198,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 						width : 25,
 						iconCls : 'magnifier-icon',
 						listeners : {
-							click : 'onFindCpjnBtnClick'
+							click : 'onFindCPJNBtnClick'
 						}
 					}]
 				}]
@@ -224,15 +224,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 					name : 'deductionType',
 					reference : 'DeductionTypeField'
 				}, {
-					xtype : 'customnumberfield',
+					xtype : 'displayfield',
 					fieldLabel : 'Billed On',
-					maxWidth : 250,
+					maxWidth : 150,
+					fieldCls : 'displayfield-AdjustBilling',
 					name : 'amountBilledOn',
 					reference : 'billedOnField',
-					decimalPrecision : 2,					
-					listeners : {
-						change : 'onBilledChange'
-					}
+					renderer : Ext.util.Format.numberRenderer('0.00')
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Work Country',
