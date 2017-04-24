@@ -894,7 +894,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		BigDecimal resStateTaxable = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxable = BigDecimal.ZERO;
 		int i = -1;
-		int resStatTaxPos = -1;
+		int resStateTaxPos = -1;
+		int resSdiTaxPos = -1;
 		
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			
@@ -998,10 +999,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
 						resStateTaxable = resStateTaxable.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
-						resStatTaxPos= i;
+						resStateTaxPos= i;
 					} else {
 						nonresStateTaxable = nonresStateTaxable.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 					}
+				} else if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))
+						&& taxId.endsWith("-000-0000-SDI-000")) {
+					resSdiTaxPos = i;
 				}
 				
 				taxData.setTaxId(taxId);
@@ -1022,7 +1026,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			// changed the home state calculation logic based on new tax team
 			// If employee is resident of CA and working in different states. The SIT should calculate on their actual wages worked on that state.
-			if (gtnData.getIsBilling() == 0 && resStatTaxPos != -1 && !calculatedTaxes.isEmpty()) {
+			if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty()) {
 				BigDecimal correctTaxable = resStateTaxable.subtract(nonresStateTaxable);
 				
 				if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) {
@@ -1031,10 +1035,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					correctTaxable = correctTaxable.add(nonTaxableStateWages);	
 				}
 				
-				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStatTaxPos);
+				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStateTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
 				residentStateTax.setTaxGrossWages(correctTaxable);
+				
+				if (resSdiTaxPos != -1) {
+					GtnCalculatedTaxData residentSdiTax = calculatedTaxes.get(resSdiTaxPos);
+					residentSdiTax.setTaxGrossSubjectWages(correctTaxable);
+					residentSdiTax.setTaxSubjectWages(correctTaxable);
+					residentSdiTax.setTaxGrossWages(correctTaxable);
+				}
 			}
 		}
 		
