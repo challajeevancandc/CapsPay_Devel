@@ -133,25 +133,50 @@ WHERE  cc.Eor_Id = 3
 UPDATE #tmp_inv
 SET    week_ending_date = a.week_ending_date
 FROM   #tmp_inv t_inv
-       JOIN (SELECT CASE
-                      WHEN Datename(dw, Max(tcg.work_start_date)) = 'Saturday' THEN Max(tcg.work_start_date)
-                      WHEN Datename(dw, Max(tcg.work_start_date)) = 'Friday' THEN Dateadd(dd, 1, Max(tcg.work_start_date))
-                      WHEN Datename(dw, Max(tcg.work_start_date)) = 'Thursday' THEN Dateadd(dd, 2, Max(tcg.work_start_date))
-                      WHEN Datename(dw, Max(tcg.work_start_date)) = 'Wednesday' THEN Dateadd(dd, 3, Max(tcg.work_start_date))
-                      WHEN Datename(dw, Max(tcg.work_start_date)) = 'Tuesday' THEN Dateadd(dd, 4, Max(tcg.work_start_date))
-                      WHEN Datename(dw, Max(tcg.work_start_date)) = 'Monday' THEN Dateadd(dd, 5, Max(tcg.work_start_date))
-                      WHEN Datename(dw, Max(tcg.work_start_date)) = 'Sunday' THEN Dateadd(dd, 6, Max(tcg.work_start_date))
-                    END AS week_ending_date,
-                    inv.invoice_group_id
-             FROM   CapsPay.Pr_Invoice inv
-                    INNER JOIN CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                      AND pb.is_deleted = 0
-                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                                                 AND tch.is_deleted = 0
-                    INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                AND tcg.is_deleted = 0
-             WHERE  inv.is_deleted = 0
-             GROUP  BY inv.invoice_group_id) a ON a.invoice_group_id = t_inv.invoice_group_id
+       JOIN (SELECT     CASE
+                          WHEN (SELECT     MAX(tcg.work_start_date) AS work_start_date
+                                FROM       CapsPay.Pr_Invoice inv
+                                INNER JOIN CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                                  AND pb.is_deleted = 0
+                                INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                                             AND tch.is_deleted = 0
+                                INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                            AND tcg.is_deleted = 0
+                                WHERE      inv.is_deleted = 0
+                                           AND DATENAME(dw, (tcg.work_start_date)) = 'Saturday'
+                                GROUP      BY
+                                 inv.invoice_group_id) IS NULL THEN
+                            (CASE
+                               WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Saturday' THEN
+                                 MAX(tcg.work_start_date)
+                               WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Friday' THEN
+                                 DATEADD(dd, 1, MAX(tcg.work_start_date))
+                               WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Thursday' THEN
+                                 DATEADD(dd, 2, MAX(tcg.work_start_date))
+                               WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Wednesday' THEN
+                                 DATEADD(dd, 3, MAX(tcg.work_start_date))
+                               WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Tuesday' THEN
+                                 DATEADD(dd, 4, MAX(tcg.work_start_date))
+                               WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Monday' THEN
+                                 DATEADD(dd, 5, MAX(tcg.work_start_date))
+                               WHEN DATENAME(dw, MAX(tcg.work_start_date)) = 'Sunday' THEN
+                                 DATEADD(dd, 6, MAX(tcg.work_start_date))
+                             END)
+                          ELSE
+                            MAX(tcg.work_start_date)
+                        END AS week_ending_date,
+                        inv.invoice_group_id
+             FROM       CapsPay.Pr_Invoice inv
+             INNER JOIN CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                               AND pb.is_deleted = 0
+             INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                          AND tch.is_deleted = 0
+             INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                         AND tcg.is_deleted = 0
+             WHERE      inv.is_deleted = 0
+             GROUP      BY
+               inv.invoice_group_id 
+             ) a ON a.invoice_group_id = t_inv.invoice_group_id
 
 DELETE FROM dbo.Invoice;
  
