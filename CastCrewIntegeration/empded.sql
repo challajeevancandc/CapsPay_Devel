@@ -84,9 +84,8 @@ AND eo.Is_Deleted = 0
 AND eop.Is_Deleted = 0
 AND eop.Is_Deleted  = 0
 AND LEN(eop.Bank_Acct) < 17
+ORDER BY SSN
 --AND emast.SSN = '561699154'
 ;
 
 
-
---SELECT * FROM dbo.empdd;

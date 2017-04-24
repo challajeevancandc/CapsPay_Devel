@@ -49,4 +49,4 @@ FROM   CapsPay.Eo_Eor_Employee_Master emast
                                                        AND fed.Is_Latest = 1
 WHERE  emast.Is_Deleted = 0
        AND eo.Is_Deleted = 0
-
+ORDER BY SSN;
