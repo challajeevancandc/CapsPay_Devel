@@ -345,6 +345,11 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 										&&	calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
 									sitPosition = i;
 								}
+								
+								// For Ticket #2409 - Capture OR resident tax
+								if (calculatedTaxData.getTaxId() != null && calculatedTaxData.getTaxId().equals("41-000-0000-SIT-000") && gtnData.getResLocationCode().startsWith("41-")) {
+									gtnData.setOrResidentTaxAmount(calculatedTaxData.getTaxAmount());
+								}
 							}
 							
 							if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {

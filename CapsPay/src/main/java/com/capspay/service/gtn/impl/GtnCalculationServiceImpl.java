@@ -726,6 +726,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	public void saveEorTax(GtnGrossData gtnData) {
 		logger.info("saveEorTax - Started");
 		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
+		BigDecimal orResidentStateTaxAmount = BigDecimal.ZERO;
 		
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
@@ -797,6 +798,16 @@ import com.symmetry.ste.FederalFilingStatus;
 					
 					tax.setState(GtnServiceHelper.getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
 					
+					// Ticket #2409 - When OR resident tax is greater than Work state tax
+					if (eorTax.getTaxId().contains("-000-0000-SIT-000") && !eorTax.getTaxId().equals("41-000-0000-SIT-000") && gtnData.getResLocationCode().startsWith("41-") && gtnData.getOrResidentTaxAmount().compareTo(tax.getAmount()) > 0) {
+						orResidentStateTaxAmount = orResidentStateTaxAmount.add(gtnData.getOrResidentTaxAmount().subtract(tax.getAmount()));
+					}
+					
+					// For OR resident tax 
+					if (eorTax.getTaxId().equals("41-000-0000-SIT-000") && gtnData.getResLocationCode().startsWith("41-")) {
+						tax.setAmount(orResidentStateTaxAmount);
+						orResidentStateTaxAmount = BigDecimal.ZERO;
+					}
 					gtnCalculationDao.saveOrUpdateEorTaxes(tax);
 				}
 			}
