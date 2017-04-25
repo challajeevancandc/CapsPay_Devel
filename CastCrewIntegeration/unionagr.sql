@@ -75,7 +75,7 @@ SELECT    DISTINCT
           'N' AS has_bond,
           NULL AS special_options,
 		'caps'                                         AS entry_login_name,
-          UPPER(Format(cl_cont.updated_on, 'dd-MMM-yy')) AS DATE_ENTERED,
+          UPPER(Format(cl_cont.updated_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
           UPPER(Format(cl_cont.updated_on, 'hh:mm'))     AS TIME_ENTERED,
           0                                              AS in_use
 FROM      Capspay.Cl_Client_Contract cl_cont
