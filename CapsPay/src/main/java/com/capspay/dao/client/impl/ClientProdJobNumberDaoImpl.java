@@ -60,16 +60,6 @@ public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao {
 		clientProdJobNumberList = sessionTemplate.selectList("clientProdJobNumberSqlMap.getClientProdJobNumberComboListForTimecard", params);
 		return clientProdJobNumberList;
 	}
-	
-	@Override
-	public List<ClientProdJobNumberDto> getClientProdJobNumberSearchList(Integer clientId, String productionJobNumber, String productionJobNumberDescription) {
-		logger.info("ClientProdJobNumberDaoImpl -> getClientProdJobNumberSearchList");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("clientId", clientId);
-		params.put("productionJobNumber", productionJobNumber);
-		params.put("productionJobNumberDescription", productionJobNumberDescription);
-		return sessionTemplate.selectList("clientProdJobNumberSqlMap.getClientProdJobNumberSearchList", params);
-	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

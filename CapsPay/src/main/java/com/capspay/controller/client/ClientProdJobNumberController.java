@@ -86,19 +86,6 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	@RequestMapping(value = "/clientProdJobNumberController/getClientProdJobNumberSearchList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<ClientProdJobNumberDto> getClientProdJobNumberSearchList(Integer clientId, String productionJobNumber, String productionJobNumberDescription) throws Exception {
-		logger.info("ClientProdJobNumberController -> getClientProdJobNumberSearchList");
-		List<ClientProdJobNumberDto> clientProdJobNumberDtoList = null;
-		try {
-			clientProdJobNumberDtoList = clientProdJobNumberService.getClientProdJobNumberSearchList(clientId, productionJobNumber, productionJobNumberDescription);
-			return clientProdJobNumberDtoList;
-		} catch (Exception e) {
-			throw e;
-		}
-	}
 
 	public void setclientProdJobNumberService(ClientProdJobNumberService clientProdJobNumberService) {
 		this.clientProdJobNumberService = clientProdJobNumberService;
