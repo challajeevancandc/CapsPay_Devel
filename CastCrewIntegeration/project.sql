@@ -7,7 +7,7 @@ IF Object_id('tempdb..#zz_project') IS NOT NULL
 SELECT DISTINCT cl.cc_prodco                                                                                                                  AS production_comp,
                 cl.client_name                                                                                                                AS clientName,
                 proj.CC_Project                                                                                                               AS project_number,
-                LEFT(Replace(proj.proj_name, '&', ' AND '), 40)                                                                               AS title,
+                LEFT(Replace(proj.proj_name, '&', 'AND'), 40)                                                                               AS title,
                 'NONE'                                                                                                                        AS fringe_table_id,/*we do not have any mapping as such*/
                 NULL                                                                                                                          AS agreement_number,/*no clue what this field is*/
                 '1GENERAL'                                                                                                                    AS fee_schedule,/*no clue what this field is*/
@@ -30,7 +30,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 'PR'                                                                                                                          AS type_of_service,
                 NULL                                                                                                                          AS pre_prod_date,/*i don't think we have track of pre and psot prod dates for any project in caps pay*/
                 CASE
-                  WHEN proj.principal_photo_start_date IS NOT NULL THEN Upper(Format(proj.principal_photo_start_date, 'dd-MMM-yy'))
+                  WHEN proj.principal_photo_start_date IS NOT NULL THEN Upper(Format(proj.principal_photo_start_date, 'MM/dd/yyyy'))
                   ELSE NULL
                 END                                                                                                                           AS photography_date,
                 NULL                                                                                                                          AS post_prod_date,/*i don't think we have track of pre and psot prod dates for any project in caps pay*/
@@ -199,7 +199,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 NULL                                                                                                                          AS must_key_season,
                 NULL                                                                                                                          AS default_season,
                 CASE
-                  WHEN liv_dt.last_inv_date IS NOT NULL THEN Upper(Format(liv_dt.last_inv_date, 'dd-MMM-yy'))
+                  WHEN liv_dt.last_inv_date IS NOT NULL THEN Upper(Format(liv_dt.last_inv_date, 'MM/dd/yyyy'))
                   ELSE NULL
                 END                                                                                                                           AS last_inv_date,
                 'N'                                                                                                                           AS print_std_rpts,/*added default value from field F(column D in spread sheet)*/
@@ -265,7 +265,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                   ELSE NULL
                 END                                                                                                                           AS special_options,
                 'caps'                                                                                                                        AS entry_login_name,
-                Upper(Format(proj.updated_on, 'dd-MMM-yy'))                                                                                   AS DATE_ENTERED,
+                Upper(Format(proj.updated_on, 'MM/dd/yyyy'))                                                                                   AS DATE_ENTERED,
                 Upper(Format(proj.updated_on, 'hh:mm'))                                                                                       AS TIME_ENTERED,
                 0                                                                                                                             AS in_use
 INTO   #zz_project
@@ -823,7 +823,7 @@ AND LEN(address_line_2) <= 30;
 --set agreement_number = (select agreement_number from prodco where prodco.production_comp = project.production_comp)
 
 
-SELECT * FROM #zz_project t1
-WHERE  Len(ar_contact) <= 30
-AND LEN(t1.address_line_1) <= 30
+--SELECT * FROM #zz_project t1
+--WHERE  Len(ar_contact) <= 30
+--AND LEN(t1.address_line_1) <= 30
 -- WHERE t1.production_comp = 6449

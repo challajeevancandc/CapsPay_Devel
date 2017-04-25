@@ -28,7 +28,7 @@ SELECT NULL AS production_comp,
        NULL                                           AS comments,
        NULL                                           AS special_options,
        'caps'                                         AS entry_login_name,
-       Upper(Format(cl_cont.updated_on, 'dd-MMM-yy')) AS DATE_ENTERED,
+       Upper(Format(cl_cont.updated_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
        Upper(Format(cl_cont.updated_on, 'hh:mm'))     AS TIME_ENTERED,
        0                                              AS in_use
 FROM   CapsPay.Cl_Project cp
