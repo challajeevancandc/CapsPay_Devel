@@ -74,6 +74,9 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 		name : 'isDgaEmployeePension',
 		type : 'int'
 	}, {
+		name : 'isSendToAP',
+		type : 'int'
+	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {

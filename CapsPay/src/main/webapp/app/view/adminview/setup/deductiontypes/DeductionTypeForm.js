@@ -272,6 +272,16 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					},
 					reference : 'cbIsAllowForTc',
 					name : 'isAllowForTc'
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Send to AP',
+					width : '50%',
+					margin : '0 0 0 10',
+					maxWidth : 200,
+					labelWidth : 150,
+					checked : true,
+					reference : 'cbIsSendtoAP',
+					name : 'isSendToAP'
 				}]
 			}, {
 				xtype : 'container',
