@@ -3,8 +3,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-invoice-adjustBilling-viewctrl',
-	requires : ['CapsPay.view.mainview.eor.invoicing.CPJNSearchWindow'],
-	clientId : null,
 
 	onEmployeeSelect : function() {
 		var me = this;
@@ -215,57 +213,5 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController', {
 			}
 			amountField.resumeEvents();
 		}
-	},
-	
-	onclientProductionJobNumberChange : function(field, newValue, oldValue) {
-		var me = this;
-		if (newValue.length <= 0) {
-			me.lookupReference('txtClientProductionJobNumberId').setValue('');
-			me.lookupReference('txtclientProductionJobNumber').setValue('');
-		}
-	},
-	
-	onFindCPJNBtnClick : function(btn) {
-		// To Open the CPJN search window and populate CPJN list
-		var me = this;
-		me.fetchCPJNList();
-	},
-
-	onclientProductionJobNumberEnterClick : function(button, e, options) {
-		var me = this;
-		if (e.getKey() == e.ENTER) {
-			me.fetchCPJNList();
-		}
-	},
-	
-	fetchCPJNList : function() {
-		// To Open the vendor search window
-		var me = this;
-		var cpjnSearchWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.CPJNSearchWindow');
-		var cpjnSearchViewController = cpjnSearchWindow.getController();
-		if (me.lookupReference('txtclientProductionJobNumber').getValue().trim() != '') {
-			cpjnSearchViewController.lookupReference('txtclientProductionJobNumber').setValue(me.lookupReference('txtclientProductionJobNumber').getValue());
-			cpjnSearchViewController.clientId = me.clientId;
-			var cpjnSearchStore = cpjnSearchViewController.getStore('cpjnSearchList');
-			cpjnSearchStore.getProxy().setExtraParams({
-				'clientId' : me.clientId,
-				'productionJobNumber' : me.lookupReference('txtclientProductionJobNumber').getValue().trim()
-			});
-			cpjnSearchStore.load(function(records, operation, success) {
-				if (success) {
-					if (cpjnSearchStore.getCount() == 0) {
-						Helper.showMessage('CPJN Search Results', 'This CPJN cannot be found.', null, Ext.MessageBox.ERROR);
-					} else if (cpjnSearchStore.getCount() == 1) {
-						var selectedRecord = cpjnSearchStore.getAt(0);
-						me.lookupReference('txtclientProductionJobNumber').setValue(selectedRecord.get('productionJobNumber') + ' - ' + selectedRecord.get('productionJobNumberDescription'));
-						me.lookupReference('txtClientProductionJobNumberId').setValue(selectedRecord.get('clientProductionJobNumberId'));
-						// close the window
-						cpjnSearchWindow.destroy();
-					}
-				}
-			});
-		}
-		// pass parent controller to pop up window
-		cpjnSearchViewController.parentViewController = me;
 	}
 });

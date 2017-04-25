@@ -61,7 +61,6 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingTax.setCalculateBy(billingDto.getCalculateBy());
 				billingTax.setTaxRate(billingDto.getTaxRate());
 				billingTax.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				billingTax.setIsFlat(billingDto.getIsFlat());
 				billingTax.setWorkDate(billingDto.getWorkDate());
 				billingTax.setUpdateDatetime(new Date());
 				billingTax.setUpdateUser(billingDto.getUpdateUser());
@@ -81,7 +80,6 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingFee.setCalculateBy(billingDto.getCalculateBy());
 				billingFee.setTaxRate(billingDto.getTaxRate());
 				billingFee.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				billingFee.setIsFlat(billingDto.getIsFlat());
 				billingFee.setWorkDate(billingDto.getWorkDate());
 				billingFee.setUpdateDatetime(new Date());
 				billingFee.setUpdateUser(billingDto.getUpdateUser());
@@ -118,7 +116,6 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingDeduction.setCalculateBy(billingDto.getCalculateBy());
 				billingDeduction.setTaxRate(billingDto.getTaxRate());
 				billingDeduction.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				billingDeduction.setIsFlat(billingDto.getIsFlat());
 				billingDeduction.setWorkDate(billingDto.getWorkDate());
 				billingDeduction.setUpdateDatetime(new Date());
 				billingDeduction.setUpdateUser(billingDto.getUpdateUser());
@@ -145,7 +142,6 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingWorkersComp.setCalculateBy(billingDto.getCalculateBy());
 				billingWorkersComp.setTaxRate(billingDto.getTaxRate());
 				billingWorkersComp.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				billingWorkersComp.setIsFlat(billingDto.getIsFlat());
 				billingWorkersComp.setWorkDate(billingDto.getWorkDate());
 				billingWorkersComp.setUpdateDatetime(new Date());
 				billingWorkersComp.setUpdateUser(billingDto.getUpdateUser());
