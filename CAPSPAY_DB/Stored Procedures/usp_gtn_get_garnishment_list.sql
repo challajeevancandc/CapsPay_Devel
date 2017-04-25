@@ -157,7 +157,11 @@ AS
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                               END
                           END AS fedMinWage,
-                          ps.net_amount AS netAmount
+                          CASE
+						    WHEN tcd.Is_Zero_Net = 1 AND garn_type.garnishment_type_id IN(3,4)THEN
+                            tcd.Amount
+						   ELSE
+						   ps.net_amount END AS netAmount
           INTO            #temp_garn
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
@@ -170,6 +174,8 @@ AS
                                                             AND tch.is_deleted = 0
                                                             AND tch.batch_id = pb.batch_id
                                                             AND Ps.eor_employee_id = tch.eor_employee_id
+		  LEFT JOIN	  CapsPay.Tc_Timecard_Deduction tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id 
+		                                                  AND tcd.Is_Deleted=0
           LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
