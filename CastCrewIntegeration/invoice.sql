@@ -260,29 +260,27 @@ SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS WORK_STATE,
        CONVERT(VARCHAR, NULL)                     AS WORK_COUNTY,
        CONVERT(VARCHAR, NULL)                     AS WORK_CITY,
-       'S'                                        AS ON_LOCATION,
-       /*Required column - caps pay has four distinct values for work zone unlike c&c, mapped for distant and studio. Remaining loading as null.
-                                                                                                                                                                                                                                                                           																	temporarily Hard coded, for music tours*/
+       'S'                                        AS ON_LOCATION,                                                                                                                                                                                                                                                                                  																	temporarily Hard coded, for music tours*/
        Upper(Format(invg.pay_date, 'dd-MMM-yy'))  AS PAY_DATE,
        Year(invg.pay_date)                        AS PAY_YEAR,
        Datepart(Week, invg.pay_date)              AS PAY_WEEK,
        Month(invg.pay_date)                       AS PAY_MONTH,
        CONVERT(VARCHAR, NULL)                     AS IS_FINAL_PR_4_YR,/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
        CONVERT(VARCHAR, NULL)                     AS EYU_SUBMISSION,/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
-       CONVERT(VARCHAR, NULL)                     AS WEEK_ENDING_DATE,/*Required column - not specified and no clue, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS WEEK_ENDING_DATE,
        Upper(Format(invg.pay_date, 'dd-MMM-yy'))  AS INVOICE_DATE,
-       invt.invoicetotal                          AS INVOICE_TOTAL,/*Required column - need to be discussed, we don't have physical column, do we have to calculate and load it?*/
-       'PAI'                                      AS BANK_CODE,/*Required column Hard coded tempororily - not specified and no clue, please provide info, for now leaving it as null*/
+       invt.invoicetotal                          AS INVOICE_TOTAL,
+       'PAI'                                      AS BANK_CODE,
        CONVERT(VARCHAR, NULL)                     AS CHARGE_DESCRIPT,/*default values not given and found no clue, please provide info*/
        CONVERT(VARCHAR, NULL)                     AS DATE_POSTED,/*default values not given and found no clue, please provide info*/
        CONVERT(VARCHAR, NULL)                     AS TIME_POSTED,/*default values not given and found no clue, please provide info*/
        CONVERT(VARCHAR, NULL)                     AS APPROVED,/*No clear information, need to discuss. C&C table has 'H, A,C, N, E' AS distinct values for approved column*/
        '5'                                       AS PRINT_PRIORITY,/*No clear information, need to discuss. */
-       'N'                                        AS COMBINE_CHECKS,/*Required column - Combine checks with checks from other invoices (Y,N,etc)? --SAMPLE DATA*/ -- VARCHAR2(1)  			
+       'N'                                        AS COMBINE_CHECKS,
        CONVERT(VARCHAR, NULL)                     AS REIMBURSE_ONLY,/*C&C invoice table has 'N'/ NULL as values for this column, should i load 'N' for all ?*/
        CONVERT(VARCHAR, NULL)                     AS REMARKS,
-       'N'                                        AS HANDLING_TYPE,/*Required column - default values not given, for now leaving it as null*/
-       CONVERT(VARCHAR, NULL)                     AS INTERFACE_STATUS,/*Required column - Interface Status (Y=Send, N=Don't send, Sent, X=Can't send) - needs clarity on it*/
+       'N'                                        AS HANDLING_TYPE,
+       'Y'                     AS INTERFACE_STATUS,
        CONVERT(VARCHAR, NULL)                     AS POSTED_TO_AR,/*default values not given and found no clue, please provide info*/
        CONVERT(VARCHAR, NULL)                     AS EXPORTED_TO_AR,/*default values not given and found no clue, please provide info*/
        NULL                                       AS REFERENCE_INV,/*default values not given and found no clue, please provide info*/
