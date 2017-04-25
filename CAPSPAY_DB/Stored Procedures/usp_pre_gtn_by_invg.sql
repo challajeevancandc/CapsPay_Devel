@@ -715,7 +715,7 @@ AS
         SELECT     NULL AS Invoice_id,
                         NULL AS Invoice_sheet_id,
                         'GTN' AS Message_type,
-                        CONCAT('Client/Project - ', cl.client_name+'/'+proj.Proj_Name, ' has invalid ccProd Co./ccProject Please contact C&C') AS [Message],
+                        CONCAT('Client/Project - ', cl.client_name+'/'+proj.Proj_Name, ' has invalid ccProd Co/ccProject. Please contact C&C') AS [Message],
                         0 AS Deleted,
                         GETDATE() AS Created_on,
                         @P_User_Id AS Created_by,
