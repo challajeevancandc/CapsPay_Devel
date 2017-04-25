@@ -96,6 +96,9 @@ public class DeductionType implements Serializable {
 	
 	@Column(name = "Gl_Acct_Credit")
 	private String glCreditAccount;
+	
+	@Column(name = "Is_Send_To_AP")
+	private Integer isSendToAP;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -303,6 +306,14 @@ public class DeductionType implements Serializable {
 
 	public void setGlCreditAccount(String glCreditAccount) {
 		this.glCreditAccount = glCreditAccount;
+	}
+
+	public Integer getIsSendToAP() {
+		return isSendToAP;
+	}
+
+	public void setIsSendToAP(Integer isSendToAP) {
+		this.isSendToAP = isSendToAP;
 	}
 
 }

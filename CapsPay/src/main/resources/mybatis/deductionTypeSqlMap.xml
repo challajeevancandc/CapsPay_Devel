@@ -33,6 +33,7 @@
 		        CASE WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN 1
 		             ELSE 0
 		        END AS isRecoup,
+		        t1.is_send_to_ap AS isSendToAP,
 		        t1.updated_on AS updateDatetime,
 		        t1.updated_by AS updateUser,
 		        t1.update_count AS updateCount,
