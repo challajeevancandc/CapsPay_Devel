@@ -1,4 +1,5 @@
-DROP TABLE #zz_garish;
+IF Object_id('tempdb..#zz_garish') IS NOT NULL
+  DROP TABLE #zz_garish;
 
 DELETE FROM dbo.garnish;
 

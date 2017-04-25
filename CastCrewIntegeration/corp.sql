@@ -1,4 +1,6 @@
-DROP TABLE #zz_corp
+IF Object_id('tempdb..#zz_corp') IS NOT NULL
+  DROP TABLE #zz_corp;
+  
 DELETE FROM dbo.corp;
 
 SELECT 
