@@ -15,6 +15,8 @@ public class PostGtnDto implements Serializable {
 	private int procedureReturnCode;
 
 	private String errorMessage;
+	
+	private int isCheckPrinting;
 
 	public long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -54,6 +56,14 @@ public class PostGtnDto implements Serializable {
 
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
+	}
+
+	public int getIsCheckPrinting() {
+		return isCheckPrinting;
+	}
+
+	public void setIsCheckPrinting(int isCheckPrinting) {
+		this.isCheckPrinting = isCheckPrinting;
 	}
 
 }

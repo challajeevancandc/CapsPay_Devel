@@ -894,6 +894,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		postGtnDto.setUpdateUser(checkNumberDto.getLockUser());
 		postGtnDto.setProcedureReturnCode(0);
 		postGtnDto.setErrorMessage("");
+		postGtnDto.setIsCheckPrinting(1);
 		
 		// check for validations - one more time
 		postGtnDto = preInvoiceAuditDao.runPostGtnByInvoiceGroupId(postGtnDto);
