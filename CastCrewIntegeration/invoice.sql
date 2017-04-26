@@ -43,6 +43,7 @@ FROM   Capspay.Pr_Invoice_Group tig
 WHERE  Ps.net_amount >= 0
        AND tig.is_deleted = 0
        AND tig.eor_id = 3
+	  AND tig.Client_Id = 9040
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
@@ -71,6 +72,8 @@ FROM   (
                                                           AND Tcg.is_deleted = 0
        WHERE  tig.is_deleted = 0
               AND tig.eor_id = 3
+		    AND Year(tig.Pay_Date) = 2017
+		    AND tig.Client_Id = 9040
        UNION ALL
        --Expenses
        SELECT Tig.invoice_group_id,
@@ -94,6 +97,7 @@ FROM   (
        WHERE  tig.is_deleted = 0
               AND tig.eor_id = 3
               AND Year(tig.Pay_Date) = 2017
+		    AND tig.Client_Id = 9040
         UNION ALL
         --Other Pay
         SELECT Tig.invoice_group_id,
@@ -116,7 +120,8 @@ FROM   (
                                                       AND Tco.is_deleted = 0
         WHERE  tig.is_deleted = 0
                AND tig.eor_id = 3
-               AND Year(tig.Pay_Date) = 2017) AS A
+               AND Year(tig.Pay_Date) = 2017
+			AND tig.Client_Id = 9040) AS A
 GROUP  BY invoice_group_id,
           invoice_num
 
@@ -146,6 +151,7 @@ FROM   Capspay.Pr_Invoice_Group tig
 WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
        AND Year(tig.Pay_Date) = 2017
+	  AND tig.Client_Id = 9040
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
@@ -178,6 +184,7 @@ FROM   Capspay.Pr_Invoice_Group tig
 WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
        AND Year(tig.Pay_Date) = 2017
+	  AND tig.Client_Id = 9040
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
@@ -205,6 +212,7 @@ FROM   Capspay.Pr_Invoice_Group tig
 WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
        AND Year(tig.Pay_Date) = 2017
+	  AND tig.Client_Id = 9040
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
@@ -244,6 +252,7 @@ FROM   Capspay.Pr_Invoice_Group Tig
 WHERE  Ig.is_deleted = 0
        AND tig.eor_id = 3
        AND Year(tig.Pay_Date) = 2017
+	  AND tig.Client_Id = 9040
 
 SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        cc.cc_prodco                               AS I_PROJ_PJ_PRDCO,
@@ -260,7 +269,7 @@ SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS WORK_STATE,
        CONVERT(VARCHAR, NULL)                     AS WORK_COUNTY,
        CONVERT(VARCHAR, NULL)                     AS WORK_CITY,
-       'S'                                        AS ON_LOCATION,                                                                                                                                                                                                                                                                                  																	temporarily Hard coded, for music tours*/
+       'S'                                        AS ON_LOCATION,                                                                                                                                                                                                                                                                                  																	
        Upper(Format(invg.pay_date, 'dd-MMM-yy'))  AS PAY_DATE,
        Year(invg.pay_date)                        AS PAY_YEAR,
        Datepart(Week, invg.pay_date)              AS PAY_WEEK,
@@ -371,6 +380,7 @@ FROM   Capspay.Pr_Invoice inv
                                         AND invt.invoice_num = inv.invoice_num
 WHERE  cc.eor_id = 3
        AND Year(invg.pay_date) = 2017
+	  AND invg.Client_Id = 9040
        AND invg.is_sent_to_accounting = 1;
 
 --UPDATE #tmp_inv
