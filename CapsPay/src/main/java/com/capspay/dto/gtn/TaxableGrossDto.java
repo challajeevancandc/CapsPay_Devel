@@ -34,6 +34,7 @@ public class TaxableGrossDto implements Serializable {
 	private String payDate;
 	private String originalPayDate;
 	private int payPeriod;
+	private int isQualifiedForDenverTax;
 
 	private int payMonth;
 	private int payQuarter;
@@ -579,5 +580,14 @@ public class TaxableGrossDto implements Serializable {
 			int numberOfInvoicesInInvoiceGroup) {
 		this.numberOfInvoicesInInvoiceGroup = numberOfInvoicesInInvoiceGroup;
 	}
+
+	public int getIsQualifiedForDenverTax() {
+		return isQualifiedForDenverTax;
+	}
+
+	public void setIsQualifiedForDenverTax(int isQualifiedForDenverTax) {
+		this.isQualifiedForDenverTax = isQualifiedForDenverTax;
+	}
+
 
 }
