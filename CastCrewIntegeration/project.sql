@@ -7,7 +7,7 @@ IF Object_id('tempdb..#zz_project') IS NOT NULL
 SELECT DISTINCT cl.cc_prodco                                                                                                                  AS production_comp,
                 cl.client_name                                                                                                                AS clientName,
                 proj.CC_Project                                                                                                               AS project_number,
-                LEFT(Replace(proj.proj_name, '&', 'AND'), 40)                                                                               AS title,
+                UPPER(LEFT(Replace(proj.proj_name, '&', 'AND'), 40))                                                                              AS title,
                 'NONE'                                                                                                                        AS fringe_table_id,/*we do not have any mapping as such*/
                 NULL                                                                                                                          AS agreement_number,/*no clue what this field is*/
                 '1GENERAL'                                                                                                                    AS fee_schedule,/*no clue what this field is*/
@@ -38,7 +38,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 NULL                                                                                                                          AS paymaster,/*need to understand what this field is, is this gonna be client billing contact?*/
                 proj.credit_terms                                                                                                             AS payment_terms,
                 NULL                                                                                                                          AS attention,
-                Concat(COALESCE(pcbc.contact_last_name, cbc.contact_last_name), ' ', COALESCE(pcbc.contact_first_name, cbc.contact_first_name)) AS ar_contact,
+                UPPER(Concat(COALESCE(pcbc.contact_last_name, cbc.contact_last_name), ' ', COALESCE(pcbc.contact_first_name, cbc.contact_first_name))) AS ar_contact,
                 NULL                                                                                                                          AS ar_phone_number,/*need to understand what this field is,*/
                 NULL                                                                                                                          AS ar_fax_number,/*need to understand what this field is,*/
                 'N'                                                                                                                           AS negative_pickup,
@@ -116,14 +116,14 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 NULL                                                                                                                          AS bank_code,
                 'N'                                                                                                                           AS must_key_episode,/*added default value from field F(column D in spread sheet)*/
                 NULL                                                                                                                          AS budget,
-                COALESCE(pcbc.Addr_Line_1, cbc.Addr_Line_1)                                                                                   AS address_line_1,/*client billing contact details?*/
-                COALESCE(pcbc.Addr_Line_2, cbc.Addr_Line_2)                                                                                   AS address_line_2,/*client billing contact details?*/
+                UPPER(COALESCE(pcbc.Addr_Line_1, cbc.Addr_Line_1))                                                                                   AS address_line_1,/*client billing contact details?*/
+                UPPER(COALESCE(pcbc.Addr_Line_2, cbc.Addr_Line_2))                                                                                   AS address_line_2,/*client billing contact details?*/
                 NULL                                                                                                                          AS address_line_3,/*client billing contact details?*/
                 NULL                                                                                                                          AS address_line_4,/*client billing contact details?*/
-                COALESCE(pcbc.City, cbc.City)                                                                                                 AS city,/*client billing contact details?*/
+                UPPER(COALESCE(pcbc.City, cbc.City))                                                                                                 AS city,/*client billing contact details?*/
                 NULL                                                                                                                          AS county_code,/*client billing contact details?*/
-                COALESCE(pcbc.State, cbc.State)                                                                                               AS state,
-                COALESCE(pcbc.Zip, cbc.Zip)                                                                                                   AS zip_code,/*client billing contact details?*/
+                UPPER(COALESCE(pcbc.State, cbc.State))                                                                                               AS state,
+                UPPER(COALESCE(pcbc.Zip, cbc.Zip))                                                                                                   AS zip_code,/*client billing contact details?*/
                 COALESCE(pcbc.Phone1, cbc.Phone1)                                                                                             AS phone_number,/*client billing contact details?*/
                 NULL                                                                                                                          AS studio_type,
                 NULL                                                                                                                          AS combine_checks,
@@ -166,7 +166,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 'N'                                                                                                                           AS sat_week_ending,/*added default value from field F(column D in spread sheet)*/
                 NULL                                                                                                                          AS normal_pay_day,
                 'S'                                                                                                                           AS copy_episode_id,/*added default value from field F(column D in spread sheet)*/
-                'Y'                                                                                                                           AS prnt_episode_num,/*added default value from field F(column D in spread sheet)*/
+                'N'                                                                                                                           AS prnt_episode_num,/*added default value from field F(column D in spread sheet)*/
                 'N'                                                                                                                           AS charge_flat_rate,/*added default value from field F(column D in spread sheet)*/
                 'Y'                                                                                                                           AS interface_accrue,/*added default value from field F(column D in spread sheet)*/
                 NULL                                                                                                                          AS gets_use_notice,
@@ -803,7 +803,8 @@ SELECT production_comp,
 FROM   #zz_project
 WHERE  Len(ar_contact) <= 30
 AND LEN(address_line_1) <= 30
-AND LEN(address_line_2) <= 30;
+AND LEN(address_line_2) <= 30
+ORDER BY production_comp, project_number;
 
 --SELECT  cl.Client_Name, cp.Proj_Name, proj_cat.Project_Category FROM CapsPay.Cl_Project cp
 --INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id

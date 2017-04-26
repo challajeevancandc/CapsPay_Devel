@@ -117,8 +117,8 @@ INSERT INTO dbo.dealmemo
           time_entered,
           in_use
         )
-SELECT DISTINCT emp.ssn,
-       0 AS deal_memo_number, -- Need to find 
+SELECT DISTINCT emp.ssn,       
+	  1 AS deal_memo_number, -- Need to find 
        cl.cc_prodco AS production_comp,
        cp.cc_project AS project_number,
        NULL AS payroll_company,
@@ -233,7 +233,7 @@ SELECT DISTINCT emp.ssn,
        Upper(Format(epe.Updated_On, 'hh:mm'))      AS time_entered,
        0                                           AS in_use
 FROM   CapsPay.Em_Project_Employee epe
-       INNER JOIN CapsPay.Em_Employee em ON em.Employee_Id = epe.Employee_Id
+       INNER JOIN CapsPay.Em_Employee em ON em.Employee_Id = epe.Employee_Id 
        INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = epe.Project_Id
        INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
 	  INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = em.Eor_Employee_Id 
@@ -251,4 +251,5 @@ WHERE  cl.Is_Deleted = 0
 	  AND hso.Is_Deleted = 0
 	  AND LEN(hso.Occ_Code) <= 6
 	  AND LEN(hso.Description) <= 40
+	  AND cl.Client_Id = 9040
 
