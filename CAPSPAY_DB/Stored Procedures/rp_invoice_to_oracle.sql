@@ -5,8 +5,7 @@ Go
 SET Ansi_nulls ON
 
 Go
-
-alter PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
+CREATE PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
                                                    @P_Proj_Name_From        VARCHAR(100),
@@ -19,8 +18,8 @@ alter PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Batch_Id_To           INT,
                                                    @P_Invoice_Date_From     DATE,
                                                    @P_Invoice_Date_To       DATE,
-													@P_Check_Date_From DATE ,
-													@P_Check_Date_To DATE ,
+												   @P_Check_Date_From DATE ,
+												   @P_Check_Date_To DATE ,
                                                    @P_Invoice_State         SMALLINT,--  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
                                                    @P_Order_By              VARCHAR(100),
                                                    @P_Eor_Id                TINYINT,
@@ -33,192 +32,6 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      /*
- #2361: AR Automation to Oracle
- #2552: Capspay AR Invoice to Oracle
-
-select count(*), pay_date from capspay.pr_invoice_group where is_sent_to_accounting = 1 and is_deleted = 0 group by pay_date order by pay_date
-
-
-
-select distinct idProject 
-from zzz_rp_invoice_to_oracle_out
-
-
-
-
-SELECT distinct [client id] as idclient FROM [dbo].[TCA Hierarchy]
-
-select distinct proj.*
-from capspay.cl_project proj
-join
-(
-select
-*
-from
-(
-select c.*, cc.*
-FROM
-(
-select distinct idproject as project_id from zzz_rp_invoice_to_oracle_out where pay_date <= '2016-12-15'
-) c
-full outer join
-(
-SELECT distinct [idproject] as idproject FROM [dbo].[TCA Hierarchy]
-) cc
-on c.project_id = cc.idproject
-) cons
-where project_id is null or idproject is null
-) t1
-on proj.project_id = t1.project_id
-
-
-
-
-select cli.*
-from capspay.cl_client cli
-join
-(
-select
-*
-from
-(
-select c.*, cc.*
-FROM
-(
-select distinct idclient as client_id from zzz_rp_invoice_to_oracle_out where pay_date <'2016-11-15'
-) c
-full outer join
-(
-SELECT distinct [client id] as idclient FROM [dbo].[TCA Hierarchy]
-) cc
-on c.client_id = cc.idclient
-) cons
-where client_id is null or idclient is null
-) t1
-on cli.client_id = t1.client_id
-
-
-
-
-SELECT distinct [client id] as idclient FROM [dbo].[TCA Hierarchy]
-select cli.*
-from capspay.cl_client cli
-join
-(
-select
-*
-from
-(
-select c.*, cc.*
-FROM
-(
-select distinct idclient as client_id from [dbo].[caps_client_project_list2$]
-) c
-full outer join
-(
-SELECT distinct [client id] as idclient FROM [dbo].[TCA Hierarchy]
-) cc
-on c.client_id = cc.idclient
-) cons
-where client_id is null or idclient is null
-) t1
-on cli.client_id = t1.client_id
-
-
-
-
-
-
-         select ig.eor_id, ig.pay_date, ig.invoice_group_id, inv.invoice_num
-         from capspay.pr_invoice_group ig
-         join capspay.pr_invoice inv
-      	on ig.invoice_group_id = inv.invoice_group_id
-      	and ig.is_deleted = 0
-      	and inv.is_deleted = 0
-      	and ig.is_sent_to_accounting = 1
-		and ig.pay_date between '2017-01-10' and '2017-01-10'
-      	and ig.pay_date between '2017-02-23' and '2017-02-23'
-    no eor = 13822
-	eor_id = 1 = 10238
-	eor_id = 3  = 3584
-
-		select sum(net_amount)
-		from capspay.ps_pay_sheet where invoice_group_id = 300855 and is_deleted = 0
-
-
-
-      	DECLARE @RC int
-      	DECLARE @P_Office_Id_From int
-      	DECLARE @P_Client_Name_From varchar(100)
-      	DECLARE @P_Client_Name_To varchar(100)
-      	DECLARE @P_Proj_Name_From varchar(100)
-      	DECLARE @P_Proj_Name_To varchar(100)
-      	DECLARE @P_Invoice_Group_Id_From int -- = 304180
-      	DECLARE @P_Invoice_Group_Id_To int -- = 304180
-      	DECLARE @P_Invoice_Number_From bigint =  1000657689
-      	DECLARE @P_Invoice_Number_To bigint=  1000657689
-      	DECLARE @P_Batch_Id_From int
-      	DECLARE @P_Batch_Id_To int
-      	DECLARE @P_Invoice_Date_From date = '2016-12-29'
-      	DECLARE @P_Invoice_Date_To date = '2016-12-29'
-      	DECLARE @P_Work_Start_Date_From date
-      	DECLARE @P_Work_Start_Date_To date
-      	DECLARE @P_Invoice_State smallint
-      	DECLARE @P_Order_By varchar(100) = 'Invoice'
-      	DECLARE @P_Eor_Id tinyint  
-      	DECLARE @P_User_Id int = 707
-
-
-      	DECLARE @RC int
-      	DECLARE @P_Office_Id_From int
-      	DECLARE @P_Client_Name_From varchar(100)
-      	DECLARE @P_Client_Name_To varchar(100)
-      	DECLARE @P_Proj_Name_From varchar(100)
-      	DECLARE @P_Proj_Name_To varchar(100)
-      	DECLARE @P_Invoice_Group_Id_From int 
-      	DECLARE @P_Invoice_Group_Id_To int 
-      	DECLARE @P_Invoice_Number_From bigint
-      	DECLARE @P_Invoice_Number_To bigint
-      	DECLARE @P_Batch_Id_From int
-      	DECLARE @P_Batch_Id_To int
-      	DECLARE @P_Invoice_Date_From date = '2017-02-23'
-      	DECLARE @P_Invoice_Date_To date  = '2017-02-23'
-      	DECLARE @P_Work_Start_Date_From date
-      	DECLARE @P_Work_Start_Date_To date
-      	DECLARE @P_Invoice_State smallint
-      	DECLARE @P_Order_By varchar(100) = 'Invoice'
-      	DECLARE @P_Eor_Id tinyint  
-      	DECLARE @P_User_Id int = 707
-
-
-
-EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle] 
-   @P_Office_Id_From
-  ,@P_Client_Name_From
-  ,@P_Client_Name_To
-  ,@P_Proj_Name_From
-  ,@P_Proj_Name_To
-  ,@P_Invoice_Group_Id_From
-  ,@P_Invoice_Group_Id_To
-  ,@P_Invoice_Number_From
-  ,@P_Invoice_Number_To
-  ,@P_Batch_Id_From
-  ,@P_Batch_Id_To
-  ,@P_Invoice_Date_From
-  ,@P_Invoice_Date_To
-  ,@P_Work_Start_Date_From
-  ,@P_Work_Start_Date_To
-  ,@P_Invoice_State
-  ,@P_Order_By
-  ,@P_Eor_Id
-  ,@P_User_Id
-GO
-
-      
-      
-      
-      */
       CREATE TABLE #rp_invoice_to_am
         (
            [is_virtual_office]         [INT] NULL,
@@ -788,6 +601,7 @@ GO
                    GROUP     BY
                     #rp_Invoice_To_Am.idinvoice_group) agg ON #rp_Invoice_To_Am.idinvoice_group = agg.idinvoice_group;
 
+
       /* ******************************* begin invoice detail ****************************************************** */
       CREATE TABLE #tmptx
         (
@@ -809,7 +623,7 @@ GO
            [calc_rate]          [NUMERIC](16, 4) NULL,
            [rate_type]          CHAR(10) NULL,
            [sort_order]         [CHAR](10) NULL,
-           [item_amount]        [MONEY] NULL,
+           [item_amount]        [NUMERIC] (18, 2) NULL,
            [tax_state]          [CHAR](2) NULL,
            [gl_account]         [CHAR](50) NULL,
            [rev_mask]           [CHAR](50) NULL,
@@ -824,7 +638,7 @@ GO
            [acct_id]            [CHAR](30) NULL,
            [distribution]       [DECIMAL](18, 6) NULL
         );
-
+		-- select * from capspay.pr_deduction_type where description like '%salary advance%' and is_deleted = 0;
       INSERT INTO #tmptx
                   (invoice_id,
                    batch_id,
@@ -2007,6 +1821,95 @@ GO
         batch.batch_id,
         lu.description,
         feeType.rate_type;
+
+
+      INSERT INTO #tmptx
+                  (invoice_id,
+                   batch_id,
+                   category,
+                   category_order,
+                   pay_card_id,
+                   timecard_header_id,
+                   item_type,
+                   item_code,
+                   item_description,
+                   union_name,
+                   contract_type,
+                   contract_name,
+                   schedule_code,
+                   state,
+                   sort_order,
+                   billed_on,
+                   calc_rate,
+                   rate_type,
+                   item_amount,
+                   tax_state,
+                   gl_account,
+                   rev_mask,
+                   exp_mask,
+                   rev_mask_corp,
+                   exp_mask_corp,
+                   gl_acct_deduction,
+                   lia_gl_acct,
+                   rev_gl_acct,
+                   exp_gl_acct)
+      SELECT     batch.invoice_id,
+                 batch.batch_id,
+                 '6' AS category,
+                 1 AS category_order,
+                 0 AS Pay_Card_Id,
+                 0 AS timecard_header_id,
+                 'Handling Fees' AS item_type,
+                 LEFT(MAX(feeType.fee_type), 50) AS item_code,
+                 LEFT(CONCAT(feeType.description, SPACE(50)) , 50) AS item_description,
+                 NULL AS union_name,
+                 NULL AS contract_type,
+                 NULL AS contract_name,
+                 NULL AS schedule_code,
+                 SPACE(2) AS state,
+                 LEFT(MAX(feeType.fee_type), 10) AS sort_order,
+                 0.00 AS billed_on,
+                 0.00 AS calc_rate,
+                 SPACE(10) AS rate_type,
+                 -ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
+                 SPACE(2) AS tax_state,
+                 gl.gl_acct AS gl_account,
+                 '0000-00-00' AS rev_mask,
+                 '0000-00-00' AS exp_mask,
+                 '0000-00-00' AS rev_mask_corp,
+                 '0000-00-00' AS exp_mask_corp,
+                 '0000-00-00' AS gl_acct_deduction,
+                 '0000-00-00' AS lia_gl_acct,
+                 gl.gl_acct AS rev_gl_acct,
+                 '0000-00-00' AS exp_gl_acct
+      FROM       #tmpkeys
+      JOIN       Capspay.Pa_Batch batch ON #tmpkeys.invoice_id = batch.invoice_id
+                                           AND batch.is_deleted = 0
+      INNER JOIN Capspay.Pa_Batch_Fee billing ON batch.batch_id = billing.batch_id
+                                                            AND billing.is_deleted = 0
+      LEFT JOIN  Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
+                                                AND feeType.is_deleted = 0
+      LEFT JOIN  Capspay.Pr_Gl_Acct gl ON feeType.glacct_id = gl.glacct_id
+                                          AND gl.is_deleted = 0
+      LEFT JOIN  Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
+                                         AND lu.value = feeType.rate_type
+      WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
+		 batch.is_deleted = 0
+      GROUP      BY
+        feeType.description,
+        billing.fee_type_id,
+        gl.gl_acct,
+        batch.invoice_id,
+        batch.batch_id,
+        lu.description,
+        feeType.rate_type;
+
+
+
+
+
+
+
 
       INSERT #tmptx
              (invoice_id,
@@ -3192,7 +3095,7 @@ GO
                                            AND chk.is_deleted = 0
       INNER JOIN Capspay.Aa_Bank b ON b.bank_id = COALESCE(chk.bank_id, ig.bank_id, ig.bank_dd_id)
                             
-      -- WHERE      batch.is_deleted = 0
+      WHERE   chk.check_number IS NOT NULL
       GROUP      BY
         ig.invoice_group_id,
         b.[gl_acct];
@@ -3201,6 +3104,8 @@ GO
       SET    #tmptx.invoice_group_id = Pr_Invoice.invoice_group_id
       FROM   #tmptx
              JOIN Pr_Invoice ON #tmptx.invoice_id = Pr_Invoice.invoice_id
+
+
 
       --  ------------------------------
       --  final resulset	
@@ -3451,8 +3356,8 @@ GO
          #tmpTxOut.[idinvoice] = #rp_Invoice_To_Am.[idinvoice]                  ,
          #tmpTxOut.[invoice_num] = #rp_Invoice_To_Am.[invoice_num]                ,
          #tmpTxOut.[invoice_title] = #rp_Invoice_To_Am.[invoice_title]              ,
-         #tmpTxOut.[min_work_date] = #rp_Invoice_To_Am.[min_work_date]              ,
-         #tmpTxOut.[max_work_date] = #rp_Invoice_To_Am.[max_work_date]              ,
+         #tmpTxOut.[min_work_date] = COALESCE(#rp_Invoice_To_Am.[min_work_date], #rp_Invoice_To_Am.[Pay_Date])              ,
+         #tmpTxOut.[max_work_date] = COALESCE(#rp_Invoice_To_Am.[max_work_date], #rp_Invoice_To_Am.[Pay_Date])              ,
          #tmpTxOut.[taxable_gross] = #rp_Invoice_To_Am.[taxable_gross]              ,
          #tmpTxOut.[taxable_vacation] = #rp_Invoice_To_Am.[taxable_vacation]           ,
          #tmpTxOut.[taxable_holiday] = #rp_Invoice_To_Am.[taxable_holiday]            ,
@@ -3509,36 +3414,37 @@ GO
 	  WHERE idInvoice_group NOT IN (SELECT DISTINCT idinvoice_group FROM #tmpTxOut WHERE item_type = 'Invoice total')
 
 	  DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude2);
+	  DELETE FROM #tmpTxOut WHERE item_amount = 0;
 
       SELECT idclient,
              am_customer_num,
-             REPLACE(client_name, '''', '') AS client_name,
+             REPLACE(REPLACE(client_name, '''', ''), '"', '') AS client_name,
              client_type,
-             REPLACE(proj_name, '''', '') AS Proj_Name,
+             REPLACE(REPLACE(proj_name, '''', ''), '"', '') AS Proj_Name,
              job_number,
              idproject,
              cpcustno,
-             ccompany2,
+             REPLACE(REPLACE(ccompany2, '''', ''), '"', '') AS ccompany2,
              ccurrcode,
              cc_prodco,
              cc_project,
-             addr_line_1,
-             addr_line_2,
-             addr_city,
+             REPLACE(REPLACE(addr_line_1, '''', ''), '"', '') AS addr_line_1,
+             REPLACE(REPLACE(addr_line_2, '''', ''), '"', '') AS addr_line_2,
+             REPLACE(REPLACE(addr_city, '''', ''), '"', '') AS addr_city,
              addr_state,
              addr_zip,
              addr_country,
              phone,
              fax,
              email,
-             remit_process_center_name,
-             billto_addr_line_1,
-             billto_addr_line_2,
-             billto_addr_city,
+             REPLACE(REPLACE(remit_process_center_name, '''', ''), '"', '') AS remit_process_center_name,
+             REPLACE(REPLACE(billto_addr_line_1, '''', ''), '"', '') AS billto_addr_line_1,
+             REPLACE(REPLACE(billto_addr_line_2, '''', ''), '"', '') AS billto_addr_line_2,
+             REPLACE(REPLACE(billto_addr_city, '''', ''), '"', '') AS billto_addr_city,
              billto_addr_state,
              billto_addr_zip,
-             billto_addr_country,
-             REPLACE(billto_contact, '''', '') AS billTo_contact,
+             REPLACE(REPLACE(billto_addr_country, '''', ''), '"', '') AS billto_addr_country,
+             REPLACE(REPLACE(billto_contact, '''', ''), '"', '') AS billTo_contact,
              credit_terms,
              pr_num,
              pr_name,
@@ -3558,7 +3464,7 @@ GO
              idinvoice_group,
              idinvoice,
              item_type,
-             item_description,
+             REPLACE(REPLACE(item_description, '''', ''), '"', '') AS item_description,
              item_amount,
              CASE
                WHEN LEFT(gl_account, 1) = '4' THEN
@@ -3574,114 +3480,8 @@ GO
                ELSE
                  gl_account
              END AS GL_Account
---	  INTO  zzz_rp_invoice_to_oracle_out_20160101_20170317
       FROM   #tmpTxOut
---	  where (isnull(cc_project, 0) = 0 or isnull(cc_prodco, 0) = 0)
 	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
-	  /*
-	  SELECT count(*), ig.pay_date
-	  FROm capspay.pr_invoice_group ig
-	  join capspay.pr_invoice inv 
-		on ig.invoice_group_id = inv.invoice_group_id
-		and ig.is_deleted = 0
-		and inv.is_deleted = 0
-		where ig.is_sent_to_accounting = 1
-		and ig.pay_date >= '2017-03-01'
-		group by pay_date
-
-	  DROP TABLE 
- select * from zzz_rp_invoice_to_oracle_out_20160101_20170228
-
- select * from zzz_rp_invoice_to_oracle_out_20160101_20170228 where idInvoice_group = 203430 order by item_type, item_description
-	  SELECT idinvoice_group, sum(item_amount) item_amount FROM zzz_rp_invoice_to_oracle_out_20160101_20170228 group by idinvoice_group having sum(item_amount) = 0
-	  SELECT idinvoice_group, pay_date, sum(item_amount) item_amount FROM zzz_rp_invoice_to_oracle_out_20160101_20170317 group by idinvoice_group, pay_date  having sum(item_amount) != 0 order by pay_date;
-	  select * from capspay.aa_bank where bank_id = 3
-	  select ig.*, ps.*
-	  from capspay.pr_invoice_group ig
-	  join capspay.pr_invoice inv
-		on ig.invoice_group_id = inv.invoice_group_id
-		and ig.is_deleted = 0
-		and ig.is_sent_to_accounting = 1
-		and inv.is_deleted = 0
-	  join capspay.ps_pay_sheet ps
-		on ig.invoice_group_id = ps.invoice_group_id
-		and ps.is_deleted = 0
-	  where ig.invoice_group_id = 203430
-*/
-
-
-	/*
-      SELECT idclient,
-             am_customer_num,
-             REPLACE(client_name, '''', '') AS client_name,
-             client_type,
-             REPLACE(proj_name, '''', '') AS Proj_Name,
-             job_number,
-             idproject,
-             cpcustno,
-             ccompany2,
-             ccurrcode,
-             cc_prodco,
-             cc_project,
-             addr_line_1,
-             addr_line_2,
-             addr_city,
-             addr_state,
-             addr_zip,
-             addr_country,
-             phone,
-             fax,
-             email,
-             remit_process_center_name,
-             billto_addr_line_1,
-             billto_addr_line_2,
-             billto_addr_city,
-             billto_addr_state,
-             billto_addr_zip,
-             billto_addr_country,
-             REPLACE(billto_contact, '''', '') AS billTo_contact,
-             credit_terms,
-             pr_num,
-             pr_name,
-             mj_num,
-             mj_name,
-             ms_num,
-             ms_name,
-             ideor,
-             accountmate_db,
-             pay_date,
-             invoice_num,
-             min_work_date,
-             max_work_date,
-             idproduct_line,
-             acct_mask,
-             due_date,
-             idinvoice_group,
-             idinvoice,
-             item_type,
-             item_description,
-             item_amount,
-             CASE
-               WHEN LEFT(gl_account, 1) = '4' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               WHEN LEFT(gl_account, 1) = '5' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               WHEN LEFT(gl_account, 1) = '6' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               WHEN LEFT(gl_account, 1) = '8' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               WHEN LEFT(gl_account, 2) = '99' THEN
-                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
-               ELSE
-                 gl_account
-             END AS GL_Account
-      FROM   #rp_invoice_to_am
-      JOIN   #tmptxout ON #rp_Invoice_To_Am.idinvoice = #tmptxout.invoice_id
-	  WHERE              ISNULL(cc_prodco, 0) != 0 AND ISNULL(cc_project, 0) != 0
-	  */
-
-
-
 
       -- Temp tables
       IF OBJECT_ID('tempdb..#rp_invoice_to_am') IS NOT NULL
