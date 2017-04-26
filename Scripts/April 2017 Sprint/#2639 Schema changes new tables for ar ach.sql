@@ -7,6 +7,13 @@ GO
 SET ANSI_PADDING ON
 GO
 
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client' AND COLUMN_NAME = 'ACH_Debit_Consolidate_To_One_Transaction')
+	ALTER TABLE [CapsPay].[Cl_Client] ADD	[ACH_Debit_Consolidate_To_One_Transaction] [bit] NOT NULL CONSTRAINT [cl_client_ACH_Debit_Consolidate_To_One_Transaction]  DEFAULT ((0))
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client' AND COLUMN_NAME = 'ACH_Debit_Special_Requirements')
+	ALTER TABLE [CapsPay].[Cl_Client] ADD 	[ACH_Debit_Special_Requirements] [bit] NOT NULL CONSTRAINT [cl_client_ACH_Debit_Special_Requirements]  DEFAULT ((0))
+
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Pr_Invoice' AND COLUMN_NAME = 'Payment_Due_On')
 	ALTER TABLE [CapsPay].[Pr_Invoice] ADD	[Payment_Due_On] [datetime] NULL;
 GO
