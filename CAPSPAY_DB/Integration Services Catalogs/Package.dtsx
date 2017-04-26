@@ -6,8 +6,8 @@
   DTS:CreatorComputerName="SASEALU-DEV-L"
   DTS:CreationDate="3/6/2017 11:20:52 AM"
   DTS:PackageType="5"
-  DTS:VersionBuild="178"
-  DTS:VersionGUID="{90A5D854-1631-4C95-8CF2-1D32A0A55821}"
+  DTS:VersionBuild="184"
+  DTS:VersionGUID="{340D7B8D-E181-404B-90DA-B30B0534A037}"
   DTS:LastModifiedProductVersion="11.0.2100.60"
   DTS:LocaleID="1033"
   DTS:ObjectName="Package"
@@ -163,7 +163,7 @@
         DTS:Name="ConnectionString">@[$Package::db_cs]</DTS:PropertyExpression>
       <DTS:ObjectData>
         <DTS:ConnectionManager
-          DTS:ConnectionString="Data Source=EL-CP2-SQL-TEST\capspay;Initial Catalog=Caps_Pay_Payroll_Test;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;" />
+          DTS:ConnectionString="Data Source=EL-DB-01\CAPSPAY;Initial Catalog=Caps_Pay_Payroll_Prod;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;" />
       </DTS:ObjectData>
     </DTS:ConnectionManager>
     <DTS:ConnectionManager
@@ -180,7 +180,6 @@
           DTS:HeaderRowDelimiter="_x000D__x000A_"
           DTS:ColumnNamesInFirstDataRow="True"
           DTS:RowDelimiter=""
-          DTS:DataRowsToSkip="1"
           DTS:TextQualifier="_x003C_none_x003E_"
           DTS:CodePage="1252"
           DTS:ConnectionString="\\colodata\sftp\capsbai\.csv">
@@ -192,7 +191,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="&quot;As Of&quot;"
-              DTS:DTSID="{A22D4496-333A-4022-B496-9CDF80881A27}"
+              DTS:DTSID="{55951135-0BA7-4B0C-AFE5-3B299054B6F7}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -201,7 +200,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="&quot;Customer Reference&quot;"
-              DTS:DTSID="{4FFE7407-D63C-4F61-9C57-C61894FA07EB}"
+              DTS:DTSID="{9B45D4BB-E09B-4CA2-8026-14EE00A852AB}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -210,7 +209,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="&quot;Amount&quot;"
-              DTS:DTSID="{5063879B-43D0-4DD8-AA3F-AC441BDB411A}"
+              DTS:DTSID="{C1E6C243-8352-43B8-B3FD-93FB0C68FFE5}"
               DTS:CreationName="" />
             <DTS:FlatFileColumn
               DTS:ColumnType="Delimited"
@@ -219,7 +218,7 @@
               DTS:DataType="129"
               DTS:TextQualified="True"
               DTS:ObjectName="&quot;Account&quot;"
-              DTS:DTSID="{B10743AC-62DA-4A70-BE04-FE70011F3B9D}"
+              DTS:DTSID="{75E5AAA7-9642-498F-A7DA-1B0978DC1A57}"
               DTS:CreationName="" />
           </DTS:FlatFileColumns>
         </DTS:ConnectionManager>
@@ -234,7 +233,7 @@
       DTS:CreationName="">
       <DTS:Property
         DTS:Name="ParameterValue"
-        DTS:DataType="8">Data Source=EL-CP2-SQL-TEST\capspay;Initial Catalog=Caps_Pay_Payroll_Test;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;</DTS:Property>
+        DTS:DataType="8">Data Source=EL-DB-01\CAPSPAY;Initial Catalog=Caps_Pay_Payroll_Prod;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;</DTS:Property>
     </DTS:PackageParameter>
     <DTS:PackageParameter
       DTS:DataType="8"
@@ -252,7 +251,7 @@
       DTS:CreationName="">
       <DTS:Property
         DTS:Name="ParameterValue"
-        DTS:DataType="8">sasealu@capspayroll.com;svangara@capspayroll.com</DTS:Property>
+        DTS:DataType="8">jhart@capspayroll.com; dghirard@capspayroll.com; Lena.Kegham@castandcrew.com; DBilka@capspayroll.com;sasealu@capspayroll.com; bpatil@capspayroll.com</DTS:Property>
     </DTS:PackageParameter>
     <DTS:PackageParameter
       DTS:DataType="8"
@@ -388,7 +387,7 @@
       DTS:DTSID="{38B8B1D8-D63B-43E7-8DD4-4914AB3D2048}"
       DTS:CreationName="">
       <DTS:VariableValue
-        DTS:DataType="8">20170322.17</DTS:VariableValue>
+        DTS:DataType="8">20170426.19</DTS:VariableValue>
     </DTS:Variable>
     <DTS:Variable
       DTS:Namespace="User"
@@ -449,9 +448,9 @@
         <DTS:ObjectData>
           <ForEachFileEnumeratorProperties>
             <FEFEProperty
-              Folder="\\colodata\SFTP\capsbai" />
+              Folder="\\colodata\sftp\capsbai" />
             <FEFEProperty
-              FileSpec="*20170322.17*.csv" />
+              FileSpec="*20170426.19*.csv" />
             <FEFEProperty
               FileNameRetrievalType="2" />
             <FEFEProperty
@@ -4507,8 +4506,8 @@ and is_deleted=0</property>
         <DTS:ForEachVariableMapping
           DTS:VariableName="User::FileName"
           DTS:ValueIndex="0"
-          DTS:ObjectName="{E8246571-EED2-48C8-938B-EAAA46E0F11D}"
-          DTS:DTSID="{E8246571-EED2-48C8-938B-EAAA46E0F11D}"
+          DTS:ObjectName="{888EA28A-E69E-4F60-8DA3-164D870EE43E}"
+          DTS:DTSID="{888EA28A-E69E-4F60-8DA3-164D870EE43E}"
           DTS:CreationName="" />
       </DTS:ForEachVariableMappings>
     </DTS:Executable>
@@ -4534,8 +4533,8 @@ and is_deleted=0</property>
         <SendMailTask:SendMailTaskData
           SendMailTask:SMTPServer="{7A779DC7-2A71-4CDD-88C2-00F92748F3B0}"
           SendMailTask:From="sqlmail@capspayroll.com"
-          SendMailTask:To="sasealu@capspayroll.com;svangara@capspayroll.com"
-          SendMailTask:Subject="Test: Cleared Checks E-Mail Exception Notification 20170322"
+          SendMailTask:To="jhart@capspayroll.com; dghirard@capspayroll.com; Lena.Kegham@castandcrew.com; DBilka@capspayroll.com;sasealu@capspayroll.com; bpatil@capspayroll.com"
+          SendMailTask:Subject="Test: Cleared Checks E-Mail Exception Notification 20170426"
           SendMailTask:MessageSource="Attached cleared checks exception files." xmlns:SendMailTask="www.microsoft.com/sqlserver/dts/tasks/sendmailtask" />
       </DTS:ObjectData>
     </DTS:Executable>
@@ -4691,7 +4690,7 @@ and is_deleted=0</property>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
             <mssgm:EdgeLabel
-              BoundingBox="3.25,40,16,16"
+              BoundingBox="68.75,73.5,16,16"
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
@@ -5308,7 +5307,7 @@ and is_deleted=0</property>
       <Property>
         <Name>OverwriteParamsSQLProp</Name>
         <Value
-          type="q2:boolean">false</Value>
+          type="q2:string">false</Value>
       </Property>
       <Property>
         <Name>UsedTableName</Name>
@@ -5318,7 +5317,7 @@ and is_deleted=0</property>
       <Property>
         <Name>TableInfoObjectType</Name>
         <Value
-          type="q4:int">0</Value>
+          type="q4:string">0</Value>
       </Property>
       <Property>
         <Name>DataSourceViewID</Name>
@@ -5473,9 +5472,7 @@ and is_deleted=0</property>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
@@ -5509,9 +5506,7 @@ and is_deleted=0</property>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
@@ -5533,9 +5528,7 @@ and is_deleted=0</property>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
@@ -5563,9 +5556,7 @@ and is_deleted=0</property>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
@@ -5599,9 +5590,7 @@ and is_deleted=0</property>
             </mssgle:Curve>
           </EdgeLayout.Curve>
           <EdgeLayout.Labels>
-            <mssgm:EdgeLabel
-              BoundingBox="0,0,0,0"
-              RelativePosition="Any" />
+            <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
         <EdgeLayout
