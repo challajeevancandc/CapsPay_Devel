@@ -1,3 +1,11 @@
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [capspay].[rp_ap_interface_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
@@ -11,15 +19,15 @@ CREATE PROCEDURE [capspay].[rp_ap_interface_to_oracle] (@P_Office_Id_From       
                                                    @P_Batch_Id_To           INT,
                                                    @P_Invoice_Date_From     DATE,
                                                    @P_Invoice_Date_To       DATE,
-													@P_Check_Date_From DATE ,
-													@P_Check_Date_To DATE ,
+  												   @P_Check_Date_From DATE ,
+												   @P_Check_Date_To DATE ,
                                                    @P_Invoice_State         SMALLINT,--  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
                                                    @P_Order_By              VARCHAR(100),
                                                    @P_Eor_Id                TINYINT,
                                                    @P_User_Id               INT)
 AS
   BEGIN
-  /* #2818: AP Interface Capspay to Oracle Automation */
+ 
        DECLARE @P_Work_Start_Date_From  DATE,  
 		@P_Work_Start_Date_To    DATE;
 
@@ -29,54 +37,6 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      /*
-
-
-DECLARE @RC int
-DECLARE @P_Office_Id_From int
-DECLARE @P_Client_Name_From varchar(100)
-DECLARE @P_Client_Name_To varchar(100)
-DECLARE @P_Proj_Name_From varchar(100)
-DECLARE @P_Proj_Name_To varchar(100)
-DECLARE @P_Invoice_Group_Id_From int
-DECLARE @P_Invoice_Group_Id_To int
-DECLARE @P_Invoice_Number_From bigint = 1000662854; -- 1000663512
-DECLARE @P_Invoice_Number_To bigint = 1000662854; -- 1000663512
-DECLARE @P_Batch_Id_From int
-DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date = '2017-03-19'; -- = '2016-12-01' -- '2017-01-03' -- '2016-12-01'
-DECLARE @P_Invoice_Date_To date = '2017-03-25' -- = '2016-12-07' -- '2017-01-03' -- '2016-12-07'
-DECLARE @P_Check_Date_From date
-DECLARE @P_Check_Date_To date
-DECLARE @P_Invoice_State smallint
-DECLARE @P_Order_By varchar(100)
-DECLARE @P_Eor_Id tinyint = 1
-DECLARE @P_User_Id int = 707
-
-EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle] 
-   @P_Office_Id_From
-  ,@P_Client_Name_From
-  ,@P_Client_Name_To
-  ,@P_Proj_Name_From
-  ,@P_Proj_Name_To
-  ,@P_Invoice_Group_Id_From
-  ,@P_Invoice_Group_Id_To
-  ,@P_Invoice_Number_From
-  ,@P_Invoice_Number_To
-  ,@P_Batch_Id_From
-  ,@P_Batch_Id_To
-  ,@P_Invoice_Date_From
-  ,@P_Invoice_Date_To
-  ,@P_Check_Date_From
-  ,@P_Check_Date_To
-  ,@P_Invoice_State
-  ,@P_Order_By
-  ,@P_Eor_Id
-  ,@P_User_Id
-GO
-
-     
-      */
       CREATE TABLE #rp_invoice
         (
            [accountmate_db]            [VARCHAR](45) NULL,
@@ -293,6 +253,7 @@ GO
 											and d.amount != 0
   JOIN   Capspay.Pr_Deduction_Type dt ON d.deduction_type_id = dt.deduction_type_id
                                          AND dt.is_deleted = 0
+										 AND dt.Is_Send_To_Ap = 1
   JOIN   [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] mtf on d.eor_employee_minor_trust_fund_id = mtf.eor_employee_minor_trust_fund_id
 	and mtf.is_deleted = 0
   UNION ALL
@@ -342,18 +303,18 @@ GO
 	#rp_invoice.invoice_group = ig.invoice_group_id,
 	#rp_invoice.am_customer_num = cli.am_customer_num,
 	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = proj.Proj_Name, 
-	#rp_invoice.Client_Name = cli.client_name,
-	#rp_invoice.remit_Process_Center_Name = office.[Process_Center_Name],
+	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
+	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
+	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
 	#rp_invoice.client_type = ct.client_type , 
 	#rp_invoice.TYPE = CASE WHEN #rp_invoice.tc_fringe_id IS NOT NULL THEN 'PEN' WHEN #rp_invoice.eor_employee_minor_trust_fund_id IS NOT NULL THEN 'TRUST' WHEN #rp_invoice.ps_eor_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_workers_comp_id IS NOT NULL THEN 'WC' WHEN #rp_invoice.eor_employee_garnishment_id IS NOT NULL THEN 'GARN' WHEN #rp_invoice.timecard_deduction_id IS NOT NULL THEN 'DED' WHEN #rp_invoice.ps_deduction_id IS NOT NULL THEN 'DED' WHEN eor_employee_deduction_id IS NOT NULL THEN 'DED' END,
 	#rp_invoice.Employee_Name = CONCAT(eem.last_name, ' ', eem.first_name),
 	#rp_invoice.SSN = eem.ssn,
-	#rp_invoice.Vendor_No = COALESCE(vend.[Am_Vendor_No], ''),
-	#rp_invoice.Vendor_Name = COALESCE(vend.[Vendor_Name], ''),
-	#rp_invoice.Vendor_No2 = COALESCE(vend2.[Am_Vendor_No], ''),
-	#rp_invoice.Vendor_Name2= COALESCE(vend2.[Vendor_Name], ''),
-	#rp_invoice.Additional_Info = COALESCE(mtf.[Account_Number], ''),
+	#rp_invoice.Vendor_No = left(COALESCE(vend.[Am_Vendor_No], ''), 15),
+	#rp_invoice.Vendor_Name = LEFT(COALESCE(vend.[Vendor_Name], ''), 50),
+	#rp_invoice.Vendor_No2 = left(COALESCE(vend2.[Am_Vendor_No], ''), 15),
+	#rp_invoice.Vendor_Name2= LEFT(COALESCE(vend2.[Vendor_Name], ''), 50),
+	#rp_invoice.Additional_Info = LEFT(COALESCE(mtf.[Account_Number], ''), 50),
 	#rp_invoice.State = COALESCE(mtf.[State], ''),
 	#rp_invoice.Lia_Gl_Acct = COALESCE(gl.[Gl_Acct], ''),
 	#rp_invoice.Exp_Gl_Acct = COALESCE(gl.[Gl_Acct], '')
@@ -447,6 +408,7 @@ GO
 											and d.amount != 0
   JOIN   Capspay.Pr_Deduction_Type dt ON d.deduction_type_id = dt.deduction_type_id
                                          AND dt.is_deleted = 0
+										 AND dt.Is_Send_To_AP = 1
   JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn on d.[Eor_Employee_Garnishment_Id] = garn.[Eor_Employee_Garnishment_Id]
 	and garn.is_deleted = 0
   UNION ALL
@@ -496,18 +458,18 @@ GO
 	#rp_invoice.invoice_group = ig.invoice_group_id,
 	#rp_invoice.am_customer_num = cli.am_customer_num,
 	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = proj.Proj_Name, 
-	#rp_invoice.Client_Name = cli.client_name,
-	#rp_invoice.remit_Process_Center_Name = office.[Process_Center_Name],
+	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
+	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
+	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
 	#rp_invoice.client_type = ct.client_type , 
 	#rp_invoice.TYPE = CASE WHEN #rp_invoice.tc_fringe_id IS NOT NULL THEN 'PEN' WHEN #rp_invoice.eor_employee_minor_trust_fund_id IS NOT NULL THEN 'TRUST' WHEN #rp_invoice.ps_eor_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_workers_comp_id IS NOT NULL THEN 'WC' WHEN #rp_invoice.eor_employee_garnishment_id IS NOT NULL THEN 'GARN' WHEN #rp_invoice.timecard_deduction_id IS NOT NULL THEN 'DED' WHEN #rp_invoice.ps_deduction_id IS NOT NULL THEN 'DED' WHEN eor_employee_deduction_id IS NOT NULL THEN 'DED' END,
 	#rp_invoice.Employee_Name = CONCAT(eem.last_name, ' ', eem.first_name),
 	#rp_invoice.SSN = eem.ssn,
-	#rp_invoice.Vendor_No = COALESCE(vend.[Am_Vendor_No], ''),
-	#rp_invoice.Vendor_Name = COALESCE(vend.[Vendor_Name], ''),
-	#rp_invoice.Vendor_No2 = COALESCE(gt.garnishment_type, ''),
-	#rp_invoice.Vendor_Name2= COALESCE('', ''),
-	#rp_invoice.Additional_Info = COALESCE(garn.[Case_Identifier], garn.[Identifier], garn.[Account_Number], garn.[Employee_Ganishment_Description],  garn.[Doc_Id], garn.[Order_Identifier],  ''),
+	#rp_invoice.Vendor_No = left(COALESCE(vend.[Am_Vendor_No], ''), 15),
+	#rp_invoice.Vendor_Name = LEFT(COALESCE(vend.[Vendor_Name], ''), 50),
+	#rp_invoice.Vendor_No2 = left(COALESCE(gt.garnishment_type, ''), 15),
+	#rp_invoice.Vendor_Name2= LEFT(COALESCE('', ''), 50),
+	#rp_invoice.Additional_Info = LEFT(COALESCE(garn.[Case_Identifier], garn.[Identifier], garn.[Account_Number], garn.[Employee_Ganishment_Description],  garn.[Doc_Id], garn.[Order_Identifier],  ''), 50),
 	#rp_invoice.State = COALESCE(garn.[State], ''),
 	#rp_invoice.Lia_Gl_Acct = COALESCE(gt.[Gl_Acct], ''),
 	#rp_invoice.Exp_Gl_Acct = COALESCE('', '')
@@ -629,15 +591,15 @@ GO
 	#rp_invoice.CC_Project = proj.CC_Project,
 	#rp_invoice.am_customer_num = cli.am_customer_num,
 	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = proj.Proj_Name, 
-	#rp_invoice.Client_Name = cli.client_name,
-	#rp_invoice.remit_Process_Center_Name = office.[Process_Center_Name],
+	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
+	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
+	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
 	#rp_invoice.client_type = ct.client_type , 
 	#rp_invoice.Employee_Name = '',
 	#rp_invoice.SSN = '',
-	#rp_invoice.Vendor_No = COALESCE('', ''),
-	#rp_invoice.Vendor_No2 = COALESCE('', ''),
-	#rp_invoice.Vendor_Name2= COALESCE('', '')
+	#rp_invoice.Vendor_No = left(COALESCE('', ''), 15),
+	#rp_invoice.Vendor_No2 = left(COALESCE('', ''), 15),
+	#rp_invoice.Vendor_Name2= LEFT(COALESCE('', ''), 50)
 	FROM #rp_invoice
 	JOIN CapsPay.pr_invoice_group ig
 	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
@@ -716,6 +678,7 @@ GO
 											and d.amount != 0
   JOIN   Capspay.Pr_Deduction_Type dt ON d.deduction_type_id = dt.deduction_type_id
                                          AND dt.is_deleted = 0
+										 AND dt.Is_Send_To_AP = 1
   JOIN   [CapsPay].[Eo_Eor_Employee_Deduction] eed on eed.[Eor_Employee_Deduction_Id] = d.[Eor_Employee_Deduction_Id]
 	and eed.is_deleted = 0
   JOIN [CapsPay].Pr_Deduction_Class dc on dt.Deduction_Class_Id = dc.Deduction_Class_Id
@@ -771,6 +734,7 @@ SELECT DISTINCT ig.eor_id,
 											and d.amount != 0
   JOIN   Capspay.Pr_Deduction_Type dt ON d.deduction_type_id = dt.deduction_type_id
                                          AND dt.is_deleted = 0
+										 AND dt.Is_Send_To_AP = 1
   JOIN [CapsPay].[Hg_Contract] con
 	on tch.contract_id = con.contract_id
 		and con.is_deleted = 0
@@ -793,8 +757,8 @@ SELECT DISTINCT ig.eor_id,
 		exp_gl_acct, employee_name, ssn, Additional_Info, state)
    SELECT eor_id, invoice_group_id, invoice_group_id, invoice_num, MIN(pay_sheet_id), MIN(eor_employee_id), 
 		MIN(check_number), MIN(timecard_deduction_id), MIN(ps_deduction_id), MIN([Eor_Employee_Deduction_Id]) , SUM(amount), 
-		'DED', deduction_type, deduction_type_description, union_id, union_description, 
-		gl_acct_debit, '', '', '', Contract_Name, ''
+		'DED', left(deduction_type, 15), LEFT(deduction_type_description, 50), left(union_id, 15), LEFT(union_description, 50), 
+		gl_acct_debit, '', '', '', LEFT(Contract_Name, 50), ''
    FROM #tmp_detail_ded group by eor_id, invoice_group_id, invoice_num, deduction_type, deduction_type_description, union_id, union_description, gl_acct_debit, Contract_Name;
 
 
@@ -807,9 +771,9 @@ SELECT DISTINCT ig.eor_id,
 	#rp_invoice.CC_Project = proj.CC_Project,
 	#rp_invoice.am_customer_num = cli.am_customer_num,
 	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = proj.Proj_Name, 
-	#rp_invoice.Client_Name = cli.client_name,
-	#rp_invoice.remit_Process_Center_Name = office.[Process_Center_Name],
+	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
+	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
+	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
 	#rp_invoice.client_type = ct.client_type , 
 	#rp_invoice.Employee_Name = '',
 	#rp_invoice.SSN = ''
@@ -929,9 +893,9 @@ SELECT DISTINCT ig.eor_id,
 	#rp_invoice.CC_Project = proj.CC_Project,
 	#rp_invoice.am_customer_num = cli.am_customer_num,
 	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = proj.Proj_Name, 
-	#rp_invoice.Client_Name = cli.client_name,
-	#rp_invoice.remit_Process_Center_Name = office.[Process_Center_Name],
+	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
+	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
+	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
 	#rp_invoice.client_type = ct.client_type , 
 	#rp_invoice.SSN = ''
 	FROM #rp_invoice
@@ -1008,6 +972,27 @@ SELECT DISTINCT ig.eor_id,
 	ON agg.Pay_Sheet_Id = #rp_invoice.pay_sheet_id;
 
 
+      IF OBJECT_ID('tempdb.dbo.zzz_rp_ap_to_oracle_out') IS NOT NULL
+        DROP TABLE tempdb.dbo.zzz_rp_ap_to_oracle_out
+
+	  IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'zzz_rp_ap_to_oracle_out')
+			DROP TABLE dbo.zzz_rp_ap_to_oracle_out
+
+
+
+    UPDATE #rp_invoice 
+		SET Proj_Name = REPLACE(REPLACE(Proj_Name, '''', ''), '"', ''),
+			Client_Name = REPLACE(REPLACE(Client_Name, '''', ''), '"', ''),
+			remit_Process_Center_Name = REPLACE(REPLACE(remit_Process_Center_Name, '''', ''), '"', ''),
+			Employee_Name = REPLACE(REPLACE(Employee_Name, '''', ''), '"', ''),
+			Vendor_No = REPLACE(REPLACE(Vendor_No, '''', ''), '"', ''),
+			Vendor_No2 = REPLACE(REPLACE(Vendor_No2, '''', ''), '"', ''),
+			Vendor_Name = REPLACE(REPLACE(Vendor_Name, '''', ''), '"', ''),
+			Vendor_Name2 = REPLACE(REPLACE(Vendor_Name2, '''', ''), '"', ''),
+			Additional_Info = REPLACE(REPLACE(Additional_Info, '''', ''), '"', '');
+
+
+
     SELECT accountmate_db,
 	invoice_num AS [INVOICE#],
 	AR_Date,
@@ -1035,8 +1020,8 @@ SELECT DISTINCT ig.eor_id,
 	Lia_Gl_Acct,
 	Exp_Gl_Acct
 	FROM #rp_invoice 
-	WHERE cc_prodco is not null  and cc_project is not null
+	WHERE
+		ISNULL(Amount, 0) != 0
 	ORDER BY invoice_num, vendor_no2, vendor_no, vendor_name
-
 
 END
