@@ -1,16 +1,14 @@
 SET ANSI_NULLS ON
-
 GO
-
 SET QUOTED_IDENTIFIER ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalize      BIT,
                                                  @P_User_Id          INT,
                                                  @P_Return_Code      INT OUTPUT,
-                                                 @P_Error_Message    VARCHAR(255) OUTPUT
+                                                 @P_Error_Message    VARCHAR(255) OUTPUT,
+									    @P_Is_Check_Printing          INT = 0
 AS
     SET NOCOUNT ON;
 
@@ -33,6 +31,9 @@ AS
       SET @P_Error_Message=''
 
       BEGIN TRY
+	  -- Zero net check with garnishment
+	   IF @P_Is_Check_Printing = 0
+	   BEGIN
           IF OBJECT_ID('tempdb..#tmp_garn_amnts') IS NOT NULL
             DROP TABLE #tmp_garn_amnts;
 
@@ -79,7 +80,8 @@ AS
           WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
                  AND tc_ded.is_deleted = 0
                  AND tc_ded.is_zero_net = 1;
-
+	   
+	   END
           -- POST GTN validations 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
