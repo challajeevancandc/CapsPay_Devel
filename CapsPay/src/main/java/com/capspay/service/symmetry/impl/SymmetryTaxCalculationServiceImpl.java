@@ -835,7 +835,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 						if (cityTaxData != null) {
 							foundOptTax = true; 
-							if ((actualTaxableWages.add(mtdGrossDto.getTaxable())).compareTo(cityTaxData.getTaxLimit()) < 0 || gtnData.getIsQualifiedForDenverTax()== 0) {
+							if ((actualTaxableWages.add(mtdGrossDto.getTaxable())).compareTo(cityTaxData.getTaxLimit()) < 0 || gtnData.getIsQualifiedForDenverTax() == 0) {
 								// current (taxable wages + monthly taxables) wages less than tax limit, then cancel opt tax
 								taxAmount = BigDecimal.ZERO;
 								foundOptTax = false;
@@ -902,8 +902,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			BigDecimal nonTaxableStateWages = BigDecimal.ZERO;
 			
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
-				
-				System.out.println(taxCalculation.getUniqueTaxID());
 				
 				// Don't process if POP & HEAD Taxes. POP and Head taxes are processed separately
 				// OR dont process if eor employee has set up for  - specify SUTA state / Sui resisdent state  
