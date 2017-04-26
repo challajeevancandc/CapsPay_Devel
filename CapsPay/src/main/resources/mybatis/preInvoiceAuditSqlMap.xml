@@ -101,7 +101,7 @@
 	</update>
 	
 	<select id="runPostGtnByInvoiceGroupId" parameterType="java.util.HashMap" statementType="CALLABLE">
-		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId}, #{isFinalized}, #{updateUser}, #{returnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer}, #{errorMessage, mode=INOUT, jdbcType=VARCHAR, javaType=java.lang.String};
+		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId}, #{isFinalized}, #{updateUser}, #{returnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer}, #{errorMessage, mode=INOUT, jdbcType=VARCHAR, javaType=java.lang.String}, #{isCheckPrinting};
 	</select>
 	
 	<select id="runSplitBillingByInvGroup" parameterType="java.util.HashMap" statementType="CALLABLE">
