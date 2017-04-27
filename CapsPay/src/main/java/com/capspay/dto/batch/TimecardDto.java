@@ -63,6 +63,7 @@ public class TimecardDto implements Serializable {
 
 	private Integer isAutoTimeCardRefresh;
 	private Integer isUnlockCommonOccupationPayRates;
+	private String workLocation;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -478,6 +479,14 @@ public class TimecardDto implements Serializable {
 
 	public void setIsUnlockCommonOccupationPayRates(Integer isUnlockCommonOccupationPayRates) {
 		this.isUnlockCommonOccupationPayRates = isUnlockCommonOccupationPayRates;
+	}
+
+	public String getWorkLocation() {
+		return workLocation;
+	}
+
+	public void setWorkLocation(String workLocation) {
+		this.workLocation = workLocation;
 	}
 
 }

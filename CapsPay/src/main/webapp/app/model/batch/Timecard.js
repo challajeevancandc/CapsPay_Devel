@@ -98,6 +98,9 @@ Ext.define('CapsPay.model.batch.Timecard', {
 	}, {
 		name : 'ssn',
 		type : 'string'
+	}, {
+		name : 'workLocation',
+		type : 'string'
 	}]
 
 });
