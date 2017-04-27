@@ -8,6 +8,37 @@ SET ANSI_PADDING ON
 GO
 
 
+IF NOT EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client_Bank')
+BEGIN
+		CREATE TABLE [CapsPay].[Cl_Client_Bank](
+			[Client_Name] [varchar](100) NULL,
+			[Am_Customer_Num] [varchar](15) NULL,
+			[Credit_Terms] [nvarchar](255) NULL,
+			[Bank_Route] [varchar](15) NULL,
+			[Bank_Acct] [varchar](20) NULL,
+			[Acct_Type] [varchar](10) NULL,
+			[Comments] [nvarchar](255) NULL,
+			[Client_Bank_Id] [bigint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+			[Client_Id] [int] NULL,
+			[Is_Deleted] [bit] NULL CONSTRAINT [DF_cl_client_bank_Is_Deleted]  DEFAULT ((0)),
+			[Update_Count] [int] NULL CONSTRAINT [DF_cl_client_bank_Update_Count]  DEFAULT ((0)),
+			[Created_On] [datetime] NULL,
+			[Updated_On] [datetime] NULL,
+			[Updated_By] [int] NULL,
+			[Limit_Amount] [decimal](18, 2) NULL,
+			[Prenote_Status] [varchar](2) NULL,
+			[Prenote_Status_Date] [date] NULL,
+			[Bank_Name] [varchar](45) NULL,
+			[Is_Active] [bit] NULL CONSTRAINT [DF_cl_client_bank_Is_Active]  DEFAULT ((1)),
+			[Sequence] [int] NULL,
+		 CONSTRAINT [PK_cl_client_bank] PRIMARY KEY CLUSTERED 
+		(
+			[Client_Bank_Id] ASC
+		)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+		) ON [PRIMARY]
+END
+GO
+
 IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'CapsPay' AND TABLE_NAME = 'Cl_Client' AND COLUMN_NAME = 'ACH_Debit_Consolidate_To_One_Transaction')
 	ALTER TABLE [CapsPay].[Cl_Client] ADD	[ACH_Debit_Consolidate_To_One_Transaction] [bit] NOT NULL CONSTRAINT [cl_client_ACH_Debit_Consolidate_To_One_Transaction]  DEFAULT ((0))
 
