@@ -133,7 +133,7 @@ SELECT DISTINCT emp.ssn,
        'NONE' AS wkd_contract_id,
        NULL AS htg_union_id,
        NULL AS htg_contract_id,
-       hso.Occ_Code AS occupation_code,
+       CONCAT('+', hso.Occ_Code) AS occupation_code,
        hso.Description AS job_description,
        NULL AS department_code,
        NULL AS hire_state,
@@ -249,7 +249,7 @@ WHERE  cl.Is_Deleted = 0
 	  AND emast.Is_Deleted = 0 
 	  AND eo.Is_Deleted = 0
 	  AND hso.Is_Deleted = 0
-	  AND LEN(hso.Occ_Code) <= 6
+	  AND LEN(hso.Occ_Code) < 6
 	  AND LEN(hso.Description) <= 40
 	  AND cl.Client_Id = 9040
 
