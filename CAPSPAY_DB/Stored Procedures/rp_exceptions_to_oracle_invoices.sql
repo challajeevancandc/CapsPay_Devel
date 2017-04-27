@@ -487,8 +487,8 @@ AS
       IF @Invoice_Exception_Count = 0
         BEGIN
             EXEC Msdb.Dbo.sp_send_dbmail
-              @Recipients = N'dbilka@capspayroll.com;',
-              @Subject = N'(TEST) - Invoice Exception Report',
+              @Recipients = N'InvoiceExceptions@capspayroll.com;',
+              @Subject = N'Invoice Exception Report',
               @Body = '0 new invoice exceptions found',
               @Body_Format = 'text',
               @Profile_Name = 'Exceptions';
@@ -496,8 +496,8 @@ AS
       ELSE
         BEGIN
             EXEC Msdb.Dbo.sp_send_dbmail
-              @Recipients = N'dbilka@capspayroll.com;',
-              @Subject = N'(TEST) Invoice Exception Report - The following invoices have issues',
+              @Recipients = N'InvoiceExceptions@capspayroll.com;',
+              @Subject = N'Invoice Exception Report - The following invoices have issues',
               @Body = @Message_Body,
               @Body_Format = 'text',
               @Query= 'SET NOCOUNT ON; SELECT ##caps_invoice_summary.corp_name, ##caps_invoice_summary.invoice_num, ##caps_invoice_summary.pay_date, ##caps_invoice_summary.caps_amount, ##oracle_invoice_summary.invoice_total FROM ##caps_invoice_summary LEFT JOIN ##oracle_invoice_summary ON ##caps_invoice_summary.invoice_num = ##oracle_invoice_summary.invoice_num WHERE ##caps_invoice_summary.caps_amount != ##oracle_invoice_summary.invoice_total',
