@@ -293,6 +293,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'jobTitle',
 			filterField : true
 		}, {
+			text : 'Location',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'workLocation'
+		}, {
 			text : 'Total Gross',
 			minWidth : 150,
 			align : 'right',
