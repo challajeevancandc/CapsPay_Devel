@@ -10,20 +10,28 @@ CREATE PROCEDURE [CapsPay].[rp_exception_report_to_oracle_invoices] (@P_Invoice_
                                                                      @P_Invoice_Date_To   DATETIME)
 AS
   BEGIN
-      /*      Ticket #2942    */
+      /*      Ticket #2942    
+      exec [CapsPay].[rp_exception_report_to_oracle_invoices] @P_Invoice_Date_From = '2017-02-01',
+                                                                     @P_Invoice_Date_To  = '2017-02-01'
+      */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE
         @Message_Body            VARCHAR(Max),
         @File_Name               VARCHAR(256),
-        @Invoice_Exception_Count BIGINT;
+        @Subject                 VARCHAR(256),
+        @Invoice_Exception_Count BIGINT,
+        @Check_Exception_Count   BIGINT;
 
       IF OBJECT_ID('tempdb..##caps_invoice_detail') IS NOT NULL
         DROP TABLE ##caps_invoice_detail
 
       IF OBJECT_ID('tempdb..##caps_invoice_summary') IS NOT NULL
         DROP TABLE ##caps_invoice_summary
+
+      IF OBJECT_ID('tempdb..##caps_checks') IS NOT NULL
+        DROP TABLE ##caps_checks
 
       IF OBJECT_ID('tempdb..##oracle_invoice_summary') IS NOT NULL
         DROP TABLE ##oracle_invoice_summary
@@ -48,6 +56,26 @@ AS
            invoice_group_id BIGINT,
            invoice_num      BIGINT,
            caps_amount      DECIMAL (18, 2)
+        );
+
+      CREATE TABLE ##caps_checks
+        (
+           pay_date          DATE,
+           office_id         INT,
+           corp_name         VARCHAR(45),
+           payee             VARCHAR(200),
+           check_number      BIGINT,
+           caps_chk_amount   DECIMAL(18, 2),
+           caps_ele_amount   DECIMAL(18, 2),
+           caps_total_amount DECIMAL(18, 2)
+        );
+
+      CREATE TABLE ##oracle_checks
+        (
+           corp_name    VARCHAR(45),
+           pay_date     DATE,
+           check_number BIGINT,
+           net_amount   DECIMAL(18, 2)
         );
 
       CREATE TABLE ##oracle_invoice_summary
@@ -481,39 +509,151 @@ AS
       LEFT JOIN ##oracle_invoice_summary ON ##caps_Invoice_Summary.invoice_num = ##oracle_Invoice_Summary.invoice_num
       WHERE     ##caps_Invoice_Summary.caps_amount != ##oracle_Invoice_Summary.invoice_total
 
+      INSERT INTO ##caps_checks
+      SELECT     chk_min_date.pay_date,
+                 chk_min_date.office_id,
+                 eor.corp_name,
+                 MIN(pay_sht.payee) payee,
+                 pay.check_number,
+                 SUM(CASE
+                       WHEN pay.payment_type = 'C' THEN
+                         COALESCE(pay.amount, '0.00')
+                       ELSE
+                         '0.00'
+                     END) caps_chk_amount,
+                 SUM(CASE
+                       WHEN pay.payment_type = 'D' THEN
+                         COALESCE(pay.amount, '0.00')
+                       ELSE
+                         '0.00'
+                     END) AS caps_ele_amount,
+                 SUM(pay.amount) caps_total_amount
+      FROM       Capspay.Pr_Invoice_Group inv_grp
+      INNER JOIN Capspay.Cl_Client cli ON cli.client_id = inv_grp.client_id
+                                          AND cli.is_deleted = 0
+                                          AND inv_grp.is_deleted = 0
+                                          AND inv_grp.is_error = 0
+                                          AND inv_grp.is_sent_to_accounting = 1
+      INNER JOIN Capspay.Ps_Pay_Sheet pay_sht ON inv_grp.invoice_group_id = pay_sht.invoice_group_id
+                                                 AND pay_sht.is_deleted = 0
+      INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
+                                       AND eor.is_deleted = 0
+      INNER JOIN Capspay.Ps_Payment pay ON pay_sht.pay_sheet_id = pay.pay_sheet_id
+                                           AND pay.is_deleted = 0
+      INNER JOIN (SELECT     MIN(grp.pay_date) AS pay_date,
+                             MIN(grp.office_id) AS Office_Id,
+                             pay.check_number
+                  FROM       Capspay.Ps_Payment pay
+                  INNER JOIN Capspay.Ps_Pay_Sheet sht ON pay.pay_sheet_id = sht.pay_sheet_id
+                                                         AND pay.is_deleted = 0
+                                                         AND sht.is_deleted = 0
+                  INNER JOIN Capspay.Pr_Invoice_Group grp ON sht.invoice_group_id = grp.invoice_group_id
+                                                             AND grp.is_deleted = 0
+                                                             AND grp.is_error = 0
+                                                             AND grp.is_sent_to_accounting = 1
+                  GROUP      BY
+                   pay.check_number) chk_min_date ON pay.check_number = chk_min_date.check_number
+      LEFT JOIN  Capspay.Ps_Payment pay_reiss ON pay.ps_payment_reissue_from_id = pay_reiss.ps_payment_id
+                                                 AND pay_reiss.is_deleted = 0
+      LEFT JOIN  Capspay.Ps_Pay_Sheet pay_sht_reiss ON pay_reiss.pay_sheet_id = pay_sht_reiss.pay_sheet_id
+                                                       AND pay_sht_reiss.is_deleted = 0
+      LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp_reiss ON pay_sht_reiss.invoice_group_id = inv_grp_reiss.invoice_group_id
+                                                           AND inv_grp_reiss.is_deleted = 0
+      WHERE      inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      GROUP      BY
+        chk_min_date.pay_date,
+        chk_min_date.office_id,
+        eor.corp_name,
+        pay.check_number
+
+      INSERT INTO ##oracle_checks
+                  (corp_name,
+                   pay_date,
+                   check_number,
+                   net_amount)
+      SELECT corp_name,
+             pay_date,
+             check_number,
+             SUM(amount) amount
+      FROM   [CapsPay].[Vw_Payroll_Check]
+      WHERE  is_sent_to_accounting = 1
+             AND pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      GROUP  BY
+        corp_name,
+        pay_date,
+        check_number
+
+      SELECT @Check_Exception_Count = COUNT(*)
+      FROM   ##oracle_checks
+      WHERE  net_amount != 0;
+
+      SET @Subject = concat(N'Interface Exceptions ', format(@P_Invoice_Date_From, 'MM-dd-yyyy'));
       SET @Message_Body = concat(@Message_Body, '');
-      SET @File_Name = concat('Interface invoice exceptions ', format(GETDATE(), 'MM-dd-yyyy'), '.csv')
+      SET @File_Name = concat('Interface invoice exceptions ', format(@P_Invoice_Date_From, 'MM-dd-yyyy'), '.csv')
 
       IF @Invoice_Exception_Count = 0
+         AND @Check_Exception_Count = 0
         BEGIN
+            SET @Message_Body = concat(N'0 new invoice exceptions ', CHAR(13), CHAR(10), '0 new check exceptions ');
+
             EXEC Msdb.Dbo.sp_send_dbmail
               @Recipients = N'InvoiceExceptions@capspayroll.com;',
-              @Subject = N'Invoice Exception Report',
-              @Body = '0 new invoice exceptions found',
+              @Subject = @Subject,
+              @Body = @Message_Body,
               @Body_Format = 'text',
               @Profile_Name = 'Exceptions';
         END
-      ELSE
+      ELSE IF @Invoice_Exception_Count > 0
+         AND @Check_Exception_Count = 0
         BEGIN
+            SET @Message_Body = concat(CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), N'0 new check exceptions ');
+
             EXEC Msdb.Dbo.sp_send_dbmail
               @Recipients = N'InvoiceExceptions@capspayroll.com;',
-              @Subject = N'Invoice Exception Report - The following invoices have issues',
+              @Subject = @Subject,
               @Body = @Message_Body,
               @Body_Format = 'text',
-              @Query= 'SET NOCOUNT ON; SELECT ##caps_invoice_summary.corp_name, ##caps_invoice_summary.invoice_num, ##caps_invoice_summary.pay_date, ##caps_invoice_summary.caps_amount, ##oracle_invoice_summary.invoice_total FROM ##caps_invoice_summary LEFT JOIN ##oracle_invoice_summary ON ##caps_invoice_summary.invoice_num = ##oracle_invoice_summary.invoice_num WHERE ##caps_invoice_summary.caps_amount != ##oracle_invoice_summary.invoice_total',
-				@Attach_Query_Result_As_File=1,
-				@Query_Result_Header=0,
-				@Query_Attachment_Filename = @File_Name,
-				@Exclude_Query_Output =1,
-				@Profile_Name = 'Exceptions',
-				@Query_Result_No_Padding= 1;
-			END
+              @Query=
+'SET NOCOUNT ON; SELECT ##caps_invoice_summary.corp_name, ##caps_invoice_summary.invoice_num, ##caps_invoice_summary.pay_date, ##caps_invoice_summary.caps_amount, ##oracle_invoice_summary.invoice_total FROM ##caps_invoice_summary LEFT JOIN ##oracle_invoice_summary ON ##caps_invoice_summary.invoice_num = ##oracle_invoice_summary.invoice_num WHERE ##caps_invoice_summary.caps_amount != ##oracle_invoice_summary.invoice_total'
+    ,
+@Attach_Query_Result_As_File=1,
+@Query_Result_Header=0,
+@Query_Attachment_Filename = @File_Name,
+@Exclude_Query_Output =1,
+@Profile_Name = 'Exceptions',
+@Query_Result_No_Padding= 1;
+END
+ELSE IF @Invoice_Exception_Count = 0
+   AND @Check_Exception_Count > 0
+  BEGIN
+      SET @Message_Body = concat(CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), CONVERT(VARCHAR(Max), @Check_Exception_Count),
+                          N' new check exceptions ');
+
+      EXEC Msdb.Dbo.sp_send_dbmail
+        @Recipients = N'InvoiceExceptions@capspayroll.com;',
+        @Subject = @Subject,
+        @Body = @Message_Body,
+        @Body_Format = 'text',
+        @Query= 'SET NOCOUNT ON; SELECT * FROM ##oracle_checks WHERE amount != 0 ',
+        @Attach_Query_Result_As_File=1,
+        @Query_Result_Header=0,
+        @Query_Attachment_Filename = @File_Name,
+        @Exclude_Query_Output =1,
+        @Profile_Name = 'Exceptions',
+        @Query_Result_No_Padding= 1;
+  END
 
     IF OBJECT_ID('tempdb..##caps_invoice_summary') IS NOT NULL
       DROP TABLE ##caps_invoice_summary
 
     IF OBJECT_ID('tempdb..##caps_invoice_detail') IS NOT NULL
       DROP TABLE ##caps_invoice_detail
+
+    IF OBJECT_ID('tempdb..##caps_checks') IS NOT NULL
+      DROP TABLE ##caps_checks
+
+    IF OBJECT_ID('tempdb..##oracle_checks') IS NOT NULL
+      DROP TABLE ##oracle_checks
 
     IF OBJECT_ID('tempdb..##oracle_invoice_summary') IS NOT NULL
       DROP TABLE ##oracle_invoice_summary
