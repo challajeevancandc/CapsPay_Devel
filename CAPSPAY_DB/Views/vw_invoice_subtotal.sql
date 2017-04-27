@@ -1,11 +1,17 @@
-CREATE VIEW Capspay.Vw_invoice_subtotal
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE VIEW [CapsPay].[vw_invoice_subtotal]
 AS
 -- #2361: AR Automation to Oracle
--- select sum(amount) from Capspay.Vw_invoice_subtotal where invoice_num = 1000657689
--- select * from Capspay.Vw_invoice_subtotal where invoice_num = 1000657968
+-- #2942: Exception Report Automation for Oracle
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+		 inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(tcg.g_gross) AS amount,
@@ -28,12 +34,14 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+		 inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(tcg.expense_amount) AS amount,
@@ -56,12 +64,14 @@ AS
     ig.eor_id,
 	ig.pay_date,
     ig.invoice_group_id,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+		 inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(tcg.other_pay_total_gross) AS amount,
@@ -84,12 +94,14 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+	     inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(f.fringe_amount) AS amount,
@@ -115,12 +127,14 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+	     inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(d.amount) AS amount,
@@ -141,12 +155,14 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+    inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+	     inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(tax.amount) AS amount,
@@ -167,12 +183,14 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+	     inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(fee.amount) AS amount,
@@ -193,12 +211,14 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+	     inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(wc.amount) AS amount,
@@ -219,12 +239,14 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+	     inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(bf.amount) AS amount,
@@ -243,12 +265,14 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+		 inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          SUM(bb.amount) AS amount,
@@ -267,6 +291,7 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
   UNION ALL
@@ -274,6 +299,7 @@ AS
   SELECT ig.eor_id,
          ig.invoice_group_id,
 		 ig.pay_date,
+		 inv.invoice_id,
          inv.invoice_num,
          ba.batch_id,
          -SUM(ISNULL(bd.Calc_Rate, 0)) AS amount,
@@ -292,11 +318,10 @@ AS
     ig.eor_id,
     ig.invoice_group_id,
 	ig.pay_date,
+	inv.invoice_id,
     inv.invoice_num,
     ba.batch_id
 
-
-
-
+GO
 
 
