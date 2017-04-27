@@ -87,7 +87,7 @@ AS
   JOIN   Capspay.Tc_Timecard_Header tch ON tch.batch_id = ba.batch_id
                                            AND tch.is_deleted = 0
   JOIN   Capspay.Tc_Other_Pay tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                     AND tch.is_deleted = 0
+                                     AND tcg.is_deleted = 0
   JOIN   Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                    AND pt.is_deleted = 0
   GROUP  BY
