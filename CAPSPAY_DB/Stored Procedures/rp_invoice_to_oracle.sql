@@ -135,6 +135,9 @@ AS
       IF OBJECT_ID('tempdb..tmpKeys3') IS NOT NULL
         DROP TABLE Tmpkeys3
 
+      IF OBJECT_ID('tempdb..#tmpKeysIG') IS NOT NULL
+        DROP TABLE #tmpkeysIG
+
       IF OBJECT_ID('tempdb..#tmpTotals') IS NOT NULL
         DROP TABLE #tmptotals
 
@@ -2995,6 +2998,54 @@ AS
         gt.gl_acct,
         #tmpkeys.invoice_group_id;
 
+
+      INSERT INTO #tmptx
+                  (invoice_id,
+                   batch_id,
+                   category,
+                   category_order,
+                   pay_card_id,
+                   timecard_header_id,
+                   item_type,
+                   item_code,
+                   item_description,
+                   sort_order,
+                   billed_on,
+                   item_amount,
+                   gl_account,
+                   gl_acct_deduction)
+      SELECT     MAX(#tmpkeys.invoice_id) AS invoice_id,
+                 0 AS batch_id,
+                 '92' AS category,
+                 1 AS category_order,
+                 0 AS Pay_Card_Id,
+                 0 AS Timecard_Header_Id,
+                 LEFT('GL', 50) AS item_type,
+                 LEFT(MAX(gt.garnishment_type), 50) AS item_code,
+                 LEFT(concat('Garnishment - ', MAX(gt.garnishment_type_description)), 50) AS item_description,
+                 '01' AS sort_order,
+                 SUM(isnull(ded.amount, 0)) AS billed_on,
+                 (isnull(ROUND(SUM(isnull(ded.amount, 0)), 2), 0)) AS item_amount,
+                 LEFT(gt.gl_acct, 20) AS gl_acct_deduction,
+                 LEFT(gt.gl_acct, 20) AS gl_acct_deduction
+      FROM       #tmpkeys (Nolock)
+      JOIN       [CapsPay].Ps_Pay_Sheet ps (Nolock) ON #tmpkeys.invoice_group_id = ps.invoice_group_id
+                                                       AND ps.is_deleted = 0
+      INNER JOIN [CapsPay].Eo_Eor_Employee_Garnishment_credit ded (Nolock) ON ded.pay_sheet_id = ps.pay_sheet_id
+                                                                       AND ded.is_deleted = 0
+      INNER JOIN [CapsPay].Eo_Eor_Employee_Garnishment eeg (Nolock) ON ded.eor_employee_garnishment_id = eeg.eor_employee_garnishment_id
+                                                                       AND eeg.is_deleted = 0
+      INNER JOIN [CapsPay].Pr_Garnishment_Type gt ON eeg.garnishment_type_id = gt.garnishment_type_id
+                                                     AND gt.is_deleted = 0
+      GROUP      BY
+        gt.garnishment_type,
+        gt.gl_acct,
+        #tmpkeys.invoice_group_id;
+
+
+
+
+
       INSERT INTO #tmptx
                   (invoice_id,
                    batch_id,
@@ -3039,6 +3090,8 @@ AS
 
   /* end payroll checks */
       /* begin net pay from payroll checks */
+	  SELECT invoice_group_id, MIN(invoice_id) invoice_id INTO #tmpKeysIG FROM #tmpKeys GROUP BY invoice_group_id;
+
       INSERT INTO #tmptx
                   (invoice_id,
                    batch_id,
@@ -3082,7 +3135,7 @@ AS
                  '' AS rate_type,
                  -(ROUND(isnull(SUM(isnull(chk.amount, 0)), 0), 2)) AS item_amount,
                  '' AS tax_state
-      FROM       #tmpkeys
+      FROM       #tmpKeysIG #tmpkeys
       INNER JOIN Capspay.Pr_Invoice_Group ig ON #tmpkeys.invoice_group_id = ig.invoice_group_id
                                                 AND ig.is_deleted = 0
       --INNER JOIN Capspay.Pa_Batch batch ON #tmpkeys.invoice_id = batch.invoice_id
@@ -3483,12 +3536,17 @@ AS
       FROM   #tmpTxOut
 	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
 
+
+
       -- Temp tables
       IF OBJECT_ID('tempdb..#rp_invoice_to_am') IS NOT NULL
         DROP TABLE #tmpkeys
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys
+
+      IF OBJECT_ID('tempdb..#tmpKeysIG') IS NOT NULL
+        DROP TABLE #tmpkeysIG
 
       IF OBJECT_ID('tempdb..#tmpKeys2') IS NOT NULL
         DROP TABLE #tmpkeys2
