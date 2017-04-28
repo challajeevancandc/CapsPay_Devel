@@ -440,6 +440,34 @@ AS
   JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn on d.[Eor_Employee_Garnishment_Id] = garn.[Eor_Employee_Garnishment_Id]
 	and garn.is_deleted = 0
 	and d.is_not_taken = 0
+  UNION ALL
+  SELECT DISTINCT ig.eor_id,
+         ig.invoice_group_id,
+     	 ps.pay_sheet_id,
+		 ps.eor_employee_id,
+		 ps.check_number,
+		 -1 as timecard_deduction_id,
+		 d.[Eor_Employee_Garnishment_Credit_Id] as ps_deduction_id,
+		 d.[Eor_Employee_Garnishment_Id],
+         -d.amount AS amount
+  FROM   #tmpKeys k
+  JOIN Capspay.Pr_Invoice_Group ig
+	ON k.invoice_group_id = ig.invoice_group_id
+	AND ig.is_deleted = 0
+  JOIN   Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                   AND ig.is_deleted = 0
+                                   AND inv.is_deleted = 0
+  JOIN   Capspay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+                                AND ba.is_deleted = 0
+  JOIN   Capspay.Tc_Timecard_Header tch ON tch.batch_id = ba.batch_id
+                                           AND tch.is_deleted = 0
+  JOIN   CapsPay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+											AND ps.is_deleted = 0
+  JOIN   Capspay.[Eo_Eor_Employee_Garnishment_Credit] d ON tch.pay_sheet_id = d.pay_sheet_id
+                                   AND d.is_deleted = 0
+								   and d.amount != 0
+  JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn on d.[Eor_Employee_Garnishment_Id] = garn.[Eor_Employee_Garnishment_Id]
+	and garn.is_deleted = 0
 	) detail
    ORDER BY invoice_group_id, check_number
 
@@ -635,6 +663,10 @@ AS
 
 /* begin deductions */
 
+
+
+/*
+
   SELECT *
   INTO #tmp_detail_ded
   FROM
@@ -657,8 +689,7 @@ AS
 		 dt.gl_acct_debit,
 		 dt.gl_acct_credit,
 		 ISNULL(ul.Union_Id, SPACE(20)) AS union_id,
-		 ISNULL(ul.description, SPACE(255)) as union_description,
-		 con.Contract_Name
+		 ISNULL(ul.description, SPACE(255)) as union_description
   FROM   #tmpKeys k
   JOIN Capspay.Pr_Invoice_Group ig
 	ON k.invoice_group_id = ig.invoice_group_id
@@ -748,6 +779,152 @@ SELECT DISTINCT ig.eor_id,
 	and ul.is_deleted = 0
 	) detail
    ORDER BY invoice_group_id, check_number
+*/
+
+
+  SELECT *
+  INTO #tmp_detail_ded
+  FROM
+  (
+  SELECT DISTINCT ig.eor_id,
+         ig.invoice_group_id,
+		 inv.invoice_num,
+		 ps.pay_sheet_id,
+		 ps.eor_employee_id,
+		 ps.check_number,
+		 d.timecard_deduction_id,
+		 -1 as ps_deduction_id,
+		 d.[Eor_Employee_Deduction_Id],
+         d.amount AS amount,
+		 dt.deduction_type as deduction_type,
+		 dt.short_description as deduction_type_short_description,
+		 dt.description as deduction_type_description,
+--		 dc.description as deduction_class_description,
+		 dt.gl_acct,
+		 dt.gl_acct_debit,
+		 dt.gl_acct_credit,
+--		 ISNULL(ul.Union_Id, SPACE(20)) AS union_id,
+--		 ISNULL(ul.description, SPACE(255)) as union_description,
+--		 con.Contract_Name
+		 SPACE(20) AS union_id,
+		 SPACE(255) AS union_description,
+		 SPACE(128) AS Contract_Name,
+		 d.union_contract_deduction_id,
+		 d.eor_employee_garnishment_id,
+		 d.eor_employee_minor_trust_fund_id
+  FROM   #tmpKeys k
+  JOIN Capspay.Pr_Invoice_Group ig
+	ON k.invoice_group_id = ig.invoice_group_id
+	AND ig.is_deleted = 0
+  JOIN   Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                   AND ig.is_deleted = 0
+                                   AND inv.is_deleted = 0
+  JOIN   Capspay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+                                AND ba.is_deleted = 0
+  JOIN   Capspay.Tc_Timecard_Header tch ON tch.batch_id = ba.batch_id
+                                           AND tch.is_deleted = 0
+  JOIN   CapsPay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+											AND ps.is_deleted = 0
+  JOIN   Capspay.Tc_Timecard_Deduction d ON tch.timecard_header_id = d.timecard_header_id
+                                            AND d.is_deleted = 0
+											and d.is_not_taken = 0
+											and d.amount != 0
+  JOIN   Capspay.Pr_Deduction_Type dt ON d.deduction_type_id = dt.deduction_type_id
+                                         AND dt.is_deleted = 0
+										 AND dt.Is_Send_To_AP = 1
+  JOIN   [CapsPay].[Eo_Eor_Employee_Deduction] eed on eed.[Eor_Employee_Deduction_Id] = d.[Eor_Employee_Deduction_Id]
+	and eed.is_deleted = 0
+ -- JOIN [CapsPay].Pr_Deduction_Class dc on dt.Deduction_Class_Id = dc.Deduction_Class_Id
+	--and dc.is_deleted = 0
+ -- JOIN [CapsPay].[Hg_Union_Contract_Deduction] ucd
+	--on d.union_contract_deduction_id = ucd.union_contract_deduction_id
+	--AND ucd.is_deleted = 0
+ -- JOIN [CapsPay].[Ax_Union_Local] ul
+	--ON ul.Union_Local_Id = tch.Union_Local_Id
+	--AND ul.is_deleted = 0
+ -- JOIN [CapsPay].[Hg_Union_Contract] uc
+	--ON uc.union_contract_id = ucd.union_contract_id
+ -- JOIN [CapsPay].[Hg_Contract] con
+	--on uc.contract_id = con.contract_id
+	--	and con.is_deleted = 0
+   UNION ALL
+SELECT DISTINCT ig.eor_id,
+         ig.invoice_group_id,
+		 inv.invoice_num,
+		 ps.pay_sheet_id,
+		 ps.eor_employee_id,
+		 ps.check_number,
+		 d.timecard_deduction_id,
+		 -1 as ps_deduction_id,
+		 d.[Eor_Employee_Deduction_Id],
+         d.amount AS amount,
+		 dt.deduction_type as deduction_type,
+		 dt.short_description as deduction_type_short_description,
+		 dt.description as deduction_type_description,
+--		 dc.description as deduction_class_description,
+		 dt.gl_acct,
+		 dt.gl_acct_debit,
+		 dt.gl_acct_credit,
+		 --ul.union_id,
+		 --ul.description as union_description,
+		 --con.contract_name
+		 SPACE(20) AS union_id,
+		 SPACE(255) AS union_description,
+		 SPACE(128) AS Contract_Name,
+		 d.union_contract_deduction_id,
+		 d.eor_employee_garnishment_id,
+		 d.eor_employee_minor_trust_fund_id
+  FROM   #tmpKeys k
+  JOIN Capspay.Pr_Invoice_Group ig
+	ON k.invoice_group_id = ig.invoice_group_id
+	AND ig.is_deleted = 0
+  JOIN   Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                   AND ig.is_deleted = 0
+                                   AND inv.is_deleted = 0
+  JOIN   Capspay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+                                AND ba.is_deleted = 0
+  JOIN   Capspay.Tc_Timecard_Header tch ON tch.batch_id = ba.batch_id
+                                           AND tch.is_deleted = 0
+  JOIN   CapsPay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+											AND ps.is_deleted = 0
+  JOIN   Capspay.Tc_Timecard_Deduction d ON tch.timecard_header_id = d.timecard_header_id
+                                            AND d.is_deleted = 0
+											and d.is_not_taken = 0
+											and d.amount != 0
+  JOIN   Capspay.Pr_Deduction_Type dt ON d.deduction_type_id = dt.deduction_type_id
+                                         AND dt.is_deleted = 0
+										 AND dt.Is_Send_To_AP = 1
+ -- JOIN [CapsPay].[Hg_Contract] con
+	--on tch.contract_id = con.contract_id
+	--	and con.is_deleted = 0
+ -- JOIN [CapsPay].Pr_Deduction_Class dc on dt.Deduction_Class_Id = dc.Deduction_Class_Id
+	--and dc.is_deleted = 0
+ -- JOIN [CapsPay].[Hg_Union_Contract] uc
+	--ON uc.contract_id = con.contract_id
+	--AND uc.is_deleted = 0
+ --  JOIN [CapsPay].[Ax_Union_Local] ul
+	--on uc.union_local_id = ul.union_local_id
+	--and ul.is_deleted = 0
+) detail
+ORDER BY invoice_group_id, check_number
+
+UPDATE d
+SET	d.union_id = ISNULL(ul.union_id, space(20)),
+	d.union_description = ISNULL(ul.[Description], SPACE(255)),
+	d.Contract_Name = ISNULL(hc.contract_name, SPACE(128))
+FROM #tmp_detail_ded d
+JOIN [CapsPay].[Hg_Union_Contract_Deduction] hud
+ON d.[Union_Contract_Deduction_Id] = hud.[Union_Contract_Deduction_Id]
+	AND hud.is_deleted = 0
+JOIN [CapsPay].[Hg_Union_Contract] uc
+	on hud.union_contract_id = uc.union_contract_id
+	and uc.is_deleted = 0
+JOIN [CapsPay].[Hg_Contract] hc
+	on hc.contract_id = uc.contract_id
+	and hc.is_deleted = 0
+JOIN [CapsPay].[Ax_Union_Local] ul
+	on uc.union_local_id = ul.union_local_id
+	and ul.is_deleted = 0
 
 
    
