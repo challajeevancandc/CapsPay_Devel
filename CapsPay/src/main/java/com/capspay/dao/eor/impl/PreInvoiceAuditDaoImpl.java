@@ -201,6 +201,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			params.put("isFinalized", postGtnDto.getIsFinalized());
 			params.put("returnCode", null);
 			params.put("errorMessage", EMPTY_STRING);
+			params.put("isCheckPrinting", postGtnDto.getIsCheckPrinting());
 
 			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPostGtnByInvoiceGroupId", params);
 
