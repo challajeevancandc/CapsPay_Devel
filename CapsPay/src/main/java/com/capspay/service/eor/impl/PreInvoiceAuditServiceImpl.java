@@ -453,6 +453,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setUpdateUser(updateUser);
 			postGtnDto.setProcedureReturnCode(0);
 			postGtnDto.setErrorMessage(EMPTY_STRING);
+			postGtnDto.setIsCheckPrinting(0);
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "PostGtn");
 			postGtnDto = gtnService.runPostGtnByInvoiceGroupId(postGtnDto);
 			

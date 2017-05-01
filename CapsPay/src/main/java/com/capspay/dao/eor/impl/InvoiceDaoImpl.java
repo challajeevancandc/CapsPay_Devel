@@ -149,6 +149,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			params.put("isFinalized", postGtnDto.getIsFinalized());
 			params.put("returnCode", null);
 			params.put("errorMessage", null);
+			params.put("isCheckPrinting", postGtnDto.getIsCheckPrinting());
 			
 			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPostGtnByInvoiceGroupId", params);
 			
