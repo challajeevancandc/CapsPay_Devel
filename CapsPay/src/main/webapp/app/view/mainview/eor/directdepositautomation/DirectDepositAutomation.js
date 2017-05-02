@@ -77,8 +77,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			checkOnly : true,
 			mode : "MULTI",
 			listeners : {
-				select : 'onGridCheckBoxSelect',
-				deselect : 'onGridCheckBoxSelect'
+				selectionchange : 'onGridCheckBoxSelect'
 			}
 		},
 		// for paging
