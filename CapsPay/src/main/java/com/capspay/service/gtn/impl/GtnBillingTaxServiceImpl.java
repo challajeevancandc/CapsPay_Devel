@@ -8,6 +8,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -251,7 +252,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						
 						gtnData.setIsForceSuiOnRes(grossRow.getIsForceSuiOnRes());
 						
-						if (grossRow.getIsForceSuiOnRes() == 1) {
+						if (grossRow.getIsForceSuiOnRes() == 1 &&  StringUtils.isNotBlank(gtnData.getResStateCode()) && GtnConstants.STR_ZERO_ZERO.equalsIgnoreCase(gtnData.getResStateCode())
+								&& GtnConstants.STR_NINTY_NINE.equalsIgnoreCase(gtnData.getResStateCode())) {
 							gtnData.setSutaStateCode(gtnData.getResStateCode());
 						}
 						
