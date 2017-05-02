@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="production_tax_credit" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="756" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" uuid="9932c7d1-169b-4e7b-b349-3e5f4b000f93">
 	<property name="ireport.zoom" value="1.6528925619834718"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="516"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -284,7 +284,7 @@
 					<text><![CDATA[Employer Contrib. to PH&W]]></text>
 				</staticText>
 			</band>
-			<band height="138">
+			<band height="128">
 				<printWhenExpression><![CDATA[$F{AM_cCompany} != null &&
 $F{cworkstate}.equals("SC")]]></printWhenExpression>
 				<image>
@@ -334,132 +334,111 @@ $F{cworkstate}.equals("SC")]]></printWhenExpression>
 					<text><![CDATA[Production Company:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="1ddaec6e-1997-4bad-ac44-6756f474d2d5" x="132" y="73" width="69" height="12"/>
+					<reportElement uuid="1ddaec6e-1997-4bad-ac44-6756f474d2d5" x="132" y="73" width="294" height="12"/>
 					<textElement verticalAlignment="Top">
 						<font fontName="Arial"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{AM_cCompany}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="de1a8f8c-c93a-4ab3-85e4-57d32ad5a54e" x="0" y="85" width="179" height="12"/>
-					<textElement verticalAlignment="Top">
-						<font fontName="Arial" isBold="true"/>
-					</textElement>
-					<text><![CDATA[South Carolina Withholding Number:]]></text>
-				</staticText>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="0af432d1-52cf-407d-a274-ed0a07a640e0" x="179" y="85" width="577" height="12"/>
-					<textElement verticalAlignment="Top">
-						<font fontName="Arial"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{cstateid}]]></textFieldExpression>
-				</textField>
-				<staticText>
-					<reportElement uuid="02fa485b-4def-41ec-8112-5b70817b1aec" x="503" y="101" width="52" height="35"/>
+					<reportElement uuid="02fa485b-4def-41ec-8112-5b70817b1aec" x="507" y="90" width="52" height="35"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="7" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Number of Days Worked on Production]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="bff27c02-d313-436b-a735-15030daee3e1" x="0" y="101" width="95" height="35"/>
+					<reportElement uuid="bff27c02-d313-436b-a735-15030daee3e1" x="0" y="90" width="95" height="35"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Employer of Record]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="ac900597-6597-40f0-8d62-2eb1f097c7a9" x="234" y="101" width="51" height="35"/>
+					<reportElement uuid="ac900597-6597-40f0-8d62-2eb1f097c7a9" x="234" y="90" width="51" height="35"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[FEIN Number (loan-outs)]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="c39accb8-7f17-4726-b511-894a7533b1a2" x="0" y="97" width="756" height="1"/>
+					<reportElement uuid="c39accb8-7f17-4726-b511-894a7533b1a2" x="0" y="86" width="756" height="1"/>
 				</line>
 				<staticText>
-					<reportElement uuid="ad43f93a-d117-45ba-9b3a-31387069b631" x="656" y="101" width="50" height="35"/>
+					<reportElement uuid="ad43f93a-d117-45ba-9b3a-31387069b631" x="660" y="90" width="50" height="35"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Total SC Withholding Paid]]></text>
 				</staticText>
-				<staticText>
-					<reportElement uuid="75c4d7b4-6773-40ac-b92e-8179e7e60dc4" x="706" y="101" width="50" height="35"/>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Rebate Attributable]]></text>
-				</staticText>
 				<line>
-					<reportElement uuid="11e65213-e4b6-45e0-b069-49236244dce0" x="0" y="136" width="756" height="1"/>
+					<reportElement uuid="11e65213-e4b6-45e0-b069-49236244dce0" x="0" y="125" width="756" height="1"/>
 				</line>
 				<staticText>
-					<reportElement uuid="a0f25011-57f2-4096-882d-0dafa45b3329" x="312" y="101" width="55" height="35"/>
+					<reportElement uuid="a0f25011-57f2-4096-882d-0dafa45b3329" x="312" y="90" width="55" height="35"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Job Title]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="fffec076-06a8-488e-8d51-ea1c31a298b6" x="285" y="101" width="27" height="35"/>
+					<reportElement uuid="fffec076-06a8-488e-8d51-ea1c31a298b6" x="285" y="90" width="27" height="35"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Res State]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="d8d670ba-b101-4add-b11d-47ef05596f68" x="555" y="101" width="51" height="35"/>
+					<reportElement uuid="d8d670ba-b101-4add-b11d-47ef05596f68" x="559" y="90" width="51" height="35"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Total SC Gross Wages]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="2d7a7afd-280d-411d-9ede-1482966a005c" x="95" y="101" width="95" height="35"/>
+					<reportElement uuid="2d7a7afd-280d-411d-9ede-1482966a005c" x="95" y="90" width="95" height="35"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Employee Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="6254d1a6-233b-4fd3-a814-dca19306fa59" x="190" y="101" width="44" height="35"/>
+					<reportElement uuid="6254d1a6-233b-4fd3-a814-dca19306fa59" x="190" y="90" width="44" height="35"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[SSN]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="7e4634f3-4471-4574-ada7-fc9ea6773e68" x="367" y="101" width="29" height="35"/>
+					<reportElement uuid="7e4634f3-4471-4574-ada7-fc9ea6773e68" x="367" y="90" width="29" height="35"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Hourly Rate]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="68a047ca-7193-4570-8489-46dbbe0e8d2e" x="396" y="101" width="31" height="35"/>
+					<reportElement uuid="68a047ca-7193-4570-8489-46dbbe0e8d2e" x="399" y="90" width="31" height="35"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Weekly Rate]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="0b037b90-9877-45b2-99ae-9dcc805f6b04" x="427" y="101" width="39" height="35"/>
+					<reportElement uuid="0b037b90-9877-45b2-99ae-9dcc805f6b04" x="431" y="90" width="39" height="35"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Payroll Begin Date]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="204a203b-7797-47f2-92fe-3a3e7c642365" x="466" y="101" width="37" height="35"/>
+					<reportElement uuid="204a203b-7797-47f2-92fe-3a3e7c642365" x="470" y="90" width="37" height="35"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Last Date Worked]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="0a94d4fd-ace0-4af8-8454-d4171757a6e1" x="606" y="101" width="50" height="35"/>
+					<reportElement uuid="0a94d4fd-ace0-4af8-8454-d4171757a6e1" x="610" y="90" width="50" height="35"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
