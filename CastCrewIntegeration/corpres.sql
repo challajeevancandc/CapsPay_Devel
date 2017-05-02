@@ -12,7 +12,7 @@ INSERT INTO dbo.corpres
           TIME_ENTERED,
           IN_USE
         )
-SELECT Concat(Substring(eocc.Fed_Id, 0, 3), '-', Substring(eocc.Fed_Id, 3, Len(eocc.Fed_Id))) AS tax_id_number,
+SELECT DISTINCT CONCAT(Substring(eocc.Fed_Id, 0, 3), '-', Substring(eocc.Fed_Id, 3, Len(eocc.Fed_Id))) AS tax_id_number,
        eocs.State                                                                             AS STATE,
        eocs.State_Registration_Id                                                             AS STATE_ID_NUMBER,
        Upper(Format(eocs.Updated_On, 'MM/dd/yyyy'))                                            VALIDATE_DATE,

@@ -3,7 +3,7 @@ IF Object_id('tempdb..#zz_corp') IS NOT NULL
   
 DELETE FROM dbo.corp;
 
-SELECT 
+SELECT DISTINCT
        CONCAT(SUBSTRING(loc.Fed_Id, 0, 3), '-',  SUBSTRING(loc.Fed_Id, 3, LEN(loc.Fed_Id)))                      AS tax_id_number,
        loc.Corp_Name                    AS NAME,
        loc.Addr_Line_1                  AS address_line_1,
