@@ -48,7 +48,7 @@ SELECT *,
        Dense_rank()
          OVER(
            Partition BY ssn
-           ORDER BY date_entered DESC, time_entered DESC) AS rowid
+           ORDER BY date_entered, time_entered) AS rowid
 INTO   #zz_altaddr_final
 FROM   #zz_altaddr;
 
