@@ -98,7 +98,6 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			Helper.showMessage('Error', 'Effective Date must be selected.', null, Ext.MessageBox.ERROR);
 			return;
 		}
-
 		if (selectedRecords.length == 0) {
 			Helper.showMessage('Error', 'No Checks have been selected.', null, Ext.MessageBox.ERROR);
 			return;
@@ -145,7 +144,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 						fn : function(btn) {
 							if (btn === 'ok') {
 								me.onBankSelect();
-								me.lookupReference('effectiveDate').setValue('');
+								me.lookupReference('effectiveDate').setValue(new Date());
 							} else {
 								return;
 							}
@@ -162,8 +161,6 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});

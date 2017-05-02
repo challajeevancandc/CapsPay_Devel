@@ -101,7 +101,6 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			Helper.showMessage('Error', 'Effective Date must be selected.', null, Ext.MessageBox.ERROR);
 			return;
 		}
-
 		if (selectedRecords.length == 0) {
 			Helper.showMessage('Error', 'No Checks have been selected.', null, Ext.MessageBox.ERROR);
 			return;
@@ -211,8 +210,6 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});

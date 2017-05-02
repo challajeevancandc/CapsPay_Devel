@@ -60,6 +60,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 				maxWidth : 200,
 				margin : '0 0 0 10',
 				format : 'Y-m-d',
+				value : new Date(),
 				name : 'effectiveDate',
 				reference : 'effectiveDate'
 			}, {
@@ -77,8 +78,7 @@ Ext.define('CapsPay.view.mainview.eor.positivepayautomation.PositivePayAutomatio
 			checkOnly : true,
 			mode : "MULTI",
 			listeners : {
-				select : 'onGridCheckBoxSelect',
-				deselect : 'onGridCheckBoxSelect'
+				selectionchange : 'onGridCheckBoxSelect'
 			}
 		},
 		// for paging
