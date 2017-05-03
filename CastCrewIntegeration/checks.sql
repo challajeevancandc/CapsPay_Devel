@@ -4,7 +4,7 @@ IF OBJECT_ID('tempdb..#tmp_checks') IS NOT NULL
 SELECT    TOP 1 NULL AS CHECK_SEQUENCE,/*no relevant column found in Capspay, No clue what it is- is this an Auto generated Number ?*/
                 NULL AS CL_EMPLOYER_ID,/*no relevant column found in Capspay, No clue what this field is ?*/
                 'PAI' AS PAYROLL_COMPANY,/*Tempororily hardcoded for Music tours*/
-                NULL AS BANK_CODE,/*Required Column- No default value provided. Need information.*/
+                'PAI' AS BANK_CODE,/*Required Column- as per discussion with Patil, added 'PAI'*/
                 ps.check_number AS CHECK_NUMBER,
                 ps.ssn AS SSN,
                 loc.fed_id AS TAX_ID_NUMBER,/*Need to UnderStand - how to retrieve this*/
@@ -15,7 +15,7 @@ SELECT    TOP 1 NULL AS CHECK_SEQUENCE,/*no relevant column found in Capspay, No
                 UPPER(format(ps.pay_date, 'dd-MMM-yy')) AS DATE_OF_PRINTING,/*Caps Pay doesn't capture timestamp when check printed, currently mapping this field to pay date as this field is mandatory*/
                 UPPER(format(invg.pay_date, 'dd-MMM-yy')) AS PROCESSING_DATE,
                 UPPER(format(invg.pay_date, 'dd-MMM-yy')) AS PAY_DATE,
-                NULL AS EFFECTIVE_DATE,/*Required Column- There is no column relevant to this in Capspay. Need information.*/
+                UPPER(format(invg.pay_date, 'dd-MMM-yy')) AS EFFECTIVE_DATE,/*Required Column- as per discussion with Patil, added UPPER(format(invg.pay_date, 'dd-MMM-yy'))*/
                 YEAR(invg.pay_date) AS PAY_YEAR,
                 DATEPART(Wk, invg.pay_date) AS PAY_WEEK,
                 MONTH(invg.pay_date) AS PAY_MONTH,
@@ -51,7 +51,7 @@ SELECT    TOP 1 NULL AS CHECK_SEQUENCE,/*no relevant column found in Capspay, No
                 NULL AS PRINT_TIME,/*Caps Pay doesn't capture timestamp when check printed*/
                 NULL AS NUM_CONT_FORMS,/**/
                 iif(pp.payment_type = 'D', 'Y', 'N') AS DIRECT_DEPOSIT,/**/
-                iif(pp.amount = 0, 'Y', 'N') AS BLANK_CHECK,
+                'N' AS BLANK_CHECK,
                 NULL AS ON_SITE_CHECK,
                 NULL AS ORIG_CK_STATUS,
                 NULL AS DIRECT_DEP_TYPE,
@@ -62,8 +62,8 @@ SELECT    TOP 1 NULL AS CHECK_SEQUENCE,/*no relevant column found in Capspay, No
                 NULL AS WORK_CITY,
                 emp_res_addr.country AS RESIDENT_COUNTRY,/**/
                 emp_res_addr.state AS RESIDENT_STATE,/**/
-                a.abbreviation AS RESIDENT_COUNTY,/**/
-                emp_res_addr.city AS RESIDENT_CITY,/**/
+                NULL AS RESIDENT_COUNTY,/**/
+                a.abbreviation AS RESIDENT_CITY,/**/
                 emp_res_addr.addr_line_1 AS RESIDENT_ADDR_1,/**/
                 emp_res_addr.addr_line_2 AS RESIDENT_ADDR_2,/**/
                 NULL AS RESIDENT_ADDR_3,/**/
