@@ -11,14 +11,14 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_tax] @P_Eor_Emp
                                                                       @P_Tax_Year        INT,
                                                                       @P_Quarter         INT-- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       DECLARE @V_Pay_Year_Month_To INT
       DECLARE @V_Pay_Year_Month_From INT
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Quarter = 5
             BEGIN
                 SET @V_Pay_Year_Month_To = (@P_Tax_Year * 100) + 12
@@ -31,16 +31,16 @@ AS
             END
 
           SELECT *,
-                 isnull(mediwhamount, 0)
-                 + isnull(ficawhamount, 0)
-                 + isnull(federalwhamount, 0) AS totalFederal
-          FROM   (SELECT     isnull(SUM(CASE
+                 ISNULL(mediwhamount, 0)
+                 + ISNULL(ficawhamount, 0)
+                 + ISNULL(federalwhamount, 0) AS totalFederal
+          FROM   (SELECT     ISNULL(SUM(CASE
                                           WHEN tt.tax_type LIKE '%-FIT-%' THEN
                                             eor_tax.amount_calculated_on
                                           ELSE
                                             0
                                         END), 0) AS federalTaxableAmount,
-                             isnull(SUM(CASE
+                             ISNULL(SUM(CASE
                                           WHEN tt.tax_type LIKE '%-FIT-%' THEN
                                             eor_tax.amount
                                           ELSE
@@ -61,31 +61,43 @@ AS
                                             END)) < 117005 THEN
                                  117000.00
                                ELSE
-                                 isnull(SUM(CASE
+                                 ISNULL(SUM(CASE
                                               WHEN tt.tax_type LIKE '%-FICA-%' THEN
                                                 eor_tax.amount_calculated_on
                                               ELSE
                                                 0
                                             END), 0)
                              END AS ficaTaxableAmount,
-                             isnull(SUM(CASE
+                             ISNULL(SUM(CASE
                                           WHEN tt.tax_type LIKE '%-FICA-%' THEN
                                             eor_tax.amount
                                           ELSE
                                             0
                                         END), 0) AS ficaWHAmount,
-                             isnull(SUM(CASE
+                             ISNULL(SUM(CASE
                                           WHEN tt.tax_type LIKE '%-MEDI-%' THEN
                                             eor_tax.amount_calculated_on
                                           ELSE
                                             0
                                         END), 0) AS mediTaxableAmount,
-                             isnull(SUM(CASE
+                             ISNULL(SUM(CASE
                                           WHEN tt.tax_type LIKE '%-MEDI-%' THEN
                                             eor_tax.amount
                                           ELSE
                                             0
-                                        END), 0) AS mediWHAmount
+                                        END), 0) AS mediWHAmount,
+							ISNULL(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-MEDI2-%' THEN
+                                            eor_tax.amount_calculated_on
+                                          ELSE
+                                            0
+                                        END), 0) AS medi2TaxableAmount,
+                             ISNULL(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-MEDI2-%' THEN
+                                            eor_tax.amount
+                                          ELSE
+                                            0
+                                        END), 0) AS medi2WHAmount
                   FROM       Capspay.Ps_Eor_Tax eor_tax
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                AND tch.is_deleted = 0
@@ -105,11 +117,11 @@ AS
                   WHERE      eor_tax.is_employee_tax = 1
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))) AS a
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
 GO
