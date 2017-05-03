@@ -25,7 +25,7 @@
     </select>
     
    <select id="getPayrollHistoryStateDetailList" resultType="com.capspay.dto.inquiry.PayrollHistoryStateDto" parameterType="java.util.Map">
-    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_state #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+        EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_state #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates},#{checkNumber}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};   	
     </select>
     
     <select id="getPayrollHistoryW4InformationDetail" resultType="com.capspay.dto.inquiry.PayrollHistoryW4InformationDto" parameterType="java.util.Map">

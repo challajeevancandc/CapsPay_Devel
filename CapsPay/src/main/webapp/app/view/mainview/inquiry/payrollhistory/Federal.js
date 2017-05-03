@@ -45,10 +45,16 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'MEDI Taxable'
-			}, {
+			},{
+				xtype : 'displayfield',
+				fieldLabel : 'MEDI2 Taxable'
+			},{
 				xtype : 'displayfield',
 				fieldLabel : 'MEDI W/H'
 			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'MEDI2 W/H'
+			},{
 				xtype : 'displayfield',
 				fieldLabel : 'Total Fed'
 			}]
@@ -91,7 +97,15 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
+				name : 'medi2TaxableAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			}, {
+				xtype : 'displayfield',
 				name : 'mediWHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			},{
+				xtype : 'displayfield',
+				name : 'medi2WHAmount',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
