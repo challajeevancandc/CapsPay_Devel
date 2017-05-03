@@ -531,7 +531,7 @@ AS
 
       -- Foreigner with no SUI state specified
       SELECT     DISTINCT
-                 tch.eor_employee_id
+                 empm.ssn
       INTO       #tmp_employee_id
       FROM       CapsPay.Tc_Timecard_Header tch
       INNER JOIN CapsPay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_id = tch.eor_employee_id
@@ -541,22 +541,20 @@ AS
       INNER JOIN CapsPay.Eo_Eor_Employee_W4_Fed emp_fed ON emp_fed.eor_employee_id = tch.eor_employee_id
                                                            AND emp_fed.is_deleted = 0
                                                            AND emp_fed.is_latest = 1
+      INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_addr.eor_employee_id
+                                                AND emp.is_deleted = 0
+      INNER JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.eor_employee_master_id = emp.eor_employee_master_id
+                                                        AND empm.is_deleted = 0
       WHERE      tch.batch_id = @P_Batch_Id
                  AND tch.is_deleted = 0
-                 AND (emp_fed.sui_state IS NULL
-                       OR emp_fed.sui_state = '')
+                 AND ISNULL(emp_fed.sui_state, '') = ''
 
-      INSERT INTO @V_Error_Msg
       SELECT DISTINCT
              CONCAT('Cannot approve batch - SSN# ', (SELECT STUFF((SELECT DISTINCT
-                                                                          CONCAT(', ', emp_mstr.ssn)
-                                                                   FROM   Capspay.Eo_Eor_Employee_Master emp_mstr
-                                                                   JOIN   CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_master_id = emp_mstr.eor_employee_master_id
-                                                                                                         AND emp.is_deleted = 0
-                                                                   JOIN   #tmp_employee_id tmp ON tmp.eor_employee_id = emp.eor_employee_id
-                                                                   WHERE  emp_mstr.is_deleted = 0
+                                                                          CONCAT(', ', ssn)
+                                                                   FROM   #tmp_employee_id
                                                                    ORDER  BY
-                                                                    CONCAT(', ', emp_mstr.ssn)
+                                                                    CONCAT(', ', ssn)
                                                                    FOR XML PATH ('')), 1, 1, '') AS ssn), ' has foreign address and SUI state is not specified.') AS error_message
       FROM   #tmp_employee_id emp
 
