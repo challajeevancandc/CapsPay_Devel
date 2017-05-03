@@ -20,7 +20,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 		labelWidth : 140
 	},
 	items : [
-
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
@@ -91,11 +90,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					maxLength : 10,
 					maskType : 'fein',
 					maskRe : /[+0-9]/,
-					// maxWidth:250,
 					name : 'feinNumber'
-				}
-
-				]
+				}]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -143,10 +139,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Default Department',
-					// name : 'defaultDepartment',
 					valueField : 'lookupId',
 					displayField : 'value',
-					// maxWidth : 300,
 					maxWidth : 220,
 					name : 'departmentId',
 					queryMode : 'local',
@@ -162,7 +156,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					maxLength : 9,
 					flex : 1,
 					reference : 'txtUserIdPrefix',
-					// maxWidth : 220,
 					name : 'userIdPrefix'
 				}
 
@@ -219,17 +212,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					fieldLabel : 'Home Venue',
 					flex : 1,
 					maxWidth : 300,
-					// width :
-					// '50%',
-					// maxWidth:350,
 					maxLength : 10,
 					name : 'homeVenue'
-				}
-				/*
-				 * , { xtype : 'checkbox', fieldLabel : 'Incl Gold Hrs In Week Gty', name : 'inclGoldHrsInWeeklyGty', margin : '0 0 0 10', width : 180, labelAlign : 'right', // flex:1, labelWidth : 160, inputValue : 1, uncheckedValue : 0 // , // width : '50%' }
-				 */
-
-				]
+				}]
 			}, {
 				xtype : 'container',
 				width : '100%',
@@ -240,7 +225,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					align : 'stretch'
 				},
 				defaults : {
-					// labelWidth : 140,
 					inputValue : 1,
 					uncheckedValue : 0
 				},
@@ -250,11 +234,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					labelWidth : 140,
 					width : 177,
 					reference : 'rfActive',
-					// maxWidth:200,
-					// width :
-					// '35%',
 					name : 'isActive'
-
 				}, {
 					xtype : 'textfield',
 					style : 'visibility : hidden',
@@ -262,20 +242,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					flex : 1
 				}, {
 					xtype : 'checkbox',
-					// width :
-					// '65%',
 					labelWidth : 240,
 					width : 260,
 					labelAlign : 'right',
-					// flex:1,
 					fieldLabel : 'Unlock Commercial Job-title Pay-Rates',
 					checked : true,
-					name : 'unlockCommercialOccPayRates'// ,
-				// margin : '0 0
-				// 0 20'
-				}
-
-				]
+					name : 'unlockCommercialOccPayRates'
+				}]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -342,7 +315,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				},
 				maxWidth : 400,
 				listeners : {
-					// select : 'onClientSelect',
 					specialkey : 'onClientEnter'
 				}
 			}, {
@@ -362,20 +334,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				items : [{
 					xtype : 'checkbox',
 					fieldLabel : 'Auto Timecard Refresh',
-					// maxWidth
-					// :
 					name : 'isAutoTimecardRefresh'
 				}, {
 					xtype : 'textfield',
 					style : 'visibility : hidden',
 					submitValue : false,
 					flex : 1
-				}
-				/*
-				 * , { xtype : 'checkbox', fieldLabel : 'Use Show/Maint', disabled : true, reference : 'cbIsUseShowMaint', name : 'isUseShowMaint', margin : '0 0 0 20' }
-				 */
-
-				]
+				}]
 			}, {
 				xtype : 'container',
 				width : '100%',
@@ -409,11 +374,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					mouseWheelEnabled : false,
 					flex : 1,
 					maxLength : 40,
-					// maxWidth : 220,
 					margin : '0 0 0 20'
-				}
-
-				]
+				}]
 			}, {
 				xtype : 'container',
 				width : '100%',
@@ -578,7 +540,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					fieldLabel : 'Default Producers Wk',
 					name : 'startOfProducersWeek',
 					reference : 'dfStartOfProducersWeek',
-					// disabledDays : [0, 6],
 					format : Helper.getDefaultDateFormat(),
 					maxWidth : 300
 				}, {
@@ -601,9 +562,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					value : 2,
 					labelWidth : 80,
 					maxWidth : 300
-				}
-
-				]
+				}]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -751,7 +710,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					xtype : 'checkbox',
 					fieldLabel : 'Allow Employee Punches',
 					name : 'isAllowEmployeePunch',
-					// width : '30%',
 					maxWidth : 190
 				}, {
 					xtype : 'checkbox',
@@ -767,12 +725,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					margin : '0 0 0 5',
 					labelWidth : 120,
 					maxWidth : 320
-				}
-				/*
-				 * , { xtype : 'checkbox', fieldLabel : "Sick Time Accrual", name : 'isSickTimeAccrual', inputValue : 1, uncheckedValue : 0, margin:'0 0 0 5', labelWidth : 115, labelStyle:'padding-right:0px;', maxWidth : 140 }
-				 */
-
-				]
+				}]
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : "Sick Time Accrual",
@@ -789,9 +742,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				name : 'ccProdCo',
 				reference : 'ccProdCoField',
 				allowBlank : false,
-				maxLength : 20,
 				maskType : 'allowNumeric',
 				maskRe : /[0-9]/,
+				maxLength : 4,
 				labelWidth : 160,
 				maxWidth : 280
 			}, {
@@ -799,11 +752,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				fieldLabel : 'Created On',
 				labelWidth : 70,
 				name : 'createDate',
-				margin : '25 0 0 0',
 				reference : 'createDateFld'
-			}
-
-			]
+			}]
 		}]
 	}]
 });
