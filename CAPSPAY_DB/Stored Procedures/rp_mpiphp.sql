@@ -1800,6 +1800,7 @@ AS
 
       SELECT     Billing.timecard_header_id,
                  Billing.schedule_occupation_id,
+                 frType.description AS fringe_description,
                  SUM(iif(Frtype.fringe_sub_type LIKE '%IAP%', isnull(Billing.fringe_amount, 0), 0)) Fringe_amount
       INTO       #iap_amount2
       FROM       #mpip_keys2
@@ -1823,66 +1824,55 @@ AS
       WHERE      Benefitgroup.benefit_group = 'MPIPHP'
       GROUP      BY
         Billing.timecard_header_id,
-        Billing.schedule_occupation_id
+        Billing.schedule_occupation_id,
+        frType.description
 
-SELECT     tch.timecard_header_id,
-           tcf.schedule_occupation_id,fr_type.Description AS fringe_description,
-           SUM(tcf.fringe_quantity) AS Pension_hours
-		 INTO       #iap_hours2
-FROM       #mpip_keys2
-JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #mpip_Keys2.timecard_header_id
-JOIN       Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
-                                    AND tcf.is_deleted = 0
-JOIN       Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                         AND frl.is_deleted = 0
-JOIN       Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
-                                             AND fr_type.is_deleted = 0
-LEFT JOIN  Capspay.Su_Lookup lkp ON lkp.value = tcf.calc_by
-                                    AND lkp.lookup_name = 'RATE_TYPE'
-                                    AND lkp.is_deleted = 0
-JOIN       #bgf ON #bgf.tc_fringe_id = tcf.tc_fringe_id
-INNER JOIN [CapsPay].Hg_Union_Contract_Benefit_Group unContBenefit ON #bgf.union_contract_id = Uncontbenefit.union_contract_id
-                                                                      AND Uncontbenefit.is_deleted = 0
-                                                                      AND Uncontbenefit.effective_date = #bgf.bg_effective_date
-INNER JOIN [CapsPay].Cc_Benefit_Group BenefitGroup ON Uncontbenefit.benefit_group_id = Benefitgroup.benefit_group_id
-                                                      AND Benefitgroup.is_deleted = 0
-WHERE      (frl.is_pay_to_employee = 0)
-           AND (fr_type.is_holiday = 0
-                AND fr_type.is_vacation = 0)
-           AND isnull(lkp.description, tcf.calc_by) = 'Per Hour'
-           AND Benefitgroup.benefit_group = 'MPIPHP'
-           AND tch.is_deleted = 0
-		 GROUP BY tch.timecard_header_id,
-           tcf.schedule_occupation_id,fr_type.Description
-
-      --SELECT     Tcheader.timecard_header_id,
-      --           Tcg.schedule_occupation_id,
-      --           SUM([g_pension_hours]) Pension_hours
-      ---- INTO tempdb..iap_hours
-      --INTO       #iap_hours2
-      --FROM       #mpip_keys2
-      --INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader ON Tcheader.timecard_header_id = #mpip_Keys2.timecard_header_id
-      --                                                    AND Tcheader.is_deleted = 0
-      --INNER JOIN [CapsPay].Tc_Timecard_Gross tcg ON Tcheader.timecard_header_id = Tcg.timecard_header_id
-      --                                              AND Tcg.is_deleted = 0
-      --                                              AND Tcheader.is_deleted = 0
-      --WHERE      Tcg.is_pensionable = 1
-      --GROUP      BY
-      --  Tcheader.timecard_header_id,
-      --  Tcg.schedule_occupation_id
+      SELECT     tch.timecard_header_id,
+                 tcf.schedule_occupation_id,
+                 fr_type.description AS fringe_description,
+                 SUM(tcf.fringe_quantity) AS Pension_hours
+      INTO       #iap_hours2
+      FROM       #mpip_keys2
+      JOIN       Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #mpip_Keys2.timecard_header_id
+      JOIN       Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
+                                          AND tcf.is_deleted = 0
+      JOIN       Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                               AND frl.is_deleted = 0
+      JOIN       Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
+                                                   AND fr_type.is_deleted = 0
+      LEFT JOIN  Capspay.Su_Lookup lkp ON lkp.value = tcf.calc_by
+                                          AND lkp.lookup_name = 'RATE_TYPE'
+                                          AND lkp.is_deleted = 0
+      JOIN       #bgf ON #bgf.tc_fringe_id = tcf.tc_fringe_id
+      INNER JOIN [CapsPay].Hg_Union_Contract_Benefit_Group unContBenefit ON #bgf.union_contract_id = Uncontbenefit.union_contract_id
+                                                                            AND Uncontbenefit.is_deleted = 0
+                                                                            AND Uncontbenefit.effective_date = #bgf.bg_effective_date
+      INNER JOIN [CapsPay].Cc_Benefit_Group BenefitGroup ON Uncontbenefit.benefit_group_id = Benefitgroup.benefit_group_id
+                                                            AND Benefitgroup.is_deleted = 0
+      WHERE      (frl.is_pay_to_employee = 0)
+                 AND (fr_type.is_holiday = 0
+                      AND fr_type.is_vacation = 0)
+                 AND isnull(lkp.description, tcf.calc_by) = 'Per Hour'
+                 AND Benefitgroup.benefit_group = 'MPIPHP'
+                 AND tch.is_deleted = 0
+      GROUP      BY
+        tch.timecard_header_id,
+        tcf.schedule_occupation_id,
+        fr_type.description
 
       UPDATE #mpi_data
       SET    iap_hours = #iap_Hours2.pension_hours
       FROM   #mpi_data
              JOIN #iap_hours2 ON #mpi_Data.timecard_header_id = #iap_Hours2.timecard_header_id
                                  AND #iap_Hours2.schedule_occupation_id = #mpi_Data.schedule_occupation_id
-						   AND #iap_hours2.fringe_description = #mpi_data.fringe_description
+                                 AND #iap_Hours2.fringe_description = #mpi_Data.fringe_description
 
       UPDATE #mpi_data
       SET    iap_amount = #iap_Amount2.fringe_amount
       FROM   #mpi_data
              JOIN #iap_amount2 ON #mpi_Data.timecard_header_id = #iap_Amount2.timecard_header_id
                                   AND #iap_Amount2.schedule_occupation_id = #mpi_Data.schedule_occupation_id
+                                  AND #iap_Amount2.fringe_description = #mpi_Data.fringe_description
 
       SELECT mpiphp_client_number,
              client_name,
