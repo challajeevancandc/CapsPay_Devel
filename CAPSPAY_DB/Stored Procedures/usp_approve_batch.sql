@@ -548,6 +548,7 @@ AS
       WHERE      tch.batch_id = @P_Batch_Id
                  AND tch.is_deleted = 0
                  AND ISNULL(emp_fed.sui_state, '') = ''
+				 AND emp.Eor_Id = 3
 
       SELECT DISTINCT
              CONCAT('Cannot approve batch - SSN# ', (SELECT STUFF((SELECT DISTINCT
