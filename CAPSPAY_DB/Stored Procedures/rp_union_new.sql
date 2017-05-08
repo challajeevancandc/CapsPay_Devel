@@ -2178,8 +2178,8 @@ AS
                          iif(((UPPER(ded_class.description) LIKE '%UNION DUES%'
                                 OR ded_type.description LIKE '%UNION DUES%')
                               AND isnull(ded_type.deduction_type, '') NOT LIKE '%LEGEDUC%'), isnull(tc_ded.amount, 0.00), 0.00) AS union_dues,
-                         iif((UPPER(ded_class.description) LIKE '%401K%'
-                               OR ded_type.description LIKE '%401k%'), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
+                         iif(((UPPER(ded_class.description) LIKE '%401K%'
+                               OR ded_type.description LIKE '%401k%') AND ded_type.Is_Billable_Deduction = 0), isnull(tc_ded.amount, 0.00), 0.00) AS [401k],
                          0.00 AS iap_amount,
                          isnull(tcha.is_negative_adjustment, 0),
                          0 AS is_dga,
