@@ -144,9 +144,23 @@ AS
                   pay_type_id = Pt.pay_type_id,
                   sort_order = Pt.sort_order,
                   scale = Pt.scale,
-                  is_session = Pt.is_other_pay
+                  is_session = Pt.is_other_pay,
+                  expense_rate = CASE
+                                   WHEN tce.expense_quantity = 0
+                                        AND timecard_type_id = 1 THEN
+                                     CONVERT(DECIMAL(16, 6), (isnull(tce.expense_amount, 0.000000)))
+                                   ELSE
+                                     tce.expense_rate
+                                 END,
+                  expense_quantity = CASE
+                                       WHEN tce.expense_quantity = 0
+                                            AND timecard_type_id = 1 THEN
+                                         1.0
+                                       ELSE
+                                         tce.expense_quantity
+                                     END
            FROM   Capspay.Tc_Timecard_Header tch
-                  INNER JOIN Capspay.Tc_Expense tce ON Tch.timecard_header_id = Tce.timecard_header_id
+                  INNER JOIN Capspay.Tc_Expense tce ON Tch.timecard_header_id = tce.timecard_header_id
                                                        AND Tce.is_deleted = 0
                   INNER JOIN Capspay.As_Expense_Definition expense_def ON Tce.expense_definition_id = Expense_def.expense_definition_id
                                                                           AND Expense_def.is_deleted = 0
@@ -155,29 +169,6 @@ AS
            WHERE  Tch.is_deleted = 0
                   AND Tch.batch_id = @P_Batch_Id
                   AND Tch.timecard_header_id = @P_Timecard_Header_Id; 
-           
-	   -- For 1 day sag expenses
-	   UPDATE CapsPay.Tc_Expense
-	   SET    expense_rate = CASE
-						  WHEN tce.expense_quantity = 0 THEN
-						    CONVERT(DECIMAL(16, 6), (isnull(tce.expense_amount, 0.000000)))
-						  ELSE
-						    CONVERT(DECIMAL(16, 6), tce.expense_rate)
-						END,
-			expense_quantity = CASE
-							 WHEN tce.expense_quantity = 0 THEN
-							   1.0
-							 ELSE
-							   tce.expense_quantity
-						    END
-	   FROM   CapsPay.Tc_Timecard_Header tch
-			INNER JOIN Capspay.Tc_Expense tce ON tch.timecard_header_id = tce.timecard_header_id
-										  AND tce.is_deleted = 0
-	   WHERE  tch.is_deleted = 0
-			AND tch.batch_id = @P_Batch_Id
-			AND tch.timecard_header_id = @P_Timecard_Header_Id
-			AND tch.Timecard_Type_Id = 1; -- (tch.Timecard_Type_Id = 1 OR tch.Timecard_Type_Id = 2); 
-
 
 	   UPDATE Capspay.Tc_Other_Pay
 	   SET    is_vacation = Pt.is_vacation,
