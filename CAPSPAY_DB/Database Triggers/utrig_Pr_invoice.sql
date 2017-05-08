@@ -106,7 +106,7 @@ AS
                        AND ordinal_position = @Field
 					   AND column_name IN ('Payment_Due_On','Is_Payment_On_Hold','Credit_Terms','Invoice_Balance')
 
-                SELECT @Sql = 'insert CapsPay.Audit_Trail (Type, TableName, PrimaryKeyField, PrimaryKeyValue, FieldName, OldValue, NewValue, UpdateDate, UserName)'
+                SELECT @Sql = 'insert CapsPay.Audit_Trail (Type, Table_Name, PrimaryKey_Field, PrimaryKey_Value, Field_Name, Old_Value, New_Value, Updated_Date, User_Id)'
 
                 SELECT @Sql = @Sql + ' select ''' + @Type + ''''
 
