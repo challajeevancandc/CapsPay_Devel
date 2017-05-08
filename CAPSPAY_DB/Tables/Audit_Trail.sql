@@ -1,14 +1,15 @@
 CREATE TABLE CapsPay.Audit_Trail
 (
-AuditID [int]IDENTITY(1,1) NOT NULL,
+Audit_ID [int]IDENTITY(1,1) NOT NULL,
 Type char(1), 
-TableName varchar(128), 
-PrimaryKeyField varchar(1000), 
-PrimaryKeyValue varchar(1000), 
-FieldName varchar(128), 
-OldValue varchar(1000), 
-NewValue varchar(1000), 
-UpdateDate datetime DEFAULT (GetDate()), 
-UserName VARCHAR(128)
+Table_Name varchar(128), 
+PrimaryKey_Field varchar(1000), 
+PrimaryKey_Value varchar(1000), 
+Field_Name varchar(128), 
+Old_Value varchar(1000), 
+New_Value varchar(1000), 
+Updated_Date datetime DEFAULT (GetDate()), 
+User_Id VARCHAR(128)
 )
 GO
+
