@@ -1,4 +1,4 @@
-CREATE TRIGGER Capspay.Pr_invoice_changetracking
+CREATE TRIGGER Capspay.utrig_Pr_invoice
 ON Capspay.Pr_Invoice
 FOR INSERT, UPDATE, DELETE
 AS
