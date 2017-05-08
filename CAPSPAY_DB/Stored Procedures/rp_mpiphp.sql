@@ -98,6 +98,63 @@ AS
       IF OBJECT_ID('tempdb..#t_pension_units') IS NOT NULL
         DROP TABLE #t_pension_units
 
+      IF OBJECT_ID('tempdb..#scale_v_start') IS NOT NULL
+        DROP TABLE #scale_v_start
+
+      IF OBJECT_ID('tempdb..#scale_v_end') IS NOT NULL
+        DROP TABLE #scale_v_end
+
+      IF OBJECT_ID('tempdb..#sched_occ_scale_rate') IS NOT NULL
+        DROP TABLE #sched_occ_scale_rate
+
+      IF OBJECT_ID('tempdb..#bgf') IS NOT NULL
+        DROP TABLE #bgf
+
+      IF OBJECT_ID('tempdb..#tcf_bg') IS NOT NULL
+        DROP TABLE #tcf_bg
+
+      IF OBJECT_ID('tempdb..#iap_hours') IS NOT NULL
+        DROP TABLE #iap_hours
+
+      IF OBJECT_ID('tempdb..#t_units') IS NOT NULL
+        DROP TABLE #t_units
+
+      IF OBJECT_ID('tempdb..#fringe_data2') IS NOT NULL
+        DROP TABLE #fringe_data2
+
+      IF OBJECT_ID('tempdb..#t_dupes') IS NOT NULL
+        DROP TABLE #t_dupes
+
+      IF OBJECT_ID('tempdb..#mpi_data_pcg') IS NOT NULL
+        DROP TABLE #mpi_data_pcg
+
+      IF OBJECT_ID('tempdb..#mpi_data_pcg_agg') IS NOT NULL
+        DROP TABLE #mpi_data_pcg_agg
+
+      IF OBJECT_ID('tempdb..#mpi_data_fringe') IS NOT NULL
+        DROP TABLE #mpi_data_fringe
+
+      IF OBJECT_ID('tempdb..#mpi_data_fringe_agg') IS NOT NULL
+        DROP TABLE #mpi_data_fringe_agg
+
+      IF OBJECT_ID('tempdb..#mpip_keys2') IS NOT NULL
+        DROP TABLE #mpip_keys2
+
+      IF OBJECT_ID('tempdb..#iap_amount2') IS NOT NULL
+        DROP TABLE #iap_amount2
+
+      IF OBJECT_ID('tempdb..#iap_hours2') IS NOT NULL
+        DROP TABLE #iap_hours2
+
+      IF OBJECT_ID('tempdb..#iap_fringe_hours2') IS NOT NULL
+        DROP TABLE #iap_fringe_hours2
+
+      IF OBJECT_ID('tempdb..#mpi_data_2') IS NOT NULL
+        DROP TABLE #mpi_data_2
+
+      IF OBJECT_ID('tempdb..#mpi_data_2') IS NOT NULL
+        DROP TABLE #mpi_data_2
+
       ----------------------------------------------------------------------------------------------------
       CREATE TABLE #tmp_client_id
         (
@@ -1333,7 +1390,7 @@ AS
                  isnull(#fringe_Data.rate_group, '  ') AS Rate_group,
                  '1' AS Plan_code,
                  Paycard.batch_id AS Ref_id,
-                 #fringe_Data.fringe_rate,
+                 NULL AS fringe_rate,
                  #fringe_Data.fringe_rate_group,
                  Sheet.pay_sheet_id,
                  CASE
@@ -1359,7 +1416,7 @@ AS
                  #fringe_Data.is_dga_vacation,
                  #fringe_Data.group_effective_date,
                  #fringe_Data.occ_description,
-                 #fringe_Data.fringe_description,
+                 NULL AS fringe_description,
                  Paycard.timecard_header_id
       ----------------------------------------
       FROM       #fringe_data
@@ -1591,12 +1648,10 @@ AS
              Pcg.ssn,
              Pcg.work_start_date,
              Pcg.period_begin_date,
-             Pcg.period_end_date,-- mpi.Schedule_Occupation_Id,
+             Pcg.period_end_date,
              Pcg.effective_scale_rate,
              Pcg.fringe_rate_group,
              Pcg.fringe_effective_date AS Fringe_effective_rate_mpi,
-             -- pcg.Timecard_Day_Id,
-             -- pcg.Schedule_Occupation_Id,
              Tf.*
       INTO   #mpi_data_fringe
       FROM   (SELECT DISTINCT
@@ -1608,7 +1663,7 @@ AS
                      Mpi.fringe_rate_group,
                      Pcg.work_start_date,
                      Mpi.period_begin_date,
-                     Mpi.period_end_date,-- mpi.Schedule_Occupation_Id,
+                     Mpi.period_end_date,
                      Pcg.timecard_header_id,
                      Pcg.timecard_day_id,
                      Pcg.schedule_occupation_id
@@ -1618,10 +1673,6 @@ AS
               JOIN   [CapsPay].Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                          AND Tch.timecard_header_id = Mpi.timecard_header_id
                                                          AND Tch.is_deleted = 0
-              --JOIN [CapsPay].pc_pay_card pc
-              --  ON tch.Timecard_Header_Id = pc.Timecard_Header_Id
-              --     AND pc.Timecard_Header_Id = mpi.Timecard_Header_Id
-              --     AND pc.Is_Deleted = 0
               JOIN   [CapsPay].Tc_Timecard_Gross pcg ON Tch.timecard_header_id = Pcg.timecard_header_id
                                                         AND Pcg.timecard_header_id = Mpi.timecard_header_id
                                                         AND Pcg.is_deleted = 0
@@ -1674,7 +1725,7 @@ AS
                                           AND M.period_begin_date = Pc.period_begin_date
                                           AND M.period_end_date = Pc.period_end_date
                                           AND M.schedule_occupation_id = Pc.schedule_occupation_id
-                                          AND M.fringe_rate = Pc.fringe_rate
+                                          --AND M.fringe_rate = Pc.fringe_rate
                                           AND M.fringe_rate_group = Pc.fringe_rate_group
                                           AND M.effective_scale_rate = Pc.effective_scale_rate;
 
@@ -1688,7 +1739,7 @@ AS
                                              AND M.period_begin_date = Fd.period_begin_date
                                              AND M.period_end_date = Fd.period_end_date
                                              AND M.schedule_occupation_id = Fd.schedule_occupation_id
-                                             AND M.fringe_rate = Fd.fringe_rate
+                                             --AND M.fringe_rate = Fd.fringe_rate
                                              AND M.fringe_rate_group = Fd.fringe_rate_group
                                              AND M.effective_scale_rate = Fd.effective_scale_rate;
 
@@ -1720,19 +1771,15 @@ AS
       IF OBJECT_ID('tempdb..mpip_keys_agg') IS NOT NULL
         DROP TABLE Tempdb..Mpip_Keys_Agg;
 
-      -- select * into tempdb..mpip_keys_agg from #mpip_keys_agg;
       IF OBJECT_ID('tempdb..mpip_keys') IS NOT NULL
         DROP TABLE Tempdb..Mpip_Keys;
 
-      -- select * into tempdb..mpip_keys from #mpip_keys;
       IF OBJECT_ID('tempdb..mpi_data') IS NOT NULL
         DROP TABLE Tempdb..Mpi_Data;
 
-      -- select * into tempdb..mpi_data from #mpi_data;
       IF OBJECT_ID('tempdb..iap_hours') IS NOT NULL
         DROP TABLE Tempdb..Iap_Hours;
 
-      -- select * into tempdb..iap_hours from #iap_hours;
       SELECT Keys.timecard_header_id,
              Pcg.schedule_occupation_id,
              Td.g_date,
@@ -1762,7 +1809,6 @@ AS
       IF OBJECT_ID('tempdb..t_pension_units') IS NOT NULL
         DROP TABLE Tempdb..T_Pension_Units;
 
-      -- select * into tempdb..t_pension_units from #t_pension_units;
       UPDATE #mpi_data
       SET    #mpi_data.iap_amount = #mpip_Keys_Agg.iap_amount,
              #mpi_data.iap_hours = #mpip_Keys_Agg.iap_hours
@@ -1787,7 +1833,6 @@ AS
       IF OBJECT_ID('tempdb..mpi_data') IS NOT NULL
         DROP TABLE Tempdb..Mpi_Data;
 
-      -- select * into tempdb..mpi_data from #mpi_data;
       CREATE TABLE #mpip_keys2
         (
            timecard_header_id BIGINT PRIMARY KEY CLUSTERED
@@ -1800,7 +1845,7 @@ AS
 
       SELECT     Billing.timecard_header_id,
                  Billing.schedule_occupation_id,
-                 frType.description AS fringe_description,
+                 --frType.description AS fringe_description,
                  SUM(iif(Frtype.fringe_sub_type LIKE '%IAP%', isnull(Billing.fringe_amount, 0), 0)) Fringe_amount
       INTO       #iap_amount2
       FROM       #mpip_keys2
@@ -1824,14 +1869,30 @@ AS
       WHERE      Benefitgroup.benefit_group = 'MPIPHP'
       GROUP      BY
         Billing.timecard_header_id,
-        Billing.schedule_occupation_id,
-        frType.description
+        Billing.schedule_occupation_id
+
+      --,frType.description
+      SELECT     Tcheader.timecard_header_id,
+                 Tcg.schedule_occupation_id,
+                 SUM([g_pension_hours]) Pension_hours
+      INTO       #iap_hours2
+      FROM       #mpip_keys2
+      INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader ON Tcheader.timecard_header_id = #mpip_Keys2.timecard_header_id
+                                                          AND Tcheader.is_deleted = 0
+      INNER JOIN [CapsPay].Tc_Timecard_Gross tcg ON Tcheader.timecard_header_id = Tcg.timecard_header_id
+                                                    AND Tcg.is_deleted = 0
+                                                    AND Tcheader.is_deleted = 0
+      WHERE      Tcg.is_pensionable = 1
+      GROUP      BY
+        Tcheader.timecard_header_id,
+        Tcg.schedule_occupation_id
 
       SELECT     tch.timecard_header_id,
                  tcf.schedule_occupation_id,
-                 fr_type.description AS fringe_description,
-                 SUM(tcf.fringe_quantity) AS Pension_hours
-      INTO       #iap_hours2
+                 frl.fr_fringe_line_id,
+                 --fr_type.description AS fringe_description,
+                 SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Hour', tcf.fringe_quantity, NULL)) AS Pension_hours
+      INTO       #iap_fringe_hours2
       FROM       #mpip_keys2
       JOIN       Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #mpip_Keys2.timecard_header_id
       JOIN       Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
@@ -1852,27 +1913,32 @@ AS
       WHERE      (frl.is_pay_to_employee = 0)
                  AND (fr_type.is_holiday = 0
                       AND fr_type.is_vacation = 0)
-                 AND isnull(lkp.description, tcf.calc_by) = 'Per Hour'
                  AND Benefitgroup.benefit_group = 'MPIPHP'
                  AND tch.is_deleted = 0
       GROUP      BY
         tch.timecard_header_id,
         tcf.schedule_occupation_id,
-        fr_type.description
+        frl.fr_fringe_line_id
 
+      --,fr_type.description
       UPDATE #mpi_data
       SET    iap_hours = #iap_Hours2.pension_hours
       FROM   #mpi_data
              JOIN #iap_hours2 ON #mpi_Data.timecard_header_id = #iap_Hours2.timecard_header_id
                                  AND #iap_Hours2.schedule_occupation_id = #mpi_Data.schedule_occupation_id
-                                 AND #iap_Hours2.fringe_description = #mpi_Data.fringe_description
+
+      UPDATE #mpi_data
+      SET    iap_hours = #iap_Fringe_Hours2.pension_hours
+      FROM   #mpi_data
+             JOIN #iap_fringe_hours2 ON #mpi_Data.timecard_header_id = #iap_Fringe_Hours2.timecard_header_id
+                                        AND #iap_Fringe_Hours2.schedule_occupation_id = #mpi_Data.schedule_occupation_id
+      WHERE  #iap_Fringe_Hours2.pension_hours IS NOT NULL
 
       UPDATE #mpi_data
       SET    iap_amount = #iap_Amount2.fringe_amount
       FROM   #mpi_data
              JOIN #iap_amount2 ON #mpi_Data.timecard_header_id = #iap_Amount2.timecard_header_id
                                   AND #iap_Amount2.schedule_occupation_id = #mpi_Data.schedule_occupation_id
-                                  AND #iap_Amount2.fringe_description = #mpi_Data.fringe_description
 
       SELECT mpiphp_client_number,
              client_name,
@@ -2111,8 +2177,20 @@ AS
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
-      IF OBJECT_ID('tempdb..#fringe_data2') IS NOT NULL
-        DROP TABLE #fringe_data2
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
+      IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
+        DROP TABLE #tmp_contract_id
+
+      IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
+        DROP TABLE #tmp_job_id
+
+      IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NOT NULL
+        DROP TABLE #tmp_union_local_id
 
       IF OBJECT_ID('tempdb..#fringe_data') IS NOT NULL
         DROP TABLE #fringe_data
@@ -2126,17 +2204,11 @@ AS
       IF OBJECT_ID('tempdb..#mpi_data') IS NOT NULL
         DROP TABLE #mpi_data
 
-      IF OBJECT_ID('tempdb..#mpi_data') IS NOT NULL
-        DROP TABLE #mpi_data_2
-
       IF OBJECT_ID('tempdb..#mpi_export') IS NOT NULL
         DROP TABLE #mpi_export
 
       IF OBJECT_ID('tempdb..#qual_period') IS NOT NULL
         DROP TABLE #qual_period
-
-      IF OBJECT_ID('tempdb..#t_units') IS NOT NULL
-        DROP TABLE #t_units
 
       IF OBJECT_ID('tempdb..#mpip_keys') IS NOT NULL
         DROP TABLE #mpip_keys
@@ -2144,19 +2216,64 @@ AS
       IF OBJECT_ID('tempdb..#mpip_keys_agg') IS NOT NULL
         DROP TABLE #mpip_keys_agg
 
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
+      IF OBJECT_ID('tempdb..#t_pension_units') IS NOT NULL
+        DROP TABLE #t_pension_units
 
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id
+      IF OBJECT_ID('tempdb..#scale_v_start') IS NOT NULL
+        DROP TABLE #scale_v_start
 
-      IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
-        DROP TABLE #tmp_contract_id
+      IF OBJECT_ID('tempdb..#scale_v_end') IS NOT NULL
+        DROP TABLE #scale_v_end
 
-      IF OBJECT_ID('tempdb..#tmp_union_local_id') IS NOT NULL
-        DROP TABLE #tmp_union_local_id
+      IF OBJECT_ID('tempdb..#sched_occ_scale_rate') IS NOT NULL
+        DROP TABLE #sched_occ_scale_rate
 
-      IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
-        DROP TABLE #tmp_job_id
+      IF OBJECT_ID('tempdb..#bgf') IS NOT NULL
+        DROP TABLE #bgf
+
+      IF OBJECT_ID('tempdb..#tcf_bg') IS NOT NULL
+        DROP TABLE #tcf_bg
+
+      IF OBJECT_ID('tempdb..#iap_hours') IS NOT NULL
+        DROP TABLE #iap_hours
+
+      IF OBJECT_ID('tempdb..#t_units') IS NOT NULL
+        DROP TABLE #t_units
+
+      IF OBJECT_ID('tempdb..#fringe_data2') IS NOT NULL
+        DROP TABLE #fringe_data2
+
+      IF OBJECT_ID('tempdb..#t_dupes') IS NOT NULL
+        DROP TABLE #t_dupes
+
+      IF OBJECT_ID('tempdb..#mpi_data_pcg') IS NOT NULL
+        DROP TABLE #mpi_data_pcg
+
+      IF OBJECT_ID('tempdb..#mpi_data_pcg_agg') IS NOT NULL
+        DROP TABLE #mpi_data_pcg_agg
+
+      IF OBJECT_ID('tempdb..#mpi_data_fringe') IS NOT NULL
+        DROP TABLE #mpi_data_fringe
+
+      IF OBJECT_ID('tempdb..#mpi_data_fringe_agg') IS NOT NULL
+        DROP TABLE #mpi_data_fringe_agg
+
+      IF OBJECT_ID('tempdb..#mpip_keys2') IS NOT NULL
+        DROP TABLE #mpip_keys2
+
+      IF OBJECT_ID('tempdb..#iap_amount2') IS NOT NULL
+        DROP TABLE #iap_amount2
+
+      IF OBJECT_ID('tempdb..#iap_hours2') IS NOT NULL
+        DROP TABLE #iap_hours2
+
+      IF OBJECT_ID('tempdb..#iap_fringe_hours2') IS NOT NULL
+        DROP TABLE #iap_fringe_hours2
+
+      IF OBJECT_ID('tempdb..#mpi_data_2') IS NOT NULL
+        DROP TABLE #mpi_data_2
+
+      IF OBJECT_ID('tempdb..#mpi_data_2') IS NOT NULL
+        DROP TABLE #mpi_data_2
   ----------------------------------------------------------------------------------------------------
   END 
