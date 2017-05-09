@@ -304,6 +304,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		String stateCode = gtnData.getResStateCode();
 		
+		
 		if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  {
 			stateCode = GtnServiceHelper.getStateCodeByState(gtnData.getSutaStateCode());
 		}
@@ -384,11 +385,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 		
 		ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
+				Money.zero(),
 				new Money(ytdSdiGross), 
 				new Money(cpSdiGross),
 				null, 
 				null, 
 				gtnData.getIsExemptSdi() == 1);	
+		
 		
 		// SUI
 		GtnGrossYtdData ytdSuiGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-SUI-000");
@@ -896,8 +899,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		BigDecimal nonresStateTaxable = BigDecimal.ZERO;
 		int i = -1;
 		int resStateTaxPos = -1;
-		int resSdiTaxPos = -1;
-		
+
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			
 			BigDecimal nonTaxableStateWages = BigDecimal.ZERO;
@@ -1004,9 +1006,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					} else {
 						nonresStateTaxable = nonresStateTaxable.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 					}
-				} else if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))
-						&& taxId.endsWith("-000-0000-SDI-000")) {
-					resSdiTaxPos = i;
 				}
 				
 				taxData.setTaxId(taxId);
@@ -1040,13 +1039,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
 				residentStateTax.setTaxGrossWages(correctTaxable);
-				
-				if (resSdiTaxPos != -1) {
-					GtnCalculatedTaxData residentSdiTax = calculatedTaxes.get(resSdiTaxPos);
-					residentSdiTax.setTaxGrossSubjectWages(correctTaxable);
-					residentSdiTax.setTaxSubjectWages(correctTaxable);
-					residentSdiTax.setTaxGrossWages(correctTaxable);
-				}
 			}
 		}
 		
@@ -1429,6 +1421,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					
 					ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
+							Money.zero(),
 							getMoney(ytdStateTaxAmount), 
 							new Money(cpSdiGross),
 							null, 
