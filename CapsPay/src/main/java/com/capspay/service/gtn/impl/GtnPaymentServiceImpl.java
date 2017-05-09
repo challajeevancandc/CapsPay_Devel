@@ -119,7 +119,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						savedCashedNet = BigDecimal.ZERO;
 					}
 					
-					prevEorEmployeeId = paymentData.getEmployeeTypeId();
+					prevEorEmployeeId = paymentData.getEorEmployeeId();
 					prevSsn = paymentData.getSsn();
 					prevName = paymentData.getEmployeeName();
 					
@@ -372,6 +372,19 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
             						"Employee - " + prevName + " SSN " + prevSsn + " - Failed to create 1-Time Offsetting Deduction for Invoice Group " + invoiceGroupId);	
             				return false;
             			}
+					} else if (net.compareTo(BigDecimal.ZERO) > 0 && ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) 
+							&& prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
+						savedCashedNet = net;
+        				net = BigDecimal.ZERO;
+        				
+        				boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet,
+								"System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group - " + invoiceGroupId, updateUser);
+        				
+        				if (!isSuccess) {
+        					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
+            						"Employee - " + prevName + " SSN " + prevSsn + " - Failed to create 1-Time Offsetting Deduction for Invoice Group " + invoiceGroupId);	
+        					return false;
+        				}
 					}
 					
 					BigDecimal offsetToFwt = BigDecimal.ZERO;	
