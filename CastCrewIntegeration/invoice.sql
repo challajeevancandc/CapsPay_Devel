@@ -381,7 +381,7 @@ FROM   Capspay.Pr_Invoice inv
 WHERE  cc.eor_id = 3
        AND Year(invg.pay_date) = 2017
 	  AND invg.Client_Id = 9040
-       AND invg.is_sent_to_accounting = 1;
+       -- AND invg.is_sent_to_accounting = 1;
 
 --UPDATE #tmp_inv
 --SET    combine_checks = (SELECT iif(COUNT(inv.invoice_num) > 1, 'Y', 'N') AS isCombined
@@ -439,8 +439,6 @@ FROM   #tmp_inv t_inv
              GROUP  BY inv.invoice_group_id,
                        inv.invoice_num) a ON a.invoice_group_id = t_inv.invoice_group_id
                                              AND a.invoice_num = t_inv.invoice_number
-
-DELETE FROM Dbo.Invoice;
 
 INSERT INTO Dbo.Invoice
             (invoice_number,
