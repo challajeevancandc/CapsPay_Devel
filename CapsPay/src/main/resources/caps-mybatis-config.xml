@@ -178,7 +178,7 @@
 		<mapper resource="mybatis/clientSickTimeAccrualRuleSqlMap.xml"/>
 		<mapper resource="mybatis/positivePayAutomationSqlMap.xml"/>
 		<mapper resource="mybatis/clientBankingInformationSqlMap.xml"/>
-		
+		<mapper resource="mybatis/invoiceBalanceSqlMap.xml"/>
 		
 	</mappers>
 	

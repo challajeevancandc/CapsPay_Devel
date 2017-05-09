@@ -1,6 +1,7 @@
 package com.capspay.model.gtn;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -9,6 +10,8 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+
+import com.capspay.utils.ApplicationConstants;
 
 @Entity
 @Table(name = "Pr_Invoice")
@@ -41,6 +44,18 @@ public class Invoice implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updatedBy;
+	
+	@Column(name = "Payment_Due_On")
+	private Date paymentDueOn;
+	
+	@Column(name = "Is_Payment_On_Hold")
+	private Integer isPaymentOnHold = 0;
+		
+	@Column(name = "Invoice_Balance")
+	private BigDecimal invoiceBalance = BigDecimal.ZERO;
+	
+	@Column(name = "Credit_Terms")
+	private String CreditTerms = ApplicationConstants.EMPTY_STRING;
 
 	public Long getInvoiceId() {
 		return invoiceId;
@@ -105,4 +120,38 @@ public class Invoice implements Serializable {
 	public void setUpdatedBy(Integer updatedBy) {
 		this.updatedBy = updatedBy;
 	}
+
+	public Date getPaymentDueOn() {
+		return paymentDueOn;
+	}
+
+	public void setPaymentDueOn(Date paymentDueOn) {
+		this.paymentDueOn = paymentDueOn;
+	}
+
+	public Integer getIsPaymentOnHold() {
+		return isPaymentOnHold;
+	}
+
+	public void setIsPaymentOnHold(Integer isPaymentOnHold) {
+		this.isPaymentOnHold = isPaymentOnHold;
+	}
+
+	public BigDecimal getInvoiceBalance() {
+		return invoiceBalance;
+	}
+
+	public void setInvoiceBalance(BigDecimal invoiceBalance) {
+		this.invoiceBalance = invoiceBalance;
+	}
+
+	public String getCreditTerms() {
+		return CreditTerms;
+	}
+
+	public void setCreditTerms(String creditTerms) {
+		CreditTerms = creditTerms;
+	}
+
+	
 }
