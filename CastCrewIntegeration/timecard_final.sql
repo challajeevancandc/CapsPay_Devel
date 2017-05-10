@@ -47,7 +47,9 @@ LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp eoc ON eoc.eor_loan_out_corp_id = eo.eor
 INNER JOIN Dbo.Invoice inv ON inv.invoice_number = b.invoice_number
 WHERE      pb.is_deleted = 0
            AND tch.is_deleted = 0
-           AND tch.batch_id = 516210;
+           AND tch.batch_id = 516584;
+
+		 
 
 SELECT     tch.timecard_header_id,
            tcg.work_state,
@@ -64,8 +66,8 @@ GROUP      BY
   tcg.work_state,
   COALESCE(tcg.occupation_id, tch.occupation_id);
 
-SELECT *
-FROM   #zz_timecard_gross
+--SELECT *
+--FROM   #zz_timecard_gross
 
 SELECT     DISTINCT
            tch.timecard_header_id AS timecard_number,
@@ -191,7 +193,8 @@ ORDER  BY
 --DELETE FROM #zz_timecard_final
 --WHERE  timecard_number_seq > 1; 
 INSERT INTO Dbo.Timecard_Final
-            (timecard_number,
+            (timecard_number_seq,
+		   timecard_number,
              htg_timecard_num,
              verify_flag,
              tc_proj_pj_prdco,
@@ -266,7 +269,8 @@ INSERT INTO Dbo.Timecard_Final
              in_use,
              occupation_id,
              actual_gross)
-SELECT timecard_number,
+SELECT timecard_number_seq,
+	  timecard_number,
        htg_timecard_num,
        verify_flag,
        tc_proj_pj_prdco,
