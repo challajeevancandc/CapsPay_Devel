@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 							Ext.MessageBox.hide();
 							me.lookupReference('invoiceSavebtn').enable();
 						} else {
-							Helper.showMessage('Error', 'No Data with this Invoice # ' + invoiceNumber + '.', null, Ext.MessageBox.ERROR);
+							Helper.showMessage('Error', 'No Data found with this Invoice # ' + invoiceNumber + '.', null, Ext.MessageBox.ERROR);
 						}
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
@@ -96,7 +96,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						me.onInvoiceSearchBtnClick();
+						/*me.onInvoiceSearchBtnClick();*/
+						var eorMsg = 'Invoice Balance has been updated successfully.';
+						Ext.Msg.show({
+							title : 'Info',
+							msg : eorMsg,
+							buttons : Ext.Msg.OK,
+							icon : Ext.Msg.INFO,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									me.onInvoiceClearBtnClick();
+								}
+							}
+						});
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
