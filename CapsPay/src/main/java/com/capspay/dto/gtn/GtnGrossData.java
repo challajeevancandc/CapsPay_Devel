@@ -116,7 +116,7 @@ public class GtnGrossData implements Serializable {
 	private int workPeriod;
 	private int workMonth;
 	private int workQuarter;
-	private int IsQualifiedForDenverTax;
+	private int isQualifiedForDenverTax;
 
 	private String startOfWeek;
 	private String workStartDate;
@@ -2096,13 +2096,11 @@ public class GtnGrossData implements Serializable {
 	}
 
 	public int getIsQualifiedForDenverTax() {
-		return IsQualifiedForDenverTax;
+		return isQualifiedForDenverTax;
 	}
 
 	public void setIsQualifiedForDenverTax(int isQualifiedForDenverTax) {
-		IsQualifiedForDenverTax = isQualifiedForDenverTax;
+		this.isQualifiedForDenverTax = isQualifiedForDenverTax;
 	}
-
-
 
 }
