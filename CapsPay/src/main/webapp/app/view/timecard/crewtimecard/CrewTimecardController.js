@@ -6754,9 +6754,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							isTimecardDayValid = false;
 						}
 					}
-				}
-
-				if (Helper.getClientType() == "VENUE") {
+				} else if (Helper.getClientType() == "VENUE") {
 					if (me.getFloatValue(timeInVal) == 0 && me.getFloatValue(timeOutVal) == 0) {
 						workStatus = "";
 					}
@@ -6902,9 +6900,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 						errorList.push("You must not enter any times on Travel days " + dayOfWeek + " " + gridDate);
 					}
-				}
-
-				if (workStatus.toUpperCase() == "CANC") {
+				} else if (workStatus.toUpperCase() == "CANC") {
 					if (me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
 							|| me.getFloatValue(record.get('travelFromArrive')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToIn')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 || me.getFloatValue(record.get('sagMakeUpWardFromIn')) != 0
 							|| me.getFloatValue(record.get('sagMakeUpWardFromOut')) != 0 || me.getFloatValue(record.get('meal1TimeIn')) != 0 || me.getFloatValue(record.get('meal1TimeOut')) != 0 || me.getFloatValue(record.get('meal2TimeIn')) != 0
@@ -6912,9 +6908,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 						errorList.push("You must not enter any times on Cancel days " + dayOfWeek + " " + gridDate);
 					}
-				}
-
-				if (workStatus.toUpperCase() == "IDLE") {
+				} else if (workStatus.toUpperCase() == "IDLE") {
 					if (me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0 || me.getFloatValue(record.get('travelFromArrive')) != 0
 							|| me.getFloatValue(record.get('sagMakeUpWardToIn')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 || me.getFloatValue(record.get('sagMakeUpWardFromIn')) != 0 || me.getFloatValue(record.get('sagMakeUpWardFromOut')) != 0
 							|| me.getFloatValue(record.get('meal1TimeIn')) != 0 || me.getFloatValue(record.get('meal1TimeOut')) != 0 || me.getFloatValue(record.get('meal2TimeIn')) != 0 || me.getFloatValue(record.get('meal2TimeOut')) != 0
@@ -6922,7 +6916,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 						errorList.push("You must not enter Meals, etc. on Idle days " + dayOfWeek + " " + gridDate);
 					}
-				}
+				} 
 
 				if (me.getFloatValue(record.get('travelHours')) != 0) {
 					if (workStatus.toUpperCase() != "WORK"
@@ -7028,9 +7022,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						errorList.push("You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate " + dayOfWeek + " " + gridDate);
 
 					}
-				}
-
-				if (Helper.getClientType() == 'VENUE') {
+				} else if (Helper.getClientType() == 'VENUE') {
 					var jobTitle = me.lookupReference('jobTitleCombo').getRawValue();
 					if (jobTitle == record.get('jobTitle') && (me.getFloatValue(record.get('job100')) > 0 || me.getFloatValue(record.get('job150')) > 0 || me.getFloatValue(record.get('job200')) > 0)) {
 						isTimecardDayValid = false;

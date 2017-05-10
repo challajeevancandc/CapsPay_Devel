@@ -2327,7 +2327,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						tcd.setGridDayNumber(0);
 						tcd.setGridConsecutiveDay(0);
 					} 
+				} else if (previousTimecardDetails.size() == 1 && TC_STATUS_TRAVEL.equalsIgnoreCase(prevTcd.getPrevWorkStatus())) {
+					// if previous day is travel 
+					htgDetails.setIsFirstWeek(1);
+					
 				}
+				
 			} else if (prevTcd.getDayGap() <= -2) {
 				// Two day gap - Always break the week
 				if (htgDetails.getIsSundayDay7() == 0) {
