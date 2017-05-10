@@ -385,7 +385,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 		
 		ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
-				Money.zero(),
+				//Money.zero(),
 				new Money(ytdSdiGross), 
 				new Money(cpSdiGross),
 				null, 
@@ -1421,7 +1421,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					
 					ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
-							Money.zero(),
+							//Money.zero(),
 							getMoney(ytdStateTaxAmount), 
 							new Money(cpSdiGross),
 							null, 
