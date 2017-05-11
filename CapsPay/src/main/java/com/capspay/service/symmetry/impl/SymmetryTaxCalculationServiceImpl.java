@@ -839,7 +839,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						if (cityTaxData != null) {
 							foundOptTax = true; 
 							if (((actualTaxableWages.add(mtdGrossDto.getTaxable())).compareTo(cityTaxData.getTaxLimit()) < 0 || gtnData.getIsQualifiedForDenverTax() == 0) && 
-									!((actualTaxableWages.compareTo(cityTaxData.getTaxLimit()) < 0) && (actualTaxableWages.add(mtdGrossDto.getTaxable()).compareTo(cityTaxData.getTaxLimit()) > 0) && gtnData.getIsQualifiedForDenverTax() == 0)) {
+									!((actualTaxableWages.compareTo(cityTaxData.getTaxLimit()) < 0) && (actualTaxableWages.add(mtdGrossDto.getTaxable()).compareTo(cityTaxData.getTaxLimit()) >= 0) && gtnData.getIsQualifiedForDenverTax() == 0)) {
 								// current (taxable wages + monthly taxables) wages less than tax limit, then cancel opt tax
 								taxAmount = BigDecimal.ZERO;
 								foundOptTax = false;
