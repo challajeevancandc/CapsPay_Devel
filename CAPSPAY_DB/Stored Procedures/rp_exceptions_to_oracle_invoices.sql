@@ -6,23 +6,77 @@ SET Quoted_identifier OFF
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_exception_report_to_oracle_invoices] (@P_Invoice_Date_From DATETIME,
-                                                                     @P_Invoice_Date_To   DATETIME)
+CREATE PROCEDURE [CapsPay].[rp_exception_report_to_oracle_invoices] (@P_Check_Date_From DATETIME = NULL,
+                                                                     @P_Check_Date_To   DATETIME = NULL,
+																	  @P_Eor_Id                TINYINT = NULL,
+																	  @P_User_Id               INT = NULL) 
 AS
   BEGIN
-      /*      Ticket #2942    
-      exec [CapsPay].[rp_exception_report_to_oracle_invoices] @P_Invoice_Date_From = '2017-02-01',
-                                                                     @P_Invoice_Date_To  = '2017-02-01'
-      */
+      /*      Ticket #2942   exec [CapsPay].[rp_exception_report_to_oracle_invoices] */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+
+	  IF @P_Check_Date_From IS NULL
+		 SET @P_Check_Date_From = FORMAT(GETDATE(), 'yyyy-MM-dd')
+	  IF @P_Check_Date_To IS NULL
+		SET @P_Check_Date_To =  FORMAT(GETDATE(), 'yyyy-MM-dd')
+
+
+	DECLARE @RC int
+	DECLARE @P_Office_Id_From int
+	DECLARE @P_Client_Name_From varchar(100)
+	DECLARE @P_Client_Name_To varchar(100)
+	DECLARE @P_Proj_Name_From varchar(100)
+	DECLARE @P_Proj_Name_To varchar(100)
+	DECLARE @P_Invoice_Group_Id_From int
+	DECLARE @P_Invoice_Group_Id_To int
+	DECLARE @P_Invoice_Number_From bigint
+	DECLARE @P_Invoice_Number_To bigint
+	DECLARE @P_Batch_Id_From int
+	DECLARE @P_Batch_Id_To int
+	DECLARE @P_Invoice_Date_From date
+	DECLARE @P_Invoice_Date_To date
+	DECLARE @P_Invoice_State smallint
+	DECLARE @P_Order_By varchar(100) = 'Invoice'
+
+	EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle] 
+	   @P_Office_Id_From
+	  ,@P_Client_Name_From
+	  ,@P_Client_Name_To
+	  ,@P_Proj_Name_From
+	  ,@P_Proj_Name_To
+	  ,@P_Invoice_Group_Id_From
+	  ,@P_Invoice_Group_Id_To
+	  ,@P_Invoice_Number_From
+	  ,@P_Invoice_Number_To
+	  ,@P_Batch_Id_From
+	  ,@P_Batch_Id_To
+	  ,@P_Check_Date_From
+	  ,@P_Check_Date_To
+	  ,@P_Invoice_Date_From
+	  ,@P_Invoice_Date_To
+	  ,@P_Invoice_State
+	  ,@P_Order_By
+	  ,@P_Eor_Id
+	  ,@P_User_Id
+
+
+
+
+
+
 
       DECLARE
         @Message_Body            VARCHAR(Max),
         @File_Name               VARCHAR(256),
         @Subject                 VARCHAR(256),
         @Invoice_Exception_Count BIGINT,
-        @Check_Exception_Count   BIGINT;
+        @Check_Exception_Count   BIGINT,
+	    @Missing_GL_Account BIGINT,
+	    @Missing_CC_ProdCo  BIGINT,
+	    @Missing_CC_Project  BIGINT;
+
+
 
       IF OBJECT_ID('tempdb..##caps_invoice_detail') IS NOT NULL
         DROP TABLE ##caps_invoice_detail
@@ -35,6 +89,11 @@ AS
 
       IF OBJECT_ID('tempdb..##oracle_invoice_summary') IS NOT NULL
         DROP TABLE ##oracle_invoice_summary
+
+     IF OBJECT_ID('tempdb..##oracle_checks') IS NOT NULL
+       DROP TABLE ##oracle_checks
+
+
 
       CREATE TABLE ##caps_invoice_detail
         (
@@ -119,7 +178,7 @@ AS
                                                       AND tcGross.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       WHERE      tcGross.is_taxable = 1
-                 AND inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                 AND inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Expense
       INSERT INTO ##caps_invoice_detail
@@ -149,7 +208,7 @@ AS
                                                AND expense.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       WHERE      expense.is_taxable = 1
-                 AND inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                 AND inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Other Pay
       INSERT INTO ##caps_invoice_detail
@@ -179,7 +238,7 @@ AS
                                                AND other.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       WHERE      other.is_taxable = 1
-                 AND inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                 AND inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Taxes  
       INSERT INTO ##caps_invoice_detail
@@ -210,7 +269,7 @@ AS
       INNER JOIN Capspay.Pr_Tax_Type tax_type ON bil.tax_type_id = tax_type.tax_type_id
                                                  AND tax_type.is_employer = 1
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
-      WHERE      inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Fringes
       INSERT INTO ##caps_invoice_detail
@@ -243,7 +302,7 @@ AS
                                                AND frl.is_bill_to_client = 1
       INNER JOIN Capspay.Fr_Fringe_Type frt ON frl.fr_fringe_type_id = frt.fr_fringe_type_id
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
-      WHERE      inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
                  AND frt.is_vacation = 0
                  AND frt.is_holiday = 0
 
@@ -277,7 +336,7 @@ AS
                                                  AND fee_type.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
                                        AND eor.is_deleted = 0
-      WHERE      inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Billable Deductions
       INSERT INTO ##caps_invoice_detail
@@ -307,7 +366,7 @@ AS
                                                               AND bil.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = bil.deduction_type_id
-      WHERE      inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Batch Billing
       INSERT INTO ##caps_invoice_detail
@@ -334,7 +393,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Fee cli_fee ON cli.client_id = cli_fee.client_id
                                                   AND bil.fee_type_id = cli_fee.fee_type_id
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
-      WHERE      inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       INSERT INTO ##caps_invoice_detail
       SELECT     inv_grp.pay_date,
@@ -362,7 +421,7 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp bil ON tch.timecard_header_id = bil.timecard_header_id
                                                                  AND bil.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
-      WHERE      inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Non Taxable Gross
       INSERT INTO ##caps_invoice_detail
@@ -395,7 +454,7 @@ AS
       WHERE      pay_type.is_taxable = 0
                  AND pay_type.is_vacation = 0
                  AND pay_type.is_holiday = 0
-                 AND inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                 AND inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Non Taxable Expense
       INSERT INTO ##caps_invoice_detail
@@ -428,7 +487,7 @@ AS
       WHERE      pay_type.is_taxable = 0
                  AND pay_type.is_vacation = 0
                  AND pay_type.is_holiday = 0
-                 AND inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                 AND inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       --Non Taxable Other Pay
       INSERT INTO ##caps_invoice_detail
@@ -461,7 +520,7 @@ AS
       WHERE      pay_type.is_taxable = 0
                  AND pay_type.is_vacation = 0
                  AND pay_type.is_holiday = 0
-                 AND inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                 AND inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 
       INSERT INTO ##caps_invoice_summary
       SELECT pay_date,
@@ -502,7 +561,7 @@ AS
              [production_company],
              [invoice_id]
       FROM   Capspay.Vw_Invoice_Summary
-      WHERE  invoice_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To;
+      WHERE  invoice_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To;
 
       SELECT    @Invoice_Exception_Count = COUNT(*)
       FROM      ##caps_invoice_summary
@@ -559,7 +618,7 @@ AS
                                                        AND pay_sht_reiss.is_deleted = 0
       LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp_reiss ON pay_sht_reiss.invoice_group_id = inv_grp_reiss.invoice_group_id
                                                            AND inv_grp_reiss.is_deleted = 0
-      WHERE      inv_grp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+      WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
       GROUP      BY
         chk_min_date.pay_date,
         chk_min_date.office_id,
@@ -577,27 +636,38 @@ AS
              SUM(amount) amount
       FROM   [CapsPay].[Vw_Payroll_Check]
       WHERE  is_sent_to_accounting = 1
-             AND pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+             AND pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
       GROUP  BY
         corp_name,
         pay_date,
         check_number
 
+	  select @Missing_GL_Account = ISNULL(COUNT(*), 0) from ##rp_invoice_to_oracle where GL_Account IS NULL OR LEN(RTRIM(LTRIM(GL_Account))) = 0
+	  select @Missing_CC_ProdCo = ISNULL(COUNT(*), 0) from ##rp_invoice_to_oracle where CC_ProdCo IS NULL OR LEN(RTRIM(LTRIM(CONVERT(VARCHAR(20), CC_ProdCo)))) = 0
+	  select @Missing_CC_Project = ISNULL(COUNT(*), 0) from ##rp_invoice_to_oracle where CC_Project IS NULL OR LEN(RTRIM(LTRIM(CONVERT(VARCHAR(20), CC_Project)))) = 0
+
+
+
       SELECT @Check_Exception_Count = COUNT(*)
       FROM   ##oracle_checks
       WHERE  net_amount != 0;
 
-      SET @Subject = concat(N'Interface Exceptions ', format(@P_Invoice_Date_From, 'MM-dd-yyyy'));
+      SET @Subject = concat(N'CapsPay Oracle Interface Exceptions ', format(@P_Check_Date_From, 'MM-dd-yyyy'));
       SET @Message_Body = concat(@Message_Body, '');
-      SET @File_Name = concat('Interface invoice exceptions ', format(@P_Invoice_Date_From, 'MM-dd-yyyy'), '.csv')
+      SET @File_Name = concat('CapsPay_Oracle_Interface_exceptions_', format(@P_Check_Date_From, 'yyyyMMdd_HHmmss'), '.csv')
 
       IF @Invoice_Exception_Count = 0
          AND @Check_Exception_Count = 0
         BEGIN
-            SET @Message_Body = concat(N'0 new invoice exceptions ', CHAR(13), CHAR(10), '0 new check exceptions ');
+            SET @Message_Body = CONCAT(N'0 new invoice exceptions ', CHAR(13), CHAR(10), 
+									N'0 new check exceptions ',CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_GL_Account),   N' missing GL Accounts ', CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_CC_ProdCo),   N' missing or zero CC ProdCo Numbers', CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_CC_Project),   N' missing or zero CC Project Numbers', CHAR(13), CHAR(10) 
+							);
 
             EXEC Msdb.Dbo.sp_send_dbmail
-              @Recipients = N'InvoiceExceptions@capspayroll.com;',
+              @Recipients = N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
               @Subject = @Subject,
               @Body = @Message_Body,
               @Body_Format = 'text',
@@ -606,10 +676,16 @@ AS
       ELSE IF @Invoice_Exception_Count > 0
          AND @Check_Exception_Count = 0
         BEGIN
-            SET @Message_Body = concat(CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), N'0 new check exceptions ');
+            SET @Message_Body = concat(
+							CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), 
+									N'0 new check exceptions ',CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_GL_Account),   N' missing GL Accounts ', CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_CC_ProdCo),   N' missing or zero CC ProdCo Numbers', CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_CC_Project),   N' missing or zero CC Project Numbers', CHAR(13), CHAR(10) 
+							);
 
             EXEC Msdb.Dbo.sp_send_dbmail
-              @Recipients = N'InvoiceExceptions@capspayroll.com;',
+			  @Recipients = N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
               @Subject = @Subject,
               @Body = @Message_Body,
               @Body_Format = 'text',
@@ -626,11 +702,15 @@ END
 ELSE IF @Invoice_Exception_Count = 0
    AND @Check_Exception_Count > 0
   BEGIN
-      SET @Message_Body = concat(CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), CONVERT(VARCHAR(Max), @Check_Exception_Count),
-                          N' new check exceptions ');
+      SET @Message_Body = concat(CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Check_Exception_Count),   N' new check exceptions ', CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_GL_Account),   N' missing GL Accounts ', CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_CC_ProdCo),   N' missing or zero CC ProdCo Numbers', CHAR(13), CHAR(10), 
+								 CONVERT(VARCHAR(Max), @Missing_CC_Project),   N' missing or zero CC Project Numbers', CHAR(13), CHAR(10) 
+								 );
 
       EXEC Msdb.Dbo.sp_send_dbmail
-        @Recipients = N'InvoiceExceptions@capspayroll.com;',
+        @Recipients = N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
         @Subject = @Subject,
         @Body = @Message_Body,
         @Body_Format = 'text',
@@ -658,3 +738,6 @@ ELSE IF @Invoice_Exception_Count = 0
     IF OBJECT_ID('tempdb..##oracle_invoice_summary') IS NOT NULL
       DROP TABLE ##oracle_invoice_summary
 END 
+GO
+GRANT EXECUTE ON [capspay].[rp_invoice_to_oracle_outstanding_balances] TO [db_executor]
+GO
