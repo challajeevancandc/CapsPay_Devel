@@ -8,63 +8,57 @@ Go
 
 CREATE PROCEDURE [CapsPay].[rp_exception_report_to_oracle_invoices] (@P_Check_Date_From DATETIME = NULL,
                                                                      @P_Check_Date_To   DATETIME = NULL,
-																	  @P_Eor_Id                TINYINT = NULL,
-																	  @P_User_Id               INT = NULL) 
+                                                                     @P_Eor_Id          TINYINT = NULL,
+                                                                     @P_User_Id         INT = NULL)
 AS
   BEGIN
       /*      Ticket #2942   exec [CapsPay].[rp_exception_report_to_oracle_invoices] */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-	  IF @P_Check_Date_From IS NULL
-		 SET @P_Check_Date_From = FORMAT(GETDATE(), 'yyyy-MM-dd')
-	  IF @P_Check_Date_To IS NULL
-		SET @P_Check_Date_To =  FORMAT(GETDATE(), 'yyyy-MM-dd')
+      IF @P_Check_Date_From IS NULL
+        SET @P_Check_Date_From = format(GETDATE(), 'yyyy-MM-dd')
 
+      IF @P_Check_Date_To IS NULL
+        SET @P_Check_Date_To = format(GETDATE(), 'yyyy-MM-dd')
 
-	DECLARE @RC int
-	DECLARE @P_Office_Id_From int
-	DECLARE @P_Client_Name_From varchar(100)
-	DECLARE @P_Client_Name_To varchar(100)
-	DECLARE @P_Proj_Name_From varchar(100)
-	DECLARE @P_Proj_Name_To varchar(100)
-	DECLARE @P_Invoice_Group_Id_From int
-	DECLARE @P_Invoice_Group_Id_To int
-	DECLARE @P_Invoice_Number_From bigint
-	DECLARE @P_Invoice_Number_To bigint
-	DECLARE @P_Batch_Id_From int
-	DECLARE @P_Batch_Id_To int
-	DECLARE @P_Invoice_Date_From date
-	DECLARE @P_Invoice_Date_To date
-	DECLARE @P_Invoice_State smallint
-	DECLARE @P_Order_By varchar(100) = 'Invoice'
+      DECLARE @Rc INT
+      DECLARE @P_Office_Id_From INT
+      DECLARE @P_Client_Name_From VARCHAR(100)
+      DECLARE @P_Client_Name_To VARCHAR(100)
+      DECLARE @P_Proj_Name_From VARCHAR(100)
+      DECLARE @P_Proj_Name_To VARCHAR(100)
+      DECLARE @P_Invoice_Group_Id_From INT
+      DECLARE @P_Invoice_Group_Id_To INT
+      DECLARE @P_Invoice_Number_From BIGINT
+      DECLARE @P_Invoice_Number_To BIGINT
+      DECLARE @P_Batch_Id_From INT
+      DECLARE @P_Batch_Id_To INT
+      DECLARE @P_Invoice_Date_From DATE
+      DECLARE @P_Invoice_Date_To DATE
+      DECLARE @P_Invoice_State SMALLINT
+      DECLARE @P_Order_By VARCHAR(100) = 'Invoice'
 
-	EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle] 
-	   @P_Office_Id_From
-	  ,@P_Client_Name_From
-	  ,@P_Client_Name_To
-	  ,@P_Proj_Name_From
-	  ,@P_Proj_Name_To
-	  ,@P_Invoice_Group_Id_From
-	  ,@P_Invoice_Group_Id_To
-	  ,@P_Invoice_Number_From
-	  ,@P_Invoice_Number_To
-	  ,@P_Batch_Id_From
-	  ,@P_Batch_Id_To
-	  ,@P_Check_Date_From
-	  ,@P_Check_Date_To
-	  ,@P_Invoice_Date_From
-	  ,@P_Invoice_Date_To
-	  ,@P_Invoice_State
-	  ,@P_Order_By
-	  ,@P_Eor_Id
-	  ,@P_User_Id
-
-
-
-
-
-
+      EXECUTE @Rc = [CapsPay].[rp_invoice_to_oracle]
+        @P_Office_Id_From,
+        @P_Client_Name_From,
+        @P_Client_Name_To,
+        @P_Proj_Name_From,
+        @P_Proj_Name_To,
+        @P_Invoice_Group_Id_From,
+        @P_Invoice_Group_Id_To,
+        @P_Invoice_Number_From,
+        @P_Invoice_Number_To,
+        @P_Batch_Id_From,
+        @P_Batch_Id_To,
+        @P_Check_Date_From,
+        @P_Check_Date_To,
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To,
+        @P_Invoice_State,
+        @P_Order_By,
+        @P_Eor_Id,
+        @P_User_Id
 
       DECLARE
         @Message_Body            VARCHAR(Max),
@@ -72,11 +66,9 @@ AS
         @Subject                 VARCHAR(256),
         @Invoice_Exception_Count BIGINT,
         @Check_Exception_Count   BIGINT,
-	    @Missing_GL_Account BIGINT,
-	    @Missing_CC_ProdCo  BIGINT,
-	    @Missing_CC_Project  BIGINT;
-
-
+        @Missing_Gl_Account      BIGINT,
+        @Missing_Cc_Prodco       BIGINT,
+        @Missing_Cc_Project      BIGINT;
 
       IF OBJECT_ID('tempdb..##caps_invoice_detail') IS NOT NULL
         DROP TABLE ##caps_invoice_detail
@@ -90,10 +82,8 @@ AS
       IF OBJECT_ID('tempdb..##oracle_invoice_summary') IS NOT NULL
         DROP TABLE ##oracle_invoice_summary
 
-     IF OBJECT_ID('tempdb..##oracle_checks') IS NOT NULL
-       DROP TABLE ##oracle_checks
-
-
+      IF OBJECT_ID('tempdb..##oracle_checks') IS NOT NULL
+        DROP TABLE ##oracle_checks
 
       CREATE TABLE ##caps_invoice_detail
         (
@@ -642,11 +632,20 @@ AS
         pay_date,
         check_number
 
-	  select @Missing_GL_Account = ISNULL(COUNT(*), 0) from ##rp_invoice_to_oracle where GL_Account IS NULL OR LEN(RTRIM(LTRIM(GL_Account))) = 0
-	  select @Missing_CC_ProdCo = ISNULL(COUNT(*), 0) from ##rp_invoice_to_oracle where CC_ProdCo IS NULL OR LEN(RTRIM(LTRIM(CONVERT(VARCHAR(20), CC_ProdCo)))) = 0
-	  select @Missing_CC_Project = ISNULL(COUNT(*), 0) from ##rp_invoice_to_oracle where CC_Project IS NULL OR LEN(RTRIM(LTRIM(CONVERT(VARCHAR(20), CC_Project)))) = 0
+      SELECT @Missing_Gl_Account = isnull(COUNT(*), 0)
+      FROM   ##rp_invoice_to_oracle
+      WHERE  gl_account IS NULL
+              OR LEN(RTRIM(LTRIM(gl_account))) = 0
 
+      SELECT @Missing_Cc_Prodco = isnull(COUNT(*), 0)
+      FROM   ##rp_invoice_to_oracle
+      WHERE  cc_prodco IS NULL
+              OR LEN(RTRIM(LTRIM(CONVERT(VARCHAR(20), cc_prodco)))) = 0
 
+      SELECT @Missing_Cc_Project = isnull(COUNT(*), 0)
+      FROM   ##rp_invoice_to_oracle
+      WHERE  cc_project IS NULL
+              OR LEN(RTRIM(LTRIM(CONVERT(VARCHAR(20), cc_project)))) = 0
 
       SELECT @Check_Exception_Count = COUNT(*)
       FROM   ##oracle_checks
@@ -659,39 +658,37 @@ AS
       IF @Invoice_Exception_Count = 0
          AND @Check_Exception_Count = 0
         BEGIN
-            SET @Message_Body = CONCAT(N'0 new invoice exceptions ', CHAR(13), CHAR(10), 
-									N'0 new check exceptions ',CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_GL_Account),   N' missing GL Accounts ', CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_CC_ProdCo),   N' missing or zero CC ProdCo Numbers', CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_CC_Project),   N' missing or zero CC Project Numbers', CHAR(13), CHAR(10) 
-							);
+            SET @Message_Body = concat(N'0 new invoice exceptions ', CHAR(13), CHAR(10), N'0 new check exceptions ', CHAR(13), CHAR(10), CONVERT(VARCHAR(Max), @Missing_Gl_Account),
+                                N' missing GL Accounts ',
+                                CHAR(13), CHAR(10),
+                                                    CONVERT(VARCHAR(Max), @Missing_Cc_Prodco), N' missing or zero CC ProdCo Numbers', CHAR(13), CHAR(10), CONVERT(VARCHAR(Max), @Missing_Cc_Project),
+                                                    N' missing or zero CC Project Numbers', CHAR(13), CHAR(10));
 
             EXEC Msdb.Dbo.sp_send_dbmail
-              @Recipients = N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
-              @Subject = @Subject,
-              @Body = @Message_Body,
-              @Body_Format = 'text',
-              @Profile_Name = 'Exceptions';
-        END
-      ELSE IF @Invoice_Exception_Count > 0
-         AND @Check_Exception_Count = 0
-        BEGIN
-            SET @Message_Body = concat(
-							CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), 
-									N'0 new check exceptions ',CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_GL_Account),   N' missing GL Accounts ', CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_CC_ProdCo),   N' missing or zero CC ProdCo Numbers', CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_CC_Project),   N' missing or zero CC Project Numbers', CHAR(13), CHAR(10) 
-							);
+              @Recipients =
+  N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
+  @Subject = @Subject,
+  @Body = @Message_Body,
+  @Body_Format = 'text',
+  @Profile_Name = 'Exceptions';
+  END
+  ELSE IF @Invoice_Exception_Count > 0
+   AND @Check_Exception_Count = 0
+  BEGIN
+      SET @Message_Body = concat(CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), N'0 new check exceptions ', CHAR(13), CHAR(10),
+                          CONVERT(VARCHAR(Max), @Missing_Gl_Account),
+                                              N' missing GL Accounts ', CHAR(13), CHAR(10), CONVERT(VARCHAR(Max), @Missing_Cc_Prodco), N' missing or zero CC ProdCo Numbers', CHAR(13), CHAR(10),
+                                              CONVERT(VARCHAR(Max), @Missing_Cc_Project), N' missing or zero CC Project Numbers', CHAR(13), CHAR(10));
 
-            EXEC Msdb.Dbo.sp_send_dbmail
-			  @Recipients = N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
-              @Subject = @Subject,
-              @Body = @Message_Body,
-              @Body_Format = 'text',
-              @Query=
+      EXEC Msdb.Dbo.sp_send_dbmail
+        @Recipients =
+  N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
+  @Subject = @Subject,
+  @Body = @Message_Body,
+  @Body_Format = 'text',
+  @Query=
 'SET NOCOUNT ON; SELECT ##caps_invoice_summary.corp_name, ##caps_invoice_summary.invoice_num, ##caps_invoice_summary.pay_date, ##caps_invoice_summary.caps_amount, ##oracle_invoice_summary.invoice_total FROM ##caps_invoice_summary LEFT JOIN ##oracle_invoice_summary ON ##caps_invoice_summary.invoice_num = ##oracle_invoice_summary.invoice_num WHERE ##caps_invoice_summary.caps_amount != ##oracle_invoice_summary.invoice_total'
-    ,
+  ,
 @Attach_Query_Result_As_File=1,
 @Query_Result_Header=0,
 @Query_Attachment_Filename = @File_Name,
@@ -700,28 +697,28 @@ AS
 @Query_Result_No_Padding= 1;
 END
 ELSE IF @Invoice_Exception_Count = 0
-   AND @Check_Exception_Count > 0
-  BEGIN
-      SET @Message_Body = concat(CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Check_Exception_Count),   N' new check exceptions ', CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_GL_Account),   N' missing GL Accounts ', CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_CC_ProdCo),   N' missing or zero CC ProdCo Numbers', CHAR(13), CHAR(10), 
-								 CONVERT(VARCHAR(Max), @Missing_CC_Project),   N' missing or zero CC Project Numbers', CHAR(13), CHAR(10) 
-								 );
+ AND @Check_Exception_Count > 0
+BEGIN
+    SET @Message_Body = concat(CONVERT(VARCHAR(Max), @Invoice_Exception_Count), N' new invoice exceptions ', CHAR(13), CHAR(10), CONVERT(VARCHAR(Max), @Check_Exception_Count),
+                        N' new check exceptions ', CHAR(13), CHAR(10),
+                                            CONVERT(VARCHAR(Max), @Missing_Gl_Account), N' missing GL Accounts ', CHAR(13), CHAR(10), CONVERT(VARCHAR(Max), @Missing_Cc_Prodco),
+                        N' missing or zero CC ProdCo Numbers', CHAR(13)
+                        , CHAR(10), CONVERT(VARCHAR(Max), @Missing_Cc_Project), N' missing or zero CC Project Numbers', CHAR(13), CHAR(10));
 
-      EXEC Msdb.Dbo.sp_send_dbmail
-        @Recipients = N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
-        @Subject = @Subject,
-        @Body = @Message_Body,
-        @Body_Format = 'text',
-        @Query= 'SET NOCOUNT ON; SELECT * FROM ##oracle_checks WHERE amount != 0 ',
-        @Attach_Query_Result_As_File=1,
-        @Query_Result_Header=0,
-        @Query_Attachment_Filename = @File_Name,
-        @Exclude_Query_Output =1,
-        @Profile_Name = 'Exceptions',
-        @Query_Result_No_Padding= 1;
-  END
+    EXEC Msdb.Dbo.sp_send_dbmail
+      @Recipients =
+N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
+@Subject = @Subject,
+@Body = @Message_Body,
+@Body_Format = 'text',
+@Query= 'SET NOCOUNT ON; SELECT * FROM ##oracle_checks WHERE amount != 0 ',
+@Attach_Query_Result_As_File=1,
+@Query_Result_Header=0,
+@Query_Attachment_Filename = @File_Name,
+@Exclude_Query_Output =1,
+@Profile_Name = 'Exceptions',
+@Query_Result_No_Padding= 1;
+END
 
     IF OBJECT_ID('tempdb..##caps_invoice_summary') IS NOT NULL
       DROP TABLE ##caps_invoice_summary
@@ -737,7 +734,10 @@ ELSE IF @Invoice_Exception_Count = 0
 
     IF OBJECT_ID('tempdb..##oracle_invoice_summary') IS NOT NULL
       DROP TABLE ##oracle_invoice_summary
-END 
-GO
+END
+
+Go
+
 GRANT EXECUTE ON [capspay].[rp_invoice_to_oracle_outstanding_balances] TO [db_executor]
-GO
+
+Go 
