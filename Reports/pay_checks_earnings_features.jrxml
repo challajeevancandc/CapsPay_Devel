@@ -72,7 +72,7 @@
 				<text><![CDATA[Work Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="e9a38fe9-e568-4f9b-95a4-2dd58b45f6ce" x="140" y="0" width="40" height="11"/>
+				<reportElement uuid="e9a38fe9-e568-4f9b-95a4-2dd58b45f6ce" x="90" y="0" width="90" height="11"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -113,13 +113,6 @@
 				</textElement>
 				<text><![CDATA[Location]]></text>
 			</staticText>
-			<textField>
-				<reportElement uuid="9cb47186-5b52-4b3a-993f-7cf4dd10fb98" x="90" y="0" width="50" height="11"/>
-				<textElement markup="none">
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{tk1_name}]]></textFieldExpression>
-			</textField>
 		</band>
 	</columnHeader>
 	<detail>
@@ -144,7 +137,7 @@
 (new SimpleDateFormat("MM/dd/yyyy")).format($F{work_end_date})]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="1681cbf8-364c-4b0e-99ab-0e58c0605b35" x="140" y="0" width="40" height="9"/>
+				<reportElement uuid="1681cbf8-364c-4b0e-99ab-0e58c0605b35" x="90" y="0" width="90" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -188,13 +181,6 @@
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{earnings_description}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="34c882bd-9826-41a8-9021-a4f50e544445" x="90" y="0" width="50" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{tk1_val}]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="10" splitType="Stretch">
