@@ -1,3 +1,12 @@
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+
 CREATE PROCEDURE CapsPay.rp_ar_invoice_summary
 (
 @invoice_date DATETIME,
@@ -7,16 +16,6 @@ AS
 BEGIN
 -- #2361: AR Automation to Oracle
 -- #2552: Capspay AR Invoice to Oracle
--- EXECUTE msdb.dbo.sysmail_configure_sp 'MaxFileSize', '15000000';
--- doubling:  1000657984, 1000657546
--- select * from capspay.pr_invoice where invoice_num = 1000657984;
--- select * from capspay.pa_batch where invoice_id = 328806;
--- select * from capspay.pr_invoice_group where invoice_group_id = 321627;
--- select * from Capspay.Vw_invoice_summary where invoice_num = 1000657984
--- select * from Capspay.Vw_invoice_subtotal where invoice_num = 1000657984
--- trace
--- select * from Capspay.Cl_Client_Billing_Contact where client_id = 10194
--- exec CapsPay.rp_ar_invoice_summary '2017-02-23', 'ar_CAPS_170223_1703240953.csv'
 SET Nocount ON;
 SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -57,9 +56,8 @@ AND ig.pay_date = @invoice_date
 GROUP BY eor.accountmate_db, inv.invoice_num, ig.pay_date
 ORDER BY accountmate_db, invoice_num, am_customer_num, cc_prodco, cc_project
 
-DELETE FROM @invoice_list WHERE cc_prodco IS NULL or cc_project IS NULL;
+-- DELETE FROM @invoice_list WHERE cc_prodco IS NULL or cc_project IS NULL;
 
--- SELECT list.*, summ.invoice_total
 UPDATE list
 SET list.invoice_total = summ.invoice_total,
 invoice_type = CASE WHEN summ.invoice_total <= 0 THEN 'CM' ELSE 'INV' END
@@ -67,18 +65,14 @@ FROM @invoice_list list
 JOIN Capspay.Vw_invoice_summary summ
 ON summ.invoice_num = list.invoice_num
 
+DELETE FROM @invoice_list where ISNULL(invoice_total, 0) = 0;
+
 INSERT INTO @invoice_list (accountmate_db, invoice_total, invoice_count, row_type, row_sort)
 SELECT accountmate_db, SUM(invoice_total) invoice_total, COUNT(*) AS invoice_count, 'GROUP_SUBTOTAL', 'SSSSSSSSSS'
 FROM @invoice_list
 WHERE row_type = 'DETAIL'
 GROUP BY accountmate_db
 
-
---INSERT INTO @invoice_list (accountmate_db, invoice_total, invoice_count, row_type, row_sort)
---SELECT '', 0, 0, 'REPORT_HEADER', 'AAAHEADER4'
-
---INSERT INTO @invoice_list (accountmate_db, invoice_total, invoice_count, row_type, row_sort)
---SELECT '', 0, 0, 'REPORT_HEADER', 'AAAHEADER3'
 
 INSERT INTO @invoice_list (accountmate_db, invoice_total, invoice_count, row_type, row_sort, comments1, comments2)
 SELECT '', 0, 0, 'REPORT_HEADER_1', 'AAAHEADER1', 'Report_date', GETDATE()
@@ -239,22 +233,16 @@ CONCAT('"', RTRIM(A), '",',
 INTO ##AR_Summary_Report_CSV
 FROM ##AR_Summary_Report;
 
---select * from ##AR_Summary_Report_csv
---select * from ##AR_Summary_Report
---select * from @report_out 
-
-
 
 SET @message_body = CONCAT(@message_body, '');
 
 SET @file_name = REPLACE(@file_name, 'ar_CAPS_', 'ar_summary_CAPS_')
 
 EXEC msdb.dbo.sp_send_dbmail
-@recipients = N'dbilka@capspayroll.com;',
-@copy_recipients = N'Elina.Bekkerman@castandcrew.com; knham@capspayroll.com; Katarina.Obradovic@castandcrew.com;',
--- @copy_recipients = N'Lena.Kegham@castandcrew.com; PMaharatha@capspayroll.com; bpatil@capspayroll.com; Elina.Bekkerman@castandcrew.com; knham@capspayroll.com; Katarina.Obradovic@castandcrew.com;',
--- @copy_recipients = N'sasealu@capspayroll.com',
-@subject = N'TEST (2nd TEST - fix EOR/Report Totals)- AR Summary Report - The following invoices have been processed' ,
+@recipients = N'accounts_receivable@castandcrew.com; Kiran.Gaddam@castandcrew.com; Elina.Bekkerman@castandcrew.com; Sharon.Babkes@castandcrew.com;',
+@copy_recipients = N'dbilka@capspayroll.com',
+@profile_name = 'Exceptions',
+@subject = N'AR Summary Report - The following invoices have been processed' ,
 @body = @message_body,
 @body_format = 'text',
 @query= 'SET NOCOUNT ON; SELECT * FROM ##AR_Summary_Report_csv',
@@ -271,47 +259,10 @@ IF OBJECT_ID('tempdb..##AR_Summary_Report') IS NOT NULL
 IF OBJECT_ID('tempdb..##AR_Summary_Report_csv') IS NOT NULL
 	DROP TABLE ##AR_Summary_Report_csv
 
-/*
-
-SELECT * FROM Capspay.Vw_invoice_summary where invoice_num IN (SELECT invoice_num FROM @invoice_list)
-
-DECLARE @cc_prodco BIGINT, @cc_project BIGINT, @client_name VARCHAR(100), @proj_name VARCHAR(45), @invoice_num BIGINT, 
-		@invoice_total DECIMAL(18, 2), @invoice_date DATETIME, @email VARCHAR(100), @production_company VARCHAR(100);
-DECLARE @message_body VARCHAR(MAX) = '<body><table width="100%">', @invoice_line_out VARCHAR(MAX) = SPACE(0);
-
-DECLARE C1 CURSOR FOR SELECT cc_prodco, cc_project, client_name, proj_name, invoice_num, invoice_total, invoice_date, email, production_company
-from Capspay.Vw_invoice_summary where invoice_num IN (SELECT invoice_num FROM @invoice_list)
-OPEN C1
-FETCH NEXT FROM C1 INTO  @cc_prodco, @cc_project, @client_name, @proj_name, @invoice_num, @invoice_total, @invoice_date, @email, @production_company
-WHILE @@FETCH_STATUS = 0
-BEGIN
-	SET @invoice_line_out = '';
-	SET @invoice_line_out = CONCAT(@invoice_line_out, '<table><tr>', '<td>', 'Emailed To: ', ISNULL(@email, 'no email address found'), '</td>','</tr>');
-	SET @invoice_line_out = CONCAT(@invoice_line_out, '<tr>', '<td>','The following invoices are being processed for Direct Debit on ', FORMAT(ISNULL(@invoice_date, GETDATE()), 'MM/dd/yyyy'), ':</td>','</tr></table>');
-	SET @invoice_line_out = CONCAT(@invoice_line_out, '<table><strong><b><tr>', '<td align=right><u>Prod</u></td><td align=right><u>Proj</u></td><td align=left><u>Production Name</u></td><td align=left><u>Project Title</u></td><td align=right><u>Invoice #</u></td><td align=left><u>Invoice Date</u></td><td align=right><u>Invoice Total</u></td>', '</tr>');
-	SET @invoice_line_out = CONCAT(@invoice_line_out, '<tr>', '<td align=right>', @cc_prodco ,'</td><td align=right>', @cc_project, '</td><td align=left>', @client_name, '</td><td align=left>', @proj_name ,'</td><td align=right>', @invoice_num, '</td><td align=left>', FORMAT(@invoice_date, 'MM/dd/yyyy'), '</td><td align=right>', FORMAT(@invoice_total, '#,##0.00'), '</td>', '</tr></b></strong></table>');
-	SET @invoice_line_out = CONCAT(@invoice_line_out, '<table><tr><td></td></tr></table>');
-	SET @message_body = CONCAT(@message_body, @invoice_line_out);
-	FETCH NEXT FROM C1 INTO  @cc_prodco, @cc_project, @client_name, @proj_name, @invoice_num, @invoice_total, @invoice_date, @email, @production_company
 END
-CLOSE C1;
-DEALLOCATE C1;
-SET @message_body = CONCAT(@message_body, '</table></body>');
 
-EXEC msdb.dbo.sp_send_dbmail
-@recipients = N'dbilka@capspayroll.com;',
-@copy_recipients = N'Lena.Kegham@castandcrew.com; PMaharatha@capspayroll.com; bpatil@capspayroll.com; Elina.Bekkerman@castandcrew.com; knham@capspayroll.com; Katarina.Obradovic@castandcrew.com;',
--- @copy_recipients = N'sasealu@capspayroll.com',
-@subject = N'TEST (3rd TEST)- AR Summary Report - The following invoices are being processed for Direct Debit' ,
-@body = @message_body,
-@body_format = 'html';
+Go
 
-server: mail.capsop.local
-port: 25
-e-mail: sqlmail@capspayroll.com
-anonymous authentication
+GRANT EXECUTE ON [capspay].[rp_invoice_to_oracle] TO [db_executor]
 
-
-
-*/
-END
+Go 
