@@ -333,7 +333,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 					
 					if (net.compareTo(BigDecimal.ZERO) < 0) {
 						
-						if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0) {
+						if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
 							savedCashedNet = net;
             				net = BigDecimal.ZERO;
             				boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet,
@@ -345,7 +345,8 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
             					return false;
             				}
             				
-						} else if (prevIsNetReturned == 1) {
+						} /*else if (prevIsNetReturned == 1) {
+						// As we should not create Offset deduction if the Net is returned
 							savedCashedNet = net;
             				net = BigDecimal.ZERO;
 							// Add deduction for previously cashed amount
@@ -358,9 +359,9 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
                 						"Employee - " + prevName + " SSN " + prevSsn + " - Failed to create 1-Time Offsetting Deduction for Invoice Group " + invoiceGroupId);	
             					return false;
             				}
-						}
-					} else if (savedCashedNet.compareTo(BigDecimal.ZERO) < 0) {
-						//Add deduction for previously cashed amount
+						}*/
+					} else if (savedCashedNet.compareTo(BigDecimal.ZERO) < 0 && prevIsNetReturned == 0) {
+						//Add deduction for previously cashed amount if not returned 
 						boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet.abs(),
 								"System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group - " + invoiceGroupId, updateUser);
 						
