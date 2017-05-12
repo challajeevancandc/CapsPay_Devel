@@ -143,4 +143,6 @@ public interface EorEmployeeDao {
 	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId);
 	
 	void updateClientEmployee(Integer eorEmployeeId, String ssn, String firstName, String lastName, Integer updateUser);
+	
+	Integer checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount);
 }

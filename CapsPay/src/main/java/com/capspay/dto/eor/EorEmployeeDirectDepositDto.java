@@ -26,6 +26,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private Integer isPaperlessCheckStub;
 	private String userId;
 	private Integer isDirectDeposit = 0;
+	private String message;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -169,6 +170,14 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 
 	public void setIsDirectDeposit(Integer isDirectDeposit) {
 		this.isDirectDeposit = isDirectDeposit;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 }
