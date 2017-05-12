@@ -1,3 +1,5 @@
+DELETE FROM dbo.invoice;
+
 IF Object_id('tempdb..#tmp_inv') IS NOT NULL
   DROP TABLE #tmp_inv;
 
@@ -365,6 +367,7 @@ INTO   #tmp_inv
 FROM   Capspay.Pr_Invoice inv
        JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
                                              AND invg.is_deleted = 0
+
        INNER JOIN Capspay.Cl_Client cc ON cc.client_id = invg.client_id
                                           AND cc.is_deleted = 0
        INNER JOIN Capspay.Cl_Project cp ON cp.project_id = invg.project_id
@@ -381,7 +384,7 @@ FROM   Capspay.Pr_Invoice inv
 WHERE  cc.eor_id = 3
        AND Year(invg.pay_date) = 2017
 	  AND invg.Client_Id = 9040
-       -- AND invg.is_sent_to_accounting = 1;
+       AND invg.is_sent_to_accounting = 1;
 
 --UPDATE #tmp_inv
 --SET    combine_checks = (SELECT iif(COUNT(inv.invoice_num) > 1, 'Y', 'N') AS isCombined
