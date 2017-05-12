@@ -355,6 +355,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				htgDetails.setPrevious1xWeekWorkHours(BigDecimal.ZERO);
 				htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
 			}
+			
+			int tempDayNumber = dayNumber;
+			CrewTimecardDayDto prvTcd = null;
+			if (i > 0) {
+				prvTcd = timecardDayList.get(i - 1);
+			}
+			if (prvTcd != null && prvTcd.getGridDayNumber() == 0
+					&& ((TC_STATUS_TRAVEL.equalsIgnoreCase(prvTcd.getWorkStatus())
+							&& TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus()))
+							|| (TC_STATUS_IDLE.equalsIgnoreCase(prvTcd.getWorkStatus())
+									&& TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())))) {
+				tempDayNumber = tempDayNumber - 1;
+			}
 
 			HtgCdRule cdRule = getCdRule(tch, htgDetails, tcd, i, consecutiveDayNumber + 1, dayNumber + 1, firstDataEntryDay, false, tcd.getGridDate());
 			htgDetails.getCdRules().put(tcd.getGridDate(), cdRule);
@@ -2010,6 +2023,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		String dayOfWeek = EMPTY_STRING;
 		String dayNumber = EMPTY_STRING;
 
+		CrewTimecardDayDto prevTcd = null;
+		if (i > 0) {
+			prevTcd = crewTimecardDto.getTimecardDayList().get(i - 1);
+		}
 		if (isDownDay) {
 			workStatus = TC_STATUS_DOWN;
 		} else {
@@ -2066,6 +2083,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			} else {
 				dayType = "2";
 			}
+		} else if (htgDetails.getIsFirstWeek() == 1 && gridDayNumber == 1
+				&& ((TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())))) {
+			dayType = "1";
 		} else if (isDownDay) {
 			if (day == 1 && !TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
 				dayType = "4";
