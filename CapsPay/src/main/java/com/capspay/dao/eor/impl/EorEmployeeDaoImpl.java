@@ -519,7 +519,17 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	    sessionTemplate.update("eorEmployeeSqlMap.updateClientEmployee", params);
 	}
 	
-	
+	@Override
+	public Integer checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount) {
+		logger.info("EorEmployeeDaoImpl -> checkBankAccountExistOrNot");
+		if (eorEmployeePaymentId == null ||  eorEmployeePaymentId <= 0) {
+			eorEmployeePaymentId = 0;
+		}
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeePaymentId", eorEmployeePaymentId);
+		params.put("bankAccount", bankAccount);
+	    return sessionTemplate.selectOne("eorEmployeeSqlMap.checkBankAccountExistOrNot", params);
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

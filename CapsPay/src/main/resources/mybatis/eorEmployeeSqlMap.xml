@@ -795,5 +795,13 @@
 		WHERE  eor_employee_id = #{eorEmployeeId} 
 			   AND is_deleted = 0 
   	</update>
+  	
+  	<select id="checkBankAccountExistOrNot" parameterType="java.util.Map" resultType="java.lang.Integer">
+  		SELECT COUNT(*)
+		FROM   Capspay.Eo_Eor_Employee_Payment
+		WHERE  bank_acct = #{bankAccount}
+		       AND eor_employee_payment_id != #{eorEmployeePaymentId}
+		       AND is_deleted = 0 
+  	</select>
 </mapper>
 
