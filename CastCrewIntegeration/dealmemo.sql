@@ -3,6 +3,10 @@ DELETE FROM dbo.dealmemo;
 IF Object_id('tempdb..#zz_deal_memo') IS NOT NULL
   DROP TABLE #zz_deal_memo;
 
+IF Object_id('tempdb..#zz_deal_memo_final') IS NOT NULL
+  DROP TABLE #zz_deal_memo_final;
+
+
 SELECT DISTINCT emp.ssn,
                 Dense_rank()
                   OVER(
@@ -122,7 +126,8 @@ SELECT DISTINCT emp.ssn,
                 Upper(Format(epe.Updated_On, 'MM/dd/yyyy'))                      AS date_entered,
                 Upper(Format(epe.Updated_On, 'hh:mm'))                           AS time_entered,
                 0                                                                AS in_use,
-                eo.Eor_Employee_Id
+                eo.Eor_Employee_Id,
+			 hso.Schedule_Occupation_Id
 INTO   #zz_deal_memo
 FROM   CapsPay.Em_Project_Employee epe
        INNER JOIN CapsPay.Em_Employee em ON em.Employee_Id = epe.Employee_Id
@@ -142,8 +147,8 @@ WHERE  cl.Is_Deleted = 0
        AND emast.Is_Deleted = 0
        AND eo.Is_Deleted = 0
        AND hso.Is_Deleted = 0
-       AND Len(hso.Occ_Code) < 6
-       AND Len(hso.Description) <= 40
+       -- AND Len(hso.Occ_Code) < 6
+       -- AND Len(hso.Description) <= 40
        AND cl.Client_Id = 9040;
 
 UPDATE #zz_deal_memo
@@ -160,6 +165,19 @@ FROM   #zz_deal_memo t1
                    GROUP  BY t1.projectId,
                              tch.Eor_Employee_Id) t2 ON t1.Eor_Employee_Id = t2.Eor_Employee_Id
                                                         AND t1.projectId = t2.projectId;
+
+SELECT *,
+       Dense_rank()
+         OVER(
+           PARTITION BY production_comp, project_number, ssn, occupation_code
+           ORDER BY production_comp, project_number, ssn, occupation_code, deal_memo_number) AS extra_row
+INTO #zz_deal_memo_final
+FROM   #zz_deal_memo 
+;
+
+DELETE FROM #zz_deal_memo_final
+WHERE extra_row > 1
+
 
 INSERT INTO dbo.dealmemo
             (ssn,
@@ -392,4 +410,4 @@ SELECT DISTINCT ssn,
                 date_entered,
                 time_entered,
                 in_use
-FROM   #zz_deal_memo; 
+FROM   #zz_deal_memo_final; 
