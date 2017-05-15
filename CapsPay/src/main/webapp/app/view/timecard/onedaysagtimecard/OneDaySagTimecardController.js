@@ -776,15 +776,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	getTimecardFromBatch : function(type) {
 		var me = this;
 		try {
-			// load crewtimecard from timecard List screen
+			// load 1DSAG from timecard List screen
 			var timecardsView = Ext.ComponentQuery.query('batch-timecard')[0];
 			var timecardController = timecardsView.getController();
 			var timecardsGrid = timecardController.lookupReference('timecardGrid');
 			var timecardListStore = timecardsGrid.getStore();
 			var selectedTimecard = me.sagTimecardData.timecardHeaderId != null ? timecardListStore.findRecord('timecardHeaderId', me.sagTimecardData.timecardHeaderId) : timecardsGrid.getSelection()[0];
 			// create store for filters hourcard list
-			var storeDataOfCurrentPage = Ext.create('Ext.data.Store');
-			Ext.apply(storeDataOfCurrentPage.data, timecardListStore.data);
+			var storeDataOfCurrentPage = timecardListStore;//Ext.create('Ext.data.Store');
+			/*Ext.apply(storeDataOfCurrentPage.data, timecardListStore.data);
 			storeDataOfCurrentPage.filterBy(function(record) {
 				if (type == 'prevFlagged' || type == 'nextFlagged') {
 					return record.get('timecardType') == '1DSAG' && record.get('isFlagged') == 1;
@@ -792,7 +792,21 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					return record.get('timecardType') == '1DSAG';
 				}
 
-			});
+			});*/
+			for (var i = 0; i < storeDataOfCurrentPage.data.length; i++ ) {
+				var record = storeDataOfCurrentPage.data.items[i];
+				if (type == 'prevFlagged' || type == 'nextFlagged') {
+					if (record.get('timecardType') != '1DSAG' && record.get('isFlagged') != 1) {
+						storeDataOfCurrentPage.data.splice(i,1);
+					}
+				} else {
+					if (record.get('timecardType') != '1DSAG') {
+						storeDataOfCurrentPage.data.splice(i,1);
+					}
+				}
+			}
+			timecardListStore.reload();
+			
 			if (selectedTimecard != undefined) {
 				var isTimecardInCurrentPage = false;
 				var recordIndex = storeDataOfCurrentPage.findExact('timecardHeaderId', selectedTimecard.get('timecardHeaderId'));
@@ -866,7 +880,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
-
 	},
 
 	onFringesBtnClick : function(btn) {
