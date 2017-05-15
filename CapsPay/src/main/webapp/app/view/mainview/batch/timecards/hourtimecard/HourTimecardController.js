@@ -408,9 +408,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var timecardListStore = timecardsGrid.getStore();
 		var selectedTimecard = me.timecardHeaderId != null ? timecardListStore.findRecord('timecardHeaderId', me.timecardHeaderId) : timecardsGrid.getSelection()[0];
 		// create store for filters hourcard list
-		var hourcardListStore = Ext.create('Ext.data.Store');
-		Ext.apply(hourcardListStore.data, timecardListStore.data);
-		hourcardListStore.filter('timecardType', 'HRC');
+		var hourcardListStore = timecardListStore;//Ext.create('Ext.data.Store');
+		/*Ext.apply(hourcardListStore.data, timecardListStore.data);
+		hourcardListStore.filter('timecardType', 'HRC');*/
+		
+		for (var i = 0; i < hourcardListStore.data.length; i++ ) {
+			var record = hourcardListStore.data.items[i];
+			if (record.get('timecardType') != 'HRC') {
+				hourcardListStore.data.splice(i,1);
+			}
+		}
+		timecardListStore.reload();
+		
 		if (selectedTimecard != undefined) {
 			var isHourcardInCurrentPage = false;
 			var recordIndex = hourcardListStore.findExact('timecardHeaderId', selectedTimecard.get('timecardHeaderId'));
