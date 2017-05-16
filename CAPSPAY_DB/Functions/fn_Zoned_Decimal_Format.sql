@@ -10,7 +10,7 @@ Go
 -- Create date: 2017-05-11
 -- Description:	IBM Zone Decimal Formatted Number (Z Format)
 -- =============================================
-CREATE FUNCTION Capspay.fn_zoned_decimal_format (@P_Number_In       DECIMAL (18, 4),
+ALTER FUNCTION Capspay.fn_zoned_decimal_format (@P_Number_In       DECIMAL (18, 4),
                                                  @P_Field_Width     SMALLINT,
                                                  @P_Decimal_Places  SMALLINT,
                                                  @P_Add_Lead_Zeroes SMALLINT)
@@ -86,7 +86,7 @@ AS
       IF (@P_Add_Lead_Zeroes = 1)
         SET @Result = RIGHT(concat(REPLICATE('0', @P_Field_Width), @Result), @P_Field_Width);
       ELSE
-        SET @Result = RIGHT(concat(@Result, REPLICATE(' ', @P_Field_Width)), @P_Field_Width);
+        SET @Result = LEFT(concat(@Result, REPLICATE(' ', @P_Field_Width)), @P_Field_Width);
 
       RETURN @Result
   END
