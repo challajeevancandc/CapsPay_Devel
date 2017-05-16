@@ -14,7 +14,7 @@ SELECT t1.tc_row_number,
        END                                         AS date_worked,
        Sum(tcg.G_Hours)                            AS unlimited_basis,
        Sum(tcg.G_Hours)                            AS units,
-       Cast(tcg.G_Calc_Pay_Rate AS DECIMAL(10, 4)) AS rate,
+       Cast(ABS(tcg.G_Calc_Pay_Rate) AS DECIMAL(10, 4)) AS rate,
        Sum(tcg.G_Gross)                            AS distrib_amount,
        tcg.Tk1_Val                                 AS account_number,
        NULL                                        AS production_code,
@@ -77,7 +77,7 @@ GROUP  BY t4.ssn,
             WHEN Datediff(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) = 0 THEN Upper(Format(tcg.Work_Start_Date, 'dd-MMM-yy'))
             ELSE NULL
           END,
-          Cast(tcg.G_Calc_Pay_Rate AS DECIMAL(10, 4)),
+          Cast(ABS(tcg.G_Calc_Pay_Rate) AS DECIMAL(10, 4)),
           tcg.Tk1_Val,
           t3.cc_occ_code,
           t4.deal_memo_number;
