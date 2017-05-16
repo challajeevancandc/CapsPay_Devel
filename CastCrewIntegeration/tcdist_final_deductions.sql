@@ -1,10 +1,8 @@
+DELETE FROM dbo.tcdist
+WHERE user_order = 2;
+
 IF Object_id('tempdb..#tmp_deductions') IS NOT NULL
   DROP TABLE #tmp_deductions
-
-
-SELECT DISTINCT tcd.* FROM CapsPay.Tc_Timecard_Deduction tcd
-INNER JOIN dbo.timecard_final t1 ON t1.timecard_number = tcd.Timecard_Header_Id
-WHERE tcd.Is_Deleted = 0 AND tcd.Amount != 0
 
 SELECT t1.tc_row_number       AS tcRowNumber,
        tcd.Timecard_Header_Id AS timecardHeaderId,
@@ -54,7 +52,6 @@ FROM   #tmp_deductions t
                                             AND b.timecardHeaderId = t.timecardHeaderId;
 
 
-SELECT * FROM #tmp_deductions;
 
 UPDATE #tmp_deductions
 SET    Deduction_Type = 'OVPYDED'
@@ -154,7 +151,7 @@ SELECT DISTINCT t1.tcRowNumber                             AS timecard_number,
                 NULL                                       AS vendor_id,
                 NULL                                       AS clc_sub_div_type,
                 NULL                                       AS clc_sub_div_code,
-                4                                          AS user_order,
+                2                                         AS user_order,
                 0                                          AS in_use
 FROM   #tmp_deductions t1
        INNER JOIN dbo.timecard_final t2 ON t2.tc_row_number = t1.tcRowNumber
@@ -175,3 +172,4 @@ FROM   #tmp_deductions t1
 WHERE  pt.Is_Deleted = 0
        AND tch.Is_Deleted = 0
        AND sheet.Is_Deleted = 0 
+

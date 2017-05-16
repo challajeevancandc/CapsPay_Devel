@@ -201,8 +201,8 @@ FROM   Capspay.Eo_Eor_Employee_Master emast WITH (Nolock)
                                                                                                          AND t1.is_mailing_active = 1
                                                                                                   ORDER  BY t1.effective_date DESC)
        INNER JOIN Dbo.Emp_Ssn t1 WITH (Nolock) ON t1.ssn = emast.ssn
-	  INNER JOIN ( SELECT DISTINCT sheet.Ssn FROM CapsPay.Ps_Pay_Sheet sheet INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-	  WHERE ig.Is_Deleted = 0 AND sheet.Is_Deleted = 0 AND ig.Client_Id = 9040) dssn ON dssn.Ssn = emast.SSN
+	  --INNER JOIN ( SELECT DISTINCT sheet.Ssn FROM CapsPay.Ps_Pay_Sheet sheet INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+	  --WHERE ig.Is_Deleted = 0 AND sheet.Is_Deleted = 0 AND ig.Client_Id = 9040) dssn ON dssn.Ssn = emast.SSN
        LEFT JOIN Capspay.Eo_Eor_Employee_W4_Fed fed WITH (Nolock) ON fed.eor_employee_id = eo.eor_employee_id
                                                                      AND fed.is_deleted = 0
                                                                      AND fed.is_latest = 1
@@ -280,7 +280,7 @@ GO
 
 UPDATE #zz_employee2
 SET SEX = 'N'
-WHERE SEX = '';
+WHERE COALESCE(SEX, '') = '';
 
 INSERT INTO Dbo.Employee
             (ssn,

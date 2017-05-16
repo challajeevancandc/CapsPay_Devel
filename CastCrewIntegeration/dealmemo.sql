@@ -6,7 +6,6 @@ IF Object_id('tempdb..#zz_deal_memo') IS NOT NULL
 IF Object_id('tempdb..#zz_deal_memo_final') IS NOT NULL
   DROP TABLE #zz_deal_memo_final;
 
-
 SELECT DISTINCT emp.ssn,
                 Dense_rank()
                   OVER(
@@ -28,14 +27,14 @@ SELECT DISTINCT emp.ssn,
                 NULL                                                             AS htg_union_id,
                 NULL                                                             AS htg_contract_id,
                 t3.cc_occ_code                                                   AS occupation_code,
-                hso.Description                                                  AS job_description,
+                LEFT(hso.Description, 40)                                                  AS job_description,
                 NULL                                                             AS department_code,
                 NULL                                                             AS hire_state,
                 NULL                                                             AS hire_city,
                 NULL                                                             AS htg_hire_state,
                 NULL                                                             AS override_state,
                 NULL                                                             AS aquisition_date,
-                Upper(Format(eo.eor_hire_date, 'MM/dd/yyyy'))                    AS hire_date,
+                Upper(Format(eo.eor_hire_date, 'dd-MMM-yy'))                    AS hire_date,
                 NULL                                                             AS end_date,
                 NULL                                                             AS termination_date,
                 NULL                                                             AS termination_stat,
@@ -123,11 +122,11 @@ SELECT DISTINCT emp.ssn,
                 NULL                                                             AS user_text_2,
                 NULL                                                             AS special_options,
                 'caps'                                                           AS entry_login_name,
-                Upper(Format(epe.Updated_On, 'MM/dd/yyyy'))                      AS date_entered,
+                Upper(Format(epe.Updated_On, 'dd-MMM-yy'))                      AS date_entered,
                 Upper(Format(epe.Updated_On, 'hh:mm'))                           AS time_entered,
                 0                                                                AS in_use,
                 eo.Eor_Employee_Id,
-			 hso.Schedule_Occupation_Id
+                hso.Schedule_Occupation_Id
 INTO   #zz_deal_memo
 FROM   CapsPay.Em_Project_Employee epe
        INNER JOIN CapsPay.Em_Employee em ON em.Employee_Id = epe.Employee_Id
@@ -150,16 +149,22 @@ WHERE  cl.Is_Deleted = 0
        -- AND Len(hso.Occ_Code) < 6
        -- AND Len(hso.Description) <= 40
        AND cl.Client_Id = 9040;
+       --AND cl.Client_Id IN ( 9927, 9243, 9472, 11273,
+       --                      11789, 11591, 9925, 11039,
+       --                      11325, 9041, 9270, 9187,
+       --                      9359, 10135, 10229, 11715,
+       --                      11716, 10688, 10788, 10940,
+       --                      10422, 10322 )
 
 UPDATE #zz_deal_memo
-SET    hire_date = Upper(Format(t2.project_hire_date, 'MM/dd/yyyy'))
+SET    hire_date = Upper(Format(t2.project_hire_date, 'dd-MMM-yy'))
 FROM   #zz_deal_memo t1
        INNER JOIN (SELECT t1.projectId,
                           tch.Eor_Employee_Id,
                           Min(tcg.Work_Start_Date) AS project_hire_date
                    FROM   CapsPay.Tc_Timecard_Gross tcg
                           INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                          INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
+                          INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id					 
                           INNER JOIN #zz_deal_memo t1 ON t1.projectId = pb.Project_Id
                                                          AND t1.Eor_Employee_Id = tch.Eor_Employee_Id
                    GROUP  BY t1.projectId,
@@ -171,13 +176,11 @@ SELECT *,
          OVER(
            PARTITION BY production_comp, project_number, ssn, occupation_code
            ORDER BY production_comp, project_number, ssn, occupation_code, deal_memo_number) AS extra_row
-INTO #zz_deal_memo_final
-FROM   #zz_deal_memo 
-;
+INTO   #zz_deal_memo_final
+FROM   #zz_deal_memo;
 
 DELETE FROM #zz_deal_memo_final
-WHERE extra_row > 1
-
+WHERE  extra_row > 1
 
 INSERT INTO dbo.dealmemo
             (ssn,

@@ -140,7 +140,7 @@ SELECT tax.Timecard_Header_Id,
        Sum(Amount)           AS amount
 INTO   #zz_tc_timecard_billing_tax
 FROM   CapsPay.Tc_Timecard_Billing_Tax tax
-       INNER JOIN dbo.timecard_final t1 ON t1.timecard_number = tax.Timecard_Header_Id
+       INNER JOIN (SELECT DISTINCT timecard_number FROM dbo.timecard_final) t1 ON t1.timecard_number = tax.Timecard_Header_Id
 WHERE  tax.Is_Deleted = 0
 GROUP  BY tax.Timecard_Header_Id,
           tax.Work_State,
@@ -265,6 +265,7 @@ FROM   #tmp_billing_tax_fed t
 
 -- Insert employee taxes
 TRUNCATE TABLE dbo.ps_eor_tax_final;
+
 DELETE FROM dbo.tcdist
 WHERE  user_order = 3;
 
@@ -406,7 +407,7 @@ WHERE  pt.Is_Deleted = 0
 TRUNCATE TABLE dbo.ps_eor_tax_final;
 
 DELETE FROM dbo.tcdist
-WHERE  user_order = 2;
+WHERE  user_order = 4;
 
 INSERT INTO dbo.ps_eor_tax_final
             (tc_row_number,
@@ -434,8 +435,6 @@ SELECT tcRowNumber,
        correct_tax
 FROM   #tmp_billing_tax_state
 ;
-
-SELECT * FROM ps_eor_tax_final
 
 INSERT INTO dbo.tcdist
             (timecard_number,
@@ -518,7 +517,7 @@ SELECT DISTINCT t1.tc_row_number                           AS timecard_number,
                 NULL                                       AS vendor_id,
                 NULL                                       AS clc_sub_div_type,
                 NULL                                       AS clc_sub_div_code,
-                2                                          AS user_order,
+                4                                          AS user_order,
                 0                                          AS in_use
 FROM   ps_eor_tax_final t1
        INNER JOIN dbo.timecard_final t2 ON t2.tc_row_number = t1.tc_row_number
