@@ -10,7 +10,7 @@ Go
 -- Create date: 2017-05-11
 -- Description:	IBM Zone Decimal Formatted Number (Z Format)
 -- =============================================
-ALTER FUNCTION Capspay.fn_zoned_decimal_format (@P_Number_In       DECIMAL (18, 4),
+CREATE FUNCTION Capspay.fn_zoned_decimal_format (@P_Number_In       DECIMAL (18, 4),
                                                  @P_Field_Width     SMALLINT,
                                                  @P_Decimal_Places  SMALLINT,
                                                  @P_Add_Lead_Zeroes SMALLINT)
