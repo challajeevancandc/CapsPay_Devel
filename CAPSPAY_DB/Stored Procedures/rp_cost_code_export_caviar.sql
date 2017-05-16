@@ -718,13 +718,14 @@ AS
              #tresultearnings.transaction_amount, 0
              )
              < 0 THEN
-                                                                                                                                                                                 '0001}'
+                                                                                                                                                                                 '00010}'
                                                                                                                                                                                ELSE
-                                                                                                                                                                                 '00010'
-                                                                                                                                                                             END, RIGHT(
-             concat('00000000', REPLACE(Capspay.fn_zoned_decimal_format(isnull(#tresultearnings.earnings_units, 0), 7, 2, 1), '.', '')), 7), SUBSTRING(concat(RTRIM(CONVERT(VARCHAR(20),
-             Capspay.fn_zoned_decimal_format(isnull(#tresultearnings.rate, 0), 10, 2,
-             0))), '/HR', SPACE(15)), 1, 10), '00000000',
+                                                                                                                                                                                 '000100'
+                                                                                                                                                                             END, 
+			  RIGHT(concat('000000', REPLACE(Capspay.fn_zoned_decimal_format(isnull(#tresultearnings.earnings_units, 0), 6, 2, 1), '.', '')), 6), 
+			  SUBSTRING(concat(RTRIM(CONVERT(VARCHAR(20),
+             isnull(#tresultearnings.rate, 0))), '/HR', SPACE(15)), 1, 9),
+			 '000000000',
              RIGHT(concat('0000000000', REPLACE((Capspay.fn_zoned_decimal_format(isnull(#tresultearnings.transaction_amount, 0), 9, 2, 1)), '.', '')), 9), RIGHT('0000000000'
              + isnull(CONVERT(VARCHAR, #tresultearnings.check_number), ''), 10), (CASE
              WHEN #tresultearnings.check_date IS NULL THEN
@@ -773,13 +774,13 @@ AS
              isnull(
              #tresultfringes.transaction_amount, 0) <
              0 THEN
-                                                                                                                                                                               '0001}'
+                                                                                                                                                                               '00010}'
                                                                                                                                                                              ELSE
-                                                                                                                                                                               '00010'
-                                                                                                                                                                           END, '0',
+                                                                                                                                                                               '000100'
+                                                                                                                                                                           END, 
              SUBSTRING('00000', 1, 5),
              '0',
-             SUBSTRING(concat(RTRIM(REPLACE(CONVERT(VARCHAR(20), Capspay.fn_zoned_decimal_format(isnull(#tresultfringes.rate, 0), 9, 2, 0)), '.', '')), '/HR', SPACE(15)), 1, 10), '00000000', '0',
+             SUBSTRING(concat(RTRIM(CONVERT(VARCHAR(20), isnull(#tresultfringes.rate, 0))), '/HR', SPACE(15)), 1, 9), '000000000', '0',
              REPLACE(Capspay.fn_zoned_decimal_format(isnull(#tresultfringes.transaction_amount, 0), 9, 2, 1), '.', ''), RIGHT('0000000000'
              + isnull(CONVERT(VARCHAR, #tresultfringes.check_number), ''), 10), (CASE
                                                                                    WHEN #tresultfringes.check_date IS NULL THEN
