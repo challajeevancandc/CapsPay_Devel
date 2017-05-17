@@ -3823,13 +3823,65 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (me.isDirectDepositValidContent(formFieldValues)) {
 				// update the record
 				if (formFieldValues.eorEmployeePaymentId != null && formFieldValues.eorEmployeePaymentId != '') {
-					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+					me.saveEorEmployeeDirectDeposit(me.currentGrid, me.currentForm, formFieldValues, true);
 				} else { // new record saving
-					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+					me.saveEorEmployeeDirectDeposit(me.currentGrid, me.currentForm, formFieldValues, false);
 				}
 				me.lookupReference('deleteEorEmployeeDirectDeposit').setDisabled(true);
 			}
 		}
+	},
+	
+	saveEorEmployeeDirectDeposit : function(currentGrid, currentForm, formFieldValues, isUpdate) {
+		var me = this;
+		formFieldValues.deleted = 0;
+		formFieldValues.updateUser = Helper.getLoginUserId();
+		if (!currentForm.isValid()) {
+			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
+			return;
+		}
+		if (isUpdate) {
+			// Showing the progress bar
+			me.showProgressWindow('Updating, please wait...', 'Updating...');
+		} else {
+			// Showing the progress bar
+			me.showProgressWindow('Saving, please wait...', 'Saving...');
+		}
+		// code to save record(create/update operation)
+		/*this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);*/
+		
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			jsonData : formFieldValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					Ext.MessageBox.hide();
+					if (record != undefined) {
+						currentGrid.getStore().load();
+						currentForm.reset();
+						if (!Ext.isEmpty(record.message)) {
+							Helper.showMessage('Warning', record.message, null, Ext.MessageBox.WARNING);
+						}
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	},
 
 	onClearEorEmployeeDirectDepositBtnClick : function() {

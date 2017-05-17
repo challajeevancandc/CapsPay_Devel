@@ -144,5 +144,5 @@ public interface EorEmployeeDao {
 	
 	void updateClientEmployee(Integer eorEmployeeId, String ssn, String firstName, String lastName, Integer updateUser);
 	
-	Integer checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount);
+	String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount);
 }

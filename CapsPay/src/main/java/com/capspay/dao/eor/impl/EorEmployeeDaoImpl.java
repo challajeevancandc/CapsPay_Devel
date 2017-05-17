@@ -520,7 +520,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-	public Integer checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount) {
+	public String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount) {
 		logger.info("EorEmployeeDaoImpl -> checkBankAccountExistOrNot");
 		if (eorEmployeePaymentId == null ||  eorEmployeePaymentId <= 0) {
 			eorEmployeePaymentId = 0;
