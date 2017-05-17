@@ -151,6 +151,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
             	BigDecimal totalSwt = BigDecimal.ZERO;
             	BigDecimal employeeTaxes = BigDecimal.ZERO;
             	boolean zeroNetDeduction = false;
+            	boolean isCreateRecoupForExcessAmount = false;
             	
             	List<GtnPaymentTaxDto> sitTaxIdList = new ArrayList<GtnPaymentTaxDto>();
             	List<GtnPaymentTaxDto> fitTaxIdList = new ArrayList<GtnPaymentTaxDto>();
@@ -294,6 +295,12 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 							
 						}
 						
+						if ((paymentData.getEmployeeGross().compareTo(BigDecimal.ZERO) > 0 && paymentData.getEmployeeTypeId() == 1) 
+								|| (paymentData.getEmployeeGross().compareTo(BigDecimal.ZERO) < 0 && paymentData.getEmployeeTypeId() == 2)) {
+							//Only for W2- Corp
+							isCreateRecoupForExcessAmount = true;
+						}
+						
 						// move to next record
 						if (paymentListIterator.hasNext()) {
 							
@@ -375,8 +382,8 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 					}
 					
 					if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 
-							&& net.compareTo(BigDecimal.ZERO) != 0 && savedCashedNet.compareTo(net) < 0 && prevIsNetReturned == 0) {
-						
+							&& net.compareTo(BigDecimal.ZERO) != 0 && savedCashedNet.compareTo(net) < 0 && prevIsNetReturned == 0 && isCreateRecoupForExcessAmount) {
+						//Only for W2- Corp
 						boolean isRecoupCreated = insertRecoupAndOffsettingDeductions(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevTimecardHeaderId, net.subtract(savedCashedNet), updateUser, false);
 						net = BigDecimal.ZERO;
 						if (isRecoupCreated) {
