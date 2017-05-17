@@ -1834,7 +1834,7 @@ public class HtgServiceImpl implements HtgService
 				
 				temp = BigDecimal.ZERO;
 				// If wrap period
-				if ((tcd.getIsApplyWrapPeriod() == 1 || tcd.getIsAutoApplyWrapGrace() == 1)
+				if (tcd.getIsWalkingMeal2() == 0 && (tcd.getIsApplyWrapPeriod() == 1 || tcd.getIsAutoApplyWrapGrace() == 1)
 						&& mpRule.getGracePeriod() > 0) {
 					temp = new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
 					temp = temp.add(mealDetail.getElapsedMaxHours());
@@ -1877,7 +1877,7 @@ public class HtgServiceImpl implements HtgService
 				&& mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) > 0) {
 			
 			temp = BigDecimal.ZERO;
-			if ((tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
+			if (tcd.getIsWalkingMeal2() == 0 && (tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
 				temp = new BigDecimal(mpRule.getWrapGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
 				temp = temp.add(mealDetail.getElapsedMaxHours());
 			} else {
