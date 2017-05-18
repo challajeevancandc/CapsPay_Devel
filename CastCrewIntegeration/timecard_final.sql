@@ -1,7 +1,7 @@
 SET NOCOUNT ON;
 
-DELETE  FROM dbo.timecard_final;
-DELETE  FROM dbo.timecard;
+TRUNCATE TABLE dbo.timecard_final;
+TRUNCATE TABLE dbo.timecard;
 
 IF OBJECT_ID('tempdb..#generic_dates_stuff4') IS NOT NULL
     DROP TABLE #generic_dates_stuff4;
@@ -117,7 +117,7 @@ SELECT DISTINCT
         b.invoice_number AS invoice_number ,
 			 -- Concat('9', RIGHT(b.invoice_number, 7)) AS invoice_number,
         b.batch_number ,
-        CONCAT(LEFT(sheet.Check_Number, 1), RIGHT(sheet.Check_Number, 7)) AS check_sequence ,-- need to check
+        c.check_sequence AS check_sequence ,-- need to check
         em.Ssn ,
         eoc.Fed_Id AS tax_id_number ,
         NULL AS cl_employer_id ,-- as per gary, keeping it null. we still need to verify
@@ -195,6 +195,7 @@ FROM    CapsPay.Tc_Timecard_Header tch
         INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
         INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
         INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+	   INNER JOIN checks_final c ON c.pay_sheet_id = sheet.Pay_Sheet_Id
         INNER JOIN dbo.Employee em ON REPLACE(em.Ssn, '-', '') = emast.SSN
         LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eoc ON eoc.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id
                                                       AND eoc.Is_Deleted = 0
