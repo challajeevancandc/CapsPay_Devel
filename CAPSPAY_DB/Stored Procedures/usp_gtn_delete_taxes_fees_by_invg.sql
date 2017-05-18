@@ -138,12 +138,12 @@ AS
       WHERE  inv.invoice_group_id = @P_Invoice_Group_Id
              AND inv.is_deleted = 0
 
-      -- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
-      UPDATE inv_msgs
-      SET    is_deleted = 1
-      FROM   Capspay.Pr_Invoice_Messages inv_msgs
-      WHERE  inv_msgs.invoice_group_id = @P_Invoice_Group_Id
-             AND inv_msgs.is_deleted = 0
+      ---- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
+      --UPDATE inv_msgs
+      --SET    is_deleted = 1
+      --FROM   Capspay.Pr_Invoice_Messages inv_msgs
+      --WHERE  inv_msgs.invoice_group_id = @P_Invoice_Group_Id
+      --       AND inv_msgs.is_deleted = 0
 
       UPDATE Capspay.Ps_Deduction
       SET    is_deleted = 1
