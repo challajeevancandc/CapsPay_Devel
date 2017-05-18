@@ -327,10 +327,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
 		try {
-			
-			// Delete old invoice messages
-			gtnService.deleteInvoiceMessage(invoiceGroupId);
-			
+
 			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "Tch_Update");
 			// Update timecards By InvoiceGroupId
 			gtnService.updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);
