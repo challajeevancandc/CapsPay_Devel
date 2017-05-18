@@ -28,7 +28,15 @@ AS
                AND is_deleted = 0)
 
       BEGIN TRY
-          SET @P_Proc_Return_Code = 1
+          SET @P_Proc_Return_Code = 1;
+		  
+		  
+		  -- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
+		  UPDATE inv_msgs
+		  SET    is_deleted = 1
+		  FROM   Capspay.Pr_Invoice_Messages inv_msgs
+		  WHERE  inv_msgs.invoice_group_id = @P_Invoice_Group_Id
+				 AND inv_msgs.is_deleted = 0
 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
