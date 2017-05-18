@@ -34,7 +34,7 @@ SELECT DISTINCT CASE
                 ''                                                                                                                                                                 AS COMMENTS,-- Still needs to check whether to get all comments
                 0                                                                                                                                                                  AS OVER_PAYMENT,-- still needs to get from recoup
                 ''                                                                                                                                                                 AS OVERPAY_HISTORY,
-                Upper(Format(emast.birth_date, 'MM/dd/yyyy'))                                                                                                                       AS BIRTH_DATE,
+                Upper(Format(emast.birth_date, 'dd-MMM-yy'))                                                                                                                       AS BIRTH_DATE,
                 Upper(padd.country)                                                                                                                                                AS HOME_COUNTRY,
                 Upper(padd.state)                                                                                                                                                  AS HOME_STATE,
                 NULL                                                                                                                                                               AS HOME_CITY,
@@ -66,13 +66,13 @@ SELECT DISTINCT CASE
                 NULL                                                                                                                                                               AS DIRECT_DEPOSIT,
                 NULL                                                                                                                                                               AS DD_DELIVERY_METH,
                 CASE
-                  WHEN eoi9.created_on IS NOT NULL THEN Upper(Format(eoi9.created_on, 'MM/dd/yyyy'))
+                  WHEN eoi9.created_on IS NOT NULL THEN Upper(Format(eoi9.created_on, 'dd-MMM-yy'))
                   ELSE NULL
                 END                                                                                                                                                                AS DATE_I9_RECEIVED,
                 CASE
-                  WHEN eoi9.a_expiry_date != NULL THEN Upper(Format(eoi9.a_expiry_date, 'MM/dd/yyyy'))
-                  WHEN eoi9.b_expiry_date != NULL THEN Upper(Format(eoi9.b_expiry_date, 'MM/dd/yyyy'))
-                  WHEN eoi9.c_expiry_date != NULL THEN Upper(Format(eoi9.c_expiry_date, 'MM/dd/yyyy'))
+                  WHEN eoi9.a_expiry_date != NULL THEN Upper(Format(eoi9.a_expiry_date, 'dd-MMM-yy'))
+                  WHEN eoi9.b_expiry_date != NULL THEN Upper(Format(eoi9.b_expiry_date, 'dd-MMM-yy'))
+                  WHEN eoi9.c_expiry_date != NULL THEN Upper(Format(eoi9.c_expiry_date, 'dd-MMM-yy'))
                   ELSE NULL
                 END                                                                                                                                                                AS I9_END_DATE,
                 NULL                                                                                                                                                               AS INDEMNIFICATION,
@@ -128,7 +128,7 @@ SELECT DISTINCT CASE
                 NULL                                                                                                                                                               AS DIR_DEP_NUMBER,
                 NULL                                                                                                                                                               AS HST_NUMBER,
                 CASE
-                  WHEN ps.max_pay_date != NULL THEN Upper(Format(ps.max_pay_date, 'MM/dd/yyyy'))
+                  WHEN ps.max_pay_date != NULL THEN Upper(Format(ps.max_pay_date, 'dd-MMM-yy'))
                   ELSE NULL
                 END                                                                                                                                                                AS LAST_PAYMENT,
                 NULL                                                                                                                                                               AS LAST_COMMGPAY,
@@ -158,7 +158,7 @@ SELECT DISTINCT CASE
                 NULL                                                                                                                                                               AS DISCHARGE_DATE,--all null values in C&C  DB
                 Replace(i9.a_document_num, ' ', '')                                                                                                                                AS PASSPORT_NUMBER,
                 CASE
-                  WHEN i9.a_expiry_date != NULL THEN Upper(Format(i9.a_expiry_date, 'MM/dd/yyyy'))
+                  WHEN i9.a_expiry_date != NULL THEN Upper(Format(i9.a_expiry_date, 'dd-MMM-yy'))
                   ELSE NULL
                 END                                                                                                                                                                AS PASSPORT_EXPIRY,
                 NULL                                                                                                                                                               AS NATIONALITY,--all null values in C&C  DB
@@ -172,7 +172,7 @@ SELECT DISTINCT CASE
                 NULL                                                                                                                                                               AS PARTNER_MIDDLE,---all null values in C&C  DB
                 NULL                                                                                                                                                               AS SPECIAL_OPTIONS,--to be discussed 
                 'caps'                                                                                                                                                             AS ENTRY_LOGIN_NAME,
-                Upper(Format(emast.created_on, 'MM/dd/yyyy'))                                                                                                                       AS DATE_ENTERED,
+                Upper(Format(emast.created_on, 'dd-MMM-yy'))                                                                                                                       AS DATE_ENTERED,
                 Upper(Format(emast.created_on, 'hh:mm'))                                                                                                                           AS TIME_ENTERED,
                 0                                                                                                                                                                  AS IN_USE /*need to be discussed*/
 INTO   #zz_employee
@@ -201,8 +201,8 @@ FROM   Capspay.Eo_Eor_Employee_Master emast WITH (Nolock)
                                                                                                          AND t1.is_mailing_active = 1
                                                                                                   ORDER  BY t1.effective_date DESC)
        INNER JOIN Dbo.Emp_Ssn t1 WITH (Nolock) ON t1.ssn = emast.ssn
-	  --INNER JOIN ( SELECT DISTINCT sheet.Ssn FROM CapsPay.Ps_Pay_Sheet sheet INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-	  --WHERE ig.Is_Deleted = 0 AND sheet.Is_Deleted = 0 AND ig.Client_Id = 9040) dssn ON dssn.Ssn = emast.SSN
+	  INNER JOIN ( SELECT DISTINCT sheet.Ssn FROM CapsPay.Ps_Pay_Sheet sheet INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+	  WHERE ig.Is_Deleted = 0 AND sheet.Is_Deleted = 0 AND ig.Client_Id = 9040) dssn ON dssn.Ssn = emast.SSN
        LEFT JOIN Capspay.Eo_Eor_Employee_W4_Fed fed WITH (Nolock) ON fed.eor_employee_id = eo.eor_employee_id
                                                                      AND fed.is_deleted = 0
                                                                      AND fed.is_latest = 1
