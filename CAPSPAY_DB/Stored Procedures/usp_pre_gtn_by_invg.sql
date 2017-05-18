@@ -2460,6 +2460,61 @@ AS
             ps.employee_type_id,
             ps.invoice_group_id
 
+          -- Check for Employee being paid as more than 1 Employee Type within a Project when Client Flag set (Just Smuggler initially) 
+IF OBJECT_ID('tempdb..#tmp_project_ssn_emptype') IS NOT NULL
+    DROP TABLE #tmp_project_ssn_emptype;
+SELECT DISTINCT
+        proj_emp.Project_Id ,
+        ps.Ssn ,
+        ps.Employee_Type_Id
+INTO    #tmp_project_ssn_emptype
+FROM    CapsPay.Tc_Timecard_Header tch
+        INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                    AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = ISNULL(tcg.Project_Employee_Id,
+                                                              tch.Project_Employee_Id)
+        INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                                              AND ps.Is_Deleted = 0
+WHERE   ps.Invoice_Group_Id=@P_Invoice_Group_Id
+        AND tch.Is_Deleted = 0;
+
+INSERT  INTO CapsPay.Pr_Invoice_Messages
+        ( Invoice_Id ,
+          Invoice_Sheet_Id ,
+          Message_Type ,-- AS Process_Type,
+          [Message] ,-- AS compute_msg,
+          Is_Deleted ,-- AS Deleted,
+          Created_On ,
+          Created_By ,
+          Invoice_Group_Id ,
+          Severity
+        )
+        SELECT  DISTINCT
+                NULL,
+				NULL,
+				'GTN',
+                CONCAT(t.Ssn,' was paid as a different Employee Type in Invoice Group - ',
+                       ps.Invoice_Group_Id),
+                0 ,
+                GETDATE() ,
+                @P_User_Id ,@P_Invoice_Group_Id,
+                'W' 
+        FROM    #tmp_project_ssn_emptype t
+                INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Ssn = t.Ssn
+                INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                                             AND tch.Is_Deleted = 0
+                INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                            AND tcg.Is_Deleted = 0
+                INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = ISNULL(tcg.Project_Employee_Id,
+                                                              tch.Project_Employee_Id)
+                INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+                                                          AND ig.Is_Deleted = 0
+        WHERE   ps.Pay_Year = YEAR(GETDATE())
+                AND ig.Is_Checks_Printed = 1
+                AND ISNULL(t.Employee_Type_Id, '') != ISNULL(ps.Employee_Type_Id,
+                                                             '')
+                AND t.Project_Id = proj_emp.Project_Id;
+
           IF OBJECT_ID('tempdb..#zz_employee_types') IS NOT NULL
             DROP TABLE #zz_employee_types
 
