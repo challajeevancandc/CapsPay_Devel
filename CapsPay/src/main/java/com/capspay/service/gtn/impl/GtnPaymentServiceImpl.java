@@ -94,6 +94,8 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			
 			boolean isBillableDeduction  = false;
 			Integer deductionTypeId = 1;
+			int prevEmployeeTypeId = 0;
+			BigDecimal prevEmployeeNet = BigDecimal.ZERO;
 			
 			while (paymentData != null) {
 				
@@ -180,10 +182,12 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
             	} else {
             		// Iterate through gross amount, deductions, taxes and calculte net amount
             		List<GtnPaymentTaxDto> modifiedTaxList = new ArrayList<GtnPaymentTaxDto>();
-            		
+            		prevEmployeeTypeId = paymentData.getEmployeeTypeId();
+            		boolean isOffsetCreatedForCorp = false;
+            		boolean isOffsetCreatedForW2 = false;
 					while (paymentData != null && paymentData.getPaySheetId() == prevPaySheetId
 							&& (paymentData.getIsTaxable() == prevIsTaxable || paymentData.getIsPayExpenseSepCheck() == 0 || paymentData.getRowType() != 1 || paymentData.getIsAllowSeparatePayCheck() == 0)) {
-            			
+						
 						if (paymentData.getRowType() == 1) {
 							// Gross wages
 							prevEorEmployeeId = paymentData.getEorEmployeeId();
@@ -297,7 +301,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						
 						if ((paymentData.getEmployeeGross().compareTo(BigDecimal.ZERO) > 0 && paymentData.getEmployeeTypeId() == 1) 
 								|| (paymentData.getEmployeeGross().compareTo(BigDecimal.ZERO) < 0 && paymentData.getEmployeeTypeId() == 2)) {
-							//Only for W2- Corp
+							//Only for Corp- W2
 							isCreateRecoupForExcessAmount = true;
 						}
 						
@@ -323,7 +327,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						}
 					} else if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED_W.equalsIgnoreCase(prevVoidType)
 							&& prevIsVoidCheck == 0 && savedVoidedReturnedNet.compareTo(BigDecimal.ZERO) != 0) {
-						// Put recoup on Target EOR Employee
+						// Put Offset on Target EOR Employee
             			net = net.subtract(savedVoidedReturnedNet);
         				savedVoidedReturnedNet = BigDecimal.ZERO;
         				
@@ -343,9 +347,9 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0) {
 							savedCashedNet = net;
             				net = BigDecimal.ZERO;
+            				isOffsetCreatedForW2 = true;
             				boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet,
 									"System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group - " + invoiceGroupId, updateUser);
-            				
             				if (!isSuccess) {
             					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
                 						"Employee - " + prevName + " SSN " + prevSsn + " - Failed to create 1-Time Offsetting Deduction for Invoice Group " + invoiceGroupId);	
@@ -370,7 +374,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						//Add deduction for previously cashed amount
 						boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet.abs(),
 								"System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group - " + invoiceGroupId, updateUser);
-						
+						isOffsetCreatedForW2 = true;
 						if (isSuccess) {
             				//Reduce Net by previously Cashed amount
             				net = net.add(savedCashedNet);
@@ -382,17 +386,42 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 					}
 					
 					if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 
-							&& net.compareTo(BigDecimal.ZERO) != 0 && savedCashedNet.compareTo(net) < 0 && prevIsNetReturned == 0 && isCreateRecoupForExcessAmount) {
-						//Only for W2- Corp
-						boolean isRecoupCreated = insertRecoupAndOffsettingDeductions(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevTimecardHeaderId, net.subtract(savedCashedNet), updateUser, false);
-						net = BigDecimal.ZERO;
-						if (isRecoupCreated) {
-							gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.WARNING, updateUser, 
-    								"Employee - " + prevName + " SSN " + prevSsn + " - Recoup Deduction will be created for Invoice Group " + invoiceGroupId);
-						} else {
-							gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
-    								"Employee - " + prevName + " SSN " + prevSsn + " - Failed to create Recoup Deduction for Invoice Group " + invoiceGroupId);
-							return false;
+							&& (net.compareTo(BigDecimal.ZERO) != 0 || savedCashedNet.compareTo(net) < 0) && prevIsNetReturned == 0) {
+						//Only for Corp- W2
+						if (isCreateRecoupForExcessAmount && prevEmployeeTypeId == 2) {
+							BigDecimal recoupAmount = BigDecimal.ZERO;
+							BigDecimal offsetAmount = BigDecimal.ZERO;
+							
+							if (net.compareTo(BigDecimal.ZERO) != 0) {
+								recoupAmount = prevEmployeeNet.abs().subtract(net.abs());
+								offsetAmount = net.abs();
+							} else {
+								recoupAmount = prevEmployeeNet.abs().subtract(savedCashedNet.abs());
+								offsetAmount = savedCashedNet.abs();
+							}
+							
+							boolean isRecoupCreated = insertRecoupAndOffsettingDeductions(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevTimecardHeaderId, recoupAmount.abs(), offsetAmount, updateUser, false, isOffsetCreatedForCorp);
+							net = BigDecimal.ZERO;
+							if (isRecoupCreated) {
+								gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.WARNING, updateUser, 
+	    								"Employee - " + prevName + " SSN " + prevSsn + " - Recoup Deduction will be created for Invoice Group " + invoiceGroupId);
+							} else {
+								gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
+	    								"Employee - " + prevName + " SSN " + prevSsn + " - Failed to create Recoup Deduction for Invoice Group " + invoiceGroupId);
+								return false;
+							}
+						} else if (prevEmployeeTypeId == 1 && !isOffsetCreatedForW2 && net.compareTo(BigDecimal.ZERO) != 0) {
+							// Create Offset for W2
+							prevEmployeeNet = net;
+            				net = BigDecimal.ZERO;
+							boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, prevEmployeeNet,
+									"System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group - " + invoiceGroupId, updateUser);
+							
+							if (!isSuccess) {
+            					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
+                						"Employee - " + prevName + " SSN " + prevSsn + " - Failed to create 1-Time Offsetting Deduction for Invoice Group " + invoiceGroupId);	
+            					return false;
+            				}
 						}
 					}
 					
@@ -469,7 +498,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         							&& !ADJUSTMENT_TYPE_VOID.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
         						// If still less than zero create "Re-coup" Deduction
         						
-        						boolean isRecoupCreated = insertRecoupAndOffsettingDeductions(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevTimecardHeaderId, net.abs(), updateUser, true);
+        						boolean isRecoupCreated = insertRecoupAndOffsettingDeductions(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevTimecardHeaderId, net.abs(), BigDecimal.ZERO, updateUser, true, false);
         						
         						if (isRecoupCreated) {
         							net = BigDecimal.ZERO;
@@ -539,7 +568,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				}
         				return false;
         			}
-        			
         			
         			// SAVE PS_EOR_TAX Tables (FIT & SIT) 
         			if (modifiedTaxList != null && !modifiedTaxList.isEmpty()) {
@@ -669,7 +697,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		return false;
 	}
 	
-	private boolean insertRecoupAndOffsettingDeductions(final Long invoiceGroupId, final Integer eorEmployeeId, final String ssn, final String employeeName, final Long timecardHeaderId, final BigDecimal recoupAmount, final Integer updateUser, final boolean isnegate) {
+	private boolean insertRecoupAndOffsettingDeductions(final Long invoiceGroupId, final Integer eorEmployeeId, final String ssn, final String employeeName, final Long timecardHeaderId, final BigDecimal recoupAmount, final BigDecimal offsetAmount, final Integer updateUser, final boolean isnegate, final boolean isOffsetCreated) {
 		
 		try {
 			// 
@@ -702,35 +730,37 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			
 			eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction, true);
 			
-			TimecardDeductionDto tcd = new TimecardDeductionDto();
-			tcd.setDeductionTypeId(deductionTypeId);
-			tcd.setNote("System Generated 1-Time Offsetting Deduction for Invoice Group - " + invoiceGroupId);
-			tcd.setTimecardHeaderId(timecardHeaderId);
-			tcd.setCreateDatetime(DateUtil.getFullDate());
-			if (isnegate) {
-				tcd.setAmount(recoupAmount.negate());
-				tcd.setAmountCalculatedOn(recoupAmount.negate());
-				tcd.setCalculateRate(recoupAmount.negate());
-			} else {
-				tcd.setAmount(recoupAmount);
-				tcd.setAmountCalculatedOn(recoupAmount);
-				tcd.setCalculateRate(recoupAmount);
+			if (!isOffsetCreated) {
+				TimecardDeductionDto tcd = new TimecardDeductionDto();
+				tcd.setDeductionTypeId(deductionTypeId);
+				tcd.setNote("System Generated 1-Time Offsetting Deduction for Invoice Group - " + invoiceGroupId);
+				tcd.setTimecardHeaderId(timecardHeaderId);
+				tcd.setCreateDatetime(DateUtil.getFullDate());
+				if (isnegate) {
+					tcd.setAmount(recoupAmount.negate());
+					tcd.setAmountCalculatedOn(recoupAmount.negate());
+					tcd.setCalculateRate(recoupAmount.negate());
+				} else {
+					tcd.setAmount(offsetAmount);
+					tcd.setAmountCalculatedOn(offsetAmount);
+					tcd.setCalculateRate(offsetAmount);
+				}
+				tcd.setCalculateBy(FLAT_CALCULATION);
+				tcd.setCalculatedOn(FLAT_CALCULATION);
+				tcd.setIsNotTaken(0);
+				tcd.setIsOneTimeDeduction(1);
+				tcd.setIsZeroNetCheck(0);
+				tcd.setDeleted(0);
+				tcd.setUpdateCount(0);
+				tcd.setCreateDatetime(DateUtil.getFullDate());
+				tcd.setUpdateDatetime(DateUtil.getFullDate());
+				tcd.setUpdateUser(updateUser);
+				
+				deductionService.saveOrUpdateTimecardDeduction(tcd);
+				
+				gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.WARNING, updateUser, 
+						"Employee - " + employeeName + " SSN " + ssn + " - System Generated Net Recoup and 1-Time Offsetting  Deduction for Invoice Group " + invoiceGroupId);
 			}
-			tcd.setCalculateBy(FLAT_CALCULATION);
-			tcd.setCalculatedOn(FLAT_CALCULATION);
-			tcd.setIsNotTaken(0);
-			tcd.setIsOneTimeDeduction(1);
-			tcd.setIsZeroNetCheck(0);
-			tcd.setDeleted(0);
-			tcd.setUpdateCount(0);
-			tcd.setCreateDatetime(DateUtil.getFullDate());
-			tcd.setUpdateDatetime(DateUtil.getFullDate());
-			tcd.setUpdateUser(updateUser);
-			
-			deductionService.saveOrUpdateTimecardDeduction(tcd);
-			
-			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.WARNING, updateUser, 
-					"Employee - " + employeeName + " SSN " + ssn + " - System Generated Net Recoup and 1-Time Offsetting  Deduction for Invoice Group " + invoiceGroupId);
 			
 			return true;
 		
