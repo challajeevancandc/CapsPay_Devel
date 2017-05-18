@@ -347,7 +347,13 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0) {
 							savedCashedNet = net;
             				net = BigDecimal.ZERO;
-            				isOffsetCreatedForW2 = true;
+            				
+            				if (prevEmployeeTypeId == 2) {
+            					isOffsetCreatedForCorp = true;
+            				} else if (prevEmployeeTypeId == 1) {
+            					isOffsetCreatedForW2 = true;
+            				}
+            				
             				boolean isSuccess = insertOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, savedCashedNet,
 									"System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group - " + invoiceGroupId, updateUser);
             				if (!isSuccess) {
