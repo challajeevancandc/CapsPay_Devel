@@ -216,12 +216,15 @@ AS
                          isnull(cpjn.client_prod_job_num_id, 0) AS Idclient_prod_job_num,
                          COALESCE(tcg.union_local_id, tch.union_local_id, 0) AS Idunionlocal,
                          isnull(tcg.schedule_occupation_id, 0) AS Idscheduleoccupation,
-                         isnull(sched_occ.Description, 0) AS Job_desc,
+                         isnull(sched_occ.description, 0) AS Job_desc,
                          tcg.timecard_header_id AS Idtimecard_header,
                          NULL AS Idproject_employee,
                          tch.eor_employee_id AS Ideor_employee,
                          ps.ssn AS Ssn,
-                         (isnull(CONVERT(VARCHAR, ps.last_name + ', '), '')) + isnull(CONVERT(VARCHAR, ps.first_name), '') + (isnull(CONVERT(VARCHAR, ' ' + ps.middle_initial), '')) AS Payee,
+                         (isnull(CONVERT(VARCHAR, eor_master.last_name + ', '), '')) + isnull(CONVERT(VARCHAR, eor_master.first_name), '') + (
+                         isnull(CONVERT(VARCHAR, ' ' + eor_master.middle_initial), ''))
+                         AS Payee
+                                ,
                          Emp_addr.addr_line_1 AS Address_1,
                          Emp_addr.addr_line_2 AS Address_2,
                          Emp_addr.city AS City,
@@ -238,21 +241,28 @@ AS
                                                            AND Tch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
-										  AND (@P_Project_Ids IS NULL OR proj.Project_Id IN (@P_Project_Ids))
+                                                    AND (@P_Project_Ids IS NULL
+                                                          OR proj.project_id IN (@P_Project_Ids))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
-									    AND (@P_Client_Ids IS NULL OR cl.Client_Id IN (@P_Client_Ids))
+                                                 AND (@P_Client_Ids IS NULL
+                                                       OR cl.client_id IN (@P_Client_Ids))
               INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                           AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.Eor_Employee_Id = emp_addr.Eor_Employee_Id
-			                                                         AND emp_addr.Is_Latest=1 AND emp_addr.Addr_Type='P'
+              INNER JOIN Capspay.Eo_Eor_Employee eor ON eor.eor_employee_id = ps.eor_employee_id
+                                                        AND eor.is_deleted = 0
+              INNER JOIN Capspay.Eo_Eor_Employee_Master eor_master ON eor_master.eor_employee_master_id = eor.eor_employee_master_id
+                                                                      AND eor_master.is_deleted = 0
+              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
+                                                                     AND emp_addr.is_latest = 1
+                                                                     AND emp_addr.addr_type = 'P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
-              LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
-                                                      AND sched_occ.is_deleted = 0
+              LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
+                                                                     AND sched_occ.is_deleted = 0
               WHERE      (ig.eor_id = @P_Eor
                           AND (@P_Invoice_Group_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -306,7 +316,10 @@ AS
                          NULL AS Idproject_employee,
                          tch.eor_employee_id AS Ideor_employee,
                          ps.ssn AS Ssn,
-                         (isnull(CONVERT(VARCHAR, ps.last_name + ', '), '')) + isnull(CONVERT(VARCHAR, ps.first_name), '') + (isnull(CONVERT(VARCHAR, ' ' + ps.middle_initial), '')) AS Payee,
+                         (isnull(CONVERT(VARCHAR, eor_master.last_name + ', '), '')) + isnull(CONVERT(VARCHAR, eor_master.first_name), '') + (
+                         isnull(CONVERT(VARCHAR, ' ' + eor_master.middle_initial), ''))
+                         AS Payee
+                         ,
                          Emp_addr.addr_line_1 AS Address_1,
                          Emp_addr.addr_line_2 AS Address_2,
                          Emp_addr.city AS City,
@@ -323,23 +336,31 @@ AS
                                                            AND Tch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
-										  AND (@P_Project_Ids IS NULL OR proj.Project_Id IN (@P_Project_Ids))
+                                                    AND (@P_Project_Ids IS NULL
+                                                          OR proj.project_id IN (@P_Project_Ids))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
-									    AND (@P_Client_Ids IS NULL OR cl.Client_Id IN (@P_Client_Ids))
+                                                 AND (@P_Client_Ids IS NULL
+                                                       OR cl.client_id IN (@P_Client_Ids))
               INNER JOIN Capspay.Tc_Expense tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                    AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.Eor_Employee_Id = emp_addr.Eor_Employee_Id
-			                                                         AND emp_addr.Is_Latest=1 AND emp_addr.Addr_Type='P'
+              INNER JOIN Capspay.Eo_Eor_Employee eor ON eor.eor_employee_id = ps.eor_employee_id
+                                                        AND eor.is_deleted = 0
+              INNER JOIN Capspay.Eo_Eor_Employee_Master eor_master ON eor_master.eor_employee_master_id = eor.eor_employee_master_id
+                                                                      AND eor_master.is_deleted = 0
+              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
+                                                                     AND emp_addr.is_latest = 1
+                                                                     AND emp_addr.addr_type = 'P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
               LEFT JOIN  Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                       AND occ.is_deleted = 0
-              LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = ISNULL(tcg.Schedule_Occupation_Id,occ.Schedule_Occupation_Id) AND sched_occ.Is_Deleted=0
-		    WHERE      (ig.eor_id = @P_Eor
+              LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
+                                                                     AND sched_occ.is_deleted = 0
+              WHERE      (ig.eor_id = @P_Eor
                           AND (@P_Invoice_Group_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                     AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -392,7 +413,10 @@ AS
                          NULL AS Idproject_employee,
                          tch.eor_employee_id AS Ideor_employee,
                          ps.ssn AS Ssn,
-                         (isnull(CONVERT(VARCHAR, ps.last_name + ', '), '')) + isnull(CONVERT(VARCHAR, ps.first_name), '') + (isnull(CONVERT(VARCHAR, ' ' + ps.middle_initial), '')) AS Payee,
+                         (isnull(CONVERT(VARCHAR, eor_master.last_name + ', '), '')) + isnull(CONVERT(VARCHAR, eor_master.first_name), '') + (
+                         isnull(CONVERT(VARCHAR, ' ' + eor_master.middle_initial), ''))
+                         AS Payee
+                         ,
                          Emp_addr.addr_line_1 AS Address_1,
                          Emp_addr.addr_line_2 AS Address_2,
                          Emp_addr.city AS City,
@@ -409,22 +433,30 @@ AS
                                                            AND Tch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON pb.project_id = Proj.project_id
                                                     AND proj.is_deleted = 0
-										  AND (@P_Project_Ids IS NULL OR proj.Project_Id IN (@P_Project_Ids))
+                                                    AND (@P_Project_Ids IS NULL
+                                                          OR proj.project_id IN (@P_Project_Ids))
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                  AND cl.is_deleted = 0
-									    AND (@P_Client_Ids IS NULL OR cl.Client_Id IN (@P_Client_Ids))
+                                                 AND (@P_Client_Ids IS NULL
+                                                       OR cl.client_id IN (@P_Client_Ids))
               INNER JOIN Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = Tch.timecard_header_id
                                                      AND tcg.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
-              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.Eor_Employee_Id = emp_addr.Eor_Employee_Id
-			                                                         AND emp_addr.Is_Latest=1 AND emp_addr.Addr_Type='P'
+              INNER JOIN Capspay.Eo_Eor_Employee eor ON eor.eor_employee_id = ps.eor_employee_id
+                                                        AND eor.is_deleted = 0
+              INNER JOIN Capspay.Eo_Eor_Employee_Master eor_master ON eor_master.eor_employee_master_id = eor.eor_employee_master_id
+                                                                      AND eor_master.is_deleted = 0
+              LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
+                                                                     AND emp_addr.is_latest = 1
+                                                                     AND emp_addr.addr_type = 'P'
                                                                      AND emp_addr.is_deleted = 0
               LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tch.client_prod_job_num_id, pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) = cpjn.client_prod_job_num_id
                                                                 AND cpjn.is_deleted = 0
               LEFT JOIN  Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                       AND occ.is_deleted = 0
-              LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = ISNULL(tcg.Schedule_Occupation_Id,occ.Schedule_Occupation_Id) AND sched_occ.Is_Deleted=0
+              LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, occ.schedule_occupation_id)
+                                                                     AND sched_occ.is_deleted = 0
               WHERE      (ig.eor_id = @P_Eor
                           AND (@P_Invoice_Group_From IS NULL
                                 OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -524,15 +556,23 @@ AS
                          NULL AS Work_state,
                          tcg.work_start_date AS Work_start_date,
                          tcg.work_end_date AS Work_end_date,
-                         IIF(tch.rate_units='D' AND sched_occ.description LIKE '%exempt%',8,1)*ISNULL(tcg.G_Hours, 0) AS Pay_units
-              FROM       (SELECT DISTINCT idinvoice,ideor_employee, idtimecard_header FROM #tmpkeys) AS #tmpkeys
+                         iif(tch.rate_units = 'D'
+                             AND sched_occ.description LIKE '%exempt%', 8, 1) * isnull(tcg.g_hours, 0) AS Pay_units
+              FROM       (SELECT DISTINCT
+                                 idinvoice,
+                                 ideor_employee,
+                                 idtimecard_header
+                          FROM   #tmpkeys) AS #tmpkeys
               INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = #tmpkeys.ideor_employee
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
-              LEFT JOIN  CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id=#tmpkeys.idtimecard_header AND tch.Is_Deleted=0
-		    LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header AND tcg.Is_Deleted=0
+              LEFT JOIN  Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmpkeys.idtimecard_header
+                                                           AND tch.is_deleted = 0
+              LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+                                                          AND tcg.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
-              LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id AND sched_occ.Is_Deleted=0
-		    WHERE      (@P_Work_State IS NULL
+              LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
+                                                                     AND sched_occ.is_deleted = 0
+              WHERE      (@P_Work_State IS NULL
                            OR (tcg.work_state = @P_Work_State))
               UNION ALL
               SELECT     #tmpkeys.idinvoice AS Idinvoice,
@@ -567,12 +607,17 @@ AS
                          tcg.expense_date AS Work_start_date,
                          tcg.expense_date AS Work_end_date,
                          isnull(tcg.expense_quantity, 0) AS Pay_units
-              FROM       (SELECT DISTINCT idinvoice,ideor_employee, idtimecard_header FROM #tmpkeys) AS #tmpkeys
+              FROM       (SELECT DISTINCT
+                                 idinvoice,
+                                 ideor_employee,
+                                 idtimecard_header
+                          FROM   #tmpkeys) AS #tmpkeys
               INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = #tmpkeys.ideor_employee
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
-              LEFT JOIN  Capspay.Tc_Expense tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header AND tcg.Is_Deleted=0
+              LEFT JOIN  Capspay.Tc_Expense tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+                                                   AND tcg.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
-		    WHERE      (@P_Work_State IS NULL
+              WHERE      (@P_Work_State IS NULL
                            OR (tcg.work_state = @P_Work_State))
               UNION ALL
               SELECT     #tmpkeys.idinvoice AS Idinvoice,
@@ -607,10 +652,15 @@ AS
                          tcg.other_pay_date AS Work_start_date,
                          tcg.other_pay_date AS Work_end_date,
                          isnull(tcg.other_pay_quantity, 0) AS Pay_units
-              FROM       (SELECT DISTINCT idinvoice,ideor_employee, idtimecard_header FROM #tmpkeys) AS #tmpkeys
+              FROM       (SELECT DISTINCT
+                                 idinvoice,
+                                 ideor_employee,
+                                 idtimecard_header
+                          FROM   #tmpkeys) AS #tmpkeys
               INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = #tmpkeys.ideor_employee
               INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
-              LEFT JOIN  Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header AND tcg.Is_Deleted=0
+              LEFT JOIN  Capspay.Tc_Other_Pay tcg ON tcg.timecard_header_id = #tmpkeys.idtimecard_header
+                                                     AND tcg.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
               WHERE      (@P_Work_State IS NULL
                            OR (tcg.work_state = @P_Work_State))) AS a
@@ -621,19 +671,19 @@ AS
         isnull(idunionlocal, 0),
         isnull(idscheduleoccupation, 0)
 
-	 UPDATE tcg
-	 SET tcg.idclient_prod_job_num=keys.idclient_prod_job_num
-	 FROM #tmpgross tcg
-	 JOIN #tmpkeys keys ON tcg.idtimecard_header=keys.idtimecard_header
-	 AND tcg.idscheduleoccupation=keys.idscheduleoccupation
-	 WHERE ISNULL(tcg.idclient_prod_job_num,0)=0
+      UPDATE Tcg
+      SET    Tcg.idclient_prod_job_num = keys.idclient_prod_job_num
+      FROM   #tmpgross tcg
+             JOIN #tmpkeys keys ON tcg.idtimecard_header = keys.idtimecard_header
+                                   AND tcg.idscheduleoccupation = keys.idscheduleoccupation
+      WHERE  isnull(Tcg.idclient_prod_job_num, 0) = 0
 
-	 UPDATE tcg
-	 SET tcg.idunionlocal=keys.idunionlocal
-	 FROM #tmpgross tcg
-	 JOIN #tmpkeys keys ON tcg.idtimecard_header=keys.idtimecard_header
-	 AND tcg.idscheduleoccupation=keys.idscheduleoccupation
-	 WHERE ISNULL(tcg.idunionlocal,0)=0
+      UPDATE Tcg
+      SET    Tcg.idunionlocal = keys.idunionlocal
+      FROM   #tmpgross tcg
+             JOIN #tmpkeys keys ON tcg.idtimecard_header = keys.idtimecard_header
+                                   AND tcg.idscheduleoccupation = keys.idscheduleoccupation
+      WHERE  isnull(Tcg.idunionlocal, 0) = 0
 
       SELECT DISTINCT
              proj_name,
