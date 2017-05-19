@@ -1,11 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_tax] @P_Eor_Employee_Id INT,
                                                                       @P_Pay_Sheet_Id    BIGINT,
                                                                       @P_All_Chk_Dates   BIT,
+																	  @P_CheckNumber     INT,
                                                                       @P_Chk_Date_From   DATE,
                                                                       @P_Chk_Date_To     DATE,
                                                                       @P_Tax_Year        INT,
@@ -102,7 +98,7 @@ AS
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                        AND ps.eor_employee_id = @P_Eor_Employee_Id
+														AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND eor_tax.is_deleted = 0
                                                         AND ps.is_deleted = 0
                                                         AND (@P_Pay_Sheet_Id IS NULL
@@ -116,7 +112,8 @@ AS
                                                        AND tt.is_deleted = 0
                   WHERE      eor_tax.is_employee_tax = 1
                              AND (@P_All_Chk_Dates = 1
-                                   OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))) AS a
+                                   OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+							 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)) AS a
       END TRY
 
       BEGIN CATCH

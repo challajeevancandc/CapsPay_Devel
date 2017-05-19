@@ -1,11 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_local] @P_Eor_Employee_Id INT,
                                                                     @P_Pay_Sheet_Id    BIGINT,
                                                                     @P_All_Chk_Dates   INT,
+																	@P_CheckNumber     INT,
                                                                     @P_Chk_Date_From   DATE,
                                                                     @P_Chk_Date_To     DATE,
                                                                     @P_Tax_Year        INT,
@@ -54,7 +50,7 @@ AS
                                                            OR @P_Tax_Year IS NULL
                                                            OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                AND ps.eor_employee_id = @P_Eor_Employee_Id
+                                                AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                 AND ps.is_deleted = 0
                                                 AND (@P_Pay_Sheet_Id IS NULL
                                                       OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
@@ -63,6 +59,7 @@ AS
           WHERE      eor_tax.is_deleted = 0
                      AND (@P_All_Chk_Dates = 1
                            OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+					 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)
           GROUP      BY
             tax_type.tax_type,
             tax_type.[state],
