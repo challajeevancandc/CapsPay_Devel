@@ -1,8 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_Eor_Employee_Id INT,
                                                                              @P_Pay_Sheet_Id    BIGINT,
                                                                              @P_Chk_Num         INT,
@@ -52,7 +47,7 @@ AS
                           COALESCE(vendor.am_vendor_no, '') AS vendorNumber
           FROM            Capspay.Ps_Deduction ded
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+                                                     AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                      AND ps.is_deleted = 0
                                                      AND ded.is_deleted = 0
                                                      AND (@P_Pay_Sheet_Id IS NULL
@@ -74,6 +69,7 @@ AS
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
+						  AND (@P_Chk_Num IS NULL OR ps.Check_Number=@P_Chk_Num)
           GROUP           BY
             garn_type.garnishment_type,
             garn_type.garnishment_type_description,
@@ -95,7 +91,7 @@ AS
                           COALESCE(vendor.am_vendor_no, '') AS vendorNo
           FROM            Capspay.Ps_Deduction ded
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+                                                     AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                      AND ps.is_deleted = 0
                                                      AND ded.is_deleted = 0
                                                      AND (@P_Pay_Sheet_Id IS NULL
@@ -116,6 +112,7 @@ AS
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
+						 AND (@P_Chk_Num IS NULL OR ps.Check_Number=@P_Chk_Num)
           GROUP           BY
             concat('MTF ', mtf.[state]),
             concat('Minor Trust ', mtf.[state]),
@@ -141,7 +138,7 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+                                                     AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                      AND ps.is_deleted = 0
                                                      AND (@P_Pay_Sheet_Id IS NULL
                                                            OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
@@ -165,6 +162,7 @@ AS
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
+						 AND (@P_Chk_Num IS NULL OR ps.Check_Number=@P_Chk_Num)
           GROUP           BY
             ded_type.deduction_type,
             ded_type.short_description,
