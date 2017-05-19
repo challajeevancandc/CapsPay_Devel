@@ -395,9 +395,13 @@ UPDATE  tcf
 SET     tcf.reversed_by_tc = tcha.reversed_by_tc ,
         tcf.reverses_tc = tcha.reverses_tc ,
         tcf.replaced_by_tc = tcha.replaced_by_tc ,
-        tcf.replaces_tc = tcha.replaces_tc
+        tcf.replaces_tc = tcha.replaces_tc,
+		tcf.verify_flag=IIF(tcfrevs.tc_row_number IS NOT NULL,'C',IIF(tcfrevby.tc_row_number IS NOT NULL,'R',IIF(tcfrepby.tc_row_number IS NOT NULL,'A',tcf.verify_flag)))
 FROM    dbo.timecard_final tcf
-        JOIN #tmp_adjustments tcha ON tcha.tc_row_number = tcf.tc_row_number;		
+        JOIN #tmp_adjustments tcha ON tcha.tc_row_number = tcf.tc_row_number
+		LEFT JOIN #tmp_adjustments tcfrevby ON tcfrevby.reversed_by_tc=tcha.tc_row_number
+		LEFT JOIN #tmp_adjustments tcfrevs ON tcfrevs.reverses_tc=tcha.tc_row_number
+		LEFT JOIN #tmp_adjustments tcfrepby ON tcfrepby.replaced_by_tc=tcha.tc_row_number
 			
 
 
