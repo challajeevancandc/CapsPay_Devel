@@ -1,11 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-SET ANSI_NULLS ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_garnishment_transactions] @P_Office_Id                 TINYINT,
                                                         @P_Project_Id                VARCHAR(MAX),
                                                         @P_Invoice_Group_Id_From     BIGINT,
@@ -269,7 +261,7 @@ AS
                    check_date,
                    check_number,
                    eor_corp_name)
-      SELECT     (CASE
+      SELECT    DISTINCT (CASE
                     WHEN garn.ideor_employee_garnishment IS NOT NULL THEN
                       'GARNISHMENT'
                     WHEN garn.ideor_employee_minor_trust_fund IS NOT NULL THEN
