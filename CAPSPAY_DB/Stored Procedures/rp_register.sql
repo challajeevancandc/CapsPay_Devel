@@ -670,9 +670,9 @@ AS
                                                                                 AND Sched_occ.is_deleted = 0
                     INNER JOIN      Capspay.Hg_Schedule sched ON Sched.schedule_id = Sched_occ.schedule_id
                                                                  AND Sched.is_deleted = 0
-                    INNER JOIN      Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = COALESCE(Tcg.project_location_id, Tcd.project_location_id)
+                    LEFT JOIN      Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = COALESCE(Tcg.project_location_id, Tcd.project_location_id, tch.Project_Location_Id)
                                                                             AND Proj_loc.is_deleted = 0
-                    INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = COALESCE(Proj_loc.location_id, Tcd.location_id)
+                    LEFT JOIN      Capspay.Su_Location loc ON Loc.location_id = COALESCE(Proj_loc.location_id, tcg.Location_Id, Tcd.location_id)
                                                                AND Loc.is_deleted = 0
                     INNER JOIN      Capspay.Ax_Union_Local un_local ON Un_local.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                                        AND Un_local.is_deleted = 0
@@ -722,9 +722,9 @@ AS
                                                                                 AND Sched_occ.is_deleted = 0
                     INNER JOIN      Capspay.Hg_Schedule sched ON Sched.schedule_id = Sched_occ.schedule_id
                                                                  AND Sched.is_deleted = 0
-                    INNER JOIN      Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Tcg.project_location_id
+                    LEFT JOIN      Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = ISNULL(Tcg.project_location_id, tch.Project_Location_Id)
                                                                             AND Proj_loc.is_deleted = 0
-                    INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = Proj_loc.location_id
+                    LEFT JOIN      Capspay.Su_Location loc ON Loc.location_id = ISNULL(Proj_loc.location_id, tcg.Location_Id)
                                                                AND Loc.is_deleted = 0
                     INNER JOIN      Capspay.Ax_Union_Local un_local ON Un_local.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                                        AND Un_local.is_deleted = 0
@@ -775,9 +775,9 @@ AS
                                                                                 AND Sched_occ.is_deleted = 0
                     INNER JOIN      Capspay.Hg_Schedule sched ON Sched.schedule_id = Sched_occ.schedule_id
                                                                  AND Sched.is_deleted = 0
-                    INNER JOIN      Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = isnull(Tce.project_location_id, Tch.project_location_id)
+                    LEFT JOIN      Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = isnull(Tce.project_location_id, Tch.project_location_id)
                                                                             AND Proj_loc.is_deleted = 0
-                    INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = COALESCE(Tce.location_id, Proj_loc.location_id, Tch.location_id)
+                    LEFT JOIN      Capspay.Su_Location loc ON Loc.location_id = COALESCE(Tce.location_id, Proj_loc.location_id, Tch.location_id)
                                                                AND Loc.is_deleted = 0
                     INNER JOIN      Capspay.Ax_Union_Local un_local ON Un_local.union_local_id = tch.union_local_id
                                                                        AND Un_local.is_deleted = 0
@@ -828,9 +828,9 @@ AS
                                                                                 AND Sched_occ.is_deleted = 0
                     INNER JOIN      Capspay.Hg_Schedule sched ON Sched.schedule_id = Sched_occ.schedule_id
                                                                  AND Sched.is_deleted = 0
-                    INNER JOIN      Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Tch.project_location_id
+                    LEFT JOIN      Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Tch.project_location_id
                                                                             AND Proj_loc.is_deleted = 0
-                    INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = Proj_loc.location_id
+                    LEFT JOIN      Capspay.Su_Location loc ON Loc.location_id = ISNULL(Proj_loc.location_id, tch.Location_Id)
                                                                AND Loc.is_deleted = 0
                     INNER JOIN      Capspay.Ax_Union_Local un_local ON Un_local.union_local_id = tch.union_local_id
                                                                        AND Un_local.is_deleted = 0
