@@ -720,31 +720,33 @@
   	
   	<select id="getI9DocumentsLIst" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeI9Dto">
 		SELECT TOP 1
-		        eI9.eor_employee_i9_id AS eorEmployeeI9Id,
-		        eI9.eor_employee_id AS eorEmployeeId,
-		        eI9.a_document AS documentA,
-		        eI9.a_issuing_authority AS issuingAuthorityA,
-		        eI9.a_document_num AS documentNumberA,
-		        eI9.a_expiry_date AS expiryDateA,
-		        eI9.b_document AS documentB,
-		        eI9.b_issuing_authority AS issuingAuthorityB,
-		        eI9.b_document_num AS documentNumberB,
-		        eI9.b_expiry_date AS expiryDateB,
-		        eI9.c_document AS documentC,
-		        eI9.c_issuing_authority AS issuingAuthorityC,
-		        eI9.c_document_num AS documentNumberC,
-		        eI9.c_expiry_date AS expiryDateC,
-		        eI9.is_deleted AS deleted,
-		        eI9.update_count AS updateCount,
-		        eI9.created_on AS updateDatetime,
-		        eI9.updated_on AS createDatetime,
-		        sys.User_Id AS userId
-		FROM    Capspay.Eo_Eor_Employee_I9 eI9
-		INNER JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = eI9.Updated_By 
-		WHERE	eI9.eor_employee_id = #{eorEmployeeId}
-				AND eI9.is_deleted = 0
-				AND (eI9.A_Document IS NOT NULL OR eI9.B_Document IS NOT NULL OR eI9.C_Document IS NOT NULL)
-		ORDER BY updateDatetime DESC
+                      eI9.eor_employee_i9_id AS eorEmployeeI9Id,
+                      eI9.eor_employee_id AS eorEmployeeId,
+                      IIF(eI9.a_document = '' OR eI9.a_document = ' ', NULL, eI9.a_document) AS documentA,
+                      IIF(eI9.a_issuing_authority = '' OR eI9.a_issuing_authority = ' ', NULL, eI9.a_issuing_authority) AS issuingAuthorityA,
+                      IIF(eI9.a_document_num = '' OR eI9.a_document_num = ' ', NULL, eI9.a_document_num) AS documentNumberA,
+                      eI9.a_expiry_date AS expiryDateA,
+                      IIF(eI9.b_document = '' OR eI9.b_document = ' ', NULL, eI9.b_document) AS documentB,
+                      IIF(eI9.b_issuing_authority = '' OR eI9.b_issuing_authority = ' ', NULL, eI9.b_issuing_authority) AS issuingAuthorityB,
+                      IIF(eI9.b_document_num = '' OR eI9.b_document_num = ' ', NULL, eI9.b_document_num) AS documentNumberB,
+                      eI9.b_expiry_date AS expiryDateB,
+                      IIF(eI9.c_document = '' OR eI9.c_document = ' ', NULL, eI9.c_document) AS documentC,
+                      IIF(eI9.c_issuing_authority = '' OR eI9.c_issuing_authority = ' ', NULL, eI9.c_issuing_authority) AS issuingAuthorityC,
+                      IIF(eI9.c_document_num = '' OR eI9.c_document_num = ' ', NULL, eI9.c_document_num) AS documentNumberC,
+                      eI9.c_expiry_date AS expiryDateC,
+                      eI9.is_deleted AS deleted,
+                      eI9.update_count AS updateCount,
+                      eI9.created_on AS updateDatetime,
+                      eI9.updated_on AS createDatetime,
+                      sys.User_Id AS userId
+              FROM    Capspay.Eo_Eor_Employee_I9 eI9
+              INNER JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = eI9.Updated_By 
+              WHERE  
+              eI9.eor_employee_id = #{eorEmployeeId} 
+                           AND 
+                           eI9.is_deleted = 0
+                           AND (eI9.A_Document IS NOT NULL OR eI9.B_Document IS NOT NULL OR eI9.C_Document IS NOT NULL)
+              ORDER BY updateDatetime DESC
   	</select>
   	
   	<update id="deleteEorEmployeeData" parameterType="java.util.Map">
