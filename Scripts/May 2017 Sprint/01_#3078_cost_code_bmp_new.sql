@@ -21,8 +21,8 @@ INSERT INTO [CapsPay].[Rp_Report]
            ,[Report_Formats]
            ,[Sproc])
      VALUES
-           ('TJ_COSTCD_BMP_NEW'
-           ,'Cost Code Report BMP New'
+           ('TJ_COSTCD_GNET'
+           ,'Cost Code Report GNET'
            ,0
            ,0
            ,NULL
@@ -37,7 +37,7 @@ INSERT INTO [CapsPay].[Rp_Report]
            ,GETDATE()
            ,1779
            ,0
-           ,'cost_code_BMP_new.jasper'
+           ,'cost_code_GNET.jasper'
            ,0
            ,0
            ,'PDF,XLS,CSV'
@@ -60,7 +60,7 @@ INSERT INTO [CapsPay].[Rp_Report_Param]
              [update_count],
              [Updated_On],
              [Updated_By])
-SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_COSTCD_BMP_NEW'),
+SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_COSTCD_GNET'),
              [Param_Id],
              [display_order],
              [param_code],
