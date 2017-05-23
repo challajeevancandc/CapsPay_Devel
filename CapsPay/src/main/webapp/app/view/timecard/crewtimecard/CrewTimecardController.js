@@ -6846,6 +6846,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								isValid = false;
 								errorList.push("Numeric " + trackingKeydData.tk1Name + " is required on " + dayOfWeek + " " + gridDate);
 							}
+						} else if (trackingKeydData.tk1Name.startsWith('ACCOUNT')) {
+							if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || regExp.test(record.get('tk1Value')))) {
+								isValid = false;
+								errorList.push(trackingKeydData.tk1Name + " is required on " + dayOfWeek + " " + gridDate);
+							}
 						} else {
 							if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || !regExp.test(record.get('tk1Value')))) {
 								isValid = false;
