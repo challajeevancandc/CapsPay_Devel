@@ -1943,7 +1943,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				'isShowNotes' : isShowNotes == false ? null : 1,
 				'isClientUser' : Helper.isClientUser() == false ? 0 : 1
 			});
-			timecardListStore.load();
+			timecardListStore.load(function(records, operation, success) {
+				if (success) {
+					if (timecardListStore.currentPage > 1 && records.length < 1) {
+						var pageNumber = timecardListStore.currentPage - 1;
+						timecardListStore.loadPage(pageNumber);
+					}
+				}
+			});
 			// timecard details
 			var isClientUser = Helper.isClientUser() == false ? 0 : 1;
 			var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails', 'CapsPay.model.batch.Timecard', {
