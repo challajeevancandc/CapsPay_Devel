@@ -101,7 +101,8 @@ AS
                        created_on,
                        updated_on,
                        updated_by,
-                       is_paper_less)
+                       is_paper_less,
+					   Check_Memo)
           SELECT    DISTINCT
                     @P_Invoice_Group_Id,
                     ps.eor_employee_id,
@@ -150,7 +151,8 @@ AS
                     GETDATE() AS created_on,
                     GETDATE() AS updated_on,
                     @P_User_Id AS updated_by,
-                    ps.is_paper_less AS is_paper_less
+                    ps.is_paper_less AS is_paper_less,
+					ps.Check_Memo
           FROM      Capspay.Ps_Pay_Sheet ps
           JOIN      #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
 		INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
