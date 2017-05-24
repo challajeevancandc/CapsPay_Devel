@@ -7,86 +7,33 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [capspay].[rp_ap_interface_to_oracle] (@P_Office_Id_From        INT,
-                                                   @P_Client_Name_From      VARCHAR(100),
-                                                   @P_Client_Name_To        VARCHAR(100),
-                                                   @P_Proj_Name_From        VARCHAR(100),
-                                                   @P_Proj_Name_To          VARCHAR(100),
-                                                   @P_Invoice_Group_Id_From INT,
-                                                   @P_Invoice_Group_Id_To   INT,
-                                                   @P_Invoice_Number_From   BIGINT,
-                                                   @P_Invoice_Number_To     BIGINT,
-                                                   @P_Batch_Id_From         INT,
-                                                   @P_Batch_Id_To           INT,
-                                                   @P_Invoice_Date_From     DATE,
-                                                   @P_Invoice_Date_To       DATE,
-  												   @P_Check_Date_From DATE ,
-												   @P_Check_Date_To DATE ,
-                                                   @P_Invoice_State         SMALLINT,--  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
-                                                   @P_Order_By              VARCHAR(100),
-                                                   @P_Eor_Id                TINYINT,
-                                                   @P_User_Id               INT)
+                                                       @P_Client_Name_From      VARCHAR(100),
+                                                       @P_Client_Name_To        VARCHAR(100),
+                                                       @P_Proj_Name_From        VARCHAR(100),
+                                                       @P_Proj_Name_To          VARCHAR(100),
+                                                       @P_Invoice_Group_Id_From INT,
+                                                       @P_Invoice_Group_Id_To   INT,
+                                                       @P_Invoice_Number_From   BIGINT,
+                                                       @P_Invoice_Number_To     BIGINT,
+                                                       @P_Batch_Id_From         INT,
+                                                       @P_Batch_Id_To           INT,
+                                                       @P_Invoice_Date_From     DATE,
+                                                       @P_Invoice_Date_To       DATE,
+                                                       @P_Check_Date_From       DATE,
+                                                       @P_Check_Date_To         DATE,
+                                                       @P_Invoice_State         SMALLINT,--  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
+                                                       @P_Order_By              VARCHAR(100),
+                                                       @P_Eor_Id                TINYINT,
+                                                       @P_User_Id               INT)
 AS
   BEGIN
- 
-       DECLARE @P_Work_Start_Date_From  DATE,  
-		@P_Work_Start_Date_To    DATE;
-
-
-	  DECLARE @Debug INT = 1;
+      DECLARE
+        @P_Work_Start_Date_From DATE,
+        @P_Work_Start_Date_To   DATE;
+      DECLARE @Debug INT = 1;
 
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
-      CREATE TABLE #rp_invoice
-        (
-           [accountmate_db]            [VARCHAR](45) NULL,
-		   [invoice_num]               [CHAR](10) NULL,
-		   [ar_date]                  [DATETIME] NULL,
-           [min_work_date]             [DATETIME] NULL,
-           [max_work_date]             [DATETIME] NULL,
-           [cc_prodco]                 [INT] NULL,
-           [cc_project]                [INT] NULL,
-           [am_customer_num]           [CHAR](15) NULL,
-           [Invoice_group]           [INT] NULL,
-           [Batch]                  [BIGINT] NULL,
-           [Proj_Name]                 [VARCHAR](45) NULL,
-           [Client_Name]               [VARCHAR](100) NULL,
-           [remit_Process_Center_Name] [CHAR](45) NULL,
-           [client_type]               [CHAR](20) NULL,
-           [TYPE]                      [CHAR](20) NULL,
-		   [Employee_Name]             [VARCHAR](100) NULL,
-		   [SSN]                       [VARCHAR](11) NULL,
-		   [Amount]                    [DECIMAL](18, 2) NULL,
-		   [Vendor_No]                 [VARCHAR] (15) NULL,
-		   [Vendor_Name]               [VARCHAR] (50) NULL,
-		   [Vendor_No2]                [VARCHAR] (15) NULL,
-		   [Vendor_Name2]              [VARCHAR] (50) NULL,
-		   [Additional_Info]           [CHAR](50) NULL,
-           [state]         [CHAR](15) NULL,
-           [lia_gl_acct]                  [CHAR](30) NULL,
-           [exp_gl_acct]                  [CHAR](30) NULL,
-		   [eor_id]					INT NULL,
-		   [invoice_group_id]			BIGINT NULL,
-		   [pay_sheet_id]				BIGINT NULL,
-		   [eor_employee_id]			BIGINT NULL,
-		   [check_number]				BIGINT NULL,
-		   [timecard_header_id]	BIGINT NULL,
-		   [timecard_deduction_id]	BIGINT NULL,
-		   [ps_deduction_id]			BIGINT NULL,
-		   [ps_eor_tax_id]			BIGINT NULL,
-		   [timecard_billing_tax_id]	BIGINT NULL,
-		   [timecard_billing_deduction_id]	BIGINT NULL,
-		   [timecard_billing_workers_comp_id]	BIGINT NULL,
-		   [eor_employee_minor_trust_fund_id]	BIGINT NULL,
-		   [Eor_Employee_Garnishment_Id] BIGINT NULL,
-		   [Eor_Employee_Deduction_Id] BIGINT NULL,
-		   [tc_fringe_id]	BIGINT NULL
-        );
-
-      IF @P_Invoice_State IS NULL
-        SET @P_Invoice_State = 0 --  'sent to G/L
-      IF @P_Order_By IS NULL
-        SET @P_Order_By = 'Invoice'
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
@@ -105,6 +52,83 @@ AS
       IF OBJECT_ID('tempdb..#tmpTotals') IS NOT NULL
         DROP TABLE #tmptotals
 
+      IF OBJECT_ID('tempdb..#invoice_list_id') IS NOT NULL
+        DROP TABLE #invoice_list_id
+
+      IF OBJECT_ID('tempdb..#client_proj_list') IS NOT NULL
+        DROP TABLE #client_proj_list
+
+      IF OBJECT_ID('tempdb..#rp_invoice') IS NOT NULL
+        DROP TABLE #rp_invoice
+
+      IF OBJECT_ID('tempdb..#tmp_detail_mtf') IS NOT NULL
+        DROP TABLE #tmp_detail_mtf
+
+      IF OBJECT_ID('tempdb..#tmp_detail_garn') IS NOT NULL
+        DROP TABLE #tmp_detail_garn
+
+      IF OBJECT_ID('tempdb..#tmp_detail_fringes') IS NOT NULL
+        DROP TABLE #tmp_detail_fringes
+
+      IF OBJECT_ID('tempdb..#tmp_detail_ded') IS NOT NULL
+        DROP TABLE #tmp_detail_ded
+
+      IF OBJECT_ID('tempdb..#tmp_detail_tax') IS NOT NULL
+        DROP TABLE #tmp_detail_tax
+
+      CREATE TABLE #rp_invoice
+        (
+           [accountmate_db]                   [VARCHAR](45) NULL,
+           [invoice_num]                      [CHAR](10) NULL,
+           [ar_date]                          [DATETIME] NULL,
+           [min_work_date]                    [DATETIME] NULL,
+           [max_work_date]                    [DATETIME] NULL,
+           [cc_prodco]                        [INT] NULL,
+           [cc_project]                       [INT] NULL,
+           [am_customer_num]                  [CHAR](15) NULL,
+           [invoice_group]                    [INT] NULL,
+           [batch]                            [BIGINT] NULL,
+           [proj_name]                        [VARCHAR](45) NULL,
+           [client_name]                      [VARCHAR](100) NULL,
+           [remit_process_center_name]        [CHAR](45) NULL,
+           [client_type]                      [CHAR](20) NULL,
+           [type]                             [CHAR](20) NULL,
+           [employee_name]                    [VARCHAR](100) NULL,
+           [ssn]                              [VARCHAR](11) NULL,
+           [amount]                           [DECIMAL](18, 2) NULL,
+           [vendor_no]                        [VARCHAR] (15) NULL,
+           [vendor_name]                      [VARCHAR] (50) NULL,
+           [vendor_no2]                       [VARCHAR] (15) NULL,
+           [vendor_name2]                     [VARCHAR] (50) NULL,
+           [additional_info]                  [CHAR](50) NULL,
+           [state]                            [CHAR](15) NULL,
+           [lia_gl_acct]                      [CHAR](30) NULL,
+           [exp_gl_acct]                      [CHAR](30) NULL,
+           [eor_id]                           INT NULL,
+           [invoice_group_id]                 BIGINT NULL,
+           [pay_sheet_id]                     BIGINT NULL,
+           [eor_employee_id]                  BIGINT NULL,
+           [check_number]                     BIGINT NULL,
+           [timecard_header_id]               BIGINT NULL,
+           [timecard_deduction_id]            BIGINT NULL,
+           [ps_deduction_id]                  BIGINT NULL,
+           [ps_eor_tax_id]                    BIGINT NULL,
+           [timecard_billing_tax_id]          BIGINT NULL,
+           [timecard_billing_deduction_id]    BIGINT NULL,
+           [timecard_billing_workers_comp_id] BIGINT NULL,
+           [eor_employee_minor_trust_fund_id] BIGINT NULL,
+           [eor_employee_garnishment_id]      BIGINT NULL,
+           [eor_employee_deduction_id]        BIGINT NULL,
+           [tc_fringe_id]                     BIGINT NULL,
+           [invoice_id]                       BIGINT NULL
+        );
+
+      IF @P_Invoice_State IS NULL
+        SET @P_Invoice_State = 0 --  'sent to G/L
+
+      IF @P_Order_By IS NULL
+        SET @P_Order_By = 'Invoice'
+
       ----------------------------------------------------------------------------------------------------
       --  --------------------------
       --  Grab the keys
@@ -113,27 +137,27 @@ AS
       INTO   #tmpkeys
       FROM   (SELECT     inv_grp.invoice_group_id,
                          inv.invoice_id
-              FROM       [CapsPay].Pr_Invoice_Group inv_grp (NOLOCK) 
-              INNER JOIN [CapsPay].Pr_Invoice inv  (NOLOCK) ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                     AND inv.is_deleted = 0
-              INNER JOIN [CapsPay].Pa_Batch batch  (NOLOCK) ON inv.invoice_id = batch.invoice_id
-                                                     AND batch.is_deleted = 0
-              INNER JOIN [CapsPay].Pr_Invoice inv2  (NOLOCK) ON inv_grp.invoice_group_id = inv2.invoice_group_id
-                                                      AND inv2.is_deleted = 0
-              INNER JOIN [CapsPay].Pa_Batch batch2  (NOLOCK) ON inv2.invoice_id = batch2.invoice_id
-                                                      AND batch2.is_deleted = 0
-              LEFT JOIN  [CapsPay].Ps_Pay_Sheet sheet  (NOLOCK) ON sheet.invoice_group_id = inv_grp.invoice_group_id
-                                                         AND inv_grp.is_deleted = 0
-              INNER JOIN [CapsPay].Cl_Project proj  (NOLOCK) ON batch.project_id = proj.project_id
-                                                      AND proj.is_deleted = 0
-              INNER JOIN [CapsPay].Cl_Client cli  (NOLOCK) ON proj.client_id = cli.client_id
-                                                    AND cli.is_deleted = 0
-              INNER JOIN [CapsPay].Ax_Office office  (NOLOCK) ON batch.office_id = office.office_id
-                                                       AND office.is_deleted = 0
-              LEFT JOIN  [CapsPay].Tc_Timecard_Header tch  (NOLOCK) ON tch.pay_sheet_id = sheet.pay_sheet_id
-                                                             AND tch.is_deleted = 0
-              LEFT JOIN  [CapsPay].Tc_Timecard_Gross tcg  (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                            AND tcg.is_deleted = 0
+              FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
+              INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
+                                                              AND inv.is_deleted = 0
+              INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
+                                                              AND batch.is_deleted = 0
+              INNER JOIN [CapsPay].Pr_Invoice inv2 (Nolock) ON inv_grp.invoice_group_id = inv2.invoice_group_id
+                                                               AND inv2.is_deleted = 0
+              INNER JOIN [CapsPay].Pa_Batch batch2 (Nolock) ON inv2.invoice_id = batch2.invoice_id
+                                                               AND batch2.is_deleted = 0
+              LEFT JOIN  [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON sheet.invoice_group_id = inv_grp.invoice_group_id
+                                                                  AND inv_grp.is_deleted = 0
+              INNER JOIN [CapsPay].Cl_Project proj (Nolock) ON batch.project_id = proj.project_id
+                                                               AND proj.is_deleted = 0
+              INNER JOIN [CapsPay].Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
+                                                             AND cli.is_deleted = 0
+              INNER JOIN [CapsPay].Ax_Office office (Nolock) ON batch.office_id = office.office_id
+                                                                AND office.is_deleted = 0
+              LEFT JOIN  [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = sheet.pay_sheet_id
+                                                                      AND tch.is_deleted = 0
+              LEFT JOIN  [CapsPay].Tc_Timecard_Gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                                                                     AND tcg.is_deleted = 0
               WHERE      (@P_Eor_Id IS NULL
                            OR inv_grp.eor_id = @P_Eor_Id)
                          AND -- no EOR filtering
@@ -173,20 +197,20 @@ AS
               SELECT     inv_grp.invoice_group_id,
                          inv.invoice_id
               FROM       [CapsPay].Pr_Invoice_Group inv_grp
-              INNER JOIN Pr_Invoice inv  (NOLOCK) ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                           AND inv.is_deleted = 0
-              INNER JOIN [CapsPay].Pa_Batch batch  (NOLOCK) ON inv.invoice_id = batch.invoice_id
-                                                     AND batch.is_deleted = 0
-              INNER JOIN [CapsPay].Pr_Invoice inv2  (NOLOCK) ON inv_grp.invoice_group_id = inv2.invoice_group_id
-                                                      AND inv2.is_deleted = 0
-              INNER JOIN [CapsPay].Pa_Batch batch2  (NOLOCK) ON inv2.invoice_id = batch2.invoice_id
-                                                      AND batch2.is_deleted = 0
-              INNER JOIN [CapsPay].Cl_Project proj  (NOLOCK) ON batch.project_id = proj.project_id
-                                                      AND proj.is_deleted = 0
-              INNER JOIN [CapsPay].Cl_Client cli  (NOLOCK) ON proj.client_id = cli.client_id
-                                                    AND cli.is_deleted = 0
-              INNER JOIN [CapsPay].Ax_Office office  (NOLOCK) ON batch.office_id = office.office_id
-                                                       AND office.is_deleted = 0
+              INNER JOIN Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
+                                                    AND inv.is_deleted = 0
+              INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
+                                                              AND batch.is_deleted = 0
+              INNER JOIN [CapsPay].Pr_Invoice inv2 (Nolock) ON inv_grp.invoice_group_id = inv2.invoice_group_id
+                                                               AND inv2.is_deleted = 0
+              INNER JOIN [CapsPay].Pa_Batch batch2 (Nolock) ON inv2.invoice_id = batch2.invoice_id
+                                                               AND batch2.is_deleted = 0
+              INNER JOIN [CapsPay].Cl_Project proj (Nolock) ON batch.project_id = proj.project_id
+                                                               AND proj.is_deleted = 0
+              INNER JOIN [CapsPay].Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
+                                                             AND cli.is_deleted = 0
+              INNER JOIN [CapsPay].Ax_Office office (Nolock) ON batch.office_id = office.office_id
+                                                                AND office.is_deleted = 0
               WHERE      (@P_Eor_Id IS NULL
                            OR inv_grp.eor_id = @P_Eor_Id)
                          AND (@P_Invoice_Group_Id_From IS NULL
@@ -222,851 +246,1095 @@ AS
                 inv_grp.invoice_group_id,
                 inv.invoice_id) AS TabAl
 
+      SELECT DISTINCT
+             #tmpkeys.invoice_id,
+             #tmpkeys.invoice_group_id,
+             ba.batch_id,
+             ba.batch_type
+      INTO   #tmpbatch_types
+      FROM   #tmpkeys
+      JOIN   Capspay.Pa_Batch ba ON ba.invoice_id = #tmpkeys.invoice_id;
 
-			SELECT DISTINCT #tmpkeys.invoice_id, #tmpkeys.invoice_group_id, ba.batch_id, ba.batch_type 
-			INTO #tmpbatch_types
-			FROM #tmpkeys JOIN CapsPay.pa_batch ba ON ba.invoice_id = #tmpkeys.invoice_id;
+      /* begin minor trust fund */
+      SELECT *
+      INTO   #tmp_detail_mtf
+      FROM   (SELECT DISTINCT
+                     ig.eor_id,
+                     ig.invoice_group_id,
+                     ps.pay_sheet_id,
+                     ps.eor_employee_id,
+                     ps.check_number,
+                     d.timecard_deduction_id,
+                     -1 AS ps_deduction_id,
+                     d.eor_employee_minor_trust_fund_id,
+                     d.amount AS amount
+              FROM   #tmpkeys k
+              JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
+                                                             AND ig.is_deleted = 0
+              JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                        AND ig.is_deleted = 0
+                                                        AND inv.is_deleted = 0
+              JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                     AND ba.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                AND tch.is_deleted = 0
+              JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Deduction d (Nolock) ON tch.timecard_header_id = d.timecard_header_id
+                                                                 AND d.is_deleted = 0
+                                                                 AND d.is_not_taken = 0
+                                                                 AND d.amount != 0
+              JOIN   Capspay.Pr_Deduction_Type dt (Nolock) ON d.deduction_type_id = dt.deduction_type_id
+                                                              AND dt.is_deleted = 0
+                                                              AND dt.is_send_to_ap = 1
+              JOIN   [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] mtf (Nolock) ON d.eor_employee_minor_trust_fund_id = mtf.eor_employee_minor_trust_fund_id
+                                                                                  AND mtf.is_deleted = 0
+              UNION ALL
+              SELECT DISTINCT
+                     ig.eor_id,
+                     ig.invoice_group_id,
+                     ps.pay_sheet_id,
+                     ps.eor_employee_id,
+                     ps.check_number,
+                     -1 AS timecard_deduction_id,
+                     d.ps_deduction_id,
+                     d.eor_employee_minor_trust_fund_id,
+                     d.amount AS amount
+              FROM   #tmpkeys k (Nolock)
+              JOIN   Capspay.Pr_Invoice_Group ig ON k.invoice_group_id = ig.invoice_group_id
+                                                    AND ig.is_deleted = 0
+              JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                        AND ig.is_deleted = 0
+                                                        AND inv.is_deleted = 0
+              JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                     AND ba.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                AND tch.is_deleted = 0
+              JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              JOIN   Capspay.Ps_Deduction d (Nolock) ON tch.pay_sheet_id = d.pay_sheet_id
+                                                        AND d.is_deleted = 0
+                                                        AND d.amount != 0
+              JOIN   [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] mtf (Nolock) ON d.eor_employee_minor_trust_fund_id = mtf.eor_employee_minor_trust_fund_id
+                                                                                  AND mtf.is_deleted = 0
+                                                                                  AND d.is_not_taken = 0) detail
+      ORDER  BY
+        invoice_group_id,
+        check_number
 
+      INSERT INTO #rp_invoice
+                  (eor_id,
+                   invoice_group_id,
+                   pay_sheet_id,
+                   eor_employee_id,
+                   check_number,
+                   timecard_deduction_id,
+                   ps_deduction_id,
+                   eor_employee_minor_trust_fund_id,
+                   amount,
+                   type)
+      SELECT eor_id,
+             invoice_group_id,
+             pay_sheet_id,
+             eor_employee_id,
+             check_number,
+             timecard_deduction_id,
+             ps_deduction_id,
+             eor_employee_minor_trust_fund_id,
+             amount,
+             'TRUST'
+      FROM   #tmp_detail_mtf (Nolock);
 
-/* begin minor trust fund */
-  SELECT *
-  INTO #tmp_detail_mtf
-  FROM
-  (
-  SELECT DISTINCT ig.eor_id,
-         ig.invoice_group_id,
-		 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 d.timecard_deduction_id,
-		 -1 as ps_deduction_id,
-		 d.eor_employee_minor_trust_fund_id,
-         d.amount AS amount
-  FROM   #tmpKeys k
-  JOIN Capspay.Pr_Invoice_Group ig (NOLOCK) 
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv  (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header tch  (NOLOCK) ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Deduction d  (NOLOCK) ON tch.timecard_header_id = d.timecard_header_id
-                                            AND d.is_deleted = 0
-											and d.is_not_taken = 0
-											and d.amount != 0
-  JOIN   Capspay.Pr_Deduction_Type dt  (NOLOCK) ON d.deduction_type_id = dt.deduction_type_id
-                                         AND dt.is_deleted = 0
-										 AND dt.Is_Send_To_Ap = 1
-  JOIN   [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] mtf  (NOLOCK) on d.eor_employee_minor_trust_fund_id = mtf.eor_employee_minor_trust_fund_id
-	and mtf.is_deleted = 0
-  UNION ALL
-  SELECT DISTINCT ig.eor_id,
-         ig.invoice_group_id,
-     	 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 -1 as timecard_deduction_id,
-		 d.ps_deduction_id,
-		 d.eor_employee_minor_trust_fund_id,
-         d.amount AS amount
-  FROM   #tmpKeys k (NOLOCK) 
-  JOIN Capspay.Pr_Invoice_Group ig
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv  (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header tch (NOLOCK)  ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   Capspay.Ps_Deduction d  (NOLOCK) ON tch.pay_sheet_id = d.pay_sheet_id
-                                   AND d.is_deleted = 0
-								   and d.amount != 0
-  JOIN   [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] mtf  (NOLOCK) on d.eor_employee_minor_trust_fund_id = mtf.eor_employee_minor_trust_fund_id
-	and mtf.is_deleted = 0
-	and d.is_not_taken = 0
-	) detail
-   ORDER BY invoice_group_id, check_number
+      UPDATE #rp_invoice
+      SET    #rp_invoice.accountmate_db = eor.accountmate_db,
+             #rp_invoice.invoice_num = inv.invoice_num,
+             #rp_invoice.ar_date = ps.pay_date,
+             #rp_invoice.cc_prodco = cli.cc_prodco,
+             #rp_invoice.cc_project = proj.cc_project,
+             #rp_invoice.invoice_group = ig.invoice_group_id,
+             #rp_invoice.am_customer_num = cli.am_customer_num,
+             #rp_invoice.batch = ba.batch_id,
+             #rp_invoice.proj_name = LEFT(proj.proj_name, 45),
+             #rp_invoice.client_name = LEFT(cli.client_name, 100),
+             #rp_invoice.remit_process_center_name = LEFT(office.[process_center_name], 45),
+             #rp_invoice.client_type = ct.client_type,
+             #rp_invoice.type = CASE
+                                  WHEN #rp_Invoice.tc_fringe_id IS NOT NULL THEN
+                                    'PEN'
+                                  WHEN #rp_Invoice.eor_employee_minor_trust_fund_id IS NOT NULL THEN
+                                    'TRUST'
+                                  WHEN #rp_Invoice.ps_eor_tax_id IS NOT NULL THEN
+                                    'TAX'
+                                  WHEN #rp_Invoice.timecard_billing_tax_id IS NOT NULL THEN
+                                    'TAX'
+                                  WHEN #rp_Invoice.timecard_billing_workers_comp_id IS NOT NULL THEN
+                                    'WC'
+                                  WHEN #rp_Invoice.eor_employee_garnishment_id IS NOT NULL THEN
+                                    'GARN'
+                                  WHEN #rp_Invoice.timecard_deduction_id IS NOT NULL THEN
+                                    'DED'
+                                  WHEN #rp_Invoice.ps_deduction_id IS NOT NULL THEN
+                                    'DED'
+                                  WHEN eor_employee_deduction_id IS NOT NULL THEN
+                                    'DED'
+                                END,
+             #rp_invoice.employee_name = concat(eem.last_name, ' ', eem.first_name),
+             #rp_invoice.ssn = eem.ssn,
+             #rp_invoice.vendor_no = LEFT(COALESCE(vend.[am_vendor_no], ''), 15),
+             #rp_invoice.vendor_name = LEFT(COALESCE(vend.[vendor_name], ''), 50),
+             #rp_invoice.vendor_no2 = LEFT(COALESCE(vend2.[am_vendor_no], ''), 15),
+             #rp_invoice.vendor_name2 = LEFT(COALESCE(vend2.[vendor_name], ''), 50),
+             #rp_invoice.additional_info = LEFT(COALESCE(mtf.[account_number], ''), 50),
+             #rp_invoice.state = COALESCE(mtf.[state], ''),
+             #rp_invoice.lia_gl_acct = COALESCE(gl.[gl_acct], ''),
+             #rp_invoice.exp_gl_acct = COALESCE(gl.[gl_acct], '')
+      FROM   #rp_invoice (Nolock)
+             JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
+                                                          AND ig.is_deleted = 0
+             JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
+                                                     AND inv.is_deleted = 0
+             JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                  AND ba.is_deleted = 0
+             JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
+                                                      AND ps.is_deleted = 0
+             JOIN Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                             AND tch.is_deleted = 0
+             JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
+                                                      AND proj.is_deleted = 0
+             JOIN Capspay.Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
+                                                    AND cli.is_deleted = 0
+             JOIN Capspay.Cl_Client_Type ct (Nolock) ON cli.client_type_id = ct.client_type_id
+                                                        AND ct.is_deleted = 0
+             JOIN Capspay.Hg_Contract_Type con (Nolock) ON proj.contract_type_id = con.contract_type_id
+                                                           AND con.is_deleted = 0
+             JOIN [CapsPay].Ax_Office office (Nolock) ON ba.office_id = office.office_id
+                                                         AND office.is_deleted = 0
+             JOIN Capspay.Aa_Eor eor (Nolock) ON eor.eor_id = ig.eor_id
+                                                 AND eor.is_deleted = 0
+             JOIN Capspay.Eo_Eor_Employee ee (Nolock) ON ee.eor_employee_id = #rp_Invoice.eor_employee_id
+                                                         AND ee.is_deleted = 0
+             JOIN Capspay.Eo_Eor_Employee_Master eem (Nolock) ON ee.eor_employee_master_id = eem.eor_employee_master_id
+                                                                 AND eem.is_deleted = 0
+             LEFT JOIN [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] mtf (Nolock) ON #rp_Invoice.[eor_employee_minor_trust_fund_id] = mtf.[eor_employee_minor_trust_fund_id]
+                                                                                    AND mtf.is_deleted = 0
+             LEFT JOIN [CapsPay].[Pr_Vendor] vend (Nolock) ON vend.[pr_vendor_id] = mtf.[pr_vendor_id]
+                                                              AND vend.is_deleted = 0
+             LEFT JOIN [CapsPay].[Pr_Vendor] vend2 (Nolock) ON vend2.[pr_vendor_id] = mtf.[pr_vendor2_id]
+                                                               AND vend2.is_deleted = 0
+             LEFT JOIN Capspay.Su_Minor_Trust gl (Nolock) ON mtf.state = gl.state
+      WHERE  #rp_Invoice.type = 'TRUST';
 
-   INSERT INTO #rp_invoice (eor_id, invoice_group_id, pay_sheet_id, eor_employee_id, check_number, timecard_deduction_id, ps_deduction_id, eor_employee_minor_trust_fund_id, amount, TYPE)
-   SELECT eor_id, invoice_group_id, pay_sheet_id, eor_employee_id, check_number, timecard_deduction_id, ps_deduction_id, eor_employee_minor_trust_fund_id, amount, 'TRUST'
-   FROM #tmp_detail_mtf (NOLOCK) ;
+  /* end minor trust fund */
+      /* begin garnishments */
+      SELECT *
+      INTO   #tmp_detail_garn
+      FROM   (SELECT DISTINCT
+                     ig.eor_id,
+                     ig.invoice_group_id,
+                     ps.pay_sheet_id,
+                     ps.eor_employee_id,
+                     ps.check_number,
+                     d.timecard_deduction_id,
+                     -1 AS ps_deduction_id,
+                     d.[eor_employee_garnishment_id],
+                     d.amount AS amount
+              FROM   #tmpkeys k (Nolock)
+              JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
+                                                             AND ig.is_deleted = 0
+              JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                        AND ig.is_deleted = 0
+                                                        AND inv.is_deleted = 0
+              JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                     AND ba.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Header (Nolock) tch ON tch.batch_id = ba.batch_id
+                                                                AND tch.is_deleted = 0
+              JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Deduction d (Nolock) ON tch.timecard_header_id = d.timecard_header_id
+                                                                 AND d.is_deleted = 0
+                                                                 AND d.is_not_taken = 0
+                                                                 AND d.amount != 0
+              JOIN   Capspay.Pr_Deduction_Type dt (Nolock) ON d.deduction_type_id = dt.deduction_type_id
+                                                              AND dt.is_deleted = 0
+                                                              AND dt.is_send_to_ap = 1
+              JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn (Nolock) ON d.[eor_employee_garnishment_id] = garn.[eor_employee_garnishment_id]
+                                                                              AND garn.is_deleted = 0
+              UNION ALL
+              SELECT DISTINCT
+                     ig.eor_id,
+                     ig.invoice_group_id,
+                     ps.pay_sheet_id,
+                     ps.eor_employee_id,
+                     ps.check_number,
+                     -1 AS timecard_deduction_id,
+                     d.ps_deduction_id,
+                     d.[eor_employee_garnishment_id],
+                     d.amount AS amount
+              FROM   #tmpkeys k (Nolock)
+              JOIN   Capspay.Pr_Invoice_Group ig ON k.invoice_group_id = ig.invoice_group_id
+                                                    AND ig.is_deleted = 0
+              JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                        AND ig.is_deleted = 0
+                                                        AND inv.is_deleted = 0
+              JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                     AND ba.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                AND tch.is_deleted = 0
+              JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              JOIN   Capspay.Ps_Deduction d (Nolock) ON tch.pay_sheet_id = d.pay_sheet_id
+                                                        AND d.is_deleted = 0
+                                                        AND d.amount != 0
+              JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn (Nolock) ON d.[eor_employee_garnishment_id] = garn.[eor_employee_garnishment_id]
+                                                                              AND garn.is_deleted = 0
+                                                                              AND d.is_not_taken = 0
+              UNION ALL
+              SELECT DISTINCT
+                     ig.eor_id,
+                     ig.invoice_group_id,
+                     ps.pay_sheet_id,
+                     ps.eor_employee_id,
+                     ps.check_number,
+                     -1 AS timecard_deduction_id,
+                     d.[eor_employee_garnishment_credit_id] AS ps_deduction_id,
+                     d.[eor_employee_garnishment_id],
+                     -d.amount AS amount
+              FROM   #tmpkeys k (Nolock)
+              JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
+                                                             AND ig.is_deleted = 0
+              JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                        AND ig.is_deleted = 0
+                                                        AND inv.is_deleted = 0
+              JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                     AND ba.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                AND tch.is_deleted = 0
+              JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              JOIN   Capspay.[Eo_Eor_Employee_Garnishment_Credit] d (Nolock) ON tch.pay_sheet_id = d.pay_sheet_id
+                                                                                AND d.is_deleted = 0
+                                                                                AND d.amount != 0
+              JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn (Nolock) ON d.[eor_employee_garnishment_id] = garn.[eor_employee_garnishment_id]
+                                                                              AND garn.is_deleted = 0) detail
+      ORDER  BY
+        invoice_group_id,
+        check_number
 
+      INSERT INTO #rp_invoice
+                  (eor_id,
+                   invoice_group_id,
+                   pay_sheet_id,
+                   eor_employee_id,
+                   check_number,
+                   timecard_deduction_id,
+                   ps_deduction_id,
+                   [eor_employee_garnishment_id],
+                   amount,
+                   type)
+      SELECT eor_id,
+             invoice_group_id,
+             pay_sheet_id,
+             eor_employee_id,
+             check_number,
+             timecard_deduction_id,
+             ps_deduction_id,
+             [eor_employee_garnishment_id],
+             amount,
+             'GARN'
+      FROM   #tmp_detail_garn (Nolock);
 
-   UPDATE #rp_invoice
-   SET
-	#rp_invoice.accountmate_db = eor.Accountmate_Db,
-	#rp_invoice.invoice_num = inv.Invoice_Num,
-	#rp_invoice.AR_Date = ps.pay_date,
-	#rp_invoice.CC_ProdCo = cli.CC_ProdCo,
-	#rp_invoice.CC_Project = proj.CC_Project,
-	#rp_invoice.invoice_group = ig.invoice_group_id,
-	#rp_invoice.am_customer_num = cli.am_customer_num,
-	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
-	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
-	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
-	#rp_invoice.client_type = ct.client_type , 
-	#rp_invoice.TYPE = CASE WHEN #rp_invoice.tc_fringe_id IS NOT NULL THEN 'PEN' WHEN #rp_invoice.eor_employee_minor_trust_fund_id IS NOT NULL THEN 'TRUST' WHEN #rp_invoice.ps_eor_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_workers_comp_id IS NOT NULL THEN 'WC' WHEN #rp_invoice.eor_employee_garnishment_id IS NOT NULL THEN 'GARN' WHEN #rp_invoice.timecard_deduction_id IS NOT NULL THEN 'DED' WHEN #rp_invoice.ps_deduction_id IS NOT NULL THEN 'DED' WHEN eor_employee_deduction_id IS NOT NULL THEN 'DED' END,
-	#rp_invoice.Employee_Name = CONCAT(eem.last_name, ' ', eem.first_name),
-	#rp_invoice.SSN = eem.ssn,
-	#rp_invoice.Vendor_No = left(COALESCE(vend.[Am_Vendor_No], ''), 15),
-	#rp_invoice.Vendor_Name = LEFT(COALESCE(vend.[Vendor_Name], ''), 50),
-	#rp_invoice.Vendor_No2 = left(COALESCE(vend2.[Am_Vendor_No], ''), 15),
-	#rp_invoice.Vendor_Name2= LEFT(COALESCE(vend2.[Vendor_Name], ''), 50),
-	#rp_invoice.Additional_Info = LEFT(COALESCE(mtf.[Account_Number], ''), 50),
-	#rp_invoice.State = COALESCE(mtf.[State], ''),
-	#rp_invoice.Lia_Gl_Acct = COALESCE(gl.[Gl_Acct], ''),
-	#rp_invoice.Exp_Gl_Acct = COALESCE(gl.[Gl_Acct], '')
-	FROM #rp_invoice (NOLOCK) 
-	JOIN CapsPay.pr_invoice_group ig (NOLOCK) 
-	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
-		AND ig.is_deleted = 0
-	JOIN CapsPay.pr_invoice inv  (NOLOCK) 
-		ON inv.invoice_group_id = ig.invoice_group_id
-			AND inv.is_deleted = 0
-	JOIN Capspay.pa_batch ba (NOLOCK) 
-		ON inv.invoice_id = ba.invoice_id
-		AND ba.is_deleted = 0
-	JOIN Capspay.ps_pay_sheet ps (NOLOCK) 
-		on ps.invoice_group_id = ig.invoice_group_id
-		and ps.is_deleted = 0
-	JOIN CapsPay.tc_timecard_header tch (NOLOCK) 
-		ON tch.pay_sheet_id = ps.pay_sheet_id
-		AND tch.is_deleted = 0
-	JOIN CapsPay.cl_project proj (NOLOCK) 
-		ON proj.project_id = ba.project_id
-		AND proj.is_deleted = 0
-	JOIN Capspay.cl_client cli (NOLOCK) 
-		ON proj.client_id = cli.client_id
-		AND cli.is_deleted = 0
-	join capspay.Cl_Client_Type ct (NOLOCK)
-		on cli.client_type_id = ct.Client_Type_Id
-		and ct.is_deleted = 0
-	JOIN capspay.hg_contract_type con (NOLOCK)
-		ON proj.Contract_Type_Id = con.contract_type_id
-		AND con.is_deleted = 0
-	JOIN [CapsPay].Ax_Office office  (NOLOCK) 
-		ON ba.office_id = office.office_id
-             AND office.is_deleted = 0
-	JOIN CapsPay.aa_eor eor (NOLOCK) 
-		ON eor.eor_id = ig.eor_id
-		AND eor.is_deleted = 0
-	JOIN Capspay.eo_eor_employee ee (NOLOCK) 
-		ON ee.eor_employee_id = #rp_invoice.eor_employee_id
-		AND ee.is_deleted = 0
-	JOIN Capspay.eo_eor_employee_master eem (NOLOCK) 
-		ON ee.eor_employee_master_id = eem.eor_employee_master_id
-		AND eem.is_deleted = 0
-    LEFT JOIN [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund] mtf (NOLOCK) 
-		ON #rp_invoice.[Eor_Employee_Minor_Trust_Fund_Id] = mtf.[Eor_Employee_Minor_Trust_Fund_Id]
-		and mtf.is_deleted = 0
-	LEFT JOIN [CapsPay].[Pr_Vendor] vend (NOLOCK) 
-		ON vend.[Pr_Vendor_Id] = mtf.[Pr_Vendor_Id]
-		and vend.is_deleted = 0
-	LEFT JOIN [CapsPay].[Pr_Vendor] vend2 (NOLOCK) 
-		ON vend2.[Pr_Vendor_Id] = mtf.[Pr_Vendor2_Id]
-		and vend2.is_deleted = 0
-    LEFT JOIN CapsPay.su_minor_trust gl  (NOLOCK) ON  mtf.state = gl.state
-	WHERE #rp_invoice.type = 'TRUST'
-		;
+      UPDATE #rp_invoice
+      SET    #rp_invoice.accountmate_db = eor.accountmate_db,
+             #rp_invoice.invoice_num = inv.invoice_num,
+             #rp_invoice.ar_date = ps.pay_date,
+             #rp_invoice.cc_prodco = cli.cc_prodco,
+             #rp_invoice.cc_project = proj.cc_project,
+             #rp_invoice.invoice_group = ig.invoice_group_id,
+             #rp_invoice.am_customer_num = cli.am_customer_num,
+             #rp_invoice.batch = ba.batch_id,
+             #rp_invoice.proj_name = LEFT(proj.proj_name, 45),
+             #rp_invoice.client_name = LEFT(cli.client_name, 100),
+             #rp_invoice.remit_process_center_name = LEFT(office.[process_center_name], 45),
+             #rp_invoice.client_type = ct.client_type,
+             #rp_invoice.type = CASE
+                                  WHEN #rp_Invoice.tc_fringe_id IS NOT NULL THEN
+                                    'PEN'
+                                  WHEN #rp_Invoice.eor_employee_minor_trust_fund_id IS NOT NULL THEN
+                                    'TRUST'
+                                  WHEN #rp_Invoice.ps_eor_tax_id IS NOT NULL THEN
+                                    'TAX'
+                                  WHEN #rp_Invoice.timecard_billing_tax_id IS NOT NULL THEN
+                                    'TAX'
+                                  WHEN #rp_Invoice.timecard_billing_workers_comp_id IS NOT NULL THEN
+                                    'WC'
+                                  WHEN #rp_Invoice.eor_employee_garnishment_id IS NOT NULL THEN
+                                    'GARN'
+                                  WHEN #rp_Invoice.timecard_deduction_id IS NOT NULL THEN
+                                    'DED'
+                                  WHEN #rp_Invoice.ps_deduction_id IS NOT NULL THEN
+                                    'DED'
+                                  WHEN eor_employee_deduction_id IS NOT NULL THEN
+                                    'DED'
+                                END,
+             #rp_invoice.employee_name = concat(eem.last_name, ' ', eem.first_name),
+             #rp_invoice.ssn = eem.ssn,
+             #rp_invoice.vendor_no = LEFT(COALESCE(vend.[am_vendor_no], ''), 15),
+             #rp_invoice.vendor_name = LEFT(COALESCE(vend.[vendor_name], ''), 50),
+             #rp_invoice.vendor_no2 = LEFT(COALESCE(gt.garnishment_type, ''), 15),
+             #rp_invoice.vendor_name2 = LEFT(COALESCE('', ''), 50),
+             #rp_invoice.additional_info = LEFT(COALESCE(garn.[case_identifier], garn.[identifier], garn.[account_number], garn.[employee_ganishment_description], garn.[doc_id],
+                                                garn.[order_identifier],
+                                                '')
+                                           , 50),
+             #rp_invoice.state = COALESCE(garn.[state], ''),
+             #rp_invoice.lia_gl_acct = COALESCE(gt.[gl_acct], ''),
+             #rp_invoice.exp_gl_acct = COALESCE('', '')
+      FROM   #rp_invoice (Nolock)
+             JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
+                                                          AND ig.is_deleted = 0
+             JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
+                                                     AND inv.is_deleted = 0
+             JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                  AND ba.is_deleted = 0
+             JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
+                                                      AND ps.is_deleted = 0
+             JOIN Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                             AND tch.is_deleted = 0
+             JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
+                                                      AND proj.is_deleted = 0
+             JOIN Capspay.Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
+                                                    AND cli.is_deleted = 0
+             JOIN Capspay.Cl_Client_Type ct (Nolock) ON cli.client_type_id = ct.client_type_id
+                                                        AND ct.is_deleted = 0
+             JOIN Capspay.Hg_Contract_Type con (Nolock) ON proj.contract_type_id = con.contract_type_id
+                                                           AND con.is_deleted = 0
+             JOIN [CapsPay].Ax_Office office (Nolock) ON ba.office_id = office.office_id
+                                                         AND office.is_deleted = 0
+             JOIN Capspay.Aa_Eor eor (Nolock) ON eor.eor_id = ig.eor_id
+                                                 AND eor.is_deleted = 0
+             JOIN Capspay.Eo_Eor_Employee ee (Nolock) ON ee.eor_employee_id = #rp_Invoice.eor_employee_id
+                                                         AND ee.is_deleted = 0
+             JOIN Capspay.Eo_Eor_Employee_Master eem (Nolock) ON ee.eor_employee_master_id = eem.eor_employee_master_id
+                                                                 AND eem.is_deleted = 0
+             JOIN [CapsPay].[Eo_Eor_Employee_Garnishment] garn (Nolock) ON #rp_Invoice.[eor_employee_garnishment_id] = garn.[eor_employee_garnishment_id]
+                                                                           AND garn.is_deleted = 0
+             JOIN [CapsPay].[Pr_Garnishment_Type] gt (Nolock) ON garn.garnishment_type_id = gt.garnishment_type_id
+                                                                 AND gt.is_deleted = 0
+             LEFT JOIN [CapsPay].[Pr_Vendor] vend (Nolock) ON vend.[pr_vendor_id] = garn.[pr_vendor_id]
+                                                              AND vend.is_deleted = 0
+      WHERE  #rp_Invoice.type = 'GARN';
 
+  /* end garnishments */
+      /* begin taxes */
+      SELECT *
+      INTO   #tmp_detail_tax
+      FROM   (SELECT DISTINCT
+                     ig.eor_id,
+                     ps.pay_date,
+                     ig.invoice_group_id,
+                     inv.invoice_num,
+                     ps.pay_sheet_id,
+                     ps.eor_employee_id,
+                     ps.check_number,
+                     t.timecard_header_id,
+                     t.[ps_eor_tax_id],
+                     t.amount AS amount,
+                     tt.lia_gl_acct,
+                     tt.exp_gl_acct,
+                     tt.mastertax_code,
+                     tt.description,
+                     tt.tax_type,
+                     tt.state
+              FROM   #tmpkeys k (Nolock)
+              JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
+                                                             AND ig.is_deleted = 0
+              JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                        AND ig.is_deleted = 0
+                                                        AND inv.is_deleted = 0
+              JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                     AND ba.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                AND tch.is_deleted = 0
+              JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              JOIN   Capspay.Ps_Eor_Tax t (Nolock) ON tch.timecard_header_id = t.timecard_header_id
+                                                      AND t.is_deleted = 0
+                                                      AND t.amount != 0
+              JOIN   Capspay.Pr_Tax_Type tt (Nolock) ON t.tax_type_id = tt.tax_type_id
+                                                        AND tt.is_deleted = 0
+                                                        AND tt.is_employer = 1) detail
 
+      INSERT INTO #rp_invoice
+                  (eor_id,
+                   ar_date,
+                   invoice_group,
+                   invoice_group_id,
+                   invoice_num,
+                   pay_sheet_id,
+                   eor_employee_id,
+                   check_number,
+                   timecard_header_id,
+                   ps_eor_tax_id,
+                   amount,
+                   type,
+                   vendor_name,
+                   additional_info,
+                   state,
+                   lia_gl_acct,
+                   exp_gl_acct)
+      SELECT eor_id,
+             MIN(pay_date),
+             invoice_group_id,
+             invoice_group_id,
+             invoice_num,
+             MIN(pay_sheet_id),
+             MIN(eor_employee_id),
+             MIN(check_number),
+             MIN(timecard_header_id),
+             MIN(ps_eor_tax_id),
+             -(SUM(amount)),
+             'TAX',
+             LEFT(isnull(description, SPACE(50)), 50),
+             LEFT(isnull(mastertax_code, SPACE(45)), 45),
+             state,
+             isnull(lia_gl_acct, SPACE(20)),
+             SPACE(20)
+      FROM   #tmp_detail_tax (Nolock)
+      GROUP  BY
+        #tmp_Detail_Tax.eor_id,
+        #tmp_Detail_Tax.invoice_group_id,
+        #tmp_Detail_Tax.invoice_num,
+        #tmp_Detail_Tax.description,
+        #tmp_Detail_Tax.mastertax_code,
+        #tmp_Detail_Tax.state,
+        #tmp_Detail_Tax.lia_gl_acct
+      HAVING
+        SUM(#tmp_Detail_Tax.amount) != 0
 
-/* end minor trust fund */
+      INSERT INTO #rp_invoice
+                  (eor_id,
+                   ar_date,
+                   invoice_group,
+                   invoice_group_id,
+                   invoice_num,
+                   pay_sheet_id,
+                   eor_employee_id,
+                   check_number,
+                   timecard_header_id,
+                   ps_eor_tax_id,
+                   amount,
+                   type,
+                   vendor_name,
+                   additional_info,
+                   state,
+                   lia_gl_acct,
+                   exp_gl_acct)
+      SELECT eor_id,
+             MIN(pay_date),
+             invoice_group_id,
+             invoice_group_id,
+             invoice_num,
+             MIN(pay_sheet_id),
+             MIN(eor_employee_id),
+             MIN(check_number),
+             MIN(timecard_header_id),
+             MIN(ps_eor_tax_id),
+             (SUM(amount)),
+             'TAX',
+             LEFT(isnull(description, SPACE(50)), 50),
+             LEFT(isnull(mastertax_code, SPACE(45)), 45),
+             state,
+             SPACE(20),
+             isnull(exp_gl_acct, SPACE(20))
+      FROM   #tmp_detail_tax (Nolock)
+      GROUP  BY
+        #tmp_Detail_Tax.eor_id,
+        #tmp_Detail_Tax.invoice_group_id,
+        #tmp_Detail_Tax.invoice_num,
+        #tmp_Detail_Tax.description,
+        #tmp_Detail_Tax.mastertax_code,
+        #tmp_Detail_Tax.state,
+        #tmp_Detail_Tax.exp_gl_acct
+      HAVING
+        SUM(#tmp_Detail_Tax.amount) != 0
 
-/* begin garnishments */
-  SELECT *
-  INTO #tmp_detail_garn
-  FROM
-  (
-  SELECT DISTINCT ig.eor_id,
-         ig.invoice_group_id,
-		 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 d.timecard_deduction_id,
-		 -1 as ps_deduction_id,
-		 d.[Eor_Employee_Garnishment_Id],
-         d.amount AS amount
-  FROM   #tmpKeys k (NOLOCK) 
-  JOIN Capspay.Pr_Invoice_Group ig (NOLOCK) 
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv  (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba (NOLOCK)  ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header  (NOLOCK) tch ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Deduction d (NOLOCK)  ON tch.timecard_header_id = d.timecard_header_id
-                                            AND d.is_deleted = 0
-											and d.is_not_taken = 0
-											and d.amount != 0
-  JOIN   Capspay.Pr_Deduction_Type dt  (NOLOCK) ON d.deduction_type_id = dt.deduction_type_id
-                                         AND dt.is_deleted = 0
-										 AND dt.Is_Send_To_AP = 1
-  JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn  (NOLOCK) on d.[Eor_Employee_Garnishment_Id] = garn.[Eor_Employee_Garnishment_Id]
-	and garn.is_deleted = 0
-  UNION ALL
-  SELECT DISTINCT ig.eor_id,
-         ig.invoice_group_id,
-     	 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 -1 as timecard_deduction_id,
-		 d.ps_deduction_id,
-		 d.[Eor_Employee_Garnishment_Id],
-         d.amount AS amount
-  FROM   #tmpKeys k (NOLOCK) 
-  JOIN Capspay.Pr_Invoice_Group ig
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv (NOLOCK)  ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header tch  (NOLOCK) ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps (NOLOCK)  ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   Capspay.Ps_Deduction d  (NOLOCK) ON tch.pay_sheet_id = d.pay_sheet_id
-                                   AND d.is_deleted = 0
-								   and d.amount != 0
-  JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn (NOLOCK)  on d.[Eor_Employee_Garnishment_Id] = garn.[Eor_Employee_Garnishment_Id]
-	and garn.is_deleted = 0
-	and d.is_not_taken = 0
-  UNION ALL
-  SELECT DISTINCT ig.eor_id,
-         ig.invoice_group_id,
-     	 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 -1 as timecard_deduction_id,
-		 d.[Eor_Employee_Garnishment_Credit_Id] as ps_deduction_id,
-		 d.[Eor_Employee_Garnishment_Id],
-         -d.amount AS amount
-  FROM   #tmpKeys k (NOLOCK) 
-  JOIN Capspay.Pr_Invoice_Group ig (NOLOCK) 
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv  (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header tch  (NOLOCK) ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   Capspay.[Eo_Eor_Employee_Garnishment_Credit] d (NOLOCK)  ON tch.pay_sheet_id = d.pay_sheet_id
-                                   AND d.is_deleted = 0
-								   and d.amount != 0
-  JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn  (NOLOCK) on d.[Eor_Employee_Garnishment_Id] = garn.[Eor_Employee_Garnishment_Id]
-	and garn.is_deleted = 0
-	) detail
-   ORDER BY invoice_group_id, check_number
+      UPDATE #rp_invoice
+      SET    #rp_invoice.accountmate_db = eor.accountmate_db,
+             #rp_invoice.cc_prodco = cli.cc_prodco,
+             #rp_invoice.cc_project = proj.cc_project,
+             #rp_invoice.am_customer_num = cli.am_customer_num,
+             #rp_invoice.batch = ba.batch_id,
+             #rp_invoice.proj_name = LEFT(proj.proj_name, 45),
+             #rp_invoice.client_name = LEFT(cli.client_name, 100),
+             #rp_invoice.remit_process_center_name = LEFT(office.[process_center_name], 45),
+             #rp_invoice.client_type = ct.client_type,
+             #rp_invoice.employee_name = '',
+             #rp_invoice.ssn = '',
+             #rp_invoice.vendor_no = LEFT(COALESCE('', ''), 15),
+             #rp_invoice.vendor_no2 = LEFT(COALESCE('', ''), 15),
+             #rp_invoice.vendor_name2 = LEFT(COALESCE('', ''), 50)
+      FROM   #rp_invoice (Nolock)
+             JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
+                                                          AND ig.is_deleted = 0
+             JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
+                                                     AND inv.is_deleted = 0
+             JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                  AND ba.is_deleted = 0
+             JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
+                                                      AND proj.is_deleted = 0
+             JOIN Capspay.Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
+                                                    AND cli.is_deleted = 0
+             JOIN Capspay.Cl_Client_Type ct (Nolock) ON cli.client_type_id = ct.client_type_id
+                                                        AND ct.is_deleted = 0
+             JOIN Capspay.Hg_Contract_Type con (Nolock) ON proj.contract_type_id = con.contract_type_id
+                                                           AND con.is_deleted = 0
+             JOIN [CapsPay].Ax_Office office (Nolock) ON ba.office_id = office.office_id
+                                                         AND office.is_deleted = 0
+             JOIN Capspay.Aa_Eor eor (Nolock) ON eor.eor_id = ig.eor_id
+                                                 AND eor.is_deleted = 0
+      WHERE  #rp_Invoice.type = 'TAX';
 
-   INSERT INTO #rp_invoice (eor_id, invoice_group_id, pay_sheet_id, eor_employee_id, check_number, timecard_deduction_id, ps_deduction_id, [Eor_Employee_Garnishment_Id], amount, TYPE)
-   SELECT eor_id, invoice_group_id, pay_sheet_id, eor_employee_id, check_number, timecard_deduction_id, ps_deduction_id, [Eor_Employee_Garnishment_Id] , amount, 'GARN'
-   FROM #tmp_detail_garn (NOLOCK) ;
+  /* end taxes */
+      /* begin deductions */
+      SELECT *
+      INTO   #tmp_detail_ded
+      FROM   (SELECT DISTINCT
+                     *
+              FROM   (SELECT DISTINCT
+                             ig.eor_id,
+                             ig.invoice_group_id,
+                             inv.invoice_num,
+                             ps.pay_sheet_id,
+                             ps.eor_employee_id,
+                             ps.check_number,
+                             d.timecard_deduction_id,
+                             -1 AS ps_deduction_id,
+                             d.[eor_employee_deduction_id],
+                             d.amount AS amount,
+                             dt.deduction_type AS deduction_type,
+                             dt.short_description AS deduction_type_short_description,
+                             dt.description AS deduction_type_description,
+                             dt.gl_acct,
+                             dt.gl_acct_debit,
+                             dt.gl_acct_credit,
+                             SPACE(20) AS union_id,
+                             SPACE(255) AS union_description,
+                             SPACE(128) AS Contract_Name,
+                             d.union_contract_deduction_id,
+                             d.eor_employee_garnishment_id,
+                             d.eor_employee_minor_trust_fund_id
+                      FROM   #tmpkeys k (Nolock)
+                      JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
+                                                                     AND ig.is_deleted = 0
+                      JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                                AND ig.is_deleted = 0
+                                                                AND inv.is_deleted = 0
+                      JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                             AND ba.is_deleted = 0
+                      JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                        AND tch.is_deleted = 0
+                      JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                 AND ps.is_deleted = 0
+                      JOIN   Capspay.Tc_Timecard_Deduction d (Nolock) ON tch.timecard_header_id = d.timecard_header_id
+                                                                         AND d.is_deleted = 0
+                                                                         AND d.is_not_taken = 0
+                                                                         AND d.amount != 0
+                      JOIN   Capspay.Pr_Deduction_Type dt (Nolock) ON d.deduction_type_id = dt.deduction_type_id
+                                                                      AND dt.is_deleted = 0
+                                                                      AND dt.is_send_to_ap = 1
+                      JOIN   [CapsPay].[Eo_Eor_Employee_Deduction] eed ON eed.[eor_employee_deduction_id] = d.[eor_employee_deduction_id]
+                                                                          AND eed.is_deleted = 0
+                      UNION ALL
+                      SELECT DISTINCT
+                             ig.eor_id,
+                             ig.invoice_group_id,
+                             inv.invoice_num,
+                             ps.pay_sheet_id,
+                             ps.eor_employee_id,
+                             ps.check_number,
+                             d.timecard_deduction_id,
+                             -1 AS ps_deduction_id,
+                             d.[eor_employee_deduction_id],
+                             d.amount AS amount,
+                             dt.deduction_type AS deduction_type,
+                             dt.short_description AS deduction_type_short_description,
+                             dt.description AS deduction_type_description,
+                             dt.gl_acct,
+                             dt.gl_acct_debit,
+                             dt.gl_acct_credit,
+                             SPACE(20) AS union_id,
+                             SPACE(255) AS union_description,
+                             SPACE(128) AS Contract_Name,
+                             d.union_contract_deduction_id,
+                             d.eor_employee_garnishment_id,
+                             d.eor_employee_minor_trust_fund_id
+                      FROM   #tmpkeys k (Nolock)
+                      JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
+                                                                     AND ig.is_deleted = 0
+                      JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                                AND ig.is_deleted = 0
+                                                                AND inv.is_deleted = 0
+                      JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                             AND ba.is_deleted = 0
+                      JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                        AND tch.is_deleted = 0
+                      JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                 AND ps.is_deleted = 0
+                      JOIN   Capspay.Tc_Timecard_Deduction d (Nolock) ON tch.timecard_header_id = d.timecard_header_id
+                                                                         AND d.is_deleted = 0
+                                                                         AND d.is_not_taken = 0
+                                                                         AND d.amount != 0
+                      JOIN   Capspay.Pr_Deduction_Type dt (Nolock) ON d.deduction_type_id = dt.deduction_type_id
+                                                                      AND dt.is_deleted = 0
+                                                                      AND dt.is_send_to_ap = 1) detail) distinct_detail
+      ORDER  BY
+        invoice_group_id,
+        check_number
 
+      UPDATE D
+      SET    D.union_id = isnull(ul.union_id, SPACE(20)),
+             D.union_description = isnull(ul.[description], SPACE(255)),
+             D.contract_name = isnull(hc.contract_name, SPACE(128))
+      FROM   #tmp_detail_ded d
+             JOIN [CapsPay].[Hg_Union_Contract_Deduction] hud (Nolock) ON d.[union_contract_deduction_id] = hud.[union_contract_deduction_id]
+                                                                          AND hud.is_deleted = 0
+             JOIN [CapsPay].[Hg_Union_Contract] uc (Nolock) ON hud.union_contract_id = uc.union_contract_id
+                                                               AND uc.is_deleted = 0
+             JOIN [CapsPay].[Hg_Contract] hc (Nolock) ON hc.contract_id = uc.contract_id
+                                                         AND hc.is_deleted = 0
+             JOIN [CapsPay].[Ax_Union_Local] ul (Nolock) ON uc.union_local_id = ul.union_local_id
+                                                            AND ul.is_deleted = 0
 
-   UPDATE #rp_invoice
-   SET
-	#rp_invoice.accountmate_db = eor.Accountmate_Db,
-	#rp_invoice.invoice_num = inv.Invoice_Num,
-	#rp_invoice.AR_Date = ps.pay_date,
-	#rp_invoice.CC_ProdCo = cli.CC_ProdCo,
-	#rp_invoice.CC_Project = proj.CC_Project,
-	#rp_invoice.invoice_group = ig.invoice_group_id,
-	#rp_invoice.am_customer_num = cli.am_customer_num,
-	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
-	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
-	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
-	#rp_invoice.client_type = ct.client_type , 
-	#rp_invoice.TYPE = CASE WHEN #rp_invoice.tc_fringe_id IS NOT NULL THEN 'PEN' WHEN #rp_invoice.eor_employee_minor_trust_fund_id IS NOT NULL THEN 'TRUST' WHEN #rp_invoice.ps_eor_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_tax_id IS NOT NULL THEN 'TAX' WHEN #rp_invoice.timecard_billing_workers_comp_id IS NOT NULL THEN 'WC' WHEN #rp_invoice.eor_employee_garnishment_id IS NOT NULL THEN 'GARN' WHEN #rp_invoice.timecard_deduction_id IS NOT NULL THEN 'DED' WHEN #rp_invoice.ps_deduction_id IS NOT NULL THEN 'DED' WHEN eor_employee_deduction_id IS NOT NULL THEN 'DED' END,
-	#rp_invoice.Employee_Name = CONCAT(eem.last_name, ' ', eem.first_name),
-	#rp_invoice.SSN = eem.ssn,
-	#rp_invoice.Vendor_No = left(COALESCE(vend.[Am_Vendor_No], ''), 15),
-	#rp_invoice.Vendor_Name = LEFT(COALESCE(vend.[Vendor_Name], ''), 50),
-	#rp_invoice.Vendor_No2 = left(COALESCE(gt.garnishment_type, ''), 15),
-	#rp_invoice.Vendor_Name2= LEFT(COALESCE('', ''), 50),
-	#rp_invoice.Additional_Info = LEFT(COALESCE(garn.[Case_Identifier], garn.[Identifier], garn.[Account_Number], garn.[Employee_Ganishment_Description],  garn.[Doc_Id], garn.[Order_Identifier],  ''), 50),
-	#rp_invoice.State = COALESCE(garn.[State], ''),
-	#rp_invoice.Lia_Gl_Acct = COALESCE(gt.[Gl_Acct], ''),
-	#rp_invoice.Exp_Gl_Acct = COALESCE('', '')
-	FROM #rp_invoice (NOLOCK) 
-	JOIN CapsPay.pr_invoice_group ig (NOLOCK) 
-	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
-		AND ig.is_deleted = 0
-	JOIN CapsPay.pr_invoice inv  (NOLOCK) 
-		ON inv.invoice_group_id = ig.invoice_group_id
-			AND inv.is_deleted = 0
-	JOIN Capspay.pa_batch ba (NOLOCK) 
-		ON inv.invoice_id = ba.invoice_id
-		AND ba.is_deleted = 0
-	JOIN Capspay.ps_pay_sheet ps (NOLOCK) 
-		on ps.invoice_group_id = ig.invoice_group_id
-		and ps.is_deleted = 0
-	JOIN CapsPay.tc_timecard_header tch (NOLOCK) 
-		ON tch.pay_sheet_id = ps.pay_sheet_id
-		AND tch.is_deleted = 0
-	JOIN CapsPay.cl_project proj (NOLOCK) 
-		ON proj.project_id = ba.project_id
-		AND proj.is_deleted = 0
-	JOIN Capspay.cl_client cli (NOLOCK) 
-		ON proj.client_id = cli.client_id
-		AND cli.is_deleted = 0
-	join capspay.Cl_Client_Type ct (NOLOCK)
-		on cli.client_type_id = ct.Client_Type_Id
-		and ct.is_deleted = 0
-	JOIN capspay.hg_contract_type con (NOLOCK)
-		ON proj.Contract_Type_Id = con.contract_type_id
-		AND con.is_deleted = 0
-	JOIN [CapsPay].Ax_Office office  (NOLOCK) 
-		ON ba.office_id = office.office_id
-             AND office.is_deleted = 0
-	JOIN CapsPay.aa_eor eor (NOLOCK) 
-		ON eor.eor_id = ig.eor_id
-		AND eor.is_deleted = 0
-	JOIN Capspay.eo_eor_employee ee (NOLOCK) 
-		ON ee.eor_employee_id = #rp_invoice.eor_employee_id
-		AND ee.is_deleted = 0
-	JOIN Capspay.eo_eor_employee_master eem (NOLOCK) 
-		ON ee.eor_employee_master_id = eem.eor_employee_master_id
-		AND eem.is_deleted = 0
-    JOIN [CapsPay].[Eo_Eor_Employee_Garnishment] garn (NOLOCK) 
-		ON #rp_invoice.[Eor_Employee_Garnishment_Id] = garn.[Eor_Employee_Garnishment_Id]
-		and garn.is_deleted = 0
-	JOIN [CapsPay].[Pr_Garnishment_Type] gt (NOLOCK) 
-		ON garn.garnishment_type_id = gt.garnishment_type_id
-		and gt.is_deleted = 0
-	LEFT JOIN [CapsPay].[Pr_Vendor] vend (NOLOCK) 
-		ON vend.[Pr_Vendor_Id] = garn.[Pr_Vendor_Id]
-		and vend.is_deleted = 0
-	WHERE #rp_invoice.type = 'GARN'
-		;
-/* end garnishments */
+      INSERT INTO #rp_invoice
+                  (eor_id,
+                   invoice_group_id,
+                   invoice_group,
+                   invoice_num,
+                   pay_sheet_id,
+                   eor_employee_id,
+                   check_number,
+                   timecard_deduction_id,
+                   ps_deduction_id,
+                   [eor_employee_deduction_id],
+                   amount,
+                   type,
+                   vendor_no,
+                   vendor_name,
+                   vendor_no2,
+                   vendor_name2,
+                   lia_gl_acct,
+                   exp_gl_acct,
+                   employee_name,
+                   ssn,
+                   additional_info,
+                   state)
+      SELECT eor_id,
+             invoice_group_id,
+             invoice_group_id,
+             invoice_num,
+             MIN(pay_sheet_id),
+             MIN(eor_employee_id),
+             MIN(check_number),
+             MIN(timecard_deduction_id),
+             MIN(ps_deduction_id),
+             MIN([eor_employee_deduction_id]),
+             SUM(amount),
+             'DED',
+             LEFT(deduction_type, 15),
+             LEFT(deduction_type_description, 50),
+             LEFT(union_id, 15),
+             LEFT(union_description, 50),
+             gl_acct_debit,
+             '',
+             '',
+             '',
+             LEFT(contract_name, 50),
+             ''
+      FROM   #tmp_detail_ded (Nolock)
+      GROUP  BY
+        eor_id,
+        invoice_group_id,
+        invoice_num,
+        deduction_type,
+        deduction_type_description,
+        union_id,
+        union_description,
+        gl_acct_debit,
+        contract_name;
 
+      UPDATE #rp_invoice
+      SET    #rp_invoice.accountmate_db = eor.accountmate_db,
+             #rp_invoice.invoice_num = inv.invoice_num,
+             #rp_invoice.ar_date = ps.pay_date,
+             #rp_invoice.cc_prodco = cli.cc_prodco,
+             #rp_invoice.cc_project = proj.cc_project,
+             #rp_invoice.am_customer_num = cli.am_customer_num,
+             #rp_invoice.batch = ba.batch_id,
+             #rp_invoice.proj_name = LEFT(proj.proj_name, 45),
+             #rp_invoice.client_name = LEFT(cli.client_name, 100),
+             #rp_invoice.remit_process_center_name = LEFT(office.[process_center_name], 45),
+             #rp_invoice.client_type = ct.client_type,
+             #rp_invoice.employee_name = '',
+             #rp_invoice.ssn = ''
+      FROM   #rp_invoice (Nolock)
+             JOIN Capspay.Pr_Invoice_Group ig ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
+                                                 AND ig.is_deleted = 0
+             JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
+                                                     AND inv.is_deleted = 0
+             JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                  AND ba.is_deleted = 0
+             JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
+                                                      AND ps.is_deleted = 0
+             JOIN Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                             AND tch.is_deleted = 0
+             JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
+                                                      AND proj.is_deleted = 0
+             JOIN Capspay.Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
+                                                    AND cli.is_deleted = 0
+             JOIN Capspay.Cl_Client_Type ct (Nolock) ON cli.client_type_id = ct.client_type_id
+                                                        AND ct.is_deleted = 0
+             JOIN Capspay.Hg_Contract_Type con (Nolock) ON proj.contract_type_id = con.contract_type_id
+                                                           AND con.is_deleted = 0
+             JOIN [CapsPay].Ax_Office office (Nolock) ON ba.office_id = office.office_id
+                                                         AND office.is_deleted = 0
+             JOIN Capspay.Aa_Eor eor (Nolock) ON eor.eor_id = ig.eor_id
+                                                 AND eor.is_deleted = 0
+      WHERE  #rp_Invoice.type = 'DED';
 
+  /* end deductions */
+      /* begin pensions */
+      SELECT *
+      INTO   #tmp_detail_fringes
+      FROM   (SELECT DISTINCT
+                     ig.eor_id,
+                     ig.invoice_group_id,
+                     inv.invoice_num,
+                     ps.pay_sheet_id,
+                     ps.eor_employee_id,
+                     ps.check_number,
+                     ul.union_id,
+                     ul.description AS union_description,
+                     con.[contract_name],
+                     f.fringe_amount,
+                     f.tc_fringe_id,
+                     ft.fringe_type,
+                     ft.fringe_sub_type,
+                     ft.description AS fringe_description,
+                     CASE
+                       WHEN LEN(RTRIM(isnull(ft.lia_gl_acct, ''))) = 0 THEN
+                         '2640-00-00'
+                       ELSE
+                         ft.lia_gl_acct
+                     END AS lia_gl_acct,
+                     ct.contract_type,
+                     CONVERT(SMALLINT, 0) AS remap_gl_acct
+              FROM   #tmpkeys k (Nolock)
+              JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
+                                                             AND ig.is_deleted = 0
+              JOIN   Capspay.Pr_Invoice inv (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                                                        AND ig.is_deleted = 0
+                                                        AND inv.is_deleted = 0
+              JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                     AND ba.is_deleted = 0
+              JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.batch_id = ba.batch_id
+                                                                AND tch.is_deleted = 0
+              JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              JOIN   Capspay.Tc_Fringe f (Nolock) ON tch.timecard_header_id = f.timecard_header_id
+                                                     AND f.is_deleted = 0
+              JOIN   Capspay.Fr_Fringe_Line fl (Nolock) ON f.fr_fringe_line_id = fl.fr_fringe_line_id
+                                                           AND fl.is_deleted = 0
+                                                           AND fl.is_bill_to_client = 1
+              JOIN   [CapsPay].[Fr_Fringe_Type] ft (Nolock) ON fl.fr_fringe_type_id = ft.fr_fringe_type_id
+                                                               AND ft.is_deleted = 0
+                                                               AND ((ft.fringe_type NOT IN ('401KER'))
+                                                                    AND (ft.fringe_sub_type NOT IN ('VAC-U', 'VAC-P')))
+              JOIN   [CapsPay].[Hg_Schedule_Occupation] hsco (Nolock) ON hsco.schedule_occupation_id = f.schedule_occupation_id
+                                                                         AND hsco.is_deleted = 0
+              JOIN   [CapsPay].[Hg_Schedule] sch (Nolock) ON hsco.schedule_id = sch.schedule_id
+                                                             AND sch.is_deleted = 0
+              JOIN   [CapsPay].[Hg_Union_Contract] huc (Nolock) ON sch.[union_contract_id] = huc.[union_contract_id]
+                                                                   AND huc.is_deleted = 0
+              JOIN   [CapsPay].[Hg_Contract] con (Nolock) ON con.[contract_id] = huc.[contract_id]
+                                                             AND huc.is_deleted = 0
+              JOIN   [CapsPay].[Hg_Contract_Type] ct (Nolock) ON con.contract_type_id = ct.contract_type_id
+                                                                 AND ct.is_deleted = 0
+              JOIN   [CapsPay].[Ax_Union_Local] ul (Nolock) ON huc.union_local_id = ul.union_local_id
+                                                               AND ul.is_deleted = 0) detail
 
-/* begin taxes */
-  SELECT *
-  INTO #tmp_detail_tax
-  FROM
-  (
-  SELECT DISTINCT ig.eor_id,
-		 ps.pay_date,
-         ig.invoice_group_id,
-		 inv.invoice_num,
-		 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 t.timecard_header_id,
-		 t.[ps_Eor_tax_Id],
-         t.amount AS amount,
-		 tt.lia_gl_acct,
-		 tt.Exp_Gl_Acct,
-		 tt.mastertax_code,
-		 tt.description,
-		 tt.tax_type,
-		 tt.state
-  FROM   #tmpKeys k (NOLOCK) 
-  JOIN Capspay.Pr_Invoice_Group ig (NOLOCK) 
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv  (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header tch  (NOLOCK) ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps (NOLOCK)  ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   Capspay.ps_eor_tax t  (NOLOCK) ON tch.timecard_header_id = t.timecard_header_id
-                                            AND t.is_deleted = 0
-											and t.amount != 0
-  JOIN   Capspay.Pr_tax_Type tt  (NOLOCK) ON t.tax_type_id = tt.tax_type_id
-                                         AND tt.is_deleted = 0
-										 AND tt.is_employer = 1
-	) detail
-   
+      DELETE FROM #tmp_detail_fringes
+      WHERE  fringe_type = '401KER'
 
-   INSERT INTO #rp_invoice (eor_id, ar_date, invoice_group, invoice_group_id, invoice_num, pay_sheet_id, eor_employee_id, check_number, timecard_header_id, ps_eor_tax_id, amount, TYPE, vendor_name, additional_info, state, lia_gl_acct, exp_gl_acct)
-   SELECT eor_id, MIN(pay_date), invoice_group_id, invoice_group_id, invoice_num, MIN(pay_sheet_id), MIN(eor_employee_id), MIN(check_number), MIN(timecard_header_id), MIN(ps_eor_tax_id), -(SUM(amount)), 'TAX', LEFT(ISNULL(description, SPACE(50)), 50), LEFT(ISNULL(mastertax_code, SPACE(45)), 45), state, ISNULL(lia_gl_acct, SPACE(20)), SPACE(20)
-   FROM #tmp_detail_tax (NOLOCK) 
-   GROUP BY #tmp_detail_tax.eor_id, #tmp_detail_tax.invoice_group_id, #tmp_detail_tax.invoice_num, #tmp_detail_tax.description, #tmp_detail_tax.mastertax_code, #tmp_detail_tax.state, #tmp_detail_tax.lia_gl_acct
-   HAVING SUM(#tmp_detail_tax.amount) != 0
+      DELETE FROM #tmp_detail_fringes
+      WHERE  fringe_type = 'VAC'
+             AND fringe_sub_type = 'VACATION FUND'
 
-   INSERT INTO #rp_invoice (eor_id, ar_date, invoice_group, invoice_group_id, invoice_num, pay_sheet_id, eor_employee_id, check_number, timecard_header_id, ps_eor_tax_id, amount, TYPE, vendor_name, additional_info, state, lia_gl_acct, exp_gl_acct)
-   SELECT eor_id, MIN(pay_date), invoice_group_id, invoice_group_id, invoice_num, MIN(pay_sheet_id), MIN(eor_employee_id), MIN(check_number), MIN(timecard_header_id), MIN(ps_eor_tax_id), (SUM(amount)), 'TAX', LEFT(ISNULL(description, SPACE(50)), 50), LEFT(ISNULL(mastertax_code, SPACE(45)), 45), state, SPACE(20), ISNULL(exp_gl_acct, SPACE(20))
-   FROM #tmp_detail_tax (NOLOCK) 
-   GROUP BY #tmp_detail_tax.eor_id, #tmp_detail_tax.invoice_group_id, #tmp_detail_tax.invoice_num, #tmp_detail_tax.description, #tmp_detail_tax.mastertax_code, #tmp_detail_tax.state, #tmp_detail_tax.exp_gl_acct
-   HAVING SUM(#tmp_detail_tax.amount) != 0
+      UPDATE #tmp_detail_fringes
+      SET    remap_gl_acct = 1
+      FROM   #tmp_detail_fringes (Nolock)
+             JOIN #tmpbatch_types (Nolock) ON #tmp_Detail_Fringes.invoice_group_id = #tmpbatch_Types.invoice_group_id
+      WHERE  lia_gl_acct = '2640-00-00'
+             AND #tmpbatch_Types.batch_type NOT IN ('Adjustment', 'FeeOnly', 'Reissue-Checks');
 
+      UPDATE #tmp_detail_fringes
+      SET    lia_gl_acct = '5850-00-00'
+      WHERE  remap_gl_acct = 1;
 
-   UPDATE #rp_invoice
-   SET
-	#rp_invoice.accountmate_db = eor.Accountmate_Db,
-	#rp_invoice.CC_ProdCo = cli.CC_ProdCo,
-	#rp_invoice.CC_Project = proj.CC_Project,
-	#rp_invoice.am_customer_num = cli.am_customer_num,
-	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
-	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
-	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
-	#rp_invoice.client_type = ct.client_type , 
-	#rp_invoice.Employee_Name = '',
-	#rp_invoice.SSN = '',
-	#rp_invoice.Vendor_No = left(COALESCE('', ''), 15),
-	#rp_invoice.Vendor_No2 = left(COALESCE('', ''), 15),
-	#rp_invoice.Vendor_Name2= LEFT(COALESCE('', ''), 50)
-	FROM #rp_invoice (NOLOCK) 
-	JOIN CapsPay.pr_invoice_group ig (NOLOCK) 
-	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
-		AND ig.is_deleted = 0
-	JOIN CapsPay.pr_invoice inv  (NOLOCK) 
-		ON inv.invoice_group_id = ig.invoice_group_id
-			AND inv.is_deleted = 0
-	JOIN Capspay.pa_batch ba (NOLOCK) 
-		ON inv.invoice_id = ba.invoice_id
-		AND ba.is_deleted = 0
-	JOIN CapsPay.cl_project proj (NOLOCK) 
-		ON proj.project_id = ba.project_id
-		AND proj.is_deleted = 0
-	JOIN Capspay.cl_client cli (NOLOCK) 
-		ON proj.client_id = cli.client_id
-		AND cli.is_deleted = 0
-	join capspay.Cl_Client_Type ct (NOLOCK)
-		on cli.client_type_id = ct.Client_Type_Id
-		and ct.is_deleted = 0
-	JOIN capspay.hg_contract_type con (NOLOCK)
-		ON proj.Contract_Type_Id = con.contract_type_id
-		AND con.is_deleted = 0
-	JOIN [CapsPay].Ax_Office office  (NOLOCK) 
-		ON ba.office_id = office.office_id
-             AND office.is_deleted = 0
-	JOIN CapsPay.aa_eor eor (NOLOCK) 
-		ON eor.eor_id = ig.eor_id
-		AND eor.is_deleted = 0
-	WHERE #rp_invoice.type = 'TAX'
-		;
+      INSERT INTO #rp_invoice
+                  (eor_id,
+                   invoice_group_id,
+                   invoice_group,
+                   invoice_num,
+                   pay_sheet_id,
+                   eor_employee_id,
+                   check_number,
+                   amount,
+                   type,
+                   vendor_no,
+                   vendor_name,
+                   vendor_no2,
+                   vendor_name2,
+                   lia_gl_acct,
+                   exp_gl_acct,
+                   employee_name,
+                   ssn,
+                   additional_info,
+                   state)
+      SELECT eor_id,
+             invoice_group_id,
+             invoice_group_id,
+             invoice_num,
+             MIN(pay_sheet_id),
+             MIN(eor_employee_id),
+             MIN(check_number),
+             SUM(fringe_amount),
+             'PEN',
+             LEFT(fringe_sub_type, 15),
+             LEFT(fringe_description, 50),
+             LEFT(union_id, 15),
+             LEFT(union_description, 50),
+             lia_gl_acct,
+             '',
+             contract_type,
+             '',
+             LEFT(contract_name, 50),
+             ''
+      FROM   #tmp_detail_fringes (Nolock)
+      GROUP  BY
+        eor_id,
+        invoice_group_id,
+        invoice_num,
+        fringe_sub_type,
+        fringe_description,
+        union_id,
+        union_description,
+        contract_name,
+        lia_gl_acct,
+        contract_type
 
-/* end taxes */
+      UPDATE #rp_invoice
+      SET    #rp_invoice.accountmate_db = eor.accountmate_db,
+             #rp_invoice.invoice_num = inv.invoice_num,
+             #rp_invoice.ar_date = ps.pay_date,
+             #rp_invoice.cc_prodco = cli.cc_prodco,
+             #rp_invoice.cc_project = proj.cc_project,
+             #rp_invoice.am_customer_num = cli.am_customer_num,
+             #rp_invoice.batch = ba.batch_id,
+             #rp_invoice.proj_name = LEFT(proj.proj_name, 45),
+             #rp_invoice.client_name = LEFT(cli.client_name, 100),
+             #rp_invoice.remit_process_center_name = LEFT(office.[process_center_name], 45),
+             #rp_invoice.client_type = ct.client_type,
+             #rp_invoice.ssn = ''
+      FROM   #rp_invoice (Nolock)
+             JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
+                                                          AND ig.is_deleted = 0
+             JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
+                                                     AND inv.is_deleted = 0
+             JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                  AND ba.is_deleted = 0
+             JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
+                                                      AND ps.is_deleted = 0
+             JOIN Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                             AND tch.is_deleted = 0
+             JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
+                                                      AND proj.is_deleted = 0
+             JOIN Capspay.Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
+                                                    AND cli.is_deleted = 0
+             JOIN Capspay.Cl_Client_Type ct (Nolock) ON cli.client_type_id = ct.client_type_id
+                                                        AND ct.is_deleted = 0
+             JOIN Capspay.Hg_Contract_Type con (Nolock) ON proj.contract_type_id = con.contract_type_id
+                                                           AND con.is_deleted = 0
+             JOIN [CapsPay].Ax_Office office (Nolock) ON ba.office_id = office.office_id
+                                                         AND office.is_deleted = 0
+             JOIN Capspay.Aa_Eor eor (Nolock) ON eor.eor_id = ig.eor_id
+                                                 AND eor.is_deleted = 0
+      WHERE  #rp_Invoice.type = 'PEN';
 
-/* begin deductions */
-  SELECT *
-  INTO #tmp_detail_ded
-  FROM
-  (
-  select distinct * from
-  (
-  SELECT DISTINCT ig.eor_id,
-         ig.invoice_group_id,
-		 inv.invoice_num,
-		 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 d.timecard_deduction_id,
-		 -1 as ps_deduction_id,
-		 d.[Eor_Employee_Deduction_Id],
-         d.amount AS amount,
-		 dt.deduction_type as deduction_type,
-		 dt.short_description as deduction_type_short_description,
-		 dt.description as deduction_type_description,
-		 dt.gl_acct,
-		 dt.gl_acct_debit,
-		 dt.gl_acct_credit,
-		 SPACE(20) AS union_id,
-		 SPACE(255) AS union_description,
-		 SPACE(128) AS Contract_Name,
-		 d.union_contract_deduction_id,
-		 d.eor_employee_garnishment_id,
-		 d.eor_employee_minor_trust_fund_id
-  FROM   #tmpKeys k (NOLOCK) 
-  JOIN Capspay.Pr_Invoice_Group ig (NOLOCK) 
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv (NOLOCK)  ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header tch  (NOLOCK) ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Deduction d  (NOLOCK) ON tch.timecard_header_id = d.timecard_header_id
-                                            AND d.is_deleted = 0
-											and d.is_not_taken = 0
-											and d.amount != 0
-  JOIN   Capspay.Pr_Deduction_Type dt  (NOLOCK) ON d.deduction_type_id = dt.deduction_type_id
-                                         AND dt.is_deleted = 0
-										 AND dt.Is_Send_To_AP = 1
-  JOIN   [CapsPay].[Eo_Eor_Employee_Deduction] eed on eed.[Eor_Employee_Deduction_Id] = d.[Eor_Employee_Deduction_Id]
-	and eed.is_deleted = 0
-   UNION ALL
-SELECT DISTINCT ig.eor_id,
-         ig.invoice_group_id,
-		 inv.invoice_num,
-		 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 d.timecard_deduction_id,
-		 -1 as ps_deduction_id,
-		 d.[Eor_Employee_Deduction_Id],
-         d.amount AS amount,
-		 dt.deduction_type as deduction_type,
-		 dt.short_description as deduction_type_short_description,
-		 dt.description as deduction_type_description,
-		 dt.gl_acct,
-		 dt.gl_acct_debit,
-		 dt.gl_acct_credit,
-		 SPACE(20) AS union_id,
-		 SPACE(255) AS union_description,
-		 SPACE(128) AS Contract_Name,
-		 d.union_contract_deduction_id,
-		 d.eor_employee_garnishment_id,
-		 d.eor_employee_minor_trust_fund_id
-  FROM   #tmpKeys k (NOLOCK) 
-  JOIN Capspay.Pr_Invoice_Group ig (NOLOCK) 
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv  (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header tch  (NOLOCK) ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Deduction d  (NOLOCK) ON tch.timecard_header_id = d.timecard_header_id
-                                            AND d.is_deleted = 0
-											and d.is_not_taken = 0
-											and d.amount != 0
-  JOIN   Capspay.Pr_Deduction_Type dt  (NOLOCK) ON d.deduction_type_id = dt.deduction_type_id
-                                         AND dt.is_deleted = 0
-										 AND dt.Is_Send_To_AP = 1
-) detail
-) distinct_detail
+      /* end pensions */
+      UPDATE #rp_invoice
+      SET    #rp_invoice.min_work_date = min_work_start_date,
+             #rp_invoice.max_work_date = max_work_start_date
+      FROM   #rp_invoice
+             JOIN (SELECT ps.pay_sheet_id,
+                          MIN(tcg.work_start_date) AS min_work_start_date,
+                          MAX(tcg.work_start_date) AS max_work_start_date
+                   FROM   #rp_invoice (Nolock)
+                   JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
+                                                                  AND ig.is_deleted = 0
+                   JOIN   Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
+                                                             AND inv.is_deleted = 0
+                   JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
+                                                          AND ba.is_deleted = 0
+                   JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
+                                                              AND ps.is_deleted = 0
+                   JOIN   Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                     AND tch.is_deleted = 0
+                   JOIN   Capspay.Tc_Timecard_Gross tcg (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                                                                    AND tcg.is_deleted = 0
+                   GROUP  BY
+                    ps.pay_sheet_id) agg ON agg.pay_sheet_id = #rp_Invoice.pay_sheet_id;
 
-ORDER BY invoice_group_id, check_number
+      UPDATE #rp_invoice
+      SET    proj_name = REPLACE(REPLACE(proj_name, '''', ''), '"', ''),
+             client_name = REPLACE(REPLACE(client_name, '''', ''), '"', ''),
+             remit_process_center_name = REPLACE(REPLACE(remit_process_center_name, '''', ''), '"', ''),
+             employee_name = REPLACE(REPLACE(employee_name, '''', ''), '"', ''),
+             vendor_no = REPLACE(REPLACE(vendor_no, '''', ''), '"', ''),
+             vendor_no2 = REPLACE(REPLACE(vendor_no2, '''', ''), '"', ''),
+             vendor_name = REPLACE(REPLACE(vendor_name, '''', ''), '"', ''),
+             vendor_name2 = REPLACE(REPLACE(vendor_name2, '''', ''), '"', ''),
+             additional_info = REPLACE(REPLACE(additional_info, '''', ''), '"', '');
 
-UPDATE d
-SET	d.union_id = ISNULL(ul.union_id, space(20)),
-	d.union_description = ISNULL(ul.[Description], SPACE(255)),
-	d.Contract_Name = ISNULL(hc.contract_name, SPACE(128))
-FROM #tmp_detail_ded d
-JOIN [CapsPay].[Hg_Union_Contract_Deduction] hud (NOLOCK) 
-ON d.[Union_Contract_Deduction_Id] = hud.[Union_Contract_Deduction_Id]
-	AND hud.is_deleted = 0
-JOIN [CapsPay].[Hg_Union_Contract] uc (NOLOCK) 
-	on hud.union_contract_id = uc.union_contract_id
-	and uc.is_deleted = 0
-JOIN [CapsPay].[Hg_Contract] hc (NOLOCK) 
-	on hc.contract_id = uc.contract_id
-	and hc.is_deleted = 0
-JOIN [CapsPay].[Ax_Union_Local] ul (NOLOCK) 
-	on uc.union_local_id = ul.union_local_id
-	and ul.is_deleted = 0
+      SELECT invoice_group_id,
+             invoice_num
+      INTO   #invoice_list_id
+      FROM   #rp_invoice
+      GROUP  BY
+        invoice_group_id,
+        invoice_num;
 
+      SELECT inv.invoice_group_id,
+             inv.invoice_num,
+             MAX(proj.project_id) AS project_id,
+             MAX(cli.client_id) AS client_id
+      INTO   #client_proj_list
+      FROM   #invoice_list_id inv
+      JOIN   Capspay.Pr_Invoice i ON inv.invoice_num = i.invoice_num
+                                     AND i.is_deleted = 0
+                                     AND inv.invoice_group_id = i.invoice_group_id
+      JOIN   Capspay.Pa_Batch ba ON i.invoice_id = ba.invoice_id
+                                    AND ba.is_deleted = 0
+      JOIN   Capspay.Cl_Project proj ON ba.project_id = proj.project_id
+                                        AND proj.is_deleted = 0
+      JOIN   Capspay.Cl_Client cli ON proj.client_id = cli.client_id
+                                      AND cli.is_deleted = 0
+      GROUP  BY
+        inv.invoice_group_id,
+        i.invoice_id,
+        inv.invoice_num;
 
-   
-   INSERT INTO #rp_invoice (eor_id, invoice_group_id, invoice_group, invoice_num, pay_sheet_id, eor_employee_id, 
-		check_number, timecard_deduction_id, ps_deduction_id, [Eor_Employee_Deduction_Id], amount, 
-		TYPE, vendor_no, vendor_name, vendor_no2, vendor_Name2, lia_gl_acct,
-		exp_gl_acct, employee_name, ssn, Additional_Info, state)
-   SELECT eor_id, invoice_group_id, invoice_group_id, invoice_num, MIN(pay_sheet_id), MIN(eor_employee_id), 
-		MIN(check_number), MIN(timecard_deduction_id), MIN(ps_deduction_id), MIN([Eor_Employee_Deduction_Id]) , SUM(amount), 
-		'DED', left(deduction_type, 15), LEFT(deduction_type_description, 50), left(union_id, 15), LEFT(union_description, 50), 
-		gl_acct_debit, '', '', '', LEFT(Contract_Name, 50), ''
-   FROM #tmp_detail_ded  (NOLOCK) group by eor_id, invoice_group_id, invoice_num, deduction_type, deduction_type_description, union_id, union_description, gl_acct_debit, Contract_Name;
+      UPDATE I
+      SET    I.client_name = c.client_name,
+             I.cc_prodco = c.cc_prodco,
+             I.am_customer_num = c.am_customer_num
+      FROM   #rp_invoice i
+             JOIN #client_proj_list l ON i.invoice_group_id = l.invoice_group_id
+                                         AND i.invoice_num = l.invoice_num
+             JOIN Capspay.Cl_Client c ON l.client_id = c.client_id
+                                         AND c.is_deleted = 0
 
+      UPDATE I
+      SET    I.proj_name = p.proj_name,
+             I.cc_project = p.cc_project
+      FROM   #rp_invoice i
+             JOIN #client_proj_list l ON i.invoice_group_id = l.invoice_group_id
+                                         AND i.invoice_num = l.invoice_num
+             JOIN Capspay.Cl_Project p ON l.project_id = p.project_id
+                                          AND p.is_deleted = 0
 
-   UPDATE #rp_invoice
-   SET
-	#rp_invoice.accountmate_db = eor.Accountmate_Db,
-	#rp_invoice.invoice_num = inv.Invoice_Num,
-	#rp_invoice.AR_Date = ps.pay_date,
-	#rp_invoice.CC_ProdCo = cli.CC_ProdCo,
-	#rp_invoice.CC_Project = proj.CC_Project,
-	#rp_invoice.am_customer_num = cli.am_customer_num,
-	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
-	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
-	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
-	#rp_invoice.client_type = ct.client_type , 
-	#rp_invoice.Employee_Name = '',
-	#rp_invoice.SSN = ''
-	FROM #rp_invoice (NOLOCK) 
-	JOIN CapsPay.pr_invoice_group ig
-	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
-		AND ig.is_deleted = 0
-	JOIN CapsPay.pr_invoice inv  (NOLOCK) 
-		ON inv.invoice_group_id = ig.invoice_group_id
-			AND inv.is_deleted = 0
-	JOIN Capspay.pa_batch ba (NOLOCK) 
-		ON inv.invoice_id = ba.invoice_id
-		AND ba.is_deleted = 0
-	JOIN Capspay.ps_pay_sheet ps (NOLOCK) 
-		on ps.invoice_group_id = ig.invoice_group_id
-		and ps.is_deleted = 0
-	JOIN CapsPay.tc_timecard_header tch (NOLOCK) 
-		ON tch.pay_sheet_id = ps.pay_sheet_id
-		AND tch.is_deleted = 0
-	JOIN CapsPay.cl_project proj (NOLOCK) 
-		ON proj.project_id = ba.project_id
-		AND proj.is_deleted = 0
-	JOIN Capspay.cl_client cli (NOLOCK) 
-		ON proj.client_id = cli.client_id
-		AND cli.is_deleted = 0
-	join capspay.Cl_Client_Type ct (NOLOCK)
-		on cli.client_type_id = ct.Client_Type_Id
-		and ct.is_deleted = 0
-	JOIN capspay.hg_contract_type con (NOLOCK)
-		ON proj.Contract_Type_Id = con.contract_type_id
-		AND con.is_deleted = 0
-	JOIN [CapsPay].Ax_Office office  (NOLOCK) 
-		ON ba.office_id = office.office_id
-             AND office.is_deleted = 0
-	JOIN CapsPay.aa_eor eor (NOLOCK) 
-		ON eor.eor_id = ig.eor_id
-		AND eor.is_deleted = 0
-	WHERE #rp_invoice.type = 'DED'
-		;
+      SELECT accountmate_db,
+             invoice_num AS [INVOICE#],
+             ar_date,
+             min_work_date,
+             max_work_date,
+             cc_prodco AS ProdCo,
+             cc_project AS Project,
+             am_customer_num,
+             invoice_group,
+             batch,
+             proj_name,
+             client_name,
+             remit_process_center_name,
+             client_type,
+             type,
+             employee_name,
+             ssn,
+             amount,
+             vendor_no,
+             vendor_name,
+             vendor_no2,
+             vendor_name2,
+             additional_info,
+             state,
+             lia_gl_acct,
+             exp_gl_acct
+      FROM   #rp_invoice (Nolock)
+      WHERE  isnull(amount, 0) != 0
+      ORDER  BY
+        invoice_num,
+        vendor_no2,
+        vendor_no,
+        vendor_name
 
-/* end deductions */
+      IF OBJECT_ID('tempdb..#tmpbatch_types') IS NOT NULL
+        DROP TABLE #tmpbatch_types
 
-/* begin pensions */
+      IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
+        DROP TABLE #tmpkeys
 
-  SELECT *
-  INTO #tmp_detail_fringes
-  FROM
-  (
-SELECT DISTINCT ig.eor_id,
-         ig.invoice_group_id,
-		 inv.invoice_num,
-		 ps.pay_sheet_id,
-		 ps.eor_employee_id,
-		 ps.check_number,
-		 ul.union_id,
-		 ul.description as union_description,
-		 con.[Contract_Name],
-         f.fringe_amount,
-		 f.Tc_Fringe_Id,
-		 ft.fringe_type ,
-		 ft.fringe_sub_type,
-		 ft.description as fringe_description,
-		 CASE WHEN LEN(RTRIM(ISNULL(ft.lia_gl_acct, '')))=0 THEN '2640-00-00' ELSE ft.lia_gl_acct END AS lia_gl_acct,
-		 ct.contract_type,
-		 CONVERT(SMALLINT, 0) AS remap_gl_acct
-  FROM   #tmpKeys k (NOLOCK) 
-  JOIN Capspay.Pr_Invoice_Group ig (NOLOCK) 
-	ON k.invoice_group_id = ig.invoice_group_id
-	AND ig.is_deleted = 0
-  JOIN   Capspay.Pr_Invoice inv  (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
-                                   AND ig.is_deleted = 0
-                                   AND inv.is_deleted = 0
-  JOIN   Capspay.Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
-                                AND ba.is_deleted = 0
-  JOIN   Capspay.Tc_Timecard_Header tch (NOLOCK)  ON tch.batch_id = ba.batch_id
-                                           AND tch.is_deleted = 0
-  JOIN   CapsPay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
-											AND ps.is_deleted = 0
-  JOIN   CapsPay.Tc_Fringe f  (NOLOCK) on tch.timecard_header_id = f.timecard_header_id
-	and f.is_deleted = 0
-  JOIN   CapsPay.fr_fringe_line fl  (NOLOCK) on f.fr_fringe_line_id = fl.fr_fringe_line_id
-	and fl.is_deleted = 0
-	and fl.is_bill_to_client = 1
-  JOIN [CapsPay].[Fr_Fringe_Type] ft  (NOLOCK) on fl.fr_fringe_type_id = ft.fr_fringe_type_id
-	and ft.is_deleted = 0
-  join [CapsPay].[Hg_Schedule_Occupation] hsco  (NOLOCK) on hsco.schedule_occupation_id = f.Schedule_Occupation_Id
-	and hsco.is_deleted = 0
-   join [CapsPay].[Hg_Schedule] sch  (NOLOCK) on hsco.schedule_id = sch.schedule_id
-	and sch.is_deleted = 0
-   join [CapsPay].[Hg_Union_Contract] huc  (NOLOCK) on sch.[Union_Contract_Id] = huc.[Union_Contract_Id]
-	and huc.is_deleted = 0
-   join [CapsPay].[Hg_Contract] con  (NOLOCK) on con.[Contract_Id] = huc.[Contract_Id]
-	and huc.is_deleted = 0
-   join [CapsPay].[Hg_Contract_Type] ct  (NOLOCK) on con.contract_type_id = ct.contract_type_id
-	and ct.is_deleted = 0
-   join [CapsPay].[Ax_Union_Local] ul  (NOLOCK) on huc.union_local_id = ul.union_local_id
-	and ul.is_deleted = 0
-	) detail
+      IF OBJECT_ID('tempdb..#tmpKeys2') IS NOT NULL
+        DROP TABLE #tmpkeys2
 
-	UPDATE #tmp_detail_fringes
-	SET remap_gl_acct = 1 
-	FROM #tmp_detail_fringes (NOLOCK) 
-	JOIN #tmpbatch_types  (NOLOCK) on #tmp_detail_fringes.invoice_group_id = #tmpbatch_types.invoice_group_id
-	WHERE lia_gl_acct = '2640-00-00' and #tmpbatch_types.batch_type not in ('Adjustment', 'FeeOnly', 'Reissue-Checks');
+      IF OBJECT_ID('tempdb..tmpKeys3') IS NOT NULL
+        DROP TABLE Tmpkeys3
 
-	UPDATE #tmp_detail_fringes SET lia_gl_acct = '5850-00-00' WHERE remap_gl_acct = 1;
+      IF OBJECT_ID('tempdb..#tmpTotals') IS NOT NULL
+        DROP TABLE #tmptotals
 
-   INSERT INTO #rp_invoice (eor_id, invoice_group_id, invoice_group, invoice_num, pay_sheet_id, eor_employee_id, 
-		check_number,  amount, 
-		TYPE, vendor_no, vendor_name, vendor_no2, vendor_Name2, lia_gl_acct,
-		exp_gl_acct, employee_name, ssn, Additional_Info, state)
-   SELECT eor_id, invoice_group_id, invoice_group_id, invoice_num, MIN(pay_sheet_id), MIN(eor_employee_id), 
-		MIN(check_number), SUM(fringe_amount), 
-		'PEN', LEFT(fringe_sub_type, 15), LEFT(fringe_description, 50), LEFT(union_id, 15), LEFT(union_description, 50), lia_gl_acct,
-		 '', contract_type, '', LEFT(contract_name, 50), ''
-   FROM #tmp_detail_fringes (NOLOCK) 
-   group by eor_id, invoice_group_id, invoice_num, fringe_sub_type, fringe_description, union_id, union_description, contract_name, lia_gl_acct, contract_type
+      IF OBJECT_ID('tempdb..#invoice_list_id') IS NOT NULL
+        DROP TABLE #invoice_list_id
 
-   UPDATE #rp_invoice
-   SET
-	#rp_invoice.accountmate_db = eor.Accountmate_Db,
-	#rp_invoice.invoice_num = inv.Invoice_Num,
-	#rp_invoice.AR_Date = ps.pay_date,
-	#rp_invoice.CC_ProdCo = cli.CC_ProdCo,
-	#rp_invoice.CC_Project = proj.CC_Project,
-	#rp_invoice.am_customer_num = cli.am_customer_num,
-	#rp_invoice.Batch = ba.batch_id, 
-	#rp_invoice.Proj_Name = LEFT(proj.Proj_Name, 45), 
-	#rp_invoice.Client_Name = LEFT(cli.client_name, 100),
-	#rp_invoice.remit_Process_Center_Name = left(office.[Process_Center_Name], 45),
-	#rp_invoice.client_type = ct.client_type , 
-	#rp_invoice.SSN = ''
-	FROM #rp_invoice (NOLOCK) 
-	JOIN CapsPay.pr_invoice_group ig (NOLOCK) 
-	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
-		AND ig.is_deleted = 0
-	JOIN CapsPay.pr_invoice inv  (NOLOCK) 
-		ON inv.invoice_group_id = ig.invoice_group_id
-			AND inv.is_deleted = 0
-	JOIN Capspay.pa_batch ba (NOLOCK) 
-		ON inv.invoice_id = ba.invoice_id
-		AND ba.is_deleted = 0
-	JOIN Capspay.ps_pay_sheet ps (NOLOCK) 
-		on ps.invoice_group_id = ig.invoice_group_id
-		and ps.is_deleted = 0
-	JOIN CapsPay.tc_timecard_header tch (NOLOCK) 
-		ON tch.pay_sheet_id = ps.pay_sheet_id
-		AND tch.is_deleted = 0
-	JOIN CapsPay.cl_project proj (NOLOCK) 
-		ON proj.project_id = ba.project_id
-		AND proj.is_deleted = 0
-	JOIN Capspay.cl_client cli (NOLOCK) 
-		ON proj.client_id = cli.client_id
-		AND cli.is_deleted = 0
-	join capspay.Cl_Client_Type ct (NOLOCK)
-		on cli.client_type_id = ct.Client_Type_Id
-		and ct.is_deleted = 0
-	JOIN capspay.hg_contract_type con (NOLOCK)
-		ON proj.Contract_Type_Id = con.contract_type_id
-		AND con.is_deleted = 0
-	JOIN [CapsPay].Ax_Office office  (NOLOCK) 
-		ON ba.office_id = office.office_id
-             AND office.is_deleted = 0
-	JOIN CapsPay.aa_eor eor (NOLOCK) 
-		ON eor.eor_id = ig.eor_id
-		AND eor.is_deleted = 0
-	WHERE #rp_invoice.type = 'PEN'
-		;
+      IF OBJECT_ID('tempdb..#client_proj_list') IS NOT NULL
+        DROP TABLE #client_proj_list
 
-/* end pensions */
+      IF OBJECT_ID('tempdb..#rp_invoice') IS NOT NULL
+        DROP TABLE #rp_invoice
 
-   UPDATE #rp_invoice
-   SET
-		#rp_invoice.min_work_date = min_work_start_date,
-		#rp_invoice.max_work_date = max_work_start_date
-	FROM #rp_invoice
-	JOIN
-	( 
-    SELECT
-		ps.pay_sheet_id,
-		MIN(tcg.work_start_date) AS min_work_start_date,
-		MAX(tcg.work_start_date) AS max_work_start_date 
-	FROM #rp_invoice (NOLOCK) 
-	JOIN CapsPay.pr_invoice_group ig (NOLOCK) 
-	ON #rp_invoice.invoice_group_id = ig.invoice_group_id
-		AND ig.is_deleted = 0
-	JOIN CapsPay.pr_invoice inv  (NOLOCK) 
-		ON inv.invoice_group_id = ig.invoice_group_id
-			AND inv.is_deleted = 0
-	JOIN Capspay.pa_batch ba (NOLOCK) 
-		ON inv.invoice_id = ba.invoice_id
-		AND ba.is_deleted = 0
-	JOIN Capspay.ps_pay_sheet ps (NOLOCK) 
-		ON ps.invoice_group_id = ig.invoice_group_id
-			AND ps.is_deleted = 0
-	JOIN CapsPay.tc_timecard_header tch (NOLOCK) 
-		ON tch.pay_sheet_id = ps.pay_sheet_id
-		AND tch.is_deleted = 0
-	JOIN CapsPay.tc_timecard_gross tcg (NOLOCK) 
-		ON tch.timecard_header_id = tcg.timecard_header_id
-		AND tcg.is_deleted = 0
-	GROUP BY ps.pay_sheet_id
-	) agg
-	ON agg.Pay_Sheet_Id = #rp_invoice.pay_sheet_id;
+      IF OBJECT_ID('tempdb..#tmp_detail_mtf') IS NOT NULL
+        DROP TABLE #tmp_detail_mtf
 
+      IF OBJECT_ID('tempdb..#tmp_detail_garn') IS NOT NULL
+        DROP TABLE #tmp_detail_garn
 
-      IF OBJECT_ID('tempdb.dbo.zzz_rp_ap_to_oracle_out') IS NOT NULL
-        DROP TABLE tempdb.dbo.zzz_rp_ap_to_oracle_out
+      IF OBJECT_ID('tempdb..#tmp_detail_fringes') IS NOT NULL
+        DROP TABLE #tmp_detail_fringes
 
-	  IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'zzz_rp_ap_to_oracle_out')
-			DROP TABLE dbo.zzz_rp_ap_to_oracle_out
+      IF OBJECT_ID('tempdb..#tmp_detail_ded') IS NOT NULL
+        DROP TABLE #tmp_detail_ded
 
+      IF OBJECT_ID('tempdb..#tmp_detail_tax') IS NOT NULL
+        DROP TABLE #tmp_detail_tax
 
+      IF OBJECT_ID('tempdb..#invoice_list_id') IS NOT NULL
+        DROP TABLE #invoice_list_id
 
-    UPDATE #rp_invoice 
-		SET Proj_Name = REPLACE(REPLACE(Proj_Name, '''', ''), '"', ''),
-			Client_Name = REPLACE(REPLACE(Client_Name, '''', ''), '"', ''),
-			remit_Process_Center_Name = REPLACE(REPLACE(remit_Process_Center_Name, '''', ''), '"', ''),
-			Employee_Name = REPLACE(REPLACE(Employee_Name, '''', ''), '"', ''),
-			Vendor_No = REPLACE(REPLACE(Vendor_No, '''', ''), '"', ''),
-			Vendor_No2 = REPLACE(REPLACE(Vendor_No2, '''', ''), '"', ''),
-			Vendor_Name = REPLACE(REPLACE(Vendor_Name, '''', ''), '"', ''),
-			Vendor_Name2 = REPLACE(REPLACE(Vendor_Name2, '''', ''), '"', ''),
-			Additional_Info = REPLACE(REPLACE(Additional_Info, '''', ''), '"', '');
+      IF OBJECT_ID('tempdb..#rp_invoice') IS NOT NULL
+        DROP TABLE #rp_invoice
+  END
 
+Go
 
+GRANT EXECUTE ON [capspay].[rp_ap_interface_to_oracle] TO [db_executor]
 
-    SELECT accountmate_db,
-	invoice_num AS [INVOICE#],
-	AR_Date,
-	min_work_date,
-	max_work_date, 
-	CC_ProdCo AS ProdCo,
-	CC_Project as Project,
-	am_customer_num,
-	Invoice_group,
-	Batch, 
-	Proj_Name, 
-	Client_Name,
-	remit_Process_Center_Name,
-	client_type, 
-	TYPE,
-	Employee_Name,
-	SSN,
-	Amount,
-	Vendor_No,
-	Vendor_Name,
-	Vendor_No2,
-	Vendor_Name2,
-	Additional_Info,
-	State,
-	Lia_Gl_Acct,
-	Exp_Gl_Acct
-	FROM #rp_invoice  (NOLOCK) 
-	WHERE
-		ISNULL(Amount, 0) != 0
-	ORDER BY invoice_num, vendor_no2, vendor_no, vendor_name
+Go 
 
-END
