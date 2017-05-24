@@ -6,12 +6,10 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE Capspay.rp_ar_invoice_summary (@Invoice_Date DATETIME,
-                                                @File_Name    VARCHAR(200))
+CREATE PROCEDURE [Capspay].[rp_ar_invoice_summary] (@Invoice_Date DATETIME,
+                                                   @File_Name    VARCHAR(200))
 AS
   BEGIN
-      -- #2361: AR Automation to Oracle
-      -- #2552: Capspay AR Invoice to Oracle
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -479,7 +477,7 @@ AS
 
       EXEC Msdb.Dbo.sp_send_dbmail
         @Recipients = N'accounts_receivable@castandcrew.com; Kiran.Gaddam@castandcrew.com; Elina.Bekkerman@castandcrew.com; Sharon.Babkes@castandcrew.com;',
-        @Copy_Recipients = N'dbilka@capspayroll.com',
+        @Copy_Recipients = N'dbilka@capspayroll.com;',
         @Profile_Name = 'Exceptions',
         @Subject = N'AR Summary Report - The following invoices have been processed',
         @Body = @Message_Body,
@@ -501,6 +499,6 @@ AS
 
 Go
 
-GRANT EXECUTE ON [capspay].[rp_invoice_to_oracle] TO [db_executor]
+GRANT EXECUTE ON [Capspay].[rp_ar_invoice_summary] TO [db_executor]
 
 Go 
