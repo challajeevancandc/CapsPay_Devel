@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
@@ -1795,8 +1791,8 @@ AS
                       state_add_wh.statetaxitem AS state_additional_wh,
                       ps_reprint.pay_frequency,
                       NULL AS recording_city,
-                      CONCAT(ISNULL(emp.check_memo, ''), CASE
-                                                           WHEN ISNULL(emp.check_memo, '') <> ''
+                      CONCAT(ISNULL(ps.check_memo, ''), CASE
+                                                           WHEN ISNULL(ps.check_memo, '') <> ''
                                                                 AND ISNULL(pp.memo_line, '') <> '' THEN
                                                              '; '
                                                            ELSE
