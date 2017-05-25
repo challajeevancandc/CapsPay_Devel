@@ -29,7 +29,8 @@ AS
           SELECT *,
                  ISNULL(mediwhamount, 0)
                  + ISNULL(ficawhamount, 0)
-                 + ISNULL(federalwhamount, 0) AS totalFederal
+                 + ISNULL(federalwhamount, 0) 
+				 + ISNULL(medi2WHAmount, 0) AS totalFederal
           FROM   (SELECT     ISNULL(SUM(CASE
                                           WHEN tt.tax_type LIKE '%-FIT-%' THEN
                                             eor_tax.amount_calculated_on
