@@ -5312,6 +5312,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.tempDeductionList = [];
 						me.isStartOfWeekChanged = 0;
 						me.crewTimecardData = responseObj;
+						me.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 						if (Helper.isClientUser() && Helper.isCommercialClient()) {
 							me.showTotalFlag = 0;
 							if (responseObj.isCalcError != 1) {
@@ -6118,24 +6119,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 			});*/
-			for (var i = 0; i < storeDataOfCurrentPage.data.length; i++ ) {
-				var record = storeDataOfCurrentPage.data.items[i];
-				if (type == 'prevFlagged' || type == 'nextFlagged') {
-					if (record.get('timecardType') == 'HRC' && record.get('isFlagged') != 1) {
-						storeDataOfCurrentPage.data.splice(i,1);
-					}
-				} else if (type == 'prevNoTc' || type == 'nextNoTc') {
-					if (record.get('timecardType') == 'HRC' && (record.get('timecardHeaderId') != -1 || record.get('timecardHeaderId') != 0 || record.get('timecardHeaderId') != null)) {
-						storeDataOfCurrentPage.data.splice(i,1);
-					}
-				} else {
-					if (record.get('timecardType') == 'HRC') {
-						storeDataOfCurrentPage.data.splice(i,1);
+			
+			if (selectedTimecard != undefined) {
+				for (var i = 0; i < storeDataOfCurrentPage.data.length; i++ ) {
+					var record = storeDataOfCurrentPage.data.items[i];
+					if (type == 'prevFlagged' || type == 'nextFlagged') {
+						if (record.get('timecardType') == 'HRC' && record.get('isFlagged') != 1) {
+							storeDataOfCurrentPage.data.splice(i,1);
+						}
+					} else if (type == 'prevNoTc' || type == 'nextNoTc') {
+						if (record.get('timecardType') == 'HRC' && (record.get('timecardHeaderId') != -1 || record.get('timecardHeaderId') != 0 || record.get('timecardHeaderId') != null)) {
+							storeDataOfCurrentPage.data.splice(i,1);
+						}
+					} else {
+						if (record.get('timecardType') == 'HRC') {
+							storeDataOfCurrentPage.data.splice(i,1);
+						}
 					}
 				}
-			}
-			timecardListStore.reload();
-			if (selectedTimecard != undefined) {
+				timecardListStore.reload();
+			
 				var isTimecardInCurrentPage = false;
 				var recordIndex = storeDataOfCurrentPage.findExact('timecardHeaderId', selectedTimecard.get('timecardHeaderId'));
 				var currentTimecard = null;
