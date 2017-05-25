@@ -17,8 +17,11 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		var clientBankingInformationListStore = this.getStore('clientBankingInformationList');
 		var consolidateACHDebit = me.lookupReference('consolidateACHDebit');
 		var achDebitProcessing = me.lookupReference('achDebitProcessing');
+		var txtACHDebitNotes = me.lookupReference('txtACHDebitNotes');
 		consolidateACHDebit.setValue(Helper.getCurrentClientData().isACHDebitConsolidateToOneTransaction);
 		achDebitProcessing.setValue(Helper.getCurrentClientData().isACHDebitSpecialRequirements);
+		txtACHDebitNotes.setValue(Helper.getCurrentClientData().achDebitNotes);
+		
 		// Populate client list in grid
 		clientBankingInformationListStore.getProxy().setExtraParams({
 			'clientId' : Helper.getClientId()
@@ -146,13 +149,14 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		}
 		return true;
 	},
-	
+
 	onACHSaveBtnClick : function() {
 		var me = this;
 		var paramsObject = {
 			clientId : Helper.getClientId(),
 			isACHDebitConsolidateToOneTransaction : me.lookupReference('consolidateACHDebit').getValue() == true ? 1 : 0,
-			isACHDebitSpecialRequirements : me.lookupReference('achDebitProcessing').getValue() == true ? 1 : 0
+			isACHDebitSpecialRequirements : me.lookupReference('achDebitProcessing').getValue() == true ? 1 : 0,
+			achDebitNotes : me.lookupReference('txtACHDebitNotes').getValue()
 		};
 		Ext.Ajax.request({
 			url : 'clientBankingInformationController/clientACHDebitUpdate',

@@ -11,5 +11,5 @@ public interface ClientBankingInformationDao {
 	
 	ClientBankingInformation saveOrUpdateClientBankingInformation(ClientBankingInformation clientBankingInformation);
 	
-	Integer clientACHDebitUpdate(Integer clientId, Integer isACHDebitConsolidateToOneTransaction, Integer isACHDebitSpecialRequirements);
+	Integer clientACHDebitUpdate(Integer clientId, Integer isACHDebitConsolidateToOneTransaction, Integer isACHDebitSpecialRequirements, String achDebitNotes);
 }
