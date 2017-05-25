@@ -1,4 +1,5 @@
 --Invoice
+
 DELETE FROM Dbo.Invchrg;
 
 INSERT INTO Dbo.Invchrg

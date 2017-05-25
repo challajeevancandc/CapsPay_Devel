@@ -1,20 +1,5 @@
 DELETE FROM dbo.empdd;
 
-
-SELECT Client_Id, Client_Name, CC_ProdCo
-INTO #zz_client_prod_co
-FROM   CapsPay.Cl_Client
-WHERE  Client_Id IN (SELECT DISTINCT Client_Parent_Id
-                     FROM   CapsPay.Cl_Client
-                     WHERE  Eor_Id = 3
-                            AND Is_Deleted = 0)
-       AND Eor_Id = 3
-       AND Is_Deleted = 0; 
-
-
-SELECT * FROM #zz_client_prod_co
-WHERE CC_ProdCo IS NOT NULL
-
 INSERT INTO dbo.empdd
         ( SSN,
           ABA_NUMBER,
@@ -50,7 +35,7 @@ SELECT
        RTRIM(LTRIM(eop.Bank_Acct)) AS DFI_ACCOUNT_NUM,
        NULL AS ACTIVATION_DATE,
        NULL AS EXPIRATION_DATE,
-       t1.CC_ProdCo AS PRODUCTION_COMP,
+       NULL AS PRODUCTION_COMP,
        NULL AS PROJECT_NUMBER,
        'Y' AS DIRECT_DEPOSIT,
        NULL AS DD_DELIVERY_METH,
@@ -78,14 +63,10 @@ FROM CapsPay.Eo_Eor_Employee_Master emast
 INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
 INNER JOIN CapsPay.Eo_Eor_Employee_Payment eop ON eop.Eor_Employee_Id = eo.Eor_Employee_Id
 INNER JOIN dbo.employee emp ON emast.SSN = REPLACE(emp.ssn, '-', '')
-CROSS APPLY #zz_client_prod_co t1 
 WHERE emast.Is_Deleted = 0
 AND eo.Is_Deleted = 0
 AND eop.Is_Deleted = 0
 AND eop.Is_Deleted  = 0
 AND LEN(eop.Bank_Acct) < 17
 ORDER BY SSN
---AND emast.SSN = '561699154'
-;
-
 

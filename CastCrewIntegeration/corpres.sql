@@ -26,4 +26,4 @@ FROM   CapsPay.Eo_Eor_Loan_Out_Corp_State eocs
        INNER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eocc ON eocc.Eor_Loan_Out_Corp_Id = eocs.Eor_Loan_Out_Corp_Id
 	  INNER JOIN dbo.corp co ON co.TAX_ID_NUMBER  = Concat(Substring(eocc.Fed_Id, 0, 3), '-', Substring(eocc.Fed_Id, 3, Len(eocc.Fed_Id))) 
 WHERE  eocs.Status = 'ACT' 
-AND LEN(eocs.State_Registration_Id) <= 20
+

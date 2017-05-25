@@ -33,6 +33,9 @@ IF OBJECT_ID('tempdb..#zz_timecard_gross') IS NOT NULL
 IF OBJECT_ID('tempdb..#tmp_all_tc') IS NOT NULL
     DROP TABLE #tmp_all_tc;
 
+IF OBJECT_ID('tempdb..#tmp_adjustments') IS NOT NULL    
+    DROP TABLE #tmp_adjustments;
+
 SELECT DISTINCT
         tch.Timecard_Header_Id
 INTO    #tmp_all_tc
@@ -95,10 +98,10 @@ SELECT DISTINCT
         NULL AS extension_number ,
         NULL AS reverses_tc ,
         NULL AS reversed_by_tc ,
-        UPPER(FORMAT(sheet.Pay_Date, 'dd-MMM-yy')) AS posted_to_inv ,
-        UPPER(FORMAT(CAST(b.week_ending_date AS DATE), 'dd-MMM-yy')) AS week_ending_date ,
-        UPPER(FORMAT(sheet.Pay_Date, 'dd-MMM-yy')) AS effective_date ,
-        UPPER(FORMAT(sheet.Pay_Date, 'dd-MMM-yy')) AS limit_date ,
+        UPPER(FORMAT(sheet.Pay_Date, 'MM/dd/yyyy')) AS posted_to_inv ,
+        UPPER(FORMAT(CAST(b.week_ending_date AS DATE), 'MM/dd/yyyy')) AS week_ending_date ,
+        UPPER(FORMAT(sheet.Pay_Date, 'MM/dd/yyyy')) AS effective_date ,
+        UPPER(FORMAT(sheet.Pay_Date, 'MM/dd/yyyy')) AS limit_date ,
         NULL AS p45_sequence ,
         NULL AS pay_date ,
         NULL AS pay_year ,
@@ -138,7 +141,7 @@ SELECT DISTINCT
         'US' AS currency_code ,
         NULL AS currate_sequence ,
         'caps' AS entry_login_name ,
-        UPPER(FORMAT(tch.Updated_On, 'dd-MMM-yy')) AS date_entered ,
+        UPPER(FORMAT(tch.Updated_On, 'MM/dd/yyyy')) AS date_entered ,
         UPPER(FORMAT(tch.Updated_On, 'hh:mm')) AS time_entered ,
         0 AS in_use ,
         occ.Occupation_Id AS Occupation_Id ,
@@ -146,11 +149,13 @@ SELECT DISTINCT
 INTO    #zz_timecard
 FROM    CapsPay.Tc_Timecard_Header tch
         INNER JOIN #tmp_all_tc tch1 ON tch1.Timecard_Header_Id = tch.Timecard_Header_Id
-        INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
+        INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted = 0 
         INNER JOIN dbo.batch b ON b.batch_number = pb.Batch_Id
-        INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-        INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
-        INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+        INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id AND tch.Is_Deleted = 0 
+	   INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
+			 AND ig.Client_Id = 9040 AND YEAR(b.pay_date) = 2017
+        INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id AND eo.Is_Deleted = 0
+        INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id AND emast.Is_Deleted = 0
         INNER JOIN checks_final c ON c.pay_sheet_id = sheet.Pay_Sheet_Id
         INNER JOIN dbo.employee em ON REPLACE(em.ssn, '-', '') = emast.SSN
         LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eoc ON eoc.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id
@@ -169,8 +174,7 @@ FROM    CapsPay.Tc_Timecard_Header tch
                                                 AND tgross.Work_State = tcg.Work_State
         LEFT JOIN dbo.CITIES t1 ON t1.NAME = COALESCE(cpl.City, loc.City)
         --LEFT JOIN #tmp_adjustments tchadj ON tchadj.Timecard_Header_Id = tch.Timecard_Header_Id
-WHERE   pb.Is_Deleted = 0
-        AND tch.Is_Deleted = 0;
+
 
 
 SELECT --ROW_NUMBER() OVER (ORDER BY t1.timecard_number) AS tc_row_number, 
@@ -481,7 +485,7 @@ INSERT  INTO dbo.timecard
           in_use
         )
         SELECT  tc_row_number ,
-                htg_timecard_num ,
+                timecard_number AS htg_timecard_num ,
                 verify_flag ,
                 tc_proj_pj_prdco ,
                 tc_proj_pj_num ,
@@ -554,3 +558,6 @@ INSERT  INTO dbo.timecard
                 time_entered ,
                 in_use
         FROM    dbo.timecard_final;
+
+
+

@@ -36,11 +36,7 @@ FROM   CapsPay.Eo_Eor_Employee_Master empm
        JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = emp.Eor_Employee_Id
                                                     AND addr.Is_Deleted = 0
 WHERE  addr.Addr_Type = 'M'
-       AND addr.Is_Latest = 1
-       AND Len(Concat(empm.last_name, ', ', empm.first_name)) < 30
-       AND Len(addr.city) < 20
-       AND Len(addr.Addr_Line_1) < 30
-       AND Len(COALESCE(addr.Addr_Line_2, '')) < 30
+       AND addr.Is_Latest = 1       
 ORDER  BY SSN;
 
 

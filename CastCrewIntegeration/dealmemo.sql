@@ -7,9 +7,9 @@ IF Object_id('tempdb..#zz_deal_memo_final') IS NOT NULL
   DROP TABLE #zz_deal_memo_final;
 
 SELECT DISTINCT emp.ssn,
-                Dense_rank()
+                5000 + DENSE_RANK()
                   OVER(
-                    Partition BY cl.cc_prodco, cp.CC_Project, emp.ssn
+                    Partition BY emp.ssn
                     ORDER BY cl.cc_prodco, cp.CC_Project, emp.ssn, hso.Occ_Code) AS deal_memo_number,-- Need to find 
                 cl.cc_prodco                                                     AS production_comp,
                 cp.cc_project                                                    AS project_number,
@@ -34,7 +34,7 @@ SELECT DISTINCT emp.ssn,
                 NULL                                                             AS htg_hire_state,
                 NULL                                                             AS override_state,
                 NULL                                                             AS aquisition_date,
-                Upper(Format(eo.eor_hire_date, 'dd-MMM-yy'))                    AS hire_date,
+                Upper(Format(eo.eor_hire_date, 'MM/dd/yyyy'))                    AS hire_date,
                 NULL                                                             AS end_date,
                 NULL                                                             AS termination_date,
                 NULL                                                             AS termination_stat,
@@ -122,7 +122,7 @@ SELECT DISTINCT emp.ssn,
                 NULL                                                             AS user_text_2,
                 NULL                                                             AS special_options,
                 'caps'                                                           AS entry_login_name,
-                Upper(Format(epe.Updated_On, 'dd-MMM-yy'))                      AS date_entered,
+                Upper(Format(epe.Updated_On, 'MM/dd/yyyy'))                      AS date_entered,
                 Upper(Format(epe.Updated_On, 'hh:mm'))                           AS time_entered,
                 0                                                                AS in_use,
                 eo.Eor_Employee_Id,
@@ -148,7 +148,7 @@ WHERE  cl.Is_Deleted = 0
        AND hso.Is_Deleted = 0
        -- AND Len(hso.Occ_Code) < 6
        -- AND Len(hso.Description) <= 40
-       AND cl.Client_Id = 9040;
+       -- AND cl.Client_Id = 9040;
        --AND cl.Client_Id IN ( 9927, 9243, 9472, 11273,
        --                      11789, 11591, 9925, 11039,
        --                      11325, 9041, 9270, 9187,
@@ -157,7 +157,7 @@ WHERE  cl.Is_Deleted = 0
        --                      10422, 10322 )
 
 UPDATE #zz_deal_memo
-SET    hire_date = Upper(Format(t2.project_hire_date, 'dd-MMM-yy'))
+SET    hire_date = Upper(Format(t2.project_hire_date, 'MM/dd/yyyy'))
 FROM   #zz_deal_memo t1
        INNER JOIN (SELECT t1.projectId,
                           tch.Eor_Employee_Id,
@@ -181,6 +181,11 @@ FROM   #zz_deal_memo;
 
 DELETE FROM #zz_deal_memo_final
 WHERE  extra_row > 1
+;
+
+DELETE FROM #zz_deal_memo_final
+WHERE LEN(production_comp) > 4;
+
 
 INSERT INTO dbo.dealmemo
             (ssn,
@@ -414,3 +419,5 @@ SELECT DISTINCT ssn,
                 time_entered,
                 in_use
 FROM   #zz_deal_memo_final; 
+
+

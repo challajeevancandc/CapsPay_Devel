@@ -1,5 +1,5 @@
-DELETE FROM tcdist
-WHERE user_order = 1;
+TRUNCATE TABLE dbo.tcdist;
+
 
 IF Object_id('tempdb..#zz_tcdist_gross') IS NOT NULL
   DROP TABLE #zz_tcdist_gross;
@@ -9,7 +9,7 @@ SELECT t1.tc_row_number,
        tcg.Timecard_Header_Id                      AS timecard_number,
        t2.cc_pay_type                              AS pay_code,
        CASE
-         WHEN Datediff(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) = 0 THEN Upper(Format(tcg.Work_Start_Date, 'dd-MMM-yy'))
+         WHEN Datediff(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) = 0 THEN Upper(Format(tcg.Work_Start_Date, 'MM/dd/yyyy'))
          ELSE NULL
        END                                         AS date_worked,
        Sum(tcg.G_Hours)                            AS unlimited_basis,
@@ -74,7 +74,7 @@ GROUP  BY t4.ssn,
           tcg.Timecard_Header_Id,
           t2.cc_pay_type,
           CASE
-            WHEN Datediff(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) = 0 THEN Upper(Format(tcg.Work_Start_Date, 'dd-MMM-yy'))
+            WHEN Datediff(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) = 0 THEN Upper(Format(tcg.Work_Start_Date, 'MM/dd/yyyy'))
             ELSE NULL
           END,
           Cast(ABS(tcg.G_Calc_Pay_Rate) AS DECIMAL(10, 4)),
