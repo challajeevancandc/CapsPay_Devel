@@ -19,8 +19,6 @@ AS
            id            INT IDENTITY,
            error_message VARCHAR(MAX)
         )
-      DECLARE @V_tcga_count INTEGER
-      DECLARE @V_tc_count INTEGER
 
       -- Automatic match of timecards if possible
       IF OBJECT_ID('tempdb..#zz_tch_employees') IS NOT NULL
@@ -34,15 +32,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_employee_id') IS NOT NULL
         DROP TABLE #tmp_employee_id
-
-      IF OBJECT_ID('tempdb..#tmp_tcg') IS NOT NULL
-        DROP TABLE #tmp_tcg
-
-      IF OBJECT_ID('tempdb..#tmp_tcga') IS NOT NULL
-        DROP TABLE #tmp_tcga
-
-      IF OBJECT_ID('tempdb..#tmp_tc') IS NOT NULL
-        DROP TABLE #tmp_tc
 
       -- Ticket# 1373  Updating tcg with batch's CPJN# if tcg has no CPJN#
       UPDATE tcg
@@ -559,9 +548,8 @@ AS
       WHERE      tch.batch_id = @P_Batch_Id
                  AND tch.is_deleted = 0
                  AND ISNULL(emp_fed.sui_state, '') = ''
-                 AND emp.eor_id = 3
+				 AND emp.Eor_Id = 3
 
-      INSERT INTO @V_Error_Msg
       SELECT DISTINCT
              CONCAT('Cannot approve batch - SSN# ', (SELECT STUFF((SELECT DISTINCT
                                                                           CONCAT(', ', ssn)
@@ -569,131 +557,7 @@ AS
                                                                    ORDER  BY
                                                                     CONCAT(', ', ssn)
                                                                    FOR XML PATH ('')), 1, 1, '') AS ssn), ' has foreign address and SUI state is not specified.') AS error_message
-      FROM   #tmp_employee_id emp;
-
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg)
-        BEGIN
-            SELECT error_message
-            FROM   @V_Error_Msg
-
-            RETURN;
-        END;
-
-      -- #3104 To compare TCG and TCGA gross amounts
-      SELECT grossamount,
-             expamount,
-             timecard_gross_id,
-             timecard_expense_id,
-             timecard_header_id
-      INTO   #tmp_tcg
-      FROM   (SELECT     SUM(tcga.split_gross) AS grossAmount,
-                         NULL AS expAmount,
-                         tcg.timecard_gross_id,
-                         NULL AS timecard_expense_id,
-                         tcg.timecard_header_id
-              FROM       CapsPay.Tc_Timecard_Gross_Alloc tcga
-              INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_gross_id = tcga.timecard_gross_id
-                                                          AND tcg.is_deleted = 0
-              INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           AND tch.is_deleted = 0
-              WHERE      tch.batch_id = @P_Batch_Id
-                         AND tcga.is_deleted = 0
-              GROUP      BY
-                tcg.timecard_gross_id,
-                tcg.timecard_header_id
-              UNION ALL
-              SELECT     NULL AS grossAmount,
-                         SUM(exp_alloc.split_expense) AS expAmount,
-                         NULL AS timecard_gross_id,
-                         tce.timecard_expense_id,
-                         tce.timecard_header_id
-              FROM       CapsPay.Tc_Timecard_Expense_Alloc exp_alloc
-              JOIN       CapsPay.Tc_Expense tce ON tce.timecard_expense_id = exp_alloc.timecard_expense_id
-                                                   AND tce.is_deleted = 0
-              INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
-                                                           AND tch.is_deleted = 0
-              WHERE      exp_alloc.is_deleted = 0
-                         AND tch.batch_id = @P_Batch_Id
-              GROUP      BY
-                tce.timecard_expense_id,
-                tce.timecard_header_id) a
-
-      SET @V_tcga_count = @@ROWCOUNT
-
-      IF ISNULL(@V_tcga_count, 0) > 0
-        BEGIN
-            SELECT splitamount,
-                   b.expsplitamount,
-                   b.timecard_gross_id,
-                   b.timecard_expense_id,
-                   b.timecard_header_id
-            INTO   #tmp_tcga
-            FROM   (SELECT     DISTINCT
-                               SUM(DISTINCT tcg.g_gross) AS splitAmount,
-                               tcga.timecard_gross_id,
-                               NULL AS expSplitAmount,
-                               NULL AS timecard_expense_id,
-                               tcg.timecard_header_id
-                    FROM       CapsPay.Tc_Timecard_Gross tcg
-                    INNER JOIN CapsPay.Tc_Timecard_Gross_Alloc tcga ON tcga.timecard_gross_id = tcg.timecard_gross_id
-                                                                       AND tcga.is_deleted = 0
-                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                 AND tch.is_deleted = 0
-                    WHERE      tch.batch_id = @P_Batch_Id
-                               AND tcg.is_deleted = 0
-                    GROUP      BY
-                      tcga.timecard_gross_id,
-                      tcg.timecard_header_id
-                    UNION ALL
-                    SELECT     DISTINCT
-                               NULL AS splitAmount,
-                               NULL AS timecard_gross_id,
-                               SUM(DISTINCT tce.expense_amount) AS expSplitAmount,
-                               exp_alloc.timecard_expense_id,
-                               tce.timecard_header_id
-                    FROM       CapsPay.Tc_Expense tce
-                    INNER JOIN CapsPay.Tc_Timecard_Expense_Alloc exp_alloc ON exp_alloc.timecard_expense_id = tce.timecard_expense_id
-                                                                              AND exp_alloc.is_deleted = 0
-                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
-                                                                 AND tch.is_deleted = 0
-                    WHERE      tch.batch_id = @P_Batch_Id
-                               AND tce.is_deleted = 0
-                    GROUP      BY
-                      exp_alloc.timecard_expense_id,
-                      tce.timecard_header_id) AS b
-
-            SELECT DISTINCT
-                   c.timecard_header_id
-            INTO   #tmp_tc
-            FROM   (SELECT     DISTINCT
-                               tcg.timecard_header_id
-                    FROM       #tmp_tcg tcg
-                    INNER JOIN #tmp_tcga tcga ON tcga.timecard_header_id = tcg.timecard_header_id
-                                                 AND tcga.timecard_expense_id = tcg.timecard_expense_id
-                    WHERE      (tcg.expamount IS NOT NULL
-                                AND tcg.expamount != tcga.expsplitamount)
-                    UNION ALL
-                    SELECT     DISTINCT
-                               tcg.timecard_header_id
-                    FROM       #tmp_tcg tcg
-                    INNER JOIN #tmp_tcga tcga ON tcga.timecard_header_id = tcg.timecard_header_id
-                                                 AND tcga.timecard_gross_id = tcg.timecard_gross_id
-                    WHERE      (tcg.grossamount IS NOT NULL
-                                AND tcg.grossamount != tcga.splitamount)) AS c
-
-            SET @V_tc_count = @@ROWCOUNT
-
-            IF @V_tc_count > 0
-              INSERT INTO @V_Error_Msg
-              SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has mismatch with gross and allocation amounts.') AS error_message
-              FROM   (SELECT STUFF((SELECT DISTINCT
-                                           CONCAT(',', tc.timecard_header_id)
-                                    FROM   #tmp_tc tc
-                                    ORDER  BY
-                                     CONCAT(',', tc.timecard_header_id)
-                                    FOR XML PATH('')), 1, 1, '') AS tcs) AS a
-        END
+      FROM   #tmp_employee_id emp
 
       IF EXISTS(SELECT 1
                 FROM   @V_Error_Msg)
