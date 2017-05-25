@@ -53,14 +53,6 @@ FROM   CapsPay.Eo_Eor_Employee_Master empm
                                            AND emp.Is_Deleted = 0
        JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
                                                 AND loc.Is_Deleted = 0
-WHERE LEN(loc.Corp_Name) <= 40
-AND LEN(loc.Addr_Line_1) <= 30
-AND LEN(loc.Addr_Line_2) <= 30
-AND LEN(loc.City) <= 20
-AND LEN(loc.Zip) <= 10
-AND LEN(tax_id_number) <= 10
-
-
 ;
 
 --SELECT * FROM #zz_corp;

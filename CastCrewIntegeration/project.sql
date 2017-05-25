@@ -291,7 +291,7 @@ FROM   Capspay.Cl_Project proj
 WHERE  proj.is_deleted = 0
        AND cl.Eor_Id = 3
        AND proj.CC_Project IS NOT NULL
-	  AND cl.Client_Id = 9040
+	 --  AND cl.Client_Id = 9040
 
        -- AND Len(COALESCE(cbc.Addr_Line_2, '')) <= 30
        -- AND Len(COALESCE(cbc.Addr_Line_1, '')) <= 30
@@ -803,9 +803,6 @@ SELECT production_comp,
        time_entered,
        in_use
 FROM   #zz_project
-WHERE  Len(ar_contact) <= 30
-AND LEN(address_line_1) <= 30
-AND LEN(address_line_2) <= 30
 ORDER BY production_comp, project_number;
 
 --SELECT  cl.Client_Name, cp.Proj_Name, proj_cat.Project_Category FROM CapsPay.Cl_Project cp

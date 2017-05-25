@@ -1,4 +1,5 @@
---DELETE FROM dbo.w4
+DELETE FROM dbo.w4
+
 IF Object_id('tempdb..#zz_w4') IS NOT NULL
   DROP TABLE #zz_w4;
 
@@ -69,7 +70,7 @@ INSERT INTO dbo.w4
              DATE_ENTERED,
              TIME_ENTERED,
              IN_USE)
-SELECT SSN,
+SELECT DISTINCT SSN,
        PAYROLL_COMPANY,
        PRODUCTION_COMP,
        MARITAL_STATUS,

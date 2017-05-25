@@ -74,6 +74,7 @@ FROM   (
                                                           AND Tcg.is_deleted = 0
        WHERE  tig.is_deleted = 0
               AND tig.eor_id = 3
+		    AND tig.Is_Sent_To_Accounting = 1
 		    AND Year(tig.Pay_Date) = 2017
 		    AND tig.Client_Id = 9040 -- 9243
        UNION ALL
@@ -98,6 +99,7 @@ FROM   (
                                                    AND Tce.is_deleted = 0
        WHERE  tig.is_deleted = 0
               AND tig.eor_id = 3
+		    AND tig.Is_Sent_To_Accounting = 1
               AND Year(tig.Pay_Date) = 2017
 		    AND tig.Client_Id = 9040 -- 9243
         UNION ALL
@@ -122,6 +124,7 @@ FROM   (
                                                       AND Tco.is_deleted = 0
         WHERE  tig.is_deleted = 0
                AND tig.eor_id = 3
+			AND tig.Is_Sent_To_Accounting = 1
                AND Year(tig.Pay_Date) = 2017
 			AND tig.Client_Id = 9040 -- 9243
 	) AS A
@@ -153,6 +156,7 @@ FROM   Capspay.Pr_Invoice_Group tig
                                                      AND Tcb.is_deleted = 0
 WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
+	  AND tig.Is_Sent_To_Accounting = 1
        AND Year(tig.Pay_Date) = 2017
 	  AND tig.Client_Id = 9040 -- 9243
 GROUP  BY Tig.invoice_group_id,
@@ -186,6 +190,7 @@ FROM   Capspay.Pr_Invoice_Group tig
                                                 AND Frl.is_bill_to_client = 1
 WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
+	  AND tig.Is_Sent_To_Accounting = 1
        AND Year(tig.Pay_Date) = 2017
 	  AND tig.Client_Id = 9040 -- 9243
 GROUP  BY Tig.invoice_group_id,
@@ -214,6 +219,7 @@ FROM   Capspay.Pr_Invoice_Group tig
                                                          AND Pb_billing.is_deleted = 0
 WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
+	  AND tig.Is_Sent_To_Accounting = 1
        AND Year(tig.Pay_Date) = 2017
 	  AND tig.Client_Id = 9040 -- 9243
 GROUP  BY Tig.invoice_group_id,
@@ -254,6 +260,7 @@ FROM   Capspay.Pr_Invoice_Group Tig
                                                        AND Fee_only_batches.invoice_num = Inv.invoice_num
 WHERE  Ig.is_deleted = 0
        AND tig.eor_id = 3
+	  AND tig.Is_Sent_To_Accounting = 1
        AND Year(tig.Pay_Date) = 2017
 	  AND tig.Client_Id = 9040 -- 9243
 
@@ -273,14 +280,14 @@ SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS WORK_COUNTY,
        CONVERT(VARCHAR, NULL)                     AS WORK_CITY,
        'S'                                        AS ON_LOCATION,                                                                                                                                                                                                                                                                                  																	
-       Upper(Format(invg.pay_date, 'dd-MMM-yy'))  AS PAY_DATE,
+       Upper(Format(invg.pay_date, 'MM/dd/yyyy'))  AS PAY_DATE,
        Year(invg.pay_date)                        AS PAY_YEAR,
        Datepart(Week, invg.pay_date)              AS PAY_WEEK,
        Month(invg.pay_date)                       AS PAY_MONTH,
        CONVERT(VARCHAR, NULL)                     AS IS_FINAL_PR_4_YR,/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
        CONVERT(VARCHAR, NULL)                     AS EYU_SUBMISSION,/*no clue what this field is. I see all nulls in c&c invoice table, leaving it as null.*/
        CONVERT(VARCHAR, NULL)                     AS WEEK_ENDING_DATE,
-       Upper(Format(invg.pay_date, 'dd-MMM-yy'))  AS INVOICE_DATE,
+       Upper(Format(invg.pay_date, 'MM/dd/yyyy'))  AS INVOICE_DATE,
        invt.invoicetotal                          AS INVOICE_TOTAL,
        'PAI'                                      AS BANK_CODE,
        CONVERT(VARCHAR, NULL)                     AS CHARGE_DESCRIPT,/*default values not given and found no clue, please provide info*/
@@ -328,8 +335,8 @@ SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        NULL                                       AS HOLD_CYCLE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
        CONVERT(VARCHAR, NULL)                     AS FAX_RTN_RECEIPT,/*CLOB type data, did not find data for this column in C&C table*/
        NULL                                       AS MASTER_INVOICE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       Upper(Format(pb.due_date, 'dd-MMM-yy'))    AS INVOICE_DUE_DATE,
-       Upper(Format(pb.due_date, 'dd-MMM-yy'))    AS CHECKS_DUE_DATE,
+       Upper(Format(pb.due_date, 'MM/dd/yyyy'))    AS INVOICE_DUE_DATE,
+       Upper(Format(pb.due_date, 'MM/dd/yyyy'))    AS CHECKS_DUE_DATE,
        NULL                                       AS USE_WEEKS_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
        NULL                                       AS OLD_ESTIMATE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
        CONVERT(VARCHAR, NULL)                     AS CLIENT_JOB_NUM,/*Found all null values for distinct records in C&C table, relevant column found in Capspay is - Client_Prod_Job_Num_Id of pa_batch*/
@@ -360,7 +367,7 @@ SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS OFF_CYCLE_ACH,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
        CONVERT(VARCHAR, NULL)                     AS SPECIAL_OPTIONS,/*No relevant column found in Capspay. No default Value provided. Please provide info.*/
        'caps'                                     AS ENTERED_BY_USER,
-       Upper(Format(inv.updated_on, 'dd-MMM-yy')) AS DATE_ENTERED,
+       Upper(Format(inv.updated_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
        Upper(Format(inv.updated_on, 'hh:mm'))     AS TIME_ENTERED,
        0                                          AS IN_USE,
        invg.invoice_group_id                      AS Invoice_Group_Id
@@ -384,6 +391,7 @@ FROM   Capspay.Pr_Invoice inv
                                         AND invt.invoice_num = inv.invoice_num
 WHERE  cc.eor_id = 3
        AND Year(invg.pay_date) = 2017
+	  AND invg.Is_Sent_To_Accounting = 1
 	  AND invg.Client_Id = 9040 -- 9243
        AND invg.is_sent_to_accounting = 1;
 
@@ -412,7 +420,7 @@ GROUP  BY inv.invoice_group_id,
           inv.invoice_num
 
 UPDATE #tmp_inv
-SET    week_ending_date = Upper(Format(a.week_ending_date, 'dd-MMM-yy'))
+SET    week_ending_date = Upper(Format(a.week_ending_date, 'MM/dd/yyyy'))
 FROM   #tmp_inv t_inv
        JOIN (SELECT CASE
                       WHEN Max(timw.work_start_date) IS NULL THEN ( CASE
@@ -546,8 +554,8 @@ INSERT INTO Dbo.Invoice
              date_entered,
              time_entered,
              in_use)
-SELECT CONCAT('9', RIGHT(invoice_number, 7)) AS invoice_number,
-       -- invoice_number,
+SELECT -- CONCAT('9', RIGHT(invoice_number, 7)) AS invoice_number,
+       invoice_number,
        i_proj_pj_prdco,
        i_proj_pj_num,
        invoice_type,

@@ -6,14 +6,14 @@ IF Object_id('tempdb..#tmp_batch_max_work_date') IS NOT NULL
 
 SELECT batch_id                                   AS BATCH_NUMBER,
        NULL                                       AS HTG_BATCH_NUMBER,
-       CONCAT('9', RIGHT(invc.invoice_num, 7))    AS INVOICE_NUMBER,
-	  -- invc.invoice_num    AS INVOICE_NUMBER,
+       -- CONCAT('9', RIGHT(invc.invoice_num, 7))    AS INVOICE_NUMBER,
+	  invc.invoice_num    AS INVOICE_NUMBER,
        loc.country                                AS WORK_COUNTRY,
        loc.state                                  AS WORK_STATE,
        CONVERT(VARCHAR, NULL)                     AS WORK_COUNTY,
 	  COALESCE(c.abbreviation, 'XX')  AS WORK_CITY,/*work city in cnc tables have abbreviation where as capspay has full name of the city, currently making it null until further clarification*/
        'S'                                        AS ON_LOCATION,/*Required Column - Hard coded as 'S' for Music tours*/
-       Upper(Format(invg.pay_date, 'dd-MMM-yy')) AS PAY_DATE,
+       Upper(Format(invg.pay_date, 'MM/dd/yyyy')) AS PAY_DATE,
        Year(invg.pay_date)                        AS PAY_YEAR,
        Datepart(WEEK, invg.pay_date)              AS PAY_WEEK,
        Month(invg.pay_date)                       AS PAY_MONTH,
@@ -60,16 +60,18 @@ SELECT batch_id                                   AS BATCH_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS WRK_SUB_DIV_CODE,/*No clue what this column is for, No default value is given in Provided Excel,  For now leaving as null*/
        'N'                                        AS SPECIAL_OPTIONS,/*Hard coded 'N' as found 'N' as Distinct value in C&C table*/
        'CAPS'                                     AS ENTRY_LOGIN_NAME,
-       Upper(Format(pb.created_on, 'dd-MMM-yy')) AS DATE_ENTERED,
+       Upper(Format(pb.created_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
        Upper(Format(pb.created_on, 'hh:mm'))      AS TIME_ENTERED,
        0                                          AS IN_USE
 INTO   #tmp_batch
 FROM   CapsPay.Pa_Batch pb
-       LEFT JOIN CapsPay.Pr_Invoice invc ON invc.invoice_id = pb.invoice_id
+       INNER JOIN CapsPay.Pr_Invoice invc ON invc.invoice_id = pb.invoice_id
                                             AND invc.is_deleted = 0
-       LEFT JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = invc.invoice_group_id
-                                                  AND invg.is_deleted = 0
-       INNER JOIN dbo.invoice t1 ON t1.invoice_number = Concat('9', RIGHT(invc.invoice_num, 7)) -- invc.invoice_num
+       INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = invc.invoice_group_id
+                                                  AND invg.is_deleted = 0										
+										
+       INNER JOIN dbo.invoice t1 ON t1.invoice_number = -- Concat('9', RIGHT(invc.invoice_num, 7)) 
+	  invc.invoice_num
        JOIN CapsPay.Su_Location loc ON loc.location_id = pb.location_id
                                        AND loc.is_deleted = 0
 	  LEFT JOIN dbo.cities c ON c.name = loc.City
@@ -77,7 +79,7 @@ FROM   CapsPay.Pa_Batch pb
 WHERE  pb.is_deleted = 0
 
 UPDATE #tmp_batch
-SET    week_ending_date = Upper(Format(a.week_ending_date, 'dd-MMM-yy'))
+SET    week_ending_date = Upper(Format(a.week_ending_date, 'MM/dd/yyyy'))
 FROM   #tmp_batch t_bat
        JOIN (SELECT CASE
                       WHEN Datename(Dw, Max(tcg.work_start_date)) = 'Saturday' THEN Max(tcg.work_start_date)

@@ -139,5 +139,4 @@ SELECT SSN,
        TIME_ENTERED,
        IN_USE
 FROM   #zz_garish
-WHERE  Len(case_number) < 20
 -- SELECT MAX(LEN(CASE_NUMBER)) FROM #zz_garish
