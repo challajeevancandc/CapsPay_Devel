@@ -1,7 +1,7 @@
 /**
  * Client - Client Banking Information view .
  * 
- * @author kshahu
+ * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBankingInformation', {
@@ -24,39 +24,86 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		pack : 'start'
 	},
 	items : [{
+		region : 'north',
+		xtype : 'form',
+		reference : 'clientACHForm',
+		layout : 'column',
+		fieldDefaults : {
+			labelSeparator : ''
+		},
+		bodyPadding : '5 0 0 5',
+		items : [{
+			columnWidth : 0.60,
+			layout : {
+				type : 'vbox',
+				align : 'stretch'
+			},
+			xtype : 'container',
+			layout : 'column',
+			items : [{
+				columnWidth : 0.60,
+				maxWidth : 300,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'checkbox',
+					selectOnFocus : true,
+					fieldLabel : 'Consolidate ACH Debit to One Transaction',
+					width : '100%',
+					labelWidth : 250,
+					reference : 'consolidateACHDebit',
+					name : 'isACHDebitConsolidateToOneTransaction'
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'ACH Debit Processing - Special Requirements',
+					width : '100%',
+					labelWidth : 250,
+					reference : 'achDebitProcessing',
+					name : 'isACHDebitSpecialRequirements'
+				}]
+			}, {
+				columnWidth : 0.35,
+				maxWidth : 350,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'customtextarea',
+					fieldLabel : 'ACH Debit Notes',
+					width : '100%',
+					reference : 'txtACHDebitNotes',
+					name : 'achDebitNotes',
+					fieldStyle : {
+						'min-height' : '45px'
+					}
+				}]
+			}, {
+				xtype : 'container',
+				margin : '0 0 0 10',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [{
+					xtype : 'button',
+					text : 'Save',
+					reference : 'achSavebtn',
+					handler : 'onACHSaveBtnClick'
+				}]
+			}]
+		}]
+	}, {
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.client.ClientBankingInformation',
 		reference : 'clientBankingInformationGrid',
-		tbar : [{
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			items : [{
-				xtype : 'checkbox',
-				fieldLabel : 'Consolidate ACH Debit to One Transaction',
-				labelSeparator : '',
-				reference : 'consolidateACHDebit',
-				labelWidth : 230,
-				name : 'isACHDebitConsolidateToOneTransaction'				
-			}, {
-				xtype : 'checkbox',
-				fieldLabel : 'ACH Debit Processing - Special Requirements',
-				labelSeparator : '',
-				reference : 'achDebitProcessing',
-				margin : '0 0 0 30',
-				labelWidth : 250,
-				name : 'isACHDebitSpecialRequirements'
-			}, {
-				xtype : 'button',
-				text : 'Save',
-				margin : '0 0 0 30',
-				reference : 'achSavebtn',
-				listeners : {
-					click : 'onACHSaveBtnClick'
-				}
-			}]
-		}],
+		tbar : [],
 		columns : [{
 			xtype : 'rownumberer'
 		}, {

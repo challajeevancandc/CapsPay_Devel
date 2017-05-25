@@ -71,7 +71,7 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer isHasOutstandingBalance;
 	private Integer isACHDebitConsolidateToOneTransaction;
 	private Integer isACHDebitSpecialRequirements;
-	
+	private String achDebitNotes;
 	
 	public Long getCostGroupId() {
 		return costGroupId;
@@ -583,6 +583,14 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setIsACHDebitSpecialRequirements(Integer isACHDebitSpecialRequirements) {
 		this.isACHDebitSpecialRequirements = isACHDebitSpecialRequirements;
+	}
+
+	public String getAchDebitNotes() {
+		return achDebitNotes;
+	}
+
+	public void setAchDebitNotes(String achDebitNotes) {
+		this.achDebitNotes = achDebitNotes;
 	}
 	
 }

@@ -69,9 +69,9 @@ public class ClientBankingInformationController extends ErrorHandlingController 
 	
 	@RequestMapping(value = "/clientBankingInformationController/clientACHDebitUpdate", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer clientACHDebitUpdate(@RequestParam Integer clientId, @RequestParam Integer isACHDebitConsolidateToOneTransaction, @RequestParam Integer isACHDebitSpecialRequirements) throws Exception {
+	Integer clientACHDebitUpdate(@RequestParam Integer clientId, @RequestParam Integer isACHDebitConsolidateToOneTransaction, @RequestParam Integer isACHDebitSpecialRequirements, @RequestParam String achDebitNotes) throws Exception {
 		logger.info("clientBankingInformationController -> clientACHDebitUpdate");
-		return clientBankingInformationService.clientACHDebitUpdate(clientId, isACHDebitConsolidateToOneTransaction, isACHDebitSpecialRequirements);
+		return clientBankingInformationService.clientACHDebitUpdate(clientId, isACHDebitConsolidateToOneTransaction, isACHDebitSpecialRequirements, achDebitNotes);
 	}
 
 	public void setClientBankingInformationService(ClientBankingInformationService clientBankingInformationService) {

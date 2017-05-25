@@ -108,7 +108,8 @@
 	        ) AS invoiceGroupCount,
 	        t1.is_sick_time_accrual AS isSickTimeAccrual,
 	        ISNULL(t1.ach_debit_consolidate_to_one_transaction,0) AS isACHDebitConsolidateToOneTransaction,
-		    ISNULL(t1.ach_debit_special_requirements,0) AS isACHDebitSpecialRequirements
+		    ISNULL(t1.ach_debit_special_requirements,0) AS isACHDebitSpecialRequirements,
+		    t1.ach_debit_notes AS achDebitNotes
 	FROM    capspay.cl_client t1 WITH ( NOLOCK )
 			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON clt.client_type_id = t1.client_type_id AND clt.is_deleted = 0 
 			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0

@@ -75,10 +75,10 @@ public class ClientBankingInformationServiceImpl extends ConcurrencyControllServ
 	}
 	
 	@Override
-	public Integer clientACHDebitUpdate(Integer clientId, Integer isACHDebitConsolidateToOneTransaction, Integer isACHDebitSpecialRequirements) {
+	public Integer clientACHDebitUpdate(Integer clientId, Integer isACHDebitConsolidateToOneTransaction, Integer isACHDebitSpecialRequirements, String achDebitNotes) {
 		logger.info("ClientBankingInformationServiceImpl -> clientACHDebitUpdate");
 		try {
-			return clientBankingInformationDao.clientACHDebitUpdate(clientId, isACHDebitConsolidateToOneTransaction, isACHDebitSpecialRequirements);
+			return clientBankingInformationDao.clientACHDebitUpdate(clientId, isACHDebitConsolidateToOneTransaction, isACHDebitSpecialRequirements, achDebitNotes);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

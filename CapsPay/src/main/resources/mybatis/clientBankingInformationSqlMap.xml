@@ -31,9 +31,10 @@
     </select>
     
     <update id="clientACHDebitUpdate" parameterType="java.util.Map">
-	    UPDATE capspay.cl_client
-	    SET	ach_debit_consolidate_to_one_transaction = #{isACHDebitConsolidateToOneTransaction},
-	    		ach_debit_special_requirements = #{isACHDebitSpecialRequirements}
-	    WHERE client_id = #{clientId}
+	    UPDATE Capspay.Cl_Client
+		SET    ach_debit_consolidate_to_one_transaction = #{isACHDebitConsolidateToOneTransaction},
+		       ach_debit_special_requirements = #{isACHDebitSpecialRequirements},
+		       ach_debit_notes = #{achDebitNotes}
+		WHERE  client_id = #{clientId}
     </update>
 </mapper>
