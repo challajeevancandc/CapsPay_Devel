@@ -651,6 +651,9 @@ AS
       FROM   ##oracle_checks
       WHERE  net_amount != 0;
 
+	  SELECT * FROM ##oracle_checks WHERE net_amount != 0
+
+
       SET @Subject = concat(N'CapsPay Oracle Interface Exceptions ', format(@P_Check_Date_From, 'MM-dd-yyyy'));
       SET @Message_Body = concat(@Message_Body, '');
       SET @File_Name = concat('CapsPay_Oracle_Interface_exceptions_', format(@P_Check_Date_From, 'yyyyMMdd_HHmmss'), '.csv')
@@ -666,7 +669,7 @@ AS
 
             EXEC Msdb.Dbo.sp_send_dbmail
               @Recipients =
-  N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
+N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com; vmora@capspayroll.com; rsoto@capspayroll.com; jguzman@capspayroll.com;',
   @Subject = @Subject,
   @Body = @Message_Body,
   @Body_Format = 'text',
@@ -682,7 +685,7 @@ AS
 
       EXEC Msdb.Dbo.sp_send_dbmail
         @Recipients =
-  N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
+N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com; vmora@capspayroll.com; rsoto@capspayroll.com; jguzman@capspayroll.com;',
   @Subject = @Subject,
   @Body = @Message_Body,
   @Body_Format = 'text',
@@ -707,11 +710,11 @@ BEGIN
 
     EXEC Msdb.Dbo.sp_send_dbmail
       @Recipients =
-N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com;',
+N'kchou@capspayroll.com; dbilka@capspayroll.com; bpatil@capspayroll.com; jhart@capspayroll.com; dperera@capspayroll.com; npaik@capspayroll.com; gbrower@capspayroll.com; tvelasquez@capspayroll.com; vmora@capspayroll.com; rsoto@capspayroll.com; jguzman@capspayroll.com;',
 @Subject = @Subject,
 @Body = @Message_Body,
 @Body_Format = 'text',
-@Query= 'SET NOCOUNT ON; SELECT * FROM ##oracle_checks WHERE amount != 0 ',
+@Query= 'SET NOCOUNT ON; SELECT * FROM ##oracle_checks WHERE net_amount != 0 ',
 @Attach_Query_Result_As_File=1,
 @Query_Result_Header=0,
 @Query_Attachment_Filename = @File_Name,
@@ -738,6 +741,6 @@ END
 
 Go
 
-GRANT EXECUTE ON [capspay].[rp_invoice_to_oracle_outstanding_balances] TO [db_executor]
+GRANT EXECUTE ON [capspay].[rp_exception_report_to_oracle_invoices] TO [db_executor]
 
 Go 
