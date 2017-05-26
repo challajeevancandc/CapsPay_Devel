@@ -41,10 +41,13 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	// variable is passed from custom form declaration
 	// is used to show toolbar button or not
 	permissionType : '',
+	//Used to add securable for toolbar buttons
+	permissionTypeForButtons : '',
 	initComponent : function() {
 		// checking permisstion to show buttons
 		var me = this;
 		var isPermitable = Permission.isUserAuthorized(me.permissionType, null);
+		var isPermitableForButton = Permission.isUserAuthorized(me.permissionTypeForButtons, null);
 
 		var tbarItems = [];
 		if (me.isClearBtn) {
@@ -214,7 +217,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Add All Locations',
-				hidden : !isPermitable,
+				hidden : !isPermitableForButton,
 				handler : 'onAddAllLocationsBtnClick'
 			});
 		}
