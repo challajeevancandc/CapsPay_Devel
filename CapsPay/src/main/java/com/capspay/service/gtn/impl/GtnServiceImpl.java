@@ -871,7 +871,6 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		return checkPrintDao.updateBankNextCheckNumber(checkNumberDto);
 	}
 	
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
 		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");
