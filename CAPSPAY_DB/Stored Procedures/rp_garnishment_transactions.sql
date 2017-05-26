@@ -159,7 +159,8 @@ AS
            deduction_amount            DECIMAL(18, 2),
            check_date                  DATE,
            check_number                VARCHAR(50),
-           eor_corp_name               VARCHAR(50)
+           eor_corp_name               VARCHAR(50),
+		   ps_deduction_id			   BIGINT
         );
 
       CREATE TABLE #tmp_final
@@ -260,7 +261,8 @@ AS
                    deduction_amount,
                    check_date,
                    check_number,
-                   eor_corp_name)
+                   eor_corp_name,
+				   ps_deduction_id)
       SELECT    DISTINCT (CASE
                     WHEN garn.ideor_employee_garnishment IS NOT NULL THEN
                       'GARNISHMENT'
@@ -296,7 +298,8 @@ AS
                  garn.deduction_amount AS deduction_amount,
                  CAST(garn.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
                  COALESCE(pps.check_number, pvoid.check_number) AS check_number,
-                 eor.corp_name AS eor_corp_name
+                 eor.corp_name AS eor_corp_name,
+				 garn.idps_deduction
       FROM       #stt_garnishments garn
       LEFT JOIN  Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp_garn.eor_employee_garnishment_id = garn.ideor_employee_garnishment
       LEFT JOIN  Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_mtf ON emp_mtf.eor_employee_minor_trust_fund_id = garn.ideor_employee_minor_trust_fund
