@@ -585,7 +585,7 @@ AS
              MAX(net_pay) net_pay,
              MAX(record_number) AS record_number,
              MAX(has_direct_deposit) AS has_direct_deposit,
-             payment_description AS payment_description,
+             MAX(ocdesc) AS payment_description,
              ee_phone1
       INTO   #tresultfinal
       FROM   #tresult
@@ -620,8 +620,105 @@ AS
         ideor_employee,
         employee_last_name,
         employee_first_name,
-        payment_description,
+        -- payment_description,
         ee_phone1;
+
+
+      SELECT invoice_number,
+             MAX(work_date) AS work_date,
+             pono,
+             MAX(cattype) AS cattype,
+             tk1_val,
+             tk2_val,
+             tk3_val,
+             tk4_val,
+             tk5_val,
+             tk6_val,
+             tk7_val,
+             tk8_val,
+             tk9_val,
+             tk10_val,
+             '999999999' AS social_security,
+             '999-99-9999' AS formatted_social_security,
+             'xxx-xx-xxxx' AS masked_social_security,
+             SPACE(40) AS employee_name,
+             SUM(earnings_units) AS earnings_units,
+             MAX(rate) as rate,
+             SUM(overtime_amount) AS overtime_amount,
+             SUM(earnings_amount) AS earnings_amount,
+             '9999999999' AS check_number,
+             MAX(check_date) AS check_date,
+             SPACE(40) AS employee_address1,
+             SPACE(40) AS employee_address2,
+             SPACE(35) AS employee_city,
+             SPACE(2) AS employee_state,
+             SPACE(15) AS employee_zip,
+             SUM(fica) AS fica,
+             SUM(medicare) AS medicare,
+             SUM(fui) AS fui,
+             SUM(sui) AS sui,
+             SUM(wc) AS wc,
+             SUM(handling_fee) AS handling_fee,
+             SUM(phw) AS phw,
+             max(week_ending_date) as week_ending_date,
+             max(check_week_ending_date) as check_week_ending_date,
+             -1 AS ideor_employee,
+             space(35) as employee_last_name,
+             SPACE(35) AS employee_first_name,
+             MAX(costdesc) AS costdesc,
+             fringe_code AS ocdesc,
+             MAX(net_pay) net_pay,
+             MAX(record_number) AS record_number,
+             MAX(has_direct_deposit) AS has_direct_deposit,
+             space(35) AS payment_description,
+             space(15) as ee_phone1,
+			 record_type,
+			 tk1_val_fringe,
+			 fringe_code,
+			 sum(transaction_amount) transaction_amount
+      INTO   #tresultfringe
+      FROM   #tresult
+      WHERE  #tresult.record_type IN ('Billing', 'Fringe', 'BatchBilling')
+      GROUP  BY
+        invoice_number,
+        pono,
+        tk1_val,
+        tk2_val,
+        tk3_val,
+        tk4_val,
+        tk5_val,
+        tk6_val,
+        tk7_val,
+        tk8_val,
+        tk9_val,
+        tk10_val,
+		record_type,
+		tk1_val_fringe,
+		fringe_code
+
+        --,social_security,
+        --formatted_social_security,
+        --masked_social_security,
+        --employee_name,
+        --rate,
+        --check_number,
+        --check_date,
+        --employee_address1,
+        --employee_address2,
+        --employee_city,
+        --employee_state,
+        --employee_zip,
+        --week_ending_date,
+        --check_week_ending_date,
+        --ideor_employee,
+        --employee_last_name,
+        --employee_first_name,
+        --payment_description,
+        --ee_phone1;
+
+
+
+
 
       INSERT #texport
              (record_order,
@@ -787,7 +884,7 @@ END), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbe
 --	'\n\r'
 --	'\r'
 '')
-FROM   #tresult
+FROM   #tresultfringe #tresult
 WHERE  #tresult.record_type IN ('Billing', 'Fringe', 'BatchBilling')
 ORDER  BY
 #tresult.invoice_number,
