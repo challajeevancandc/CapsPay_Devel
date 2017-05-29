@@ -60,9 +60,11 @@
 	<parameter name="pUserId" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pClient_from" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[exec capspay.rp_garnishment_transactions
     $P{pOffice},
+    $P{pClient_from},
     $P{pProject_from},
     $P{pInvoiceGroup_from},
     $P{pInvoiceGroup_to},
