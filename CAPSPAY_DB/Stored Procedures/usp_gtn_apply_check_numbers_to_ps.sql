@@ -49,7 +49,7 @@ AS
                                                              AND emp.is_deleted = 0	
 			  INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id 
 			                                                 AND emp_m.Is_Deleted=0
-			  LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id 
+			  LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.Eor_Loan_Out_Corp_Id = ps.Eor_Loan_Out_Corp_Id 
 			                                                 AND loc_corp.Is_Deleted=0	 
               LEFT OUTER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
                                                        AND pp.is_deleted = 0
