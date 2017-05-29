@@ -1,0 +1,1 @@
+ ALTER TABLE CapsPay.Ps_Pay_Sheet ADD Check_Memo varchar(45) NULL 
