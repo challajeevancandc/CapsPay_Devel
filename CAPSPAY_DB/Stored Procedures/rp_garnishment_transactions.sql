@@ -1,22 +1,23 @@
 CREATE PROCEDURE [CapsPay].[rp_garnishment_transactions] @P_Office_Id                 TINYINT,
-                                                        @P_Project_Id                VARCHAR(MAX),
-                                                        @P_Invoice_Group_Id_From     BIGINT,
-                                                        @P_Invoice_Group_Id_To       BIGINT,
-                                                        @P_Invoice_Id_From           BIGINT,
-                                                        @P_Invoice_Id_To             BIGINT,
-                                                        @P_Batch_Id_From             BIGINT,
-                                                        @P_Batch_Id_To               BIGINT,
-                                                        @P_Deduction_Code_Range_From VARCHAR(MAX),
-                                                        @P_Ssn_From                  VARCHAR(10),
-                                                        @P_Ssn_To                    VARCHAR(10),
-                                                        @P_Invoice_Date_From         DATE,
-                                                        @P_Invoice_Date_To           DATE,
-                                                        @P_Check_Date_From           DATE,
-                                                        @P_Check_Date_To             DATE,
-                                                        @P_Order_By                  VARCHAR(100),
-                                                        @P_Print_Params              TINYINT,
-                                                        @P_Eor_Id                    TINYINT,
-                                                        @P_User_Id                   INT
+                                                         @P_Client_Id                 VARCHAR(MAX),
+                                                         @P_Project_Id                VARCHAR(MAX),
+                                                         @P_Invoice_Group_Id_From     BIGINT,
+                                                         @P_Invoice_Group_Id_To       BIGINT,
+                                                         @P_Invoice_Id_From           BIGINT,
+                                                         @P_Invoice_Id_To             BIGINT,
+                                                         @P_Batch_Id_From             BIGINT,
+                                                         @P_Batch_Id_To               BIGINT,
+                                                         @P_Deduction_Code_Range_From VARCHAR(MAX),
+                                                         @P_Ssn_From                  VARCHAR(10),
+                                                         @P_Ssn_To                    VARCHAR(10),
+                                                         @P_Invoice_Date_From         DATE,
+                                                         @P_Invoice_Date_To           DATE,
+                                                         @P_Check_Date_From           DATE,
+                                                         @P_Check_Date_To             DATE,
+                                                         @P_Order_By                  VARCHAR(100),
+                                                         @P_Print_Params              TINYINT,
+                                                         @P_Eor_Id                    TINYINT,
+                                                         @P_User_Id                   INT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -58,6 +59,17 @@ AS
       EXEC sp_executesql
         @Sql;
 
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        );
+
+      SET @Sql = 'INSERT INTO #tmp_client_id Select '
+                 + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ');
+
+      EXEC sp_executesql
+        @Sql;
+
       CREATE TABLE #tmp_deduction_code
         (
            deduction_code VARCHAR(20)
@@ -71,6 +83,29 @@ AS
 
       IF @P_Office_Id IS NOT NULL
         SET @V_Print_Params = CONCAT(@V_Print_Params, 'Office: ', @V_Officename, ';    ');
+
+      IF @P_Client_Id IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Client : ', (SELECT STUFF((SELECT DISTINCT
+                                                                                             CONCAT(';', icl.am_customer_num)
+                                                                                      FROM   Capspay.Cl_Client icl
+                                                                                      JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                      ORDER  BY
+                                                                                       CONCAT(';', icl.am_customer_num)
+                                                                                      FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    ')
+        END
+
+      IF @P_Project_Id IS NOT NULL
+        BEGIN
+            SET @V_Print_Params = CONCAT(@V_Print_Params, 'Project : ', (SELECT DISTINCT
+                                                                                STUFF((SELECT DISTINCT
+                                                                                              CONCAT(';', icl.proj_name)
+                                                                                       FROM   Capspay.Cl_Project icl
+                                                                                       JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                       ORDER  BY
+                                                                                        CONCAT(';', icl.proj_name)
+                                                                                       FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    ')
+        END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
@@ -160,7 +195,7 @@ AS
            check_date                  DATE,
            check_number                VARCHAR(50),
            eor_corp_name               VARCHAR(50),
-		   ps_deduction_id			   BIGINT
+           ps_deduction_id             BIGINT
         );
 
       CREATE TABLE #tmp_final
@@ -262,8 +297,9 @@ AS
                    check_date,
                    check_number,
                    eor_corp_name,
-				   ps_deduction_id)
-      SELECT    DISTINCT (CASE
+                   ps_deduction_id)
+      SELECT     DISTINCT
+                 (CASE
                     WHEN garn.ideor_employee_garnishment IS NOT NULL THEN
                       'GARNISHMENT'
                     WHEN garn.ideor_employee_minor_trust_fund IS NOT NULL THEN
@@ -299,7 +335,7 @@ AS
                  CAST(garn.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
                  COALESCE(pps.check_number, pvoid.check_number) AS check_number,
                  eor.corp_name AS eor_corp_name,
-				 garn.idps_deduction
+                 garn.idps_deduction
       FROM       #stt_garnishments garn
       LEFT JOIN  Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp_garn.eor_employee_garnishment_id = garn.ideor_employee_garnishment
       LEFT JOIN  Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_mtf ON emp_mtf.eor_employee_minor_trust_fund_id = garn.ideor_employee_minor_trust_fund
@@ -321,6 +357,9 @@ AS
                  AND (@P_Project_Id IS NULL
                        OR (garn.idproject IN (SELECT *
                                               FROM   #tmp_project_id)))
+                 AND (@P_Client_Id IS NULL
+                       OR (garn.idclient IN (SELECT *
+                                             FROM   #tmp_client_id)))
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (@P_Invoice_Group_Id_From <= garn.idinvoice_group
                            AND @P_Invoice_Group_Id_To >= garn.idinvoice_group))
