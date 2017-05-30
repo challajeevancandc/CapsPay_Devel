@@ -2073,11 +2073,11 @@ AS
                  LEFT(cc.cost_group_detail_description, 128) AS occupation,
                  Ax_Union_Local.union_local_id,
                  LEFT(Ax_Union_Local.union_id, 50) AS union_name,
-                 f.pay_card_is_corp AS is_corp,
+                 ISNULL(f.pay_card_is_corp,0) AS is_corp,
                  f.ideor_employee AS eor_employee_id,
-                 LEFT(f.eor_employee_last_name + ', '
-                      + f.eor_employee_first_name + ' '
-                      + f.eor_employee_middle_initial, 100) AS employee_name,
+                 LEFT(CONCAT(f.eor_employee_last_name , ', '
+                      , f.eor_employee_first_name , ' '
+                      , f.eor_employee_middle_initial), 100) AS employee_name,
                  LEFT((CASE
                          WHEN LEN(f.eor_employee_ssn) = 9 THEN
                            'xxx-xx-' + RIGHT(f.eor_employee_ssn, 4)
