@@ -107,6 +107,9 @@ Ext.define('CapsPay.model.setup.Contracts', {
 	}, {
 		name : 'isActive',
 		type : 'int'
+	}, {
+		name : 'isApplyProducersWeek',
+		type : 'int'
 	}]
 
 });
