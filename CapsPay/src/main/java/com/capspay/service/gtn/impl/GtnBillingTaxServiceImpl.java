@@ -124,7 +124,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setIsExemptSwt(grossRow.getIsExemptSwt());
 					gtnData.setIsExemptSuta(grossRow.getIsExemptSuta());
 					gtnData.setNumberOfInvoicesInInvoiceGroup(grossRow.getNumberOfInvoicesInInvoiceGroup());
-					gtnData.setIsQualifiedForDenverTax(grossRow.getIsQualifiedForDenverTax());
 					// Federal exempts
 					gtnData.setIsExemptSdi(grossRow.getIsExemptSdi());
 					gtnData.setIsExemptLwt(grossRow.getIsExemptLwt());

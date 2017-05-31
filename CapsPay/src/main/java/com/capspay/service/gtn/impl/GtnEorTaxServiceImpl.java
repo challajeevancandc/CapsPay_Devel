@@ -260,7 +260,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								gtnData.setWorkPeriod(grossRow.getWorkPeriod());
 								gtnData.setWorkMonth(grossRow.getWorkMonth());
 								gtnData.setWorkQuarter(grossRow.getWorkQuarter());
-								gtnData.setIsQualifiedForDenverTax(grossRow.getIsQualifiedForDenverTax());
 								
 								if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
 									//Load State W-4 Info, if required
