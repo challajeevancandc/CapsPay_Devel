@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 
 			var clientEmployeeViewController = clientEmployeeView.getController();
 			var clientEmployeeListStore = clientEmployeeViewController.getStore('clientEmployeeList');
-			
+
 			/*if (clientCmb.getValue()) {
 				clientEmployeeListStore.getProxy().setExtraParams({
 					'clientId' : clientCmb.getValue(),
@@ -95,8 +95,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			var employeeInquiryViewController = employeeInquiryView.getController();
 			employeeInquiryViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
 			employeeInquiryViewController.loadEorEmployeeData();
-		}
-		else {
+		} else {
 			Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
 	},
@@ -134,7 +133,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.setOccupationFieldForm();
 		var eorEmpBtn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
-		
+
 		if (Helper.isClientUser()) {
 			if (eorEmpBtn != undefined) {
 				eorEmpBtn.hide();
@@ -471,8 +470,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			if (me.modifiedRecords[me.occIndex + 1] != undefined) {
 				me.modifiedRecords.pop();
 			}/*
-				 * else { me.lookupReference('projectemployeeoccupationform').reset(); }
-				 */
+			 * else { me.lookupReference('projectemployeeoccupationform').reset(); }
+			 */
 
 			me.setOccButtons();
 			me.onBtnClick(me.occIndex);
@@ -926,13 +925,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var me = this;
 		if (Helper.getCurrentProjectData() != null) {
 			me.lookupReference('hireLocationNameCmb').setValue(Helper.getCurrentProjectData().hireLocationId);
-			// me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
 			me.lookupReference('cbAllowPayBelowScale').setValue(Helper.getCurrentProjectData().isAllowPayBelowScale);
-			if (Helper.getCurrentProjectData().startOfProducersWeek != null) {
+			// As it should set up based on both contract and project setup
+			/*if (Helper.getCurrentProjectData().startOfProducersWeek != null) {
 				me.lookupReference('cbOnProducerWeek').setValue(true);
 			} else {
 				me.lookupReference('cbOnProducerWeek').setValue(false);
-			}
+			}*/
+
 		}
 		if (Helper.isVenueClient()) {
 			me.lookupReference('txtCardNumber').show();
@@ -952,8 +952,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var me = this;
 		// clear dependent combo store
 		me.clearComboStore(true, true, true);
-		var contractNameCmb = this.lookupReference('contractNameCmb');
-		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		var contractNameCmb = me.lookupReference('contractNameCmb');
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+
+		if (Helper.getCurrentProjectData().startOfProducersWeek != null && contractNameCmb != null && contractNameCmb.selection.data.isApplyProducersWeek == 1) {
+			me.lookupReference('cbOnProducerWeek').setValue(true);
+		} else {
+			me.lookupReference('cbOnProducerWeek').setValue(false);
+		}
+
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
@@ -1047,7 +1054,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			// Getting the current form object
-//			Helper.showProgressWin('Loading...', 'Please wait...');
+			//			Helper.showProgressWin('Loading...', 'Please wait...');
 			var me = this;
 			// store feeTypeId
 			me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
@@ -1067,18 +1074,18 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.lookupReference('txtSSN').setReadOnly(true);
 			me.lookupReference('btnReimbursement').show();
 			me.onSelectProjectEmployeeData = 1;
-			var contractNameCmb = me.lookupReference('contractNameCmb');			
-			var contractNameCmbDspField = me.lookupReference('contractNameCmbDspField');
-			
 			var contractNameCmb = me.lookupReference('contractNameCmb');
-			
+			var contractNameCmbDspField = me.lookupReference('contractNameCmbDspField');
+
+			var contractNameCmb = me.lookupReference('contractNameCmb');
+
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 			var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
 			if (clientEmpBtn != undefined) {
 				clientEmpBtn.setDisabled(false);
 			}
-			
+
 			if (selectedRecord.get('occupationInUse') == 1) {
 				contractNameCmb.hide();
 				me.lookupReference('contractUnoinLocalCmb').hide();
@@ -1100,7 +1107,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('contractUnoinLocalCmbDspField').setValue('');
 				me.lookupReference('contractUnoinScheduleCmbDspField').setValue('');
 			}
-			
+
 			if (selectedRecord.get('isContractActive') == 0) {
 				contractNameCmb.hide();
 				contractNameCmbDspField.show();
@@ -1119,7 +1126,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					deleteBtn.setDisabled(false);
 				}
 			}
-			
 
 			me.modifiedRecords = [];
 			var occ0 = me.lookupReference('occ0');
@@ -1309,11 +1315,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
 					me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-					
+
 					if (selectedRecord.get('clientId') && selectedRecord.get('clientId') == Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue()) {
 						me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
 					}
-					
+
 					me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 					me.checkProjectEmployeeExistOrNot(selectedRecord, lookupEmployeeSearchViewController);
 					// lookupEmployeeSearchWindow.destroy();

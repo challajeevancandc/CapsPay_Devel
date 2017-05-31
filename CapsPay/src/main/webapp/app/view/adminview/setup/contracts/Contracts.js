@@ -184,6 +184,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'isActive'
+		}, {
+			text : 'Is Apply Producers Week',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'isApplyProducersWeek'
 		}
 
 		],

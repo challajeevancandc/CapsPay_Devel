@@ -114,6 +114,10 @@ public class Contract implements Serializable {
 	
 	@Column(name = "Is_Active")
 	private Integer isActive;
+	
+	@Column(name = "Is_Apply_Producers_Week")
+	private Integer isApplyProducersWeek;
+	
 
 	public Integer getContractId() {
 		return contractId;
@@ -330,6 +334,14 @@ public class Contract implements Serializable {
 
 	public void setIsActive(Integer isActive) {
 		this.isActive = isActive;
+	}
+
+	public Integer getIsApplyProducersWeek() {
+		return isApplyProducersWeek;
+	}
+
+	public void setIsApplyProducersWeek(Integer isApplyProducersWeek) {
+		this.isApplyProducersWeek = isApplyProducersWeek;
 	}
 
 }
