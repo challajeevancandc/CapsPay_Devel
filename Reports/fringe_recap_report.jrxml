@@ -82,7 +82,7 @@
 		<parameterDescription><![CDATA[State]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pResState" class="java.lang.String" isForPrompting="false">
+	<parameter name="pResState" class="java.lang.String">
 		<parameterDescription><![CDATA[State]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -421,8 +421,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<variableExpression><![CDATA[$F{total_gross}.add(($F{tax_FICA}.add($F{tax_MEDI}.add($F{tax_FUI}.add($F{tax_SUI}.add($F{fee_wcomp}.add($F{fee_phw}.add($F{fee_vac}.add($F{fee_adv}.add($F{fee_other}.add($F{fee_handling})))))))))))]]></variableExpression>
 	</variable>
 	<variable name="report_page_header0" class="java.lang.String" resetType="None">
-		<variableExpression><![CDATA["Fringe Recap Report" +(($P{pWorkState_from} != null && !$P{pWorkState_from}.contains(",")) ? " - "+$P{pWorkState_from} :
-($P{pWorkState_from} != null || $P{pResState} != null ? " By State" : ""))]]></variableExpression>
+		<variableExpression><![CDATA["Fringe Recap Report" +(($P{pWorkState_from} != null) ? " - " +$P{pWorkState_from} :($P{pResState} != null ? " By State" : ""))]]></variableExpression>
 		<initialValueExpression><![CDATA[]]></initialValueExpression>
 	</variable>
 	<variable name="variable1" class="java.lang.String">
