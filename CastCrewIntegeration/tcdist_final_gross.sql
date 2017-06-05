@@ -1,4 +1,3 @@
-TRUNCATE TABLE dbo.tcdist;
 
 
 IF Object_id('tempdb..#zz_tcdist_gross') IS NOT NULL
@@ -83,6 +82,7 @@ GROUP  BY t4.ssn,
           t4.deal_memo_number;
 
 
+TRUNCATE TABLE dbo.tcdist;
 
 INSERT INTO dbo.tcdist
             (timecard_number,
@@ -131,8 +131,8 @@ SELECT tc_row_number,
        date_worked,
        unlimited_basis,
        units,
-       rate,
-       distrib_amount,
+       CAST(rate AS DECIMAL(12, 4)),
+	  CAST(distrib_amount AS DECIMAL(12, 2)),
        account_number,
        production_code,
        series_code,

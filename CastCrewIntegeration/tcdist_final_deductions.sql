@@ -224,6 +224,3 @@ WHERE  pt.Is_Deleted = 0
        AND sheet.Is_Deleted = 0 
 
 
-
-
-SELECT DISTINCT Deduction_Type FROM #tmp_deductions
