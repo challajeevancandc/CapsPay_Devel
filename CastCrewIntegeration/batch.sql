@@ -167,7 +167,8 @@ INSERT INTO dbo.Batch
              date_entered,
              time_entered,
              in_use)
-SELECT batch_number,
+
+SELECT DISTINCT batch_number,
        htg_batch_number,
        invoice_number,
        work_country,

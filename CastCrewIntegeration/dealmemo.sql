@@ -146,6 +146,9 @@ WHERE  cl.Is_Deleted = 0
        AND emast.Is_Deleted = 0
        AND eo.Is_Deleted = 0
        AND hso.Is_Deleted = 0
+	  AND cl.Eor_Id = 3
+	  AND eo.Eor_Id = 3
+	  --AND emp.ssn = '194-56-4616'
        -- AND Len(hso.Occ_Code) < 6
        -- AND Len(hso.Description) <= 40
        -- AND cl.Client_Id = 9040;
@@ -171,13 +174,14 @@ FROM   #zz_deal_memo t1
                              tch.Eor_Employee_Id) t2 ON t1.Eor_Employee_Id = t2.Eor_Employee_Id
                                                         AND t1.projectId = t2.projectId;
 
-SELECT *,
-       Dense_rank()
+SELECT *, ROW_NUMBER()
          OVER(
            PARTITION BY production_comp, project_number, ssn, occupation_code
-           ORDER BY production_comp, project_number, ssn, occupation_code, deal_memo_number) AS extra_row
+           ORDER BY production_comp, project_number, ssn, occupation_code) AS extra_row
 INTO   #zz_deal_memo_final
-FROM   #zz_deal_memo;
+FROM   #zz_deal_memo
+-- WHERE  ssn = '194-56-4616'; 
+
 
 DELETE FROM #zz_deal_memo_final
 WHERE  extra_row > 1

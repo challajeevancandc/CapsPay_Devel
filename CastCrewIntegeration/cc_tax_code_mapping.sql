@@ -149,5 +149,3 @@ INSERT INTO dbo.cc_tax_code_mapping values('New Jersey Family Leave Insurance', 
 INSERT INTO dbo.cc_tax_code_mapping values('New Jersey SUI',  'NJOST');
 INSERT INTO dbo.cc_tax_code_mapping values('Pennsylvania SUI',  'PAOST');
 INSERT INTO dbo.cc_tax_code_mapping values('Nevada Bond Contribution',  'NVSUIINT');
-
-

@@ -85,3 +85,12 @@ SELECT DISTINCT SSN,
        TIME_ENTERED,
        IN_USE
 FROM   #zz_w4_final 
+
+
+SELECT *
+FROM   dbo.w4
+WHERE  ssn IN (SELECT ssn
+               FROM   dbo.w4
+               GROUP  BY ssn
+               HAVING Count(1) > 1) 
+
