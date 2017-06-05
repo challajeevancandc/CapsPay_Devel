@@ -713,10 +713,10 @@ AS
                 STUFF((SELECT DISTINCT
                               CONCAT(',', bank_no)
                        FROM   Capspay.Aa_Bank a2
-                       WHERE  a2.bank_id = COALESCE(MAX(psp.bank_id), MAX(prgroup.bank_id), MAX(prgroup.bank_dd_id))
+                       WHERE  a2.bank_id = ISNULL(MAX(prgroup.bank_id), MAX(prgroup.bank_dd_id))
                               AND a2.is_deleted = 0
                        FOR XML PATH ('')), 1, 1, '') AS bank_number,
-                MIN(psp.check_number) AS check_number,
+                MIN(ps.check_number) AS check_number,
                 CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
                 #stt_Garnishments.eor_employee_ssn AS employee_number,
                 #stt_Garnishments.eor_employee_last_name AS last_name,
@@ -824,11 +824,11 @@ AS
                                              AND vendor2.is_deleted = 0
       LEFT JOIN Capspay.Pr_Vendor garnish_vendor ON garnish_vendor.pr_vendor_id = eog.pr_vendor_id
                                                     AND garnish_vendor.is_deleted = 0
-      LEFT JOIN Capspay.Ps_Payment psp ON psp.pay_sheet_id = #stt_Garnishments.idpay_sheet
-                                          AND psp.is_deleted = 0
+      LEFT JOIN Capspay.Ps_pay_sheet ps ON ps.Pay_sheet_id=#stt_garnishments.Idpay_sheet AND ps.Is_deleted = 0
+
       LEFT JOIN Capspay.Pr_Invoice_Group prgroup ON prgroup.invoice_group_id = #stt_Garnishments.idinvoice_group
                                                     AND prgroup.is_deleted = 0
-      LEFT JOIN Capspay.Aa_Bank aa_bank ON Aa_Bank.bank_id = COALESCE(psp.bank_id, prgroup.bank_id, prgroup.bank_dd_id)
+      LEFT JOIN Capspay.Aa_Bank aa_bank ON Aa_Bank.Bank_Id = ISNULL(prgroup.bank_id, prgroup.bank_dd_id)
                                            AND Aa_Bank.is_deleted = 0
       LEFT JOIN Capspay.Aa_Eor aa_eor ON Aa_Eor.eor_id = #stt_Garnishments.ideor
       LEFT JOIN Capspay.Cl_Client client ON client.client_id = #stt_Garnishments.idclient
@@ -842,9 +842,6 @@ AS
                                                          FROM   #tmp_project_id))
                 AND (@P_Invoice_Group_Id_From IS NULL
                       OR #stt_Garnishments.idinvoice_group BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To)
-                --AND (isnull(CONVERT(VARCHAR, @P_Deductioncoderange_From), '') = ''
-                --      OR #stt_Garnishments.garnishment_type IN (SELECT CONVERT(VARCHAR,deduction_code_id)
-                --                                                FROM   #tmp_deduction_code_id))
                 AND (@P_Ssn_From IS NULL
                       OR #stt_Garnishments.eor_employee_ssn BETWEEN @P_Ssn_From AND @P_Ssn_To)
                 AND (@P_Ssn_From IS NULL
