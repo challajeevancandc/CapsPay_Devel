@@ -61,6 +61,7 @@ UPDATE #tmp_deductions
 SET    Deduction_Type = 'IRACAPS'
 WHERE  Deduction_Type = 'IRA';
 
+
 UPDATE #tmp_deductions
 SET    Deduction_Type = 'ADV'
 WHERE  Deduction_Type = 'ADV1';
@@ -69,6 +70,55 @@ UPDATE #tmp_deductions
 SET    Deduction_Type = 'WIR'
 WHERE  Deduction_Type = 'WIRE';
 
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CAABTAX'
+WHERE  Deduction_Type = 'CAN-AB';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CABCTAX'
+WHERE  Deduction_Type = 'CAN-BC';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CAFEDTAX'
+WHERE  Deduction_Type = 'CANADA';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CAMBTAX'
+WHERE  Deduction_Type = 'CAN-MB';
+
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CANBTAX'
+WHERE  Deduction_Type = 'CAN-NB';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CANSTAX'
+WHERE  Deduction_Type = 'CAN-NS';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CAONTAX'
+WHERE  Deduction_Type = 'CAN-ON';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CAPETAX'
+WHERE  Deduction_Type = 'CAN-PE';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CAQCTAX'
+WHERE  Deduction_Type = 'CAN-QC';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'CASKTAX'
+WHERE  Deduction_Type = 'CAN-SK';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'GARNMISC'
+WHERE  Deduction_Type = 'OSETGARN';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'GARNMIS1'
+WHERE  Deduction_Type = 'OSETGARN2';
 
 INSERT INTO dbo.tcdist
             (timecard_number,
@@ -173,3 +223,7 @@ WHERE  pt.Is_Deleted = 0
        AND tch.Is_Deleted = 0
        AND sheet.Is_Deleted = 0 
 
+
+
+
+SELECT DISTINCT Deduction_Type FROM #tmp_deductions

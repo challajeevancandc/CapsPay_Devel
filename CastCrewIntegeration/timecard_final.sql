@@ -45,12 +45,13 @@ FROM    CapsPay.Tc_Timecard_Header tch
         INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
         INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
         INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
-       -- INNER JOIN Dbo.Employee em ON REPLACE(em.ssn, '-', '') = emast.ssn
+        INNER JOIN Dbo.Employee em ON REPLACE(em.ssn, '-', '') = emast.ssn
         LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eoc ON eoc.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id
                                                       AND eoc.Is_Deleted = 0
         INNER JOIN dbo.invoice inv ON inv.invoice_number = b.invoice_number
 WHERE   pb.Is_Deleted = 0
         AND tch.Is_Deleted = 0;
+
 
 SELECT  tch.Timecard_Header_Id ,
         tcg.Work_State ,
@@ -135,9 +136,9 @@ SELECT DISTINCT
              ELSE NULL
         END AS corp_status ,-- need to check 
         NULL AS foreign_corp ,
-        NULL AS sub_div_type ,
-        NULL AS res_sub_div_code ,
-        NULL AS wrk_sub_div_code ,
+        em.home_sub_div_typ AS sub_div_type ,
+        em.home_sub_div_cod AS res_sub_div_code ,
+        cpl.Psd_Code AS wrk_sub_div_code ,
         'US' AS currency_code ,
         NULL AS currate_sequence ,
         'caps' AS entry_login_name ,
@@ -153,7 +154,8 @@ FROM    CapsPay.Tc_Timecard_Header tch
         INNER JOIN dbo.batch b ON b.batch_number = pb.Batch_Id
         INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id AND tch.Is_Deleted = 0 
 	   INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
-			 AND ig.Client_Id = 9040 AND YEAR(b.pay_date) = 2017
+			 -- AND ig.Client_Id = 9040 
+			 AND YEAR(b.pay_date) = 2017
         INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id AND eo.Is_Deleted = 0
         INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id AND emast.Is_Deleted = 0
         INNER JOIN checks_final c ON c.pay_sheet_id = sheet.Pay_Sheet_Id
@@ -172,7 +174,7 @@ FROM    CapsPay.Tc_Timecard_Header tch
         INNER JOIN #zz_timecard_gross tgross ON tgross.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                 AND tgross.occupation_id = occ.Occupation_Id
                                                 AND tgross.Work_State = tcg.Work_State
-        LEFT JOIN dbo.CITIES t1 ON t1.NAME = COALESCE(cpl.City, loc.City)
+        LEFT JOIN dbo.CITIES t1 ON t1.NAME = COALESCE(cpl.City, loc.City) AND t1.STATE = loc.State
         --LEFT JOIN #tmp_adjustments tchadj ON tchadj.Timecard_Header_Id = tch.Timecard_Header_Id
 
 
