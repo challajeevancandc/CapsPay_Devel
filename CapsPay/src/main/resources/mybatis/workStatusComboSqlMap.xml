@@ -23,7 +23,7 @@
 		WHERE   t1.is_deleted = 0
 		        AND ct.is_deleted = 0
 		        AND ct.contract_type = #{contractType}
-		        AND t1.union_local_id = #{unionLocalId}
+		        AND ISNULL(t1.union_local_id, 0) = #{unionLocalId}
 		ORDER BY t1.work_status_order,
 		        t1.work_status_desc; 
 	  </select>
