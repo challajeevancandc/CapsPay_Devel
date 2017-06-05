@@ -14,7 +14,7 @@ SELECT t1.tc_row_number,
        END                                         AS date_worked,
        Sum(tcg.G_Hours)                            AS unlimited_basis,
        Sum(tcg.G_Hours)                            AS units,
-       Cast(ABS(tcg.G_Calc_Pay_Rate) AS DECIMAL(10, 4)) AS rate,
+       ABS(tcg.G_Calc_Pay_Rate) AS rate,
        Sum(tcg.G_Gross)                            AS distrib_amount,
        tcg.Tk1_Val                                 AS account_number,
        NULL                                        AS production_code,
@@ -50,7 +50,7 @@ SELECT t1.tc_row_number,
        NULL                                        AS clc_sub_div_code,
        1                                           AS user_order,
        0                                           AS in_use
-INTO   #zz_tcdist_gross
+ INTO   #zz_tcdist_gross
 FROM   dbo.timecard_final t1
        INNER JOIN CapsPay.Tc_Timecard_Header tch ON t1.timecard_number = tch.Timecard_Header_Id
        INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -77,10 +77,12 @@ GROUP  BY t4.ssn,
             WHEN Datediff(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) = 0 THEN Upper(Format(tcg.Work_Start_Date, 'MM/dd/yyyy'))
             ELSE NULL
           END,
-          Cast(ABS(tcg.G_Calc_Pay_Rate) AS DECIMAL(10, 4)),
+          ABS(tcg.G_Calc_Pay_Rate),
           tcg.Tk1_Val,
           t3.cc_occ_code,
           t4.deal_memo_number;
+
+
 
 INSERT INTO dbo.tcdist
             (timecard_number,
