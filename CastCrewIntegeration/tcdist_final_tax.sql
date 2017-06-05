@@ -153,7 +153,7 @@ SELECT t1.tc_row_number       AS tcRowNumber,
        tax.Timecard_Header_Id AS timecardHeaderId,
        t1.actual_gross        AS actualGross,
        CASE
-         WHEN tax.Amount_Billed_On = 0 THEN 0
+         WHEN tax.taxable_amount = 0 THEN 0
          ELSE Round(( ( t1.actual_gross * tax.Amount_Billed_On ) / tax.taxable_amount ), 2)
        END                    AS correct_amount_billed_on,
        tax.Amount_Billed_On   AS Amount_Billed_On,
@@ -339,7 +339,10 @@ INSERT INTO dbo.tcdist
              user_order,
              in_use)
 SELECT DISTINCT t1.tc_row_number                           AS timecard_number,
-                tmap.cc_tax_code                           AS pay_code,
+                CASE WHEN tmap.cc_tax_code IS NOT NULL THEN tmap.cc_tax_code 
+				 WHEN pt.tax_type LIKE '%EIT%' THEN 'PAPSD' 
+				 WHEN pt.tax_type LIKE '%LST%' THEN 'PALST'
+				 ELSE pt.tax_type END AS pay_code,
                 NULL                                       AS date_worked,
                 t1.Amount_Calculated_On                    AS unlimited_basis,
                 t1.Amount_Calculated_On                    AS units,
@@ -384,7 +387,7 @@ FROM   ps_eor_tax_final t1
        INNER JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t1.Tax_Type_Id
        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t1.Timecard_Header_Id
        INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-       INNER JOIN dbo.cc_tax_code_mapping tmap ON tmap.description = pt.Description
+       LEFT JOIN dbo.cc_tax_code_mapping tmap ON tmap.description = pt.Description
        INNER JOIN CapsPay.Em_Occupation eo ON eo.Occupation_Id = t1.Occupation_Id
                                               AND eo.Is_Deleted = 0
        INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
@@ -399,6 +402,7 @@ FROM   ps_eor_tax_final t1
 WHERE  pt.Is_Deleted = 0
        AND tch.Is_Deleted = 0
        AND sheet.Is_Deleted = 0
+	  -- AND t1.tc_row_number = 26411
 
 
 
@@ -479,7 +483,10 @@ INSERT INTO dbo.tcdist
              user_order,
              in_use)
 SELECT DISTINCT t1.tc_row_number                           AS timecard_number,
-                tmap.cc_tax_code                           AS pay_code,
+                CASE WHEN tmap.cc_tax_code IS NOT NULL THEN tmap.cc_tax_code 
+				 WHEN pt.tax_type LIKE '%EIT%' THEN 'PAPSD' 
+				 WHEN pt.tax_type LIKE '%LST%' THEN 'PALST'
+				 ELSE pt.tax_type END AS pay_code,
                 NULL                                       AS date_worked,
                 t1.Amount_Calculated_On                    AS unlimited_basis,
                 t1.Amount_Calculated_On                    AS units,
@@ -524,7 +531,7 @@ FROM   ps_eor_tax_final t1
        INNER JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = t1.Tax_Type_Id
        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t1.Timecard_Header_Id
        INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-       INNER JOIN dbo.cc_tax_code_mapping tmap ON tmap.description = pt.Description
+       LEFT JOIN dbo.cc_tax_code_mapping tmap ON tmap.description = pt.Description
        INNER JOIN CapsPay.Em_Occupation eo ON eo.Occupation_Id = t1.Occupation_Id
                                               AND eo.Is_Deleted = 0
        INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id

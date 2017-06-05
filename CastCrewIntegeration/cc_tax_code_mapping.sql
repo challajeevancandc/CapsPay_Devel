@@ -149,3 +149,93 @@ INSERT INTO dbo.cc_tax_code_mapping values('New Jersey Family Leave Insurance', 
 INSERT INTO dbo.cc_tax_code_mapping values('New Jersey SUI',  'NJOST');
 INSERT INTO dbo.cc_tax_code_mapping values('Pennsylvania SUI',  'PAOST');
 INSERT INTO dbo.cc_tax_code_mapping values('Nevada Bond Contribution',  'NVSUIINT');
+
+
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '480202', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 8321; -- Bethlehem, City of - EIT - Bethlehem Area S D (481002)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '700102', psd_rate = '0.0300'
+WHERE Tax_Type_Id = 6468; -- Pittsburgh
+
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.0200'
+WHERE Tax_Type_Id = 7400; -- Harrisburg
+
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '361702', psd_rate = '0.0115'
+WHERE Tax_Type_Id = 7841; -- Lititz
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '460101', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 8234; -- Abington, Township of - EIT - Abington S D (460302)
+
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '650105', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 6864; -- Bristol, Township of - EIT - Bristol Township S D (091352)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.0200'
+WHERE Tax_Type_Id = 6865; -- Buckingham, Township of - EIT - Central Bucks S D (092102)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.0200'
+WHERE Tax_Type_Id = 7437; -- Chester, City of - EIT - Chester-Upland S D (231232)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '711204', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 8891; -- Derry, Township of - EIT - Derry Area S D (651603)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '650105', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 7801; -- Dunmore, Borough of - EIT - Dunmore S D (352203)
+
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.0200'
+WHERE Tax_Type_Id = 6870; -- Haycock, Township of - EIT - Quakertown Comm S D (098403)
+
+-- TODO
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.011'
+WHERE Tax_Type_Id = 7840; -- Lancaster, City of - EIT - Lancaster S D (364002)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.0200'
+WHERE Tax_Type_Id = 6455; -- Lincoln, Borough of - EIT - South Allegheny S D (028653)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.0200'
+WHERE Tax_Type_Id = 6909; -- Middlesex, Township of - EIT - Mars Area S D (105003)
+
+
+--  TODO
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '650105', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 8840; -- Rostraver, Township of - EIT - Belle Vernon Area S D (650603)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.0200'
+WHERE Tax_Type_Id = 8832; -- Salem, Township of - EIT - Western Wayne S D (648903)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '711204', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 6529; -- Shaler, Township of - EIT - Shaler Area S D (028302)
+
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '650105', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 8192; -- Stroudsburg, Borough of - EIT - Stroudsburg Area S D (456003)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '220401', psd_rate = '0.0200'
+WHERE Tax_Type_Id = 7968; -- Upper Macungie, Township of - EIT - Parkland S D (395103)
+
+UPDATE CapsPay.Pr_Tax_Type
+SET psd_code = '090603', psd_rate = '0.0100'
+WHERE Tax_Type_Id = 6888; -- Upper Southampton, Township of - EIT - Centennial S D (092002)
