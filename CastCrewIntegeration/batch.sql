@@ -74,7 +74,7 @@ FROM   CapsPay.Pa_Batch pb
 	  invc.invoice_num
        JOIN CapsPay.Su_Location loc ON loc.location_id = pb.location_id
                                        AND loc.is_deleted = 0
-	  LEFT JOIN dbo.cities c ON c.name = loc.City
+	  LEFT JOIN dbo.cities c ON c.name = loc.City AND c.STATE = loc.State
 
 WHERE  pb.is_deleted = 0
 
