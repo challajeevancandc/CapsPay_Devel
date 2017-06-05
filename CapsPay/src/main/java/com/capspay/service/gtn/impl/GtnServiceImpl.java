@@ -872,6 +872,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
 		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");
 		GtnInvoiceLog invoiceLog = new GtnInvoiceLog();
