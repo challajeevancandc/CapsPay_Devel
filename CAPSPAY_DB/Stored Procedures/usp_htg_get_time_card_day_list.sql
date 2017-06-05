@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_time_card_day_list] @P_Tch_Id VARCHAR(255)
@@ -189,17 +192,17 @@ AS
           LEFT OUTER JOIN Capspay.Su_Work_Status ws ON tcd.work_status = ws.work_status_desc
                                                        AND proj.contract_type_id = ws.contract_type_id
                                                        AND ws.is_deleted = 0
-                                                       AND (ws.union_local_id = (SELECT TOP(1) ws2.union_local_id
-                                                                                 FROM   Capspay.Su_Work_Status ws2
-                                                                                 JOIN   Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = ws2.contract_type_id
-                                                                                 WHERE  tcd.work_status = ws2.work_status_desc
-                                                                                        AND ws2.is_deleted = 0
-                                                                                        AND (ws2.contract_type_id = proj.contract_type_id
-                                                                                              OR COALESCE(ws2.contract_type_id, '') = '')
-                                                                                 ORDER  BY
-                                                                                  COALESCE(cont_type.contract_type, '') DESC,
-                                                                                  COALESCE(ws2.work_status_desc, '') DESC,
-                                                                                  COALESCE(ws2.union_local_id, 0) DESC))
+                                                       AND (ISNULL(ws.union_local_id, 0) = ISNULL((SELECT TOP(1) ws2.union_local_id
+                                                                                                   FROM   Capspay.Su_Work_Status ws2
+                                                                                                   JOIN   Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = ws2.contract_type_id
+                                                                                                   WHERE  tcd.work_status = ws2.work_status_desc
+                                                                                                          AND ws2.is_deleted = 0
+                                                                                                          AND (ws2.contract_type_id = proj.contract_type_id
+                                                                                                                OR COALESCE(ws2.contract_type_id, '') = '')
+                                                                                                   ORDER  BY
+                                                                                                    COALESCE(cont_type.contract_type, '') DESC,
+                                                                                                    COALESCE(ws2.work_status_desc, '') DESC,
+                                                                                                    COALESCE(ws2.union_local_id, 0) DESC), 0))
           LEFT OUTER JOIN Capspay.Hg_Scale_Rate scale_rate ON scale_rate.schedule_occupation_id = occ.schedule_occupation_id
                                                               AND scale_rate.is_deleted = 0
                                                               AND (scale_rate.scale_rate_id = (SELECT          TOP(1) scale_rate_id
@@ -218,7 +221,7 @@ AS
           WHERE           tcd.timecard_header_id = @P_Tch_Id
                           AND tcd.is_deleted = 0
           ORDER           BY
-		  tcd.Updated_On,
+            tcd.updated_on,
             tcd.timecard_day_id
       END TRY
 
@@ -227,4 +230,4 @@ AS
       END CATCH
   END
 
-GO
+GO 
