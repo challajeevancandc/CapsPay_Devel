@@ -12,7 +12,7 @@
 			 LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK)  ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		WHERE t1.is_deleted = 0
 		  	AND (ct.contract_type = #{contractType} OR #{contractType} = '')
-		  	AND t1.union_local_id = #{unionLocalId}
+		  	AND ISNULL(t1.union_local_id, 0) = #{unionLocalId}
 		ORDER BY t1.work_zone_order,
 			t1.work_zone_desc,
 			t1.work_zone 
@@ -52,7 +52,7 @@
       WHERE
           t1.is_deleted = 0
           AND ct.CONTRACT_TYPE = #{contractType}
-          AND t1.Union_Local_Id = 0
+          AND ISNULL(t1.union_local_id, 0) = 0
       ORDER BY
           t1.WORK_ZONE,
           t1.WORK_ZONE_DESC;
@@ -77,7 +77,7 @@
 		        LEFT JOIN CapsPay.sys_security_user su WITH (NOLOCK) ON su.security_user_id = t1.updated_by
 		WHERE   t1.is_deleted = 0
 		        AND ct.contract_type = #{contractType}
-			   AND t1.union_local_id = #{unionLocalId}
+			    AND ISNULL(t1.union_local_id, 0) = #{unionLocalId}
 		ORDER BY t1.work_zone_order,
 		        t1.work_zone_desc; 
     </select>

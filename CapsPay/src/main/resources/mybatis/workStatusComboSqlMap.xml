@@ -137,7 +137,7 @@
 		WHERE   t1.Is_Deleted = 0
 		        AND ct.Is_Deleted = 0
 		        AND ct.Contract_Type = #{contractType}
-		        AND t1.Union_Local_Id = 0
+		        AND ISNULL(t1.union_local_id, 0) = 0
 		ORDER BY t1.Work_Status_Desc;
     </select>
     
