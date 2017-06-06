@@ -30,9 +30,9 @@ WHERE  tcg.Is_Deleted = 0
        AND ig.Eor_Id = 3
        AND Year(ig.Pay_Date) IN ( 2017, 2016 ); 
 
-SELECT * FROM #zz_caps_occupations t1
-LEFT JOIN cc_occ_code_mapping t2 ON t1.Description = t2.caps_job_title
-WHERE t2.id IS NULL;
+--SELECT * FROM #zz_caps_occupations t1
+--LEFT JOIN cc_occ_code_mapping t2 ON t1.Description = t2.caps_job_title
+--WHERE t2.id IS NULL;
 	  
 SELECT DISTINCT emp.ssn,
                 5000 + DENSE_RANK()

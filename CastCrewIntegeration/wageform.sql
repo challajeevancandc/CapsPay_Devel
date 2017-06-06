@@ -1,6 +1,5 @@
 DELETE FROM wageform;
 
-
 INSERT INTO dbo.wageform
         ( wf_dm_dm_ssn,
           wf_dm_dm_num,
