@@ -6476,11 +6476,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// workStatus = "";
 					var workStatusList = me.getStore('workStatusComboList');
 					var workStatusRecord = workStatusList.findRecord('workStatusDescription', record.get('workStatusDescription'));
-					workStatus = workStatusRecord.get('workStatus');
-					if (workStatus == null || workStatus == "") {
+					if (workStatusRecord == null || workStatusRecord == "") {
 						errorList.push("Invalid Work Status on day " + dayOfWeek + " " + gridDate);
 						isTimecardDayValid = false;
-					}
+					} else {
+						workStatus = workStatusRecord.get('workStatus');
+						if (workStatus == null || workStatus == "") {
+							errorList.push("Invalid Work Status on day " + dayOfWeek + " " + gridDate);
+							isTimecardDayValid = false;
+						}
+					} 
 				}
 
 				if (Helper.getClientType() == "COMMERCIAL" || Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
