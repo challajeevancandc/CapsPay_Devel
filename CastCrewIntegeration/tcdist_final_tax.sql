@@ -276,14 +276,16 @@ INSERT INTO dbo.ps_eor_tax_final
              ssn,
              tax_type_id,
              amount_calculated_on,
-             amount)
+             amount,
+		   state)
 SELECT tcRowNumber,
        timecardheaderid,
        occupationId,
        ssn,
        taxTypeId,
        correct_amount_calculated_on,
-       correct_tax
+       correct_tax,
+	  work_state
 FROM   #tmp_eor_tax_fed
 UNION ALL 
 SELECT tcRowNumber,
@@ -292,7 +294,8 @@ SELECT tcRowNumber,
        ssn,
        taxTypeId,
        correct_amount_calculated_on,
-       correct_tax
+       correct_tax,
+	  work_state
 FROM   #tmp_eor_tax_state
 ;
 
@@ -341,8 +344,9 @@ INSERT INTO dbo.tcdist
 SELECT DISTINCT t1.tc_row_number                           AS timecard_number,
                 CASE WHEN tmap.cc_tax_code IS NOT NULL THEN tmap.cc_tax_code 
 				 WHEN pt.tax_type LIKE '%EIT%' THEN 'PAPSD' 
-				 WHEN pt.tax_type LIKE '%LST%' THEN 'PALST'
-				 ELSE pt.tax_type END AS pay_code,
+				 WHEN pt.tax_type LIKE '%LST%' THEN 'LSTVAR'
+				 WHEN pt.Tax_Type_Id = 9069 THEN CONCAT(t1.state, 'FUTA')
+				 ELSE null END AS pay_code,
                 NULL                                       AS date_worked,
                 t1.Amount_Calculated_On                    AS unlimited_basis,
                 t1.Amount_Calculated_On                    AS units,
@@ -378,8 +382,8 @@ SELECT DISTINCT t1.tc_row_number                           AS timecard_number,
                 NULL                                       AS supplemental,
                 0                                          AS ufringe_line,
                 NULL                                       AS vendor_id,
-                NULL                                       AS clc_sub_div_type,
-                NULL                                       AS clc_sub_div_code,
+                CASE WHEN pt.tax_type LIKE '%EIT%' THEN 'PSD' ELSE NULL END  AS clc_sub_div_type,
+                pt.Psd_Code                                       AS clc_sub_div_code,
                 3                                          AS user_order,
                 0                                          AS in_use
 FROM   ps_eor_tax_final t1
@@ -420,14 +424,16 @@ INSERT INTO dbo.ps_eor_tax_final
              ssn,
              tax_type_id,
              amount_calculated_on,
-             amount)
+             amount,
+		   state)
 SELECT tcRowNumber,
        timecardheaderid,
        occupationId,
        ssn,
        taxTypeId,
        correct_amount_billed_on,
-       correct_tax
+       correct_tax,
+	  work_state
 FROM   #tmp_billing_tax_fed
 UNION ALL 
 SELECT tcRowNumber,
@@ -436,7 +442,8 @@ SELECT tcRowNumber,
        ssn,
        taxTypeId,
        correct_amount_billed_on,
-       correct_tax
+       correct_tax,
+	  work_state
 FROM   #tmp_billing_tax_state
 ;
 
@@ -485,8 +492,9 @@ INSERT INTO dbo.tcdist
 SELECT DISTINCT t1.tc_row_number                           AS timecard_number,
                 CASE WHEN tmap.cc_tax_code IS NOT NULL THEN tmap.cc_tax_code 
 				 WHEN pt.tax_type LIKE '%EIT%' THEN 'PAPSD' 
-				 WHEN pt.tax_type LIKE '%LST%' THEN 'PALST'
-				 ELSE pt.tax_type END AS pay_code,
+				 WHEN pt.tax_type LIKE '%LST%' THEN 'LSTVAR'
+				 WHEN pt.Tax_Type_Id = 9069 THEN CONCAT(t1.state, 'FUTA')
+				 ELSE null END AS pay_code,
                 NULL                                       AS date_worked,
                 t1.Amount_Calculated_On                    AS unlimited_basis,
                 t1.Amount_Calculated_On                    AS units,
@@ -522,8 +530,8 @@ SELECT DISTINCT t1.tc_row_number                           AS timecard_number,
                 NULL                                       AS supplemental,
                 0                                          AS ufringe_line,
                 NULL                                       AS vendor_id,
-                NULL                                       AS clc_sub_div_type,
-                NULL                                       AS clc_sub_div_code,
+                CASE WHEN pt.tax_type LIKE '%EIT%' THEN 'PSD' ELSE NULL END AS clc_sub_div_type,
+                pt.Psd_Code                                       AS clc_sub_div_code,
                 4                                          AS user_order,
                 0                                          AS in_use
 FROM   ps_eor_tax_final t1

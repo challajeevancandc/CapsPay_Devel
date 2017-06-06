@@ -1,5 +1,3 @@
-
-
 IF Object_id('tempdb..#zz_tcdist_gross') IS NOT NULL
   DROP TABLE #zz_tcdist_gross;
 
