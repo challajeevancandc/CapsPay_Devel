@@ -85,7 +85,7 @@ AS
                  emp_m.last_name,
                  emp_m.first_name,
                  emp_m.middle_initial,
-                 concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name) AS payee,
+                 IIF(emp.Employee_type_id = 2, Concat(Isnull(Loc_corp.Corp_name,''),' /FSO ',emp_m.First_name, ' ', emp_m.Middle_initial, ' ', emp_m.Last_name), Concat(emp_m.First_name, ' ', emp_m.Middle_initial, ' ', emp_m.Last_name)) AS payee,
                  emp_addr_res.eor_employee_address_id,
                  emp_addr_mail.eor_employee_address_id,
                  emp_w4_fed.eor_employee_w4_fed_id,
@@ -119,7 +119,8 @@ AS
                                                                   AND emp_addr_mail.is_deleted = 0
 													 AND emp_addr_mail.Effective_Date = (SELECT MAX(addr2.Effective_Date) 
 																FROM CapsPay.Eo_Eor_Employee_Address addr2 WHERE addr2.Is_Latest = 1  AND addr2.Addr_Type = 'M'
-																    AND addr2.Eor_Employee_Id = emp.Eor_Employee_Id)
+																    AND addr2.Eor_Employee_Id = emp.Eor_Employee_Id) 
+	  LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND loc_corp.Is_Deleted = 0
 
       LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.eor_employee_id = emp.eor_employee_id
                                                               AND emp_w4_fed.is_latest = 1
