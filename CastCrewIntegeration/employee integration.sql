@@ -49,7 +49,7 @@ SELECT DISTINCT CASE
                 Upper(padd.state) AS HOME_STATE,
                 NULL AS HOME_CITY,
                 CASE
-                  WHEN padd.city = 'PA' THEN 'PSD'
+                  WHEN padd.state = 'PA' THEN 'PSD'
                   ELSE NULL
                 END AS HOME_SUB_DIV_TYP,
                 padd.psd_code AS HOME_SUB_DIV_COD,

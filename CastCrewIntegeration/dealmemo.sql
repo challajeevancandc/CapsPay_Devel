@@ -1,7 +1,5 @@
 DELETE FROM dbo.dealmemo;
 
--- 14278
-
 -- 14193
 
 IF Object_id('tempdb..#zz_deal_memo') IS NOT NULL
