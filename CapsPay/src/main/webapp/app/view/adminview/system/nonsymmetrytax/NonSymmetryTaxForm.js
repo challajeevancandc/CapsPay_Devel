@@ -56,12 +56,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					xtype : 'container',
 
 					layout : {
-						type : 'hbox'// ,
-					// align : 'stretch'
+						type : 'hbox'
 					},
-					items : [/*
-								 * { xtype : 'customtextfield', fieldLabel : 'currentTaxTypeId', reference : 'currentTaxTypeId', name : 'currentTaxTypeId', hidden : true },
-								 */{
+					items : [{
 						xtype : 'combo',
 						selectOnFocus : true,
 						valueField : 'taxTypeId',
@@ -113,18 +110,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						fieldLabel : 'Effective Date',
 						name : 'effectiveDate'
 					}]
-				},
-
-				{
+				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'EOR',
 					maxWidth : 215,
 					valueField : 'eorId',
-					// forceSelection : true,
 					displayField : 'corpCode',
 					queryMode : 'local',
-					// reference : 'cmbEorList',
 					bind : {
 						store : '{eorList}'
 					},
@@ -147,15 +140,12 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				items : [{
 					xtype : 'container',
 					layout : {
-						type : 'hbox'// ,
-					// align : 'stretch'
+						type : 'hbox'
 					},
 					defaults : {
 						labelWidth : 150
 					},
-					items : [/*
-								 * { xtype : 'customtextfield', fieldLabel : 'currentTaxTypeToReplaceId', reference : 'currentTaxTypeToReplaceId', name : 'currentTaxTypeToReplaceId', hidden : true },
-								 */{
+					items : [{
 						xtype : 'combo',
 						selectOnFocus : true,
 						valueField : 'taxTypeId',
@@ -206,12 +196,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 		}, {
 			xtype : 'container',
 			border : false,
-			// title: 'ItemSelector Test',
 			maxWidth : 930,
-			// bodyPadding: 10,
 			height : 180,
 			layout : 'fit',
-
 			items : [{
 				xtype : 'itemselector',
 				submitValue : false,
@@ -236,14 +223,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				displayField : 'clientName',
 				valueField : 'clientId',
 				name : 'clientId',
-				// allowBlank: false,
 				msgTarget : 'side',
 				fromTitle : 'Unselected Client List',
 				toTitle : 'Selected Client List'
 			}]
-		},
-
-		{
+		}, {
 			xtype : 'container',
 			layout : {
 				type : 'column'
@@ -252,6 +236,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				columnWidth : 0.50,
 				xtype : 'container',
 				maxWidth : 450,
+				margin : '10 0 0 0',
 				layout : {
 					type : 'vbox',
 					pack : 'start',
@@ -261,16 +246,22 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					labelWidth : 130
 				},
 				items : [{
-					xtype : 'checkbox',
-					inputValue : 1,
-					uncheckedValue : 0,
-					fieldLabel : 'All Employee Types Except Corps',
-					labelWidth : 130,
-					reference : 'cbAllEmployeeTypesExceptCorps',
-					name : 'isAllEmployeeTypesExceptCorporation',
-					listeners : {
-						change : 'isAllEmployeeTypesExceptCorporationChecked'
-					}
+					xtype : 'combo',
+//					selectOnFocus : true,
+					valueField : 'employeeTypeId',
+					displayField : 'employeeTypeDescription',
+					queryMode : 'local',
+					bind : {
+						store : '{employeeTypelist}'
+					},
+					fieldLabel : 'Employee Type',
+					listConfig : {
+						minWidth : 450
+					},
+					editable : false,
+					multiSelect : true,
+					reference : 'employeeTypeCmb',
+					name : 'employeeTypeId'
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -285,7 +276,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					displayField : 'calcByDescription',
 					queryMode : 'local',
 					maxWidth : 215,
-					// forceSelection : true,
 					name : 'calculateBy'
 				}, {
 					xtype : 'customnumberfield',
@@ -296,9 +286,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					name : 'taxRate'
 				}, {
 					xtype : 'container',
+					margin : '5 0 0 0',
 					layout : {
-						type : 'column'// ,
-					// align : 'stretch'
+						type : 'column'
 					},
 					items : [{
 						columnWidth : 0.50,
@@ -316,7 +306,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 							fieldLabel : 'Is Based on Location',
 							name : 'isBasedOnLocation'
 						}]
-
 					}, {
 						columnWidth : 0.50,
 						xtype : 'container',
@@ -333,7 +322,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 							fieldLabel : 'Is Credit FWT',
 							name : 'isCreditFWT'
 						}]
-
 					}]
 				}]
 			}, {
@@ -345,7 +333,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					type : 'column',
 					pack : 'start'
 				},
-
 				items : [{
 					columnWidth : 0.50,
 					xtype : 'container',
@@ -358,26 +345,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						labelWidth : 150
 					},
 					items : [{
-						xtype : 'combo',
-						selectOnFocus : true,
-						valueField : 'employeeTypeId',
-						displayField : 'employeeTypeDescription',
-						queryMode : 'local',
-						bind : {
-							store : '{employeeTypelist}',
-							disabled : '{cbAllEmployeeTypesExceptCorps.checked}'
-						},
-						fieldLabel : 'Employee Type',
-						listConfig : {
-							minWidth : 400
-						},
-						reference : 'employeeTypeCmb',
-						name : 'employeeTypeId'
+						xtype : 'displayfield',
+						style : 'visibility : hidden;',
+						fieldLabel : 'Blank'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Calc On',
-						margin : '5 0 0 0',
 						listConfig : {
 							minWidth : 200
 						},
@@ -387,15 +361,12 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						valueField : 'calcOnValue',
 						displayField : 'calcOnDescription',
 						queryMode : 'local',
-						// forceSelection : true,
 						name : 'calculateOn'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Country',
 						forceSelection : true,
-						margin : '5 0 0 0',
-						// allowBlank : false,
 						listConfig : {
 							minWidth : 200
 						},
@@ -416,7 +387,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						fieldLabel : 'Is EOR Tax',
-						margin : '5 0 0 0',
 						name : 'isEorTax'
 					}]
 				}, {
@@ -456,14 +426,12 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 							minWidth : 200
 						},
 						selectOnFocus : true,
-						margin : '5 0 0 0',
 						fieldLabel : 'Exclude Workers Comp',
 						name : 'excludeWorkersCompensationTypeCode'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'State',
-						margin : '5 0 0 0',
 						bind : {
 							store : '{stateComboList}'
 						},
@@ -476,21 +444,16 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						queryMode : 'local',
 						reference : 'cmbState',
 						name : 'state'
-					// allowBlank : false
 					}, {
 						xtype : 'checkbox',
 						inputValue : 1,
 						uncheckedValue : 0,
-						margin : '5 0 0 0',
 						fieldLabel : 'Is Billing Tax',
 						name : 'isBillingTax'
 					}]
 				}]
 			}]
-
-		},
-
-		{
+		}, {
 			xtype : 'container',
 			layout : {
 				type : 'column'
@@ -659,8 +622,18 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 			name : 'updateCount'
 		}]
 	},
+	{
+		xtype : 'form',
+		border : false,
+		reference : 'nonSymmetryTaxEmployeeTypeForm',
+		items : [{
+			xtype : 'customtextfield',
+			fieldLabel : 'nonSymmetryTaxEmployeeType Id',
+			name : 'nonSymmetryTaxEmployeeTypeId',
+			hidden : true
+		}]
+	},
 	// //////////////////////item 3 end ////////////////////////////////////////////
-
 	{
 		xtype : 'container',
 		layout : 'hbox',
@@ -682,8 +655,5 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		}]
-	}
-
-	]
-
+	}]
 });

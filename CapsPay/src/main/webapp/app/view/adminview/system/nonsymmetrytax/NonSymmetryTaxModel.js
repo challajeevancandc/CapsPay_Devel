@@ -414,10 +414,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel', {
 				"state" : "YT",
 				"iso" : "CA",
 				"name" : "YUKON"
-			}
-
-			// ...
-			]
+			}]
 		}
 	}
 

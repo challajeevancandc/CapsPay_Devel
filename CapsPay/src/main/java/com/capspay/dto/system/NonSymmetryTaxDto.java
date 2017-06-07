@@ -15,6 +15,7 @@ public class NonSymmetryTaxDto implements Serializable {
 	private Integer eorId;
 	private Integer isAllEmployeeTypesExceptCorporation;
 	private Integer employeeTypeId;
+	private String employeeTypeIdList;
 	private String effectiveDate;
 	private String calculateOn;
 	private String calculateBy;
@@ -63,6 +64,7 @@ public class NonSymmetryTaxDto implements Serializable {
 	private String employeeType;
 	private String userId;
 
+	private List<NonSymmetryTaxEmployeeTypeDto> nonSymmetryTaxEmployeeTypeDtoList;
 	private List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList;
 
 	public Integer getNonSymmetryTaxId() {
@@ -112,6 +114,14 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	public void setEmployeeTypeId(Integer employeeTypeId) {
 		this.employeeTypeId = employeeTypeId;
+	}
+
+	public String getEmployeeTypeIdList() {
+		return employeeTypeIdList;
+	}
+
+	public void setEmployeeTypeIdList(String employeeTypeIdList) {
+		this.employeeTypeIdList = employeeTypeIdList;
 	}
 
 	public String getEffectiveDate() {
@@ -466,6 +476,14 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public List<NonSymmetryTaxEmployeeTypeDto> getNonSymmetryTaxEmployeeTypeDtoList() {
+		return nonSymmetryTaxEmployeeTypeDtoList;
+	}
+
+	public void setNonSymmetryTaxEmployeeTypeDtoList(List<NonSymmetryTaxEmployeeTypeDto> nonSymmetryTaxEmployeeTypeDtoList) {
+		this.nonSymmetryTaxEmployeeTypeDtoList = nonSymmetryTaxEmployeeTypeDtoList;
 	}
 
 	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientDtoList() {
