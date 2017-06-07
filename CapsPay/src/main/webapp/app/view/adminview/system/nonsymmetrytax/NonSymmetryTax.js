@@ -40,7 +40,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		}, {
 			text : 'Effective Date',
 			dataIndex : 'effectiveDate',
-			// renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			width : 150,
 			filterField : true
 		}, {
@@ -72,13 +71,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			dataIndex : 'clientName',
 			width : 200,
 			filterField : true
-		}, {
-			text : 'Except Corp',
-			dataIndex : 'isAllEmployeeTypesExceptCorporation',
-			filterField : {
-				xtype : 'combobox',
-				store : [['=0', '0'], ['=1', '1']]
-			}
 		}, {
 			text : 'Employee Type',
 			dataIndex : 'employeeType',
@@ -117,9 +109,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			dataIndex : 'calculateOn',
 			width : 80,
 			filterField : true
-		},
-
-		{
+		}, {
 			text : 'Base D',
 			dataIndex : 'wageBaseDay',
 			hidden : true,
@@ -159,9 +149,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			dataIndex : 'wageBaseAnnual',
 			hidden : true,
 			width : 80
-		},
-
-		{
+		}, {
 			text : 'Location Based',
 			dataIndex : 'isBasedOnLocation',
 			width : 120,
@@ -182,9 +170,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			dataIndex : 'state',
 			width : 80,
 			filterField : true
-		},
-
-		{
+		}, {
 			text : 'Worker Comp',
 			dataIndex : 'workersCompensationTypeCode',
 			width : 120
@@ -192,9 +178,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			text : 'Exclude Worker Comp',
 			dataIndex : 'excludeWorkersCompensationTypeCode',
 			width : 180
-		},
-
-		{
+		}, {
 			text : 'deleted',
 			dataIndex : 'deleted',
 			hidden : true,
@@ -233,9 +217,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		header : false,
 		permissionType : 'NonSymmetryTax',
 		reference : 'nonSymmetryTaxForm'
-	}
-
-	],
+	}],
 	listeners : {
 		afterrender : 'afterViewRender'
 	}

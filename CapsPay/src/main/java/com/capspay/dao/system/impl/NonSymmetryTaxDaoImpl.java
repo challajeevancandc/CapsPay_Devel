@@ -19,6 +19,7 @@ import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.model.system.NonSymmetryTax;
 import com.capspay.model.system.NonSymmetryTaxClient;
+import com.capspay.model.system.NonSymmetryTaxEmployeeType;
 
 /**
  * @author apuppala
@@ -57,6 +58,15 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
 	}
 
 	@Override
+	public void deleteNonSymmetryTaxEmployeeTypeListForTax(final Integer nonSymmetryTaxId, Integer updateUser) {
+		logger.info("NonSymmetryTaxDaoImpl -> deleteNonSymmetryTaxEmployeeTypeListForTax");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("nonSymmetryTaxId", nonSymmetryTaxId);
+		param.put("updateUser", updateUser);
+		sessionTemplate.update("nonSymmetryTaxSqlMap.deleteNonSymmetryTaxEmployeeTypeListForTax",param);
+	}
+	
+	@Override
 	public void deleteNonSymmetryTaxClientListForTax(final Integer nonSymmetryTaxId, Integer updateUser) {
 		logger.info("NonSymmetryTaxDaoImpl -> deleteNonSymmetryTaxClientListForTax");
 		Map<String, Object> param = new HashMap<String, Object>();
@@ -70,6 +80,13 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
 		logger.info("NonSymmetryTaxDaoImpl -> saveNonSymmetryTaxClient");
 		nonSymmetryTaxClient = entityManager.merge(nonSymmetryTaxClient);
 		return nonSymmetryTaxClient;
+	}
+	
+	@Override
+	public NonSymmetryTaxEmployeeType saveNonSymmetryTaxEmployeeType(NonSymmetryTaxEmployeeType nonSymmetryTaxEmployeeType) {
+		logger.info("NonSymmetryTaxDaoImpl -> saveNonSymmetryTaxEmployeeType");
+		nonSymmetryTaxEmployeeType = entityManager.merge(nonSymmetryTaxEmployeeType);
+		return nonSymmetryTaxEmployeeType;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

@@ -6,6 +6,7 @@ import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.model.system.NonSymmetryTax;
 import com.capspay.model.system.NonSymmetryTaxClient;
+import com.capspay.model.system.NonSymmetryTaxEmployeeType;
 
 public interface NonSymmetryTaxDao {
 
@@ -15,7 +16,11 @@ public interface NonSymmetryTaxDao {
 
 	NonSymmetryTax saveOrUpdateNonSymmetryTax(NonSymmetryTax nonSymmetryTax);
 
+	void deleteNonSymmetryTaxEmployeeTypeListForTax(Integer nonSymmetryTaxId,Integer updateUser);
+	
 	void deleteNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId,Integer updateUser);
 
 	NonSymmetryTaxClient saveNonSymmetryTaxClient(NonSymmetryTaxClient nonSymmetryTaxClient);
+	
+	NonSymmetryTaxEmployeeType saveNonSymmetryTaxEmployeeType(NonSymmetryTaxEmployeeType nonSymmetryTaxEmployeeType);
 }

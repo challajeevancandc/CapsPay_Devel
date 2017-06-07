@@ -30,12 +30,6 @@ public class NonSymmetryTax implements Serializable {
 	
 	@Column(name = "Eor_Id") 
 	private Integer eorId;
-	 
-	@Column(name = "Is_All_Employee_Types_Except_Corps")
-	private Integer isAllEmployeeTypesExceptCorporation;
-
-	@Column(name = "Employee_Type_Id")
-	private Integer employeeTypeId;
 
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
@@ -175,23 +169,6 @@ public class NonSymmetryTax implements Serializable {
 
 	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
-	}
-
-	public Integer getIsAllEmployeeTypesExceptCorporation() {
-		return isAllEmployeeTypesExceptCorporation;
-	}
-
-	public void setIsAllEmployeeTypesExceptCorporation(
-			Integer isAllEmployeeTypesExceptCorporation) {
-		this.isAllEmployeeTypesExceptCorporation = isAllEmployeeTypesExceptCorporation;
-	}
-
-	public Integer getEmployeeTypeId() {
-		return employeeTypeId;
-	}
-
-	public void setEmployeeTypeId(Integer employeeTypeId) {
-		this.employeeTypeId = employeeTypeId;
 	}
 
 	public String getEffectiveDate() {
