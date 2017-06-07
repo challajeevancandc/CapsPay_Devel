@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.6620000000000017"/>
-	<property name="ireport.x" value="335"/>
-	<property name="ireport.y" value="608"/>
+	<property name="ireport.x" value="421"/>
+	<property name="ireport.y" value="0"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -41,11 +41,11 @@
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pBatch_from" class="java.lang.Long">
 		<parameterDescription><![CDATA[pa_batch.idBatch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pBatch_to" class="java.lang.Long">
 		<parameterDescription><![CDATA[pa_batch.idBatch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -412,6 +412,15 @@ $F{remit_Country} + "<br>" +
 	<variable name="invoiceReportTotal" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{amount}]]></variableExpression>
 	</variable>
+	<variable name="report_page_header3" class="java.lang.String" resetType="None">
+		<variableExpression><![CDATA[(
+ "Effective immediately, please direct all remittances to:"+"<br>" +
+"CAPS (A Cast & Crew Entertainment Services Company)" + "<br>" +
+"2300 Empire Ave., 5th Floor" + "<br>" +
+"Burbank, CA 91504" + "<br>" +
+"Attn: Accounts Receivable"
+)]]></variableExpression>
+	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
 		<groupHeader>
@@ -637,7 +646,7 @@ $F{remit_Country} + "<br>" +
 						<font fontName="Arial" size="8" isBold="true" isUnderline="false"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{ReportTotal} == null ? $V{invoiceReportTotal}: $V{ReportTotal} ]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{ReportTotal} == null ? $V{invoiceReportTotal}: $V{ReportTotal}]]></textFieldExpression>
 				</textField>
 				<line>
 					<reportElement uuid="4f22e0d1-1797-4807-ba6f-0fb1fdecd0cc" key="line-21" x="53" y="28" width="503" height="1" forecolor="#999999">
@@ -768,7 +777,7 @@ $F{remit_Country} + "<br>" +
 				<textFieldExpression><![CDATA[$F{invoice_title}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="958722e1-b779-4d2c-8628-fdbfd94348dd" stretchType="RelativeToTallestObject" x="499" y="49" width="57" height="92" forecolor="#666666"/>
+				<reportElement uuid="958722e1-b779-4d2c-8628-fdbfd94348dd" stretchType="RelativeToTallestObject" x="499" y="49" width="57" height="30" forecolor="#666666"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
@@ -827,7 +836,7 @@ $F{remit_Country} + "<br>" +
 				<text><![CDATA[Bill To:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="ac963e48-4310-4069-960f-4dd765717bf5" x="115" y="79" width="379" height="62" forecolor="#000000"/>
+				<reportElement uuid="ac963e48-4310-4069-960f-4dd765717bf5" x="115" y="79" width="187" height="62" forecolor="#000000"/>
 				<textElement verticalAlignment="Top" markup="html">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
@@ -853,6 +862,15 @@ $F{remit_Country} + "<br>" +
 					<font fontName="Arial" size="12"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="cd16825e-5f1d-4644-8449-0110f5c0a8e8" x="302" y="79" width="264" height="62">
+					<printWhenExpression><![CDATA[$F{Process_Center_Name}.equals( "LA OFFICE" )]]></printWhenExpression>
+				</reportElement>
+				<textElement markup="html">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{report_page_header3}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageHeader>

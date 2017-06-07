@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="288"/>
+	<property name="ireport.y" value="0"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -41,11 +41,11 @@
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pBatch_from" class="java.lang.Long">
 		<parameterDescription><![CDATA[pa_batch.idBatch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pBatch_to" class="java.lang.Long">
 		<parameterDescription><![CDATA[pa_batch.idBatch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -405,6 +405,15 @@ $F{remit_Country} + "<br>" +
 	<variable name="AMcustomer" class="java.lang.String" resetType="Group" resetGroup="G1">
 		<variableExpression><![CDATA[$F{am_customer_num}]]></variableExpression>
 		<initialValueExpression><![CDATA[$F{am_customer_num}]]></initialValueExpression>
+	</variable>
+	<variable name="report_page_header3" class="java.lang.String" resetType="None">
+		<variableExpression><![CDATA[(
+ "Effective immediately, please direct all remittances to:"+"<br>" +
+"CAPS (A Cast & Crew Entertainment Services Company)" + "<br>" +
+"2300 Empire Ave., 5th Floor" + "<br>" +
+"Burbank, CA 91504" + "<br>" +
+"Attn: Accounts Receivable"
+)]]></variableExpression>
 	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
@@ -874,7 +883,7 @@ $F{remit_Country} + "<br>" +
 				<textFieldExpression><![CDATA[$F{invoice_title}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="88035440-bdf3-4b15-a9e1-ac063e6fafd9" stretchType="RelativeToTallestObject" x="499" y="49" width="57" height="92" forecolor="#666666"/>
+				<reportElement uuid="88035440-bdf3-4b15-a9e1-ac063e6fafd9" stretchType="RelativeToTallestObject" x="499" y="49" width="57" height="30" forecolor="#666666"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
@@ -933,7 +942,7 @@ $F{remit_Country} + "<br>" +
 				<text><![CDATA[Bill To:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="8d1f7e1c-a914-494b-a1b0-7674f85e4c78" x="115" y="79" width="379" height="62" forecolor="#000000"/>
+				<reportElement uuid="8d1f7e1c-a914-494b-a1b0-7674f85e4c78" x="115" y="79" width="187" height="62" forecolor="#000000"/>
 				<textElement verticalAlignment="Top" markup="html">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
@@ -959,6 +968,15 @@ $F{remit_Country} + "<br>" +
 					<font fontName="Arial" size="12"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="7e9c0834-a57c-4520-9076-7fbc9aeb9a39" x="302" y="79" width="254" height="62">
+					<printWhenExpression><![CDATA[$F{Process_Center_Name}.equals("LA OFFICE")]]></printWhenExpression>
+				</reportElement>
+				<textElement markup="html">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{report_page_header3}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageHeader>
