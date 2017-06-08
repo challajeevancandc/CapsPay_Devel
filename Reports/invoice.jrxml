@@ -409,7 +409,7 @@ $F{remit_Country} + "<br>" +
 	<variable name="report_page_header3" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[(
  "Effective immediately, please direct all remittances to:"+"<br>" +
-"CAPS (A Cast & Crew Entertainment Services Company)" + "<br>" +
+"CAPS (A Cast & Crew Entertainment Company)" + "<br>" +
 "2300 Empire Ave., 5th Floor" + "<br>" +
 "Burbank, CA 91504" + "<br>" +
 "Attn: Accounts Receivable"
