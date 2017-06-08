@@ -68,6 +68,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Date achDebitApprovedDate;
 	private int achDebitApprovedBy;
 	private int isCodAchClient;
+	private int isCodAchProject;
 	private String achDebitApprovedByUser;
 	private int achDebitNotes;
 
@@ -485,6 +486,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setIsCodAchClient(int isCodAchClient) {
 		this.isCodAchClient = isCodAchClient;
+	}
+
+	public int getIsCodAchProject() {
+		return isCodAchProject;
+	}
+
+	public void setIsCodAchProject(int isCodAchProject) {
+		this.isCodAchProject = isCodAchProject;
 	}
 
 	public String getAchDebitApprovedByUser() {

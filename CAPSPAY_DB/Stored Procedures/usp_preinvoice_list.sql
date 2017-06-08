@@ -333,6 +333,7 @@ AS
 					 ig.ACH_Debit_Approve_By AS achDebitApprovedBy,
 					 ach_user.User_Id AS achDebitApprovedByUser,
 					 ISNULL(client_ach.isCodAchClient, 0) AS isCodAchClient,
+					 ISNULL(proj_ach.isCodAchProject, 0) AS isCodAchProject,
 					 IIF(igachnotes.Num_of_notes>0,1,0) AS achDebitNotes
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
@@ -355,7 +356,18 @@ AS
 				    WHERE   invg.is_deleted = 0
 						  AND cl.credit_terms = 'COD ACH'
 				    ) client_ach ON client_ach.clientId = ig.Client_Id
-		  
+
+		  LEFT JOIN ( SELECT     DISTINCT
+						  cp.Project_Id AS projectId,
+						  1 AS isCodAchProject
+				    FROM    Capspay.Pr_Invoice_Group invg
+						  INNER JOIN #tmp_ig_list igl ON invg.invoice_group_id = igl.invoice_group_id
+						  INNER JOIN Capspay.Cl_Project cp ON cp.Project_Id = invg.Project_Id
+											 AND cp.is_deleted = 0
+				    WHERE   invg.is_deleted = 0
+						  AND cp.credit_terms = 'COD ACH'
+				    ) proj_ach ON proj_ach.projectId = ig.Project_Id
+
           INNER JOIN      Capspay.Ax_Office ofc ON Ofc.office_id = ISNULL(Ig.invoice_office_id, Ig.office_id)
           LEFT OUTER JOIN Capspay.Sys_Security_User usr ON Usr.security_user_id = Ig.updated_by
 		LEFT OUTER JOIN Capspay.Sys_Security_User ach_user ON ach_user.security_user_id = ig.ACH_Debit_Approve_By

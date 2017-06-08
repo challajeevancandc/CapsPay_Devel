@@ -61,21 +61,21 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var approvedDate = me.lookupReference('approvedDate');
 				var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit", null);
 				var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval", null);
-				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+				if (isAchDebitAuth && (invoiceGroupData.isCodAchClient == 1 || invoiceGroupData.isCodAchProject == 1) && invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
 					achDebitBtn.enable();
 				} else {
 					achDebitBtn.disable();
 				}
 
-				if (isAchDebitApprovedAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit == 1 && invoiceGroupData.isAchDebitApproved != 1) {
+				if (isAchDebitApprovedAuth && (invoiceGroupData.isCodAchClient == 1 || invoiceGroupData.isCodAchProject == 1) && invoiceGroupData.isAchDebit == 1 && invoiceGroupData.isAchDebitApproved != 1) {
 					achDebitApprovedBtn.enable();
 				} else {
 					achDebitApprovedBtn.disable();
 				}
 
-				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+				if (isAchDebitAuth && (invoiceGroupData.isCodAchClient == 1 || invoiceGroupData.isCodAchProject == 1) && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
 					achDebitNoteBtn.enable();
-				} else if (isAchDebitApprovedAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+				} else if (isAchDebitApprovedAuth && (invoiceGroupData.isCodAchClient == 1 || invoiceGroupData.isCodAchProject == 1) && invoiceGroupData.isAchDebit == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
 					achDebitNoteBtn.enable();
 				} else {
 					achDebitNoteBtn.disable();
