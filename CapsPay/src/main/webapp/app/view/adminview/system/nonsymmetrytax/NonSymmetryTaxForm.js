@@ -247,7 +247,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				},
 				items : [{
 					xtype : 'combo',
-//					selectOnFocus : true,
+					selectOnFocus : true,
 					valueField : 'employeeTypeId',
 					displayField : 'employeeTypeDescription',
 					queryMode : 'local',
@@ -258,10 +258,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					listConfig : {
 						minWidth : 450
 					},
-					editable : false,
 					multiSelect : true,
 					reference : 'employeeTypeCmb',
-					name : 'employeeTypeId'
+					name : 'employeeTypeId',
+					listConfig : {
+						minWidth : 430,
+						getInnerTpl : function() {
+							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {employeeTypeDescription} </div>';
+						}
+					}
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
