@@ -187,6 +187,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// timecardGross.setPayType(PAY_TYPE_REG);
 			timecardGross.setMultiplier(new BigDecimal(100));
 			// Find hourly rate & worked hours
+
 			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
 				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
 				workedHours = guaranteeHours;
@@ -241,7 +242,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setUpdateCount(0);
 			timecardGross.setHourlyScaleRate(BigDecimal.ZERO);
 			timecardGross.setBenefitHourlyScaleRate(BigDecimal.ZERO);
-			timecardGross.setSickTimeHours(BigDecimal.ZERO);
 			timecardGross.setIsOverrideSickTimeHours(0);
 			timecardGross.setIsHideRate(0);
 			timecardGross.setDayNumber(1);
@@ -249,7 +249,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardDay.setGridDayNumber(1);
 				timecardDay.setGridConsecutiveDay(1);
 			}
-			timecardGross.setSickTimeHours(new BigDecimal(8));
+			timecardGross.setSickTimeHours(workedHours);
 
 			ArrayList<TimecardGrossDto> timeCardGrossList = new ArrayList<TimecardGrossDto>();
 			timeCardGrossList.add(timecardGross);
@@ -2023,10 +2023,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		String dayOfWeek = EMPTY_STRING;
 		String dayNumber = EMPTY_STRING;
 
-		CrewTimecardDayDto prevTcd = null;
-		if (i > 0) {
-			prevTcd = crewTimecardDto.getTimecardDayList().get(i - 1);
-		}
 		if (isDownDay) {
 			workStatus = TC_STATUS_DOWN;
 		} else {
