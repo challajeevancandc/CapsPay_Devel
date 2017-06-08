@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,// Helper.getDefaultPageSize(),
+			pageSize : 200,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
 			proxy : {
