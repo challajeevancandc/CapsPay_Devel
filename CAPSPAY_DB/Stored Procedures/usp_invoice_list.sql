@@ -1,12 +1,10 @@
 SET Ansi_nulls ON
-
 Go
 
 SET Quoted_identifier ON
-
 Go
 
-CREATE  PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
+CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
                                               @P_Invoice_Group_Id BIGINT,
                                               @P_Invoice_Num      BIGINT,
                                               @P_Batch_Id         BIGINT,
@@ -532,8 +530,7 @@ AS
                     Ig.Ach_debit_approve_date AS Achdebitapproveddate,
                     Ig.Ach_debit_approve_by AS Achdebitapprovedby,
                     Ach_user.User_id AS Achdebitapprovedbyuser,
-					isnull(Client_ach.Iscodachclient, 0) AS Iscodachclient,
-					ISNULL(isCodAchProject, 0) AS isCodAchProject, 
+					ISNULL(client_ach.isCodAchClient, 0) AS isCodAchClient,						
 					IIF(Igachnotes.Num_of_notes>0,1,0) AS Achdebitnotes
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
@@ -546,26 +543,19 @@ AS
                                                           AND Proj.Is_deleted = 0
                     INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
                                                        AND Cl.Is_deleted = 0
-                    LEFT JOIN ( SELECT     DISTINCT
-                                        Cl.Client_id AS Clientid,
-                                        1 AS Iscodachclient
-                                FROM    Capspay.Pr_invoice_group invg
-                                        INNER JOIN #tmp_ig_list igl ON Invg.Invoice_group_id = Igl.Invoice_group_id
-                                        INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Invg.Client_id
-                                                              AND Cl.Is_deleted = 0
-                                WHERE   Invg.Is_deleted = 0
-                                        AND Cl.Credit_terms = 'COD ACH'
-                              ) client_ach ON Client_ach.Clientid = Ig.Client_id
-
-					LEFT JOIN ( SELECT     DISTINCT
-										cp.Project_Id AS projectId,
-										1 AS isCodAchProject
-								FROM    Capspay.Pr_invoice_group invg
-										INNER JOIN #tmp_ig_list igl ON Invg.Invoice_group_id = Igl.Invoice_group_id
-										INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = invg.Project_Id AND cp.Is_Deleted = 0
-								WHERE   Invg.Is_deleted = 0
-										AND cp.Credit_terms = 'COD ACH'
-								) proj_ach ON proj_ach.projectId = ig.Project_Id
+				LEFT JOIN ( SELECT     DISTINCT
+					   cl.Client_Id AS clientId, invg.Project_Id AS projectId,
+					   1 AS isCodAchClient
+				    FROM    Capspay.Pr_Invoice_Group invg
+				    INNER JOIN #tmp_ig_list igl ON invg.invoice_group_id = igl.invoice_group_id
+				    INNER JOIN Capspay.Cl_Client cl ON cl.client_id = invg.client_id
+									   AND cl.is_deleted = 0
+				    INNER JOIN Capspay.Cl_Project cp ON cp.Project_Id = invg.Project_Id
+									   AND cp.is_deleted = 0
+				    WHERE   invg.is_deleted = 0
+					   AND (cp.credit_terms = 'COD ACH' OR 
+						  (COALESCE(cp.Credit_Terms, '') = '' AND cl.credit_terms = 'COD ACH'))
+				) client_ach ON client_ach.clientId = ig.Client_Id AND ig.Project_Id = client_ach.projectId
 
                     INNER JOIN Capspay.Ax_office ofc ON Ofc.Office_id = isnull(Ig.Invoice_office_id,
                                                               Ig.Office_id)
