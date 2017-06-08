@@ -712,9 +712,9 @@ AS
                 STUFF((SELECT DISTINCT
                               concat(',', bank_no)
                        FROM   Capspay.Aa_Bank a2
-                       WHERE  a2.bank_id = COALESCE(MAX(Ps_Payment.bank_id), MAX(Pr_Invoice_Group.bank_id), MAX(Pr_Invoice_Group.bank_dd_id))
+                       WHERE  a2.bank_id = ISNULL(MAX(Pr_Invoice_Group.bank_id), MAX(Pr_Invoice_Group.bank_dd_id))
                        FOR Xml Path ('')), 1, 1, '') AS bank_number,
-                MIN(Ps_Payment.check_number) AS check_number,
+                MIN(ps.check_number) AS check_number,
                 CAST(#stt_Garnishments.pay_sheet_pay_date AS VARCHAR(50)) AS check_date,
                 #stt_Garnishments.eor_employee_ssn AS employee_number,
                 #stt_Garnishments.eor_employee_last_name AS last_name,
@@ -849,11 +849,11 @@ AS
                                              AND vendor2.is_deleted = 0
       LEFT JOIN Capspay.Pr_Vendor garnish_vendor ON garnish_vendor.pr_vendor_id = Eo_Eor_Employee_Garnishment.pr_vendor_id
                                                     AND garnish_vendor.is_deleted = 0
-      LEFT JOIN Capspay.Ps_Payment ON Ps_Payment.pay_sheet_id = #stt_Garnishments.idpay_sheet
-                                      AND Ps_Payment.is_deleted = 0
+      LEFT JOIN Capspay.Ps_pay_sheet ps ON ps.Pay_sheet_id=#stt_garnishments.Idpay_sheet AND ps.Is_deleted = 0
+
       LEFT JOIN Capspay.Pr_Invoice_Group ON Pr_Invoice_Group.invoice_group_id = #stt_Garnishments.idinvoice_group
                                             AND Pr_Invoice_Group.is_deleted = 0
-      LEFT JOIN Capspay.Aa_Bank ON Aa_Bank.bank_id = COALESCE(Ps_Payment.bank_id, Pr_Invoice_Group.bank_id, Pr_Invoice_Group.bank_dd_id)
+      LEFT JOIN Capspay.Aa_Bank ON Aa_Bank.bank_id = ISNULL( Pr_Invoice_Group.bank_id, Pr_Invoice_Group.bank_dd_id)
                                    AND Aa_Bank.is_deleted = 0
       LEFT JOIN Capspay.Aa_Eor ON Aa_Eor.eor_id = #stt_Garnishments.ideor
                                   AND Aa_Eor.is_deleted = 0
