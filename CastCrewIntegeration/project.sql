@@ -4,270 +4,274 @@ DELETE FROM dbo.project;
 IF Object_id('tempdb..#zz_project') IS NOT NULL
   DROP TABLE #zz_project;
 
-SELECT DISTINCT cl.cc_prodco                                                                                                                  AS production_comp,
-                cl.client_name                                                                                                                AS clientName,
-                proj.CC_Project                                                                                                               AS project_number,
-                UPPER(LEFT(Replace(proj.proj_name, '&', 'AND'), 40))                                                                              AS title,
-                'NONE'                                                                                                                        AS fringe_table_id,/*we do not have any mapping as such*/
-                CONCAT(cl.cc_prodco, CapsPay.lpad(proj.CC_Project, 4, '0'))                                                                                                                          AS agreement_number,/*no clue what this field is*/
-                '1GENERAL'                                                                                                                    AS fee_schedule,/*no clue what this field is*/
-                'STD'                                                                                                                         AS inv_form_code,/*no clue what this field is*/
-                NULL                                                                                                                          AS standard_reports,/*this we can not directly add by looking at rate group, needs to understand and match report group first and then here*/
-                ''                                                                                                                            AS std_reports_text,/*this we can not directly add by looking at rate group, needs to understand and match report group first and then here*/
-                NULL                                                                                                                          AS fax_number,
-                NULL                                                                                                                          AS edit_reports,/*this we can not directly add by looking at rate group, needs to understand and match report group first and then here*/
-                ''                                                                                                                            AS edit_reports_txt,/*this we can not directly add by looking at rate group, needs to understand and match report group first and then here*/
-                'N'                                                                                                                          AS fax_edit_reports,
-                NULL                                                                                                                          AS production_code,/*i have added case when based on distinct values remaining i left it as it is*/
-                NULL                                                                                                                          AS client_prod_num,
-                NULL                                                                                                                          AS last_episode_id,
-                'TOUR'                                                                                                                        AS production_type,/*i have added case when based on distinct values remaining i left it as it is*/
-                ''                                                                                                                            AS market_remarks,
-                ''                                                                                                                            AS handling_inst,
-                ''                                                                                                                            AS data_entry_inst,
-                ''                                                                                                                            AS ar_remarks,
-                ''                                                                                                                            AS coord_remarks,
-                'PR'                                                                                                                          AS type_of_service,
-                NULL                                                                                                                          AS pre_prod_date,/*i don't think we have track of pre and psot prod dates for any project in caps pay*/
+SELECT DISTINCT cl.cc_prodco AS production_comp,
+                cl.client_name AS clientName,
+                proj.CC_Project AS project_number,
+                Upper(LEFT(Replace(proj.proj_name, '&', 'AND'), 40)) AS title,
+                'NONE' AS fringe_table_id,
+                Concat(cl.cc_prodco, CapsPay.Lpad(proj.CC_Project, 4, '0')) AS agreement_number,
+                '1GENERAL' AS fee_schedule,
+                'STD' AS inv_form_code,
+                NULL AS standard_reports,
+                '' AS std_reports_text,
+                NULL AS fax_number,
+                NULL AS edit_reports,
+                '' AS edit_reports_txt,
+                'N' AS fax_edit_reports,
+                NULL AS production_code,
+                NULL AS client_prod_num,
+                NULL AS last_episode_id,
+                'TOUR' AS production_type,
+                '' AS market_remarks,
+                '' AS handling_inst,
+                '' AS data_entry_inst,
+                '' AS ar_remarks,
+                '' AS coord_remarks,
+                'PR' AS type_of_service,
+                NULL AS pre_prod_date,
                 CASE
-                  WHEN proj.principal_photo_start_date IS NOT NULL THEN Upper(Format(proj.principal_photo_start_date, 'MM/dd/yyyy'))
+                  WHEN proj.principal_photo_start_date IS NOT NULL THEN 
+				UPPER(Format(proj.principal_photo_start_date, 'MM/dd/yyyy'))
                   ELSE NULL
-                END                                                                                                                           AS photography_date,
-                NULL                                                                                                                          AS post_prod_date,/*i don't think we have track of pre and psot prod dates for any project in caps pay*/
-                NULL                                                                                                                          AS completion_date,
-                NULL                                                                                                                          AS paymaster,/*need to understand what this field is, is this gonna be client billing contact?*/
-                COALESCE(proj.credit_terms, cl.Credit_Terms)                                                                                                            AS payment_terms,
-                NULL                                                                                                                          AS attention,
-                UPPER(Concat(COALESCE(pcbc.contact_last_name, cbc.contact_last_name), ' ', COALESCE(pcbc.contact_first_name, cbc.contact_first_name))) AS ar_contact,
-                NULL                                                                                                                          AS ar_phone_number,/*need to understand what this field is,*/
-                NULL                                                                                                                          AS ar_fax_number,/*need to understand what this field is,*/
-                'N'                                                                                                                           AS negative_pickup,
-                NULL                                                                                                                          AS studio,/*we do not have information what the studio is*/
-                NULL                                                                                                                          AS studio_city,/*we do not have information what the studio is*/
-                NULL                                                                                                                          AS shoot_location,/*location not at project level*/
-                NULL                                                                                                                          AS advertiser,
-                NULL                                                                                                                          AS ad_agency,
-                NULL                                                                                                                          AS ad_product,
-                NULL                                                                                                                          AS picture_number,
-                NULL                                                                                                                          AS profit_center,
-                NULL                                                                                                                          AS account_mask,
-                NULL                                                                                                                          AS allow_payroll,
-                'N'                                                                                                                           AS accrue_vacation,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS accrue_holiday,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS accrue_vh_nonaff,
-                NULL                                                                                                                          AS require_days,
-                'N'                                                                                                                           AS collapse_ser,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS collapse_loc,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS collapse_set,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS collapse_ins,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS collapse_free,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS collapse_free2,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS collapse_free3,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS collapse_free4,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS collapse_free5,
-                NULL                                                                                                                          AS collapse_free6,
-                NULL                                                                                                                          AS collapse_free7,
-                NULL                                                                                                                          AS collapse_free8,
-                'Y'                                                                                                                           AS collapse_dt_wrkd,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS must_key_ser,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS must_key_loc,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS must_key_set,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS must_key_ins,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS must_key_free,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS must_key_free2,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS must_key_free3,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS must_key_free4,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS must_key_free5,
-                NULL                                                                                                                          AS must_key_free6,
-                NULL                                                                                                                          AS must_key_free7,
-                NULL                                                                                                                          AS must_key_free8,
-                'N'                                                                                                                           AS must_key_dt_wrkd,/*added default value from field F(column D in spread sheet)*/
-                'Y'                                                                                                                           AS must_key_account,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS series_digits,
-                NULL                                                                                                                          AS location_digits,
-                NULL                                                                                                                          AS set_digits,
-                NULL                                                                                                                          AS ins_digits,
-                NULL                                                                                                                          AS ff_digits,
-                NULL                                                                                                                          AS ff2_digits,
-                NULL                                                                                                                          AS ff3_digits,
-                NULL                                                                                                                          AS ff4_digits,
-                'N'                                                                                                                           AS use_rec_rate,
-                NULL                                                                                                                          AS afm_contract,
-                NULL                                                                                                                          AS budget_high_low,/*distinct values are "H" and "L", need to come up with the limits and add a case when based on budget type*/
-                NULL                                                                                                                          AS tier_code,
-                NULL                                                                                                                          AS project_length,/*as we do not have project start and end date with time stamp, so this can be null from caps pay*/
-                'N'                                                                                                                           AS media_type,/*not sure how to map*/
+                END AS photography_date,
+                NULL AS post_prod_date,
+                NULL AS completion_date,
+                NULL AS paymaster,
+                CASE
+                  WHEN COALESCE(proj.credit_terms, '') != '' THEN proj.credit_terms
+                  ELSE cl.Credit_Terms
+                END AS payment_terms,
+                NULL AS attention,
+                Upper(Concat(COALESCE(pcbc.contact_last_name, cbc.contact_last_name), ' ', COALESCE(pcbc.contact_first_name, cbc.contact_first_name))) AS ar_contact,
+                NULL AS ar_phone_number,
+                NULL AS ar_fax_number,
+                'N' AS negative_pickup,
+                NULL AS studio,
+                NULL AS studio_city,
+                NULL AS shoot_location,
+                NULL AS advertiser,
+                NULL AS ad_agency,
+                NULL AS ad_product,
+                NULL AS picture_number,
+                NULL AS profit_center,
+                NULL AS account_mask,
+                NULL AS allow_payroll,
+                'N' AS accrue_vacation,
+                'N' AS accrue_holiday,
+                NULL AS accrue_vh_nonaff,
+                NULL AS require_days,
+                'N' AS collapse_ser,
+                'N' AS collapse_loc,
+                'N' AS collapse_set,
+                'N' AS collapse_ins,
+                'N' AS collapse_free,
+                'N' AS collapse_free2,
+                'N' AS collapse_free3,
+                'N' AS collapse_free4,
+                NULL AS collapse_free5,
+                NULL AS collapse_free6,
+                NULL AS collapse_free7,
+                NULL AS collapse_free8,
+                'Y' AS collapse_dt_wrkd,
+                'N' AS must_key_ser,
+                'N' AS must_key_loc,
+                'N' AS must_key_set,
+                'N' AS must_key_ins,
+                'N' AS must_key_free,
+                'N' AS must_key_free2,
+                'N' AS must_key_free3,
+                'N' AS must_key_free4,
+                NULL AS must_key_free5,
+                NULL AS must_key_free6,
+                NULL AS must_key_free7,
+                NULL AS must_key_free8,
+                'N' AS must_key_dt_wrkd,
+                'Y' AS must_key_account,
+                NULL AS series_digits,
+                NULL AS location_digits,
+                NULL AS set_digits,
+                NULL AS ins_digits,
+                NULL AS ff_digits,
+                NULL AS ff2_digits,
+                NULL AS ff3_digits,
+                NULL AS ff4_digits,
+                'N' AS use_rec_rate,
+                NULL AS afm_contract,
+                NULL AS budget_high_low,
+                NULL AS tier_code,
+                NULL AS project_length,
+                'N' AS media_type,
                 CASE
                   WHEN proj.is_active = 1 THEN 'A'
                   ELSE 'C'
-                END                                                                                                                           AS project_status,/*marking all the inactive as complete*/
-                'N'                                                                                                                           AS wci_self_only,/*added default value from field F(column D in spread sheet)*/
-                'Y'                                                                                                                           AS allow_work_dues,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS check_desc,
-                NULL                                                                                                                          AS clntpay_code,
-                NULL                                                                                                                          AS reports_to,
-                NULL                                                                                                                          AS ar_cust_number,/*need to understand what this field is*/
-                NULL                                                                                                                          AS old_cust_number,/*need to understand what this field is*/
-                NULL                                                                                                                          AS new_cust_number,/*need to understand what this field is*/
-                NULL                                                                                                                          AS old_client,
-                NULL                                                                                                                          AS old_job,
-                'N'                                                                                                                           AS use_res_state,
-                NULL                                                                                                                          AS show_master_id,
-                NULL                                                                                                                          AS bank_code,
-                'N'                                                                                                                           AS must_key_episode,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS budget,
-                UPPER(COALESCE(pcbc.Addr_Line_1, cbc.Addr_Line_1))                                                                                   AS address_line_1,/*client billing contact details?*/
-                UPPER(COALESCE(pcbc.Addr_Line_2, cbc.Addr_Line_2))                                                                                   AS address_line_2,/*client billing contact details?*/
-                NULL                                                                                                                          AS address_line_3,/*client billing contact details?*/
-                NULL                                                                                                                          AS address_line_4,/*client billing contact details?*/
-                UPPER(COALESCE(pcbc.City, cbc.City))                                                                                                 AS city,/*client billing contact details?*/
-                NULL                                                                                                                          AS county_code,/*client billing contact details?*/
-                UPPER(COALESCE(pcbc.State, cbc.State))                                                                                               AS state,
-                UPPER(COALESCE(pcbc.Zip, cbc.Zip))                                                                                                   AS zip_code,/*client billing contact details?*/
-                COALESCE(pcbc.Phone1, cbc.Phone1)                                                                                             AS phone_number,/*client billing contact details?*/
-                NULL                                                                                                                          AS studio_type,
-                NULL                                                                                                                          AS combine_checks,
-                NULL                                                                                                                          AS resid_agreement,
-                NULL                                                                                                                          AS pslone_agreement,
-                NULL                                                                                                                          AS work_comp_policy,
-                NULL                                                                                                                          AS gen_liab_exp_dt,
-                NULL                                                                                                                          AS gen_liab_eff_dt,
-                NULL                                                                                                                          AS sales_type,
-                NULL                                                                                                                          AS episode_default,
-                NULL                                                                                                                          AS signatory_entity,
-                NULL                                                                                                                          AS native_currency,
-                NULL                                                                                                                          AS conversion_rate,
-                NULL                                                                                                                          AS account_prefix,
-                NULL                                                                                                                          AS account_suffix,
-                NULL                                                                                                                          AS pr_cost_percent,
-                NULL                                                                                                                          AS pen_cost_percent,
-                NULL                                                                                                                          AS handling_percent,
-                NULL                                                                                                                          AS handling_flat,
-                NULL                                                                                                                          AS handling_freq,
-                NULL                                                                                                                          AS initial_market,
-                NULL                                                                                                                          AS pre_approved_by,
-                NULL                                                                                                                          AS pre_approved_dt,
-                ''                                                                                                                            AS urgent_remarks,
-                6                                                                                                                             AS check_num_digits,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS show_budget_code,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS interface_corps,/*added default value from field F(column D in spread sheet)*/
-                'Y'                                                                                                                           AS stuff_checks,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS fox_backlot,
-                'N'                                                                                                                           AS collapse_episode,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS no_clps_ep_basis,
-                NULL                                                                                                                          AS box_rental_basis,
-                NULL                                                                                                                          AS supervisor_basis,
-                NULL                                                                                                                          AS supervisor_ovtyp,
-                'Y'                                                                                                                           AS print_hours,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS direct_deposit,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS dd_delivery_meth,
-                NULL                                                                                                                          AS self_insured,
-                'Y'                                                                                                                           AS print_prdco_name,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS sat_week_ending,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS normal_pay_day,
-                'S'                                                                                                                           AS copy_episode_id,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS prnt_episode_num,/*added default value from field F(column D in spread sheet)*/
-                'N'                                                                                                                           AS charge_flat_rate,/*added default value from field F(column D in spread sheet)*/
-                'Y'                                                                                                                           AS interface_accrue,/*added default value from field F(column D in spread sheet)*/
-                'Y'                                                                                                                          AS gets_use_notice,
-                NULL                                                                                                                          AS email_address,
-                'N'                                                                                                                          AS requires_job_num,
-                'N'                                                                                                                          AS requires_po_num,
-                'N'                                                                                                                          AS requires_est_num,
-                NULL                                                                                                                          AS aicp_budget,
-                NULL                                                                                                                          AS shoot_days,
-                NULL                                                                                                                          AS num_of_episodes,
-                NULL                                                                                                                          AS distributor,
-                NULL                                                                                                                          AS compl_bond_cmpny,
-                NULL                                                                                                                          AS payroll_types,
-                NULL                                                                                                                          AS number_of_minors,
-                NULL                                                                                                                          AS requires_trust,
-                ''                                                                                                                            AS stunts_descript,
-                NULL                                                                                                                          AS foreign_location,
-                NULL                                                                                                                          AS date_of_qa,
-                NULL                                                                                                                          AS qa_login_name,
-                NULL                                                                                                                          AS approved_by,
-                NULL                                                                                                                          AS date_approved,
-                NULL                                                                                                                          AS psl_cost,
-                NULL                                                                                                                          AS psl_terms,
-                NULL                                                                                                                          AS send_forms,
-                NULL                                                                                                                          AS date_forms_sent,
-                ''                                                                                                                            AS deal_entry_rmks,
-                NULL                                                                                                                          AS division_code,
-                NULL                                                                                                                          AS union_office_cty,
-                NULL                                                                                                                          AS union_office_st,
-                NULL                                                                                                                          AS must_key_season,
-                NULL                                                                                                                          AS default_season,
+                END AS project_status,
+                'N' AS wci_self_only,
+                'Y' AS allow_work_dues,
+                NULL AS check_desc,
+                NULL AS clntpay_code,
+                NULL AS reports_to,
+                NULL AS ar_cust_number,
+                NULL AS old_cust_number,
+                NULL AS new_cust_number,
+                NULL AS old_client,
+                NULL AS old_job,
+                'N' AS use_res_state,
+                NULL AS show_master_id,
+                NULL AS bank_code,
+                'N' AS must_key_episode,
+                NULL AS budget,
+                Upper(COALESCE(pcbc.Addr_Line_1, cbc.Addr_Line_1)) AS address_line_1,
+                Upper(COALESCE(pcbc.Addr_Line_2, cbc.Addr_Line_2)) AS address_line_2,
+                NULL AS address_line_3,
+                NULL AS address_line_4,
+                Upper(COALESCE(pcbc.City, cbc.City)) AS city,
+                NULL AS county_code,
+                Upper(COALESCE(pcbc.State, cbc.State)) AS state,
+                Upper(COALESCE(pcbc.Zip, cbc.Zip)) AS zip_code,
+                COALESCE(pcbc.Phone1, cbc.Phone1) AS phone_number,
+                NULL AS studio_type,
+                NULL AS combine_checks,
+                NULL AS resid_agreement,
+                NULL AS pslone_agreement,
+                NULL AS work_comp_policy,
+                NULL AS gen_liab_exp_dt,
+                NULL AS gen_liab_eff_dt,
+                NULL AS sales_type,
+                NULL AS episode_default,
+                NULL AS signatory_entity,
+                NULL AS native_currency,
+                NULL AS conversion_rate,
+                NULL AS account_prefix,
+                NULL AS account_suffix,
+                NULL AS pr_cost_percent,
+                NULL AS pen_cost_percent,
+                NULL AS handling_percent,
+                NULL AS handling_flat,
+                NULL AS handling_freq,
+                NULL AS initial_market,
+                NULL AS pre_approved_by,
+                NULL AS pre_approved_dt,
+                '' AS urgent_remarks,
+                6 AS check_num_digits,
+                'N' AS show_budget_code,
+                'N' AS interface_corps,
+                'Y' AS stuff_checks,
+                NULL AS fox_backlot,
+                'N' AS collapse_episode,
+                NULL AS no_clps_ep_basis,
+                NULL AS box_rental_basis,
+                NULL AS supervisor_basis,
+                NULL AS supervisor_ovtyp,
+                'Y' AS print_hours,
+                'N' AS direct_deposit,
+                NULL AS dd_delivery_meth,
+                NULL AS self_insured,
+                'Y' AS print_prdco_name,
+                'N' AS sat_week_ending,
+                NULL AS normal_pay_day,
+                'S' AS copy_episode_id,
+                'N' AS prnt_episode_num,
+                'N' AS charge_flat_rate,
+                'Y' AS interface_accrue,
+                'Y' AS gets_use_notice,
+                NULL AS email_address,
+                'N' AS requires_job_num,
+                'N' AS requires_po_num,
+                'N' AS requires_est_num,
+                NULL AS aicp_budget,
+                NULL AS shoot_days,
+                NULL AS num_of_episodes,
+                NULL AS distributor,
+                NULL AS compl_bond_cmpny,
+                NULL AS payroll_types,
+                NULL AS number_of_minors,
+                NULL AS requires_trust,
+                '' AS stunts_descript,
+                NULL AS foreign_location,
+                NULL AS date_of_qa,
+                NULL AS qa_login_name,
+                NULL AS approved_by,
+                NULL AS date_approved,
+                NULL AS psl_cost,
+                NULL AS psl_terms,
+                NULL AS send_forms,
+                NULL AS date_forms_sent,
+                '' AS deal_entry_rmks,
+                NULL AS division_code,
+                NULL AS union_office_cty,
+                NULL AS union_office_st,
+                NULL AS must_key_season,
+                NULL AS default_season,
                 CASE
                   WHEN liv_dt.last_inv_date IS NOT NULL THEN Upper(Format(liv_dt.last_inv_date, 'MM/dd/yyyy'))
                   ELSE NULL
-                END                                                                                                                           AS last_inv_date,
-                'N'                                                                                                                           AS print_std_rpts,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS billing_office,
-                NULL                                                                                                                          AS billing_company,
-                NULL                                                                                                                          AS print_location,
-                NULL                                                                                                                          AS dirdep_count,
-                NULL                                                                                                                          AS dirdep_amount,
-                NULL                                                                                                                          AS use_reciprocity,
-                1                                                                                                                             AS show_free_field,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS carry_to_next_yr,
-                NULL                                                                                                                          AS checks_signed,
-                NULL                                                                                                                          AS disney_studio_pr,
-                NULL                                                                                                                          AS incl_in_invwrks,
-                NULL                                                                                                                          AS always_ded_trust,
-                'N'                                                                                                                           AS arl_staff_pyrl,
-                NULL                                                                                                                          AS poet_output,
-                NULL                                                                                                                          AS wci_talent_dga,
-                NULL                                                                                                                          AS default_due_date,
-                NULL                                                                                                                          AS intf_size_limit,
-                NULL                                                                                                                          AS comb_attachments,
-                NULL                                                                                                                          AS one_mail_per_inv,
-                NULL                                                                                                                          AS override_jbdsc,
-                NULL                                                                                                                          AS on_site_checks,
-                'N'                                                                                                                           AS auto_terminate,
-                NULL                                                                                                                          AS project_id,
-                NULL                                                                                                                          AS otp_exempt,
-                NULL                                                                                                                          AS vcom_wbselement,
-                NULL                                                                                                                          AS vcom_costcenter,
-                NULL                                                                                                                          AS vcom_string1,
-                NULL                                                                                                                          AS vcom_string2,
-                NULL                                                                                                                          AS wrk_sub_div_type,
-                NULL                                                                                                                          AS wrk_sub_div_code,
-                'NONE'                                                                                                                        AS dept_table_id,
-                NULL                                                                                                                          AS garn_start_date,
-                NULL                                                                                                                          AS garnish_pay_freq,
-                NULL                                                                                                                          AS hazardous_actvty,
-                NULL                                                                                                                          AS req_vcom_coding,
-                NULL                                                                                                                          AS fill_wage_acct,
-                NULL                                                                                                                          AS stha_basis_type,
-                NULL                                                                                                                          AS swha_basis_type,
-                NULL                                                                                                                          AS show_dates_wrkd,
-                NULL                                                                                                                          AS show_vac_accrual,
-                NULL                                                                                                                          AS show_hol_accrual,
-                NULL                                                                                                                          AS show_sck_accrual,
-                NULL                                                                                                                          AS use_ccia_address,
-                NULL                                                                                                                          AS forty_hour_week,
-                NULL                                                                                                                          AS print_prenotes,
-                NULL                                                                                                                          AS loanout_tax_okay,
-                NULL                                                                                                                          AS calc_supp_wci,
-                NULL                                                                                                                          AS print_priority,
-                NULL                                                                                                                          AS ser_report_width,
-                NULL                                                                                                                          AS loc_report_width,
-                NULL                                                                                                                          AS set_report_width,
-                NULL                                                                                                                          AS ins_report_width,
-                NULL                                                                                                                          AS ff1_report_width,
-                NULL                                                                                                                          AS ff2_report_width,
-                NULL                                                                                                                          AS ff3_report_width,
-                NULL                                                                                                                          AS ff4_report_width,
-                NULL                                                                                                                          AS labor_relations,
+                END AS last_inv_date,
+                'N' AS print_std_rpts,
+                NULL AS billing_office,
+                NULL AS billing_company,
+                NULL AS print_location,
+                NULL AS dirdep_count,
+                NULL AS dirdep_amount,
+                NULL AS use_reciprocity,
+                1 AS show_free_field,
+                NULL AS carry_to_next_yr,
+                NULL AS checks_signed,
+                NULL AS disney_studio_pr,
+                NULL AS incl_in_invwrks,
+                NULL AS always_ded_trust,
+                'N' AS arl_staff_pyrl,
+                NULL AS poet_output,
+                NULL AS wci_talent_dga,
+                NULL AS default_due_date,
+                NULL AS intf_size_limit,
+                NULL AS comb_attachments,
+                NULL AS one_mail_per_inv,
+                NULL AS override_jbdsc,
+                NULL AS on_site_checks,
+                'N' AS auto_terminate,
+                NULL AS project_id,
+                NULL AS otp_exempt,
+                NULL AS vcom_wbselement,
+                NULL AS vcom_costcenter,
+                NULL AS vcom_string1,
+                NULL AS vcom_string2,
+                NULL AS wrk_sub_div_type,
+                NULL AS wrk_sub_div_code,
+                'NONE' AS dept_table_id,
+                NULL AS garn_start_date,
+                NULL AS garnish_pay_freq,
+                NULL AS hazardous_actvty,
+                NULL AS req_vcom_coding,
+                NULL AS fill_wage_acct,
+                NULL AS stha_basis_type,
+                NULL AS swha_basis_type,
+                NULL AS show_dates_wrkd,
+                NULL AS show_vac_accrual,
+                NULL AS show_hol_accrual,
+                NULL AS show_sck_accrual,
+                NULL AS use_ccia_address,
+                NULL AS forty_hour_week,
+                NULL AS print_prenotes,
+                NULL AS loanout_tax_okay,
+                NULL AS calc_supp_wci,
+                NULL AS print_priority,
+                NULL AS ser_report_width,
+                NULL AS loc_report_width,
+                NULL AS set_report_width,
+                NULL AS ins_report_width,
+                NULL AS ff1_report_width,
+                NULL AS ff2_report_width,
+                NULL AS ff3_report_width,
+                NULL AS ff4_report_width,
+                NULL AS labor_relations,
                 CASE
                   WHEN cl.Eor_Id = 3 THEN 3
                   ELSE NULL
-                END                                                                                                                           AS special_options,
-                'caps'                                                                                                                        AS entry_login_name,
-                Upper(Format(proj.updated_on, 'MM/dd/yyyy'))                                                                                   AS DATE_ENTERED,
-                Upper(Format(proj.updated_on, 'hh:mm'))                                                                                       AS TIME_ENTERED,
-                0			                                                                                                                             AS in_use
+                END AS special_options,
+                'caps' AS entry_login_name,
+                Upper(Format(proj.updated_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
+                Upper(Format(proj.updated_on, 'hh:mm')) AS TIME_ENTERED,
+                0 AS in_use
 INTO   #zz_project
 FROM   Capspay.Cl_Project proj
        JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
@@ -291,14 +295,7 @@ FROM   Capspay.Cl_Project proj
 WHERE  proj.is_deleted = 0
        AND cl.Eor_Id = 3
        AND proj.CC_Project IS NOT NULL
-	 --  AND cl.Client_Id = 9040
 
-       -- AND Len(COALESCE(cbc.Addr_Line_2, '')) <= 30
-       -- AND Len(COALESCE(cbc.Addr_Line_1, '')) <= 30
-
--- AND Len(COALESCE(Concat(COALESCE(pcbc.contact_last_name, cbc.contact_last_name), ' ', COALESCE(pcbc.contact_last_name, cbc.contact_last_name)), '')) <= 30
---AND Len(COALESCE(pcbc.Addr_Line_2, '')) <= 30
---    AND Len(COALESCE(pcbc.Addr_Line_1, '')) <= 30
 INSERT INTO dbo.project
             (production_comp,
              project_number,
@@ -803,27 +800,5 @@ SELECT production_comp,
        time_entered,
        in_use
 FROM   #zz_project
-ORDER BY production_comp, project_number;
-
---SELECT  cl.Client_Name, cp.Proj_Name, proj_cat.Project_Category FROM CapsPay.Cl_Project cp
---INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
---LEFT JOIN Capspay.Cl_Project_Category proj_cat ON proj_cat.project_category_id = cp.project_category_id
---                                                         AND proj_cat.is_deleted = 0
---WHERE cp.Is_Deleted = 0 AND cl.Is_Deleted = 0
---AND cl.Eor_Id = 3
---AND proj_cat.Project_Category  LIKE 'MUS%'
---SELECT t1.production_comp,
---       t1.clientName AS client_name,
---       t1.project_number,
---       t1.title      AS project_name
---FROM   #zz_project t1
---WHERE  t1.title LIKE 'RNR POR - 7005-226-87'
---ORDER  BY t1.clientName; 
---update project
---set agreement_number = (select agreement_number from prodco where prodco.production_comp = project.production_comp)
-
-
---SELECT * FROM #zz_project t1
---WHERE  Len(ar_contact) <= 30
---AND LEN(t1.address_line_1) <= 30
--- WHERE t1.production_comp = 6449
+ORDER  BY production_comp,
+          project_number; 
