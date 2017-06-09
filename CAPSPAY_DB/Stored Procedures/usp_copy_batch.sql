@@ -729,7 +729,7 @@ AS
                             NULL AS Check_memo,
                             Tch.is_flagged,
                             NULL AS Is_cfwt_exempt,
-                            NULL AS Is_sick_time_accrual,
+                            tch.Is_Sick_Time_Accrual AS Is_sick_time_accrual,
                             Tch.timecard_type_id Timecard_type_id,
                             Tch.union_local_id,
                             Tch.prev_timecard_type_id AS Prev_timecard_type_id,
