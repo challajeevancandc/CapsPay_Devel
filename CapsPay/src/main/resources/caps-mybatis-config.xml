@@ -179,6 +179,7 @@
 		<mapper resource="mybatis/positivePayAutomationSqlMap.xml"/>
 		<mapper resource="mybatis/clientBankingInformationSqlMap.xml"/>
 		<mapper resource="mybatis/invoiceBalanceSqlMap.xml"/>
+		<mapper resource="mybatis/arachDebitSqlMap.xml"/>
 		
 	</mappers>
 	
