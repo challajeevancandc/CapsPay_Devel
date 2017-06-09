@@ -117,9 +117,6 @@ Ext.define('CapsPay.model.eor.Invoice', {
 		name : 'isCodAchClient',
 		type : 'int'
 	}, {
-		name : 'isCodAchProject',
-		type : 'int'
-	}, {
 		name : 'isAchDebitApproved',
 		type : 'int'
 	}, {
