@@ -1,12 +1,16 @@
---TRUNCATE TABLE dbo.emp_ssn;
+TRUNCATE TABLE dbo.emp_ssn;
 
---INSERT INTO dbo.emp_ssn
---        ( ssn )
---SELECT DISTINCT sheet.Ssn FROM  CapsPay.Ps_Pay_Sheet sheet
---INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
---WHERE sheet.Is_Deleted = 0 AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
---AND ig.Eor_Id = 3
---AND YEAR(ig.Pay_Date) IN (2016, 2017);
+INSERT INTO dbo.emp_ssn
+        ( ssn )
+SELECT DISTINCT emast.Ssn FROM  CapsPay.Ps_Pay_Sheet sheet
+INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id AND eo.Is_Deleted = 0
+INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id 
+AND emast.Is_Deleted = 0
+WHERE sheet.Is_Deleted = 0 AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
+AND ig.Eor_Id = 3
+AND YEAR(ig.Pay_Date) IN (2016, 2017)
+
 
 --employee
 TRUNCATE TABLE Dbo.Employee;

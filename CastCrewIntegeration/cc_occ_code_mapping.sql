@@ -190,7 +190,7 @@ INSERT INTO dbo.cc_occ_code_mapping VALUES('WRA', '+WRA', 'WARDROBE ASST');
 INSERT INTO dbo.cc_occ_code_mapping VALUES('WRSU', '+WRSU', 'WARDROBE SUPERVISOR');
 INSERT INTO dbo.cc_occ_code_mapping VALUES('WT-E', '+WTE', 'WRITER - EXEMPT');
 INSERT INTO dbo.cc_occ_code_mapping VALUES('WWF', '+WWF', 'WWF');
-INSERT INTO dbo.cc_occ_code_mapping VALUES  ('AUN-E- S', '+AUNES', 'AUDIO ENGINEER - EXEMPT (STAFF)');
+INSERT INTO dbo.cc_occ_code_mapping VALUES  ('AUN-E-S', '+AUNES', 'AUDIO ENGINEER - EXEMPT (STAFF)');
 INSERT INTO dbo.cc_occ_code_mapping VALUES  ('CEO-E-S', '+CEOES', 'CHIEF EXECUTIVE OFFICER - EXEMPT (STAFF)');
 INSERT INTO dbo.cc_occ_code_mapping VALUES  ('CTR', '+CTR', 'CONTRACTOR');
 INSERT INTO dbo.cc_occ_code_mapping VALUES  ('DIM', '+DIM', 'DIMMER BOARD');

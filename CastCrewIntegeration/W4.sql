@@ -55,6 +55,13 @@ FROM   #zz_w4;
 DELETE #zz_w4_final
 WHERE  rowid > 1;
 
+--DELETE dbo.w4
+--WHERE ssn = '102-50-8372' AND hire_date = '12/15/2013';
+
+--DELETE #zz_w4_final
+--WHERE ssn = '674-50-1276' AND MARITAL_STATUS = 'A'
+
+
 INSERT INTO dbo.w4
             (SSN,
              PAYROLL_COMPANY,
@@ -94,3 +101,10 @@ WHERE  ssn IN (SELECT ssn
                GROUP  BY ssn
                HAVING Count(1) > 1) 
 
+;
+
+--DELETE FROM dbo.w4
+--WHERE ssn = '102-50-8372' AND hire_date = '12/15/2013';
+
+--DELETE FROM dbo.w4
+--WHERE ssn = '674-50-1276' AND hire_date = '04/27/2013'

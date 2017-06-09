@@ -41,7 +41,10 @@ SELECT DISTINCT emp.ssn,
                 cp.cc_project                                                    AS project_number,
                 cp.project_id                                                    AS projectId,
                 NULL                                                             AS payroll_company,
-                tax_id_number,
+                CASE
+                  WHEN eoc.fed_id IS NOT NULL THEN Concat(Substring(eoc.fed_id, 0, 3), '-', Substring(eoc.fed_id, 3, Len(eoc.fed_id)))
+                  ELSE NULL
+                END AS tax_id_number,
                 NULL                                                             AS agent_number,
                 NULL                                                             AS address_number,
                 'NONE'                                                           AS pension_union_id,
@@ -165,6 +168,8 @@ FROM   CapsPay.Em_Project_Employee epe
        INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = occ.Schedule_Occupation_Id	 
 	  INNER JOIN #zz_caps_occupations t1 ON t1.Description = hso.Description AND t1.Occ_Code = hso.Occ_Code 
        LEFT JOIN cc_occ_code_mapping t3 ON t3.occ_code = hso.Occ_Code
+	  LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp eoc WITH (Nolock) ON eoc.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
+                                                                   AND eoc.is_deleted = 0
 WHERE  cl.Is_Deleted = 0
        AND cp.Is_Deleted = 0
        AND em.Is_Deleted = 0
