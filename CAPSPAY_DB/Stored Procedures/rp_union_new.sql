@@ -671,7 +671,6 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-                              AND tcg.is_pensionable = 1
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -808,7 +807,6 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      tcg.timecard_day_id IS NULL
-                              AND tcg.is_pensionable = 1
                               AND ig.eor_id = @P_Eor_Id
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -1221,7 +1219,6 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-                              AND tcg.is_pensionable = 1
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1356,7 +1353,6 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      tcg.timecard_day_id IS NULL
-                              AND tcg.is_pensionable = 1
                               AND ig.eor_id = @P_Eor_Id
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
