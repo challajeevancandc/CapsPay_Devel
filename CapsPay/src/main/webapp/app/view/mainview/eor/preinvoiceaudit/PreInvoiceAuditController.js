@@ -63,21 +63,21 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var approvedDate = me.lookupReference('approvedDate');
 		var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit",null);
 		var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval",null);
-		if (isAchDebitAuth && (selectedRecord.isCodAchClient == 1 || selectedRecord.isCodAchProject == 1) && selectedRecord.isAchDebit != 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
+		if (isAchDebitAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit != 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
 			achDebitBtn.enable();
 		} else {
 			achDebitBtn.disable();
 		}
 		
-		if (isAchDebitApprovedAuth && (selectedRecord.isCodAchClient == 1 || selectedRecord.isCodAchProject == 1) && selectedRecord.isAchDebit == 1 && selectedRecord.isAchDebitApproved != 1) {
+		if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.isAchDebitApproved != 1) {
 			achDebitApprovedBtn.enable();
 		} else {
 			achDebitApprovedBtn.disable();
 		}
 		
-		if (isAchDebitAuth && (selectedRecord.isCodAchClient == 1 || selectedRecord.isCodAchProject == 1) && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
+		if (isAchDebitAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
 			achDebitNoteBtn.enable();
-		} else if (isAchDebitApprovedAuth && (selectedRecord.isCodAchClient == 1 || selectedRecord.isCodAchProject == 1) && selectedRecord.isAchDebit == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED'){
+		} else if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED'){
 			achDebitNoteBtn.enable();
 		} else {
 			achDebitNoteBtn.disable();
