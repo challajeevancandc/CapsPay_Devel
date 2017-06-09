@@ -345,6 +345,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tcd = timecardDayList.get(i);
 			tcd.setGridIndex(i);
 			c.setTime(DateUtil.parseDate(tcd.getGridDate()));
+			CrewTimecardDayDto prvTcd = null;
+			
+			if (i > 0) {
+				prvTcd = timecardDayList.get(i - 1);
+			}
 			
 			if (dayNumber > 7 || (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK))) {
 				dayNumber = 0;
@@ -354,13 +359,16 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
 				htgDetails.setPrevious1xWeekWorkHours(BigDecimal.ZERO);
 				htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
+				
+				if (i > 0 && producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK) 
+						&& (StringUtils.isBlank(prvTcd.getWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(prvTcd.getWorkStatus()))) {
+					htgDetails.setHasPriorTcHours(0);
+				}
 			}
 			
 			int tempDayNumber = dayNumber;
-			CrewTimecardDayDto prvTcd = null;
-			if (i > 0) {
-				prvTcd = timecardDayList.get(i - 1);
-			}
+			
+
 			if (prvTcd != null && prvTcd.getGridDayNumber() == 0
 					&& ((TC_STATUS_TRAVEL.equalsIgnoreCase(prvTcd.getWorkStatus())
 							&& TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus()))
