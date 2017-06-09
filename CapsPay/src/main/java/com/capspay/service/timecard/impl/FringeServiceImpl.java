@@ -1942,7 +1942,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				else {
 						
 					//Assume 6 minutes (tenths), simply need to set scale for rounding
-					quantity = hours.setScale(2, RoundingMode.HALF_UP);
+					quantity = hours.setScale(1, RoundingMode.HALF_UP);
 					
 				}
 				
