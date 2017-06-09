@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var approvedDate = me.lookupReference('approvedDate');
 				var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit", null);
 				var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval", null);
-				if (isAchDebitAuth && (invoiceGroupData.isCodAchClient == 1 || invoiceGroupData.isCodAchProject == 1) && invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
 					achDebitBtn.enable();
 				} else {
 					achDebitBtn.disable();
