@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="arachDebitSqlMap">
+    
+    <select id="getARACHDebitInvoiceList" parameterType ="java.util.Map" resultType="com.capspay.dto.eor.ARACHDebitsDto">
+		EXEC Capspay.rp_ar_ach_debit_get_invoice_list #{clientId}, #{projectId}, #{invoiceGroupFrom}, #{invoiceGroupTo}, #{invoiceNumberFrom}, #{invoiceNumberTo}, #{invoiceDateFrom}, #{invoiceDateTo}, #{paymentDueDateFrom}, #{paymentDueDateTo}, #{creditTerms}, #{isPaymentOnHold}, #{isACHDebitSpecialRequirements}, #{eorId}, #{userId};	   
+    </select>
+
+</mapper>
