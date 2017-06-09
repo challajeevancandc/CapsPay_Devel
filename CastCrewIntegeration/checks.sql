@@ -90,8 +90,8 @@ SELECT DISTINCT ps.pay_sheet_id,
                 NULL AS CT_WITHHOLD_CODE,
                 NULL AS SPECIAL_OPTIONS,
                 'caps' AS ENTRY_LOGIN_NAME,
-                Upper(Format(pp.created_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
-                Upper(Format(pp.created_on, 'hh:mm')) AS TIME_ENTERED,
+                Upper(Format(ps.created_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
+                Upper(Format(ps.created_on, 'hh:mm')) AS TIME_ENTERED,
 			 emp_res_addr.city AS temp_city
 INTO   #tmp_checks
 FROM   Capspay.Ps_Payment pp

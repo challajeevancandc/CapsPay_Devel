@@ -9,7 +9,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 proj.CC_Project                                                                                                               AS project_number,
                 UPPER(LEFT(Replace(proj.proj_name, '&', 'AND'), 40))                                                                              AS title,
                 'NONE'                                                                                                                        AS fringe_table_id,/*we do not have any mapping as such*/
-                NULL                                                                                                                          AS agreement_number,/*no clue what this field is*/
+                CONCAT(cl.cc_prodco, CapsPay.lpad(proj.CC_Project, 4, '0'))                                                                                                                          AS agreement_number,/*no clue what this field is*/
                 '1GENERAL'                                                                                                                    AS fee_schedule,/*no clue what this field is*/
                 'STD'                                                                                                                         AS inv_form_code,/*no clue what this field is*/
                 NULL                                                                                                                          AS standard_reports,/*this we can not directly add by looking at rate group, needs to understand and match report group first and then here*/
@@ -17,7 +17,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 NULL                                                                                                                          AS fax_number,
                 NULL                                                                                                                          AS edit_reports,/*this we can not directly add by looking at rate group, needs to understand and match report group first and then here*/
                 ''                                                                                                                            AS edit_reports_txt,/*this we can not directly add by looking at rate group, needs to understand and match report group first and then here*/
-                NULL                                                                                                                          AS fax_edit_reports,
+                'N'                                                                                                                          AS fax_edit_reports,
                 NULL                                                                                                                          AS production_code,/*i have added case when based on distinct values remaining i left it as it is*/
                 NULL                                                                                                                          AS client_prod_num,
                 NULL                                                                                                                          AS last_episode_id,
@@ -36,7 +36,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 NULL                                                                                                                          AS post_prod_date,/*i don't think we have track of pre and psot prod dates for any project in caps pay*/
                 NULL                                                                                                                          AS completion_date,
                 NULL                                                                                                                          AS paymaster,/*need to understand what this field is, is this gonna be client billing contact?*/
-                proj.credit_terms                                                                                                             AS payment_terms,
+                COALESCE(proj.credit_terms, cl.Credit_Terms)                                                                                                            AS payment_terms,
                 NULL                                                                                                                          AS attention,
                 UPPER(Concat(COALESCE(pcbc.contact_last_name, cbc.contact_last_name), ' ', COALESCE(pcbc.contact_first_name, cbc.contact_first_name))) AS ar_contact,
                 NULL                                                                                                                          AS ar_phone_number,/*need to understand what this field is,*/
@@ -169,11 +169,11 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 'N'                                                                                                                           AS prnt_episode_num,/*added default value from field F(column D in spread sheet)*/
                 'N'                                                                                                                           AS charge_flat_rate,/*added default value from field F(column D in spread sheet)*/
                 'Y'                                                                                                                           AS interface_accrue,/*added default value from field F(column D in spread sheet)*/
-                NULL                                                                                                                          AS gets_use_notice,
+                'Y'                                                                                                                          AS gets_use_notice,
                 NULL                                                                                                                          AS email_address,
-                NULL                                                                                                                          AS requires_job_num,
-                NULL                                                                                                                          AS requires_po_num,
-                NULL                                                                                                                          AS requires_est_num,
+                'N'                                                                                                                          AS requires_job_num,
+                'N'                                                                                                                          AS requires_po_num,
+                'N'                                                                                                                          AS requires_est_num,
                 NULL                                                                                                                          AS aicp_budget,
                 NULL                                                                                                                          AS shoot_days,
                 NULL                                                                                                                          AS num_of_episodes,
@@ -267,7 +267,7 @@ SELECT DISTINCT cl.cc_prodco                                                    
                 'caps'                                                                                                                        AS entry_login_name,
                 Upper(Format(proj.updated_on, 'MM/dd/yyyy'))                                                                                   AS DATE_ENTERED,
                 Upper(Format(proj.updated_on, 'hh:mm'))                                                                                       AS TIME_ENTERED,
-                0                                                                                                                             AS in_use
+                0			                                                                                                                             AS in_use
 INTO   #zz_project
 FROM   Capspay.Cl_Project proj
        JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
