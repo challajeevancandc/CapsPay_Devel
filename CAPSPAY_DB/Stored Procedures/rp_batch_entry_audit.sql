@@ -635,7 +635,7 @@ AS
       SELECT gl.*,
              DENSE_RANK()
                OVER(
-                 PARTITION BY contract_id, union_id, location_id, occupation_id, work_start_date, work_end_date, pay_units, pay_type_id, pay_type, pay_type_code, pension_hours, pay_amount
+                 PARTITION BY contract_id, union_id, location_id, occupation_id, work_start_date, work_end_date, pay_type_id, pay_type, pay_type_code
                  ORDER BY grossid) AS dup_tc
       INTO   #tmp_gross_lines
       FROM   (SELECT     CONCAT('G', tcg.timecard_gross_id) AS grossId,
@@ -2798,7 +2798,7 @@ AS
              @V_Print_Params AS Params,
              DENSE_RANK()
                OVER(
-                 PARTITION BY contract_type, contract_name, union_id, loc_code, occ_description, cost_code, work_start_date, work_end_date, payment_type, pay_units, pay_amount, pension_hours,
+                 PARTITION BY contract_type, contract_name, union_id, loc_code, occ_description, cost_code, work_start_date, work_end_date, payment_type, 
                wcomp_type_code
                  ORDER BY timecard_header_id) AS dr,
              dup_tc
