@@ -279,6 +279,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public int runPreGtnByInvoiceGroupId(final Long invoiceGroupId, final Integer updateUser, int isFinalized) {
 		logger.info("GtnServiceImpl -> runPreGtnByInvoiceGroupId");
+		saveInvoiceLog(invoiceGroupId, updateUser, "PreGtn");
 		return preInvoiceAuditDao.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized);
 	}
 	
@@ -287,6 +288,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	public void updateTimecardsWithPaySheetId(final Long invoiceGroupId, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> updateTimecardsWithPaySheetId");
 		// Update PayCards By InvoiceGroupId
+		saveInvoiceLog(invoiceGroupId, updateUser, "Tch_Update");
 		preInvoiceAuditDao.updateTimecardsWithPaySheetByInvoiceGroup(invoiceGroupId, updateUser);
 	}
 	
@@ -294,6 +296,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	public void deleteFeesTaxesByInvg(final Long invoiceGroupId, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> deleteFeesTaxesByInvg");
+		saveInvoiceLog(invoiceGroupId, updateUser, "DeleteTaxes");
 		gtnBillingService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
 	}
 	
@@ -301,6 +304,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate) throws Exception {
 		logger.info("GtnServiceImpl -> calculateGtnDeductions");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions");
 		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate,updateUser);
 	}
 	
@@ -309,6 +313,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	public boolean calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
 			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorTaxes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes");
 		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 	
@@ -317,6 +322,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	public boolean calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
 			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes");
 		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 	
@@ -324,6 +330,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedWorkersComp(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedWorkersComp");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcWorkersComp");
 		return workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
 	}
 	
@@ -331,6 +338,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateTaxIdsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> updateTaxIdsByInvoiceGroup");
+		saveInvoiceLog(invoiceGroupId, updateUser, "UpdateTaxIds");
 		preInvoiceAuditDao.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
 	}
 	
@@ -338,6 +346,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto) throws Exception {
 		logger.info("GtnServiceImpl -> runPostGtnByInvoiceGroupId");
+		saveInvoiceLog(postGtnDto.getInvoiceGroupId(), (int)postGtnDto.getUpdateUser(), "PostGtn");
 		return preInvoiceAuditDao.runPostGtnByInvoiceGroupId(postGtnDto);
 	}
 	
@@ -345,6 +354,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public PostGtnDto runProrateBillingProcess(PostGtnDto postGtnDto) throws Exception {
 		logger.info("GtnServiceImpl -> runProrateBillingProcess");
+		saveInvoiceLog(postGtnDto.getInvoiceGroupId(), (int)postGtnDto.getUpdateUser(), "CalcProration");
 		return preInvoiceAuditDao.runSplitBillingByInvGroup(postGtnDto);
 	}
 	
@@ -424,6 +434,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processFeeOnTaxes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnTaxes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnTaxes");
 		return gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
@@ -431,6 +442,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processFeesOnWComp(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeesOnWComp");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnWC");
 		return gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
@@ -438,6 +450,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processFeeOnGross(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnGross");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnGross");
 		return gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
@@ -445,6 +458,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public boolean processFeeOnFringes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnFringes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnFringes");
 		return gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
@@ -531,6 +545,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> saveOrUpdateMinorTrustFunds");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf");
 		gtnCalculationDao.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
 	}
 
@@ -872,7 +887,6 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
 		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");
 		GtnInvoiceLog invoiceLog = new GtnInvoiceLog();

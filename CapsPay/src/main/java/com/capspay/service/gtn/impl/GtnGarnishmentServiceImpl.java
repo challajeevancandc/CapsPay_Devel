@@ -40,9 +40,11 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployeeGarnishments(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
+		
 		logger.info("processEmployeeGarnishments - Started");
 		try {
 			
+			gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcGarnishment");
 			List<GtnGarnishmentDto> garnishmentList = gtnCalculationService.getGarnishmentList(invoiceGroupId, payDate);
 			
 			List <GtnPsDeductionDto> employeeGarnishments = new ArrayList<GtnPsDeductionDto>();
