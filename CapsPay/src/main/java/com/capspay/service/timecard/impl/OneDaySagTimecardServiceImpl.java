@@ -208,9 +208,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		if (StringUtils.isBlank(oneDaySagHeaderDto.getWorkStatus())) {
 			oneDaySagHeaderDto.setWorkStatus("WORK");
-		} else {
-			oneDaySagHeaderDto.setWorkStatus(oneDaySagHeaderDto.getWorkStatusDescription());
+			oneDaySagHeaderDto.setWorkStatusDescription("WORK");
 		}
+		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
 		BeanUtils.copyProperties(oneDaySagHeaderDto, dayDto);
 		dayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
