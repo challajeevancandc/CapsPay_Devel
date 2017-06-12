@@ -64,6 +64,7 @@ import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.gtn.GtnInvoiceLog;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
@@ -1097,5 +1098,16 @@ import com.symmetry.ste.FederalFilingStatus;
 		return preInvoiceAuditDao.getPaiInvoiceSequenceNumber();
 	}
 
+	@Override
+	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
+		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");
+		GtnInvoiceLog invoiceLog = new GtnInvoiceLog();
+		invoiceLog.setInvoiceGroupId(invoiceGroupId);
+		invoiceLog.setInvoiceLogId(null);
+		invoiceLog.setProcessStartTime(DateUtil.getFullDate());
+		invoiceLog.setProcessType(processType);
+		invoiceLog.setUpdateUser(updateUser);
+		gtnCalculationDao.saveInvoiceLog(invoiceLog);
+	}
 }
 

@@ -319,31 +319,23 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
 		
-		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "StartInvoiceReports");
-		
 		submitReportService.generateReports(preInvoiceAudit, true);		
-		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "EndInvoiceReports");
 	}
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
 		try {
 
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "Tch_Update");
+			logger.info("Starting GTN process for invoice group " + invoiceGroupId);
 			// Update timecards By InvoiceGroupId
 			gtnService.updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);
 			
-			logger.info("Starting GTN process for invoice group " + invoiceGroupId);
-			// Run  Pre-GTN validation
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "PreGtn");
 			logger.info("pre-gtn stored procedure is started for invoice group " + invoiceGroupId);
 			int returnCode = gtnService.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized);
 			
 			if (returnCode < 0 ) {
 				throw new Exception("PRE GTN Error");
 			}
-			logger.info("pre-gtn stored procedure is completed for invoice group " + invoiceGroupId);
-			
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "DeleteTaxes");
+
 			// Delete Fees, EOR/Billing Taxes, Workers Comp, Billable Deductions
 			gtnService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
 			
@@ -352,7 +344,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			
 			// Calculate new deductions
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions");
 			Map<Integer, List<GtnDeductionDto>> deductionList = new HashMap<Integer, List<GtnDeductionDto>>();
 			deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
 			if (deductionList.get(-1) != null) {
@@ -362,25 +353,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 			// Calculate EOR Taxes
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes");
 			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser)) { // only preTax deductions
 				return ERRORED;
 			}
 			
 			// Calculate Billing Taxes
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes");
 			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser)) {
 				return ERRORED;
 			}
 			
 			// Calculate Workers comp
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcWorkersComp");
 			if (!gtnService.calculatedWorkersComp(eorId, invoiceGroupId, payDate, updateUser)) {
 				return ERRORED;
 			}
 			
 			// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcFees");
 			if (!gtnService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
 				return ERRORED;	
 			}
@@ -407,14 +394,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "UpdateTaxIds");
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
 			
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
 			
 			// process employee payment
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "ProcessPayment");
 			if (!paymentService.processEmployeePayments(invoiceGroupId, updateUser, isFinalized)) {
 				return ERRORED;
 			}
@@ -426,17 +411,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setErrorMessage(EMPTY_STRING);
 			
 			// Process Minor Trust Funds
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf");
 			gtnService.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
 			
 			// Process Garnishment 
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcGarnishment");
 			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
 				return ERRORED;
 			}
 			
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "CalcProration");
 			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto);
 			
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
@@ -451,7 +433,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setProcedureReturnCode(0);
 			postGtnDto.setErrorMessage(EMPTY_STRING);
 			postGtnDto.setIsCheckPrinting(0);
-			gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "PostGtn");
 			postGtnDto = gtnService.runPostGtnByInvoiceGroupId(postGtnDto);
 			
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {

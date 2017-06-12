@@ -59,6 +59,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployeePayments(Long invoiceGroupId, Integer updateUser, int isFinalized) throws Exception {
 		logger.info("processEmployeePayments - Started");
+		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "ProcessPayment");
 		List<GtnPaymentDto> paymentList = gtnCalculationService.getPaymentList(invoiceGroupId);
 		
 		if (paymentList != null && !paymentList.isEmpty()) {

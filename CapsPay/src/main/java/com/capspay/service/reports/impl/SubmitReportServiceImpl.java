@@ -1426,7 +1426,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
 		boolean isEdit = false;//(preInvoiceAudit.getIsConsolidate() == 1); 
+		
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
+		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "StartInvoiceReports");
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		Integer eorId = preInvoiceAudit.getEorId();
 		
@@ -1780,6 +1782,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
+		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "EndInvoiceReports");
 		return preInvoiceAudit;
 	}
 
