@@ -26,7 +26,7 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 	private static final Logger logger = LoggerFactory.getLogger(PayrollHistoryDaoImpl.class);
 	
 	@Autowired
-	private SqlSessionTemplate sessionTempplate;
+	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
 	public List<PayrollHistoryDeductionsDto> getPayrollHistoryDeductionsList(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) {
@@ -42,7 +42,7 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		parameter.put("taxYear", taxYear);
 		parameter.put("quarter", quarter);
 		
-		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryDeductionsList", parameter);
+		return sessionTemplate.selectList("payrollHistorySqlMap.getPayrollHistoryDeductionsList", parameter);
 	}
 
 	@Override
@@ -59,14 +59,14 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		parameter.put("taxYear", taxYear);
 		parameter.put("quarter", quarter);
 		
-		return sessionTempplate.selectOne("payrollHistorySqlMap.getPayrollHistoryEarningsDetails", parameter);
+		return sessionTemplate.selectOne("payrollHistorySqlMap.getPayrollHistoryEarningsDetails", parameter);
 	}
 
 	@Override
 	public List<PayrollHistoryEftInformationDto> getPayrollHistoryEtfInformationDetails(Integer eorEmployeeId) {
 		logger.info("PayrollHistoryDaoImpl -> getPayrollHistoryEtfInformationDetails");
 		
-		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryEtfInformationDetails", eorEmployeeId);
+		return sessionTemplate.selectList("payrollHistorySqlMap.getPayrollHistoryEtfInformationDetails", eorEmployeeId);
 	}
 
 	@Override
@@ -83,7 +83,7 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		parameter.put("taxYear", taxYear);
 		parameter.put("quarter", quarter);
 		
-		return sessionTempplate.selectOne("payrollHistorySqlMap.getPayrollHistoryFedaralDetails", parameter);
+		return sessionTemplate.selectOne("payrollHistorySqlMap.getPayrollHistoryFedaralDetails", parameter);
 	}
 
 	@Override
@@ -100,7 +100,7 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		parameter.put("taxYear", taxYear);
 		parameter.put("quarter", quarter);
 		
-		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryLocalDetailList", parameter);
+		return sessionTemplate.selectList("payrollHistorySqlMap.getPayrollHistoryLocalDetailList", parameter);
 	}
 
 	@Override
@@ -117,7 +117,7 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		parameter.put("taxYear", taxYear);
 		parameter.put("quarter", quarter);
 		
-		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryStateDetailList", parameter);
+		return sessionTemplate.selectList("payrollHistorySqlMap.getPayrollHistoryStateDetailList", parameter);
 	}
 
 	@Override
@@ -126,7 +126,7 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("eorEmployeeId", eorEmployeeId);
 		parameter.put("checkNumber", checkNumber);
-		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryW4InformationDetail", parameter);
+		return sessionTemplate.selectList("payrollHistorySqlMap.getPayrollHistoryW4InformationDetail", parameter);
 	}
 
 	@Override
@@ -143,7 +143,7 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		parameter.put("taxYear", taxYear);
 		parameter.put("quarter", quarter);
 		
-		return sessionTempplate.selectOne("payrollHistorySqlMap.getPayrollHistoryFedaralemployeeContributionDetails", parameter);
+		return sessionTemplate.selectOne("payrollHistorySqlMap.getPayrollHistoryFedaralemployeeContributionDetails", parameter);
 	}
 
 }

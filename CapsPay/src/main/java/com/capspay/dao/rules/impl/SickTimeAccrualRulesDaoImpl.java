@@ -31,7 +31,7 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 	private EntityManager entityManager;
 
 	@Autowired
-	private SqlSessionTemplate sessiontemplate;
+	private SqlSessionTemplate sessionTemplate;
 	
 	/**
 	 * Get Sick Time Accrual Rules list
@@ -67,7 +67,7 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 	@Override
 	public List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesComboList() {
 		logger.info("SickTimeAccrualRulesDaoImpl -> getSickTimeAccrualRulesComboList");
-		return sessiontemplate.selectList("clientSickTimeAccrualRuleSqlMap.getSickTimeAccrualRulesComboList");
+		return sessionTemplate.selectList("clientSickTimeAccrualRuleSqlMap.getSickTimeAccrualRulesComboList");
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

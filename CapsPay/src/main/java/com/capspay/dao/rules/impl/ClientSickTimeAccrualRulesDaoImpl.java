@@ -30,7 +30,7 @@ public class ClientSickTimeAccrualRulesDaoImpl implements ClientSickTimeAccrualR
 	private EntityManager entityManager;
 
 	@Autowired
-	private SqlSessionTemplate sessiontemplate;
+	private SqlSessionTemplate sessionTemplate;
 	
 	/**
 	 * Get Client Sick Time Accrual Rules list
@@ -40,7 +40,7 @@ public class ClientSickTimeAccrualRulesDaoImpl implements ClientSickTimeAccrualR
 		logger.info("ClientSickTimeAccrualRulesDaoImpl -> getSickTimeAccrualRulesList");
 		List<ClientSickTimeAccrualRulesDto> clientSickTimeAccrualRulesList = new ArrayList<ClientSickTimeAccrualRulesDto>();
 		try {
-			clientSickTimeAccrualRulesList = sessiontemplate.selectList("clientSickTimeAccrualRuleSqlMap.getClientSickTimeAccrualRulesList", clientId);
+			clientSickTimeAccrualRulesList = sessionTemplate.selectList("clientSickTimeAccrualRuleSqlMap.getClientSickTimeAccrualRulesList", clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

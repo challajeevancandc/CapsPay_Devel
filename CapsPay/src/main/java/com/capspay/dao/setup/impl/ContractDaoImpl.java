@@ -33,12 +33,12 @@ public class ContractDaoImpl implements ContractDao {
 	private EntityManager entityManager;
 
 	@Autowired
-	private SqlSessionTemplate sessiontemplate;
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	public List<ContractDto> getContractList() {
 		logger.info("ContractDaoImpl -> getContractList");
-		return sessiontemplate.selectList("contractSqlMap.getContractList");
+		return sessionTemplate.selectList("contractSqlMap.getContractList");
 	}
 
 	@Override
@@ -50,13 +50,13 @@ public class ContractDaoImpl implements ContractDao {
 	@Override
 	public Integer isContractInUse(final Integer contractId) {
 		logger.info("ContractDaoImpl -> isContractInUse");
-		return sessiontemplate.selectOne("contractSqlMap.getContractInUse", contractId);
+		return sessionTemplate.selectOne("contractSqlMap.getContractInUse", contractId);
 	}
 	
 	@Override
 	public List<ContractComboDto> getContractComboList() {
 		logger.info("ContractDaoImpl -> getContractComboList");
-		return sessiontemplate.selectList("contractSqlMap.getContractComboList");
+		return sessionTemplate.selectList("contractSqlMap.getContractComboList");
 	}
 	
 	@Override
@@ -64,7 +64,7 @@ public class ContractDaoImpl implements ContractDao {
 		logger.info("ContractDaoImpl -> getContractListByContractType");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("contractType", contractType);
-		return sessiontemplate.selectList("contractSqlMap.getContractComboList", parameterMap);
+		return sessionTemplate.selectList("contractSqlMap.getContractComboList", parameterMap);
 	}
 
 
@@ -85,7 +85,7 @@ public class ContractDaoImpl implements ContractDao {
 		parameterMap.put("clientId", clientId);
 		parameterMap.put("contractType", contractType);
 		parameterMap.put("projectId", projectId);
-		return sessiontemplate.selectList("contractSqlMap.getContractComboListForClient", parameterMap);
+		return sessionTemplate.selectList("contractSqlMap.getContractComboListForClient", parameterMap);
 	}
 	
 	@Override
@@ -94,15 +94,15 @@ public class ContractDaoImpl implements ContractDao {
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
 		parameterMap.put("projectId", projectId);
-		return sessiontemplate.selectList("contractSqlMap.getContractTypeComboList", parameterMap);
+		return sessionTemplate.selectList("contractSqlMap.getContractTypeComboList", parameterMap);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
-	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
-		this.sessiontemplate = sessiontemplate;
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 	
 }

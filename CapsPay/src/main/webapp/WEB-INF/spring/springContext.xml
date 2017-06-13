@@ -42,6 +42,10 @@
 	<bean id="adminDataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
         <property name="jndiName" value="java:comp/env/jdbc/capspayAdmin"/>
     </bean>
+
+    <bean id="rptDataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
+        <property name="jndiName" value="java:comp/env/jdbc/capspayReport"/>
+    </bean>
     
          <!-- Hibernate SessionFactory -->
 <!--     <bean id="sessionFactory" class="org.springframework.orm.hibernate4.LocalSessionFactoryBean">
@@ -89,9 +93,20 @@
 		<property name="configLocation" value="classpath:caps-mybatis-config.xml"/>
 	</bean> 
 	
-	<bean id ="sessionTemplate" class="org.mybatis.spring.SqlSessionTemplate">
+	<bean id ="sessionTemplate" class="org.mybatis.spring.SqlSessionTemplate" name = "sessionTemplate">
 	  <constructor-arg index="0" ref="sqlSessionFactory" />
 	</bean>
+	
+	<bean id ="sessionTemplateRpt" class="org.mybatis.spring.SqlSessionTemplate" name="rptSessionTemplate">
+	  <constructor-arg index="0" ref="sqlSessionFactoryRpt" />
+	</bean>
+	
+	<bean id="sqlSessionFactoryRpt" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="rptDataSource" />
+		<property name="configLocation" value="classpath:caps-mybatis-config.xml"/>
+	</bean> 
+	
+
 	
 	<bean id="loginProperties" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
     	<property name="location" value="file:///var/capspay/login.properties" />

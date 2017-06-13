@@ -31,7 +31,7 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 	private EntityManager entityManager;
 
 	@Autowired
-	private SqlSessionTemplate sqlSessionTemplate;
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	public List<UnionHolidayDto> getUnionHolidayList(final Integer contractId,final Integer unionLocalId) {
@@ -40,7 +40,7 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractId", contractId);
 		params.put("unionLocalId", unionLocalId == null || unionLocalId == 0 ? null : unionLocalId);
-		unionHolidayDtoList = sqlSessionTemplate.selectList("unionHolidaySqlMap.getUnionHolidayList", params);
+		unionHolidayDtoList = sessionTemplate.selectList("unionHolidaySqlMap.getUnionHolidayList", params);
 		return unionHolidayDtoList;
 	}
 
@@ -55,7 +55,7 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 	public UnionHolidayDto getUnionHolidayListById(Integer unionHolidayId) {
 		logger.info("UnionHolidayDaoImpl -> getUnionHolidayListById");
 		UnionHolidayDto unionHolidayDto = new UnionHolidayDto();
-		unionHolidayDto = sqlSessionTemplate.selectOne("unionHolidaySqlMap.getUnionHolidayListById", unionHolidayId);
+		unionHolidayDto = sessionTemplate.selectOne("unionHolidaySqlMap.getUnionHolidayListById", unionHolidayId);
 		return unionHolidayDto;
 	}
 
@@ -66,7 +66,7 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 		parameter.put("contractId", contractId);
 		parameter.put("unionLocalId", unionLocalId);
 		parameter.put("holidayGroup", holidayGroup);
-		sqlSessionTemplate.insert("unionHolidaySqlMap.addHolidayGroup", parameter);
+		sessionTemplate.insert("unionHolidaySqlMap.addHolidayGroup", parameter);
 		return null;
 	}
 }
