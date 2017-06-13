@@ -37,7 +37,7 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	private EntityManager entityManager;
 	
 	@Autowired
-	private SqlSessionTemplate sessiontemplate;
+	private SqlSessionTemplate sessionTemplate;
 
 	/**
 	 * Get Consec Day Pay Band list for combo
@@ -61,7 +61,7 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	@Override
 	public List<ConsecDayPayBandDto> getConsecDayPayBandList() {
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandList");
-		return sessiontemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandList");
+		return sessionTemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandList");
 	}
 
 	@Override
@@ -87,7 +87,7 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 		params.put("consecutiveDayPayBandId", consecutiveDayPayBandId);
 		params.put("effectiveDate", effectiveDate);
 		
-		consecDayPayBandDetailDtoList = sessiontemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandDetailList", params);
+		consecDayPayBandDetailDtoList = sessionTemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandDetailList", params);
 		
 		return consecDayPayBandDetailDtoList;
 	}
@@ -95,15 +95,15 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	@Override
 	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(Integer consecutiveDayPayBandId) {
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandDetailList");
-		return sessiontemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandRuleEfectiveDateList", consecutiveDayPayBandId);
+		return sessionTemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandRuleEfectiveDateList", consecutiveDayPayBandId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
-	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
-		this.sessiontemplate = sessiontemplate;
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

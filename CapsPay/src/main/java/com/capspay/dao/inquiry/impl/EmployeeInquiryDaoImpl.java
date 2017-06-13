@@ -29,7 +29,7 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 	private static final Logger logger = LoggerFactory.getLogger(EmployeeInquiryDaoImpl.class);
 	
 	@Autowired
-	private SqlSessionTemplate sessionManager;
+	private SqlSessionTemplate rptSessionTemplate;
 
 	@Override
 	public List<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionLocalId, String occupationCode, Integer payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates, 
@@ -60,13 +60,13 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
 		
-		return sessionManager.selectList("employeeInquirySqlMap.getEmployeeInquiryDetails", params);
+		return rptSessionTemplate.selectList("employeeInquirySqlMap.getEmployeeInquiryDetails", params);
 	}
 
 	@Override
 	public List<ClientInquiryDto> getClientListOfEmployee(Integer eorEmployeeId) {
 		logger.info("EmployeeInquiryDaoImpl -> getClientListOfEmployee");
-		return sessionManager.selectList("employeeInquirySqlMap.getClientListOfEmployee", eorEmployeeId);
+		return rptSessionTemplate.selectList("employeeInquirySqlMap.getClientListOfEmployee", eorEmployeeId);
 	}
 
 	@Override
@@ -76,7 +76,7 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("clientId", clientId);
-		return sessionManager.selectList("employeeInquirySqlMap.getProjectListOfEmployee", params);
+		return rptSessionTemplate.selectList("employeeInquirySqlMap.getProjectListOfEmployee", params);
 	}
 
 	@Override
@@ -87,7 +87,7 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
-		return sessionManager.selectList("employeeInquirySqlMap.getBatchListOfEmployee", params);
+		return rptSessionTemplate.selectList("employeeInquirySqlMap.getBatchListOfEmployee", params);
 	}
 	
 	@Override
@@ -95,11 +95,11 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		logger.info("EmployeeInquiryDaoImpl -> getUnionComboDetails");
 		List<UnionComboDto> unionLocalComboList = new ArrayList<UnionComboDto>();
 		if (eorEmployeeId != null) {
-			unionLocalComboList = sessionManager.selectList("employeeInquirySqlMap.unionLocalComboByEorEmployeeId", eorEmployeeId);
+			unionLocalComboList = rptSessionTemplate.selectList("employeeInquirySqlMap.unionLocalComboByEorEmployeeId", eorEmployeeId);
 		} else if (contractType != null && contractType.length() > 0) {
-			unionLocalComboList = sessionManager.selectList("employeeInquirySqlMap.unionLocalComboByContractType", contractType);
+			unionLocalComboList = rptSessionTemplate.selectList("employeeInquirySqlMap.unionLocalComboByContractType", contractType);
 		} else {
-			unionLocalComboList = sessionManager.selectList("employeeInquirySqlMap.unionLocalCombo");
+			unionLocalComboList = rptSessionTemplate.selectList("employeeInquirySqlMap.unionLocalCombo");
 		}
 		return unionLocalComboList;
 	}
@@ -108,7 +108,7 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) {
 		logger.info("EmployeeInquiryDaoImpl -> getPerformanceTypeComboDetails");
 		List<OccupationcodeComboDto> occupationCodeList = new ArrayList<OccupationcodeComboDto>();
-		occupationCodeList = sessionManager.selectList("employeeInquirySqlMap.performanceComboListBasedOnScheduleOccupation", eorEmployeeId);
+		occupationCodeList = rptSessionTemplate.selectList("employeeInquirySqlMap.performanceComboListBasedOnScheduleOccupation", eorEmployeeId);
 		return occupationCodeList;
 	}
 
@@ -123,15 +123,10 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("description", description);
 		
 		if (eorEmployeeId != null) {
-			payTypeComboList = sessionManager.selectList("employeeInquirySqlMap.payTypeComboListByEorEmployeeId", params);
+			payTypeComboList = rptSessionTemplate.selectList("employeeInquirySqlMap.payTypeComboListByEorEmployeeId", params);
 		} else {
-			payTypeComboList = sessionManager.selectList("employeeInquirySqlMap.payTypeComboList", description);
+			payTypeComboList = rptSessionTemplate.selectList("employeeInquirySqlMap.payTypeComboList", description);
 		}
 		return payTypeComboList;
 	}
-	
-	public void setSessionManager(SqlSessionTemplate sessionManager) {
-		this.sessionManager = sessionManager;
-	}
-
 }
