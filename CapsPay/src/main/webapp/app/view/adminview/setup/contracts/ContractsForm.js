@@ -184,7 +184,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			},
 			items : [{
 				xtype : 'checkbox',
-				fieldLabel : 'Is Apply Producers Week',
+				fieldLabel : 'Apply Producers Week',
 				name : 'isApplyProducersWeek'
 			},{
 				xtype : 'checkbox',
