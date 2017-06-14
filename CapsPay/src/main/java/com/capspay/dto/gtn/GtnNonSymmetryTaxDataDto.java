@@ -53,6 +53,7 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 	private String sutaStateCode;
 	private int isEorTax;
 	private int isBillingTax;
+	private String employeeTypes;
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
@@ -412,6 +413,14 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 
 	public void setIsBillingTax(int isBillingTax) {
 		this.isBillingTax = isBillingTax;
+	}
+
+	public String getEmployeeTypes() {
+		return employeeTypes;
+	}
+
+	public void setEmployeeTypes(String employeeTypes) {
+		this.employeeTypes = employeeTypes;
 	}
 
 }
