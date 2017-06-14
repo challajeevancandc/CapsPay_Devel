@@ -455,9 +455,14 @@ public class GtnServiceHelper {
 			
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
 				
-				if (((nonSymmetryTax.getEmployeeTypeId() == -1 && nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0) // If Any employee Type
-						|| (nonSymmetryTax.getEmployeeTypeId() == gtnData.getEmployeeTypeId())  // Or matching employee Type
-						|| (nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 1 && gtnData.getEmployeeTypeId() != 2)) // Or all employee types except corps
+					if ((StringUtils.isEmpty(nonSymmetryTax.getEmployeeTypes())// If Any employee Type
+						|| (nonSymmetryTax.getEmployeeTypes().contains(Integer.toString(gtnData.getEmployeeTypeId())))// Or matching employee Type
+						|| (StringUtils.isNotEmpty(nonSymmetryTax.getEmployeeTypes()) && !nonSymmetryTax.getEmployeeTypes().contains("2") && gtnData.getEmployeeTypeId() != 2)// Or all employee types except corps
+						) 
+				/*if (((nonSymmetryTax.getEmployeeTypeId() == -1 && nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0) // If Any employee Type
+						|| (nonSymmetryTax.getEmployeeTypeId() == gtnData.getEmployeeTypeId()) // Or matching employee Type
+						|| (nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 1 && gtnData.getEmployeeTypeId() != 2)// Or all employee types except corps
+						) */
 						&& (nonSymmetryTax.getWcCode() == null 
 								|| nonSymmetryTax.getWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 
 								|| nonSymmetryTax.getWcCode().equalsIgnoreCase(gtnData.getWcCode()))
