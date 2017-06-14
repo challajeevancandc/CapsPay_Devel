@@ -1,23 +1,25 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_non_symmetry_tax_list] @P_Invoice_Group_Id BIGINT,
-                                                               @P_Pay_Date         DATE
+                                                              @P_Pay_Date         DATE
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
 
-	     DECLARE @V_Eor_Id INT;
+          DECLARE @V_Eor_Id INT;
 
-		SELECT @V_Eor_Id =  Eor_Id FROM CapsPay.Pr_Invoice_Group
-		WHERE Invoice_Group_Id = @P_Invoice_Group_Id;
+          SELECT @V_Eor_Id = eor_id
+          FROM   CapsPay.Pr_Invoice_Group
+          WHERE  invoice_group_id = @P_Invoice_Group_Id;
 
           SELECT     @P_Pay_Date = COALESCE(MAX(sheet1.pay_date), @P_Pay_Date)
           FROM       Capspay.Ps_Pay_Sheet sheet1
@@ -37,14 +39,22 @@ AS
                           tax_type.[description] AS taxDescription,
                           tax.tax_type_to_replace_id AS taxTypeIdToReplace,
                           replace_tax_type.tax_type AS replaceTaxType,
-                          isnull(tax.is_replace_other_local_tax, 0) AS isReplaceOtherLocalTax,
+                          ISNULL(tax.is_replace_other_local_tax, 0) AS isReplaceOtherLocalTax,
                           tax.eor_id AS eorId,
                           cl.client_id AS clientId,
-                          iif(tax.is_all_employee_types_except_corps = 1
+                          STUFF((SELECT DISTINCT
+                                        CONCAT(',', e_type.employee_type_id)
+                                 FROM   CapsPay.Pr_Tax_Non_Symmetry_Employee_Type e_type
+                                 JOIN   Capspay.Pr_Tax_Non_Symmetry pr_tax ON pr_tax.tax_non_symmetry_id = e_type.tax_non_symmetry_id
+                                                                              AND pr_tax.is_deleted = 0
+                                 WHERE  pr_tax.tax_non_symmetry_id = tax.tax_non_symmetry_id
+                                        AND e_type.is_deleted = 0
+                                 FOR XML PATH('')), 1, 1, '') AS employeeTypes,
+                          IIF(tax.is_all_employee_types_except_corps = 1
                               AND COALESCE(emp_type.employee_type, '') != 'CORP', 1, 0) AS isAllEmployeeTypesExceptCorp,
-                          isnull(tax.employee_type_id, -1) AS employeeTypeId,
-                          isnull(tax.wcomp_type_code, '') AS wcCode,
-                          isnull(tax.exclude_wcomp_type_code, '') AS excludeWcCode,
+                          ISNULL(tax.employee_type_id, -1) AS employeeTypeId,
+                          ISNULL(tax.wcomp_type_code, '') AS wcCode,
+                          ISNULL(tax.exclude_wcomp_type_code, '') AS excludeWcCode,
                           tax.calc_on AS calculatedOn,
                           tax.calc_by AS calculatedBy,
                           tax.tax_rate AS taxRate,
@@ -68,12 +78,12 @@ AS
                           tax.is_credit_fwt AS isCreditFWT,
                           tax.country AS country,
                           tax.[state] AS state,
-                          isnull(non_sym_loc.location_id, -1) AS locationId,
-                          isnull(non_sym_loc.location_level, '') AS locationLevel,
-                          isnull(st.state_num, '00') AS stateCode,
-                          isnull(loc.geocode, '99-999-999999') AS geocode,
-                          isnull(loc.city, '') AS city,
-                          isnull(loc.zip, '') AS zip
+                          ISNULL(non_sym_loc.location_id, -1) AS locationId,
+                          ISNULL(non_sym_loc.location_level, '') AS locationLevel,
+                          ISNULL(st.state_num, '00') AS stateCode,
+                          ISNULL(loc.geocode, '99-999-999999') AS geocode,
+                          ISNULL(loc.city, '') AS city,
+                          ISNULL(loc.zip, '') AS zip
           FROM            Capspay.Pr_Tax_Non_Symmetry tax
           INNER JOIN      Capspay.Pr_Tax_Type tax_type ON tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_deleted = 0
@@ -112,12 +122,13 @@ AS
                                                                  AND tax2.is_eor_tax = tax.is_eor_tax
                                                                  AND tax2.is_billing_tax = tax.is_billing_tax
                                                                  AND (COALESCE(tax2.employee_type_id, -1) = COALESCE(tax.employee_type_id, -1)
-                                                                       --OR (COALESCE(tax2.employee_type_id, -1) != 2
-                                                                       --    AND is_all_employee_types_except_corps = 1)
-															)
+                                                                     --OR (COALESCE(tax2.employee_type_id, -1) != 2
+                                                                     --    AND is_all_employee_types_except_corps = 1)
+                                                                     )
                                                                  AND tax2.is_deleted = 0
                                                                  AND CONVERT(DATE, tax2.effective_date) <= @P_Pay_Date
-																 AND (tax2.Eor_Id IS NULL OR tax2.Eor_Id = @V_Eor_Id)
+                                                                 AND (tax2.eor_id IS NULL
+                                                                       OR tax2.eor_id = @V_Eor_Id)
                                                           ORDER  BY
                                                            tax2.effective_date DESC))
           ORDER           BY
@@ -133,10 +144,11 @@ AS
             tax.wage_min_q,
             tax.wage_min_sa,
             tax.wage_min_a
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
-GO
+
+GO 
