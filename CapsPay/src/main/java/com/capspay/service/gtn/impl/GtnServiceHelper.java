@@ -447,7 +447,7 @@ public class GtnServiceHelper {
 		boolean isErNvMbtSet = false;
 		
 		Map<String, Boolean> isSuiSet = new HashMap<String, Boolean>();
-		
+		String employeeTypeId = Integer.toString(gtnData.getEmployeeTypeId());
 		// Load Non Symmetry tax
 		final List<GtnNonSymmetryTaxDataDto> nonSymmetryTaxList = gtnData.getNonSymmetryTaxes();
 		
@@ -456,20 +456,16 @@ public class GtnServiceHelper {
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
 				
 					if ((StringUtils.isEmpty(nonSymmetryTax.getEmployeeTypes())// If Any employee Type
-						|| (nonSymmetryTax.getEmployeeTypes().contains(Integer.toString(gtnData.getEmployeeTypeId())))// Or matching employee Type
-						|| (StringUtils.isNotEmpty(nonSymmetryTax.getEmployeeTypes()) && !nonSymmetryTax.getEmployeeTypes().contains("2") && gtnData.getEmployeeTypeId() != 2)// Or all employee types except corps
-						) 
-				/*if (((nonSymmetryTax.getEmployeeTypeId() == -1 && nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0) // If Any employee Type
-						|| (nonSymmetryTax.getEmployeeTypeId() == gtnData.getEmployeeTypeId()) // Or matching employee Type
-						|| (nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 1 && gtnData.getEmployeeTypeId() != 2)// Or all employee types except corps
-						) */
+						|| (StringUtils.isNotEmpty(nonSymmetryTax.getEmployeeTypes()) && nonSymmetryTax.getEmployeeTypes().length() > 2 
+								&& (nonSymmetryTax.getEmployeeTypes().startsWith(employeeTypeId + ApplicationConstants.STR_COMMA) 
+										|| nonSymmetryTax.getEmployeeTypes().contains(ApplicationConstants.STR_COMMA + employeeTypeId + ApplicationConstants.STR_COMMA))) 
+						|| (nonSymmetryTax.getEmployeeTypes().equals(employeeTypeId))) // Or matching employee Type 
 						&& (nonSymmetryTax.getWcCode() == null 
 								|| nonSymmetryTax.getWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 
 								|| nonSymmetryTax.getWcCode().equalsIgnoreCase(gtnData.getWcCode()))
 						&& (nonSymmetryTax.getExcludeWcCode() == null  // //also check for matching WC code, if any
 								|| StringUtils.isBlank(nonSymmetryTax.getExcludeWcCode())
 								|| !nonSymmetryTax.getExcludeWcCode().equalsIgnoreCase(gtnData.getWcCode()))) {
-					
 					
 					//lookup wages for country / state / location
 					String geoCode = nonSymmetryTax.getStateCode() + "-000-0000";
