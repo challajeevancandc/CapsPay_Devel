@@ -1,14 +1,17 @@
 SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
+
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
-                                                 @P_Is_Finalize      BIT,
-                                                 @P_User_Id          INT,
-                                                 @P_Return_Code      INT OUTPUT,
-                                                 @P_Error_Message    VARCHAR(255) OUTPUT,
-									    @P_Is_Check_Printing          INT = 0
+SET QUOTED_IDENTIFIER ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id  BIGINT,
+                                                  @P_Is_Finalize       BIT,
+                                                  @P_User_Id           INT,
+                                                  @P_Return_Code       INT OUTPUT,
+                                                  @P_Error_Message     VARCHAR(255) OUTPUT,
+                                                  @P_Is_Check_Printing INT = 0
 AS
     SET NOCOUNT ON;
 
@@ -31,57 +34,98 @@ AS
       SET @P_Error_Message=''
 
       BEGIN TRY
-	  -- Zero net check with garnishment
-	   IF @P_Is_Check_Printing = 0
-	   BEGIN
-          IF OBJECT_ID('tempdb..#tmp_garn_amnts') IS NOT NULL
-            DROP TABLE #tmp_garn_amnts;
+          -- Zero net check with garnishment
+          IF @P_Is_Check_Printing = 0
+            BEGIN
+                IF OBJECT_ID('tempdb..#tmp_garn_amnts') IS NOT NULL
+                  DROP TABLE #tmp_garn_amnts;
 
-          SELECT     tch.timecard_header_id,
-                     SUM(isnull(garn.amount, 0)) AS garnishmentAmount
-          INTO       #tmp_garn_amnts
-          FROM       CapsPay.Ps_Deduction garn
-          INNER JOIN CapsPay.Ps_Pay_Sheet ps ON isnull(ps.pay_sheet_id, 0) = garn.pay_sheet_id
-                                                AND ps.is_deleted = 0
-          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                       AND tch.is_deleted = 0
-          WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
-                     AND garn.is_deleted = 0
-                     AND garn.eor_employee_garnishment_id IS NOT NULL
-          GROUP      BY
-            tch.timecard_header_id
+                SELECT     tch.timecard_header_id,
+                           SUM(isnull(garn.amount, 0)) AS garnishmentAmount
+                INTO       #tmp_garn_amnts
+                FROM       CapsPay.Ps_Deduction garn
+                INNER JOIN CapsPay.Ps_Pay_Sheet ps ON isnull(ps.pay_sheet_id, 0) = garn.pay_sheet_id
+                                                      AND ps.is_deleted = 0
+                INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                             AND tch.is_deleted = 0
+                WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+                           AND garn.is_deleted = 0
+                           AND garn.eor_employee_garnishment_id IS NOT NULL
+                GROUP      BY
+                  tch.timecard_header_id
 
-          --update tc_billing_deduction
-          UPDATE tc_bill_ded
-          SET    tc_bill_ded.Amount = isnull(tc_bill_ded.amount, 0)
-                                      + isnull(ps_ded.garnishmentamount, 0)
-          FROM   CapsPay.Tc_Timecard_Billing_Deduction tc_bill_ded
-                 JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_bill_ded.timecard_header_id
-                                                        AND tch.is_deleted = 0
-                 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                 AND ps.is_deleted = 0
-                 JOIN #tmp_garn_amnts ps_ded ON ps_ded.timecard_header_id = tc_bill_ded.timecard_header_id
-                 JOIN CapsPay.Tc_Timecard_Deduction tc_ded ON isnull(tc_ded.timecard_header_id, 0) = tch.timecard_header_id
-                                                              AND tc_ded.is_deleted = 0
-                                                              AND tc_ded.is_zero_net = 1
-                                                              AND tc_ded.deduction_type_id = tc_bill_ded.deduction_type_id
-          WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-                 AND tc_bill_ded.is_deleted = 0;
+                --update tc_billing_deduction
+                UPDATE tc_bill_ded
+                SET    tc_bill_ded.Amount = isnull(tc_bill_ded.amount, 0)
+                                            + isnull(ps_ded.garnishmentamount, 0)
+                FROM   CapsPay.Tc_Timecard_Billing_Deduction tc_bill_ded
+                       JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_bill_ded.timecard_header_id
+                                                              AND tch.is_deleted = 0
+                       JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                       AND ps.is_deleted = 0
+                       JOIN #tmp_garn_amnts ps_ded ON ps_ded.timecard_header_id = tc_bill_ded.timecard_header_id
+                       JOIN CapsPay.Tc_Timecard_Deduction tc_ded ON isnull(tc_ded.timecard_header_id, 0) = tch.timecard_header_id
+                                                                    AND tc_ded.is_deleted = 0
+                                                                    AND tc_ded.is_zero_net = 1
+                                                                    AND tc_ded.deduction_type_id = tc_bill_ded.deduction_type_id
+                WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                       AND tc_bill_ded.is_deleted = 0;
 
-          --update tc_deduction
-          UPDATE tc_ded
-          SET    tc_ded.Amount = isnull(tc_ded.amount, 0) - isnull(ps_ded.garnishmentamount, 0)
-          FROM   CapsPay.Tc_Timecard_Deduction tc_ded
-                 JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
-                                                        AND tch.is_deleted = 0
-                 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                 AND ps.is_deleted = 0
-                 JOIN #tmp_garn_amnts ps_ded ON ps_ded.timecard_header_id = tc_ded.timecard_header_id
-          WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-                 AND tc_ded.is_deleted = 0
-                 AND tc_ded.is_zero_net = 1;
-	   
-	   END
+                --update tc_deduction
+                UPDATE tc_ded
+                SET    tc_ded.Amount = isnull(tc_ded.amount, 0) - isnull(ps_ded.garnishmentamount, 0)
+                FROM   CapsPay.Tc_Timecard_Deduction tc_ded
+                       JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
+                                                              AND tch.is_deleted = 0
+                       JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                       AND ps.is_deleted = 0
+                       JOIN #tmp_garn_amnts ps_ded ON ps_ded.timecard_header_id = tc_ded.timecard_header_id
+                WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                       AND tc_ded.is_deleted = 0
+                       AND tc_ded.is_zero_net = 1;
+
+                -- For Adjustments
+                IF OBJECT_ID('tempdb..#tmp_garn_adjustments') IS NOT NULL
+                  DROP TABLE #tmp_garn_adjustments;
+
+                SELECT     SUM(isnull(garn.amount, 0)) AS garnishmentAmount,
+                           tch.timecard_header_id
+                INTO       #tmp_garn_adjustments
+                FROM       CapsPay.Tc_Timecard_Header tch
+                INNER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
+                                                                      AND tch_adj_from.is_deleted = 0
+                INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                         AND tcha.is_deleted = 0
+                                                                         AND tcha.is_force_garnishments_refund = 0
+                INNER JOIN CapsPay.Ps_Deduction garn ON garn.pay_sheet_id = tch_adj_from.pay_sheet_id
+                                                        AND garn.is_deleted = 0
+                INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                      AND ps.is_deleted = 0
+                WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+                           AND tch.is_deleted = 0
+                           AND garn.eor_employee_garnishment_id IS NOT NULL
+                GROUP      BY
+                  tch.timecard_header_id
+
+                UPDATE tc_ded
+                SET    tc_ded.Amount = CASE
+                                         WHEN tc_ded.amount > 0 THEN
+                                           isnull(tc_ded.amount, 0) - isnull(ps_ded.garnishmentamount, 0) -- positive TC
+                                         WHEN tc_ded.amount < 0 THEN
+                                           isnull(tc_ded.amount, 0)
+                                           + isnull(ps_ded.garnishmentamount, 0) -- negative TC
+                                       END
+                FROM   CapsPay.Tc_Timecard_Deduction tc_ded
+                       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
+                                                                    AND tch.is_deleted = 0
+                       INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                             AND ps.is_deleted = 0
+                       JOIN #tmp_garn_adjustments ps_ded ON ps_ded.timecard_header_id = tc_ded.timecard_header_id
+                WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                       AND tc_ded.is_deleted = 0
+                       AND tc_ded.deduction_type_id = 1139 -- Offset deductions only
+            END
+
           -- POST GTN validations 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
