@@ -26,7 +26,7 @@ public class MonthlyWageCountDaoImpl implements MonthlyWageCountDao {
 	private EntityManager entityManager;
 	
 	@Autowired
-	private SqlSessionTemplate sessionTemplate;
+	private SqlSessionTemplate rptSessionTemplate;
 
 	@Override
 	public List<MonthlyWageCountDto> getMonthlyWageCountList(Integer eorId, String workStartDate, String workEndDate, Integer isAllWorkDates, String checkDateFrom, String checkDateTo, Integer isAllCheckDates) {
@@ -42,7 +42,7 @@ public class MonthlyWageCountDaoImpl implements MonthlyWageCountDao {
 		parameter.put("checkDateTo", checkDateTo == EMPTY_STRING ? null : checkDateTo);
 		parameter.put("isAllCheckDates", isAllCheckDates);
 		
-		List<MonthlyWageCountDto> monthlyWageCountList = sessionTemplate.selectList("monthlyWageCountSqlMap.getMonthlyWageCountList", parameter);
+		List<MonthlyWageCountDto> monthlyWageCountList = rptSessionTemplate.selectList("monthlyWageCountSqlMap.getMonthlyWageCountList", parameter);
 		return monthlyWageCountList;
 	}
 

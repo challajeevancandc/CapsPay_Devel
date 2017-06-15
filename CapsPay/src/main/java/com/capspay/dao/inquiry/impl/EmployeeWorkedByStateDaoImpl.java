@@ -14,12 +14,12 @@ import com.capspay.dao.inquiry.EmployeeWorkedByStateDao;
 import com.capspay.dto.inquiry.EmployeeWorkedByStateDto;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.EMPTY_SPACE;
-import static com.capspay.utils.ApplicationConstants.NULL;
+
 @Repository
 public class EmployeeWorkedByStateDaoImpl implements EmployeeWorkedByStateDao {
 	private static final Logger logger = LoggerFactory.getLogger(EmployeeWorkedByStateDaoImpl.class);
 	@Autowired
-	private SqlSessionTemplate sessionTemplate;
+	private SqlSessionTemplate rptSessionTemplate;
 	
 	@Override
 	public List<EmployeeWorkedByStateDto> getEmployeeWorkedByStateList(Integer eorEmployeeId, Integer officeId, String workState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidatedBy,
@@ -45,7 +45,7 @@ public class EmployeeWorkedByStateDaoImpl implements EmployeeWorkedByStateDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		
-		List<EmployeeWorkedByStateDto> employeeWorkedByStateList = sessionTemplate.selectList("employeeWorkedByStateSqlMap.getEmployeeWorkedByStateSqlMapList", parameters);
+		List<EmployeeWorkedByStateDto> employeeWorkedByStateList = rptSessionTemplate.selectList("employeeWorkedByStateSqlMap.getEmployeeWorkedByStateSqlMapList", parameters);
 		return employeeWorkedByStateList;
 	}
 	

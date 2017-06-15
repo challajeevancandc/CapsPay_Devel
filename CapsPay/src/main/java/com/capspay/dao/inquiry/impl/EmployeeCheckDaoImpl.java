@@ -18,7 +18,7 @@ import com.capspay.utils.ApplicationConstants;
 public class EmployeeCheckDaoImpl implements EmployeeCheckDao {
 	private static final Logger logger = LoggerFactory.getLogger(EmployeeCheckDaoImpl.class);
 	@Autowired
-	private SqlSessionTemplate sessionTemplate;
+	private SqlSessionTemplate rptSessionTemplate;
 	
 	@Override
 	public List<EmployeeCheckDto> getEmployeeCheckList(Integer eorId, Integer eorEmployeeId, String checkNumber, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, String quarter, String checks, String sortColumn, String sortOrder,Integer pageOffset, Integer pageLimit){
@@ -38,7 +38,7 @@ public class EmployeeCheckDaoImpl implements EmployeeCheckDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		
-		List<EmployeeCheckDto> employeeCheckList = sessionTemplate.selectList("employeeCheckSqlMap.getEmployeeCheckSqlMapList", parameters);
+		List<EmployeeCheckDto> employeeCheckList = rptSessionTemplate.selectList("employeeCheckSqlMap.getEmployeeCheckSqlMapList", parameters);
 		return employeeCheckList;
 	}
 	

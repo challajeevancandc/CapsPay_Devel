@@ -13,18 +13,6 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 	initViewModel : function(viewModel) {
 		var me = this;
 		me.resetCheckBoxes();
-		/*var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		if (projectId != undefined && projectId != null && projectId > 0) {
-			me.lookupReference('isShowAllProjectsCb').setValue(false);
-		} else {
-			me.lookupReference('isShowAllProjectsCb').setValue(true);
-		}
-		if (batchId != undefined && batchId != null && batchId > 0) {
-			me.lookupReference('isShowAllBatchesCb').setValue(false);
-		} else {
-			me.lookupReference('isShowAllBatchesCb').setValue(true);
-		}*/
 	},
 
 	resetCheckBoxes : function() {

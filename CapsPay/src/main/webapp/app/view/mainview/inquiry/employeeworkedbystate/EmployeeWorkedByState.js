@@ -22,9 +22,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [
-
-	{
+	items : [{
 		region : 'north',
 		xtype : 'form',
 		reference : 'empWorkedByStateForm',
@@ -70,7 +68,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					}
 				}, {
 					columnWidth : .25,
-					// width : 100,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
 					reference : 'txtSSN',
@@ -166,14 +163,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				height : 30
 			}, {
 				xtype : 'radiogroup',
-				// anchor : '35%',
 				fieldLabel : 'None',
 				labelStyle : 'visibility : hidden;',
 				labelWidth : 95,
-				// Arrange radio buttons into 3 columns, distributed
-				// vertically
-				// columns : 3,
-				// vertical : true,
+				// Arrange radio buttons into 3 columns, distributed vertically
 				layout : 'hbox',
 				items : [{
 					boxLabel : 'Show Daily Totals',
@@ -191,15 +184,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					change : 'onSelect'
 				}
 			}]
-
 		},
-
 		// ////////////////////////////Second column starts here //////////////////////////////////////////
 		{
 			columnWidth : 0.60,
 			xtype : 'container',
 			margin : '5 0 0 10',
-			// maxWidth : 500,
 			layout : {
 				type : 'vbox',
 				align : 'stretch',
@@ -212,10 +202,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					columnWidth : 1.0,
 					maxWidth : 320,
 					xtype : 'fieldcontainer',
-					// margin:'0 0 0 20',
 					layout : 'vbox',
 					defaults : {
-						// labelWidth : 100,
 						xtype : 'combo'
 					},
 					items : [{
@@ -224,7 +212,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						labelWidth : 120,
 						reference : 'dspCurrentEmployee',
 						name : 'currentEmployee'
-					// labelStyle : 'visibility:hidden;'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Current Corporation',
@@ -232,7 +219,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						margin : '-5 0 0 0',
 						reference : 'dspCurrentCorporation',
 						name : 'currentCorporation'
-					// labelStyle : 'visibility:hidden;'
 					}]
 				}, {
 					width : 300,
@@ -252,9 +238,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					},
 					name : 'drillId'
 				}]
-			},
-
-			{
+			}, {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Work Start Date',
 				labelWidth : 120,
@@ -269,7 +253,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					checked : true,
 					name : 'isWorkStartDate',
 					fieldLabel : 'All',
-					// cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
 					reference : 'cbWorkStartDate',
@@ -285,11 +268,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					maxWidth : 100,
 					padding : '0 0 0 5',
 					fieldLabel : 'From',
-					// cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
 					format : Helper.getDefaultDateFormat(),
-					// value : new Date(),
 					reference : 'fromWorkStartDate',
 					name : 'workDateFrom',
 					listeners : {
@@ -303,11 +284,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					maxWidth : 100,
 					fieldLabel : 'To',
 					labelAlign : 'top',
-					// cls : 'tbLblCls',
 					labelSeparator : '',
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
-					// value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toWorkStartDate',
 					name : 'workDateTo',
@@ -318,7 +297,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}, {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Check Date',
-				// cls : 'tbLblCls',
 				labelWidth : 120,
 				labelSeparator : '',
 				layout : 'hbox',
@@ -342,7 +320,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					maxWidth : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
-					// value : new Date(),
 					padding : '0 0 0 5',
 					reference : 'fromCheckDate',
 					name : 'fromCheckDate'
@@ -354,14 +331,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					maxWidth : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
-					// value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toCheckDate',
 					name : 'toCheckDate'
 				}]
 			}, {
 				xtype : 'radiogroup',
-				// anchor : '35%',
 				fieldLabel : 'End of Week',
 				labelSeparator : '',
 				labelWidth : 115,
@@ -381,7 +356,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					change : 'onSelectWeek'
 				}
 			}]
-
 		}],
 		bbar : [{
 			xtype : 'button',
@@ -403,13 +377,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}
 		}]
 	},
-
 	/* Grid List Starts here */
 	{
 		xtype : 'customgrid',
 		viewConfig : {
-			// based upon adjustment change the row
-			// color of grid row
+			// based upon adjustment change the row color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
 				if (record.get('isAdjustment') == 1) {
 					if (record.get('checkNumbersAssigned') == 1) {
@@ -432,16 +404,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		enablePaging : {
 			storeName : '{employeeWorkedByStateList}'
 		},
-
 		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'bottom',
 			layout : 'hbox',
 			style : 'background-color:white;',
 			padding : '5 0 0 0',
-			/*
-			 * defaults:{ labelSeparator : '' },
-			 */
 			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Total Units',
@@ -483,48 +451,38 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				reference : 'dspNonTaxable'
 			}]
 		}],
-
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
-		}, /*
-			 * { text : 'IdEorEmployee', dataIndex : 'id', minWidth : 100, // flex : 1, hidden : true }, { text : 'Is Adjustment', dataIndex : 'isAdjustment', minWidth : 100, // flex : 1, hidden : true }, { text : 'Check Numbers Assigned', dataIndex : 'isCheckNumbersAssigned', minWidth : 100, //
-			 * flex : 1, hidden : true },
-			 */{
+		}, {
 			text : 'First Work Date',
 			dataIndex : 'workStartDate',
 			minWidth : 130
 		}, {
 			text : 'Last Work Date',
 			dataIndex : 'workEndDate',
-			// flex : 1,
 			minWidth : 130
 		}, {
 			text : 'State',
 			dataIndex : 'workState',
-			// flex : 1,
 			minWidth : 50
 		}, {
 			text : 'Units',
 			dataIndex : 'payUnits',
-			// flex : 1,
 			minWidth : 40
 		}, {
 			text : 'Gross Dollars',
 			dataIndex : 'grossAmount',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
-			// flex : 1,
 			minWidth : 100
 		}, {
 			text : 'Work Days',
 			dataIndex : 'workDays',
-			// flex : 1,
 			minWidth : 90
 		}, {
 			text : 'Taxable Gross',
 			dataIndex : 'taxableGross',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
-			// flex : 1,
 			minWidth : 120
 		}, {
 			text : 'Non-Taxable Gross',
@@ -538,14 +496,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		},
 		listeners : {
 			itemdblclick : 'onRowDoubleClick'
-
 		},
-		// flex : 1,
 		split : true
 	}],
 	listeners : {
 		afterrender : 'onEmployeeWorkedByStateViewRender',
 		itemdblclick : 'onRowDoubleClick'
-
 	}
 });

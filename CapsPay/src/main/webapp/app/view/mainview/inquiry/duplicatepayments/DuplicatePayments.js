@@ -6,7 +6,6 @@
 
 Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments', {
 	extend : 'Ext.container.Container',
-	// extend : 'Ext.form.Panel',
 	xtype : 'inquiry-duplicatepayments',
 	title : 'Monthly Wage Count',
 	requires : ['Ext.container.Container', 'CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsModel', 'CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsController', 'CapsPay.view.common.CustomForm'],
@@ -14,8 +13,7 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments', 
 	viewModel : {
 		type : 'inquiry-duplicatepayments-viewmodel'
 	},
-	// added property to get the grid object and form
-	// dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'duplicatePaymentsGrid',
 	formReference : 'duplicatePaymentsForm',
 	// End
@@ -148,10 +146,10 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments', 
 			}
 		}, {
 			xtype : 'button',
-			text : 'CSV',
+			text : 'CSV'/*,
 			listeners : {
 				click : 'onCSVBtnClick'
-			}
+			}*/
 		}]
 	}, {
 		xtype : 'customgrid',

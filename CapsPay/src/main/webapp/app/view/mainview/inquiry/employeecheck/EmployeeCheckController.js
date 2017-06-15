@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var me = this;
 		me.lookupReference('txtSSN').focus(false, 10);
 	},
-	
+
 	onCheckStubBtnClick : function(btn) {
 		var me = this;
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
@@ -39,7 +39,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		} else {
 			Helper.showMessage("No Selection", "Please select a check in the list below", btn, Ext.MessageBox.INFO);
 		}
-
 	},
 
 	sendAjaxRequestForReport : function(serviceUrl, paramsObject) {
@@ -51,7 +50,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			headers : {
 				"Accept" : "application/json"
 			},
-			// jsonData:paramsObject,
 			params : paramsObject,
 			success : function(response) {
 				try {
@@ -67,7 +65,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -142,7 +139,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	openFormrDetails : function(view, record, item, index, e, eOpts) {
 		var me = this;
 		// To Open timecard Detail window
-		// Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this); var me = this;
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var currentForm = me.lookupReference('empCheckForm').getValues();
@@ -150,19 +146,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var drillId = currentForm.drillId;
 		if (drillId == '1') {
 			var batchNumber = selectedRecord.batchId;
-			// var batchType = me.lookupReference('BatchTypeCmb').getValue();
 			headerBatchCombo.setValue(batchNumber);
 			localStorage.setItem('batchId', batchNumber);
 			Helper.removeDependentTabItem('isBatchHeaderDependent');
 			Helper.setBatchId(batchNumber);
-			// Helper.setBatchType(batchType);
 			var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 			headerController.getBatchDetailByBatchNumber(batchNumber, eorId, 0);
-			// headerController.openTimecardScreen();
-			/*
-			 * var batchNumber = selectedRecord.batchId; //var batchType = me.lookupReference('BatchTypeCmb').getValue(); headerBatchCombo.setValue(batchNumber); localStorage.setItem('batchId', batchNumber); Helper.removeDependentTabItem('isBatchHeaderDependent'); Helper.setBatchId(batchNumber);
-			 * //Helper.setBatchType(batchType); var headerController = Ext.ComponentQuery.query('app-header')[0].getController(); headerController.openTimecardScreen();
-			 */
 		} else if (drillId == '2') {
 			var ssn = currentForm.ssn;
 			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
@@ -174,7 +163,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				}
 				// Write code here for Client Emp
 				Helper.showScreen("Employee", "Employee", "table-icon", 'inquiry-employee', me, ssn);
-				// var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
 				var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -193,13 +181,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				}
 				// Write code here for Client Emp
 				Helper.showScreen("Payroll History", "Payroll History", "table-icon", 'inquiry-payrollhistory', me, ssn);
-				// var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
 				var employeeInquiryView = Ext.ComponentQuery.query('inquiry-payrollhistory')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
 				employeeInquiryViewController.lookupReference('checkNum').setValue(checkNumber);
 				employeeInquiryViewController.loadEorEmployeeList();
-
 			}
 		}
 
@@ -214,12 +200,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				}
 				// Write code here for Client Emp
 				Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, ssn);
-				// var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
 				var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
 				employeeInquiryViewController.loadEorEmployeeList();
-
 			}
 		}
 
@@ -254,14 +238,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			me.getEmployeeCheckList();
 		}
 	},
+
 	onCSVBtnClick : function() {
-		
 		var me = this;
 		var currentForm = me.lookupReference('empCheckForm').getValues();
-		/*var eorEmployeeId = currentForm.eorEmployeeId;
-		var checkNumber = currentForm.checkNumber;*/
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		
+
 		if (me.lookupReference('employeeCheckGrid').getStore().data.length > 0) {
 			var checkStatus = 0;
 			var quarter = 0;
@@ -284,7 +266,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				quarter = 4;
 			}
 			var paramsObject = {
-				eorId : eorId,	
+				eorId : eorId,
 				eorEmployeeId : currentForm.eorEmployeeId,
 				checkNumber : currentForm.checkNumber,
 				searchState : currentForm.state ? currentForm.state : '',
@@ -294,29 +276,26 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				taxYear : currentForm.taxYear ? currentForm.taxYear : '',
 				checkStatus : checkStatus == 0 ? 0 : checkStatus,
 				quarter : quarter,
-				sortColumn : 'checkDate', 
+				sortColumn : 'checkDate',
 				sortOrder : 'ASC'
-
 			};
-
-			me.sendAjaxRequestforEmployeeCheck('employeeCheckController/getEmployeeCheckListCsv', paramsObject);
+			me.sendAjaxRequestforEmployeeCheck('submitReportController/getEmployeeCheckListCsv', paramsObject);
 		} else {
 			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
 		}
 	},
-	
+
 	sendAjaxRequestforEmployeeCheck : function(serviceUrl, paramsObject) {
-		
-		window.open(serviceUrl + "?eorId=" + paramsObject.eorId  + "&eorEmployeeId=" + paramsObject.eorEmployeeId  + "&checkNumber=" + paramsObject.checkNumber  + "&allCheckDates=" + paramsObject.allCheckDates  + "&checkDateFrom=" + paramsObject.checkDateFrom 
-				 + "&checkDateTo=" + paramsObject.checkDateTo  + "&taxYear=" + paramsObject.taxYear  + "&quarter=" + paramsObject.quarter  + "&checkStatus=" + paramsObject.checkStatus  + "&sortColumn=" + paramsObject.sortColumn  + "&sortOrder=" + paramsObject.sortOrder  + "&startIndex=" + 0  
-				 + "&pageSize=" +10000, "_blank");
+		window
+				.open(serviceUrl + "?eorId=" + paramsObject.eorId + "&eorEmployeeId=" + paramsObject.eorEmployeeId + "&checkNumber=" + paramsObject.checkNumber + "&allCheckDates=" + paramsObject.allCheckDates + "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo="
+						+ paramsObject.checkDateTo + "&taxYear=" + paramsObject.taxYear + "&quarter=" + paramsObject.quarter + "&checkStatus=" + paramsObject.checkStatus + "&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&startIndex=" + 0 + "&pageSize=" + 10000,
+						"_blank");
 		return;
 	},
-	
+
 	getEmployeeCheckList : function() {
 		var me = this;
 		var currentForm = me.lookupReference('empCheckForm').getValues();
-//		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		me.getStore('employeeCheckList').removeAll();
 		var employeeCheckListStore = me.getStore('employeeCheckList');
 		var eorEmployeeId = currentForm.eorEmployeeId;
@@ -352,7 +331,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				'taxYear' : currentForm.taxYear ? currentForm.taxYear : null,
 				'checkStatus' : checkStatus == 0 ? null : checkStatus,
 				'quarter' : quarter
-
 			});
 
 			employeeCheckListStore.load(function(records, operation, success) {
@@ -488,7 +466,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 
 		} else if (searchType == "SSN4LastName" && checkNum == "") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
-			// var lastName = me.lookupReference('txtEmployee1').getValue();
 			if ((ssn == null || ssn == "")) {
 				Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
 				return false;
@@ -507,16 +484,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			}
 		} else if (searchType == "Names" && checkNum == "") {
 			var param1Value = me.lookupReference('txtEmployee').getValue();
-			// var param2Value = me.lookupReference('txtEmployee1').getValue();
 			if ((param1Value.trim() == "")) {
 				Helper.showMessage('Error', "You must provide an SSN or a check number..", null, Ext.MessageBox.ERROR);
 				return false;
 			}
 		}
-
-		/*
-		 * if(me.eorEmployeeId == null && checkNum == "") { Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR); return false; }
-		 */
 		return true;
 	},
 	getEorEmployeeList : function(params) {
@@ -538,7 +510,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
 				if (eorEmployeeCheckSearchStore.getCount() == 0) {
 					eorEmployeeCheckSearchWindow.destroy();
-					// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
@@ -564,8 +535,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 						me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
-						// close the window
-						// eorEmployeeCheckSearchWindow.destroy();
 						me.getEmployeeCheckList();
 						me.lookupReference('txtSSN').selectText();
 					}
@@ -588,7 +557,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 					}
 				}
 			}
-
 		});
 		me.lookupReference('empSearchCombo').setValue('SSN');
 		// pass parent controller to pop up window

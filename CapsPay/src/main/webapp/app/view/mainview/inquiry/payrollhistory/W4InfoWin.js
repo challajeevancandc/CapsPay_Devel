@@ -109,12 +109,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 					xtype : 'displayfield',
 					fieldLabel : "Addt'l W/H",
 					name : 'localAdditionalWh'
-				}
-
-				]
+				}]
 			}]
-		}
-
-		]
+		}]
 	}]
 });
