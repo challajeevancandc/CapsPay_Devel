@@ -13,6 +13,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -451,15 +452,20 @@ public class GtnServiceHelper {
 		// Load Non Symmetry tax
 		final List<GtnNonSymmetryTaxDataDto> nonSymmetryTaxList = gtnData.getNonSymmetryTaxes();
 		
+		
+		
 		if (nonSymmetryTaxList != null && !nonSymmetryTaxList.isEmpty()) {
 			
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
 				
-					if ((StringUtils.isEmpty(nonSymmetryTax.getEmployeeTypes())// If Any employee Type
-						|| (StringUtils.isNotEmpty(nonSymmetryTax.getEmployeeTypes()) && nonSymmetryTax.getEmployeeTypes().length() > 2 
-								&& (nonSymmetryTax.getEmployeeTypes().startsWith(employeeTypeId + ApplicationConstants.STR_COMMA) 
-										|| nonSymmetryTax.getEmployeeTypes().contains(ApplicationConstants.STR_COMMA + employeeTypeId + ApplicationConstants.STR_COMMA))) 
-						|| (nonSymmetryTax.getEmployeeTypes().equals(employeeTypeId))) // Or matching employee Type 
+				List<String> employeeTypes = new ArrayList<String>();
+				
+				if (StringUtils.isNotBlank(nonSymmetryTax.getEmployeeTypes())) {
+					employeeTypes = Arrays.asList(nonSymmetryTax.getEmployeeTypes().split(ApplicationConstants.STR_COMMA));
+				}
+						
+				if ((employeeTypes == null || employeeTypes.isEmpty() // If Any employee Type
+							|| employeeTypes.contains(employeeTypeId)) // Or matching employee Type 
 						&& (nonSymmetryTax.getWcCode() == null 
 								|| nonSymmetryTax.getWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 
 								|| nonSymmetryTax.getWcCode().equalsIgnoreCase(gtnData.getWcCode()))
