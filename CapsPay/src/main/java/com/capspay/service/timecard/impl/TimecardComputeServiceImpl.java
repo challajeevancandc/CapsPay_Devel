@@ -346,6 +346,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Iterate all day data, determine day numbering
 		htgDetails.setIsPreviousDayIdle(0);
 		
+		int numPrevIdleDays = 0;
 		for (int i = startIndex; i < timecardDayCount; i++) {
 
 			tcd = timecardDayList.get(i);
@@ -366,10 +367,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				htgDetails.setPrevious1xWeekWorkHours(BigDecimal.ZERO);
 				htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
 				
-				if (i > 0 && producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK) 
-						&& (StringUtils.isBlank(prvTcd.getWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(prvTcd.getWorkStatus()))) {
+				if (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK)
+						&& (i == 0 || i == numPrevIdleDays)) {
 					htgDetails.setHasPriorTcHours(0);
 				}
+			}
+			
+			if (StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus())) {
+				numPrevIdleDays++;
 			}
 			
 			int tempDayNumber = dayNumber;
