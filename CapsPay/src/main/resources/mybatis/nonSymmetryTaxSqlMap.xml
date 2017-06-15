@@ -9,7 +9,6 @@
            t1.tax_type_id AS taxTypeId,
            t1.tax_type_to_replace_id AS taxTypeToReplaceId,
            t1.is_all_employee_types_except_corps AS isAllEmployeeTypesExceptCorporation,
-           t1.employee_type_id AS employeeTypeId,
            STUFF((SELECT DISTINCT
                          concat(',', tax_et.employee_type_id)
                   FROM   Capspay.Pr_Tax_Non_Symmetry_Employee_Type tax_et
@@ -70,8 +69,7 @@
            t2.user_id AS userId,
            t1.eor_id AS eorId,
            eor.corp_code AS corpCode,
-		   prtt.sort_order,
-  		   t1.effective_date
+		   prtt.sort_order
     FROM   capspay.pr_tax_non_symmetry t1
 	INNER JOIN capspay.pr_tax_type prtt ON prtt.tax_type_id = t1.tax_type_id
 	LEFT JOIN  capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by

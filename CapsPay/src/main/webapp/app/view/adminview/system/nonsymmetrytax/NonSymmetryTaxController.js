@@ -263,6 +263,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
 		nonSymmetryTax.updateDatetime = null;
+		delete nonSymmetryTax.employeeTypeId;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, nonSymmetryTax);
 	},
 
