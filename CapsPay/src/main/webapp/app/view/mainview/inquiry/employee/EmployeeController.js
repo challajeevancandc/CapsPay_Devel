@@ -211,7 +211,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					sortOrder : 'ASC', 
 					pageSize : 10000 // change
 			};
-			me.sendAjaxRequestforEmployeeInquiryCsv('employeeInquiryController/getEmployeeInquiryForCsv', paramsObject);
+			me.sendAjaxRequestforEmployeeInquiryCsv('submitReportController/getEmployeeInquiryForCsv', paramsObject);
 		} else {
 			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
 		}

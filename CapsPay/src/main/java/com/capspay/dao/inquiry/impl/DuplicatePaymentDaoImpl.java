@@ -20,7 +20,7 @@ public class DuplicatePaymentDaoImpl implements DuplicatePaymentDao {
 	private static final Logger logger = LoggerFactory.getLogger(DuplicatePaymentDaoImpl.class);
 
 	@Autowired
-	private SqlSessionTemplate sessionTemplate;
+	private SqlSessionTemplate rptSessionTemplate;
 
 	@Override
 	public List<DuplicatePaymentDto> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) {
@@ -42,7 +42,7 @@ public class DuplicatePaymentDaoImpl implements DuplicatePaymentDao {
 		parameter.put("pageSize", pageSize);
 		parameter.put("orderColumn", sortColumn+ApplicationConstants.EMPTY_SPACE+sortOrder);
 		parameter.put("filter", filter);
-		List<DuplicatePaymentDto>  list = sessionTemplate.selectList("duplicatePaymentSqlMap.getDuplicatePaymentList", parameter);
+		List<DuplicatePaymentDto>  list = rptSessionTemplate.selectList("duplicatePaymentSqlMap.getDuplicatePaymentList", parameter);
 		return list;
 	}
 }

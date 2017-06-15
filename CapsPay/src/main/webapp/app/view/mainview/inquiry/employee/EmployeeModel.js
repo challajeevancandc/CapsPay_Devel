@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			}],
 			proxy : {
 				type : 'ajax',
-				url : 'employeeInquiryController/getEmployeeInquiryList',
+				url : 'submitReportController/getEmployeeInquiryList',
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
@@ -53,9 +53,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			}, {
 				"consolidateBy" : "C",
 				"consolidateByDescription" : "Check #"
-			}
-			// ...
-			]
+			}]
 		},
 
 		// for Employee Search Combo
@@ -87,7 +85,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'employeeInquiryController/getClientListOfEmployee',
+				url : 'submitReportController/getClientListOfEmployee',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -99,7 +97,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'employeeInquiryController/getProjectListOfEmployee',
+				url : 'submitReportController/getProjectListOfEmployee',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -111,7 +109,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'employeeInquiryController/getBatchListOfEmployee',
+				url : 'submitReportController/getBatchListOfEmployee',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -123,7 +121,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'employeeInquiryController/getUnionComboDetails',
+				url : 'submitReportController/getUnionComboDetails',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -135,7 +133,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'employeeInquiryController/getPerformanceTypeComboDetails',
+				url : 'submitReportController/getPerformanceTypeComboDetails',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -147,7 +145,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'employeeInquiryController/getPayTypeComboDetails',
+				url : 'submitReportController/getPayTypeComboDetails',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -169,9 +167,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			}, {
 				"drillId" : "4",
 				"drillIdDescription" : "EOR-EMPLOYEE"
-			}
-			// ...
-			]
+			}]
 		}
 	}
 

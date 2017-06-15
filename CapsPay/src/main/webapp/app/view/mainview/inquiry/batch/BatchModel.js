@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 			}],
 			proxy : {
 				type : 'ajax',
-				url : 'batchInquiryController/getBatchInquiryList',
+				url : 'submitReportController/getBatchInquiryList',
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
@@ -52,9 +52,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 			}, {
 				"batchStatus" : "Invoiced",
 				"batchStatusDescription" : "Invoiced"
-			}
-			// ...
-			]
+			}]
 		},
 		OfficeComboList : {
 			model : 'CapsPay.model.inquiry.Batch',
@@ -89,7 +87,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'batchInquiryController/getProjectComboListByClientId',
+				url : 'submitReportController/getProjectComboListByClientId',
 				reader : {
 					type : 'json',
 					rootProperty : ''

@@ -24,16 +24,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			},
 			defaults : {
 				labelSeparator : '',
-				// cls:'lbl-cls',
 				style : {
 					'font-size' : '32px'
 				}
 			},
-			items : [/*{
-				xtype : 'displayfield',
-				fieldLabel : 'None',
-				labelStyle : 'visibility:hidden;font-weight:bold;'
-			}, */{
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'Taxable Wages'
 			}, {
@@ -62,12 +57,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				labelSeparator : '',
 				style : 'font-size:32px;'
 			},
-			items : [/*{
-				xtype : 'displayfield',
-				labelStyle : 'font-weight:bold;',
-				value : '',
-				fieldLabel : 'Wages'
-			}, */{
+			items : [{
 				xtype : 'displayfield',
 				name : 'taxableWages',
 				reference : 'otherTaxableWages',
@@ -94,7 +84,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}]
 		}]
-	},{
+	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Employer Contributions',
 		labelWidth : 200,
@@ -118,11 +108,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				labelSeparator : '',
 				style : 'font-size:32px;'
 			},
-			items : [/*{
-				xtype : 'displayfield',
-				fieldLabel : 'None',
-				labelStyle : 'visibility:hidden;font-weight:bold;'
-			}, */{
+			items : [{
 				xtype : 'displayfield',
 				fieldLabel : 'FUTA Taxable'
 			}, {
@@ -146,13 +132,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				labelSeparator : '',
 				value : '',
 				style : 'font-size:32px;'
-
 			},
-			items : [/*{
-				xtype : 'displayfield',
-				value : '',
-				fieldLabel : ''
-			}, */{
+			items : [{
 				xtype : 'displayfield',
 				name : 'futaTaxableAmount',
 				renderer : Ext.util.Format.numberRenderer('0.00')
@@ -173,5 +154,4 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			}]
 		}]
 	}]
-
 });

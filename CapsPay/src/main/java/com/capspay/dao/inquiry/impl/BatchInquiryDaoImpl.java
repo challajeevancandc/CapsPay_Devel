@@ -23,7 +23,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(BatchInquiryDaoImpl.class);
 	@Autowired
-	private SqlSessionTemplate sessionTemplate;
+	private SqlSessionTemplate rptSessionTemplate;
 	
 	@Override
 	public List<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom,
@@ -50,7 +50,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		
-		List<BatchInquiryDto> batchInquiryList = sessionTemplate.selectList("batchInquirySqlMap.getBatchInquiryList", parameters);
+		List<BatchInquiryDto> batchInquiryList = rptSessionTemplate.selectList("batchInquirySqlMap.getBatchInquiryList", parameters);
 		
 		return batchInquiryList;
 	}
@@ -60,7 +60,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		logger.info("BatchInquiryDaoImpl -> getProjectComboListByClientId");
 		List<ProjectHeaderComboDto> projectHeaderComboDto = new ArrayList<ProjectHeaderComboDto>();
 		try {
-			projectHeaderComboDto = sessionTemplate.selectList("batchInquirySqlMap.getProjectComboListByClientId", clientId);
+			projectHeaderComboDto = rptSessionTemplate.selectList("batchInquirySqlMap.getProjectComboListByClientId", clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

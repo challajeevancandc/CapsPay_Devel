@@ -56,7 +56,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					valueField : 'clientId',
 					displayField : 'clientName',
 					queryMode : 'local',
-					// forceSelection : true,
 					itemId : 'clientCombo',
 					reference : 'clientCombo',
 					listConfig : {
@@ -327,7 +326,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					maxWidth : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
-					// value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toDueDate',
 					name : 'dueDateTo',
@@ -465,9 +463,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			dataIndex : 'invoiceTotal',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 100
-		}, /*
-			 * { text : 'Amount Paid', dataIndex : 'amountPaid', // flex : 1, minWidth : 70 },
-			 */{
+		}, {
 			text : 'Client Name',
 			dataIndex : 'clientName',
 			flex : 1,

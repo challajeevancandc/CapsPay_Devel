@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 			}],
 			proxy : {
 				type : 'ajax',
-				url : 'employeeCheckController/getEmployeeCheckList',
+				url : 'submitReportController/getEmployeeCheckList',
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
@@ -80,9 +80,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 			}, {
 				"drillId" : "4",
 				"drillIdDescription" : "EOR-EMPLOYEE"
-			}
-			// ...
-			]
+			}]
 		},
 
 		taxYearList : {

@@ -266,7 +266,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 					sortOrder : 'DESC',
 					sortColumn : 'batchId'
 				};
-				me.sendAjaxRequestforBatchInquiry('batchInquiryController/getBatchInquiryListCsv', paramsObject);
+				me.sendAjaxRequestforBatchInquiry('submitReportController/getBatchInquiryListCsv', paramsObject);
 			} else {
 				Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
 			}

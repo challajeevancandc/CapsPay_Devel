@@ -30,7 +30,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 			labelSeparator : ''
 		},
 		bodyPadding : 5,
-		// flex : 1,
 		split : true,
 		items : [{
 			columnWidth : 0.5,
@@ -256,7 +255,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					name : 'taxCalPeriod',
 					inputValue : 5,
 					maxWidth : 50,
-					// id : 'ytdCalculation',
 					checked : true
 				}, {
 					xtype : 'displayfield',
@@ -267,26 +265,19 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					boxLabel : '1st',
 					name : 'taxCalPeriod',
 					inputValue : 1
-				// ,
-				// id : 'firstQtr'
 				}, {
 					boxLabel : '2nd',
 					name : 'taxCalPeriod',
 					inputValue : 2,
-					margin : '0 0 0 10'// ,
-				// id : 'secondQtr'
+					margin : '0 0 0 10'
 				}, {
 					boxLabel : '3rd',
 					name : 'taxCalPeriod',
 					inputValue : 3
-				// ,
-				// id : 'thirdQtr'
 				}, {
 					boxLabel : '4th',
 					name : 'taxCalPeriod',
 					inputValue : 4
-				// ,
-				// id : 'fourthQtr'
 				}],
 				listeners : {
 					change : 'onDataSelect'
@@ -363,9 +354,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					flex : 1,
 					dataIndex : 'stateSDIWh',
 					renderer : Ext.util.Format.numberRenderer('0.00')
-				}/*
-					 * , { text : 'Other Taxable', minWidth : 100, dataIndex : 'stateOtherTaxableGross', renderer : Ext.util.Format.numberRenderer('0.00') }, { text : 'Other W/H', minWidth : 100, dataIndex : 'stateOtherWh', renderer : Ext.util.Format.numberRenderer('0.00') }
-					 */],
+				}],
 				bind : {
 					store : '{stateTaxList}'
 				}
@@ -397,7 +386,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					store : '{localTaxList}'
 				}
 			}]
-
 		}]
 	}, {
 		region : 'south',

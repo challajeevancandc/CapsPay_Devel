@@ -13,8 +13,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 	alias : 'controller.inquiry-employeeworkedbystate-viewctrl',
 
 	onEmployeeWorkedByStateViewRender : function() {
-		// Write code here to populate default values in view
-		// after view render
+		// Write code here to populate default values in view after view render
 		var me = this;
 		me.lookupReference('txtSSN').focus(false, 10);
 		var employeeWorkedByStateOfficeStore = me.getStore('OfficeComboList');
@@ -24,20 +23,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					'officeId' : 0,
 					'processCenterName' : '* - ALL OFFICES'
 				});
-				// set Default value for office combo
-				// me.lookupReference('batchInquiryOfficeCombo').setValue(0);
 			}
 		});
 	},
-	
+
 	onGridRecordSelect : function() {
-		
 	},
 
 	onRowDoubleClick : function() {
 		var me = this;
-		// To Open timecard Detail window
-		// Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this); var me = this;
 		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
 		var selectedRecord = me.lookupReference('employeeWorkedByStateGrid').getSelectionModel().getSelection()[0].data;
 		var workStartDate = selectedRecord.workStartDate;
@@ -54,7 +48,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				}
 				// Write code here for Client Emp
 				Helper.showScreen("Employee", "Employee", "table-icon", 'inquiry-employee', me);
-				// var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
 				var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -62,7 +55,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				employeeInquiryViewController.lookupReference('workStartDateFrom').setValue(workStartDate);
 				employeeInquiryViewController.lookupReference('workStartDateTo').setValue(workEndDate);
 				employeeInquiryViewController.loadEorEmployeeList();
-
 			}
 		} else {
 			var ssn = currentForm.ssn;
@@ -75,12 +67,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				}
 				// Write code here for Client Emp
 				Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me);
-				// var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
 				var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
 				employeeInquiryViewController.loadEorEmployeeList();
-
 			}
 		}
 	},
@@ -109,9 +99,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		var me = this;
 		me.getEmployeeWorkedByStateList();
 	},
-	/*
-	 * onSelectWeek : function() { var me = this; me.getEmployeeWorkedByStateList(); },
-	 */
+
 	onSelectWeek : function(field, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
@@ -140,7 +128,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		if (me.validateEmployee()) {
 			me.getEmployeeWorkedByStateList();
 		}
-
 	},
 	onCSVBtnClick : function(btn) {
 		var me = this;
@@ -161,21 +148,19 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				sortColumn : 'workStartDate',
 				sortOrder : 'ASC'
 			};
-			me.sendAjaxRequestforEmployeeWorkedByState('employeeWorkedByStateController/getEmployeeWorkedByStateListCsv', paramsObject);
+			me.sendAjaxRequestforEmployeeWorkedByState('submitReportController/getEmployeeWorkedByStateListCsv', paramsObject);
 		} else {
 			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
 		}
 	},
-	
+
 	sendAjaxRequestforEmployeeWorkedByState : function(serviceUrl, paramsObject) {
-		window.open(serviceUrl + "?eorEmployeeId=" + paramsObject.eorEmployeeId + "&officeId=" + paramsObject.officeId + "&searchState=" + paramsObject.searchState
-				+ "&allCheckDates=" + paramsObject.allCheckDates + "&allWorkDates=" + paramsObject.allWorkDates + "&workDateFrom=" + paramsObject.workDateFrom 
-				+ "&workDateTo=" + paramsObject.workDateTo + "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo=" + paramsObject.checkDateTo
-				+ "&consolidateBy=" + paramsObject.consolidateBy + "&weekStartDay=" + paramsObject.weekStartDay + "&startIndex=" + 0 +
-				"&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&pageSize=" + 10000, "_blank"); // change hardcoded
+		window.open(serviceUrl + "?eorEmployeeId=" + paramsObject.eorEmployeeId + "&officeId=" + paramsObject.officeId + "&searchState=" + paramsObject.searchState + "&allCheckDates=" + paramsObject.allCheckDates + "&allWorkDates=" + paramsObject.allWorkDates + "&workDateFrom="
+				+ paramsObject.workDateFrom + "&workDateTo=" + paramsObject.workDateTo + "&checkDateFrom=" + paramsObject.checkDateFrom + "&checkDateTo=" + paramsObject.checkDateTo + "&consolidateBy=" + paramsObject.consolidateBy + "&weekStartDay=" + paramsObject.weekStartDay + "&startIndex=" + 0
+				+ "&sortColumn=" + paramsObject.sortColumn + "&sortOrder=" + paramsObject.sortOrder + "&pageSize=" + 10000, "_blank"); // change hardcoded
 		return;
 	},
-	
+
 	getEmployeeWorkedByStateList : function() {
 		var me = this;
 		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
@@ -187,7 +172,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		} else {
 			if (eorId > 0) {
 				employeeWorkedByStateListStore.getProxy().setExtraParams({
-
 					'eorEmployeeId' : currentForm.eorEmployeeId,
 					'officeId' : currentForm.officeId,
 					'searchState' : currentForm.state ? currentForm.state : null,
@@ -199,7 +183,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					'checkDateTo' : currentForm.toCheckDate ? currentForm.toCheckDate : null,
 					'consolidateBy' : currentForm.showTotals == 'showDailyTotal' ? 1 : 2,
 					'weekStartDay' : currentForm.endOfWeek == 'sunday' ? 2 : 1
-
 				});
 				employeeWorkedByStateListStore.load(function(records, operation, success) {
 					if (success) {
@@ -214,7 +197,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						me.lookupReference('dspTotalDays').setValue(result.totalsData.workDays);
 						me.lookupReference('dspTaxable').setValue(result.totalsData.taxableGross);
 						me.lookupReference('dspNonTaxable').setValue(result.totalsData.nonTaxableGross);
-
 					}
 				});
 			} else {
@@ -282,7 +264,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}
 			params.searchBy = ssn;
 			me.getEorEmployeeList(params);
-
 		} else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
 			var lastName = me.lookupReference('txtEmployee1').getValue();
@@ -334,7 +315,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 
 		} else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
-			// var lastName = me.lookupReference('txtEmployee1').getValue();
 			if ((ssn == null || ssn == "")) {
 				Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
 				return false;
@@ -353,7 +333,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}
 		} else if (searchType == "Names") {
 			var param1Value = me.lookupReference('txtEmployee').getValue();
-			// var param2Value = me.lookupReference('txtEmployee1').getValue();
 			if ((param1Value.trim() == "")) {
 				Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
 				return false;
@@ -381,7 +360,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				var selectedRecord = eorEmployeeWorkedSearchStore.getAt(0);
 				if (eorEmployeeWorkedSearchStore.getCount() == 0) {
 					eorEmployeeWorkedSearchWindow.destroy();
-					// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
@@ -407,8 +385,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
-						// close the window
-						// eorEmployeeWorkedSearchWindow.destroy();
 						me.getEmployeeWorkedByStateList();
 						me.lookupReference('txtSSN').selectText();
 					}
@@ -431,7 +407,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					}
 				}
 			}
-
 		});
 		me.lookupReference('empSearchCombo').setValue('SSN');
 		// pass parent controller to pop up window

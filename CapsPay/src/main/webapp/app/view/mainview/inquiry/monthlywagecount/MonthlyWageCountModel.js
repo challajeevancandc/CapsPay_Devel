@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountModel
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'monthlyWageCountController/getMonthlyWageCountList',
+				url : 'submitReportController/getMonthlyWageCountList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

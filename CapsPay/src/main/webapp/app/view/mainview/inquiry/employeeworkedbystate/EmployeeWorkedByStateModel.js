@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}],
 			proxy : {
 				type : 'ajax',
-				url : 'employeeWorkedByStateController/getEmployeeWorkedByStateList',
+				url : 'submitReportController/getEmployeeWorkedByStateList',
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
@@ -67,9 +67,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}, {
 				"consolidateBy" : "C",
 				"consolidateByDescription" : "Check #"
-			}
-			// ...
-			]
+			}]
 		},
 
 		// for Employee Search Combo
@@ -105,9 +103,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}, {
 				"drillId" : "2",
 				"drillIdDescription" : "EOR-EMPLOYEE"
-			}
-			// ...
-			]
+			}]
 		},
 		stateComboList : {
 			fields : ['state', 'iso', 'name'],
@@ -401,10 +397,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				"state" : "YT",
 				"iso" : "CA",
 				"name" : "YUKON"
-			}
-
-			// ...
-			]
+			}]
 		}
 
 	}

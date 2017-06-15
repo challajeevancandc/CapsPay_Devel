@@ -41,10 +41,6 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
 		var me = this;
 		me.lookupReference('monthlyWageDateSearchForm').reset();
 		me.fetchMonthlyWageCountList();
-		/*
-		 * me.lookupReference('cbAllCheckDates').setValue(false); me.lookupReference('cbAllWorkDates').setValue(false); me.lookupReference('workEndDate').setDisabled(true); me.lookupReference('workStartDate').setDisabled(true); me.lookupReference('checkDateFrom').setDisabled(true);
-		 * me.lookupReference('checkDateTo').setDisabled(true); me.lookupReference('checkDateFrom').setValue(''); me.lookupReference('checkDateTo').setValue(''); me.lookupReference('workStartDate').setValue(''); me.lookupReference('workEndDate').setValue('');
-		 */
 	},
 	
 	onCSVBtnClick : function() {
@@ -68,7 +64,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
 					workStartDate : workStartDate == undefined || workStartDate == '' ? '' : Ext.util.Format.date(workStartDate, 'm-d-Y'),
 					workEndDate : workEndDate == undefined || workEndDate == '' ? '' : Ext.util.Format.date(workEndDate, 'm-d-Y')
 				};
-			me.sendAjaxRequestforMonthlyWageCount('monthlyWageCountController/getMonthlyWageCountListCsv', paramsObject);
+			me.sendAjaxRequestforMonthlyWageCount('submitReportController/getMonthlyWageCountListCsv', paramsObject);
 		} else {
 			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
 		}
