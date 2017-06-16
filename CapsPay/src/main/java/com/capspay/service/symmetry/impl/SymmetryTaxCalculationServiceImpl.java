@@ -118,11 +118,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					gtnData.setNumberOfNonWhStates(gtnData.getNumberOfNonWhStates() + 1);
 					gtnData.setTotalNonTaxableStateWages(gtnData.getTotalNonTaxableStateWages().add(locationGrossDetail.getWages()));
 				}
-				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
+				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode());
 			}
 			
 			// Finally add resident location to handle resident working in other states
-			ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
+			ste.setTaxList(gtnData.getResLocationCode(), true, gtnData.getResMunicipalityCode(), gtnData.getResSchoolDistrictCode());
 					
 			
 			//Add entry for State Resident Location
@@ -177,11 +177,21 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					// West Virginia Municipal Occupation Fee
 					ste.setWVOccupationalParameters(locationGrossDetail.getLocationCode(), gtnData.getIsExemptLocal() == 1, locationStateCode.equals(gtnData.getResStateCode()), 0, Money.zero());
 				} else if (locationStateCode.equals("42")) {
-					ste.setSchoolDistrictParameters(locationGrossDetail.getLocationCode(), locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(), false, isResState);
-					ste.setPennsylvaniaEMST(locationGrossDetail.getLocationCode(),
+					ste.setSchoolDistrictParameters(locationGrossDetail.getLocationCode(),
 							locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(),
-							gtnData.getIsExemptLocal() == 1, isResLocal, CalcMethod.EMST_FULL, Money.zero(), Money.zero(),
-							false);
+							false, isResLocal);
+					
+					if (!isResLocal) {
+	/*					ste.setPennsylvaniaEMST(locationGrossDetail.getLocationCode(),
+								locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(),
+								gtnData.getIsExemptLocal() == 1, isResLocal, CalcMethod.EMST_FULL, Money.zero(), Money.zero(),
+								false);*/
+						
+						ste.setEMST(locationGrossDetail.getLocationCode(), locationGrossDetail.getMunicipalityCode(),
+								locationGrossDetail.getSchoolDistrictCode(), false, false, CalcMethod.EMST_SPREAD,
+								Money.zero(), false);
+						
+					}
 				}
 			}
 			
@@ -196,10 +206,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (gtnData.getResStateCode().equals("42")) {
 					ste.setSchoolDistrictParameters(gtnData.getResLocationCode(), gtnData.getResMunicipalityCode(), gtnData.getResSchoolDistrictCode(), false, true);
 					
-					ste.setPennsylvaniaEMST(gtnData.getResLocationCode(),
+/*					ste.setPennsylvaniaEMST(gtnData.getResLocationCode(),
 							gtnData.getResMunicipalityCode(), gtnData.getResSchoolDistrictCode(),
 							gtnData.getIsExemptLocal() == 1, true, CalcMethod.EMST_FULL, Money.zero(), Money.zero(),
-							false);
+							false);*/
 				} else if (gtnData.getResStateCode().equals("54")) {
 					ste.setWVOccupationalParameters(gtnData.getResLocationCode(), gtnData.getIsExemptLocal() == 1, true, 0, Money.zero());
 				}
@@ -1501,7 +1511,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					if (localTaxCode.contains("ER_EHT-")) {
 						// Employer head count
-						BigDecimal wages = GtnServiceHelper.findWages(stateCode, countyCode, featureCode, gtnData.getLocationGrossDetails()).setScale(2, RoundingMode.HALF_UP);
+						// BigDecimal wages = GtnServiceHelper.findWages(stateCode, countyCode, featureCode, gtnData.getLocationGrossDetails()).setScale(2, RoundingMode.HALF_UP);
+						
 						if ((stateCode.equals("08")  // COLORADO
 								|| stateCode.equals("10")
 								|| stateCode.equals("17"))
