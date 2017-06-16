@@ -1,10 +1,10 @@
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
 -- =============================================
 -- Author:		Patil
@@ -18,7 +18,7 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_insert_pay_sheet]
   @P_User_Id          INT
 AS
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
 
       INSERT INTO Capspay.Ps_Pay_Sheet
                   (invoice_group_id,
@@ -62,7 +62,7 @@ AS
                  @P_Pay_Date,
                  emp_w4_fed.effective_date,
                  DATEPART(Yyyy, @P_Pay_Date) AS pay_year,
-                 concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00')) AS payYearMonth,
+                 CONCAT(DATEPART(Yyyy, @P_Pay_Date), FORMAT(DATEPART(MONTH, @P_Pay_Date), '00')) AS payYearMonth,
                  DATEPART(Yyyy, @P_Pay_Date) * 1000 + DATEPART(Dd, @P_Pay_Date) AS payPeriodDay,
                  DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Wk, @P_Pay_Date) AS payPeriodWeek,
                  DATEPART(Yyyy, @P_Pay_Date) * 100 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS payPeriodBw,
@@ -72,7 +72,7 @@ AS
                                                        ELSE
                                                          (DATEPART(Mm, @P_Pay_Date) * 2)
                                                      END AS payPeriodSm,
-                 concat(DATEPART(Yyyy, @P_Pay_Date), DATEPART(Month, @P_Pay_Date)) AS payPeriodMonth,
+                 CONCAT(DATEPART(Yyyy, @P_Pay_Date), DATEPART(MONTH, @P_Pay_Date)) AS payPeriodMonth,
                  DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Qq, @P_Pay_Date) AS payPeriodQ,
                  DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
                                                        WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
@@ -89,8 +89,8 @@ AS
                  emp_m.last_name,
                  emp_m.first_name,
                  emp_m.middle_initial,
-                 iif(emp.employee_type_id = 2, concat(isnull(Loc_corp.corp_name, ''), ' /FSO ', emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
-                 concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name)) AS payee,
+                 IIF(emp.employee_type_id = 2, CONCAT(ISNULL(Loc_corp.corp_name, ''), ' /FSO ', emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
+                 CONCAT(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name)) AS payee,
                  emp_addr_res.eor_employee_address_id,
                  emp_addr_mail.eor_employee_address_id,
                  emp_w4_fed.eor_employee_w4_fed_id,
@@ -157,7 +157,7 @@ AS
       SELECT     inv.invoice_id AS invoiceId,
                  @P_Pay_Date,
                  DATEPART(Yyyy, @P_Pay_Date) AS pay_year,
-                 concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00')) AS payYearMonth,
+                 CONCAT(DATEPART(Yyyy, @P_Pay_Date), FORMAT(DATEPART(MONTH, @P_Pay_Date), '00')) AS payYearMonth,
                  tch.project_employee_id AS projectEmployeeId,
                  COALESCE(tch.eor_employee_id, em.eor_employee_id) AS eorEmployeeId,
                  0,
