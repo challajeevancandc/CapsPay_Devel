@@ -224,9 +224,9 @@ AS
                                                               AND Proj_loc_new.is_deleted = 0
                     WHERE   @V_Copy_To_Diff_Project = 1
                             AND Proj_loc_new.project_location_id IS NULL;
-
-          -- When different project, create project-contracts for any that don't already exist at client or project
-            INSERT  INTO Capspay.Cl_Project_Contract
+          
+	/*	 -- When different project, create project-contracts for any that don't already exist at client or project
+		  INSERT  INTO Capspay.Cl_Project_Contract
                     ( project_id,
                       contract_id,
                       is_deleted,
@@ -252,10 +252,11 @@ AS
                                                               AND Proj_cont_new.is_deleted = 0
                     WHERE   @V_Copy_To_Diff_Project = 1
                             AND Cl_cont_new.client_contract_id IS NULL
-                            AND Proj_cont_new.project_contract_id IS NULL;
+                            AND Proj_cont_new.project_contract_id IS NULL;*/
 
           -- When same client, use the same client-employees - set new ids = old ids
-            UPDATE  #tmp_copy_batch
+           
+		  UPDATE  #tmp_copy_batch
             SET     employee_id_new = employee_id
             WHERE   @V_Copy_To_Diff_Client = 0;
 
