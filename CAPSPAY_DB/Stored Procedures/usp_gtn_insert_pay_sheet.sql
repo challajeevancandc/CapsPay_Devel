@@ -1,7 +1,10 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 -- =============================================
 -- Author:		Patil
@@ -50,7 +53,8 @@ AS
                    created_on,
                    updated_on,
                    updated_by,
-			    Is_Paper_Less)
+                   is_paper_less,
+                   check_memo)
       SELECT     DISTINCT
                  ig.invoice_group_id AS invoiceGroupId,
                  tch.eor_employee_id AS eorEmployeeId,
@@ -85,7 +89,8 @@ AS
                  emp_m.last_name,
                  emp_m.first_name,
                  emp_m.middle_initial,
-                 IIF(emp.Employee_type_id = 2, Concat(Isnull(Loc_corp.Corp_name,''),' /FSO ',emp_m.First_name, ' ', emp_m.Middle_initial, ' ', emp_m.Last_name), Concat(emp_m.First_name, ' ', emp_m.Middle_initial, ' ', emp_m.Last_name)) AS payee,
+                 iif(emp.employee_type_id = 2, concat(isnull(Loc_corp.corp_name, ''), ' /FSO ', emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
+                 concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name)) AS payee,
                  emp_addr_res.eor_employee_address_id,
                  emp_addr_mail.eor_employee_address_id,
                  emp_w4_fed.eor_employee_w4_fed_id,
@@ -94,7 +99,8 @@ AS
                  GETDATE(),
                  GETDATE(),
                  @P_User_Id,
-			  0
+                 0,
+                 emp.check_memo
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -104,24 +110,27 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                 AND emp.is_deleted = 0
-
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr_res ON emp_addr_res.eor_employee_id = emp.eor_employee_id
                                                                  AND emp_addr_res.addr_type = 'P'
                                                                  AND emp_addr_res.is_latest = 1
                                                                  AND emp_addr_res.is_deleted = 0
-													AND emp_addr_res.Effective_Date = (SELECT MAX(addr1.Effective_Date) 
-																FROM CapsPay.Eo_Eor_Employee_Address addr1 WHERE addr1.Is_Latest = 1  AND addr1.Addr_Type = 'P'
-																    AND addr1.Eor_Employee_Id = emp.Eor_Employee_Id)
+                                                                 AND emp_addr_res.effective_date = (SELECT MAX(addr1.effective_date)
+                                                                                                    FROM   Capspay.Eo_Eor_Employee_Address addr1
+                                                                                                    WHERE  addr1.is_latest = 1
+                                                                                                           AND addr1.addr_type = 'P'
+                                                                                                           AND addr1.eor_employee_id = emp.eor_employee_id)
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.eor_employee_id = emp.eor_employee_id
                                                                   AND emp_addr_mail.addr_type = 'M'
                                                                   AND emp_addr_mail.is_latest = 1
                                                                   AND emp_addr_mail.is_mailing_active = 1
                                                                   AND emp_addr_mail.is_deleted = 0
-													 AND emp_addr_mail.Effective_Date = (SELECT MAX(addr2.Effective_Date) 
-																FROM CapsPay.Eo_Eor_Employee_Address addr2 WHERE addr2.Is_Latest = 1  AND addr2.Addr_Type = 'M'
-																    AND addr2.Eor_Employee_Id = emp.Eor_Employee_Id) 
-	  LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND loc_corp.Is_Deleted = 0
-
+                                                                  AND emp_addr_mail.effective_date = (SELECT MAX(addr2.effective_date)
+                                                                                                      FROM   Capspay.Eo_Eor_Employee_Address addr2
+                                                                                                      WHERE  addr2.is_latest = 1
+                                                                                                             AND addr2.addr_type = 'M'
+                                                                                                             AND addr2.eor_employee_id = emp.eor_employee_id)
+      LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
+                                                          AND loc_corp.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.eor_employee_id = emp.eor_employee_id
                                                               AND emp_w4_fed.is_latest = 1
                                                               AND emp_w4_fed.is_deleted = 0
@@ -172,7 +181,7 @@ AS
                  AND em.eor_employee_id IS NOT NULL
       GROUP      BY
         inv.invoice_id,
-	   tch.project_employee_id,
+        tch.project_employee_id,
         COALESCE(tch.eor_employee_id, em.eor_employee_id)
 
       -- Update TC_HEADER TABLE 
@@ -182,9 +191,10 @@ AS
              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.invoice_group_id = ig.invoice_group_id
              INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
              INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id AND tch.Eor_Employee_Id = sheet.Eor_Employee_Id
-             -- INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
-             -- INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                          AND tch.eor_employee_id = sheet.eor_employee_id
+      -- INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
+      -- INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
       WHERE  ig.is_deleted = 0
              AND sheet.is_deleted = 0
              AND inv.is_deleted = 0
@@ -257,4 +267,4 @@ AS
                                                   AND Pt.is_deleted = 0
       WHERE  ig.is_deleted = 0
              AND ig.invoice_group_id = @P_Invoice_Group_Id
-  END
+  END 
