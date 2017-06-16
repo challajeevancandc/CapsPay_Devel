@@ -320,9 +320,6 @@ public class GtnGrossData implements Serializable {
 	
 	private int numberOfNonWhStates = 0;
 	
-	private BigDecimal orResidentTaxAmount = BigDecimal.ZERO;
-	
-	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2084,13 +2081,5 @@ public class GtnGrossData implements Serializable {
 
 	public void setTotalNonTaxableStateWages(BigDecimal totalNonTaxableStateWages) {
 		this.totalNonTaxableStateWages = totalNonTaxableStateWages;
-	}
-
-	public BigDecimal getOrResidentTaxAmount() {
-		return orResidentTaxAmount;
-	}
-
-	public void setOrResidentTaxAmount(BigDecimal orResidentTaxAmount) {
-		this.orResidentTaxAmount = orResidentTaxAmount;
 	}
 }

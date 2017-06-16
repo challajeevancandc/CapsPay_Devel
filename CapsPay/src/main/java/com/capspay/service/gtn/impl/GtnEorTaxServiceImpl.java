@@ -347,11 +347,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 										&&	calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
 									sitPosition = i;
 								}
-								
-								// For Ticket #2409 - Capture OR resident tax
-								if (calculatedTaxData.getTaxId() != null && calculatedTaxData.getTaxId().equals("41-000-0000-SIT-000") && gtnData.getResLocationCode().startsWith("41-")) {
-									gtnData.setOrResidentTaxAmount(calculatedTaxData.getTaxAmount());
-								}
 							}
 							
 							if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
@@ -384,12 +379,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 									}
 								}
 							}
-							
-							/*if (gtnData.getIsCfwExempt() == 1 && canadaFitWages.compareTo(BigDecimal.ZERO) > 0 && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
-								//return " is exempt from Canada taxes, please remove Canada deductions.";
-							} else if (gtnData.getIsCfwExempt() == 0 && canadaFitWages.compareTo(BigDecimal.ZERO) == 0 && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
-								//return " should have Canada deductions.";
-							}*/
 							
 							if (gtnData.getFedWages().subtract(gtnData.getCanadaFedWages()).compareTo(BigDecimal.ZERO) == 0) {
 								if (fitPosition != -1) {
