@@ -436,7 +436,8 @@ AS
                           w4.origw4paydate,
                           res.eor_employee_address_id AS eor_employee_address_res_id,
                           res.origaddresspaydate,
-                          emp_addr_mail.eor_employee_address_id AS eor_employee_address_mail_id
+                          emp_addr_mail.eor_employee_address_id AS eor_employee_address_mail_id,
+						  emp.Check_Memo
           INTO            #zz_invg_paysheets
           FROM            Capspay.Ps_Pay_Sheet ps
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
@@ -502,6 +503,7 @@ AS
                  eor_loan_out_corp_id = x1.eor_loan_out_corp_id,
                  pay_frequency = x1.pay_frequency,
                  eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id,
+				 Check_Memo = x1.check_memo,
                  eor_employee_address_res_id = COALESCE(x1.eor_employee_address_res_id, ps2.eor_employee_address_res_id),
                  state_w4_effective_date = CASE
                                              WHEN x1.origw4paydate < ps2.pay_date THEN
