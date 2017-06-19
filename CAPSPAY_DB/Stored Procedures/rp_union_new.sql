@@ -602,7 +602,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
+                              isnull(tcg.G_Hours, tcg.G_Pension_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
@@ -671,6 +671,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
+							  AND Tcg.Is_vacationable=0 AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -940,6 +941,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
+				              AND tcg.Is_Vacation = 0 
                               AND tcg.is_fringeable = 1
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -1073,6 +1075,7 @@ AS
                     LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                              AND tcha.is_deleted = 0
                     WHERE      ig.eor_id = @P_Eor_Id
+					           AND tcg.Is_Vacation = 0
                                AND tcg.is_fringeable = 1
                                AND (@P_Invoice_Group_From IS NULL
                                      OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -1152,7 +1155,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
+                              isnull(tcg.G_Hours, tcg.G_Pension_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
@@ -1219,6 +1222,8 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
+				              AND Tcg.Is_vacationable=0 
+							  AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1353,6 +1358,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      tcg.timecard_day_id IS NULL
+				              AND tcg.Is_Vacationable = 0
                               AND ig.eor_id = @P_Eor_Id
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -1484,6 +1490,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
+							  AND tcg.Is_Vacation = 0
                               AND tcg.is_fringeable = 1
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -1615,6 +1622,7 @@ AS
                     LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                              AND tcha.is_deleted = 0
                     WHERE      ig.eor_id = @P_Eor_Id
+					           AND tcg.Is_Vacation = 0
                                AND tcg.is_fringeable = 1
                                AND (@P_Invoice_Group_From IS NULL
                                      OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -2268,6 +2276,22 @@ AS
         fringe_effective_date,
         contractid,
         unionid
+		SELECT a.timecard_header_id,
+			   SUM(a.no_of_days) AS no_of_Days
+		INTO   #tmp_work_days
+		FROM   (SELECT tcg.timecard_header_id,
+					   tcg.work_start_date,
+					   tcg.work_end_date,
+					   iif(tcg.work_end_date != tcg.work_start_date, DATEDIFF(Day, tcg.work_start_date, tcg.work_end_date)
+																	 + 1, 0) AS no_of_Days
+				FROM   #tmp_gross_lines tcg
+				GROUP  BY
+				 tcg.timecard_header_id,
+				 tcg.work_start_date,
+				 tcg.work_end_date) AS a
+		GROUP  BY
+		  a.timecard_header_id 
+
 
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -2310,7 +2334,7 @@ AS
                          CONVERT(VARCHAR(255), NULL) AS fringe_type_desc,
                          CONVERT(VARCHAR(255), NULL) AS display_rate,
                          CONVERT(VARCHAR(255), NULL) AS display_rate_type,
-                         SUM(isnull(hrc_range_work_days, 0))
+                         MAX(isnull(twd.no_of_Days, 0))
                          + COUNT(DISTINCT non_range_work_days) AS emp_days,
                          0 AS pension_days,
                          0 AS pension_hours,
@@ -2325,6 +2349,7 @@ AS
                          tcg.contract_id,
                          tcg.union_local_id
                   FROM   #tmp_gross_lines tcg
+				  LEFT JOIN #tmp_work_days twd ON twd.timecard_header_id = tcg.timecard_header_id
                   GROUP  BY
                    invoice_num,
                    batch_id,
@@ -2652,6 +2677,7 @@ AS
                        tcg.union_local_id
              FROM      #tmp_gross_results tcg
              LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
+			 WHERE tcg.dues != 0.00 OR tcg.deductions_401k !=0.00 OR tcg.IAP != 0.00
              GROUP     BY
                record_type,
                CASE
