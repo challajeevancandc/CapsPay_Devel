@@ -2766,7 +2766,7 @@ AS
                                                                                       END
                                                     AND isnull(wd.fringe_effective_date, '') = isnull(t.fringe_effective_date, '')
       WHERE  record_type = '01-empdtl'
-	  SET @V_Fring_Count= (SELECT COUNT(record_type)
+	  SET @V_Fring_Count= (SELECT COUNT(invoice_num)
                            FROM   #tmp_results
                            WHERE  record_type = '02-feedtot') 
       
