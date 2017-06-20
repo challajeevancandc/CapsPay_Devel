@@ -44,7 +44,9 @@ AS
       DECLARE @V_Date_Diff INT
       DECLARE @I INT=0
       DECLARE @J INT=0
-      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(Max)
+	  DECLARE @V_Fring_Count INT;
+
 
       --Disabled running report only with rate groups
       IF (@P_Office IS NULL
@@ -942,7 +944,6 @@ AS
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
 				              AND tcg.Is_Vacation = 0 
-                              AND tcg.is_fringeable = 1
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1076,7 +1077,6 @@ AS
                                                                              AND tcha.is_deleted = 0
                     WHERE      ig.eor_id = @P_Eor_Id
 					           AND tcg.Is_Vacation = 0
-                               AND tcg.is_fringeable = 1
                                AND (@P_Invoice_Group_From IS NULL
                                      OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                          AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1491,7 +1491,6 @@ AS
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
 							  AND tcg.Is_Vacation = 0
-                              AND tcg.is_fringeable = 1
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1623,7 +1622,6 @@ AS
                                                                              AND tcha.is_deleted = 0
                     WHERE      ig.eor_id = @P_Eor_Id
 					           AND tcg.Is_Vacation = 0
-                               AND tcg.is_fringeable = 1
                                AND (@P_Invoice_Group_From IS NULL
                                      OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                          AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -2677,7 +2675,6 @@ AS
                        tcg.union_local_id
              FROM      #tmp_gross_results tcg
              LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
-			 WHERE tcg.dues != 0.00 OR tcg.deductions_401k !=0.00 OR tcg.IAP != 0.00
              GROUP     BY
                record_type,
                CASE
@@ -2769,7 +2766,10 @@ AS
                                                                                       END
                                                     AND isnull(wd.fringe_effective_date, '') = isnull(t.fringe_effective_date, '')
       WHERE  record_type = '01-empdtl'
-
+	  SET @V_Fring_Count= (SELECT COUNT(record_type)
+                           FROM   #tmp_results
+                           WHERE  record_type = '02-feedtot') 
+      
       --Results Output
       SELECT CASE @P_Aggregate_By
                WHEN 'Invoice' THEN
@@ -2849,6 +2849,8 @@ AS
       WHERE  (@P_Rate_Group_From IS NULL
                OR rate_group IN (SELECT rate_group_id
                                  FROM   #tmp_rate_group_id))
+			 AND ((@V_Fring_Count = 0 AND (Dues!=0.00 OR Deductions_401k !=0.00 OR Iap !=0.00)) OR @V_Fring_Count !=0)
+             
       ORDER  BY
         benefit_group,
         rate_group,
