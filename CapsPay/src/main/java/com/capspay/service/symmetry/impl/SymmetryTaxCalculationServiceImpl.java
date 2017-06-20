@@ -904,11 +904,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 		
-		BigDecimal resStateTaxable = BigDecimal.ZERO;
-		BigDecimal nonresStateTaxable = BigDecimal.ZERO;
+		BigDecimal resStateTaxableWages = BigDecimal.ZERO;
+		BigDecimal nonresStateTaxableWages = BigDecimal.ZERO;
+		BigDecimal nonresStateTaxAmount = BigDecimal.ZERO;
 		int i = -1;
 		int resStateTaxPos = -1;
-
+		
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			
 			BigDecimal nonTaxableStateWages = BigDecimal.ZERO;
@@ -1010,10 +1011,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 					
 					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
-						resStateTaxable = resStateTaxable.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
+						resStateTaxableWages = resStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						resStateTaxPos= i;
 					} else {
-						nonresStateTaxable = nonresStateTaxable.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
+						nonresStateTaxableWages = nonresStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
+						nonresStateTaxAmount = nonresStateTaxAmount.add(taxCalculation.getTaxAmt().toBigDecimal());
 					}
 				}
 				
@@ -1036,10 +1038,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// changed the home state calculation logic based on new tax team
 			// If employee is resident of CA and working in different states. The SIT should calculate on their actual wages worked on that state.
 			if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty()) {
-				BigDecimal correctTaxable = resStateTaxable.subtract(nonresStateTaxable);
+				BigDecimal correctTaxable = resStateTaxableWages.subtract(nonresStateTaxableWages);
 				
 				if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) {
-					correctTaxable = resStateTaxable;
+					correctTaxable = resStateTaxableWages;
 				} else {
 					correctTaxable = correctTaxable.add(nonTaxableStateWages);	
 				}
@@ -1048,7 +1050,18 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
 				residentStateTax.setTaxGrossWages(correctTaxable);
+				
+				// Fix for OR SIT Taxes
+				if (residentStateTax.getTaxId().startsWith("41")) {
+					if (residentStateTax.getTaxAmount().subtract(nonresStateTaxAmount).compareTo(BigDecimal.ZERO) > 0) {
+						residentStateTax.setTaxAmount(residentStateTax.getTaxAmount().subtract(nonresStateTaxAmount));
+					} else {
+						
+					}
+				}
 			}
+			
+			
 		}
 		
 		return calculatedTaxes;
