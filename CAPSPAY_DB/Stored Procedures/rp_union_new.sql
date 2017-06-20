@@ -604,7 +604,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcg.G_Hours, tcg.G_Pension_Hours) AS g_hours,
+                              isnull(tcd.G_Pension_Hours, tcg.G_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
@@ -673,7 +673,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-							  AND Tcg.Is_vacationable=0 AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383'))
+							  AND (Tcg.Is_vacationable = 0 OR tcg.Pay_Type_Code = 'FR-VAC')AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -744,7 +744,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
+                              isnull(tcd.G_Pension_Hours, tcg.G_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name,
@@ -944,6 +944,7 @@ AS
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
 				              AND tcg.Is_Vacation = 0 
+							  AND tcg.is_fringeable = 1
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1155,7 +1156,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcg.G_Hours, tcg.G_Pension_Hours) AS g_hours,
+                              isnull(tcd.G_Pension_Hours, tcg.G_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
@@ -1222,8 +1223,8 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-				              AND Tcg.Is_vacationable=0 
-							  AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383'))
+				              AND (Tcg.Is_vacationable = 0 OR tcg.Pay_Type_Code = 'FR-VAC')
+							  AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1294,7 +1295,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
+                              isnull(tcd.G_Pension_Hours,tcg.G_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name,
@@ -1491,6 +1492,7 @@ AS
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
 							  AND tcg.Is_Vacation = 0
+							  AND tcg.is_fringeable = 1
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
