@@ -180,6 +180,7 @@
 		<mapper resource="mybatis/clientBankingInformationSqlMap.xml"/>
 		<mapper resource="mybatis/invoiceBalanceSqlMap.xml"/>
 		<mapper resource="mybatis/arachDebitSqlMap.xml"/>
+		<mapper resource="mybatis/clientEmployeeSickTimeAccrualSqlMap.xml"/>
 		
 	</mappers>
 	

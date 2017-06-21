@@ -116,6 +116,12 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 					me.setDefaultValues(selectedRecord);
 					me.parentViewController.getVoidAdjustmentList(selectedRecord);
 				}
+			} else if (me.parentViewController.type == 'client-clientemployeesicktimeaccrual-viewctrl') { // Client Employee Sick Time
+				me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+				me.parentViewController.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
+				me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
+				me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName'));
 			} else {
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null) {
@@ -247,12 +253,15 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 							}
 						} else if (me.parentViewController.type == 'crewtimecard-viewctrl') { // Crew timecard
 							me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
+						} else if (me.parentViewController.type == 'client-clientemployeesicktimeaccrual-viewctrl') { // Client Employee Sick Time
+							me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+							me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+							me.parentViewController.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
+							me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
+							me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName'));
+							me.getView().destroy();
 						}
 					}
-					/*
-					 * else { var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName'); me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn')); me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
-					 * me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName')); // close the window eorEmployeeSearchWindow.destroy(); }
-					 */
 					me.parentViewController.eorEmployeeId = selectedRecord.get('eorEmployeeId');
 				} else {
 					var ssn = me.lookupReference('txtSSN').getValue();
