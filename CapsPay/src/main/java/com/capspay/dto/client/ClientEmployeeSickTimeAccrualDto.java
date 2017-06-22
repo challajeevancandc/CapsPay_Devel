@@ -14,6 +14,8 @@ public class ClientEmployeeSickTimeAccrualDto implements Serializable {
 	private String ssn;
 	private String lastName;
 	private String firstName;
+	private String employeeType;
+	private String corporationName;
 	private String ruleName;
 	private Integer maximumAccrualPerYear;
 	private Integer isApplySickTime;
@@ -77,6 +79,22 @@ public class ClientEmployeeSickTimeAccrualDto implements Serializable {
 
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
+	}
+
+	public String getEmployeeType() {
+		return employeeType;
+	}
+
+	public void setEmployeeType(String employeeType) {
+		this.employeeType = employeeType;
+	}
+
+	public String getCorporationName() {
+		return corporationName;
+	}
+
+	public void setCorporationName(String corporationName) {
+		this.corporationName = corporationName;
 	}
 
 	public String getRuleName() {

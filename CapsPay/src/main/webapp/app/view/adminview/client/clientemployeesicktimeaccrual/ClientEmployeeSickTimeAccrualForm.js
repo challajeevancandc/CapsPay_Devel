@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			xtype : 'displayfield',
 			fieldLabel : 'Employee Name',
 			fieldCls : 'displayfield-crew',
-			maxWidth : 300,
+			maxWidth : 500,
 			labelWidth : 90,
 			margin : '0 0 0 10',
 			reference : 'txtEmployeeName'
