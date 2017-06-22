@@ -102,7 +102,9 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 							me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 							me.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
 							me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
+							me.lookupReference('txtEmployeeType').setValue(selectedRecord.get('employeeType'));
 							if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
+								me.lookupReference('txtCorpName').setValue(selectedRecord.get('corporationName'));
 								me.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType') + ' - ' + selectedRecord.get('corporationName'));
 							} else {
 								me.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType'));
@@ -132,8 +134,6 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.ruleName = me.lookupReference('sickTimeAccrualRuleName').getRawValue();
-		formFieldValues.lastName = me.lookupReference('txtLastName').getValue();
-		formFieldValues.firstName = me.lookupReference('txtFirstName').getValue();
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.currentForm.isValid() && me.isValidContent()) {
@@ -158,7 +158,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 		var recordCount = gridListStore.getCount();
 		for (var i = 0; i < recordCount; i++ ) {
 			var record = gridListStore.data.items[i];
-			if ((me.lookupReference('sickTimeAccrualRuleName').getValue() == record.get('sickTimeAccrualRuleId')) && (txtEorEmployeeId == record.get('eorEmployeeId'))) {
+			if ((me.lookupReference('sickTimeAccrualRuleName').getValue() == record.get('sickTimeAccrualRuleId')) && (txtEorEmployeeId == record.get('eorEmployeeId')) && (me.lookupReference('clientEmployeeSickTimeAccrualId').getValue() != record.get('clientEmployeeSickTimeAccrualId'))) {
 				Helper.showMessage('Error', 'SSN ' + me.lookupReference('txtSSN').getValue() +' cannot have duplicate sick time.', null, Ext.MessageBox.ERROR);
 				return false;
 			}
