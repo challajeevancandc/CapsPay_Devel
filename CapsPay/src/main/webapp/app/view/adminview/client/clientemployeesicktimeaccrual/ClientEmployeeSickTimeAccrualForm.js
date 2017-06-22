@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 		fieldLabel : 'ClientEmployeeSickTimeAccrual Id',
 		hidden : true,
 		name : 'clientEmployeeSickTimeAccrualId',
+		reference : 'clientEmployeeSickTimeAccrualId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -72,17 +73,25 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			margin : '0 0 0 10',
 			reference : 'txtEmployeeName'
 		}, {
-			xtype : 'displayfield',
+			xtype : 'hiddenfield',
 			fieldLabel : 'Last Name',
-			hidden : true,
 			reference : 'txtLastName',
 			name : 'lastName'
 		}, {
-			xtype : 'displayfield',
+			xtype : 'hiddenfield',
 			fieldLabel : 'First Name',
-			hidden : true,
 			reference : 'txtFirstName',
 			name : 'firstName'
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'Employee Type',
+			reference : 'txtEmployeeType',
+			name : 'employeeType'
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'Corp Name',
+			reference : 'txtCorpName',
+			name : 'corporationName'
 		}]
 	}, {
 		xtype : 'container',
