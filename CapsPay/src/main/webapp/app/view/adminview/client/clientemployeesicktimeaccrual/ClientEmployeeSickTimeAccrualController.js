@@ -30,7 +30,11 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			me.currentForm = me.lookupReference('clientEmployeeSickTimeAccrualForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName'));
+			if (selectedRecord.get('employeeType') != 'CORP') {
+				me.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType'));
+			} else {
+				me.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType') + ' - ' + selectedRecord.get('corporationName'));
+			}			
 			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
@@ -98,7 +102,11 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 							me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 							me.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
 							me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
-							me.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName'));
+							if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
+								me.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType') + ' - ' + selectedRecord.get('corporationName'));
+							} else {
+								me.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType'));
+							}
 							// close the window
 							eorEmployeeSearchWindow.destroy();
 							txtSSN.focus(false, 10);
@@ -139,10 +147,21 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 
 	isValidContent : function() {
 		var me = this;
-		if (Ext.isEmpty(me.lookupReference('txtEorEmployeeId').getValue())) {
+		var txtEorEmployeeId = me.lookupReference('txtEorEmployeeId').getValue();
+		if (Ext.isEmpty(txtEorEmployeeId)) {
 			Helper.showMessage('Invalid Search', "Please Search with valid SSN.", null, Ext.MessageBox.ERROR);
 			me.lookupReference('txtSSN').focus();
 			return false;
+		}
+		
+		var gridListStore = me.lookupReference('clientEmployeeSickTimeAccrualGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		for (var i = 0; i < recordCount; i++ ) {
+			var record = gridListStore.data.items[i];
+			if ((me.lookupReference('sickTimeAccrualRuleName').getValue() == record.get('sickTimeAccrualRuleId')) && (txtEorEmployeeId == record.get('eorEmployeeId'))) {
+				Helper.showMessage('Error', 'SSN ' + me.lookupReference('txtSSN').getValue() +' cannot have duplicate sick time.', null, Ext.MessageBox.ERROR);
+				return false;
+			}
 		}
 		return true;
 	}

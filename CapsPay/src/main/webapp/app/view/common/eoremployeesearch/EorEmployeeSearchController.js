@@ -121,7 +121,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 				me.parentViewController.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
 				me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
-				me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName'));
+				if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
+					me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType') + ' - ' + selectedRecord.get('corporationName'));
+				} else {
+					me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType'));
+				}
 			} else {
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null) {
@@ -258,7 +262,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 							me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 							me.parentViewController.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
 							me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
-							me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName'));
+							if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
+								me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType') + ' - ' + selectedRecord.get('corporationName'));
+							} else {
+								me.parentViewController.lookupReference('txtEmployeeName').setValue(selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' / ' + selectedRecord.get('employeeType'));
+							}
 							me.getView().destroy();
 						}
 					}

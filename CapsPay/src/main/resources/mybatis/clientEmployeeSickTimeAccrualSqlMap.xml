@@ -4,30 +4,36 @@
 
 <mapper namespace="clientEmployeeSickTimeAccrualSqlMap">
     <select id="getClientEmployeeSickTimeAccrualList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientEmployeeSickTimeAccrualDto">
-		SELECT     t1.client_employee_sick_time_accrual_id AS clientEmployeeSickTimeAccrualId,
-		           t1.sick_time_rule_id AS sickTimeAccrualRuleId,
-		           t1.client_id AS clientId,
-		           t1.eor_employee_id AS eorEmployeeId,
-		           emp.ssn AS ssn,
-		           emp.last_name AS lastName,
-		           emp.first_name AS firstName,
-		           st.rule_name AS ruleName,
-		           t1.max_accrual_per_year AS maximumAccrualPerYear,
-		           t1.is_apply_sick_time AS isApplySickTime,
-		           t1.updated_on AS updateDatetime,
-		           t1.updated_by AS updateUser,
-		           t1.update_count AS updateCount,
-		           t1.is_deleted AS deleted,
-		           su.user_id AS userId
-		FROM       Capspay.Client_Employee_Sick_Time_Accrual t1
-		INNER JOIN Capspay.Eo_Eor_Employee t2 ON t2.eor_employee_id = t1.eor_employee_id
-		INNER JOIN Capspay.Eo_Eor_Employee_Master emp ON emp.eor_employee_master_id = t2.eor_employee_master_id
-		INNER JOIN Capspay.Sick_Time_Accrual_Rule st ON st.rule_id = t1.sick_time_rule_id
-		INNER JOIN Capspay.Sys_Security_User su ON su.security_user_id = t1.updated_by
-		WHERE      t1.client_id = #{clientId}
-		           AND t1.is_deleted = 0
-		ORDER      BY
-		  st.rule_name; 
-    </select>
+		SELECT          t1.client_employee_sick_time_accrual_id AS clientEmployeeSickTimeAccrualId,
+		                t1.sick_time_rule_id AS sickTimeAccrualRuleId,
+		                t1.client_id AS clientId,
+		                t1.eor_employee_id AS eorEmployeeId,
+		                emp.ssn AS ssn,
+		                emp.last_name AS lastName,
+		                emp.first_name AS firstName,
+		                et.employee_type AS employeeType,
+		                el.corp_name AS corporationName,
+		                st.rule_name AS ruleName,
+		                t1.max_accrual_per_year AS maximumAccrualPerYear,
+		                t1.is_apply_sick_time AS isApplySickTime,
+		                t1.updated_on AS updateDatetime,
+		                t1.updated_by AS updateUser,
+		                t1.update_count AS updateCount,
+		                t1.is_deleted AS deleted,
+		                su.user_id AS userId
+		FROM            Capspay.Client_Employee_Sick_Time_Accrual t1
+		INNER JOIN      Capspay.Eo_Eor_Employee t2 ON t2.eor_employee_id = t1.eor_employee_id
+		INNER JOIN      Capspay.Eo_Eor_Employee_Master emp ON emp.eor_employee_master_id = t2.eor_employee_master_id
+		INNER JOIN      Capspay.Aa_Employee_Type et ON et.employee_type_id = t2.employee_type_id
+		LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp el ON el.eor_loan_out_corp_id = t2.eor_loan_out_corp_id
+		                                                   AND el.is_deleted = 0
+		INNER JOIN      Capspay.Sick_Time_Accrual_Rule st ON st.rule_id = t1.sick_time_rule_id
+		                                                     AND st.is_deleted = 0
+		INNER JOIN      Capspay.Sys_Security_User su ON su.security_user_id = t1.updated_by
+		WHERE           t1.client_id = #{clientId}
+		                AND t1.is_deleted = 0
+		ORDER           BY
+		  st.rule_name;
+	</select>
 </mapper>
 
