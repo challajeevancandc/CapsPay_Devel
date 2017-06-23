@@ -1018,7 +1018,7 @@ AS
                                                             AND ing2.invoice_group_id != @P_Invoice_Group_Id
                                                             AND ps2.is_deleted = 0
                                                             AND ing2.is_deleted = 0
-                                                            AND ing2.status = 'Running') psdup ON psdup.client_id = ig.client_id
+                                                            AND ing2.status = 'Running') psdup ON psdup.Eor_Id = ig.Eor_Id--psdup.client_id = ig.client_id
                                                                                                   AND psdup.eor_id = @V_Ig_Eor
                                                                                                   AND psdup.eor_employee_id = ps.eor_employee_id
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
@@ -1073,7 +1073,7 @@ AS
                                                              AND ps2.is_deleted = 0
                                                              AND ing2.is_deleted = 0
                                                              AND ing2.is_finalized = 1
-                                                             AND ing2.is_checks_printed = 0) psdup ON psdup.client_id = ig.client_id
+                                                             AND ing2.is_checks_printed = 0) psdup ON psdup.Eor_Id = ig.Eor_Id--psdup.client_id = ig.client_id
                                                                                                       AND psdup.eor_id = @V_Ig_Eor
                                                                                                       AND psdup.eor_employee_id = ps.eor_employee_id
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
@@ -1097,7 +1097,7 @@ AS
 
           /* Check for eor-employees in other finalized IG without checks printed (COD Clients)
            2990 - PS 7/2/2014 Warning for COD Clients, Error for all other Clients*/
-          INSERT INTO #tmp_invalid_timecards
+    /*      INSERT INTO #tmp_invalid_timecards
                       (invoice_group_id,
                        batch_id,
                        timecard_header_id,
@@ -1151,9 +1151,11 @@ AS
             emp.eor_employee_id,
             ig.invoice_group_id,
             tch.timecard_header_id
-
+*/
           -- Check for bad IRS Levy
-          INSERT INTO #tmp_invalid_timecards
+        
+	   
+	     INSERT INTO #tmp_invalid_timecards
                       (invoice_group_id,
                        batch_id,
                        timecard_header_id,
