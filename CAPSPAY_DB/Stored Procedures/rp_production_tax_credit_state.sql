@@ -1392,7 +1392,7 @@ AS
       INNER JOIN Capspay.Cl_Client cli ON Inv_grp.client_id = Cli.client_id
       INNER JOIN Capspay.Ax_Office office ON COALESCE(Inv_grp.invoice_office_id, Batch.invoice_office_id) = Office.office_id
       INNER JOIN Capspay.Aa_Eor eor ON Inv_grp.eor_id = Eor.eor_id
-	  INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = inv_grp.Invoice_Group_Id AND ps.Is_Deleted = 0
+	  INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted = 0
       LEFT JOIN  (SELECT Billing.idtimecard_header,
                          Billing.idclient_prod_job_num,
                          Billing.idunionlocal,
