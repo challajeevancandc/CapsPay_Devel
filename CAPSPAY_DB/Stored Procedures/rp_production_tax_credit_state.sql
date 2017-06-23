@@ -1358,7 +1358,7 @@ AS
                  #tmpkeys.payee AS Payee,
                  #tmpkeys.ssn,
                  #tmpkeys.job_desc AS Job_desc,
-                 Loan_out.corp_name AS Corp_name,
+                 IIF(Ps.Eor_loan_out_corp_id IS NOT NULL,IIF(CHARINDEX('/',Ps.Payee)>0,SUBSTRING(Ps.Payee,1,Charindex('/',Ps.Payee)-1),Loan_out.corp_name), NULL) AS Corp_name,
                  Loan_out.fed_id AS Corp_number,
                  SUM(isnull(Pcgross.pay_units, 0)) AS Pay_units,
                  SUM(isnull(Pcgross.total_gross, 0)) AS Total_gross,
@@ -1392,6 +1392,7 @@ AS
       INNER JOIN Capspay.Cl_Client cli ON Inv_grp.client_id = Cli.client_id
       INNER JOIN Capspay.Ax_Office office ON COALESCE(Inv_grp.invoice_office_id, Batch.invoice_office_id) = Office.office_id
       INNER JOIN Capspay.Aa_Eor eor ON Inv_grp.eor_id = Eor.eor_id
+	  INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = inv_grp.Invoice_Group_Id AND ps.Is_Deleted = 0
       LEFT JOIN  (SELECT Billing.idtimecard_header,
                          Billing.idclient_prod_job_num,
                          Billing.idunionlocal,
@@ -1466,7 +1467,7 @@ AS
         #tmpkeys.payee,
         #tmpkeys.ssn,
         #tmpkeys.job_desc,
-        Loan_out.corp_name,
+        IIF(Ps.Eor_loan_out_corp_id IS NOT NULL,IIF(CHARINDEX('/',Ps.Payee)>0,SUBSTRING(Ps.Payee,1,Charindex('/',Ps.Payee)-1),Loan_out.corp_name), NULL),
         Loan_out.fed_id,
         isnull(CONVERT(VARCHAR, Eor.logo_path), '')
       UNION
