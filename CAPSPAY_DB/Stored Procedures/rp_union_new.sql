@@ -604,7 +604,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcd.G_Pension_Hours, tcg.G_Hours) AS g_hours,
+                              isnull(tcg.G_Pension_Hours, tcg.G_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
@@ -667,7 +667,7 @@ AS
                    LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
                                                                   AND loc.is_deleted = 0
                    INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
-                                                        AND pt.is_deleted = 0
+                                                        AND pt.is_deleted = 0 AND tcg.Pay_Type_Code NOT IN ('MP','TRVD')
                    LEFT JOIN  Capspay.Tc_Timecard_Type tt ON tt.timecard_type_id = tch.timecard_type_id
                                                              AND tt.is_deleted = 0
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -744,7 +744,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcd.G_Pension_Hours, tcg.G_Hours) AS g_hours,
+                              isnull(tcg.G_Pension_Hours, tcg.G_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name,
@@ -1156,7 +1156,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcd.G_Pension_Hours, tcg.G_Hours) AS g_hours,
+                              isnull(tcg.G_Pension_Hours, tcg.G_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
@@ -1217,7 +1217,7 @@ AS
                    LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
                                                                   AND loc.is_deleted = 0
                    INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
-                                                        AND pt.is_deleted = 0
+                                                        AND pt.is_deleted = 0 AND tcg.Pay_Type_Code NOT IN ('MP','TRVD')
                    LEFT JOIN  Capspay.Tc_Timecard_Type tt ON tt.timecard_type_id = tch.timecard_type_id
                                                              AND tt.is_deleted = 0
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -1295,7 +1295,7 @@ AS
                               concat(emp_m.last_name, iif(emp_m.last_name IS NULL, '', ', '), emp_m.first_name, iif(emp_m.middle_initial IS NULL, '', ' ' + emp_m.middle_initial)) AS employee_name,
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
-                              isnull(tcd.G_Pension_Hours,tcg.G_Hours) AS g_hours,
+                              isnull(tcg.G_Pension_Hours,tcg.G_Hours) AS g_hours,
                               tcg.g_gross,
                               loc.fed_id,
                               loc.corp_name,
