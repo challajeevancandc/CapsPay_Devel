@@ -34,7 +34,7 @@ SELECT DISTINCT
        NULL                             AS ten99_state,
        NULL                             AS ten99_zip_code,
        NULL                             AS ten99_country,
-       NULL                             AS foreign_corp,
+       'C'                             AS foreign_corp,
        NULL                             AS no_fso_on_check,
        NULL                             AS address_style_id,
        NULL                             AS last_garnish,

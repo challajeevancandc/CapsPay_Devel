@@ -1,4 +1,4 @@
---project
+-- project
 DELETE FROM dbo.project;
 
 IF Object_id('tempdb..#zz_project') IS NOT NULL
@@ -37,10 +37,7 @@ SELECT DISTINCT cl.cc_prodco AS production_comp,
                 NULL AS post_prod_date,
                 NULL AS completion_date,
                 NULL AS paymaster,
-                CASE
-                  WHEN COALESCE(proj.credit_terms, '') != '' THEN proj.credit_terms
-                  ELSE cl.Credit_Terms
-                END AS payment_terms,
+                cc.cc_pay_term AS payment_terms,
                 NULL AS attention,
                 Upper(Concat(COALESCE(pcbc.contact_last_name, cbc.contact_last_name), ' ', COALESCE(pcbc.contact_first_name, cbc.contact_first_name))) AS ar_contact,
                 NULL AS ar_phone_number,
@@ -276,6 +273,7 @@ INTO   #zz_project
 FROM   Capspay.Cl_Project proj
        JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                     AND cl.is_deleted = 0
+	  LEFT JOIN dbo.cc_payment_term_mapping cc ON cc.pay_term = COALESCE(proj.Credit_Terms, cl.Credit_Terms)
        LEFT JOIN Capspay.Cl_Client_Billing_Contact cbc ON cbc.Client_Id = cl.Client_Id
                                                           AND cbc.is_deleted = 0
                                                           AND cbc.addr_type = 'P'
@@ -294,7 +292,8 @@ FROM   Capspay.Cl_Project proj
                                                         AND liv_dt.Project_Id = proj.Project_Id
 WHERE  proj.is_deleted = 0
        AND cl.Eor_Id = 3
-       AND proj.CC_Project IS NOT NULL
+       AND proj.CC_Project IS NOT NULL;
+
 
 INSERT INTO dbo.project
             (production_comp,
@@ -802,3 +801,25 @@ SELECT production_comp,
 FROM   #zz_project
 ORDER  BY production_comp,
           project_number; 
+
+IF Object_id('tempdb..#zz_project') IS NOT NULL
+  DROP TABLE #zz_project;
+  
+
+INSERT INTO dbo.pragr
+        ( agreement_number,
+          description,
+          special_options,
+          entry_login_name,
+          date_entered,
+          time_entered,
+          in_use
+        )
+SELECT agreement_number,
+          title,
+          special_options,
+          entry_login_name,
+          date_entered,
+          time_entered,
+          in_use
+FROM dbo.project;  
