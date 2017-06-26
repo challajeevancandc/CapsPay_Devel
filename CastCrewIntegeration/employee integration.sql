@@ -90,7 +90,7 @@ SELECT DISTINCT CASE
                   ELSE NULL
                 END AS I9_END_DATE,
                 NULL AS INDEMNIFICATION,
-                NULL AS LOCK_EXEMPTIONS,-- check how to populate data
+                'N' AS LOCK_EXEMPTIONS,-- check how to populate data
                 CASE
                   WHEN eoc.fed_id IS NOT NULL THEN Concat(Substring(eoc.fed_id, 0, 3), '-', Substring(eoc.fed_id, 3, Len(eoc.fed_id)))
                   ELSE NULL
@@ -126,7 +126,7 @@ SELECT DISTINCT CASE
                 END AS TAX_AS_RESIDENT,
                 NULL GST_NUMBER,
                 NULL DATE_GST_ENTERED,
-                NULL DEDUCT_GST,
+                'N' DEDUCT_GST,
                 NULL GST_YEAR_END,
                 NULL LAST_ADDR_CHANGE,/*perminent/mailing address?*/
                 CASE
@@ -135,7 +135,7 @@ SELECT DISTINCT CASE
                              AND emast.citizen_status != 'C' ) THEN 'N'
                   ELSE 'R'
                 END RESIDENT_STATUS,
-                NULL DECEASED,
+                'N' DECEASED,
                 NULL QST_NUMBER,
                 NULL HR_REMARK,-- need to check
                 NULL ADDRESS_STYLE_ID,
@@ -168,7 +168,7 @@ SELECT DISTINCT CASE
                 END AS ORIGINAL_SSN,
                 NULL AS SSN_CHANGE_DATE,/*caps pay doesn't have track of it*/
                 NULL AS ATTRIBUTE,--all null values in C&C  DB
-                NULL AS SEPARATED_VET,--to be discussed
+                'N' AS SEPARATED_VET,--to be discussed
                 NULL AS DISCHARGE_DATE,--all null values in C&C  DB
                 Replace(i9.a_document_num, ' ', '') AS PASSPORT_NUMBER,
                 CASE

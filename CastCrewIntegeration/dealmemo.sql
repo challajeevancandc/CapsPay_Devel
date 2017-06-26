@@ -1,6 +1,6 @@
 DELETE FROM dbo.dealmemo;
 
--- 14193
+-- 14344
 
 IF Object_id('tempdb..#zz_deal_memo') IS NOT NULL
   DROP TABLE #zz_deal_memo;
@@ -459,14 +459,14 @@ FROM   #zz_deal_memo_final;
 
 
 UPDATE dbo.dealmemo
-SET pay_frequency = 'B'
+SET pay_frequency = 'B', guarantee_unit = 'B'
 WHERE pay_frequency = 'BW';
 
 
 UPDATE dbo.dealmemo
-SET pay_frequency = 'S'
+SET pay_frequency = 'S', guarantee_unit = 'S'
 WHERE pay_frequency = 'SM';
 
 UPDATE dbo.dealmemo
-SET pay_frequency = 'Y'
+SET pay_frequency = 'Y', guarantee_unit = 'Y'
 WHERE pay_frequency = 'A';
