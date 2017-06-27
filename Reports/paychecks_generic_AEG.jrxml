@@ -450,7 +450,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement verticalAlignment="Top">
 					<font size="7"/>
 				</textElement>
-				<text><![CDATA[Net Pay]]></text>
+				<text><![CDATA[Net Wages]]></text>
 			</staticText>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="c909d415-eeb7-4ee8-a42f-36ecb0c8783b" x="519" y="9" width="46" height="9">
@@ -568,7 +568,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement verticalAlignment="Top">
 					<font size="7"/>
 				</textElement>
-				<text><![CDATA[YTD Net Pay]]></text>
+				<text><![CDATA[YTD Net Wages]]></text>
 			</staticText>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="d7640c84-9027-413e-9322-671d40cc96ce" x="519" y="91" width="46" height="9">
