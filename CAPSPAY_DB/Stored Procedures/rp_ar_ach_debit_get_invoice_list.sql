@@ -218,9 +218,6 @@ GO
                  AND (@P_Project_Id IS NULL
                        OR (Proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
-                 AND (@P_Project_Id IS NULL
-                       OR (Proj.project_id IN (SELECT *
-                                               FROM   #tmp_project_id)))
                  AND (@P_Invoice_Group_From IS NULL
                        OR (ig.invoice_group_id >= @P_Invoice_Group_From
                            AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -282,7 +279,7 @@ GO
              b.client_bank_id AS clientBankingInformationId,
              k.client_id AS clientId,
              k.ach_debit_consolidate_to_one_transaction AS isACHDebitConsolidateToOneTransaction,
-			 k.ACH_Debit_Special_Requirements  AS isACHDebitSpecialRequirements,
+			 k.ACH_Debit_Special_Requirements AS isACHDebitSpecialRequirements,
 			 k.ACH_Debit_Notes AS achDebitNotes
       FROM   #tmpkeys k
       JOIN   Capspay.Cl_Client_Bank b ON k.client_id = b.client_id
@@ -292,6 +289,12 @@ GO
 
       IF OBJECT_ID('tempdb..#tmpkeys') IS NOT NULL
         DROP TABLE #tmpkeys;
+
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id;
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id;
 
   END 
 Go
