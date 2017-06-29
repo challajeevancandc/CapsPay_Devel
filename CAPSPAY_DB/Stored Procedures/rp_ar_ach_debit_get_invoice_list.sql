@@ -58,7 +58,7 @@ EXECUTE @RC = [CapsPay].[rp_ar_ach_debit_get_invoice_list]
   ,@P_Payment_Due_Date_To
   ,@P_Credit_Terms
   ,@P_Is_Payment_On_Hold
-   ,@P_ACH_Debit_Special_Requirements
+  ,@P_ACH_Debit_Special_Requirements
   ,@P_Eor_Id
   ,@P_User_Id
 GO
@@ -274,15 +274,15 @@ GO
              b.bank_name AS bankName,
              b.comments AS Comments,
              b.sequence AS Sequence,
-             k.proj_name AS Proj_Name,
-             k.invoice_group_id,
-             k.invoice_id,
-             k.project_id,
-             k.eor_id,
-             b.client_bank_id,
-             k.client_id,
-             k.ach_debit_consolidate_to_one_transaction,
-			 k.ACH_Debit_Special_Requirements,
+             k.proj_name AS projectName,
+             k.invoice_group_id AS invoiceGroupId,
+             k.invoice_id AS invoiceId,
+             k.project_id AS projectId,
+             k.eor_id AS eorId,
+             b.client_bank_id AS clientBankingInformationId,
+             k.client_id AS clientId,
+             k.ach_debit_consolidate_to_one_transaction AS isACHDebitConsolidateToOneTransaction,
+			 k.ACH_Debit_Special_Requirements  AS isACHDebitSpecialRequirements,
 			 k.ACH_Debit_Notes AS achDebitNotes
       FROM   #tmpkeys k
       JOIN   Capspay.Cl_Client_Bank b ON k.client_id = b.client_id
