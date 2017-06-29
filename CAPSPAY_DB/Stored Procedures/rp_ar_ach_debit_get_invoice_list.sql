@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_ar_ach_debit_get_invoice_list] (@P_Client_Id             VARCHAR(Max),
+CREATE PROCEDURE [capspay].[rp_ar_ach_debit_get_invoice_list] (@P_Client_Id             VARCHAR(Max),
                                                               @P_Project_Id            VARCHAR(Max),
                                                               @P_Invoice_Group_From    BIGINT,
                                                               @P_Invoice_Group_To      BIGINT,
@@ -27,7 +27,6 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 	  /*
 
-
 DECLARE @RC int
 DECLARE @P_Client_Id varchar(max)
 DECLARE @P_Project_Id varchar(max)
@@ -35,13 +34,13 @@ DECLARE @P_Invoice_Group_From bigint
 DECLARE @P_Invoice_Group_To bigint
 DECLARE @P_Invoice_Number_From bigint
 DECLARE @P_Invoice_Number_To bigint
-DECLARE @P_Invoice_Date_From date = '2017-04-04'
-DECLARE @P_Invoice_Date_To date = '2017-04-11'
-DECLARE @P_Payment_Due_Date_From date= '2017-04-04'
-DECLARE @P_Payment_Due_Date_To date= '2017-04-30'
+DECLARE @P_Invoice_Date_From date = '2017-06-02'
+DECLARE @P_Invoice_Date_To date = '2017-06-02'
+DECLARE @P_Payment_Due_Date_From date= '2017-06-02'
+DECLARE @P_Payment_Due_Date_To date= '2017-06-02'
 DECLARE @P_Credit_Terms varchar(10)
 DECLARE @P_Is_Payment_On_Hold bit = 0
-DECLARE @P_ACH_Debit_Special_Requirements BIT = 0
+DECLARE @P_ACH_Debit_Special_Requirements BIT = 1
 DECLARE @P_Eor_Id tinyint = 1
 DECLARE @P_User_Id int = 707
 
@@ -59,12 +58,10 @@ EXECUTE @RC = [CapsPay].[rp_ar_ach_debit_get_invoice_list]
   ,@P_Payment_Due_Date_To
   ,@P_Credit_Terms
   ,@P_Is_Payment_On_Hold
-  ,@P_ACH_Debit_Special_Requirements
+   ,@P_ACH_Debit_Special_Requirements
   ,@P_Eor_Id
   ,@P_User_Id
 GO
-
-
 
 
 	  */
@@ -153,13 +150,13 @@ GO
                    corp_code,
 				   ACH_Debit_Special_Requirements,
 				   ACH_Debit_Notes)
-      SELECT     DISTINCT
+      SELECT
                  ig.eor_id,
                  cli.client_id,
                  REPLACE(REPLACE(cli.client_name, ',', ''), CHAR(9), ''),
                  REPLACE(REPLACE(cli.am_customer_num, ',', ''), CHAR(9), ''),
-                 proj.project_id,
-                 proj.proj_name,
+                 MAX(proj.project_id) AS project_id,
+                 MAX(proj.proj_name) AS proj_name,
                  ig.invoice_group_id,
                  inv.invoice_num,
                  inv.invoice_balance,
@@ -178,7 +175,6 @@ GO
                                            AND (
 												(
 													ig.[is_ach_debit] = 1
-                                                 -- AND ig.[is_finalized] = 1
                                                  AND ig.[is_sent_to_accounting] IN (0, 1)
                                                  AND inv.credit_terms LIKE '%COD ACH%'
                                                  AND ig.is_deleted = 0
@@ -200,7 +196,6 @@ GO
                                                      AND inv.invoice_balance != 0
                                                      AND inv.is_deleted = 0
                                                      AND ig.is_deleted = 0
-													 -- AND ig.is_finalized = 1
                                                      AND ig.is_sent_to_accounting = 1
 												)
 											)
@@ -217,7 +212,6 @@ GO
       INNER JOIN Capspay.Aa_Eor eor ON eor.eor_id = ig.eor_id
                                        AND eor.is_deleted = 0
       WHERE      ig.eor_id = @P_Eor_Id
-                 --                 AND ig.is_sent_to_accounting = 1
                  AND (@P_Client_Id IS NULL
                        OR (cli.client_id IN (SELECT *
                                              FROM   #tmp_client_id)))
@@ -246,13 +240,22 @@ GO
                  AND inv.invoice_id NOT IN (SELECT invoice_id
                                             FROM   [CapsPay].[Pr_Invoice_Payment]
                                             WHERE  is_deleted = 0)
-
-      /*
-            UPDATE T
-            SET    T.invoice_total = v.invoice_total
-            FROM   #tmpkeys t
-                   JOIN Capspay.Vw_Invoice_Summary v ON t.invoice_id = v.invoice_id;
-      */
+      GROUP BY ig.eor_id,
+                 cli.client_id,
+                 cli.client_name,
+                 cli.am_customer_num,
+                 ig.invoice_group_id,
+                 inv.invoice_num,
+                 inv.invoice_balance,
+                 inv.is_payment_on_hold,
+                 inv.invoice_id,
+                 cli.ach_debit_consolidate_to_one_transaction,
+                 inv.credit_terms,
+                 ig.pay_date,
+                 inv.payment_due_on,
+                 eor.corp_code,
+				 cli.ACH_Debit_Special_Requirements,
+				 cli.ACH_Debit_Notes
 
       SELECT k.corp_code AS corpCode,
              k.invoice_num AS invoiceNumber,
@@ -271,21 +274,21 @@ GO
              b.bank_name AS bankName,
              b.comments AS Comments,
              b.sequence AS Sequence,
-             k.proj_name AS projectName,
-             k.invoice_group_id AS invoiceGroupId,
-             k.invoice_id AS invoiceId,
-             k.project_id AS projectId,
-             k.eor_id AS eorId,
-             b.client_bank_id AS clientBankingInformationId,
-             k.client_id AS clientId,
-             k.ach_debit_consolidate_to_one_transaction AS isACHDebitConsolidateToOneTransaction,
-			 k.ACH_Debit_Special_Requirements AS isACHDebitSpecialRequirements,
+             k.proj_name AS Proj_Name,
+             k.invoice_group_id,
+             k.invoice_id,
+             k.project_id,
+             k.eor_id,
+             b.client_bank_id,
+             k.client_id,
+             k.ach_debit_consolidate_to_one_transaction,
+			 k.ACH_Debit_Special_Requirements,
 			 k.ACH_Debit_Notes AS achDebitNotes
       FROM   #tmpkeys k
       JOIN   Capspay.Cl_Client_Bank b ON k.client_id = b.client_id
                                          AND b.is_active = 1
                                          AND b.is_deleted = 0
-
+	  ORDER BY k.credit_terms, k.client_name, k.payment_due_on, k.invoice_num;
 
       IF OBJECT_ID('tempdb..#tmpkeys') IS NOT NULL
         DROP TABLE #tmpkeys;
