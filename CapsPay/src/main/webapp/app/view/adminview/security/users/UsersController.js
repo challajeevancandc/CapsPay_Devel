@@ -42,6 +42,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			if (selectedRecord.get('clientId') != 0) {
 				me.lookupReference('cbIsAttachToClient').setValue(true);
 				me.lookupReference('cbIsAttachToClient').enable();
+				me.lookupReference('refClientId').setValue(selectedRecord.get('clientId'));
 				me.lookupReference('refClient').setValue(selectedRecord.get('clientName'));
 			} else {
 				/* me.lookupReference('cbIsAttachToClient').disable(); */
