@@ -57,12 +57,12 @@ Ext.define('CapsPay.model.eor.VoidAdjustment', {
 		type : 'int'
 	}, {
 		name : 'batchDescription',
-		persist: false,
-		type : 'string', 
-		convert: function(val, record) {
+		persist : false,
+		type : 'string',
+		convert : function(val, record) {
 			return val ? val.replace(/\n/g, '') : '';
 		}
-	},{
+	}, {
 		name : 'projectId',
 		type : 'int'
 	}, {
@@ -82,6 +82,9 @@ Ext.define('CapsPay.model.eor.VoidAdjustment', {
 		type : 'float'
 	}, {
 		name : 'paySheetId',
+		type : 'int'
+	}, {
+		name : 'isPensionAdjustment',
 		type : 'int'
 	}]
 });

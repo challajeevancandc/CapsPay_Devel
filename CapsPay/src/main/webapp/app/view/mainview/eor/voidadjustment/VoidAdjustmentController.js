@@ -269,9 +269,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		var voidCheckRd = me.lookupReference('rdVoidCheck').getValue() == true ? 1 : 0;
 		var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect').getValue() == true ? 1 : 0;
 		var rdCheckCashedWrong = me.lookupReference('rdCheckCashedWrong').getValue() == true ? 1 : 0;
-		/*
-		 * var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0; var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;
-		 */
 		var isUseOriginalResidentGeoCode = me.lookupReference('cbOrigResidentAddress').getValue() == true ? 1 : 0;
 		var isUseOriginalFederalStateW4 = me.lookupReference('cbOrigFedStateW4').getValue() == true ? 1 : 0;
 		var isRefundOriginalFees = me.lookupReference('cbRefundOrigFees').getValue() == true ? 1 : 0;
@@ -282,6 +279,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
 		var batchNotes = me.lookupReference('txtBatchNotes').getValue();
 		var customerNotes = me.lookupReference('txtCustomerNotes').getValue();
+		var isPensionAdjustment = me.lookupReference('cbIsPensionAdjustment').getValue() == true ? 1 : 0;
 		var isCheckReissue = 0;
 		var voidType = null;
 		if (voidCheckRd == 1) {
@@ -302,7 +300,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				batchNotes : batchNotes,
 				customerNotes : customerNotes,
 				targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
-				targetSsn : me.lookupReference('txtTargetssn').getValue()
+				targetSsn : me.lookupReference('txtTargetssn').getValue(),
+				isPensionAdjustment : isPensionAdjustment
 			};
 			me.sendAjaxRequest('voidAdjustmentController/performWageMove', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
 
@@ -326,7 +325,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				batchNotes : batchNotes,
 				customerNotes : customerNotes,
 				targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
-				targetSsn : me.lookupReference('txtTargetssn').getValue()
+				targetSsn : me.lookupReference('txtTargetssn').getValue(),
+				isPensionAdjustment : isPensionAdjustment
 			};
 			me.sendAjaxRequestforWrongEmployee('voidAdjustmentController/performWrongEmployee', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true, newBatchId);
 
@@ -351,7 +351,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				targetSsn : '', // targetSsn
 				voidType : voidType,
 				batchNotes : batchNotes,
-				customerNotes : customerNotes
+				customerNotes : customerNotes,
+				isPensionAdjustment : isPensionAdjustment
 			};
 			me.sendPerformVoidAdjustAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), newBatchId);
 		}

@@ -460,6 +460,15 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					value : 'Not used by Wage Move',
 					reference : 'dspAdjustmentBatch',
 					name : 'adjustmentBatch'
+				}, {
+					columnWidth : .03,
+					xtype : 'checkbox',
+					fieldLabel : 'Pension Adjustment',
+					name : 'isPensionAdjustment',
+					reference : 'cbIsPensionAdjustment',
+					labelWidth : 110,
+					inputValue : 1,
+					uncheckedValue : 0
 				}]
 			}, {
 				columnWidth : 0.7,
@@ -609,8 +618,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 						reference : 'cbRefundOrigFees',
 						inputValue : '5'
 					}/*
-						 * , { boxLabel : 'Billing', width : 180, inputValue : '1', disabled : true, reference : 'cbBilling', checked : true },
-						 */
+					 * , { boxLabel : 'Billing', width : 180, inputValue : '1', disabled : true, reference : 'cbBilling', checked : true },
+					 */
 
 					/*
 					 * { boxLabel : 'Billing', width : 180, inputValue : '1', disabled : true, reference : 'cbBilling', checked : true }, { boxLabel : 'Use Original Fed/State W4s', width : 180, inputValue : '4', disabled : true, reference : 'cbOrigFedStateW4', checked : true }, { boxLabel : 'EOR',
