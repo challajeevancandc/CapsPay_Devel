@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Tc_Timecard_Header_Adjustment ADD Is_Pension_Adjustment BIT DEFAULT 0 NOT NULL;
