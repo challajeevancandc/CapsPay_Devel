@@ -101,6 +101,7 @@ AS
           LEFT JOIN  #tmp_neg_timecards ntc ON ntc.batch_id = tch.batch_id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
+                                                                   AND tcha.is_pension_adjustment = 1
           WHERE      tch.is_deleted = 0
                      AND pb.is_deleted = 0
                      AND ISNULL(tcha.is_negative_adjustment, 0) = 0
@@ -969,7 +970,8 @@ AS
                                                        AND tch.is_deleted = 0
           RIGHT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
-                                                                   AND tcha.adjustment_type != 'CREDIT_DEBIT'
+                                                                   AND tcha.is_pension_adjustment = 0
+          --AND tcha.adjustment_type != 'CREDIT_DEBIT'
           WHERE      pd.is_deleted = 0
                      AND ps.is_force_garnishments_refund = 0
                      AND pd.eor_employee_garnishment_id IS NOT NULL
