@@ -955,7 +955,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var contractNameCmb = me.lookupReference('contractNameCmb');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 
-		if (Helper.getCurrentProjectData().startOfProducersWeek != null && contractNameCmb != null && contractNameCmb.selection.data.isApplyProducersWeek == 1) {
+		if (!Ext.isEmpty(Helper.getCurrentProjectData().startOfProducersWeek) && contractNameCmb != null && contractNameCmb.selection.data.isApplyProducersWeek == 1) {
 			me.lookupReference('cbOnProducerWeek').setValue(true);
 		} else {
 			me.lookupReference('cbOnProducerWeek').setValue(false);
@@ -1086,12 +1086,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				clientEmpBtn.setDisabled(false);
 			}
 
-			if (Helper.getCurrentProjectData().startOfProducersWeek != null && selectedRecord.get('isApplyProducersWeek') == 1) {
-				me.lookupReference('cbOnProducerWeek').setValue(true);
-			} else {
-				me.lookupReference('cbOnProducerWeek').setValue(false);
-			}
-
 			if (selectedRecord.get('occupationInUse') == 1) {
 				contractNameCmb.hide();
 				me.lookupReference('contractUnoinLocalCmb').hide();
@@ -1203,6 +1197,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 										if (success) {
 											// load form data
 											me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+											if (!Ext.isEmpty(Helper.getCurrentProjectData().startOfProducersWeek) && selectedRecord.get('isApplyProducersWeek') == 1) {
+												me.lookupReference('cbOnProducerWeek').setValue(true);
+											} else {
+												me.lookupReference('cbOnProducerWeek').setValue(false);
+											}
 											if (me.onSelectProjectEmployeeData = 0) {
 												me.setOTFields();
 											}
@@ -1259,6 +1258,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 										if (success) {
 											// load form data
 											me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+											if (!Ext.isEmpty(Helper.getCurrentProjectData().startOfProducersWeek) && selectedRecord.get('isApplyProducersWeek') == 1) {
+												me.lookupReference('cbOnProducerWeek').setValue(true);
+											} else {
+												me.lookupReference('cbOnProducerWeek').setValue(false);
+											}
 											me.setOTFields();
 											Ext.MessageBox.hide();
 										}
