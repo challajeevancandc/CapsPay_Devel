@@ -17,20 +17,20 @@
 	</select>
 	
 	<select id="performReissueCheck" parameterType="java.util.Map" resultType="java.lang.String">
-	    EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{batchNotes}, #{customerNotes};
+	    EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
 	</select>
 	
 	<select id="performVoidAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
 		EXEC CAPSPAY.usp_void_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{isNegativeOnly}, 
 				#{negativeType}, #{adjustmentType}, 1, 1, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, 
-				#{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes};
+				#{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
 	</select>
 	
 	<select id="performCreditDebitAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
 		EXEC CAPSPAY.usp_adjustment_credit_debit_timecards #{batchId}, #{paySheetIds}, #{userId}, #{isNegativeOnly}, 
 				#{negativeType}, #{adjustmentType}, 1, 1, #{isUseOriginalResidentGeoCode}, 
 				#{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, #{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, 
-				#{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes};
+				#{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
 	</select>
 	
 	
@@ -63,7 +63,7 @@
 
 	<select id="performWrongEmployee" parameterType="java.util.Map" resultType="java.lang.String">
 		EXEC CAPSPAY.usp_adjustment_wrong_employee_move_timecards #{batchId}, #{paySheetId}, #{userId}, #{isNegativeOnly}, #{negativeType}, #{adjustmentType}, 0, 1, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees},
-		 #{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{targetEorEmployeeId};
+		 #{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{targetEorEmployeeId}, #{isPensionAdjustment};
 	</select>
 	
 </mapper>
