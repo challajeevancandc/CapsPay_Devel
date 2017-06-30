@@ -1,33 +1,37 @@
 SET ANSI_NULLS ON
+
 GO
+
 SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
-                                                                          @P_Original_Pay_Sheet_Id      VARCHAR(Max),
-                                                                          @P_User_Id                    INT,
-                                                                          @P_Is_Neg_Only                BIT,
-                                                                          @P_Neg_Type                   VARCHAR(10),
-                                                                          @P_Adj_Type                   VARCHAR(15),
-                                                                          @P_Is_Adj_Billing             BIT,
-                                                                          @P_Adj_Eor                    BIT,
-                                                                          @P_Use_Orig_Res_Geocode       BIT,
-                                                                          @P_Use_Orig_Fed_State_W4      BIT,
-                                                                          @P_Refund_Orig_Fees           BIT,
-                                                                          @P_Force_Mtf_Refund           BIT,
-                                                                          @P_Force_Garnishments_Refund  BIT,
-                                                                          @P_Reduce_Fwt_To_Avoid_Recoup BIT,
-                                                                          @P_Reduce_Swt_To_Avoid_Recoup BIT,
-                                                                          @P_Net_Returned               BIT,
-                                                                          @P_Void_Type                  VARCHAR(20),
-                                                                          @P_Batch_Notes                VARCHAR(255),
-                                                                          @P_Customer_Notes             VARCHAR(255),
-                                                                          @P_Eor_Employee_Id_To         INT)
+                                                                           @P_Original_Pay_Sheet_Id      VARCHAR(MAX),
+                                                                           @P_User_Id                    INT,
+                                                                           @P_Is_Neg_Only                BIT,
+                                                                           @P_Neg_Type                   VARCHAR(10),
+                                                                           @P_Adj_Type                   VARCHAR(15),
+                                                                           @P_Is_Adj_Billing             BIT,
+                                                                           @P_Adj_Eor                    BIT,
+                                                                           @P_Use_Orig_Res_Geocode       BIT,
+                                                                           @P_Use_Orig_Fed_State_W4      BIT,
+                                                                           @P_Refund_Orig_Fees           BIT,
+                                                                           @P_Force_Mtf_Refund           BIT,
+                                                                           @P_Force_Garnishments_Refund  BIT,
+                                                                           @P_Reduce_Fwt_To_Avoid_Recoup BIT,
+                                                                           @P_Reduce_Swt_To_Avoid_Recoup BIT,
+                                                                           @P_Net_Returned               BIT,
+                                                                           @P_Void_Type                  VARCHAR(20),
+                                                                           @P_Batch_Notes                VARCHAR(255),
+                                                                           @P_Customer_Notes             VARCHAR(255),
+                                                                           @P_Eor_Employee_Id_To         INT,
+                                                                           @P_Is_Pension_Adjustment      BIT)
 AS
-    SET Nocount ON;
+    SET NOCOUNT ON;
 
   BEGIN
-      BEGIN Try
+      BEGIN TRY
           IF NOT EXISTS(SELECT 1
                         FROM   Capspay.Pa_Batch
                         WHERE  Pa_Batch.batch_id = @P_Cred_Debt_Batch_Id
@@ -35,7 +39,7 @@ AS
             RETURN;
 
           --Loading pay_sheet parameters into table to query further
-          DECLARE @Sql NVARCHAR(Max);
+          DECLARE @Sql NVARCHAR(MAX);
 
           CREATE TABLE #tmp_pay_sheet_id
             (
@@ -87,11 +91,11 @@ AS
                                                                      AND cl_emp_old.client_id = @V_Client_Id
                         LEFT JOIN  Capspay.Em_Project_Employee proj_emp_old ON proj_emp_old.employee_id = cl_emp_old.employee_id
                                                                                AND proj_emp_old.is_deleted = 0
-                                                                               AND isnull(proj_emp_old.project_id, '') = @V_Project_Id
-                                                                               AND isnull(proj_emp_old.project_id, '') = isnull(proj_emp.project_id, '')
-                                                                               AND isnull(proj_emp_old.contract_id, '') = isnull(proj_emp.contract_id, '')
-                                                                               AND isnull(proj_emp_old.union_contract_id, '') = isnull(proj_emp.union_contract_id, '')
-                                                                               AND isnull(proj_emp_old.schedule_id, '') = isnull(proj_emp.schedule_id, '')
+                                                                               AND ISNULL(proj_emp_old.project_id, '') = @V_Project_Id
+                                                                               AND ISNULL(proj_emp_old.project_id, '') = ISNULL(proj_emp.project_id, '')
+                                                                               AND ISNULL(proj_emp_old.contract_id, '') = ISNULL(proj_emp.contract_id, '')
+                                                                               AND ISNULL(proj_emp_old.union_contract_id, '') = ISNULL(proj_emp.union_contract_id, '')
+                                                                               AND ISNULL(proj_emp_old.schedule_id, '') = ISNULL(proj_emp.schedule_id, '')
                         WHERE      Proj_emp.is_deleted = 0
                                    AND proj_emp_old.project_employee_id IS NULL)
             BEGIN
@@ -157,11 +161,11 @@ AS
                                                              AND cl_emp_old.client_id = @V_Client_Id
                 LEFT JOIN  Capspay.Em_Project_Employee proj_emp_old ON proj_emp_old.employee_id = cl_emp_old.employee_id
                                                                        AND proj_emp_old.is_deleted = 0
-                                                                       AND isnull(proj_emp_old.project_id, '') = @V_Project_Id
-                                                                       AND isnull(proj_emp_old.project_id, '') = isnull(proj_emp.project_id, '')
-                                                                       AND isnull(proj_emp_old.contract_id, '') = isnull(proj_emp.contract_id, '')
-                                                                       AND isnull(proj_emp_old.union_contract_id, '') = isnull(proj_emp.union_contract_id, '')
-                                                                       AND isnull(proj_emp_old.schedule_id, '') = isnull(proj_emp.schedule_id, '')
+                                                                       AND ISNULL(proj_emp_old.project_id, '') = @V_Project_Id
+                                                                       AND ISNULL(proj_emp_old.project_id, '') = ISNULL(proj_emp.project_id, '')
+                                                                       AND ISNULL(proj_emp_old.contract_id, '') = ISNULL(proj_emp.contract_id, '')
+                                                                       AND ISNULL(proj_emp_old.union_contract_id, '') = ISNULL(proj_emp.union_contract_id, '')
+                                                                       AND ISNULL(proj_emp_old.schedule_id, '') = ISNULL(proj_emp.schedule_id, '')
                 WHERE      Proj_emp.is_deleted = 0
                            AND proj_emp_old.project_employee_id IS NULL
 
@@ -316,7 +320,7 @@ AS
                            Emp_m.ssn AS Am_employee_num,
                            Emp_m.email AS Email,
                            NULL AS Suta_state,
-                           iif(emp.employee_type_id = 2, 1, 0) AS Is_corp_ind,
+                           IIF(emp.employee_type_id = 2, 1, 0) AS Is_corp_ind,
                            0 AS Is_deleted,
                            0 AS Update_count,
                            GETDATE() AS Updated_on,
@@ -559,9 +563,9 @@ AS
                                                              AND proj_emp_old.is_deleted = 0
           JOIN   Capspay.Em_Project_Employee proj_emp ON proj_emp_old.project_id = proj_emp.project_id
                                                          AND proj_emp_old.is_deleted = 0
-                                                         AND isnull(proj_emp_old.contract_id, 0) = isnull(proj_emp.contract_id, 0)
-                                                         AND isnull(proj_emp_old.union_contract_id, 0) = isnull(proj_emp.union_contract_id, 0)
-                                                         AND isnull(proj_emp_old.schedule_id, 0) = isnull(proj_emp.schedule_id, 0)
+                                                         AND ISNULL(proj_emp_old.contract_id, 0) = ISNULL(proj_emp.contract_id, 0)
+                                                         AND ISNULL(proj_emp_old.union_contract_id, 0) = ISNULL(proj_emp.union_contract_id, 0)
+                                                         AND ISNULL(proj_emp_old.schedule_id, 0) = ISNULL(proj_emp.schedule_id, 0)
           GROUP  BY
             ps.pay_sheet_id,
             ps.eor_employee_id,
@@ -883,9 +887,10 @@ AS
           INNER JOIN Capspay.#tmp_New_Eor_Project_Employee_Id ON #tmp_New_Eor_Project_Employee_Id.pay_sheet_id = Tch.pay_sheet_id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
-          LEFT JOIN #tmp_tch_occupation_id AS tch_project_employee_id ON tch_project_employee_id.project_employee_id_Old = tch.Project_Employee_Id AND tch.Occupation_Id=tch_project_employee_id.Occupation_Id_old
+          LEFT JOIN  #tmp_tch_occupation_id AS tch_project_employee_id ON tch_project_employee_id.project_employee_id_old = tch.project_employee_id
+                                                                          AND tch.occupation_id = tch_project_employee_id.occupation_id_old
           WHERE      Tch.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Timecard_Header_Tk
                       (timecard_header_id,
@@ -928,7 +933,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tch.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
                       (timecard_header_id,
@@ -950,7 +955,8 @@ AS
                        created_by,
                        created_on,
                        updated_by,
-                       updated_on)
+                       updated_on,
+                       is_pension_adjustment)
           SELECT     DISTINCT
                      Tch.timecard_header_id AS Timecard_header_id,
                      0 AS Is_negative_adjustment,
@@ -971,7 +977,8 @@ AS
                      @P_User_Id AS Created_by,
                      GETDATE() AS Created_on,
                      @P_User_Id AS Updated_by,
-                     GETDATE() AS Updated_on
+                     GETDATE() AS Updated_on,
+                     @P_Is_Pension_Adjustment
           FROM       Capspay.Tc_Timecard_Header tch
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
@@ -979,7 +986,7 @@ AS
                                                            AND tch_old.is_deleted = 0
           INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch_old.pay_sheet_id
           WHERE      tch.batch_id = @P_Cred_Debt_Batch_Id
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
                      AND Tch.is_deleted = 0
 
           INSERT INTO Capspay.Tc_Timecard_Day
@@ -1260,7 +1267,7 @@ AS
                                                                    AND Tcha.is_deleted = 0
           LEFT JOIN  Capspay.#tmp_Tch_Occupation_Id occ ON Occ.occupation_id_old = tcd.occupation_id
           WHERE      Tcd.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
                      AND Tch_new.batch_id = @P_Cred_Debt_Batch_Id
 
           INSERT INTO Capspay.Tc_Timecard_Gross
@@ -1349,7 +1356,7 @@ AS
                        expense_location,
                        occupation_id,
                        location_id,
-				       is_split)
+                       is_split)
           SELECT     DISTINCT
                      Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
@@ -1436,14 +1443,14 @@ AS
                      Tcg.expense_location,
                      proj_mapping.occupation_id_new,
                      Tcg.location_id,
-				     0 AS is_split
+                     0 AS is_split
           FROM       Capspay.Tc_Timecard_Gross tcg
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                        AND Tch.is_deleted = 0
           INNER JOIN #tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
           INNER JOIN #tmp_tch_occupation_id proj_mapping ON proj_mapping.project_employee_id_old = tcg.project_employee_id
                                                             AND proj_mapping.schedule_occupation_id = tcg.schedule_occupation_id
-												            AND proj_mapping.Occupation_Id_old = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)
+                                                            AND proj_mapping.occupation_id_old = COALESCE(tcg.occupation_id, tch.occupation_id)
           LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_day_id = Tcg.timecard_day_id
                                                     AND Tcd.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch_new ON Tch_new.temp_id = Tch.timecard_header_id
@@ -1453,7 +1460,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tcg.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Fringe
                       (fr_fringe_line_id,
@@ -1526,7 +1533,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tcf.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Expense
                       (expense_definition_id,
@@ -1631,7 +1638,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tce.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Other_Pay
                       (other_pay_definition_id,
@@ -1728,7 +1735,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tco.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Timecard_Deduction
                       (timecard_header_id,
@@ -1809,7 +1816,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tc_ded.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           --Updating temp id null for reuse
           UPDATE Capspay.Tc_Timecard_Header
@@ -1985,7 +1992,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tch.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Timecard_Header_Tk
                       (timecard_header_id,
@@ -2028,7 +2035,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tch.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
                       (timecard_header_id,
@@ -2050,13 +2057,14 @@ AS
                        created_by,
                        created_on,
                        updated_by,
-                       updated_on)
+                       updated_on,
+                       is_pension_adjustment)
           SELECT     DISTINCT
                      Tch.timecard_header_id AS Timecard_header_id,
                      @P_Is_Neg_Only AS Is_negative_adjustment,
                      1 AS Is_adjust_billing,
                      1 AS Is_adjust_eor,
-                     iif(@P_Void_Type = 'Void', 1, 0) AS Is_void_check,
+                     IIF(@P_Void_Type = 'Void', 1, 0) AS Is_void_check,
                      @P_Net_Returned AS Is_net_returned,
                      @P_Use_Orig_Res_Geocode AS Is_adjust_orig_geocode,
                      @P_Use_Orig_Fed_State_W4 AS Is_adjust_orig_fed_state_w4,
@@ -2071,13 +2079,14 @@ AS
                      @P_User_Id AS Created_by,
                      GETDATE() AS Created_on,
                      @P_User_Id AS Updated_by,
-                     GETDATE() AS Updated_on
+                     GETDATE() AS Updated_on,
+                     @P_Is_Pension_Adjustment
           FROM       Capspay.Tc_Timecard_Header tch
           INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      tch.batch_id = @P_Cred_Debt_Batch_Id
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
                      AND tch.is_deleted = 0
 
           INSERT INTO Capspay.Tc_Timecard_Day
@@ -2357,7 +2366,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tcd.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
                      AND Tch_new.batch_id = @P_Cred_Debt_Batch_Id
 
           INSERT INTO Capspay.Tc_Timecard_Gross
@@ -2545,7 +2554,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tcg.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Fringe
                       (fr_fringe_line_id,
@@ -2618,7 +2627,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tcf.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Expense
                       (expense_definition_id,
@@ -2723,7 +2732,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tce.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Other_Pay
                       (other_pay_definition_id,
@@ -2820,7 +2829,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tco.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           INSERT INTO Capspay.Tc_Timecard_Deduction
                       (timecard_header_id,
@@ -2901,7 +2910,7 @@ AS
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcha.is_deleted = 0
           WHERE      Tc_ded.is_deleted = 0
-                     AND isnull(Tcha.is_negative_adjustment, 0) = 0
+                     AND ISNULL(Tcha.is_negative_adjustment, 0) = 0
 
           --Updating temp id null for reuse
           UPDATE Capspay.Tc_Timecard_Header
@@ -2943,11 +2952,9 @@ AS
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
                                                               AND Tch.is_deleted = 0
           WHERE  Tch.batch_id = @P_Cred_Debt_Batch_Id
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
-  END
-
-
+      END CATCH
+  END 
