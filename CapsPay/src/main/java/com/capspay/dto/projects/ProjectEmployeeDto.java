@@ -98,7 +98,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private BigDecimal totalExpenses = BigDecimal.ZERO;
 	private Integer isSickTimeAccrual = 0;
 	private Integer isContractActive = 0;
-	
+	private Integer isApplyProducersWeek;
 	private int eorId;
 	
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
@@ -805,6 +805,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setIsContractActive(Integer isContractActive) {
 		this.isContractActive = isContractActive;
+	}
+
+	public Integer getIsApplyProducersWeek() {
+		return isApplyProducersWeek;
+	}
+
+	public void setIsApplyProducersWeek(Integer isApplyProducersWeek) {
+		this.isApplyProducersWeek = isApplyProducersWeek;
 	}
 
 }
