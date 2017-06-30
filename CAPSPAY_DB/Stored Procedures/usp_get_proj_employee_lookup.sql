@@ -1,15 +1,19 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
+
 CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_lookup](@P_Client_Employee_Id INT,
                                                           @P_Project_Id         INT)
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
-      BEGIN Try
+      BEGIN TRY
           WITH Min_occ(project_employee_id, occupation_id)
                AS (SELECT     Occ.project_employee_id,
                               MIN(occupation_id) AS Occupation_id
@@ -105,7 +109,7 @@ AS
                           Cl_emp.last_name AS Lastname,
                           Cl_emp.first_name AS Firstname,
                           Cl_emp.ssn AS Ssn,
-						  cl_emp.Eor_Employee_Id AS eorEmployeeId,
+                          cl_emp.eor_employee_id AS eorEmployeeId,
                           Un.union_id AS Unionid,
                           Sched.schedule_code AS Schedulecode,
                           Proj_emp.employee_id AS Clientemployeeid,
@@ -173,11 +177,14 @@ AS
                           Occ.distant_tk9_default AS Distanttk9default,
                           Occ.distant_tk10_default AS Distanttk10default,
                           COALESCE(Occ.update_count, 0) AS Occupdatecount,
-                          iif(Occ_in_use.project_employee_id IS NOT NULL, 1, 0) AS Occupationinuse,
+                          IIF(Occ_in_use.project_employee_id IS NOT NULL, 1, 0) AS Occupationinuse,
                           Proj_emp.updated_on AS Updatedatetime,
+                          con.is_apply_producers_week AS isApplyProducersWeek,
                           NULL AS Totalcount,
                           '01-details' AS Detailtype
           FROM            Capspay.Em_Project_Employee proj_emp
+          INNER JOIN      CapsPay.Hg_Contract con ON con.contract_id = proj_emp.contract_id
+                                                     AND con.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User usr ON Usr.security_user_id = Proj_emp.updated_by
           INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
                                                         AND Cl_emp.is_deleted = 0
@@ -201,12 +208,14 @@ AS
           WHERE           Proj_emp.is_deleted = 0
                           AND Proj_emp.project_id = @P_Project_Id
                           AND Cl_emp.employee_id = @P_Client_Employee_Id
-      ORDER BY Proj_emp.Updated_on DESC Offset 0 Rows FETCH Next 1 Row Only
-      END Try
+          ORDER           BY
+            Proj_emp.updated_on DESC 
+		  OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-GO
+GO 
