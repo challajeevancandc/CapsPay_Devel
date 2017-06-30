@@ -1086,6 +1086,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				clientEmpBtn.setDisabled(false);
 			}
 
+			if (Helper.getCurrentProjectData().startOfProducersWeek != null && selectedRecord.get('isApplyProducersWeek') == 1) {
+				me.lookupReference('cbOnProducerWeek').setValue(true);
+			} else {
+				me.lookupReference('cbOnProducerWeek').setValue(false);
+			}
+
 			if (selectedRecord.get('occupationInUse') == 1) {
 				contractNameCmb.hide();
 				me.lookupReference('contractUnoinLocalCmb').hide();
