@@ -480,6 +480,49 @@ AS
         END;
 
       INSERT INTO @V_Error_Msg
+      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has invalid contracts.') AS error_message
+      FROM   (SELECT STUFF((SELECT DISTINCT
+                                   CONCAT(',', tcg.timecard_header_id)
+                            FROM   CapsPay.Tc_Timecard_Gross tcg
+                            JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                                     AND tch.is_deleted = 0
+                                                                     AND tch.timecard_type_id = 5
+                            WHERE  tch.batch_id = @P_Batch_Id
+                                   AND tcg.is_deleted = 0
+                                   AND tcg.contract_id NOT IN (SELECT cp.contract_id
+                                                               FROM   CapsPay.Cl_Project_Contract cp WITH (NOLOCK)
+                                                               JOIN   CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.project_id = cp.project_id
+                                                                                                               AND proj.is_deleted = 0
+                                                               JOIN   CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.project_id = proj.project_id
+                                                                                                           AND pb.is_deleted = 0
+                                                               WHERE  pb.batch_id = @P_Batch_Id
+                                                                      AND cp.is_deleted = 0
+                                                               UNION ALL
+                                                               SELECT clCon.contract_id
+                                                               FROM   CapsPay.Cl_Client_Contract clCon WITH (NOLOCK)
+                                                               JOIN   CapsPay.Cl_Client cc WITH (NOLOCK) ON cc.client_id = clCon.client_id
+                                                                                                            AND cc.is_deleted = 0
+                                                               JOIN   CapsPay.Cl_Project cp WITH (NOLOCK) ON cp.client_id = cc.client_id
+                                                                                                             AND cp.is_deleted = 0
+                                                               JOIN   CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.project_id = cp.project_id
+                                                                                                           AND pb.is_deleted = 0
+                                                               WHERE  pb.batch_id = @P_Batch_Id
+                                                                      AND clCon.is_deleted = 0)
+                            ORDER  BY
+                             CONCAT(',', tcg.timecard_header_id)
+                            FOR XML PATH('')), 1, 1, '') AS tcs) AS a
+      WHERE  a.tcs IS NOT NULL;
+
+      IF EXISTS(SELECT 1
+                FROM   @V_Error_Msg)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg
+
+            RETURN;
+        END;
+
+      INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
                  CONCAT('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg
       FROM       #tmp_gross_lines tcg
@@ -548,7 +591,7 @@ AS
       WHERE      tch.batch_id = @P_Batch_Id
                  AND tch.is_deleted = 0
                  AND ISNULL(emp_fed.sui_state, '') = ''
-				 AND emp.Eor_Id = 3
+                 AND emp.eor_id = 3
 
       SELECT DISTINCT
              CONCAT('Cannot approve batch - SSN# ', (SELECT STUFF((SELECT DISTINCT
