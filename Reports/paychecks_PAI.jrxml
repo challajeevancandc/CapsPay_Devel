@@ -1073,22 +1073,22 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{print_check_amount}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5ddd774f-9da1-4179-930a-a24e46df5bf6" x="303" y="4" width="111" height="11"/>
+				<reportElement uuid="5ddd774f-9da1-4179-930a-a24e46df5bf6" x="299" y="4" width="137" height="11"/>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_name}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="c628c139-bcb6-4088-b8b1-dcdf7876d85c" x="414" y="4" width="51" height="11"/>
-				<textElement textAlignment="Right" verticalAlignment="Top" markup="none">
+				<reportElement uuid="c628c139-bcb6-4088-b8b1-dcdf7876d85c" x="436" y="4" width="65" height="11"/>
+				<textElement verticalAlignment="Top" markup="none">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_fraction}]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="true">
-				<reportElement uuid="881bb124-4ffb-4d4c-b7af-71863ff560b1" x="465" y="4" width="95" height="13"/>
-				<textElement textAlignment="Right">
+				<reportElement uuid="881bb124-4ffb-4d4c-b7af-71863ff560b1" x="501" y="4" width="75" height="13"/>
+				<textElement>
 					<font size="10" isBold="true"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
@@ -1125,7 +1125,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[PAY TO THE ORDER OF]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="96044588-58cd-409e-af76-8bde3e8a3348" x="303" y="15" width="111" height="11">
+				<reportElement uuid="96044588-58cd-409e-af76-8bde3e8a3348" x="299" y="15" width="145" height="11">
 					<printWhenExpression><![CDATA[($F{bank_city}).equals(null) && ($F{bank_state}).equals(null)? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
