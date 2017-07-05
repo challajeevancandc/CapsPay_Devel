@@ -2276,22 +2276,6 @@ AS
         fringe_effective_date,
         contractid,
         unionid
-		SELECT a.timecard_header_id,
-			   SUM(a.no_of_days) AS no_of_Days
-		INTO   #tmp_work_days
-		FROM   (SELECT tcg.timecard_header_id,
-					   tcg.work_start_date,
-					   tcg.work_end_date,
-					   iif(tcg.work_end_date != tcg.work_start_date, DATEDIFF(Day, tcg.work_start_date, tcg.work_end_date)
-																	 + 1, 0) AS no_of_Days
-				FROM   #tmp_gross_lines tcg
-				GROUP  BY
-				 tcg.timecard_header_id,
-				 tcg.work_start_date,
-				 tcg.work_end_date) AS a
-		GROUP  BY
-		  a.timecard_header_id 
-
 
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -2334,7 +2318,7 @@ AS
                          CONVERT(VARCHAR(255), NULL) AS fringe_type_desc,
                          CONVERT(VARCHAR(255), NULL) AS display_rate,
                          CONVERT(VARCHAR(255), NULL) AS display_rate_type,
-                         MAX(isnull(twd.no_of_Days, 0))
+                         SUM(isnull(hrc_range_work_days, 0))
                          + COUNT(DISTINCT non_range_work_days) AS emp_days,
                          0 AS pension_days,
                          0 AS pension_hours,
@@ -2349,7 +2333,6 @@ AS
                          tcg.contract_id,
                          tcg.union_local_id
                   FROM   #tmp_gross_lines tcg
-				  LEFT JOIN #tmp_work_days twd ON twd.timecard_header_id = tcg.timecard_header_id
                   GROUP  BY
                    invoice_num,
                    batch_id,
@@ -2750,7 +2733,8 @@ AS
 
       --work dates mapping
       UPDATE #tmp_results
-      SET    work_dates = wd.returnval
+      SET    work_dates = wd.returnval,
+	  emp_days = ( Len(Wd.Returnval) - Len(Replace(Wd.Returnval,',',''))+1)       
       FROM   #tmp_results t
              INNER JOIN #generic_dates_stuff4 wd ON wd.eor_employee_id = t.eor_employee_id
                                                     AND wd.schedule_occupation_id = t.schedule_occupation_id
