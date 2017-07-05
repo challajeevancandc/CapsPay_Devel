@@ -10,6 +10,7 @@ public class ContractUnionComboDto implements Serializable {
 	private Integer unionLocalId;
 	private String unionId;
 	private String description;
+	private Integer isAllowOtPremium;
 
 	public Integer getContractUnionId() {
 		return contractUnionId;
@@ -41,6 +42,14 @@ public class ContractUnionComboDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public Integer getIsAllowOtPremium() {
+		return isAllowOtPremium;
+	}
+
+	public void setIsAllowOtPremium(Integer isAllowOtPremium) {
+		this.isAllowOtPremium = isAllowOtPremium;
 	}
 
 }
