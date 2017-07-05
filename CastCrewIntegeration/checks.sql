@@ -11,11 +11,10 @@ SELECT DISTINCT ps.pay_sheet_id,
                 NULL AS CL_EMPLOYER_ID,
                 'PAI' AS PAYROLL_COMPANY,
                 'PAI' AS BANK_CODE,
-			 pp.check_number,
+                -- CONCAT(LEFT(ps.check_number, 1), RIGHT(ps.check_number, 7)) AS check_number,
+			 ps.check_number,
                 e1.ssn AS SSN,
-			 CASE WHEN COALESCE(loc.fed_id, '') != '' THEN 
-				CONCAT(SUBSTRING(loc.Fed_Id, 0, 3), '-',  SUBSTRING(loc.Fed_Id, 3, LEN(loc.Fed_Id)))
-                ELSE NULL END AS TAX_ID_NUMBER,
+                loc.fed_id AS TAX_ID_NUMBER,
                 ps.payee AS NAME,
                 CONVERT(DECIMAL(13,2),NULL) AS GROSS,
                 ps.net_amount AS NET,
@@ -24,15 +23,18 @@ SELECT DISTINCT ps.pay_sheet_id,
                 Upper(Format(invg.pay_date, 'MM/dd/yyyy')) AS PROCESSING_DATE,
                 Upper(Format(invg.pay_date, 'MM/dd/yyyy')) AS PAY_DATE,
                 Upper(Format(invg.pay_date, 'MM/dd/yyyy')) AS EFFECTIVE_DATE,
-                null AS PAY_YEAR,
-                null AS PAY_WEEK,
-                null AS PAY_MONTH,
-                CASE WHEN pp.payment_type = 'D' AND pp.payment_status = 'V' THEN 'DC'
-				WHEN pp.payment_type = 'C' AND pp.payment_status = 'V' THEN 'PC'
-				WHEN pp.payment_type = 'D' THEN 'PD'
-				WHEN pp.payment_type = 'C' THEN 'P'
-			 END  AS CHECK_STATUS,
-                NULL AS STATUS_DATE,
+                Year(invg.pay_date) AS PAY_YEAR,
+                Datepart(Wk, invg.pay_date) AS PAY_WEEK,
+                Month(invg.pay_date) AS PAY_MONTH,
+                Iif(pp.payment_type = 'D'
+                    AND pp.payment_status = 'V', 'DC', Iif(pp.payment_type = 'C'
+                                                           AND pp.payment_status = 'V', 'PC', Iif(pp.payment_type = 'D'
+                                                                                                  AND Isnull(pp.payment_status, ' ') = ' ', 'PD', Iif(pp.payment_type = 'C'
+                                                                                                                                                      AND Isnull(pp.payment_status, ' ') = ' '
+                                                                                                                                                      AND Isnull(pp.bank_acct, ' ') = ' ', 'U', Iif(pp.payment_type = 'C'
+                                                                                                                                                                                                    AND Isnull(pp.payment_status, ' ') = ' '
+                                                                                                                                                                                                    AND Isnull(pp.bank_acct, ' ') = ' ', 'P', 'NA'))))) AS CHECK_STATUS,
+                Upper(Format(invg.pay_date, 'MM/dd/yyyy')) AS STATUS_DATE,
                 'Y' AS VALID,
                 NULL AS P45_SEQUENCE,
                 NULL AS PAYROLL_ID,
@@ -47,11 +49,7 @@ SELECT DISTINCT ps.pay_sheet_id,
                 NULL AS REVERSES_SEQ,
                 NULL AS REVERSED_BY_SEQ,
                 Upper(Format(pp.cleared_datetime, 'MM/dd/yyyy')) AS CLEAR_DATE,
-                CASE WHEN pp.Payment_Status = 'V' THEN 'A'
-				 WHEN pp.Payment_Type = 'D' THEN 'D'
-				 WHEN pp.Cleared_Datetime IS NOT NULL THEN 'C'
-				 ELSE 'N' END
-				 AS CLEAR_STATUS,
+                Iif(ppvr.ps_payment_id IS NOT NULL, 'A', Iif(pp.Payment_Type = 'D', 'D', Iif(pp.Cleared_Datetime IS NOT NULL, 'C', 'N'))) AS CLEAR_STATUS,
                 'N' AS LAST_YEARS_CHECK,
                 NULL AS CHECK_RUN,
                 NULL AS EMPR_OF_RECORD,
@@ -75,7 +73,7 @@ SELECT DISTINCT ps.pay_sheet_id,
                 emp_res_addr.country AS RESIDENT_COUNTRY,
                 emp_res_addr.state AS RESIDENT_STATE,
                 NULL AS RESIDENT_COUNTY,
-                emp_res_addr.city AS RESIDENT_CITY,
+                a.abbreviation AS RESIDENT_CITY,
                 emp_res_addr.addr_line_1 AS RESIDENT_ADDR_1,
                 emp_res_addr.addr_line_2 AS RESIDENT_ADDR_2,
                 NULL AS RESIDENT_ADDR_3,
@@ -90,40 +88,50 @@ SELECT DISTINCT ps.pay_sheet_id,
                 NULL AS CT_WITHHOLD_CODE,
                 NULL AS SPECIAL_OPTIONS,
                 'caps' AS ENTRY_LOGIN_NAME,
-                Upper(Format(ps.created_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
-                Upper(Format(ps.created_on, 'hh:mm')) AS TIME_ENTERED,
-			 emp_res_addr.city AS temp_city
+                Upper(Format(pp.created_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
+                Upper(Format(pp.created_on, 'hh:mm')) AS TIME_ENTERED
 INTO   #tmp_checks
 FROM   Capspay.Ps_Payment pp
        JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
                                        AND ps.is_deleted = 0
                                        AND pp.Is_Deleted = 0
-							    -- AND pp.check_number IN ('500071226', '500071226')
        JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                              AND invg.is_deleted = 0
                                              AND invg.Is_Sent_To_Accounting = 1
-                                             -- AND invg.Client_Id = 9040
+                                             AND invg.Client_Id = 9040
                                              AND Year(invg.Pay_Date) = 2017
        JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
                                            AND emp.is_deleted = 0
        JOIN Capspay.Eo_Eor_Employee_Master empm ON empm.eor_employee_master_id = emp.eor_employee_master_id
                                                    AND empm.is_deleted = 0
        INNER JOIN dbo.employee e1 ON Replace(e1.ssn, '-', '') = empm.SSN
-       LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = emp.Eor_Loan_Out_Corp_Id
+       LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
                                                      AND loc.is_deleted = 0
        LEFT JOIN Capspay.Eo_Eor_Employee_Address emp_res_addr ON emp_res_addr.eor_employee_address_id = ps.eor_employee_address_res_id
                                                                  AND emp_res_addr.is_deleted = 0
        LEFT JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
                                                          AND w4fed.is_deleted = 0
-       --LEFT JOIN (SELECT DISTINCT addr.city,
-						 --   addr.State,
-       --                           c.abbreviation
-       --           FROM   Capspay.Eo_Eor_Employee_Address addr
-       --                  LEFT JOIN Capspay.Su_Location loc ON loc.city = addr.city
-       --                                                       AND loc.is_deleted = 0
-       --                  LEFT JOIN Cities c ON addr.city = c.NAME
-       --           WHERE  c.abbreviation IS NOT NULL
-       --                  AND Isnull(addr.city, '') != ' ') AS a ON a.city = emp_res_addr.city AND emp_res_addr.state = a.State;
+       LEFT JOIN CapsPay.Ps_Payment ppvr ON ppvr.Ps_Payment_Id = pp.Ps_Payment_Reissue_From_Id
+                                            AND ppvr.Payment_Status = 'V'
+                                            AND ppvr.Is_Deleted = 0
+       LEFT JOIN (SELECT DISTINCT addr.city,
+                                  c.abbreviation
+                  FROM   Capspay.Eo_Eor_Employee_Address addr
+                         LEFT JOIN Capspay.Su_Location loc ON loc.city = addr.city
+                                                              AND loc.is_deleted = 0
+                         LEFT JOIN Cities c ON addr.city = c.NAME
+                  WHERE  c.abbreviation IS NOT NULL
+                         AND Isnull(addr.city, '') != ' '
+                  UNION ALL
+                  SELECT DISTINCT addr.city,
+                                  LEFT(loc.loc_code, 2)
+                  FROM   Capspay.Eo_Eor_Employee_Address addr
+                         LEFT JOIN Capspay.Su_Location loc ON loc.city = addr.city
+                                                              AND loc.is_deleted = 0
+                         LEFT JOIN Cities c ON addr.city = c.NAME
+                  WHERE  c.abbreviation IS NULL
+                         AND loc.loc_code IS NOT NULL
+                         AND Isnull(addr.city, '') != ' ') AS a ON a.city = emp_res_addr.city;
 
 UPDATE #tmp_checks
 SET    gross = a.gross
@@ -137,11 +145,6 @@ FROM   #tmp_checks tmp
                                                     AND ps.is_deleted = 0
              WHERE  tch.is_deleted = 0
              GROUP  BY ps.Pay_Sheet_Id) a ON tmp.Pay_Sheet_Id = a.Pay_Sheet_Id;
-
-UPDATE #tmp_checks
-SET RESIDENT_CITY =  t2.ABBREVIATION
-FROM #tmp_checks t1
-LEFT JOIN dbo.CITIES t2 ON t2.NAME = t1.temp_city AND t2.STATE = t1.RESIDENT_STATE
 
 INSERT INTO checks_final
             (check_number,
@@ -304,7 +307,7 @@ SELECT DISTINCT t2.check_sequence,
                 time_entered,
                 0 AS in_use
 FROM   #tmp_checks t1
-       INNER JOIN checks_final t2 ON t1.Pay_Sheet_Id = t2.pay_sheet_id AND t1.Check_Number = t2.check_number;
+       INNER JOIN checks_final t2 ON t1.Pay_Sheet_Id = t2.pay_sheet_id;
 
 INSERT INTO dbo.dirdist
             (check_sequence,
@@ -316,7 +319,7 @@ INSERT INTO dbo.dirdist
              dd_bank_code,
              bacs_random_val,
              in_use)
-SELECT DISTINCT t2.check_sequence AS check_sequence,
+SELECT t2.check_sequence AS check_sequence,
        pm.Acct_Type AS account_type,
        pm.Amount AS deposit_amount,
        pm.Bank_Acct AS dfi_account_num,

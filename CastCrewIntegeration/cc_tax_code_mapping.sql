@@ -80,7 +80,7 @@ INSERT INTO dbo.cc_tax_code_mapping VALUES('Washington State Unemployment Tax', 
 INSERT INTO dbo.cc_tax_code_mapping VALUES('West Virginia State Unemployment Tax', 'WVSUI');
 INSERT INTO dbo.cc_tax_code_mapping VALUES('Wisconsin State Unemployment Tax', 'WISUI');
 INSERT INTO dbo.cc_tax_code_mapping VALUES('Wyoming State Unemployment Tax', 'WYSUI');
-INSERT INTO dbo.cc_tax_code_mapping VALUES('Canadian FWT', 'CAFWT');
+INSERT INTO dbo.cc_tax_code_mapping VALUES('Canadian FWT', 'CAFEDTAX');
 INSERT INTO dbo.cc_tax_code_mapping VALUES('Federal Income Tax', 'USFWT');
 INSERT INTO dbo.cc_tax_code_mapping VALUES('FICA', 'USSS');
 INSERT INTO dbo.cc_tax_code_mapping VALUES('Medicare', 'USMC');
