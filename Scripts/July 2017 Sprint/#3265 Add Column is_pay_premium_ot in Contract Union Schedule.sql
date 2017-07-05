@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Hg_Schedule ADD Is_Pay_Premium_OT BIT DEFAULT 0 NOT NULL;
