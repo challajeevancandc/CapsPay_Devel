@@ -182,6 +182,9 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 		name : 'isShowDailyRate',
 		type : 'int'
 	}, {
+		name : 'isPayPremiumOT',
+		type : 'int'
+	}, {
 		name : 'updateUser',
 		type : 'int'
 	}, {
