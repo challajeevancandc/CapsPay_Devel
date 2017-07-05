@@ -98,7 +98,7 @@ FROM   Capspay.Ps_Payment pp
        JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                              AND invg.is_deleted = 0
                                              AND invg.Is_Sent_To_Accounting = 1
-                                             AND invg.Client_Id = 9040
+                                             -- AND invg.Client_Id = 9040
                                              AND Year(invg.Pay_Date) = 2017
        JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
                                            AND emp.is_deleted = 0
@@ -333,3 +333,6 @@ FROM   #tmp_checks t1
        INNER JOIN CapsPay.Ps_Payment pm ON pm.Pay_Sheet_Id = t1.Pay_Sheet_Id
 WHERE  pm.Is_Deleted = 0
        AND pm.Payment_Type = 'D'; 
+
+
+

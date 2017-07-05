@@ -225,6 +225,7 @@ WHERE  tig.is_deleted = 0
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
+
 CREATE INDEX Ix_tmp_ig_fringes
   ON #tmp_ig_fee(invoice_group_id, invoice_num)
   Include(Bill_amount);
@@ -264,7 +265,7 @@ WHERE  Ig.is_deleted = 0
        AND Year(tig.Pay_Date) = 2017
 	   -- AND tig.Client_Id = 9040 -- 9243
 
-SELECT inv.invoice_num                            AS INVOICE_NUMBER,
+SELECT DISTINCT inv.invoice_num                            AS INVOICE_NUMBER,
        cc.cc_prodco                               AS I_PROJ_PJ_PRDCO,
        cp.cc_project                              AS I_PROJ_PJ_NUM,
        CASE
@@ -335,8 +336,8 @@ SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        NULL                                       AS HOLD_CYCLE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
        CONVERT(VARCHAR, NULL)                     AS FAX_RTN_RECEIPT,/*CLOB type data, did not find data for this column in C&C table*/
        NULL                                       AS MASTER_INVOICE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       Upper(Format(pb.due_date, 'MM/dd/yyyy'))    AS INVOICE_DUE_DATE,
-       Upper(Format(pb.due_date, 'MM/dd/yyyy'))    AS CHECKS_DUE_DATE,
+       Upper(Format(invg.pay_date, 'MM/dd/yyyy'))    AS INVOICE_DUE_DATE,
+       Upper(Format(invg.pay_date, 'MM/dd/yyyy'))    AS CHECKS_DUE_DATE,
        NULL                                       AS USE_WEEKS_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
        NULL                                       AS OLD_ESTIMATE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
        CONVERT(VARCHAR, NULL)                     AS CLIENT_JOB_NUM,/*Found all null values for distinct records in C&C table, relevant column found in Capspay is - Client_Prod_Job_Num_Id of pa_batch*/
@@ -392,7 +393,7 @@ FROM   Capspay.Pr_Invoice inv
 WHERE  cc.eor_id = 3
        AND Year(invg.pay_date) = 2017
 	  AND invg.Is_Sent_To_Accounting = 1
-	  AND invg.Client_Id = 9040 -- 9243
+	  -- AND invg.Client_Id = 9040 -- 9243
        AND invg.is_sent_to_accounting = 1;
 
 --UPDATE #tmp_inv
@@ -555,6 +556,7 @@ INSERT INTO Dbo.Invoice
              time_entered,
              in_use)
 SELECT -- CONCAT('9', RIGHT(invoice_number, 7)) AS invoice_number,
+       DISTINCT
        invoice_number,
        i_proj_pj_prdco,
        i_proj_pj_num,

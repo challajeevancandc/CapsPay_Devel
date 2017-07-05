@@ -103,8 +103,8 @@ WHERE  ssn IN (SELECT ssn
 
 ;
 
---DELETE FROM dbo.w4
---WHERE ssn = '102-50-8372' AND hire_date = '12/15/2013';
+DELETE FROM dbo.w4
+WHERE ssn = '102-50-8372' AND hire_date = '12/15/2013';
 
 --DELETE FROM dbo.w4
 --WHERE ssn = '674-50-1276' AND hire_date = '04/27/2013'

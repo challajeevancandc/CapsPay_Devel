@@ -37,6 +37,12 @@ IF Object_id('tempdb..#tmp_all_tc') IS NOT NULL
 IF Object_id('tempdb..#tmp_adjustments') IS NOT NULL
   DROP TABLE #tmp_adjustments;
 
+IF Object_id('tempdb..#zz_replaces') IS NOT NULL
+  DROP TABLE #zz_replaces;
+
+IF Object_id('tempdb..#zz_reverses') IS NOT NULL
+  DROP TABLE #zz_reverses;
+
 SELECT DISTINCT tch.Timecard_Header_Id
 INTO   #tmp_all_tc
 FROM   CapsPay.Tc_Timecard_Header tch
