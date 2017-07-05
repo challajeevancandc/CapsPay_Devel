@@ -45,7 +45,7 @@ FROM   Capspay.Pr_Invoice_Group tig
 WHERE  Ps.net_amount >= 0
        AND tig.is_deleted = 0
        AND tig.eor_id = 3
-	  -- AND tig.Client_Id = 9040 -- 9243
+	   -- AND tig.Client_Id = 9040 -- 9243
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
@@ -101,7 +101,7 @@ FROM   (
               AND tig.eor_id = 3
 		    AND tig.Is_Sent_To_Accounting = 1
               AND Year(tig.Pay_Date) = 2017
-		    -- AND tig.Client_Id = 9040 -- 9243
+		      -- AND tig.Client_Id = 9040 -- 9243
         UNION ALL
         --Other Pay
         SELECT Tig.invoice_group_id,
@@ -126,7 +126,7 @@ FROM   (
                AND tig.eor_id = 3
 			AND tig.Is_Sent_To_Accounting = 1
                AND Year(tig.Pay_Date) = 2017
-			-- AND tig.Client_Id = 9040 -- 9243
+			   -- AND tig.Client_Id = 9040 -- 9243
 	) AS A
 GROUP  BY invoice_group_id,
           invoice_num
@@ -158,7 +158,7 @@ WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
 	  AND tig.Is_Sent_To_Accounting = 1
        AND Year(tig.Pay_Date) = 2017
-	  -- AND tig.Client_Id = 9040 -- 9243
+	   -- AND tig.Client_Id = 9040 -- 9243
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
@@ -192,7 +192,7 @@ WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
 	  AND tig.Is_Sent_To_Accounting = 1
        AND Year(tig.Pay_Date) = 2017
-	  -- AND tig.Client_Id = 9040 -- 9243
+	   -- AND tig.Client_Id = 9040 -- 9243
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
@@ -221,7 +221,7 @@ WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
 	  AND tig.Is_Sent_To_Accounting = 1
        AND Year(tig.Pay_Date) = 2017
-	  -- AND tig.Client_Id = 9040 -- 9243
+	   -- AND tig.Client_Id = 9040 -- 9243
 GROUP  BY Tig.invoice_group_id,
           inv.invoice_num
 
@@ -262,7 +262,7 @@ WHERE  Ig.is_deleted = 0
        AND tig.eor_id = 3
 	  AND tig.Is_Sent_To_Accounting = 1
        AND Year(tig.Pay_Date) = 2017
-	  -- AND tig.Client_Id = 9040 -- 9243
+	   -- AND tig.Client_Id = 9040 -- 9243
 
 SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        cc.cc_prodco                               AS I_PROJ_PJ_PRDCO,
@@ -274,7 +274,7 @@ SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS SYSTEM_LOCATION,
        'STD'                                      AS INV_FORM_CODE,
        'PAI'/*eor.Corp_Code*/                     AS PAYROLL_COMPANY,
-       CONVERT(VARCHAR, NULL)                     AS PROFIT_CENTER,
+       '000'                     AS PROFIT_CENTER,
        CONVERT(VARCHAR, NULL)                     AS WORK_COUNTRY,
        CONVERT(VARCHAR, NULL)                     AS WORK_STATE,
        CONVERT(VARCHAR, NULL)                     AS WORK_COUNTY,
@@ -293,7 +293,7 @@ SELECT inv.invoice_num                            AS INVOICE_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS CHARGE_DESCRIPT,/*default values not given and found no clue, please provide info*/
        CONVERT(VARCHAR, NULL)                     AS DATE_POSTED,/*default values not given and found no clue, please provide info*/
        CONVERT(VARCHAR, NULL)                     AS TIME_POSTED,/*default values not given and found no clue, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS APPROVED,/*No clear information, need to discuss. C&C table has 'H, A,C, N, E' AS distinct values for approved column*/
+       'A'                     AS APPROVED,
        '5'                                       AS PRINT_PRIORITY,/*No clear information, need to discuss. */
        'N'                                        AS COMBINE_CHECKS,
        CONVERT(VARCHAR, NULL)                     AS REIMBURSE_ONLY,/*C&C invoice table has 'N'/ NULL as values for this column, should i load 'N' for all ?*/
@@ -390,8 +390,9 @@ FROM   Capspay.Pr_Invoice inv
        LEFT JOIN #tmp_inv_total invt ON invt.invoice_group_id = invg.invoice_group_id
                                         AND invt.invoice_num = inv.invoice_num
 WHERE  cc.eor_id = 3
-       AND Year(invg.pay_date) = 2017	  
-	  -- AND invg.Client_Id = 9040 -- 9243
+       AND Year(invg.pay_date) = 2017
+	  AND invg.Is_Sent_To_Accounting = 1
+	  AND invg.Client_Id = 9040 -- 9243
        AND invg.is_sent_to_accounting = 1;
 
 --UPDATE #tmp_inv

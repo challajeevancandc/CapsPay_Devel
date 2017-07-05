@@ -59,7 +59,7 @@ WHERE  Deduction_Type IN ( 'RECCS', 'REC', 'RECST' )
 
 UPDATE #tmp_deductions
 SET    Deduction_Type = 'IRACAPS'
-WHERE  Deduction_Type = 'IRA';
+WHERE  Deduction_Type in ('IRA', 'IRAF');
 
 
 UPDATE #tmp_deductions
@@ -115,6 +115,18 @@ WHERE  Deduction_Type = 'CAN-SK';
 UPDATE #tmp_deductions
 SET    Deduction_Type = 'GARNMISC'
 WHERE  Deduction_Type = 'OSETGARN';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'GARNMISC'
+WHERE  Deduction_Type = 'OSET';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'GARNMIS1'
+WHERE  Deduction_Type = 'OSETGARN2';
+
+UPDATE #tmp_deductions
+SET    Deduction_Type = 'MISC2'
+WHERE  Deduction_Type IN ('MISC3', 'MISC4');
 
 UPDATE #tmp_deductions
 SET    Deduction_Type = 'GARNMIS1'

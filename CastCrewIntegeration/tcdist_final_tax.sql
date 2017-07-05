@@ -554,3 +554,7 @@ FROM   ps_eor_tax_final t1
 WHERE  pt.Is_Deleted = 0
        AND tch.Is_Deleted = 0
        AND sheet.Is_Deleted = 0
+	   
+UPDATE dbo.tcdist
+SET pay_code = 'ORTRIMET'
+WHERE pay_code = 'TRIMET';	   
