@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.6620000000000017"/>
-	<property name="ireport.x" value="421"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -414,11 +414,8 @@ $F{remit_Country} + "<br>" +
 	</variable>
 	<variable name="report_page_header3" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[(
- "Effective immediately, please direct all remittances to:"+"<br>" +
-"CAPS (A Cast & Crew Entertainment Company)" + "<br>" +
-"2300 Empire Ave., 5th Floor" + "<br>" +
-"Burbank, CA 91504" + "<br>" +
-"Attn: Accounts Receivable"
+"Make check payable to: " +$F{eor_name}+ "<br>"+
+"Please note remittance address has changed."
 )]]></variableExpression>
 	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
