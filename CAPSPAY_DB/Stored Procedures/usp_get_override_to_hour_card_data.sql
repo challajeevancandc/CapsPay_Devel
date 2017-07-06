@@ -93,10 +93,10 @@ AS
                       cpjn.[description] AS productionJobDescription,
                       tcg.is_hide_rate AS isHideRateOnAudit,
                       CASE
-                        WHEN sched_occ.description NOT LIKE '%Exempt%' THEN
-                          tcg.g_hours
-                        ELSE
+                        WHEN sched_occ.description LIKE '%Exempt%' THEN
                           tcg.sick_time_hours
+                        ELSE
+                          tcg.g_hours
                       END AS sickTimeHours,
                       tcg.is_override_sick_time_hours AS isOverrideSickTimeHours,
                       CASE
