@@ -1,12 +1,15 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_override_to_hour_card_data] (@P_Timecard_Header_Id BIGINT)
 AS
   BEGIN
-      SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
+      SET TRAN Isolation Level READ Uncommitted;
 
       -- update pay_type flags before override
       EXEC Capspay.usp_htg_update_expense_line_pay_type_flags
@@ -15,24 +18,24 @@ AS
       --Gross
       SELECT          DISTINCT
                       tch.batch_id AS batchId,
-				  tch.Guarantee_Hours AS guaranteeHours,
+                      tch.guarantee_hours AS guaranteeHours,
                       pb.batch_type AS batchType,
                       tch.timecard_header_id AS timecardHeaderId,
                       tcd.timecard_day_id AS timecardDayId,
                       tcg.timecard_gross_id AS timecardGrossId,
                       NULL AS timecardExpenseId,
                       cont.contract_id AS contractId,
-					  cont.[contract_name] AS contractName,
-					  cont.is_active AS isContractActive,
+                      cont.[contract_name] AS contractName,
+                      cont.is_active AS isContractActive,
                       COALESCE(aul.union_id, tcg.union_id) AS unionId,
                       COALESCE(aul.union_local_id, tcg.union_local_id) AS unionLocalId,
                       tch.voucher_number AS voucherNumber,
                       loc.location_id AS locationId,
-                      ISNULL(tcg.project_location_id, tcd.project_location_id) AS projectLocationId,
+                      isnull(tcg.project_location_id, tcd.project_location_id) AS projectLocationId,
                       tcg.client_prod_job_num_id AS clientProductionJobNumberId,
                       occ.occupation_id AS occupationId,
                       tcg.schedule_occupation_id AS contractUnionScheduleOccupationId,
-                      ISNULL(tcg.work_status, tcd.work_status) AS workStatus,
+                      isnull(tcg.work_status, tcd.work_status) AS workStatus,
                       sched_occ.occ_code AS occupationCode,
                       sched_occ.[description] AS occupationDescription,
                       tcg.g_calc_pay_rate AS payRate,
@@ -61,7 +64,7 @@ AS
                       tcg.pay_type_id AS payTypeId,
                       tcg.is_multiple AS isMultiple,
                       tcg.is_usage AS isUsage,
-                      ISNULL(tcg.scale, pt.scale) AS scale,
+                      isnull(tcg.scale, pt.scale) AS scale,
                       tcg.is_vacationable AS isVacation,
                       tcg.is_holidayable AS isHoliday,
                       pt.is_misc AS isMisc,
@@ -89,13 +92,18 @@ AS
                       cont_type.contract_type AS contractType,
                       cpjn.[description] AS productionJobDescription,
                       tcg.is_hide_rate AS isHideRateOnAudit,
-                      tcg.sick_time_hours AS sickTimeHours,
+                      CASE
+                        WHEN sched_occ.description NOT LIKE '%Exempt%' THEN
+                          tcg.g_hours
+                        ELSE
+                          tcg.sick_time_hours
+                      END AS sickTimeHours,
                       tcg.is_override_sick_time_hours AS isOverrideSickTimeHours,
                       CASE
                         WHEN prod_job_num IS NULL THEN
                           NULL
                         ELSE
-                          CONCAT(cpjn.prod_job_num, ' : ', cpjn.description)
+                          concat(cpjn.prod_job_num, ' : ', cpjn.description)
                       END AS productionJobNumberDescription,
                       tch.is_sick_time_accrual AS isSickTimeAccrual,
                       pt.is_show_location AS isShowLocation,
@@ -112,7 +120,7 @@ AS
                                                               AND proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                  AND loc.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = ISNULL(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+      LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
       LEFT OUTER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
                                                    AND occ.is_deleted = 0
       LEFT OUTER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
@@ -122,7 +130,7 @@ AS
       LEFT OUTER JOIN Capspay.Hg_Union_Contract huc ON huc.union_contract_id = sched.union_contract_id
                                                        AND huc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Ax_Union_Local aul ON aul.union_local_id = huc.union_local_id
-      LEFT OUTER JOIN Capspay.Hg_Contract cont ON cont.contract_id = ISNULL(tcg.contract_id, tch.contract_id)
+      LEFT OUTER JOIN Capspay.Hg_Contract cont ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
                                                   AND cont.is_deleted = 0
       LEFT OUTER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
@@ -136,20 +144,20 @@ AS
       UNION ALL
       SELECT          DISTINCT
                       Tch.batch_id AS Batchid,
-				   tch.Guarantee_Hours AS guaranteeHours,
+                      tch.guarantee_hours AS guaranteeHours,
                       Pb.batch_type AS Batchtype,
                       Tch.timecard_header_id AS Timecardheaderid,
                       NULL AS Timecarddayid,
                       NULL AS Timecardgrossid,
                       Tce.timecard_expense_id AS Timecardexpenseid,
                       Cont.contract_id AS Contractid,
-					  cont.[contract_name] AS contractName,
-					  cont.is_active AS isContractActive,
+                      cont.[contract_name] AS contractName,
+                      cont.is_active AS isContractActive,
                       Aul.union_id AS Unionid,
                       COALESCE(Tch.union_local_id, Aul.union_local_id) AS Unionlocalid,
                       Tch.voucher_number AS Vouchernumber,
                       Loc.location_id AS Locationid,
-                      ISNULL(Tce.project_location_id, Tch.project_location_id) AS Projectlocationid,
+                      isnull(Tce.project_location_id, Tch.project_location_id) AS Projectlocationid,
                       Tce.client_prod_job_num_id AS Clientproductionjobnumberid,
                       Occ.occupation_id AS Occupationid,
                       Sched_occ.schedule_occupation_id AS Contractunionscheduleoccupationid,
@@ -178,11 +186,11 @@ AS
                       tce.expense_quantity AS Payunits,
                       tce.expense_amount AS Payamount,
                       0 AS Actualworkhours,
-                      IIF(Tce.is_fringeable = 1, IIF(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
+                      iif(Tce.is_fringeable = 1, iif(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
                       Tce.pay_type_id AS Paytypeid,
                       Tce.is_multiple AS Ismultiple,
                       Tce.is_usage AS Isusage,
-                      ISNULL(Tce.scale, pt.scale) AS Scale,
+                      isnull(Tce.scale, pt.scale) AS Scale,
                       Tce.is_vacation AS Isvacation,
                       Tce.is_holiday AS Isholiday,
                       Pt.is_misc AS Ismisc,
@@ -216,7 +224,7 @@ AS
                         WHEN prod_job_num IS NULL THEN
                           NULL
                         ELSE
-                          CONCAT(Cpjn.prod_job_num, ' : ', Cpjn.description)
+                          concat(Cpjn.prod_job_num, ' : ', Cpjn.description)
                       END AS Productionjobnumberdescription,
                       Tch.is_sick_time_accrual AS Issicktimeaccrual,
                       Pt.is_show_location AS Isshowlocation,
@@ -226,9 +234,9 @@ AS
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = ISNULL(Tce.project_location_id, Tch.project_location_id)
+      LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = isnull(Tce.project_location_id, Tch.project_location_id)
                                                               AND Proj_loc.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = ISNULL(Tce.location_id, Tch.location_id)
+      LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = isnull(Tce.location_id, Tch.location_id)
                                                  AND Loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
                                                    AND Occ.is_deleted = 0
@@ -257,15 +265,15 @@ AS
       UNION ALL
       SELECT          DISTINCT
                       Tch.batch_id AS Batchid,
-				   tch.Guarantee_Hours AS guaranteeHours,
+                      tch.guarantee_hours AS guaranteeHours,
                       Pb.batch_type AS Batchtype,
                       Tch.timecard_header_id AS Timecardheaderid,
                       NULL AS Timecarddayid,
                       NULL AS Timecardgrossid,
                       tco.timecard_other_pay_id AS Timecardexpenseid,
                       Cont.contract_id AS Contractid,
-					  cont.[contract_name] AS contractName,
-					  cont.is_active AS isContractActive,
+                      cont.[contract_name] AS contractName,
+                      cont.is_active AS isContractActive,
                       Aul.union_id AS Unionid,
                       COALESCE(Tch.union_local_id, Aul.union_local_id) AS Unionlocalid,
                       Tch.voucher_number AS Vouchernumber,
@@ -299,11 +307,11 @@ AS
                       tco.other_pay_quantity AS Payunits,
                       tco.other_pay_total_gross AS Payamount,
                       0 AS Actualworkhours,
-                      IIF(tco.is_fringeable = 1, IIF(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS Pension_hours,
+                      iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS Pension_hours,
                       tco.pay_type_id AS Paytypeid,
                       tco.is_multiple AS Ismultiple,
                       tco.is_usage AS Isusage,
-                      ISNULL(tco.scale, pt.scale) AS Scale,
+                      isnull(tco.scale, pt.scale) AS Scale,
                       tco.is_vacation AS Isvacation,
                       tco.is_holiday AS Isholiday,
                       Pt.is_misc AS Ismisc,
@@ -337,10 +345,10 @@ AS
                         WHEN prod_job_num IS NULL THEN
                           NULL
                         ELSE
-                          CONCAT(Cpjn.prod_job_num, ' : ', Cpjn.description)
+                          concat(Cpjn.prod_job_num, ' : ', Cpjn.description)
                       END AS Productionjobnumberdescription,
                       Tch.is_sick_time_accrual AS Issicktimeaccrual,
-                      pt.Is_Show_Location AS Isshowlocation,
+                      pt.is_show_location AS Isshowlocation,
                       NULL AS Expenselocation,
                       Tch.project_employee_id AS Projectemployeeid,
                       Loc.loc_code AS Locationcode
@@ -379,4 +387,4 @@ AS
         paytype
   END;
 
-GO
+Go 
