@@ -904,7 +904,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
@@ -918,7 +918,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
@@ -932,7 +932,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
@@ -946,7 +946,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
@@ -960,7 +960,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
@@ -974,7 +974,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
@@ -988,7 +988,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
@@ -1002,7 +1002,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
@@ -1016,7 +1016,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					hideable : false,
 					editor : {
 						xtype : 'textfield',
-						maxLength : 20,
+						maxLength : 10,
 						selectOnFocus : true
 					},
 					width : 60
