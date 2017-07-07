@@ -13,13 +13,12 @@ SELECT DISTINCT emp.SSN                                       AS SSN,
                 END                                           AS PAYROLL_COMPANY,
                 NULL                                          PRODUCTION_COMP,-- in caps we dont store i9 for each client. it is at employee level
                 CASE
-                  WHEN fed.filing_status = 1
+                  WHEN fed.filing_status = 1 OR fed.filing_status = 4
                         OR fed.filing_status = 3 THEN 'S'
-                  WHEN fed.filing_status = 2 THEN 'M'
-                  WHEN fed.filing_status = 4 THEN 'A'
+                  WHEN fed.filing_status = 2 THEN 'M'                 
                   ELSE NULL
                 END                                           AS MARITAL_STATUS,
-                fed.Num_Allowances                            AS NUMB_OF_EXEMPTS,
+                CASE WHEN fed.filing_status = 4 THEN 1 ELSE fed.Num_Allowances END AS NUMB_OF_EXEMPTS,
                 'Y'                                           AS W4_ON_FILE,
                 Upper(Format(eo.Eor_Hire_Date, 'MM/dd/yyyy')) AS HIRE_DATE,
                 NULL                                          AS TERMINATION_DATE,

@@ -96,6 +96,7 @@ FROM   #zz_employee_state_w4_final t1
                                                         AND fed.Is_Latest = 1
 WHERE  eo.Is_Deleted = 0
        AND em.Is_Deleted = 0
+	  AND eo.Eor_Id = 3
 ORDER BY ssn	  ;
 
 UPDATE #zz_employee_state_w4
