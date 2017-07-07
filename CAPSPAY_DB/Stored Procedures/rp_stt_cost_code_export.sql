@@ -2800,10 +2800,10 @@ AS
       SET    idcost_code = Cc_Cost_Code.cost_code_id,
              idcost_group = Cc_Cost_Group.cost_group_id,
              idcat_type = Cc_Cat_Type.cat_type_id,
-             occupation = Cc_Cost_Group_Detail.description,
-             cattype = ISNULL(CONVERT(VARCHAR, Cc_Cat_Type.cat_type), ''),
-             catdesc = Cc_Cat_Type.description,
-             costdesc = Cc_Cost_Code.description
+             occupation = LEFT(Cc_Cost_Group_Detail.description, 50),
+             cattype = LEFT(ISNULL(CONVERT(VARCHAR, Cc_Cat_Type.cat_type), ''), 10),
+             catdesc = LEFT(ISNULL(Cc_Cat_Type.description, ''), 40),
+             costdesc = LEFT(ISNULL(Cc_Cost_Code.description, ''), 40)
       FROM   #tworking
              INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.eor_id = #tworking.ideor
                                                 AND Cc_Cost_Code.tk1_val = #tworking.tk1_val
