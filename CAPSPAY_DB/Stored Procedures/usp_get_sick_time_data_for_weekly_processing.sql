@@ -34,7 +34,7 @@ AS
                    WHEN tch.rate_units = 'H'
                          OR hso.description NOT LIKE '%EXEMPT%' THEN
                      tcg.g_hours
-                   WHEN (tch.rate_units = 'D' OR tch.rate_units = 'W') AND tcg.g_hours = 1
+                   WHEN (tch.rate_units = 'D' OR tch.rate_units = 'W') AND (tcg.g_hours = 1 OR tcg.g_hours = -1)
                         AND hso.description LIKE '%EXEMPT%' THEN
                      tcg.g_hours * 8
 				   ELSE tcg.g_hours
@@ -161,7 +161,7 @@ AS
                    WHEN tch.rate_units = 'H'
                          OR hso.description NOT LIKE '%EXEMPT%' THEN
                      tcg.g_hours
-                   WHEN (tch.rate_units = 'D' OR tch.rate_units = 'W') AND tcg.g_hours = 1
+                   WHEN (tch.rate_units = 'D' OR tch.rate_units = 'W') AND (tcg.g_hours = 1 OR tcg.g_hours = -1)
                         AND hso.description LIKE '%EXEMPT%' THEN
                      tcg.g_hours * 8
 				   ELSE tcg.g_hours
