@@ -1035,12 +1035,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 				var contractComboDetail = me.lookupReference('contractCombo').getSelectedRecord();
 				var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
+				var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 				if (!isOverrideSickTimeHours) {
 					if (contractComboDetail && contractComboDetail.get('isSickTimeAccrual') == 0) {
 						hourcardGross.set('sickTimeHours', '0.00');
 					} else {
 						hourcardGross.set('isSickTimeAccrual', contractComboDetail.get('isSickTimeAccrual'));
-						hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
+						if ((jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0) || Helper.getEorId() == '3') {
+							hourcardGross.set('sickTimeHours', me.lookupReference('sickTimeHoursField').getValue());
+						} else {
+							hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
+						}
 					}
 				}
 
