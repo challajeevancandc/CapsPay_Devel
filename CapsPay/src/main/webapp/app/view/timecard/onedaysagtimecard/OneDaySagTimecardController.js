@@ -216,6 +216,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				oneDaySagHeaderDto.updateUser = Helper.getLoginUserId();
 				oneDaySagHeaderDto.startOfWeek = Ext.Date.format(new Date(oneDaySagHeaderDto.startOfWeek), 'Y-m-d');
 				oneDaySagHeaderDto.rateUnit = 'D';
+				oneDaySagHeaderDto.isSickTimeAccrual = me.sagTimecardData.isSickTimeAccrual;
 
 				// send Expense list if TC computing first time
 				if (me.expenseList.length > 0) {

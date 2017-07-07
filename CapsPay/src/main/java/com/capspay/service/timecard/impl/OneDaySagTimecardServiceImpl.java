@@ -340,6 +340,11 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			
 			BeanUtils.copyProperties(oneDaySagHeaderDto, timecardHeaderDto);
+			if (oneDaySagHeaderDto.getIsSickTimeAccrual() == 1) {
+				timecardHeaderDto.setIsSickTimeAccrual(1);
+			} else {
+				timecardHeaderDto.setIsSickTimeAccrual(0);
+			}
 			
 			//Concurrency Check
 			if (timecardHeaderDto.getTimecardHeaderId() != null && timecardHeaderDto.getTimecardHeaderId() > 0) {
