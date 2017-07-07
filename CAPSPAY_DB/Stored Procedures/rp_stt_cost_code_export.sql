@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export] @P_Invoice_Group_Id_From BIGINT,
@@ -16,8 +19,8 @@ CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export] @P_Invoice_Group_Id_From BI
                                                      @P_Eor_Id                TINYINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @Rows VARCHAR(8000)
       DECLARE @Msg VARCHAR(8000)
@@ -75,12 +78,6 @@ AS
       SET @Rows = 0
       SET @Msg =''
 
-      EXECUTE Capspay.usp_remap_tk1_val_fringe
-        @P_Invoice_Number_From,
-        1,
-        @Rows,
-        @Msg
-
       CREATE TABLE #tmax_ps_payment
         (
            idpay_sheet  BIGINT,
@@ -97,7 +94,7 @@ AS
            idtimecard_header BIGINT,
            work_start_date   DATE,
            tk1_val           VARCHAR(20)
-           --PRIMARY KEY(idpay_card_gross)
+        --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_billings_std_earn
@@ -106,7 +103,7 @@ AS
            idtimecard_header BIGINT,
            work_start_date   DATE,
            tk1_val           VARCHAR(20)
-           --PRIMARY KEY(idpay_card_gross)
+        --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_billings_on_tk1
@@ -114,7 +111,7 @@ AS
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
            tk1_val           VARCHAR(20)
-           --PRIMARY KEY(idpay_card_gross)
+        --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_billings_on_tk1_std_earn
@@ -122,7 +119,7 @@ AS
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
            tk1_val           VARCHAR(20)
-           --PRIMARY KEY(idpay_card_gross)
+        --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_fringes
@@ -132,7 +129,7 @@ AS
            idtimecard_day    BIGINT,
            work_start_date   DATE,
            tk1_val           VARCHAR(20)
-           --PRIMARY KEY(idpay_card_gross)
+        --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_fringes_std_earn
@@ -142,7 +139,7 @@ AS
            idtimecard_day    BIGINT,
            work_start_date   DATE,
            tk1_val           VARCHAR(20)
-           --PRIMARY KEY(idpay_card_gross)
+        --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_fringes_on_tk1
@@ -150,7 +147,7 @@ AS
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
            tk1_val           VARCHAR(20)
-           --PRIMARY KEY(idpay_card_gross)
+        --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_fringes_on_tk1_std_earn
@@ -158,7 +155,7 @@ AS
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
            tk1_val           VARCHAR(20)
-           --PRIMARY KEY(idpay_card_gross)
+        --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #stt_earnings
@@ -384,15 +381,15 @@ AS
 
       CREATE NONCLUSTERED INDEX Ix_stt_billings_idfee_type
         ON #stt_billings (idfee_type)
-        Include (Idbatch, Tk1_val_fringe)
+        INCLUDE (Idbatch, Tk1_val_fringe)
 
       CREATE NONCLUSTERED INDEX Ix_stt_billings_idtax_type
         ON #stt_billings (idtax_type)
-        Include (Idbatch, Tk1_val_fringe)
+        INCLUDE (Idbatch, Tk1_val_fringe)
 
       CREATE NONCLUSTERED INDEX Ix_stt_billings_idwc_code
         ON #stt_billings (idwc_code)
-        Include (Idbatch, Tk1_val_fringe)
+        INCLUDE (Idbatch, Tk1_val_fringe)
 
       CREATE TABLE #stt_batch_billings
         (
@@ -824,7 +821,9 @@ AS
         NULL,--@P_Work_Start_Date_From     DATE,
         NULL,--@P_Work_Start_Date_To       DATE,
         NULL,--@P_Work_State_From          VARCHAR(20),
-        NULL--@P_Work_State_To            VARCHAR(20)
+        NULL,--@P_Work_State_To            VARCHAR(20),
+        1--@P_Is_Gtn_Process           BIT
+
       EXECUTE [CapsPay].[rp_stt_billings]
         @P_Eor_Id,--@P_Eor_Id                   TINYINT,
         @P_Invoice_Group_Id_From,--@P_Invoice_Group_Id_From    INT,
@@ -853,6 +852,7 @@ AS
         NULL,--@P_Invoice_Date_To          DATE,
         NULL,--@P_Check_Date_From          DATE,
         NULL--@P_Check_Date_To            DATE
+
       EXECUTE [CapsPay].[rp_stt_fringes]
         @P_Eor_Id,--@P_Eor_Id                   TINYINT,
         @P_Invoice_Group_Id_From,--@P_Invoice_Group_Id_From    INT,
@@ -881,6 +881,7 @@ AS
         NULL,--@P_Invoice_Date_To          DATE,
         NULL,--@P_Check_Date_From          DATE,
         NULL--@P_Check_Date_To            DATE
+
       EXECUTE [CapsPay].[rp_stt_batch_billings]
         @P_Eor_Id,--@P_Eor_Id                   TINYINT,
         @P_Invoice_Group_Id_From,--@P_Invoice_Group_Id_From    BIGINT,
@@ -899,6 +900,7 @@ AS
         NULL,--@P_Project_Id          VARCHAR(Max),
         NULL,--@P_Invoice_Date_From        DATE,
         NULL--@P_Invoice_Date_To          DATE
+
       INSERT INTO #tmax_ps_payment
                   (idpay_sheet,
                    idps_payment,
@@ -1174,7 +1176,7 @@ AS
                 e.idclient,
                 --	e.client_name,
                 (CASE
-                   WHEN isnull((Cl_Client_Billing_Contact.production_company), '') = '' THEN
+                   WHEN ISNULL((Cl_Client_Billing_Contact.production_company), '') = '' THEN
                      e.client_name
                    ELSE
                      Cl_Client_Billing_Contact.production_company
@@ -1199,66 +1201,66 @@ AS
                 NULL AS idcat_type,
                 NULL AS idfee_type,
                 LEFT(RTRIM((CASE
-                              WHEN isnull((e.tk1_val), '') = '' THEN
+                              WHEN ISNULL((e.tk1_val), '') = '' THEN
                                 ''
                               ELSE
                                 e.tk1_val
                             END) + (CASE
-                                      WHEN isnull((e.tk2_val), '') = '' THEN
+                                      WHEN ISNULL((e.tk2_val), '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + e.tk2_val
                                     END) + (CASE
-                                              WHEN isnull((e.tk3_val), '') = '' THEN
+                                              WHEN ISNULL((e.tk3_val), '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + e.tk3_val
                                             END) + (CASE
-                                                      WHEN isnull((e.tk4_val), '') = '' THEN
+                                                      WHEN ISNULL((e.tk4_val), '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + e.tk4_val
                                                     END) + (CASE
-                                                              WHEN isnull((e.tk5_val), '') = '' THEN
+                                                              WHEN ISNULL((e.tk5_val), '') = '' THEN
                                                                 ''
                                                               ELSE
                                                                 '|' + e.tk5_val
                                                             END) + (CASE
-                                                                      WHEN isnull((e.tk6_val), '') = '' THEN
+                                                                      WHEN ISNULL((e.tk6_val), '') = '' THEN
                                                                         ''
                                                                       ELSE
                                                                         '|' + e.tk6_val
                                                                     END) + (CASE
-                                                                              WHEN isnull((e.tk7_val), '') = '' THEN
+                                                                              WHEN ISNULL((e.tk7_val), '') = '' THEN
                                                                                 ''
                                                                               ELSE
                                                                                 '|' + e.tk7_val
                                                                             END) + (CASE
-                                                                                      WHEN isnull((e.tk8_val), '') = '' THEN
+                                                                                      WHEN ISNULL((e.tk8_val), '') = '' THEN
                                                                                         ''
                                                                                       ELSE
                                                                                         '|' + e.tk8_val
                                                                                     END) + (CASE
-                                                                                              WHEN isnull((e.tk9_val), '') = '' THEN
+                                                                                              WHEN ISNULL((e.tk9_val), '') = '' THEN
                                                                                                 ''
                                                                                               ELSE
                                                                                                 '|' + e.tk9_val
                                                                                             END) + (CASE
-                                                                                                      WHEN isnull((e.tk10_val), '') = '' THEN
+                                                                                                      WHEN ISNULL((e.tk10_val), '') = '' THEN
                                                                                                         ''
                                                                                                       ELSE
                                                                                                         '|' + e.tk10_val
                                                                                                     END)), 100) AS cost_code,
-                isnull((e.tk1_val), '') AS tk1_val,
-                isnull((e.tk2_val), '') AS tk2_val,
-                isnull((e.tk3_val), '') AS tk3_val,
-                isnull((e.tk4_val), '') AS tk4_val,
-                isnull((e.tk5_val), '') AS tk5_val,
-                isnull((e.tk6_val), '') AS tk6_val,
-                isnull((e.tk7_val), '') AS tk7_val,
-                isnull((e.tk8_val), '') AS tk8_val,
-                isnull((e.tk9_val), '') AS tk9_val,
-                isnull((e.tk10_val), '') AS tk10_val,
+                ISNULL((e.tk1_val), '') AS tk1_val,
+                ISNULL((e.tk2_val), '') AS tk2_val,
+                ISNULL((e.tk3_val), '') AS tk3_val,
+                ISNULL((e.tk4_val), '') AS tk4_val,
+                ISNULL((e.tk5_val), '') AS tk5_val,
+                ISNULL((e.tk6_val), '') AS tk6_val,
+                ISNULL((e.tk7_val), '') AS tk7_val,
+                ISNULL((e.tk8_val), '') AS tk8_val,
+                ISNULL((e.tk9_val), '') AS tk9_val,
+                ISNULL((e.tk10_val), '') AS tk10_val,
                 NULL AS tk1_val_fringe,
                 e.idscheduleoccupation,
                 --	cc.cost_group_detail_description AS occupation,
@@ -1269,22 +1271,22 @@ AS
                 e.eor_employee_first_name AS employee_first_name,
                 e.eor_employee_last_name AS employee_last_name,
                 e.eor_employee_middle_initial AS employee_middle_initial,
-                concat(e.eor_employee_last_name, ', ', e.eor_employee_first_name, (CASE
-                                                                                     WHEN isnull((e.eor_employee_middle_initial), '') = '' THEN
+                CONCAT(e.eor_employee_last_name, ', ', e.eor_employee_first_name, (CASE
+                                                                                     WHEN ISNULL((e.eor_employee_middle_initial), '') = '' THEN
                                                                                        ''
                                                                                      ELSE
-                                                                                       concat(' ', e.eor_employee_middle_initial)
+                                                                                       CONCAT(' ', e.eor_employee_middle_initial)
                                                                                    END)) AS employee_name,
                 e.eor_employee_ssn AS social_security,
                 (CASE
                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
-                     concat(LEFT(e.eor_employee_ssn, 3), '-', SUBSTRING(e.eor_employee_ssn, 4, 2), '-', RIGHT(e.eor_employee_ssn, 4))
+                     CONCAT(LEFT(e.eor_employee_ssn, 3), '-', SUBSTRING(e.eor_employee_ssn, 4, 2), '-', RIGHT(e.eor_employee_ssn, 4))
                    ELSE
                      e.eor_employee_ssn
                  END) AS formatted_social_security,
                 (CASE
                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
-                     concat('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
+                     CONCAT('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
                    ELSE
                      e.eor_employee_ssn
                  END) AS masked_social_security,
@@ -1294,33 +1296,33 @@ AS
                 e.pay_type_is_overtime_pay AS is_ot_pay,
                 e.calc_rate AS rate,
                 (CASE
-                   WHEN isnull(e.pay_type_is_regular_pay, 0) = 1
-                        AND isnull(e.pay_type_is_vacation, 0) <> 1
-                        AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
+                   WHEN ISNULL(e.pay_type_is_regular_pay, 0) = 1
+                        AND ISNULL(e.pay_type_is_vacation, 0) <> 1
+                        AND ISNULL(e.pay_type_is_holiday, 0) <> 1 THEN
                      e.pay_units
                    ELSE
                      0
                  END) AS regular_unit,
                 (CASE
-                   WHEN isnull(e.pay_type_is_regular_pay, 0) = 1
-                        AND isnull(e.pay_type_is_vacation, 0) <> 1
-                        AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
+                   WHEN ISNULL(e.pay_type_is_regular_pay, 0) = 1
+                        AND ISNULL(e.pay_type_is_vacation, 0) <> 1
+                        AND ISNULL(e.pay_type_is_holiday, 0) <> 1 THEN
                      e.pay_amount
                    ELSE
                      0
                  END) AS regular_amount,
                 (CASE
-                   WHEN isnull(e.pay_type_is_overtime_pay, 0) = 1
-                        AND isnull(e.pay_type_is_vacation, 0) <> 1
-                        AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
+                   WHEN ISNULL(e.pay_type_is_overtime_pay, 0) = 1
+                        AND ISNULL(e.pay_type_is_vacation, 0) <> 1
+                        AND ISNULL(e.pay_type_is_holiday, 0) <> 1 THEN
                      e.pay_units
                    ELSE
                      0
                  END) AS overtime_unit,
                 (CASE
-                   WHEN isnull(e.pay_type_is_overtime_pay, 0) = 1
-                        AND isnull(e.pay_type_is_vacation, 0) <> 1
-                        AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
+                   WHEN ISNULL(e.pay_type_is_overtime_pay, 0) = 1
+                        AND ISNULL(e.pay_type_is_vacation, 0) <> 1
+                        AND ISNULL(e.pay_type_is_holiday, 0) <> 1 THEN
                      e.pay_amount
                    ELSE
                      0
@@ -1338,37 +1340,37 @@ AS
                      0
                  END) AS other_unit,
                 (CASE
-                   WHEN isnull(e.pay_type_is_expense, 0) = 1
-                        AND isnull(e.pay_type_is_regular_pay, 0) = 0
-                        AND isnull(e.pay_type_is_overtime_pay, 0) = 0 THEN
+                   WHEN ISNULL(e.pay_type_is_expense, 0) = 1
+                        AND ISNULL(e.pay_type_is_regular_pay, 0) = 0
+                        AND ISNULL(e.pay_type_is_overtime_pay, 0) = 0 THEN
                      e.pay_units
                    ELSE
                      0
                  END) AS reimbursable_unit,
                 (CASE
-                   WHEN isnull(e.pay_type_is_expense, 0) = 1
-                        AND isnull(e.pay_type_is_regular_pay, 0) = 0
-                        AND isnull(e.pay_type_is_overtime_pay, 0) = 0 THEN
+                   WHEN ISNULL(e.pay_type_is_expense, 0) = 1
+                        AND ISNULL(e.pay_type_is_regular_pay, 0) = 0
+                        AND ISNULL(e.pay_type_is_overtime_pay, 0) = 0 THEN
                      e.pay_amount
                    ELSE
                      0
                  END) AS reimbursable_amount,
                 (CASE
-                   WHEN (isnull(e.pay_type_is_regular_pay, 0) = 1
-                          OR isnull(e.pay_type_is_overtime_pay, 0) = 1
-                          OR isnull(e.pay_type_is_expense, 0) = 1)
-                        AND (isnull(e.pay_type_is_vacation, 0) <> 1
-                             AND isnull(e.pay_type_is_holiday, 0) <> 1) THEN
+                   WHEN (ISNULL(e.pay_type_is_regular_pay, 0) = 1
+                          OR ISNULL(e.pay_type_is_overtime_pay, 0) = 1
+                          OR ISNULL(e.pay_type_is_expense, 0) = 1)
+                        AND (ISNULL(e.pay_type_is_vacation, 0) <> 1
+                             AND ISNULL(e.pay_type_is_holiday, 0) <> 1) THEN
                      e.pay_units
                    ELSE
                      0
                  END) AS earnings_units,
                 (CASE
-                   WHEN (isnull(e.pay_type_is_regular_pay, 0) = 1
-                          OR isnull(e.pay_type_is_overtime_pay, 0) = 1
-                          OR isnull(e.pay_type_is_expense, 0) = 1)
-                        AND (isnull(e.pay_type_is_vacation, 0) <> 1
-                             AND isnull(e.pay_type_is_holiday, 0) <> 1) THEN
+                   WHEN (ISNULL(e.pay_type_is_regular_pay, 0) = 1
+                          OR ISNULL(e.pay_type_is_overtime_pay, 0) = 1
+                          OR ISNULL(e.pay_type_is_expense, 0) = 1)
+                        AND (ISNULL(e.pay_type_is_vacation, 0) <> 1
+                             AND ISNULL(e.pay_type_is_holiday, 0) <> 1) THEN
                      e.pay_amount
                    ELSE
                      0
@@ -1404,8 +1406,8 @@ AS
                 NULL AS cattype,
                 NULL AS catdesc,
                 e.job_number AS po_number,
-                isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
-                isnull((Cl_Client_Prod_Job_Num.description), '') AS prddesc,
+                ISNULL((Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
+                ISNULL((Cl_Client_Prod_Job_Num.description), '') AS prddesc,
                 --	cc.cost_code_description AS costdesc,
                 NULL AS costdesc,
                 LEFT(RTRIM(e.eor_loan_out_corp_name), 40) AS empyco,
@@ -1427,7 +1429,7 @@ AS
                 LEFT(RTRIM(Eo_Eor_Employee_Address.city), 50) AS employee_city,
                 LEFT(RTRIM(Eo_Eor_Employee_Address.state), 2) AS employee_state,
                 LEFT(RTRIM(Eo_Eor_Employee_Address.zip), 10) AS employee_zip,
-                iif(DATEPART(Dw, e.work_start_date) = 7, e.work_start_date, DATEADD(Dd, 7 - (DATEPART(Dw, e.work_start_date)), e.work_start_date)) AS week_ending_date,
+                IIF(DATEPART(Dw, e.work_start_date) = 7, e.work_start_date, DATEADD(Dd, 7 - (DATEPART(Dw, e.work_start_date)), e.work_start_date)) AS week_ending_date,
                 NULL AS tax_rebate,
                 NULL AS fringe_code,
                 (CASE
@@ -1454,7 +1456,7 @@ AS
                                                      AND Cl_Client_Billing_Contact.is_deleted = 0
       WHERE     (@P_Eor_Id IS NULL
                   OR @P_Eor_Id = e.ideor)
-                AND isnull(e.pay_amount, 0) <> 0
+                AND ISNULL(e.pay_amount, 0) <> 0
 
       INSERT INTO #tworkingearningsclone
                   (ideor,
@@ -1828,7 +1830,7 @@ AS
                 b.idclient,
                 --	b.client_name,
                 (CASE
-                   WHEN isnull((Cl_Client_Billing_Contact.production_company), '') = '' THEN
+                   WHEN ISNULL((Cl_Client_Billing_Contact.production_company), '') = '' THEN
                      b.client_name
                    ELSE
                      Cl_Client_Billing_Contact.production_company
@@ -1853,67 +1855,67 @@ AS
                 NULL AS idcat_type,
                 b.idfee_type AS idfee_type,
                 LEFT(RTRIM((CASE
-                              WHEN isnull((b.tk1_val), '') = '' THEN
+                              WHEN ISNULL((b.tk1_val), '') = '' THEN
                                 ''
                               ELSE
                                 b.tk1_val
                             END) + (CASE
-                                      WHEN isnull((b.tk2_val), '') = '' THEN
+                                      WHEN ISNULL((b.tk2_val), '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + b.tk2_val
                                     END) + (CASE
-                                              WHEN isnull((b.tk3_val), '') = '' THEN
+                                              WHEN ISNULL((b.tk3_val), '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + b.tk3_val
                                             END) + (CASE
-                                                      WHEN isnull((b.tk4_val), '') = '' THEN
+                                                      WHEN ISNULL((b.tk4_val), '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + b.tk4_val
                                                     END) + (CASE
-                                                              WHEN isnull((b.tk5_val), '') = '' THEN
+                                                              WHEN ISNULL((b.tk5_val), '') = '' THEN
                                                                 ''
                                                               ELSE
                                                                 '|' + b.tk5_val
                                                             END) + (CASE
-                                                                      WHEN isnull((b.tk6_val), '') = '' THEN
+                                                                      WHEN ISNULL((b.tk6_val), '') = '' THEN
                                                                         ''
                                                                       ELSE
                                                                         '|' + b.tk6_val
                                                                     END) + (CASE
-                                                                              WHEN isnull((b.tk7_val), '') = '' THEN
+                                                                              WHEN ISNULL((b.tk7_val), '') = '' THEN
                                                                                 ''
                                                                               ELSE
                                                                                 '|' + b.tk7_val
                                                                             END) + (CASE
-                                                                                      WHEN isnull((b.tk8_val), '') = '' THEN
+                                                                                      WHEN ISNULL((b.tk8_val), '') = '' THEN
                                                                                         ''
                                                                                       ELSE
                                                                                         '|' + b.tk8_val
                                                                                     END) + (CASE
-                                                                                              WHEN isnull((b.tk9_val), '') = '' THEN
+                                                                                              WHEN ISNULL((b.tk9_val), '') = '' THEN
                                                                                                 ''
                                                                                               ELSE
                                                                                                 '|' + b.tk9_val
                                                                                             END) + (CASE
-                                                                                                      WHEN isnull((b.tk10_val), '') = '' THEN
+                                                                                                      WHEN ISNULL((b.tk10_val), '') = '' THEN
                                                                                                         ''
                                                                                                       ELSE
                                                                                                         '|' + b.tk10_val
                                                                                                     END)), 100) AS cost_code,
-                isnull((b.tk1_val), '') AS tk1_val,
-                isnull((b.tk2_val), '') AS tk2_val,
-                isnull((b.tk3_val), '') AS tk3_val,
-                isnull((b.tk4_val), '') AS tk4_val,
-                isnull((b.tk5_val), '') AS tk5_val,
-                isnull((b.tk6_val), '') AS tk6_val,
-                isnull((b.tk7_val), '') AS tk7_val,
-                isnull((b.tk8_val), '') AS tk8_val,
-                isnull((b.tk9_val), '') AS tk9_val,
-                isnull((b.tk10_val), '') AS tk10_val,
-                isnull((COALESCE(b.tk1_val_fringe, b.tk1_val)), '') AS tk1_val_fringe,-- per Peter Brennan use COALESCE(b.tk1_val_fringe,b.tk1_val)
+                ISNULL((b.tk1_val), '') AS tk1_val,
+                ISNULL((b.tk2_val), '') AS tk2_val,
+                ISNULL((b.tk3_val), '') AS tk3_val,
+                ISNULL((b.tk4_val), '') AS tk4_val,
+                ISNULL((b.tk5_val), '') AS tk5_val,
+                ISNULL((b.tk6_val), '') AS tk6_val,
+                ISNULL((b.tk7_val), '') AS tk7_val,
+                ISNULL((b.tk8_val), '') AS tk8_val,
+                ISNULL((b.tk9_val), '') AS tk9_val,
+                ISNULL((b.tk10_val), '') AS tk10_val,
+                ISNULL((COALESCE(b.tk1_val_fringe, b.tk1_val)), '') AS tk1_val_fringe,-- per Peter Brennan use COALESCE(b.tk1_val_fringe,b.tk1_val)
                 NULL AS idScheduleOccupation,
                 --	cc.cost_group_detail_description AS occupation,
                 NULL AS occupation,
@@ -1925,16 +1927,16 @@ AS
                 LEFT(RTRIM(b.eor_employee_first_name), 45) AS employee_first_name,
                 LEFT(RTRIM(b.eor_employee_last_name), 45) AS employee_last_name,
                 b.eor_employee_middle_initial AS employee_middle_initial,
-                LEFT(RTRIM(concat(b.eor_employee_last_name, ', ', b.eor_employee_first_name, (CASE
-                                                                                                WHEN isnull((b.eor_employee_middle_initial), '') = '' THEN
+                LEFT(RTRIM(CONCAT(b.eor_employee_last_name, ', ', b.eor_employee_first_name, (CASE
+                                                                                                WHEN ISNULL((b.eor_employee_middle_initial), '') = '' THEN
                                                                                                   ''
                                                                                                 ELSE
-                                                                                                  concat(' ', b.eor_employee_middle_initial)
+                                                                                                  CONCAT(' ', b.eor_employee_middle_initial)
                                                                                               END))), 100) AS employee_name,
                 b.eor_employee_ssn AS social_security,
                 (CASE
                    WHEN LEN(b.eor_employee_ssn) = 9 THEN
-                     concat(LEFT(b.eor_employee_ssn, 3), '-', SUBSTRING(b.eor_employee_ssn, 4, 2), '-', RIGHT(b.eor_employee_ssn, 4))
+                     CONCAT(LEFT(b.eor_employee_ssn, 3), '-', SUBSTRING(b.eor_employee_ssn, 4, 2), '-', RIGHT(b.eor_employee_ssn, 4))
                    ELSE
                      b.eor_employee_ssn
                  END) AS formatted_social_security,
@@ -2001,8 +2003,8 @@ AS
                 NULL AS cattype,
                 NULL AS catdesc,
                 b.job_number AS po_number,
-                isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
-                isnull((Cl_Client_Prod_Job_Num.description), '') AS prddesc,
+                ISNULL((Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
+                ISNULL((Cl_Client_Prod_Job_Num.description), '') AS prddesc,
                 --	cc.cost_code_description AS costdesc,
                 NULL AS costdesc,
                 LEFT(RTRIM(b.eor_loan_out_corp_name), 40) AS empyco,
@@ -2032,7 +2034,7 @@ AS
                 --   ELSE
                 --     b.work_date
                 -- END) AS week_ending_date,
-                iif(DATEPART(Dw, b.work_date) = 7, b.work_date, DATEADD(Dd, 7 - (DATEPART(Dw, b.work_date)), b.work_date)) AS week_ending_date,
+                IIF(DATEPART(Dw, b.work_date) = 7, b.work_date, DATEADD(Dd, 7 - (DATEPART(Dw, b.work_date)), b.work_date)) AS week_ending_date,
                 NULL AS tax_rebate,
                 (CASE
                    WHEN b.line_type = 'F' THEN
@@ -2086,9 +2088,9 @@ AS
       LEFT JOIN Capspay.Cl_Client_Billing_Contact ON Cl_Client_Billing_Contact.client_id = b.idclient
                                                      AND Cl_Client_Billing_Contact.addr_type = 'P'
                                                      AND Cl_Client_Billing_Contact.is_deleted = 0
-      WHERE     (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
+      WHERE     (ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                   OR @P_Eor_Id = b.ideor)
-                AND isnull(b.amount, 0) <> 0
+                AND ISNULL(b.amount, 0) <> 0
 
       INSERT INTO #tworking
                   (ideor,
@@ -2228,7 +2230,7 @@ AS
                 f.idclient,
                 --	f.client_name,
                 (CASE
-                   WHEN isnull((Cl_Client_Billing_Contact.production_company), '') = '' THEN
+                   WHEN ISNULL((Cl_Client_Billing_Contact.production_company), '') = '' THEN
                      f.client_name
                    ELSE
                      Cl_Client_Billing_Contact.production_company
@@ -2253,67 +2255,67 @@ AS
                 NULL AS idcat_type,
                 NULL AS idfee_type,
                 LEFT(RTRIM((CASE
-                              WHEN isnull((f.tk1_val), '') = '' THEN
+                              WHEN ISNULL((f.tk1_val), '') = '' THEN
                                 ''
                               ELSE
                                 f.tk1_val
                             END) + (CASE
-                                      WHEN isnull((f.tk2_val), '') = '' THEN
+                                      WHEN ISNULL((f.tk2_val), '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + f.tk2_val
                                     END) + (CASE
-                                              WHEN isnull(f.tk3_val, '') = '' THEN
+                                              WHEN ISNULL(f.tk3_val, '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + f.tk3_val
                                             END) + (CASE
-                                                      WHEN isnull((f.tk4_val), '') = '' THEN
+                                                      WHEN ISNULL((f.tk4_val), '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + f.tk4_val
                                                     END) + (CASE
-                                                              WHEN isnull((f.tk5_val), '') = '' THEN
+                                                              WHEN ISNULL((f.tk5_val), '') = '' THEN
                                                                 ''
                                                               ELSE
                                                                 '|' + f.tk5_val
                                                             END) + (CASE
-                                                                      WHEN isnull((f.tk6_val), '') = '' THEN
+                                                                      WHEN ISNULL((f.tk6_val), '') = '' THEN
                                                                         ''
                                                                       ELSE
                                                                         '|' + f.tk6_val
                                                                     END) + (CASE
-                                                                              WHEN isnull((f.tk7_val), '') = '' THEN
+                                                                              WHEN ISNULL((f.tk7_val), '') = '' THEN
                                                                                 ''
                                                                               ELSE
                                                                                 '|' + f.tk7_val
                                                                             END) + (CASE
-                                                                                      WHEN isnull((f.tk8_val), '') = '' THEN
+                                                                                      WHEN ISNULL((f.tk8_val), '') = '' THEN
                                                                                         ''
                                                                                       ELSE
                                                                                         '|' + f.tk8_val
                                                                                     END) + (CASE
-                                                                                              WHEN isnull((f.tk9_val), '') = '' THEN
+                                                                                              WHEN ISNULL((f.tk9_val), '') = '' THEN
                                                                                                 ''
                                                                                               ELSE
                                                                                                 '|' + f.tk9_val
                                                                                             END) + (CASE
-                                                                                                      WHEN isnull((f.tk10_val), '') = '' THEN
+                                                                                                      WHEN ISNULL((f.tk10_val), '') = '' THEN
                                                                                                         ''
                                                                                                       ELSE
                                                                                                         '|' + f.tk10_val
                                                                                                     END)), 100) AS cost_code,
-                isnull((f.tk1_val), '') AS tk1_val,
-                isnull((f.tk2_val), '') AS tk2_val,
-                isnull((f.tk3_val), '') AS tk3_val,
-                isnull((f.tk4_val), '') AS tk4_val,
-                isnull((f.tk5_val), '') AS tk5_val,
-                isnull((f.tk6_val), '') AS tk6_val,
-                isnull((f.tk7_val), '') AS tk7_val,
-                isnull((f.tk8_val), '') AS tk8_val,
-                isnull((f.tk9_val), '') AS tk9_val,
-                isnull((f.tk10_val), '') AS tk10_val,
-                isnull((COALESCE(f.tk1_val_fringe, f.tk1_val)), '') AS tk1_val_fringe,-- per Peter Brennan use COALESCE(b.tk1_val_fringe,b.tk1_val)
+                ISNULL((f.tk1_val), '') AS tk1_val,
+                ISNULL((f.tk2_val), '') AS tk2_val,
+                ISNULL((f.tk3_val), '') AS tk3_val,
+                ISNULL((f.tk4_val), '') AS tk4_val,
+                ISNULL((f.tk5_val), '') AS tk5_val,
+                ISNULL((f.tk6_val), '') AS tk6_val,
+                ISNULL((f.tk7_val), '') AS tk7_val,
+                ISNULL((f.tk8_val), '') AS tk8_val,
+                ISNULL((f.tk9_val), '') AS tk9_val,
+                ISNULL((f.tk10_val), '') AS tk10_val,
+                ISNULL((COALESCE(f.tk1_val_fringe, f.tk1_val)), '') AS tk1_val_fringe,-- per Peter Brennan use COALESCE(b.tk1_val_fringe,b.tk1_val)
                 NULL AS idScheduleOccupation,
                 --	cc.cost_group_detail_description AS occupation,
                 NULL AS occupation,
@@ -2325,7 +2327,7 @@ AS
                 f.eor_employee_middle_initial AS employee_middle_initial,
                 LEFT(RTRIM(f.eor_employee_last_name) + ', '
                      + RTRIM(f.eor_employee_first_name) + (CASE
-                                                             WHEN isnull((f.eor_employee_middle_initial), '') = '' THEN
+                                                             WHEN ISNULL((f.eor_employee_middle_initial), '') = '' THEN
                                                                ''
                                                              ELSE
                                                                ' ' + f.eor_employee_middle_initial
@@ -2333,7 +2335,7 @@ AS
                 f.eor_employee_ssn AS social_security,
                 (CASE
                    WHEN LEN(f.eor_employee_ssn) = 9 THEN
-                     concat(LEFT(f.eor_employee_ssn, 3), '-', SUBSTRING(f.eor_employee_ssn, 4, 2), '-', RIGHT(f.eor_employee_ssn, 4))
+                     CONCAT(LEFT(f.eor_employee_ssn, 3), '-', SUBSTRING(f.eor_employee_ssn, 4, 2), '-', RIGHT(f.eor_employee_ssn, 4))
                    ELSE
                      f.eor_employee_ssn
                  END) AS formatted_social_security,
@@ -2395,8 +2397,8 @@ AS
                 NULL AS cattype,
                 NULL AS catdesc,
                 f.job_number AS po_number,
-                isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
-                isnull((Cl_Client_Prod_Job_Num.description), '') AS prddesc,
+                ISNULL((Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
+                ISNULL((Cl_Client_Prod_Job_Num.description), '') AS prddesc,
                 --	cc.cost_code_description AS costdesc,
                 NULL AS costdesc,
                 LEFT(RTRIM(f.eor_loan_out_corp_name), 40) AS empyco,
@@ -2455,7 +2457,7 @@ AS
                                                      AND Cl_Client_Billing_Contact.addr_type = 'P'
                                                      AND Cl_Client_Billing_Contact.is_deleted = 0
       WHERE     f.fringe_line_pay_to_employee = 0
-                AND (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
+                AND (ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                       OR @P_Eor_Id = f.ideor)
 
       UPDATE #tworking
@@ -2607,7 +2609,7 @@ AS
                 b.idclient,
                 --	b.client_name AS client_name,
                 (CASE
-                   WHEN isnull((Cl_Client_Billing_Contact.production_company), '') = '' THEN
+                   WHEN ISNULL((Cl_Client_Billing_Contact.production_company), '') = '' THEN
                      b.client_name
                    ELSE
                      Cl_Client_Billing_Contact.production_company
@@ -2629,68 +2631,68 @@ AS
                 NULL AS idcat_type,
                 NULL AS idfee_type,
                 (CASE
-                   WHEN isnull((b.tk1_val), '') = '' THEN
+                   WHEN ISNULL((b.tk1_val), '') = '' THEN
                      ''
                    ELSE
                      b.tk1_val
                  END) + (CASE
-                           WHEN isnull((b.tk2_val), '') = '' THEN
+                           WHEN ISNULL((b.tk2_val), '') = '' THEN
                              ''
                            ELSE
                              '|' + b.tk2_val
                          END) + (CASE
-                                   WHEN isnull((b.tk3_val), '') = '' THEN
+                                   WHEN ISNULL((b.tk3_val), '') = '' THEN
                                      ''
                                    ELSE
                                      '|' + b.tk3_val
                                  END) + (CASE
-                                           WHEN isnull((b.tk4_val), '') = '' THEN
+                                           WHEN ISNULL((b.tk4_val), '') = '' THEN
                                              ''
                                            ELSE
                                              '|' + b.tk4_val
                                          END) + (CASE
-                                                   WHEN isnull((b.tk5_val), '') = '' THEN
+                                                   WHEN ISNULL((b.tk5_val), '') = '' THEN
                                                      ''
                                                    ELSE
                                                      '|' + b.tk5_val
                                                  END) + (CASE
-                                                           WHEN isnull((b.tk6_val), '') = '' THEN
+                                                           WHEN ISNULL((b.tk6_val), '') = '' THEN
                                                              ''
                                                            ELSE
                                                              '|' + b.tk6_val
                                                          END) + (CASE
-                                                                   WHEN isnull((b.tk7_val), '') = '' THEN
+                                                                   WHEN ISNULL((b.tk7_val), '') = '' THEN
                                                                      ''
                                                                    ELSE
                                                                      '|' + b.tk7_val
                                                                  END) + (CASE
-                                                                           WHEN isnull((b.tk8_val), '') = '' THEN
+                                                                           WHEN ISNULL((b.tk8_val), '') = '' THEN
                                                                              ''
                                                                            ELSE
                                                                              '|' + b.tk8_val
                                                                          END) + (CASE
-                                                                                   WHEN isnull((b.tk9_val), '') = '' THEN
+                                                                                   WHEN ISNULL((b.tk9_val), '') = '' THEN
                                                                                      ''
                                                                                    ELSE
                                                                                      '|' + b.tk9_val
                                                                                  END) + (CASE
-                                                                                           WHEN isnull((b.tk10_val), '') = '' THEN
+                                                                                           WHEN ISNULL((b.tk10_val), '') = '' THEN
                                                                                              ''
                                                                                            ELSE
                                                                                              '|' + b.tk10_val
                                                                                          END) AS cost_code,
-                isnull((b.tk1_val), '') AS tk1_val,
-                isnull((b.tk2_val), '') AS tk2_val,
-                isnull((b.tk3_val), '') AS tk3_val,
-                isnull((b.tk4_val), '') AS tk4_val,
-                isnull((b.tk5_val), '') AS tk5_val,
-                isnull((b.tk6_val), '') AS tk6_val,
-                isnull((b.tk7_val), '') AS tk7_val,
-                isnull((b.tk8_val), '') AS tk8_val,
-                isnull((b.tk9_val), '') AS tk9_val,
-                isnull((b.tk10_val), '') AS tk10_val,
+                ISNULL((b.tk1_val), '') AS tk1_val,
+                ISNULL((b.tk2_val), '') AS tk2_val,
+                ISNULL((b.tk3_val), '') AS tk3_val,
+                ISNULL((b.tk4_val), '') AS tk4_val,
+                ISNULL((b.tk5_val), '') AS tk5_val,
+                ISNULL((b.tk6_val), '') AS tk6_val,
+                ISNULL((b.tk7_val), '') AS tk7_val,
+                ISNULL((b.tk8_val), '') AS tk8_val,
+                ISNULL((b.tk9_val), '') AS tk9_val,
+                ISNULL((b.tk10_val), '') AS tk10_val,
                 --	NULL AS tk1_val_Fringe,
-                isnull((b.tk1_val), '') AS tk1_val_fringe,
+                ISNULL((b.tk1_val), '') AS tk1_val_fringe,
                 NULL AS idScheduleOccupation,
                 --	cc.cost_group_detail_description AS occupation,
                 NULL AS occupation,
@@ -2750,8 +2752,8 @@ AS
                 NULL AS cattype,
                 NULL AS catdesc,
                 b.job_number AS po_number,
-                isnull(CONVERT(VARCHAR, Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
-                isnull(CONVERT(VARCHAR, Cl_Client_Prod_Job_Num.description), '') AS prddesc,
+                ISNULL(CONVERT(VARCHAR, Cl_Client_Prod_Job_Num.prod_job_num), '') AS custprdno,
+                ISNULL(CONVERT(VARCHAR, Cl_Client_Prod_Job_Num.description), '') AS prddesc,
                 --	cc.cost_group_detail_description AS costdesc,
                 NULL AS costdesc,
                 NULL AS empyco,
@@ -2773,7 +2775,7 @@ AS
                 NULL AS employee_city,
                 NULL AS employee_state,
                 NULL AS employee_zip,
-                iif(DATEPART(Dw, b.work_date) = 7, b.work_date, DATEADD(Dd, 7 - (DATEPART(Dw, b.work_date)), b.work_date)) AS week_ending_date,
+                IIF(DATEPART(Dw, b.work_date) = 7, b.work_date, DATEADD(Dd, 7 - (DATEPART(Dw, b.work_date)), b.work_date)) AS week_ending_date,
                 NULL AS tax_rebate,
                 NULL AS fringe_code,
                 NULL AS is_standard_earnings_flag,
@@ -2791,7 +2793,7 @@ AS
       LEFT JOIN Capspay.Cl_Client_Billing_Contact ON Cl_Client_Billing_Contact.client_id = b.idclient
                                                      AND Cl_Client_Billing_Contact.addr_type = 'P'
                                                      AND Cl_Client_Billing_Contact.is_deleted = 0
-      WHERE     (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
+      WHERE     (ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                   OR @P_Eor_Id = b.ideor)
 
       UPDATE #tworking
@@ -2799,7 +2801,7 @@ AS
              idcost_group = Cc_Cost_Group.cost_group_id,
              idcat_type = Cc_Cat_Type.cat_type_id,
              occupation = Cc_Cost_Group_Detail.description,
-             cattype = isnull(CONVERT(VARCHAR, Cc_Cat_Type.cat_type), ''),
+             cattype = ISNULL(CONVERT(VARCHAR, Cc_Cat_Type.cat_type), ''),
              catdesc = Cc_Cat_Type.description,
              costdesc = Cc_Cost_Code.description
       FROM   #tworking
@@ -2820,7 +2822,7 @@ AS
       UPDATE #tworking
       SET    check_date = Ps_Pay_Sheet.pay_date,
              check_number = Ps_Payment.check_number,
-             check_week_ending_date = iif(DATEPART(Dw, Ps_Pay_Sheet.pay_date) = 7, Ps_Pay_Sheet.pay_date, DATEADD(Dd, 7 - (DATEPART(Dw, Ps_Pay_Sheet.pay_date)), Ps_Pay_Sheet.pay_date)),
+             check_week_ending_date = IIF(DATEPART(Dw, Ps_Pay_Sheet.pay_date) = 7, Ps_Pay_Sheet.pay_date, DATEADD(Dd, 7 - (DATEPART(Dw, Ps_Pay_Sheet.pay_date)), Ps_Pay_Sheet.pay_date)),
              amount_paid = #tmax_Ps_Payment.total_paid
       FROM   #tworking
              INNER JOIN #tmax_ps_payment ON #tmax_Ps_Payment.idpay_sheet = #tworking.idpay_sheet
@@ -2832,7 +2834,7 @@ AS
       UPDATE #tworking
       SET    check_date = Ps_Pay_Sheet.pay_date,
              check_number = Ps_Payment.check_number,
-             check_week_ending_date = iif(DATEPART(Dw, Ps_Pay_Sheet.pay_date) = 7, Ps_Pay_Sheet.pay_date, DATEADD(Dd, 7 - (DATEPART(Dw, Ps_Pay_Sheet.pay_date)), Ps_Pay_Sheet.pay_date)),
+             check_week_ending_date = IIF(DATEPART(Dw, Ps_Pay_Sheet.pay_date) = 7, Ps_Pay_Sheet.pay_date, DATEADD(Dd, 7 - (DATEPART(Dw, Ps_Pay_Sheet.pay_date)), Ps_Pay_Sheet.pay_date)),
              amount_paid = #tmax_Ps_Payment.total_paid
       FROM   #tworking
              INNER JOIN Capspay.Pr_Invoice_Group ON Pr_Invoice_Group.invoice_group_id = #tworking.idinvoice_group
@@ -2848,19 +2850,21 @@ AS
       UPDATE #tworking
       SET    work_date = tcg.work_start_date
       FROM   #tworking
-             JOIN CapsPay.Tc_Timecard_Gross tcg ON #tworking.idpay_card_gross_related = tcg.Timecard_Gross_Id
-                                       AND #tworking.work_date IS NULL
-                                       AND #tworking.idpay_card_gross_related IS NOT NULL
+             JOIN CapsPay.Tc_Timecard_Gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
+                                                   AND #tworking.work_date IS NULL
+                                                   AND #tworking.idpay_card_gross_related IS NOT NULL
+
       UPDATE #tworking
       SET    original_work_date = tcg.work_start_date
       FROM   #tworking
-             JOIN CapsPay.Tc_Timecard_Gross tcg ON #tworking.idpay_card_gross_related = tcg.Timecard_Gross_Id
-                                       AND #tworking.original_work_date IS NULL
-                                       AND #tworking.idpay_card_gross_related IS NOT NULL
+             JOIN CapsPay.Tc_Timecard_Gross tcg ON #tworking.idpay_card_gross_related = tcg.timecard_gross_id
+                                                   AND #tworking.original_work_date IS NULL
+                                                   AND #tworking.idpay_card_gross_related IS NOT NULL
+
       UPDATE #tworking
-      SET    week_ending_date = iif(DATEPART(Dw, work_date) = 7, work_date, DATEADD(Dd, 7 - (DATEPART(Dw, work_date)), work_date))
+      SET    week_ending_date = IIF(DATEPART(Dw, work_date) = 7, work_date, DATEADD(Dd, 7 - (DATEPART(Dw, work_date)), work_date))
       WHERE  week_ending_date IS NULL
              AND work_date IS NOT NULL
   END
 
-GO
+GO 
