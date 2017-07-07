@@ -1,0 +1,11 @@
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'ST. PAUL', '', '55101', '55108');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'ST. PAUL', '', '55114', '55114');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'ST. PAUL', '', '55116', '55117');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'ST. PAUL', '', '55119', '55119');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'ST. PAUL', '', '55130', '55130');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'MINNEAPOLIS', '', '55401', '55419');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'MINNEAPOLIS', '', '55421', '55421');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'MINNEAPOLIS', '', '55423', '55423');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'MINNEAPOLIS', '', '55430', '55430');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'MINNEAPOLIS', '', '55450', '55450');
+INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping VALUES('MN', 'MINNEAPOLIS', '', '55454', '55455');
