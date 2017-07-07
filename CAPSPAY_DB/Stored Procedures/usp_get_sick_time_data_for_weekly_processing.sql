@@ -34,11 +34,10 @@ AS
                    WHEN tch.rate_units = 'H'
                          OR hso.description NOT LIKE '%EXEMPT%' THEN
                      tcg.g_hours
-                   WHEN tch.rate_units = 'D'
+                   WHEN (tch.rate_units = 'D' OR tch.rate_units = 'W') AND tcg.g_hours = 1
                         AND hso.description LIKE '%EXEMPT%' THEN
                      tcg.g_hours * 8
-                   WHEN tch.rate_units = 'W' THEN
-                     tcg.g_hours
+				   ELSE tcg.g_hours
                  END AS worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
@@ -66,10 +65,10 @@ AS
                                                                   AND loc.project_id = epe.project_id
                                                                   AND COALESCE(tcg.location_id, tch.location_id) = loc.location_id
       INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
-      INNER JOIN Capspay.Em_Occupation eo ON eo.occupation_id = tch.occupation_id
-      INNER JOIN Capspay.Hg_Schedule_Occupation hso ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
+      INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
+      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
       LEFT JOIN  Capspay.sick_time_city_zip_code_mapping map WITH (Nolock) ON map.state = loc.state
-                                                                              AND map.zip = loc.zip
+                                                                              AND loc.zip BETWEEN map.zip_from AND map.zip_to
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
@@ -87,7 +86,7 @@ AS
                  AND tch.timecard_type_id != 5
                  AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
-                 AND loc.state IN ('WA', 'CA')
+                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule)
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
 
       INSERT INTO #zz_hourly_cards_list
@@ -128,10 +127,10 @@ AS
                                                                   AND COALESCE(tcg.location_id, tch.location_id) = loc.location_id
       -- INNER JOIN CapsPay.Cl_Project_Location loc  WITH (NOLOCK) ON loc.Project_Location_Id = tcg.Project_Location_Id
       INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
-      INNER JOIN Capspay.Em_Occupation eo ON eo.occupation_id = tch.occupation_id
-      INNER JOIN Capspay.Hg_Schedule_Occupation hso ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
+      INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
+      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
       LEFT JOIN  Capspay.sick_time_city_zip_code_mapping map WITH (Nolock) ON map.state = loc.state
-                                                                              AND map.zip = loc.zip
+                                                                              AND loc.zip BETWEEN map.zip_from AND map.zip_to
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
@@ -139,17 +138,17 @@ AS
                  AND loc.is_deleted = 0
                  AND pt.is_deleted = 0
                  AND ig.is_sent_to_accounting = 1
+				 AND tch.timecard_type_id = 5
                  -- AND ig.EorId = 3
                  AND pt.is_sicktime_accrual = 1
-                 AND cpl.is_sick_time_accrual = 1
+                 AND cpl.is_sick_time_accrual = 1				 
                  -- AND tch.Is_Sick_Time_Accrual = 1
                  -- AND sheet.Eor_Employee_Id = 1412534
                  -- AND pcg.idclient = 8161
-                 -- AND ig.idInvoice_group = 142266
-                 AND tch.timecard_type_id = 5
+                 -- AND ig.idInvoice_group = 142266                 
                  AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
-                 AND loc.state IN ('WA', 'CA')
+                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule)
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
 
       INSERT INTO #zz_hourly_cards_list
@@ -164,7 +163,15 @@ AS
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
-                 tcg.g_hours worked_hours,
+                 CASE
+                   WHEN tch.rate_units = 'H'
+                         OR hso.description NOT LIKE '%EXEMPT%' THEN
+                     tcg.g_hours
+                   WHEN (tch.rate_units = 'D' OR tch.rate_units = 'W') AND tcg.g_hours = 1
+                        AND hso.description LIKE '%EXEMPT%' THEN
+                     tcg.g_hours * 8
+				   ELSE tcg.g_hours
+				 END AS worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
                  loc.zip,
@@ -190,10 +197,10 @@ AS
                                                                   AND loc.project_id = epe.project_id
                                                                   AND COALESCE(tcg.location_id, tch.location_id) = loc.location_id
       INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
-      INNER JOIN Capspay.Em_Occupation eo ON eo.occupation_id = tch.occupation_id
-      INNER JOIN Capspay.Hg_Schedule_Occupation hso ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
+      INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
+      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
       LEFT JOIN  Capspay.sick_time_city_zip_code_mapping map WITH (Nolock) ON map.state = loc.state
-                                                                              AND map.zip = loc.zip
+                                                                              AND loc.zip BETWEEN map.zip_from AND map.zip_to
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
@@ -207,12 +214,11 @@ AS
                  -- AND tch.Is_Sick_Time_Accrual = 1
                  -- AND sheet.Eor_Employee_Id = 1412534
                  -- AND pcg.idclient = 8161
-                 -- AND ig.idInvoice_group = 142266
-                 AND tch.timecard_type_id = 5
+                 -- AND ig.idInvoice_group = 142266                 
                  AND pt.pay_type IN ('SICK', '91', '432', '328', '004')
                  AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
-                 AND loc.state IN ('WA', 'CA');
+                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule);
 
       --- SELECT SUM(worked_hours) FROM #zz_hourly_cards_list
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
