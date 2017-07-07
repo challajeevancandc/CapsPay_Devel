@@ -763,7 +763,8 @@ AS
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State_From,
-        @P_Work_State_From
+        @P_Work_State_From,
+		0
 
       CREATE INDEX Ix_stt_earnings_idpay_card
         ON #stt_earnings (idpay_card)
