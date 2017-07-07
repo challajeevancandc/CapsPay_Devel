@@ -59,11 +59,8 @@ AS
       -- INNER JOIN CapsPay.Cl_Project_Location loc  WITH (NOLOCK) ON loc.Project_Location_Id = tcg.Project_Location_Id
       INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
                                                     AND epe.is_deleted = 0
-      INNER JOIN Capspay.Su_Location su ON su.location_id = tch.location_id
-                                           AND su.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.location_id = su.location_id
-                                                                  AND loc.project_id = epe.project_id
-                                                                  AND COALESCE(tcg.location_id, tch.location_id) = loc.location_id
+      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.project_id = epe.project_id
+                                                                  AND loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)	
       INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
       INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
       INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
@@ -120,11 +117,8 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group ig WITH (Nolock) ON ig.invoice_group_id = sheet.invoice_group_id
       INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
                                                     AND epe.is_deleted = 0
-      INNER JOIN Capspay.Su_Location su ON su.location_id = tch.location_id
-                                           AND su.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.location_id = su.location_id
-                                                                  AND loc.project_id = epe.project_id
-                                                                  AND COALESCE(tcg.location_id, tch.location_id) = loc.location_id
+      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.project_id = epe.project_id
+                                                                  AND loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)	
       -- INNER JOIN CapsPay.Cl_Project_Location loc  WITH (NOLOCK) ON loc.Project_Location_Id = tcg.Project_Location_Id
       INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
       INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
@@ -191,11 +185,8 @@ AS
       -- INNER JOIN CapsPay.Cl_Project_Location loc  WITH (NOLOCK) ON loc.Project_Location_Id = tcg.Project_Location_Id
       INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
                                                     AND epe.is_deleted = 0
-      INNER JOIN Capspay.Su_Location su ON su.location_id = tch.location_id
-                                           AND su.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.location_id = su.location_id
-                                                                  AND loc.project_id = epe.project_id
-                                                                  AND COALESCE(tcg.location_id, tch.location_id) = loc.location_id
+      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.project_id = epe.project_id
+                                                                  AND loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)	
       INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
       INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
       INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
@@ -224,7 +215,7 @@ AS
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list_final
 
-      SELECT client_id,
+	  SELECT client_id,
              eor_employee_id,
              MIN(work_start_date) AS work_start_date,
              MAX(work_end_date) AS work_end_date,
@@ -241,15 +232,17 @@ AS
                      0
                  END) AS sick_time_applied_hours,
              work_state,
-             city,
+             t1.city,
              MAX(pay_date) AS pay_date
       INTO   #zz_hourly_cards_list_final
-      FROM   #zz_hourly_cards_list
+      FROM   #zz_hourly_cards_list t1
+	  INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON COALESCE(t2.City, '') = COALESCE(t1.city, '') AND t1.Work_State = t2.State
+      WHERE t1.Work_Start_Date >= t2.Effective_Date
       GROUP  BY
         client_id,
         eor_employee_id,
         work_state,
-        city;
+        t1.city;
 
       IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
         DROP TABLE #employee_work_days
