@@ -1,0 +1,3 @@
+ALTER TABLE CapsPay.Pr_Invoice_Group ADD Net_Amount DECIMAL(18,2) NOT NULL DEFAULT 0
+ALTER TABLE CapsPay.Pr_Invoice_Group ADD Invoice_Amount DECIMAL(18,2) NOT NULL DEFAULT 0
+ALTER TABLE CapsPay.Pr_Invoice_Group ADD Check_Count INTEGER NOT NULL DEFAULT 0
