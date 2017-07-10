@@ -26,7 +26,8 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_gnet] @P_Office_Id              TINYINT
                                              @P_Print_Params           BIT,
                                              @P_Eor_Id                 TINYINT,
                                              @P_User_Id                INT,
-                                             @P_Report_Id              TINYINT
+                                             @P_Report_Id              TINYINT,
+											 @P_Is_Gtn_Process           BIT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -37,6 +38,9 @@ AS
       DECLARE @V_Logo_Path VARCHAR(200)
       DECLARE @V_Eor_Name VARCHAR(45)
       DECLARE @Sql NVARCHAR(MAX);
+
+	  IF @P_Is_Gtn_Process IS NULL
+		SET @P_Is_Gtn_Process = 0 
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
@@ -558,7 +562,8 @@ AS
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State,
-        @P_Work_State
+        @P_Work_State,
+		@P_Is_Gtn_Process
 
       IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
         DROP TABLE #stt_billings

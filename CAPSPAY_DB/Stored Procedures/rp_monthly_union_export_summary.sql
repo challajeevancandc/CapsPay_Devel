@@ -903,7 +903,8 @@ AS
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State_From,
-        @P_Work_State_From
+        @P_Work_State_From,
+		0
 
       EXECUTE [CapsPay].rp_stt_deductions_v2
         @P_Eor,

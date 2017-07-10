@@ -636,7 +636,8 @@ AS
         @Pworkdate_From,-- @P_Work_Start_Date_From
         @Pworkdate_To,-- @P_Work_Start_Date_To  
         NULL,--@P_Work_State_From   
-        NULL; --@P_Work_State_To     
+        NULL,--@P_Work_State_To   
+		0;   
 
       INSERT INTO #tearnings
                   (idinvoice_group,

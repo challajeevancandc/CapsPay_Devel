@@ -1015,7 +1015,8 @@ AS
         @pWorkDate_from,-- work start date
         @pWorkDate_to,
         @pWorkState_from,-- work state
-        @pWorkState_to
+        @pWorkState_to,
+		0
 
 
       INSERT INTO #tEarningsAllGross

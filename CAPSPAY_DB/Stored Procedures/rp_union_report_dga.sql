@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-create Procedure [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
+CREATE Procedure [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
                                             @pClient_from        VARCHAR(200),
                                             @pClient_to          VARCHAR(200),
                                             @pProject_from       VARCHAR(50),
@@ -1058,7 +1058,8 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
         NULL, -- work start date
         NULL, -- work end date
         NULL, -- work date from
-        NULL  -- work date to
+        NULL,  -- work date to
+		0
 
       --;
       --CALL rp_stt_deductions_v2(@peor,@pInvoiceGroup_from,@pInvoiceGroup_to,NULL,NULL,@pInvoice_from,@pInvoice_to,@pBatch_from,@pBatch_to,NULL,NULL,@pOffice,@pOffice,NULL,NULL,@pClient_from,@pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to,pInvoiceDate_from,pInvoiceDate_to,pCheckDate_from,pCheckDate_to)
