@@ -37,6 +37,132 @@ AS
           -- Zero net check with garnishment
           IF @P_Is_Check_Printing = 0
             BEGIN
+                -- update totals
+                UPDATE invg
+                SET    invg.Net_Amount = a.netamount,
+                       invg.Check_Count = a.checkscount
+                FROM   CapsPay.Pr_Invoice_Group invg
+                       JOIN (SELECT          isnull(SUM(Ps.net_amount), 0.00) AS netAmount,
+                                             ps.invoice_group_id,
+                                             COALESCE(COUNT(*)
+                                                      + SUM(COALESCE(Pp.is_sep_expense, 0)), 0) AS checksCount
+                             FROM            CapsPay.Ps_Pay_Sheet ps
+                             LEFT OUTER JOIN CapsPay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
+                                                                      AND pp.is_deleted = 0
+                                                                      AND pp.is_sep_expense = 1
+                                                                      AND pp.amount >= 0
+                                                                      AND pp.payment_status != 'V'
+                             WHERE           ps.is_deleted = 0
+                                             AND ps.invoice_group_id = @P_Invoice_Group_Id
+                                             AND Ps.net_amount >= 0
+                             GROUP           BY
+                              ps.invoice_group_id) AS a ON a.invoice_group_id = invg.invoice_group_id
+                                                           AND invg.is_deleted = 0
+                                                           AND invg.invoice_group_id = @P_Invoice_Group_Id
+
+                -- update invoice Total 
+                UPDATE invg
+                SET    invg.Invoice_Amount = pay_amount
+                FROM   CapsPay.Pr_Invoice_Group invg
+                       JOIN (-- gross
+                            SELECT invoice_group_id,
+                                   SUM(isnull(pay_amount, 0)) AS Pay_amount
+                             FROM   (SELECT     invg.invoice_group_id,
+                                                tcg.g_gross AS Pay_amount
+                                     FROM       CapsPay.Pr_Invoice_Group invg
+                                     INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                                          AND Inv.is_deleted = 0
+                                     INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                                       AND pb.is_deleted = 0
+                                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                                                  AND tch.is_deleted = 0
+                                     INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                                 AND Tcg.is_deleted = 0
+                                     WHERE      invg.is_deleted = 0
+                                                AND invg.invoice_group_id = @P_Invoice_Group_Id
+                                     UNION ALL
+                                     -- Expenses
+                                     SELECT     invg.invoice_group_id,
+                                                Tce.expense_amount AS Expense_pay_amount
+                                     FROM       CapsPay.Pr_Invoice_Group invg
+                                     INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = invg.invoice_group_id
+                                                                          AND Inv.is_deleted = 0
+                                     INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+                                                                       AND Pb.is_deleted = 0
+                                     INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+                                                                                  AND Tch.is_deleted = 0
+                                                                                  AND Tch.timecard_type_id != 5
+                                     INNER JOIN Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
+                                                                          AND Tce.is_deleted = 0
+                                     WHERE      invg.is_deleted = 0
+                                                AND invg.invoice_group_id = @P_Invoice_Group_Id
+                                     UNION ALL
+                                     --Other Pay
+                                     SELECT     invg.invoice_group_id,
+                                                Tco.other_pay_total_gross AS Other_pay_amount
+                                     FROM       CapsPay.Pr_Invoice_Group invg
+                                     LEFT JOIN  Capspay.Pr_Invoice inv ON Inv.invoice_group_id = invg.invoice_group_id
+                                                                          AND Inv.is_deleted = 0
+                                     INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+                                                                       AND Pb.is_deleted = 0
+                                     INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+                                                                                  AND Tch.is_deleted = 0
+                                                                                  AND Tch.timecard_type_id != 5
+                                     INNER JOIN Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
+                                                                            AND Tco.is_deleted = 0
+                                     WHERE      invg.is_deleted = 0
+                                                AND invg.invoice_group_id = @P_Invoice_Group_Id
+                                     UNION ALL
+                                     -- Fringes
+                                     SELECT     invg.invoice_group_id,
+                                                Tcf.fringe_amount AS Pay_amount
+                                     FROM       CapsPay.Pr_Invoice_Group invg
+                                     INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = invg.invoice_group_id
+                                                                          AND Inv.is_deleted = 0
+                                     INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+                                                                       AND Pb.is_deleted = 0
+                                     INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+                                                                                  AND Tch.is_deleted = 0
+                                     INNER JOIN Capspay.Tc_Fringe tcf ON Tcf.timecard_header_id = Tch.timecard_header_id
+                                                                         AND Tcf.is_deleted = 0
+                                     INNER JOIN Capspay.Fr_Fringe_Line frl ON Frl.fr_fringe_line_id = Tcf.fr_fringe_line_id
+                                                                              --AND Frl.is_deleted = 0
+                                                                              /*removed is_deleted=0, because used fringe lines deleted */
+                                                                              AND Frl.is_bill_to_client = 1
+                                     WHERE      invg.is_deleted = 0
+                                                AND invg.invoice_group_id = @P_Invoice_Group_Id
+                                     UNION ALL
+                                     -- Billing
+                                     SELECT     invg.invoice_group_id,
+                                                Tcb.amount AS Pay_amount
+                                     FROM       CapsPay.Pr_Invoice_Group invg
+                                     INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = invg.invoice_group_id
+                                                                          AND Inv.is_deleted = 0
+                                     INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+                                                                       AND Pb.is_deleted = 0
+                                     INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+                                                                                  AND Tch.is_deleted = 0
+                                     INNER JOIN Capspay.Vw_Timecard_Billing tcb ON Tcb.timecard_header_id = Tch.timecard_header_id
+                                                                                   AND Tcb.is_deleted = 0
+                                     WHERE      invg.is_deleted = 0
+                                                AND invg.invoice_group_id = @P_Invoice_Group_Id
+                                     UNION ALL
+                                     -- batch fees
+                                     SELECT     invg.invoice_group_id,
+                                                Pb_billing.amount AS Pay_amount
+                                     FROM       CapsPay.Pr_Invoice_Group invg
+                                     INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = invg.invoice_group_id
+                                                                          AND Inv.is_deleted = 0
+                                     INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+                                                                       AND Pb.is_deleted = 0
+                                     INNER JOIN Capspay.Pa_Batch_Billing pb_billing ON Pb_billing.batch_id = Pb.batch_id
+                                                                                       AND Pb_billing.is_deleted = 0
+                                     WHERE      invg.is_deleted = 0
+                                                AND invg.invoice_group_id = @P_Invoice_Group_Id) AS ac
+                             GROUP  BY
+                              ac.invoice_group_id) AS bc ON bc.invoice_group_id = invg.invoice_group_id
+                                                            AND invg.is_deleted = 0
+
                 IF OBJECT_ID('tempdb..#tmp_garn_amnts') IS NOT NULL
                   DROP TABLE #tmp_garn_amnts;
 
