@@ -22,7 +22,8 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code] (@P_Office_Id        INT,
                                            @P_Print_Params          VARCHAR(1),
                                            @P_Eor_Id                TINYINT,
                                            @P_User_Id               INT,
-                                           @P_Report_Id             TINYINT)
+                                           @P_Report_Id             TINYINT,
+										   @P_Is_Gtn_Process          TINYINT)
 AS
 
   BEGIN
@@ -34,7 +35,9 @@ AS
       DECLARE @V_User_Name VARCHAR(50)
       DECLARE @V_Logo_Path VARCHAR(200)
       DECLARE @V_Eor_Name VARCHAR(50)
-	 DECLARE @Sql NVARCHAR(Max);
+	  DECLARE @Sql NVARCHAR(Max);
+	  IF @P_Is_Gtn_Process IS NULL
+		SET @P_Is_Gtn_Process = 0 
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
@@ -764,7 +767,7 @@ AS
         @P_Work_Date_To,
         @P_Work_State_From,
         @P_Work_State_From,
-		0
+		@P_Is_Gtn_Process
 
       CREATE INDEX Ix_stt_earnings_idpay_card
         ON #stt_earnings (idpay_card)
