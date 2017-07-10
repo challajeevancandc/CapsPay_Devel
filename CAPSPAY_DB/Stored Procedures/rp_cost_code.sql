@@ -23,7 +23,7 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code] (@P_Office_Id        INT,
                                            @P_Eor_Id                TINYINT,
                                            @P_User_Id               INT,
                                            @P_Report_Id             TINYINT,
-										   @P_Is_Gtn_Process          TINYINT)
+										   @P_Is_Gtn_Process          BIT)
 AS
 
   BEGIN
@@ -767,7 +767,7 @@ AS
         @P_Work_Date_To,
         @P_Work_State_From,
         @P_Work_State_From,
-		@P_Is_Gtn_Process
+	   @P_Is_Gtn_Process
 
       CREATE INDEX Ix_stt_earnings_idpay_card
         ON #stt_earnings (idpay_card)

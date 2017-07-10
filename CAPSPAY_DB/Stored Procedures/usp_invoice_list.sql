@@ -28,6 +28,15 @@ AS
       /*Usage: Invoicing Screen in the Main App*/
         BEGIN Try
           -----------Create Temp tables 
+		  IF OBJECT_ID('tempdb..#tmp_ig_fee') IS NOT NULL
+                DROP TABLE #tmp_ig_fee;
+
+		  IF OBJECT_ID('tempdb..#tmp_ach_ig_notes') IS NOT NULL
+                DROP TABLE #tmp_ach_ig_notes;
+
+		  IF OBJECT_ID('tempdb..#tmp_ig_batch_type') IS NOT NULL
+                DROP TABLE #tmp_ig_batch_type;
+
             IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
                 DROP TABLE #tmp_ig_list;
 
@@ -283,134 +292,8 @@ AS
             CREATE INDEX Ix_tmp_ig_chks
             ON #tmp_ig_chks(Invoice_group_id);
 
-          --Net Amount By Invoice Group
-            SELECT  Tig.Invoice_group_id,
-                    COALESCE(COUNT(*) + SUM(COALESCE(Pp.Is_sep_expense, 0)), 0) AS Chks_count,
-                    format(SUM(Ps.Net_amount), 'N') AS Net_amount
-            INTO    #tmp_ig_net_amount
-            FROM    #tmp_ig_list tig
-                    INNER JOIN Capspay.Ps_pay_sheet ps ON Ps.Invoice_group_id = Tig.Invoice_group_id
-                                                          AND Ps.Is_deleted = 0
-                    LEFT OUTER JOIN Capspay.Ps_payment pp ON Pp.Pay_sheet_id = Ps.Pay_sheet_id
-                                                             AND Pp.Is_deleted = 0
-                                                             AND Pp.Is_sep_expense = 1
-                                                             AND Pp.Amount >= 0
-                                                             AND Pp.Payment_status != 'V'
-            WHERE   Ps.Net_amount >= 0
-            GROUP BY Tig.Invoice_group_id;
 
-            CREATE INDEX Ix_tmp_ig_net_amount
-            ON #tmp_ig_net_amount(Invoice_group_id)
-            Include(Chks_count, Net_amount);
 
-            SELECT  Invoice_group_id,
-                    SUM(isnull(Pay_amount, 0)) AS Pay_amount
-            INTO    #tmp_ig_gross
-            FROM    (
-                 --Gross Amount By Invoice Group
-                      SELECT    Tig.Invoice_group_id,
-                                Tcg.G_gross AS Pay_amount
-                      FROM      #tmp_ig_list tig
-                                INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Tig.Invoice_group_id
-                                                              AND Inv.Is_deleted = 0
-                                INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
-                                                              AND Pb.Is_deleted = 0
-                                INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
-                                                              AND Tch.Is_deleted = 0
-                                INNER JOIN Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = Tch.Timecard_header_id
-                                                              AND Tcg.Is_deleted = 0
-                      UNION ALL
-                 --Expenses
-                      SELECT    Tig.Invoice_group_id,
-                                Tce.Expense_amount AS Expense_pay_amount
-                      FROM      #tmp_ig_list tig
-                                INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Tig.Invoice_group_id
-                                                              AND Inv.Is_deleted = 0
-                                INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
-                                                              AND Pb.Is_deleted = 0
-                                INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
-                                                              AND Tch.Is_deleted = 0
-                                                              AND Tch.Timecard_type_id != 5
-                                INNER JOIN Capspay.Tc_expense tce ON Tce.Timecard_header_id = Tch.Timecard_header_id
-                                                              AND Tce.Is_deleted = 0
-                      UNION ALL
-                  --Other Pay
-                      SELECT    Tig.Invoice_group_id,
-                                Tco.Other_pay_total_gross AS Other_pay_amount
-                      FROM      #tmp_ig_list tig
-                                INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Tig.Invoice_group_id
-                                                              AND Inv.Is_deleted = 0
-                                INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
-                                                              AND Pb.Is_deleted = 0
-                                INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
-                                                              AND Tch.Is_deleted = 0
-                                                              AND Tch.Timecard_type_id != 5
-                                INNER JOIN Capspay.Tc_other_pay tco ON Tco.Timecard_header_id = Tch.Timecard_header_id
-                                                              AND Tco.Is_deleted = 0
-                    ) AS A
-            GROUP BY Invoice_group_id;
-
-            CREATE INDEX Ix_tmp_ig_gross
-            ON #tmp_ig_gross(Invoice_group_id)
-            Include(Pay_amount);
-
-          --Bill Amount By Invoice Group
-            SELECT  Tig.Invoice_group_id,
-                    SUM(Tcb.Amount) AS Bill_amount
-            INTO    #tmp_ig_billing
-            FROM    #tmp_ig_list tig
-                    INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Tig.Invoice_group_id
-                                                         AND Inv.Is_deleted = 0
-                    INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
-                                                      AND Pb.Is_deleted = 0
-                    INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
-                                                              AND Tch.Is_deleted = 0
-                    INNER JOIN Capspay.Vw_timecard_billing tcb ON Tcb.Timecard_header_id = Tch.Timecard_header_id
-                                                              AND Tcb.Is_deleted = 0
-            GROUP BY Tig.Invoice_group_id;
-
-            CREATE INDEX Ix_tmp_ig_billing
-            ON #tmp_ig_billing(Invoice_group_id);
-
-          --Fringe Amount By Invoice Group
-            SELECT  Tig.Invoice_group_id,
-                    SUM(Tcf.Fringe_amount) AS Fringe_amount
-            INTO    #tmp_ig_fringes
-            FROM    #tmp_ig_list tig
-                    INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Tig.Invoice_group_id
-                                                         AND Inv.Is_deleted = 0
-                    INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
-                                                      AND Pb.Is_deleted = 0
-                    INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
-                                                              AND Tch.Is_deleted = 0
-                    INNER JOIN Capspay.Tc_fringe tcf ON Tcf.Timecard_header_id = Tch.Timecard_header_id
-                                                        AND Tcf.Is_deleted = 0
-                    INNER JOIN Capspay.Fr_fringe_line frl ON Frl.Fr_fringe_line_id = Tcf.Fr_fringe_line_id
-                                                   --AND Frl.is_deleted = 0
-                                                   /*removed is_deleted=0, because used fringe lines deleted */
-                                                             AND Frl.Is_bill_to_client = 1
-            GROUP BY Tig.Invoice_group_id;
-
-            CREATE INDEX Ix_tmp_ig_fringes
-            ON #tmp_ig_fringes(Invoice_group_id)
-            Include(Fringe_amount);
-
-          --Fee Only Batches
-            SELECT  Tig.Invoice_group_id,
-                    SUM(Pb_billing.Amount) AS Bill_amount
-            INTO    #tmp_ig_fee
-            FROM    #tmp_ig_list tig
-                    INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Tig.Invoice_group_id
-                                                         AND Inv.Is_deleted = 0
-                    INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
-                                                      AND Pb.Is_deleted = 0
-                    INNER JOIN Capspay.Pa_batch_billing pb_billing ON Pb_billing.Batch_id = Pb.Batch_id
-                                                              AND Pb_billing.Is_deleted = 0
-            GROUP BY Tig.Invoice_group_id;
-
-            CREATE INDEX Ix_tmp_ig_fringes
-            ON #tmp_ig_fee(Invoice_group_id)
-            Include(Bill_amount);
 
           --Batch and invoice List By Invoice Group
             SELECT  Tig.Invoice_group_id,
@@ -512,14 +395,10 @@ AS
                     isnull(Chks.Bank_no, '') AS Banknumber,
                     isnull(Chks.From_check_num, '') AS Fromchecknumber,
                     isnull(Chks.To_check_num, '') AS Tochecknumber,
-                    isnull(Na.Chks_count, 0) AS Checkscount,
-                    isnull(Na.Net_amount, '0.00') AS Netamount,
+                    ig.Check_Count AS Checkscount,
+				 ig.Net_Amount AS Netamount,
                     isnull(Proj.Report_group_id, 0) AS Reportgroupid,
-                    format(ROUND(isnull(Igb.Bill_amount, 0)
-                                 + isnull(Igf.Fringe_amount, 0)
-                                 + isnull(Igg.Pay_amount, 0)
-                                 + isnull(Fee_only_batches.Bill_amount, 0), 2),
-                           'N') AS Invoicetotal,
+				format(ig.Invoice_Amount, 'N')  AS Invoicetotal,
                     Ig.Is_executive_pay AS Isexecutivepay,
                     Batch_type.Batch_type AS Batchtype,
                     Cl.Am_customer_num AS Amcustomernumber,
@@ -567,12 +446,12 @@ AS
                     LEFT OUTER JOIN #tmp_ig_errors tie ON Tie.Invoice_group_id = Ig.Invoice_group_id
                     LEFT OUTER JOIN #tmp_ig_warnings tiw ON Tiw.Invoice_group_id = Ig.Invoice_group_id
                     LEFT OUTER JOIN #tmp_ig_chks chks ON Chks.Invoice_group_id = Tig.Invoice_group_id
-                    LEFT OUTER JOIN #tmp_ig_net_amount na ON Na.Invoice_group_id = Tig.Invoice_group_id
-                    LEFT OUTER JOIN #tmp_ig_gross igg ON Igg.Invoice_group_id = Tig.Invoice_group_id
-                    LEFT OUTER JOIN #tmp_ig_billing igb ON Igb.Invoice_group_id = Tig.Invoice_group_id
-                    LEFT OUTER JOIN #tmp_ig_fringes igf ON Igf.Invoice_group_id = Tig.Invoice_group_id
+                    --LEFT OUTER JOIN #tmp_ig_net_amount na ON Na.Invoice_group_id = Tig.Invoice_group_id
+                    --LEFT OUTER JOIN #tmp_ig_gross igg ON Igg.Invoice_group_id = Tig.Invoice_group_id
+                   -- LEFT OUTER JOIN #tmp_ig_billing igb ON Igb.Invoice_group_id = Tig.Invoice_group_id
+                   -- LEFT OUTER JOIN #tmp_ig_fringes igf ON Igf.Invoice_group_id = Tig.Invoice_group_id
                     LEFT OUTER JOIN #tmp_ig_batch_invoice igbi ON Igbi.Invoice_group_id = Tig.Invoice_group_id
-                    LEFT OUTER JOIN #tmp_ig_fee fee_only_batches ON Fee_only_batches.Invoice_group_id = Tig.Invoice_group_id
+                   -- LEFT OUTER JOIN #tmp_ig_fee fee_only_batches ON Fee_only_batches.Invoice_group_id = Tig.Invoice_group_id
                     LEFT OUTER JOIN #tmp_ig_batch_type batch_type ON Batch_type.Invoice_group_id = Tig.Invoice_group_id
 				LEFT OUTER JOIN #tmp_ach_ig_notes igachnotes ON Igachnotes.Invoice_group_id = Ig.Invoice_group_id
 		  WHERE   Ig.Is_deleted = 0
