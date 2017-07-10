@@ -1,8 +1,8 @@
-SET Ansi_nulls ON
-Go
+SET ANSI_NULLS ON
+GO
 
-SET Quoted_identifier ON
-Go
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
                                               @P_Invoice_Group_Id BIGINT,
@@ -20,13 +20,13 @@ CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
                                               @P_Pageoffset       INT,
                                               @P_Pagelimit        INT)
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	
 
     BEGIN
       /*Usage: Invoicing Screen in the Main App*/
-        BEGIN Try
+        BEGIN TRY
           -----------Create Temp tables 
 		  IF OBJECT_ID('tempdb..#tmp_ig_fee') IS NOT NULL
                 DROP TABLE #tmp_ig_fee;
@@ -99,17 +99,17 @@ AS
                     AND ( @P_Invoice_Group_Id IS NULL
                           OR Ig.Invoice_group_id = @P_Invoice_Group_Id
                         )
-                    AND ( isnull(@P_Client_Id,0) = 0
+                    AND ( ISNULL(@P_Client_Id,0) = 0
                           OR Cl.Client_id = @P_Client_Id
                         )
-                    AND ( isnull(@P_Project_Id,0) = 0
+                    AND ( ISNULL(@P_Project_Id,0) = 0
                           OR Proj.Project_id = @P_Project_Id
                         )
                     AND Ig.Is_sent_to_accounting <> @P_Show_Active
                     AND ( @P_Office_Id IS NULL
-                          OR isnull(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
+                          OR ISNULL(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
                         )
-                    AND ( isnull(@P_User_Id, 0) = 0
+                    AND ( ISNULL(@P_User_Id, 0) = 0
                           OR Ig.Updated_by = @P_User_Id
                         )
                     AND ( @P_Pay_Date_From IS NULL
@@ -119,7 +119,7 @@ AS
                     AND ( @P_Ig_Status IS NULL
                           OR ( @P_Show_Active = 1
                                AND Ig.Is_sent_to_accounting = 0
-                               AND iif(Ig.Is_checks_printed = 1, iif(Ig.Is_on_hold = 1, Ig.[status]
+                               AND IIF(Ig.Is_checks_printed = 1, IIF(Ig.Is_on_hold = 1, Ig.[status]
                                + '-cp(H)', Ig.[status] + '-cp'), Ig.[status]) = @P_Ig_Status
                              )
                         )
@@ -157,17 +157,17 @@ AS
                             AND ( @P_Invoice_Group_Id IS NULL
                                   OR Ig.Invoice_group_id = @P_Invoice_Group_Id
                                 )
-                            AND ( isnull(@P_Client_Id, 0) = 0
+                            AND ( ISNULL(@P_Client_Id, 0) = 0
                                   OR Cl.Client_id = @P_Client_Id
                                 )
-                            AND ( isnull(@P_Project_Id, 0) = 0
+                            AND ( ISNULL(@P_Project_Id, 0) = 0
                                   OR Proj.Project_id = @P_Project_Id
                                 )
                             AND Ig.Is_sent_to_accounting <> @P_Show_Active
                             AND ( @P_Office_Id IS NULL
-                                  OR isnull(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
+                                  OR ISNULL(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
                                 )
-                            AND ( isnull(@P_User_Id, 0) = 0
+                            AND ( ISNULL(@P_User_Id, 0) = 0
                                   OR Ig.Updated_by = @P_User_Id
                                 )
                             AND ( @P_Pay_Date_From IS NULL
@@ -177,7 +177,7 @@ AS
                             AND ( @P_Ig_Status IS NULL
                                   OR ( @P_Show_Active = 1
                                        AND Ig.Is_sent_to_accounting = 0
-                                       AND iif(Ig.Is_checks_printed = 1, iif(Ig.Is_on_hold = 1, Ig.[status]
+                                       AND IIF(Ig.Is_checks_printed = 1, IIF(Ig.Is_on_hold = 1, Ig.[status]
                                        + '-cp(H)', Ig.[status] + '-cp'), Ig.[status]) = @P_Ig_Status
                                      )
                                 )
@@ -185,8 +185,8 @@ AS
                                   OR Pb.Batch_type = @P_Batch_Type
                                 )
                     ORDER BY Ig.Invoice_group_id DESC
-                            Offset @P_Pageoffset Rows FETCH Next @P_Pagelimit
-                            Rows Only;
+                            OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit
+                            ROWS ONLY;
           
             CREATE INDEX Ix_tmp_ig_list
             ON #tmp_ig_list(Invoice_group_id);
@@ -202,7 +202,7 @@ AS
 
             CREATE INDEX Ix_tmp_inv_count
             ON #tmp_inv_count(Invoice_group_id)
-            Include (Num_of_invoices);
+            INCLUDE (Num_of_invoices);
 
           --Number of Timecards By Invoice Group
             SELECT  Inv.Invoice_group_id,
@@ -219,7 +219,7 @@ AS
 
             CREATE INDEX Ix_tmp_tc_count
             ON #tmp_tc_count(Invoice_group_id)
-            Include(Num_of_tc);
+            INCLUDE(Num_of_tc);
 
           --Invoice Group Notes
             SELECT  Tig.Invoice_group_id,
@@ -233,7 +233,7 @@ AS
 
             CREATE INDEX Ix_tmp_ig_notes
             ON #tmp_ig_notes(Invoice_group_id)
-            Include(Num_of_notes);
+            INCLUDE(Num_of_notes);
 
           --ACH Invoice Group Notes
           SELECT     Tig.Invoice_group_id,
@@ -248,7 +248,7 @@ AS
 
             CREATE INDEX Ix_tmp_ach_ig_notes
             ON #tmp_ach_ig_notes(Invoice_group_id)
-            Include(Num_of_notes);
+            INCLUDE(Num_of_notes);
 
           --Invoice Group Errors
             SELECT  Tig.Invoice_group_id,
@@ -275,7 +275,7 @@ AS
 
             CREATE INDEX Ix_tmp_ig_warnings
             ON #tmp_ig_warnings(Invoice_group_id)
-            Include(Num_of_warnings);
+            INCLUDE(Num_of_warnings);
 
           --Invoice Groups Check Info
             SELECT  Tig.Invoice_group_id,
@@ -298,8 +298,8 @@ AS
           --Batch and invoice List By Invoice Group
             SELECT  Tig.Invoice_group_id,
                     STUFF(( SELECT DISTINCT
-                                    concat(',',
-                                           iif(Pb.Batch_type = 'Adjustment', concat(CONVERT(VARCHAR, Pb.Batch_id),
+                                    CONCAT(',',
+                                           IIF(Pb.Batch_type = 'Adjustment', CONCAT(CONVERT(VARCHAR, Pb.Batch_id),
                                                               '*'), CONVERT(VARCHAR, Pb.Batch_id)))
                             FROM    Capspay.Pa_batch pb
                                     JOIN Capspay.Pr_invoice inv ON Inv.Invoice_id = Pb.Invoice_id
@@ -307,18 +307,18 @@ AS
                             WHERE   Inv.Invoice_group_id = Tig.Invoice_group_id
                                     AND Pb.Is_deleted = 0
                           FOR
-                            Xml Path('')
+                            XML PATH('')
                           ), 1, 1, '') AS Batchlist,
                     STUFF(( SELECT DISTINCT
-                                    concat(',', Inv.Invoice_num)
+                                    CONCAT(',', Inv.Invoice_num)
                             FROM    Capspay.Pr_invoice inv
                             WHERE   Inv.Invoice_group_id = Tig.Invoice_group_id
                                     AND Inv.Is_deleted = 0
                           FOR
-                            Xml Path('')
+                            XML PATH('')
                           ), 1, 1, '') AS Invoicelist,
                     STUFF((SELECT     DISTINCT
-                                    concat(Cl.Client_name, ',')
+                                    CONCAT(Cl.Client_name, ',')
                            FROM     Capspay.Cl_client cl
                                     INNER JOIN Capspay.Cl_project proj ON Proj.Client_id = Cl.Client_id
                                                               AND Proj.Is_deleted = 0
@@ -328,10 +328,10 @@ AS
                                                               AND Inv.Is_deleted = 0
                            WHERE    Inv.Invoice_group_id = Tig.Invoice_group_id
                                     AND Inv.Is_deleted = 0
-                    FOR   Xml Path(''),
-                              Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Clientname,
+                    FOR   XML PATH(''),
+                              TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Clientname,
                     STUFF((SELECT     DISTINCT
-                                    concat(Proj.Proj_name, ',')
+                                    CONCAT(Proj.Proj_name, ',')
                            FROM     Capspay.Cl_project proj
                                     INNER JOIN Capspay.Pa_batch pb ON Pb.Project_id = Proj.Project_id
                                                               AND Pb.Is_deleted = 0
@@ -339,15 +339,15 @@ AS
                                                               AND Inv.Is_deleted = 0
                            WHERE    Inv.Invoice_group_id = Tig.Invoice_group_id
                                     AND Inv.Is_deleted = 0
-                    FOR   Xml Path(''),
-                              Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname
+                    FOR   XML PATH(''),
+                              TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname
             INTO    #tmp_ig_batch_invoice
             FROM    #tmp_ig_list tig
             GROUP BY Tig.Invoice_group_id;
 
             CREATE INDEX Ix_tmp_ig_batch_invoice
             ON #tmp_ig_batch_invoice(Invoice_group_id)
-            Include(Batchlist, Invoicelist, Clientname, Projectname);
+            INCLUDE(Batchlist, Invoicelist, Clientname, Projectname);
 
           --Batch type by invoice group(always same batch types are consolidated, hence picking max of batch_type)
             SELECT  Tig.Invoice_group_id,
@@ -370,13 +370,13 @@ AS
                     Ig.Invoice_group_id AS Invoicegroupid,
                     Igbi.Invoicelist AS Invoicelist,
                     Igbi.Batchlist AS Batchlist,
-                    iif(Ig.Is_sent_to_accounting = 1 AND Ig.Status='Processed', 'Sent to GL',iif(Ig.Is_sent_to_accounting = 1 AND Ig.Status='Running', Ig.Status, iif(Ig.Is_checks_printed = 1, iif(Ig.Is_on_hold = 1, Ig.Status
+                    IIF(Ig.Is_sent_to_accounting = 1 AND Ig.Status='Processed', 'Sent to GL',IIF(Ig.Is_sent_to_accounting = 1 AND Ig.Status='Running', Ig.Status, IIF(Ig.Is_checks_printed = 1, IIF(Ig.Is_on_hold = 1, Ig.Status
                     + '-cp(H)', Ig.Status + '-cp'), Ig.Status))) AS Invoicegroupstatus,
-                    format(Ig.Due_date, 'yyyy-MM-dd') AS Duedate,
-                    format(Ig.Pay_date, 'yyyy-MM-dd') AS Paydate,
-                    isnull(Tinvc.Num_of_invoices, 0) AS Numberofinvoices,
-                    isnull(Ttc.Num_of_tc, 0) AS Numberoftimecards,
-                    isnull(Tin.Num_of_notes, 0) AS Notes,
+                    FORMAT(Ig.Due_date, 'yyyy-MM-dd') AS Duedate,
+                    FORMAT(Ig.Pay_date, 'yyyy-MM-dd') AS Paydate,
+                    ISNULL(Tinvc.Num_of_invoices, 0) AS Numberofinvoices,
+                    ISNULL(Ttc.Num_of_tc, 0) AS Numberoftimecards,
+                    ISNULL(Tin.Num_of_notes, 0) AS Notes,
                     Ig.Update_count AS Updatecount,
                     CASE WHEN Pb.Batch_type = 'Adjustment'
                               OR Pb.Batch_type = 'Reissue-Checks' THEN 1
@@ -392,13 +392,13 @@ AS
                     Ig.Is_checks_printed AS Ischecksprinted,
                     Ig.Is_sent_to_accounting AS Issenttoaccounting,
                     Ig.Is_on_hold AS Isonhold,
-                    isnull(Chks.Bank_no, '') AS Banknumber,
-                    isnull(Chks.From_check_num, '') AS Fromchecknumber,
-                    isnull(Chks.To_check_num, '') AS Tochecknumber,
+                    ISNULL(Chks.Bank_no, '') AS Banknumber,
+                    ISNULL(Chks.From_check_num, '') AS Fromchecknumber,
+                    ISNULL(Chks.To_check_num, '') AS Tochecknumber,
                     ig.Check_Count AS Checkscount,
-				 ig.Net_Amount AS Netamount,
-                    isnull(Proj.Report_group_id, 0) AS Reportgroupid,
-				format(ig.Invoice_Amount, 'N')  AS Invoicetotal,
+				FORMAT(ig.Net_Amount, 'N') AS Netamount,
+                    ISNULL(Proj.Report_group_id, 0) AS Reportgroupid,
+				FORMAT(ig.Invoice_Amount, 'N')  AS Invoicetotal,
                     Ig.Is_executive_pay AS Isexecutivepay,
                     Batch_type.Batch_type AS Batchtype,
                     Cl.Am_customer_num AS Amcustomernumber,
@@ -436,7 +436,7 @@ AS
 						  (COALESCE(cp.Credit_Terms, '') = '' AND cl.credit_terms = 'COD ACH'))
 				) client_ach ON client_ach.clientId = ig.Client_Id AND ig.Project_Id = client_ach.projectId
 
-                    INNER JOIN Capspay.Ax_office ofc ON Ofc.Office_id = isnull(Ig.Invoice_office_id,
+                    INNER JOIN Capspay.Ax_office ofc ON Ofc.Office_id = ISNULL(Ig.Invoice_office_id,
                                                               Ig.Office_id)
                     LEFT OUTER JOIN Capspay.Sys_security_user usr ON Usr.Security_user_id = Ig.Updated_by
                     LEFT OUTER JOIN Capspay.Sys_security_user ach_user ON Ach_user.Security_user_id = Ig.Ach_debit_approve_by
@@ -455,7 +455,7 @@ AS
                     LEFT OUTER JOIN #tmp_ig_batch_type batch_type ON Batch_type.Invoice_group_id = Tig.Invoice_group_id
 				LEFT OUTER JOIN #tmp_ach_ig_notes igachnotes ON Igachnotes.Invoice_group_id = Ig.Invoice_group_id
 		  WHERE   Ig.Is_deleted = 0
-            ORDER BY format(Ig.Pay_date, 'yyyy-MM-dd') DESC,
+            ORDER BY FORMAT(Ig.Pay_date, 'yyyy-MM-dd') DESC,
                     Batchlist DESC;
 
           --Drop Temp tables
@@ -495,9 +495,9 @@ AS
             IF OBJECT_ID('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
                 DROP TABLE #tmp_ig_batch_invoice;
       ---------------------------------------------------
-        END Try
+        END TRY
 
-        BEGIN Catch
+        BEGIN CATCH
             THROW;
-        END Catch;
+        END CATCH;
     END;
