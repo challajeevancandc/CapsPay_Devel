@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="432"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -88,8 +88,9 @@
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA["C:\\CAPS_CVS\\reports\\"]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pIsGtnProcess" class="java.lang.Boolean"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_cost_code_fringe $P{pOffice}, $P{pClient_from}, $P{pProject_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState_from}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0;]]>
+		<![CDATA[EXEC capspay.rp_cost_code_fringe $P{pOffice}, $P{pClient_from}, $P{pProject_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState_from}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0,$P{pIsGtnProcess};]]>
 	</queryString>
 	<field name="caggregate" class="java.lang.String"/>
 	<field name="batch_number" class="java.lang.String"/>

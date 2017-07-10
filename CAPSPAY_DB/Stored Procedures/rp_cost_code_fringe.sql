@@ -22,7 +22,8 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe] @P_Office_Id             VARCHA
                                                  @P_Print_Params          VARCHAR(1),
                                                  @P_Eor                   VARCHAR(50),
                                                  @P_User_Id               VARCHAR(50),
-                                                 @P_Report_Type           VARCHAR(1)
+                                                 @P_Report_Type           VARCHAR(1),
+												 @P_Is_Gtn_Process          TINYINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -34,6 +35,8 @@ AS
       DECLARE @Eor_Name VARCHAR(50)
       DECLARE @Sql NVARCHAR(MAX)
 
+	  IF @P_Is_Gtn_Process IS NULL
+		SET @P_Is_Gtn_Process = 0 
       IF COALESCE(@P_Eor, '') = ''
         SET @P_Eor = '57'
 
@@ -796,7 +799,8 @@ AS
         @P_Work_Start_Date_From,
         @P_Work_Start_Date_To,
         @P_Work_State,
-        @P_Res_State
+        @P_Res_State,
+		@P_Is_Gtn_Process
 
       EXECUTE Capspay.rp_stt_billings_v2
         @P_Eor,

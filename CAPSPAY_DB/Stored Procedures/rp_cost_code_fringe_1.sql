@@ -690,7 +690,8 @@ exec rp_cost_code_fringe
 		@pWorkDate_from,
 		@pWorkDate_to,
 		@pWorkState,
-		@pWorkState; 
+		@pWorkState,
+		0; 
 
         EXECUTE CapsPay.rp_stt_billings_v2 @peor, 
 		    @pInvoiceGroup_from, @pInvoiceGroup_to, 
