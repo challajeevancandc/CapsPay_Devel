@@ -39,6 +39,9 @@ AS
 
             IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
                 DROP TABLE #tmp_ig_list;
+				
+            IF Object_id('tempdb..#tmp_ig_list_all') IS NOT NULL
+                DROP TABLE #tmp_ig_list_all;				
 
             IF OBJECT_ID('tempdb..#tmp_Inv_Count') IS NOT NULL
                 DROP TABLE #tmp_inv_count;
@@ -77,7 +80,13 @@ AS
             DECLARE @V_Total_Ig_Count INT;
 
           --Total Ig count for Pagination
-            SELECT  @V_Total_Ig_Count = COUNT(DISTINCT Ig.Invoice_group_id)
+            CREATE TABLE #tmp_ig_list_all
+            (
+                Invoice_group_id BIGINT
+            );		  
+
+		  INSERT  INTO  #tmp_ig_list_all
+		  SELECT DISTINCT Ig.Invoice_group_id
             FROM    Capspay.Pr_invoice_group ig
                     INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Ig.Invoice_group_id
                                                          AND Inv.Is_deleted = 0
@@ -99,17 +108,17 @@ AS
                     AND ( @P_Invoice_Group_Id IS NULL
                           OR Ig.Invoice_group_id = @P_Invoice_Group_Id
                         )
-                    AND ( ISNULL(@P_Client_Id,0) = 0
+                    AND ( Isnull(@P_Client_Id,0) = 0
                           OR Cl.Client_id = @P_Client_Id
                         )
-                    AND ( ISNULL(@P_Project_Id,0) = 0
+                    AND ( Isnull(@P_Project_Id,0) = 0
                           OR Proj.Project_id = @P_Project_Id
                         )
                     AND Ig.Is_sent_to_accounting <> @P_Show_Active
                     AND ( @P_Office_Id IS NULL
-                          OR ISNULL(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
+                          OR Isnull(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
                         )
-                    AND ( ISNULL(@P_User_Id, 0) = 0
+                    AND ( Isnull(@P_User_Id, 0) = 0
                           OR Ig.Updated_by = @P_User_Id
                         )
                     AND ( @P_Pay_Date_From IS NULL
@@ -119,7 +128,7 @@ AS
                     AND ( @P_Ig_Status IS NULL
                           OR ( @P_Show_Active = 1
                                AND Ig.Is_sent_to_accounting = 0
-                               AND IIF(Ig.Is_checks_printed = 1, IIF(Ig.Is_on_hold = 1, Ig.[status]
+                               AND Iif(Ig.Is_checks_printed = 1, Iif(Ig.Is_on_hold = 1, Ig.[status]
                                + '-cp(H)', Ig.[status] + '-cp'), Ig.[status]) = @P_Ig_Status
                              )
                         )
@@ -127,66 +136,22 @@ AS
                           OR Pb.Batch_type = @P_Batch_Type
                         );
 
+		  CREATE INDEX Ix_tmp_ig_list_all ON #tmp_ig_list_all(Invoice_group_id);
+
+		  SELECT  @V_Total_Ig_Count = Count(Invoice_group_id) FROM #tmp_ig_list_all;
+
           --Filtered Invoice Groups Ids list
-            CREATE TABLE #tmp_ig_list
-                (
-                  Invoice_group_id BIGINT
-                );
+          CREATE TABLE #tmp_ig_list
+          (
+			Invoice_group_id BIGINT
+          );
 
             INSERT  INTO #tmp_ig_list
-                    SELECT     DISTINCT
-                            Ig.Invoice_group_id
-                    FROM    Capspay.Pr_invoice_group ig
-                            INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Ig.Invoice_group_id
-                                                              AND Inv.Is_deleted = 0
-                            INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
-                                                              AND Pb.Is_deleted = 0
-                            INNER JOIN Capspay.Cl_project proj ON Proj.Project_id = Pb.Project_id
-                                                              AND Proj.Is_deleted = 0
-                            INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
-                                                              AND Cl.Is_deleted = 0
-                    WHERE   Ig.Is_deleted = 0
-                            AND Cl.Eor_id = @P_Eor_Id
-                            AND Ig.Is_finalized = 1
-                            AND ( @P_Batch_Id IS NULL
-                                  OR Pb.Batch_id = @P_Batch_Id
-                                )
-                            AND ( @P_Invoice_Num IS NULL
-                                  OR Inv.Invoice_num = @P_Invoice_Num
-                                )
-                            AND ( @P_Invoice_Group_Id IS NULL
-                                  OR Ig.Invoice_group_id = @P_Invoice_Group_Id
-                                )
-                            AND ( ISNULL(@P_Client_Id, 0) = 0
-                                  OR Cl.Client_id = @P_Client_Id
-                                )
-                            AND ( ISNULL(@P_Project_Id, 0) = 0
-                                  OR Proj.Project_id = @P_Project_Id
-                                )
-                            AND Ig.Is_sent_to_accounting <> @P_Show_Active
-                            AND ( @P_Office_Id IS NULL
-                                  OR ISNULL(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
-                                )
-                            AND ( ISNULL(@P_User_Id, 0) = 0
-                                  OR Ig.Updated_by = @P_User_Id
-                                )
-                            AND ( @P_Pay_Date_From IS NULL
-                                  OR Ig.Pay_date BETWEEN @P_Pay_Date_From
-                                                 AND     @P_Pay_Date_To
-                                )
-                            AND ( @P_Ig_Status IS NULL
-                                  OR ( @P_Show_Active = 1
-                                       AND Ig.Is_sent_to_accounting = 0
-                                       AND IIF(Ig.Is_checks_printed = 1, IIF(Ig.Is_on_hold = 1, Ig.[status]
-                                       + '-cp(H)', Ig.[status] + '-cp'), Ig.[status]) = @P_Ig_Status
-                                     )
-                                )
-                            AND ( @P_Batch_Type IS NULL
-                                  OR Pb.Batch_type = @P_Batch_Type
-                                )
-                    ORDER BY Ig.Invoice_group_id DESC
-                            OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit
-                            ROWS ONLY;
+			SELECT     DISTINCT
+					ig.Invoice_group_id
+			FROM #tmp_ig_list_all ig
+			ORDER BY ig.Invoice_group_id DESC
+					Offset @P_Pageoffset Rows FETCH Next @P_Pagelimit Rows Only;
           
             CREATE INDEX Ix_tmp_ig_list
             ON #tmp_ig_list(Invoice_group_id);
