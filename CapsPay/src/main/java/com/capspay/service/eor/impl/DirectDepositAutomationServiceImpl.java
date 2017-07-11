@@ -242,7 +242,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 				IOUtils.closeQuietly(bfw);
 			}
 			
-			if (isSuccess) {
+/*			if (isSuccess) {
 				// Send file to VL traders using SFTP
 				try {
 					sftpService.sendFile(environment.getProperty("DD_USER_NAME"),
@@ -254,7 +254,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					isSuccess = false;
 					e.printStackTrace();
 				}
-			}
+			}*/
 			
 			// TODO : Email communication to group
 			if (isSuccess) {

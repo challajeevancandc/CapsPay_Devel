@@ -169,7 +169,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 				IOUtils.closeQuietly(bfw);
 			}
 			
-			if (isSuccess) {
+/*			if (isSuccess) {
 				// Send file to VL traders using SFTP
 				try {
 					sftpService.sendFile(environment.getProperty("POS_PAY_USER_NAME"),
@@ -181,7 +181,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 					isSuccess = false;
 					e.printStackTrace();
 				}
-			}
+			}*/
 			
 			if (isSuccess) {
 				positivePayFileDto.setTotalChecksAmount(totalChecksAmount);
