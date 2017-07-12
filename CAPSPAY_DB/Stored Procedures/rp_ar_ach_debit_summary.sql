@@ -12,14 +12,29 @@ AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+  	  DECLARE @Report_Grand_Total DECIMAL(18, 2);
 
       DECLARE @Invoice_List TABLE
         (
            invoice_num            BIGINT,
            payment_effective_date DATE,
-           credit_terms           VARCHAR(10),
+           credit_terms           VARCHAR(10), 
            corp_code              VARCHAR(8)
         );
+
+	  DECLARE @Invoice_Summary_Totals TABLE
+	  (
+		   credit_terms VARCHAR(10),
+		   credit_terms_subtotal DECIMAL(18, 2)
+	  )
+
+	  DECLARE @Invoice_Summary_Client_Totals TABLE
+	  (
+	       cc_prodco    BIGINT,
+		   payment_effective_date DATETIME,
+		   credit_terms VARCHAR(10),
+		   client_subtotal DECIMAL(18, 2)
+	  )
 
       INSERT INTO @Invoice_List
                   (invoice_num,
@@ -44,12 +59,56 @@ AS
                                    AND (@P_Eor_Id IS NULL
                                          OR ig.eor_id = @P_Eor_Id)
 
-      SELECT s.*,
-             l.payment_effective_date,
-             l.credit_terms,
-             l.corp_code
+      SELECT s.[cc_prodco]
+			,s.[cc_project]
+			,s.[client_name]
+			,s.[proj_name]
+			,s.[invoice_num]
+			,s.[invoice_total]
+			,s.[invoice_date]
+			,s.[email]
+			,s.[Production_Company]
+			,s.[invoice_id]
+            ,l.payment_effective_date
+            ,l.credit_terms
+            ,l.corp_code
+			,CONVERT(DECIMAL(18, 2), 0) AS credit_terms_subtotal
+			,CONVERT(DECIMAL(18, 2), 0) AS client_subtotal
+			,Dense_rank()
+                  OVER(
+                    Partition BY l.payment_effective_date, l.corp_code, l.credit_terms
+                    ORDER BY l.payment_effective_date ASC, l.corp_code ASC, l.credit_terms DESC, s.client_name DESC, s.invoice_num DESC ) AS credit_terms_row_id
+			,Dense_rank()
+                  OVER(
+                    Partition BY l.payment_effective_date, l.corp_code, l.credit_terms, s.[client_name]
+                    ORDER BY l.payment_effective_date ASC, l.corp_code ASC, l.credit_terms DESC, s.client_name, s.invoice_num DESC) AS client_row_id
+	  INTO #tReport
       FROM   Capspay.Vw_Invoice_Summary s
-      JOIN   @Invoice_List l ON s.invoice_num = l.invoice_num;
+      JOIN   @Invoice_List l ON s.invoice_num = l.invoice_num
+	  ORDER BY l.payment_effective_date, l.corp_code, l.credit_terms, s.client_name, s.invoice_num;
+
+
+	  INSERT INTO @Invoice_Summary_Totals (credit_terms, credit_terms_subtotal)
+      SELECT credit_terms, SUM(invoice_total) invoice_total
+	  FROM #tReport
+	  GROUP BY credit_terms;
+
+	  UPDATE t SET t.credit_terms_subtotal = s.credit_terms_subtotal FROM #tReport t JOIN @Invoice_Summary_Totals s ON t.credit_terms = s.credit_terms AND t.credit_terms_row_id = 1;
+
+	  INSERT INTO @Invoice_Summary_Client_Totals (payment_effective_date, cc_prodco, credit_terms, client_subtotal)
+      SELECT payment_effective_date, cc_prodco, credit_terms, SUM(invoice_total) invoice_total
+	  FROM #tReport
+	  GROUP BY payment_effective_date, cc_prodco, credit_terms;
+
+	  UPDATE t SET t.client_subtotal = s.client_subtotal FROM #tReport t JOIN @Invoice_Summary_Client_Totals s ON t.credit_terms = s.credit_terms AND t.cc_prodco = s.cc_prodco AND t.payment_effective_date = s.payment_effective_date AND t.client_row_id = 1;
+
+
+	  SELECT @Report_Grand_Total = SUM(ISNULL(invoice_total, 0)) FROM #tReport;
+
+	  SELECT * 
+	  FROM #tReport 
+	  ORDER BY corp_code, credit_terms, Client_Name, Invoice_Num;
+	  
 
       DECLARE
         @Cc_Prodco              BIGINT,
@@ -63,7 +122,12 @@ AS
         @Production_Company     VARCHAR(100),
         @Payment_Effective_Date DATE,
         @Credit_Terms           VARCHAR(10),
-        @Corp_Code              VARCHAR(8);
+        @Corp_Code              VARCHAR(8),
+		@Credit_Terms_Subtotal  DECIMAL(18, 2),
+		@Client_Subtotal  DECIMAL(18, 2),
+		@credit_terms_row_id	BIGINT,
+		@client_row_id			BIGINT;
+
       DECLARE
         @Message_Body     VARCHAR(Max) = '<body><table width="100%">',
         @Invoice_Line_Out VARCHAR(Max) = SPACE(0);
@@ -72,16 +136,21 @@ AS
                cc_project,
                client_name,
                proj_name,
-               s.invoice_num,
+               invoice_num,
                invoice_total,
                invoice_date,
                email,
                production_company,
-               l.payment_effective_date,
-               l.credit_terms,
-               l.corp_code
-        FROM   Capspay.Vw_Invoice_Summary s
-        JOIN   @Invoice_List l ON s.invoice_num = l.invoice_num
+               payment_effective_date,
+               credit_terms,
+               corp_code,
+			   credit_terms_subtotal,
+			   client_subtotal,
+			   credit_terms_row_id,
+			   client_row_id
+		FROM #tReport
+		ORDER BY payment_effective_date, corp_code, credit_terms, client_name, invoice_num, credit_terms_row_id DESC, client_row_id DESC;
+
 
       OPEN C1
 
@@ -96,7 +165,11 @@ AS
                               @Production_Company,
                               @Payment_Effective_Date,
                               @Credit_Terms,
-                              @Corp_Code
+                              @Corp_Code,
+							  @Credit_Terms_Subtotal,
+							  @Client_Subtotal,
+							  @credit_terms_row_id,
+							  @client_row_id
 
       WHILE @@FETCH_STATUS = 0
         BEGIN
@@ -106,15 +179,37 @@ AS
                                     format(isnull(@Payment_Effective_Date, GETDATE()), 'MM/dd/yyyy'), ':</td>', '</tr></table>'
                                     );
             SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<table><strong><b><tr>',
-'<td align=right><u>Prod</u></td><td align=right><u>Proj</u></td><td align=left><u>Production Name</u></td><td align=left><u>Project Title</u></td><td align=right><u>Invoice #</u></td><td align=left><u>Invoice Date</u></td><td align=right><u>Invoice Total</u></td>'
+'<td align=right><u>Prod</u></td><td align=right><u>Proj</u></td><td align=left><u>Production Name</u></td><td align=left><u>Project Title</u></td><td align=right><u>Invoice #</u></td><td align=left><u>Invoice Date</u></td><td align=right><u>Invoice Total</u></td><td align=right><u>', @Credit_Terms, '</u></td>'
 , '</tr>');
     SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<tr>', '<td align=right>', @Cc_Prodco, '</td><td align=right>', @Cc_Project, '</td><td align=left>', @Client_Name, '</td><td align=left>',
                             @Proj_Name,
                                                     '</td><td align=right>', @Invoice_Num, '</td><td align=left>', format(@Invoice_Date, 'MM/dd/yyyy'), '</td><td align=right>',
                             format(@Invoice_Total, '#,##0.00'), '</td>',
+							
                                                     '</tr></b></strong></table>');
     SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<table><tr><td></td></tr></table>');
     SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
+	print concat('client_row_id = ', convert(varchar, @client_row_id));
+	IF @client_row_id = 1
+	BEGIN
+		SET @Invoice_line_out = CONCAT('<table><b><u><tr><td></td>', '<td align=right>Total for: ', @Cc_Prodco, '</td>', '<td align=right>', '</td><td align=left>', @Client_Name, '</td><td align=left>',  '</td><td align=right>',
+                            format(@Client_SubTotal, '#,##0.00'), '</td></tr></u></b></table>');
+		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
+		SET @Invoice_line_out = '<table><tr><td></td></tr></table>';
+		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
+    END
+
+	IF @credit_terms_row_id = 1
+	BEGIN
+		SET @Invoice_line_out = '<table><tr><td></td></tr></table>';
+		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
+		SET @Invoice_line_out = CONCAT('<table><b><u><tr><td></td>', '<td align=right>Grand Total for: ', @Credit_Terms, '</td>', '<td align=right>', '</td><td align=left>', '</td><td align=left>',  '</td><td align=right>',
+                            format(@Credit_terms_subtotal, '#,##0.00'), '</td></tr></u></b></table>');
+		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
+		SET @Invoice_line_out = '<table><tr><td></td></tr></table>';
+		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
+    END
+
 
     FETCH Next FROM C1 INTO @Cc_Prodco,
                             @Cc_Project,
@@ -127,19 +222,29 @@ AS
                             @Production_Company,
                             @Payment_Effective_Date,
                             @Credit_Terms,
-                            @Corp_Code
+                            @Corp_Code,
+							@Credit_Terms_Subtotal,
+							@Client_Subtotal,
+							@credit_terms_row_id,
+							@client_row_id
 END
 
     CLOSE C1;
 
     DEALLOCATE C1;
+		SET @Invoice_line_out = '<table><tr><td></td></tr></table>';
+		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
+		SET @Invoice_line_out = CONCAT('<table><b><u><tr><td></td>', '<td align=right>Report Total  ', '</td>', '<td align=right>', '</td><td align=left>', '</td><td align=left>',  '</td><td align=right>',
+                            format(@Report_Grand_Total, '#,##0.00'), '</td></tr></u></b></table>');
+		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
+		SET @Invoice_line_out = '<table><tr><td></td></tr></table>';
+		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
 
     SET @Message_Body = concat(@Message_Body, '</table></body>');
 
-    -- -- @copy_recipients = N'laurie.london@castandcrew.com; accounts_receivable@castandcrew.com;',
     EXEC Msdb.Dbo.sp_send_dbmail
-      @Recipients = N'capsar@castandcrew.com;',
-      @Copy_Recipients = N'dbilka@capspayroll.com;',
+      @Recipients = N'laurie.london@castandcrew.com; accounts_receivable@castandcrew.com;',
+      @Copy_Recipients = N'dwayne.bilka@castandcrew.com;dbilka@capspayroll.com',
       @Subject = N'AR Summary Report - The following invoices are being processed for Direct Debit',
       @Profile_Name = 'CapsAR',
       @Body = @Message_Body,
@@ -148,10 +253,10 @@ END
       IF OBJECT_ID('tempdb..#tmpkeys') IS NOT NULL
         DROP TABLE #tmpkeys
 
+      IF OBJECT_ID('tempdb..#tTotals') IS NOT NULL
+        DROP TABLE #tTotals
+
+      IF OBJECT_ID('tempdb..#tReport') IS NOT NULL
+        DROP TABLE #tReport
 END 
 
-Go
-
-GRANT EXECUTE ON [CapsPay].[rp_ar_ach_debit_summary] TO [db_executor]
-
-Go 
