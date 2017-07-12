@@ -44,7 +44,7 @@ SELECT
 	       ELSE eop.Acct_Type
        END  AS  ACCOUNT_TYPE,
 	  CASE WHEN eop.Limit_Amount > 999999.99 THEN 999999.99 ELSE eop.Limit_Amount END AS FLAT_AMOUNT,
-       100 AS RATE,
+       CASE WHEN eop.Limit_Amount > 0 THEN 0 ELSE 100 END AS RATE,
        CASE WHEN eo.Eor_Id = 1 THEN 'CAPS' ELSE 'PAI' END AS PAYROLL_COMPANY,
        NULL AS DEAL_MEMO_NUMBER,
        NULL AS FOR_CORPS,
@@ -60,13 +60,14 @@ SELECT
 	  UPPER(FORMAT(eop.Created_On, 'hh:mm'))           AS TIME_ENTERED, 
        0 AS IN_USE
 FROM CapsPay.Eo_Eor_Employee_Master emast
-INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
+INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id 
 INNER JOIN CapsPay.Eo_Eor_Employee_Payment eop ON eop.Eor_Employee_Id = eo.Eor_Employee_Id
 INNER JOIN dbo.employee emp ON emast.SSN = REPLACE(emp.ssn, '-', '')
 WHERE emast.Is_Deleted = 0
 AND eo.Is_Deleted = 0
 AND eop.Is_Deleted = 0
 AND eop.Is_Deleted  = 0
-AND LEN(eop.Bank_Acct) < 17
+AND eo.Eor_Id = 3
+AND LEN(eop.Bank_Acct) <= 17
 ORDER BY SSN
 

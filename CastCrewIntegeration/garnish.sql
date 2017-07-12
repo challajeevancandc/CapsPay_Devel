@@ -25,7 +25,7 @@ SELECT empl.SSN                                         AS ssn,
        garn.Pay_Period_Exempt_Amt                       AS weekly_exemption,
        NULL                                             AS add_weekly_exm,
        garn.Ccpa_Max                                    AS max_total_pcnt,
-       NULL                                             AS deduct_from_bal,
+       CASE WHEN COALESCE(garn.Expiry_Date, '') != '' THEN 'Y' ELSE 'N' END AS deduct_from_bal,
        NULL                                             AS remaining_gbal,
        NULL                                             AS comments,
        garn.Pr_Vendor_Id                                AS vendor_id,
@@ -36,7 +36,8 @@ SELECT empl.SSN                                         AS ssn,
        END                                              AS release_date,
        garn.Case_Identifier                             AS case_number,
        Upper(Format(garn.Effective_Date, 'MM/dd/yyyy')) AS effective_date,
-       NULL                                             AS ending_date,
+       CASE WHEN COALESCE(garn.Expiry_Date, '') != '' THEN  
+		  UPPER(Format(garn.Expiry_Date, 'MM/dd/yyyy')) ELSE NULL END AS ending_date,
        NULL                                             AS production_comp,
        NULL                                             AS producer_number,
        NULL                                             AS client_number,
@@ -46,6 +47,7 @@ SELECT empl.SSN                                         AS ssn,
        Upper(Format(garn.Created_On, 'MM/dd/yyyy'))     AS DATE_ENTERED,
        Upper(Format(garn.Created_On, 'hh:mm'))          AS TIME_ENTERED,
        0                                                AS in_use
+	  
 INTO   #zz_garish
 FROM   CapsPay.Eo_Eor_Employee_Master empm
        JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
@@ -70,8 +72,7 @@ SET    pay_code = CASE
                          AND garn_number = 1 THEN 'GARNST'
                     WHEN Garnishment_Type = 'STATE' THEN 'GARNST2'
                     WHEN Garnishment_Type = 'IRS_LEVY' THEN 'GARNIRS'
-                    WHEN Garnishment_Type = 'OTHERS'
-                         AND Employee_Ganishment_Description = 'SCHOOL LOAN' THEN 'GARNEDU2'
+                    WHEN Garnishment_Type = 'OTHERS' THEN 'GARNEDU2'
                     ELSE NULL
                   END;
 

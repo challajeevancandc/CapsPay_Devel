@@ -59,10 +59,9 @@ SELECT DISTINCT CASE
                 padd.psd_code AS HOME_SUB_DIV_COD,
                 'N' AS LOCK_OUT,-- Need to check 
                 CASE
-                  WHEN fed.filing_status = 1
+                  WHEN fed.filing_status = 1 OR ed.filing_status = 4
                         OR fed.filing_status = 3 THEN 'S'
-                  WHEN fed.filing_status = 2 THEN 'M'
-                  WHEN fed.filing_status = 4 THEN 'A'
+                  WHEN fed.filing_status = 2 THEN 'M'                  
                   ELSE 'S'
                 END AS MARITAL_STATUS,
                 Upper(Isnull(emast.gender, 'N')) AS SEX,
@@ -130,9 +129,8 @@ SELECT DISTINCT CASE
                 NULL GST_YEAR_END,
                 NULL LAST_ADDR_CHANGE,/*perminent/mailing address?*/
                 CASE
-                  WHEN emp_type.employee_type LIKE 'NRA%'
-                        OR ( emast.citizen_status != 'G'
-                             AND emast.citizen_status != 'C' ) THEN 'N'
+                  WHEN emp_type.employee_type LIKE 'NRA%' THEN 'F'
+                  WHEN emast.citizen_status != 'G' AND emast.citizen_status != 'C'  THEN 'N'
                   ELSE 'R'
                 END RESIDENT_STATUS,
                 'N' DECEASED,
