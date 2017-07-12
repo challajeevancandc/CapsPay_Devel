@@ -74,6 +74,7 @@ LEFT JOIN  Capspay.Cf_Fee_Type feetype ON feetype.fee_type_id = pbf.fee_type_id
                                           AND feetype.is_deleted = 0
 WHERE      inv.is_deleted = 0
            AND invg.eor_id = 3
+		 AND pb.Batch_Type = 'FeeOnly'
 GROUP      BY
   t1.invoice_number,
   CASE
