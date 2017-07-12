@@ -128,7 +128,7 @@ INSERT INTO dbo.fringel
           in_use
         )
 SELECT DISTINCT cg.Cost_Group AS fringe_table_id,
-       'C' AS clearing_or_exp,
+       'E' AS clearing_or_exp,
        cc.Tk1_Val AS starting_account,
        cc.Tk1_Val AS ending_account,
        cgo.Tk1_Val AS fringe_account,

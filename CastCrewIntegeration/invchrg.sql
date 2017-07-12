@@ -28,7 +28,8 @@ INSERT INTO Dbo.Invchrg
              date_entered,
              time_entered,
              in_use)
-SELECT     t1.invoice_number AS INVOICE_NUMBER,
+SELECT 
+t1.invoice_number AS INVOICE_NUMBER,
            CASE
              WHEN feetype.fee_type IN ('POS', 'POSG', 'POST') THEN
                'POSTAGE'
@@ -41,8 +42,8 @@ SELECT     t1.invoice_number AS INVOICE_NUMBER,
            END AS PAY_CODE,/*Assigned paycodes matching with C&C remaing loading as it is. Please confirm */
            feetype.description AS DESCRIPTION,
            NULL AS RATE_DESCRIPTION,/*Found all null values in C&C table, no relevant column found in Capspay.*/
-           SUM(billfee.amount) AS CHARGE_AMOUNT,
-           billfee.tk1_val AS ACCOUNT_NUMBER,/*as per discussed with patil*/
+           SUM(pbf.amount) AS CHARGE_AMOUNT,
+           pbf.tk1_val AS ACCOUNT_NUMBER,/*as per discussed with patil*/
            NULL AS SERIES_CODE,/*need to understand what this field is*/
            NULL AS LOCATION_CODE,/*as per discussed with patil*/
            NULL AS SET_CODE,/*no clue what this field is*/
@@ -66,13 +67,10 @@ FROM       Capspay.Pr_Invoice inv
 INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                   AND pb.is_deleted = 0
 INNER JOIN Dbo.Invoice t1 ON t1.invoice_number = inv.invoice_num -- CONCAT('9', RIGHT(inv.invoice_num, 7))
-INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-                                             AND tch.is_deleted = 0
 INNER JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
                                             AND invg.is_deleted = 0
-LEFT JOIN  Capspay.Tc_Timecard_Billing_Fee billfee ON tch.timecard_header_id = billfee.timecard_header_id
-                                                      AND billfee.is_deleted = 0
-LEFT JOIN  Capspay.Cf_Fee_Type feetype ON feetype.fee_type_id = billfee.fee_type_id
+INNER JOIN CapsPay.Pa_Batch_Fee pbf ON pbf.Batch_Id = pb.Batch_Id AND pbf.Is_Deleted = 0
+LEFT JOIN  Capspay.Cf_Fee_Type feetype ON feetype.fee_type_id = pbf.fee_type_id
                                           AND feetype.is_deleted = 0
 WHERE      inv.is_deleted = 0
            AND invg.eor_id = 3
@@ -89,4 +87,4 @@ GROUP      BY
       feetype.fee_type
   END,
   feetype.description,
-  billfee.tk1_val
+  pbf.tk1_val
