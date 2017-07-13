@@ -618,6 +618,9 @@ AS
       FROM   (SELECT STUFF((SELECT     DISTINCT
                                        concat(',', tch.timecard_header_id)
                             FROM       Capspay.Tc_Timecard_Header tch
+							RIGHT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                               AND tcha.Is_Deleted = 0
+                                                                               AND tcha.Is_Negative_Adjustment = 0
                             INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                       AND tcd.is_deleted = 0
                             INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
@@ -639,6 +642,7 @@ AS
                                        AND isnull(sc.hourly_scale_rate, 0) > COALESCE(tcg.hourly_pay_rate, tch.hourly_pay_rate, 0)
                                        AND isnull(proj.is_allow_pay_below_scale, 0) = 0
                                        AND isnull(pe.is_allow_pay_below_scale, 0) = 0
+									   AND ISNULL(tch.Total_Gross, 0) >= 0
                             ORDER      BY
                              concat(',', tch.timecard_header_id)
                             FOR Xml Path('')), 1, 1, '') AS tcs) AS a
