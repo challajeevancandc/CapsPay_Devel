@@ -36,7 +36,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		name : 'updateCount'
 	},
 	/* end */
-
 	{
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
@@ -149,7 +148,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'locationId',
 			displayField : 'locationName',
 			queryMode : 'local',
-			// forceSelection : true,
 			listConfig : {
 				minWidth : 200
 			},
@@ -356,7 +354,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			maxLength : 90,
 			vtype : 'email',
 			reference : 'txtContactEmail',
-			// allowBlank : false,
 			name : 'contactEmail'
 		}, {
 			xtype : 'fieldcontainer',
@@ -430,14 +427,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			pack : 'start'
 		},
 		anchor : '100%',
-		// padding : '5 5 0 0',
 		defaults : {
 			labelAlign : 'top',
 			labelSeparator : '',
 			width : '9%',
 			hidden : false
 		},
-
 		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk 1',
@@ -672,7 +667,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				valueField : 'trackingKeySetId',
 				displayField : 'setName',
 				queryMode : 'local',
-				// allowBlank : false,
 				bind : {
 					store : '{trackingKeySetComboList}'
 				},
@@ -826,7 +820,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				valueField : 'reportGroupId',
 				displayField : 'reportGroupCode',
 				queryMode : 'local',
-				// allowBlank : false,
 				bind : {
 					store : '{reportGroupComboList}'
 				},
@@ -917,7 +910,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'txtCreditTerms',
 				name : 'creditTerms'
-			},{
+			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Product Line',
@@ -1007,7 +1000,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'clientProductionJobNumberCmb',
 				name : 'clientProductionJobNumberId'
-			},  {
+			}, {
 				fieldLabel : 'Earning Type is Session',
 				labelWidth : 120,
 				margin : '0 0 0 10',
@@ -1047,12 +1040,30 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				listeners : {
 					click : 'onFindSignatoryBtnClick'
 				}
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'blank',
+				width : '30%',
+				maxWidth : 270,
+				margin : '0 0 0 10',
+				cls : 'displayfieldCls',
+				labelStyle : 'visibility:hidden;'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Allow Special Characters for TK Values',
+				labelWidth : 280,
+				maxWidth : 220,
+				inputValue : 1,
+				uncheckedValue : 0,
+				width : '20%',
+				margin : '0 0 0 13',
+				reference : 'isAllowSpecialCharacterTKValues',
+				name : 'isAllowSpecialCharacterTKValues'
 			}]
-		},{
+		}, {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
-			// anchor : '80%',
 			items : [{
 				xtype : 'displayfield',
 				labelWidth : 140,

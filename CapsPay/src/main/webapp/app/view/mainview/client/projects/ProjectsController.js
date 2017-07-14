@@ -287,7 +287,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
-		// Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,
 			timeout : 360000, // 120 seconds

@@ -6847,7 +6847,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// Only need to validate for Commercials as other
 					// Industries use/show time card defaults
 					var regExp = /^[0-9]*$/;
-					var regExp1 = /^[a-zA-Z0-9]*$/;
+					var regExp1 = null;
+					if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues = 0) {
+						regExp1 = /^[a-zA-Z0-9]*$/;
+					} else {
+						regExp1 = /^[a-zA-Z0-9.-]*$/;
+					}
 					/* if ((workStatus != "" && workStatus.toUpperCase() == "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) { */
 					if ((workStatus != "") || me.getFloatValue(timeOutVal) != 0) {
 						
