@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Cl_Project ADD is_Allow_Special_Character_TK_Values BIT DEFAULT 0 NOT NULL;

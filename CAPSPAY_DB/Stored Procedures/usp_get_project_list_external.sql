@@ -176,6 +176,7 @@ AS
                       COALESCE(Df.disk_format_id, '') AS Diskformatid,
                       COALESCE(Proj.credit_terms, '') AS Creditterms,
                       Proj.garnishment_work_week AS Garnishmentworkweek,
+					  Proj.is_allow_special_character_tk_values AS isAllowSpecialCharacterTKValues,
                       NULL AS Offsetrecordcount,
                       '01-details' AS Detail_type
       INTO            #project_list
@@ -552,6 +553,7 @@ SELECT DISTINCT projectLocationId1
              0 AS Diskformatid,
              '' AS Creditterms,
              0 AS Garnishmentworkweek,
+			 0 AS isAllowSpecialCharacterTKValues,
              COUNT(DISTINCT projectid) AS Offsetrecordcount,
              '02-Totals' AS Detail_type,
 		   0 AS isPL1InUse,
