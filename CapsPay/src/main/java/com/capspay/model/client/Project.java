@@ -235,6 +235,9 @@ public class Project implements Serializable {
 	@Column(name = "Product_Line_Id")
 	private Integer productLineId;
 	
+	@Column(name = "is_Allow_Special_Character_TK_Values")
+	private Integer isAllowSpecialCharacterTKValues;
+	
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -810,6 +813,14 @@ public class Project implements Serializable {
 
 	public void setProductLineId(Integer productLineId) {
 		this.productLineId = productLineId;
+	}
+
+	public Integer getIsAllowSpecialCharacterTKValues() {
+		return isAllowSpecialCharacterTKValues;
+	}
+
+	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
+		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
 	}
 	
 }

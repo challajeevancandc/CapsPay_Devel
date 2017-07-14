@@ -334,6 +334,9 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'isPL4InUse',
 		type : 'int'
+	}, {
+		name : 'isAllowSpecialCharacterTKValues',
+		type : 'int'
 	}]
 
 });

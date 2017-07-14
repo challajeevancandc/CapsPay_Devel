@@ -141,6 +141,7 @@ public class ProjectDto implements Serializable {
 	private Integer isPL3InUse;
 	private Integer isPL4InUse;
 
+	private Integer isAllowSpecialCharacterTKValues;
 	private String message;
 	private Integer offsetRecordCount;
 
@@ -1118,6 +1119,14 @@ public class ProjectDto implements Serializable {
 
 	public void setOffsetRecordCount(Integer offsetRecordCount) {
 		this.offsetRecordCount = offsetRecordCount;
+	}
+
+	public Integer getIsAllowSpecialCharacterTKValues() {
+		return isAllowSpecialCharacterTKValues;
+	}
+
+	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
+		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
 	}
 
 }
