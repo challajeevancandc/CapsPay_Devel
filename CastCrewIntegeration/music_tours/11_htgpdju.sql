@@ -23,11 +23,11 @@ SELECT DISTINCT NULL                                               AS production
                     Partition BY cl.cc_prodco, cp.CC_Project
                     ORDER BY date_entered DESC, time_entered DESC) AS rowid
 INTO   #zz_htgpdju
-FROM   CapsPay.Cl_Project cp
-       INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                           AND cl.Is_Deleted = 0
                                           AND cp.Is_Deleted = 0
-       INNER JOIN CapsPay.Cl_Client_Contract cl_cont ON cl_cont.Client_Id = cl.Client_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client_Contract cl_cont ON cl_cont.Client_Id = cl.Client_Id
                                                         AND cl_cont.Is_Deleted = 0
        INNER JOIN dbo.project t1 ON cl.CC_ProdCo = t1.production_comp
                                     AND cp.CC_Project = t1.project_number

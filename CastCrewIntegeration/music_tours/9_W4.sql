@@ -29,10 +29,10 @@ SELECT DISTINCT emp.SSN                                       AS SSN,
                 Upper(Format(fed.Created_On, 'hh:mm'))        AS TIME_ENTERED,
                 0                                             AS in_use
 INTO   #zz_w4
-FROM   CapsPay.Eo_Eor_Employee_Master emast
-       INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master emast
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id
        INNER JOIN dbo.employee emp ON Replace(emp.SSN, '-', '') = emast.SSN
-       LEFT JOIN CapsPay.Eo_Eor_Employee_W4_Fed fed ON fed.Eor_Employee_Id = eo.Eor_Employee_Id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_W4_Fed fed ON fed.Eor_Employee_Id = eo.Eor_Employee_Id
                                                        AND fed.Is_Deleted = 0
                                                        AND fed.Is_Latest = 1
 WHERE  emast.Is_Deleted = 0

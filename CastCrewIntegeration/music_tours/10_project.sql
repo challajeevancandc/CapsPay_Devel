@@ -9,7 +9,7 @@ SELECT DISTINCT cl.cc_prodco AS production_comp,
                 proj.CC_Project AS project_number,
                 Upper(LEFT(Replace(proj.proj_name, '&', 'AND'), 40)) AS title,
                 'NONE' AS fringe_table_id,
-                Concat(cl.cc_prodco, CapsPay.Lpad(proj.CC_Project, 4, '0')) AS agreement_number,
+                Concat(cl.cc_prodco, Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Lpad(proj.CC_Project, 4, '0')) AS agreement_number,
                 '1GENERAL' AS fee_schedule,
                 'STD' AS inv_form_code,
                 NULL AS standard_reports,
@@ -270,20 +270,20 @@ SELECT DISTINCT cl.cc_prodco AS production_comp,
                 Upper(Format(proj.updated_on, 'hh:mm')) AS TIME_ENTERED,
                 0 AS in_use
 INTO   #zz_project
-FROM   Capspay.Cl_Project proj
-       JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project proj
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                     AND cl.is_deleted = 0
 	  LEFT JOIN dbo.cc_payment_term_mapping cc ON cc.pay_term = COALESCE(proj.Credit_Terms, cl.Credit_Terms)
-       LEFT JOIN Capspay.Cl_Client_Billing_Contact cbc ON cbc.Client_Id = cl.Client_Id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client_Billing_Contact cbc ON cbc.Client_Id = cl.Client_Id
                                                           AND cbc.is_deleted = 0
                                                           AND cbc.addr_type = 'P'
-       LEFT JOIN Capspay.Cl_Client_Billing_Contact pcbc ON pcbc.client_billing_contact_id = proj.client_billing_contact_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client_Billing_Contact pcbc ON pcbc.client_billing_contact_id = proj.client_billing_contact_id
                                                            AND pcbc.is_deleted = 0
        LEFT JOIN (SELECT ig.Client_Id,
                          ig.Project_Id,
                          Max(ig.Pay_Date) AS last_inv_date
-                  FROM   CapsPay.Pr_Invoice_Group ig
-                         JOIN CapsPay.Cl_Project proj ON proj.Project_Id = ig.Project_Id
+                  FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group ig
+                         JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project proj ON proj.Project_Id = ig.Project_Id
                                                          AND proj.Is_Deleted = 0
                                                          AND proj.Client_Id = ig.Client_Id
                   WHERE  ig.Is_Deleted = 0

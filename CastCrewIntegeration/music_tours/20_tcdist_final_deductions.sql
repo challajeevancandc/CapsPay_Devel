@@ -18,8 +18,8 @@ SELECT t1.tc_row_number AS tcRowNumber,
          ELSE Round(( ( t1.actual_gross * tcd.Amount ) / tcd.Amount_Calculated_On ), 2)
        END AS correct_deduction_amount
 INTO   #tmp_deductions
-FROM   CapsPay.Tc_Timecard_Deduction tcd
-       INNER JOIN CapsPay.Pr_Deduction_Type pt ON pt.Deduction_Type_Id = tcd.Deduction_Type_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Deduction tcd
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Deduction_Type pt ON pt.Deduction_Type_Id = tcd.Deduction_Type_Id
                                                   AND pt.Is_Deleted = 0
        INNER JOIN dbo.timecard_final t1 ON t1.timecard_number = tcd.Timecard_Header_Id
 WHERE  tcd.Amount != 0
@@ -211,12 +211,12 @@ SELECT DISTINCT t1.tcRowNumber AS timecard_number,
                 0 AS in_use
 FROM   #tmp_deductions t1
        INNER JOIN dbo.timecard_final t2 ON t2.tc_row_number = t1.tcRowNumber
-       INNER JOIN CapsPay.Pr_Deduction_Type pt ON pt.Deduction_Type_Id = t1.Deduction_Type_Id
-       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t1.timecardHeaderId
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-       INNER JOIN CapsPay.Em_Occupation eo ON eo.Occupation_Id = t1.occupationId
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Deduction_Type pt ON pt.Deduction_Type_Id = t1.Deduction_Type_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t1.timecardHeaderId
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation eo ON eo.Occupation_Id = t1.occupationId
                                               AND eo.Is_Deleted = 0
-       INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
                                                         AND hso.Is_Deleted = 0
        INNER JOIN dbo.cc_occ_code_mapping omap ON omap.occ_code = hso.Occ_Code
                                                   AND omap.caps_job_title = hso.Description
@@ -238,10 +238,10 @@ SELECT pd.Ps_Deduction_Id,
        pd.Eor_Employee_Minor_Trust_Fund_Id,
        Max(tf.timecard_number) AS timecard_number
 INTO   #zz_ps_deductions
-FROM   CapsPay.Ps_Deduction pd
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
-       INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Deduction pd
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
        INNER JOIN dbo.timecard tf ON tf.htg_timecard_num = tch.Timecard_Header_Id
 WHERE  pd.Is_Deleted = 0
        AND sheet.Is_Deleted = 0
@@ -348,15 +348,15 @@ SELECT t1.timecard_number AS timecard_number,
 FROM   #zz_ps_deductions t1
        INNER JOIN dbo.timecard_final t2 ON t2.tc_row_number = t1.timecard_number
                                            AND COALESCE(t1.Eor_Employee_Minor_Trust_Fund_Id, '') = ''
-       INNER JOIN CapsPay.Ps_Deduction pd ON pd.Ps_Deduction_Id = t1.Ps_Deduction_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Deduction pd ON pd.Ps_Deduction_Id = t1.Ps_Deduction_Id
                                              AND pd.Is_Deleted = 0
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
                                                 AND sheet.Is_Deleted = 0
-       INNER JOIN CapsPay.Eo_Eor_Employee_Garnishment eog ON eog.Eor_Employee_Garnishment_Id = pd.Eor_Employee_Garnishment_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Garnishment eog ON eog.Eor_Employee_Garnishment_Id = pd.Eor_Employee_Garnishment_Id
                                                              AND eog.Is_Deleted = 0
-       INNER JOIN CapsPay.Em_Occupation eo ON eo.Occupation_Id = t2.Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation eo ON eo.Occupation_Id = t2.Occupation_Id
                                               AND eo.Is_Deleted = 0
-       INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
                                                         AND hso.Is_Deleted = 0
        INNER JOIN dbo.cc_occ_code_mapping omap ON omap.occ_code = hso.Occ_Code
                                                   AND omap.caps_job_title = hso.Description
@@ -452,15 +452,15 @@ SELECT t1.timecard_number AS timecard_number,
 FROM   #zz_ps_deductions t1
        INNER JOIN dbo.timecard_final t2 ON t2.tc_row_number = t1.timecard_number
                                            AND COALESCE(t1.Eor_Employee_Minor_Trust_Fund_Id, '') != ''
-       INNER JOIN CapsPay.Ps_Deduction pd ON pd.Ps_Deduction_Id = t1.Ps_Deduction_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Deduction pd ON pd.Ps_Deduction_Id = t1.Ps_Deduction_Id
                                              AND pd.Is_Deleted = 0
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
                                                 AND sheet.Is_Deleted = 0
-       INNER JOIN CapsPay.Eo_Eor_Employee_Minor_Trust_Fund eog ON eog.Eor_Employee_Minor_Trust_Fund_Id = pd.Eor_Employee_Minor_Trust_Fund_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Minor_Trust_Fund eog ON eog.Eor_Employee_Minor_Trust_Fund_Id = pd.Eor_Employee_Minor_Trust_Fund_Id
                                                                   AND eog.Is_Deleted = 0
-       INNER JOIN CapsPay.Em_Occupation eo ON eo.Occupation_Id = t2.Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation eo ON eo.Occupation_Id = t2.Occupation_Id
                                               AND eo.Is_Deleted = 0
-       INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
                                                         AND hso.Is_Deleted = 0
        INNER JOIN dbo.cc_occ_code_mapping omap ON omap.occ_code = hso.Occ_Code
                                                   AND omap.caps_job_title = hso.Description

@@ -2,10 +2,10 @@ TRUNCATE TABLE dbo.emp_ssn;
 
 INSERT INTO dbo.emp_ssn
         ( ssn )
-SELECT DISTINCT emast.Ssn FROM  CapsPay.Ps_Pay_Sheet sheet
-INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id AND eo.Is_Deleted = 0
-INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id 
+SELECT DISTINCT emast.Ssn FROM  Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet
+INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id AND eo.Is_Deleted = 0
+INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id 
 AND emast.Is_Deleted = 0
 WHERE sheet.Is_Deleted = 0 AND ig.Is_Deleted = 0 AND ig.Is_Sent_To_Accounting = 1
 AND ig.Eor_Id = 3
@@ -188,57 +188,57 @@ SELECT DISTINCT CASE
                 Upper(Format(emast.created_on, 'hh:mm')) AS TIME_ENTERED,
                 0 AS IN_USE /*need to be discussed*/
 INTO   #zz_employee
-FROM   Capspay.Eo_Eor_Employee_Master emast WITH (Nolock)
-       INNER JOIN Capspay.Eo_Eor_Employee eo WITH (Nolock) ON eo.eor_employee_master_id = emast.eor_employee_master_id
-       INNER JOIN Capspay.Eo_Eor_Employee_Address padd WITH (Nolock) ON padd.eor_employee_id = eo.eor_employee_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master emast WITH (Nolock)
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo WITH (Nolock) ON eo.eor_employee_master_id = emast.eor_employee_master_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address padd WITH (Nolock) ON padd.eor_employee_id = eo.eor_employee_id
                                                                         AND padd.addr_type = 'P'
                                                                         AND padd.is_latest = 1
                                                                         AND padd.effective_date = (SELECT TOP (1) t1.effective_date
-                                                                                                   FROM   Capspay.Eo_Eor_Employee_Address t1
+                                                                                                   FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address t1
                                                                                                    WHERE  t1.is_deleted = 0
                                                                                                           AND t1.addr_type = 'P'
                                                                                                           AND t1.eor_employee_id = eo.eor_employee_id
                                                                                                           AND t1.is_latest = 1
                                                                                                    ORDER  BY t1.effective_date DESC)
-       LEFT JOIN Capspay.Eo_Eor_Employee_Address madd WITH (Nolock) ON madd.eor_employee_id = eo.eor_employee_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address madd WITH (Nolock) ON madd.eor_employee_id = eo.eor_employee_id
                                                                        AND madd.is_mailing_active = 1
                                                                        AND madd.is_latest = 1
                                                                        AND madd.is_deleted = 0
                                                                        AND madd.addr_type = 'M'
                                                                        AND madd.effective_date = (SELECT TOP (1) t1.effective_date
-                                                                                                  FROM   Capspay.Eo_Eor_Employee_Address t1
+                                                                                                  FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address t1
                                                                                                   WHERE  t1.is_deleted = 0
                                                                                                          AND t1.addr_type = 'M'
                                                                                                          AND t1.eor_employee_id = eo.eor_employee_id
                                                                                                          AND t1.is_mailing_active = 1
                                                                                                   ORDER  BY t1.effective_date DESC)
        INNER JOIN dbo.Emp_Ssn t1 WITH (Nolock) ON t1.ssn = emast.ssn
-       --INNER JOIN ( SELECT DISTINCT sheet.Ssn FROM CapsPay.Ps_Pay_Sheet sheet INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+       --INNER JOIN ( SELECT DISTINCT sheet.Ssn FROM Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
        --WHERE ig.Is_Deleted = 0 AND sheet.Is_Deleted = 0 AND ig.Client_Id = 9040) dssn ON dssn.Ssn = emast.SSN
-       LEFT JOIN Capspay.Eo_Eor_Employee_W4_Fed fed WITH (Nolock) ON fed.eor_employee_id = eo.eor_employee_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_W4_Fed fed WITH (Nolock) ON fed.eor_employee_id = eo.eor_employee_id
                                                                      AND fed.is_deleted = 0
                                                                      AND fed.is_latest = 1
-       LEFT JOIN Capspay.Eo_Eor_Employee_I9 eoi9 WITH (Nolock) ON eoi9.eor_employee_id = eo.eor_employee_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_I9 eoi9 WITH (Nolock) ON eoi9.eor_employee_id = eo.eor_employee_id
                                                                   AND eoi9.is_deleted = 0
-       LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp eoc WITH (Nolock) ON eoc.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp eoc WITH (Nolock) ON eoc.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
                                                                    AND eoc.is_deleted = 0
-       LEFT JOIN Capspay.Aa_Employee_Type emp_type WITH (Nolock) ON emp_type.employee_type_id = eo.employee_type_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Aa_Employee_Type emp_type WITH (Nolock) ON emp_type.employee_type_id = eo.employee_type_id
                                                                     AND emp_type.is_deleted = 0
        LEFT JOIN (SELECT eor_employee_id,
                          Max(pay_date) AS max_pay_date
-                  FROM   Capspay.Ps_Pay_Sheet
+                  FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet
                   WHERE  is_deleted = 0
                   GROUP  BY eor_employee_id) ps ON ps.eor_employee_id = eo.eor_employee_id
        LEFT JOIN (SELECT ps.eor_employee_id,
                          Max(pd.amount) AS amount
-                  FROM   Capspay.Ps_Pay_Sheet ps
-                         JOIN Capspay.Ps_Deduction pd ON ps.pay_sheet_id = pd.pay_sheet_id
+                  FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet ps
+                         JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Deduction pd ON ps.pay_sheet_id = pd.pay_sheet_id
                                                          AND pd.is_deleted = 0
                                                          AND pd.eor_employee_garnishment_id IS NOT NULL
                          LEFT JOIN (SELECT ps.eor_employee_id,
                                            Max(ps.pay_date) AS latest_garn_date
-                                    FROM   Capspay.Ps_Pay_Sheet ps
-                                           JOIN Capspay.Ps_Deduction pd ON ps.pay_sheet_id = pd.pay_sheet_id
+                                    FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet ps
+                                           JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Deduction pd ON ps.pay_sheet_id = pd.pay_sheet_id
                                                                            AND pd.is_deleted = 0
                                                                            AND pd.eor_employee_garnishment_id IS NOT NULL
                                     WHERE  ps.is_deleted = 0
@@ -246,9 +246,9 @@ FROM   Capspay.Eo_Eor_Employee_Master emast WITH (Nolock)
                                                                                    AND garn_max_date.latest_garn_date = pd.deduction_date
                   WHERE  ps.is_deleted = 0
                   GROUP  BY ps.eor_employee_id) lga ON lga.eor_employee_id = eo.eor_employee_id
-       LEFT JOIN Capspay.Eo_Eor_Employee_I9 i9 ON i9.eor_employee_id = eo.eor_employee_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_I9 i9 ON i9.eor_employee_id = eo.eor_employee_id
                                                   AND i9.is_deleted = 0
-       LEFT JOIN Capspay.Eo_Eor_Employee_I9_Document_Check_List i9c ON i9c.document_id = I9.a_document
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_I9_Document_Check_List i9c ON i9c.document_id = I9.a_document
                                                                        AND I9C.is_deleted = 0
                                                                        AND I9C.document_description LIKE '%passport%'
 WHERE  emast.is_deleted = 0

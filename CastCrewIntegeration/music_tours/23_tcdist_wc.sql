@@ -10,7 +10,7 @@ SELECT wc.Timecard_Header_Id,
        Sum(Amount_Billed_On) AS taxable_amount,
        Sum(Amount)           AS amount
 INTO   #zz_tc_timecard_billing_wc
-FROM   CapsPay.Tc_Timecard_Billing_Workers_Comp wc
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Billing_Workers_Comp wc
        INNER JOIN (SELECT DISTINCT timecard_number,
                                    work_state
                    FROM   dbo.timecard_final) t1 ON t1.timecard_number = wc.Timecard_Header_Id
@@ -129,11 +129,11 @@ SELECT DISTINCT t1.tc_row_number                           AS timecard_number,
                 0                                          AS in_use
 FROM   #zz_tc_timecard_wc t1
        INNER JOIN dbo.timecard_final t2 ON t2.tc_row_number = t1.tc_row_number
-       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t1.Timecard_Header_Id
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-       INNER JOIN CapsPay.Em_Occupation eo ON eo.Occupation_Id = t2.Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t1.Timecard_Header_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation eo ON eo.Occupation_Id = t2.Occupation_Id
                                               AND eo.Is_Deleted = 0
-       INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
                                                         AND hso.Is_Deleted = 0
        INNER JOIN dbo.cc_occ_code_mapping omap ON omap.occ_code = hso.Occ_Code
                                                   AND omap.caps_job_title = hso.Description

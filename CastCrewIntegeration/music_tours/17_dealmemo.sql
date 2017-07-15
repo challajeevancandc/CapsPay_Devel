@@ -14,12 +14,12 @@ IF Object_id('tempdb..#zz_caps_occupations') IS NOT NULL
 SELECT DISTINCT hso.Occ_Code,
                 hso.Description
 INTO   #zz_caps_occupations
-FROM   CapsPay.Tc_Timecard_Gross tcg
-       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-       INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-       INNER JOIN CapsPay.Em_Occupation eo ON eo.Occupation_Id = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)
-       INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation eo ON eo.Occupation_Id = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
 WHERE  tcg.Is_Deleted = 0
        AND tch.Is_Deleted = 0
        AND ig.Is_Deleted = 0
@@ -157,18 +157,18 @@ SELECT DISTINCT emp.ssn,
                 eo.Eor_Employee_Id,
                 hso.Schedule_Occupation_Id
 INTO   #zz_deal_memo
-FROM   CapsPay.Em_Project_Employee epe
-       INNER JOIN CapsPay.Em_Employee em ON em.Employee_Id = epe.Employee_Id
-       INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = epe.Project_Id
-       INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
-       INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = em.Eor_Employee_Id
-       INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Project_Employee epe
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Employee em ON em.Employee_Id = epe.Employee_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Project_Id = epe.Project_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = em.Eor_Employee_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
        INNER JOIN dbo.employee emp ON emast.SSN = Replace(emp.ssn, '-', '')
-       INNER JOIN CapsPay.Em_Occupation occ ON occ.Project_Employee_Id = epe.Project_Employee_Id
-       INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = occ.Schedule_Occupation_Id	 
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation occ ON occ.Project_Employee_Id = epe.Project_Employee_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = occ.Schedule_Occupation_Id	 
 	  INNER JOIN #zz_caps_occupations t1 ON t1.Description = hso.Description AND t1.Occ_Code = hso.Occ_Code 
        LEFT JOIN cc_occ_code_mapping t3 ON t3.occ_code = hso.Occ_Code
-	  LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp eoc WITH (Nolock) ON eoc.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
+	  LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp eoc WITH (Nolock) ON eoc.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
                                                                    AND eoc.is_deleted = 0
 WHERE  cl.Is_Deleted = 0
        AND cp.Is_Deleted = 0
@@ -197,9 +197,9 @@ FROM   #zz_deal_memo t1
        INNER JOIN (SELECT t1.projectId,
                           tch.Eor_Employee_Id,
                           Min(tcg.Work_Start_Date) AS project_hire_date
-                   FROM   CapsPay.Tc_Timecard_Gross tcg
-                          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                          INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id					 
+                   FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg
+                          INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+                          INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id					 
                           INNER JOIN #zz_deal_memo t1 ON t1.projectId = pb.Project_Id
                                                          AND t1.Eor_Employee_Id = tch.Eor_Employee_Id
                    GROUP  BY t1.projectId,

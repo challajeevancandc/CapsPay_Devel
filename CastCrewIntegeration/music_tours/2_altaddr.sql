@@ -29,11 +29,11 @@ SELECT DISTINCT empl.SSN                                             AS SSN,
                 Upper(Format(addr.Created_On, 'hh:mm'))              AS TIME_ENTERED,
                 0                                                    IN_USE -- to be discussed
 INTO #zz_altaddr
-FROM   CapsPay.Eo_Eor_Employee_Master empm
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master empm
        INNER JOIN dbo.employee empl ON Replace(empl.SSN, '-', '') = empm.SSN
-       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
                                            AND emp.Is_Deleted = 0
-       JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = emp.Eor_Employee_Id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = emp.Eor_Employee_Id
                                                     AND addr.Is_Deleted = 0
 WHERE  addr.Addr_Type = 'M'
        AND addr.Is_Latest = 1       

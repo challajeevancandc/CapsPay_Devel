@@ -47,11 +47,11 @@ SELECT DISTINCT
        Upper(Format(loc.Updated_On, 'hh:mm'))         AS TIME_ENTERED,
        0                             AS in_use
 INTO #zz_corp
-FROM   CapsPay.Eo_Eor_Employee_Master empm
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master empm
 	  JOIN dbo.employee empl ON Replace(empl.SSN, '-', '') = empm.SSN
-       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
                                            AND emp.Is_Deleted = 0
-       JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
                                                 AND loc.Is_Deleted = 0
 ;
 

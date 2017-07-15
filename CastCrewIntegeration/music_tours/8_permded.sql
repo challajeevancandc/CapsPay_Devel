@@ -93,16 +93,16 @@ SELECT DISTINCT emp.ssn                                             AS SSN,
                 Upper(Format(emp_ded.Created_On, 'MM/dd/yyyy'))     AS DATE_ENTERED,
                 Upper(Format(emp_ded.Created_On, 'hh:mm'))          AS TIME_ENTERED,
                 0                                                   AS IN_USE
-FROM   CapsPay.Eo_Eor_Employee_Master emaster
-       INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emaster.Eor_Employee_Master_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master emaster
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emaster.Eor_Employee_Master_Id
                                                 AND eo.Is_Deleted = 0
                                                 AND emaster.Is_Deleted = 0
-       INNER JOIN CapsPay.Eo_Eor_Employee_Deduction emp_ded ON emp_ded.Eor_Employee_Id = eo.Eor_Employee_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp_ded.Eor_Employee_Id = eo.Eor_Employee_Id
                                                                AND emp_ded.Is_Deleted = 0
-       INNER JOIN CapsPay.Pr_Deduction_Type pdt ON pdt.Deduction_Type_Id = emp_ded.Deduction_Type_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Deduction_Type pdt ON pdt.Deduction_Type_Id = emp_ded.Deduction_Type_Id
                                                    AND pdt.Is_Deleted = 0
        INNER JOIN dbo.employee emp ON Replace(emp.SSN, '-', '') = emaster.SSN
-       LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = emp_ded.Client_Id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = emp_ded.Client_Id
                                          AND cl.Is_Deleted = 0
 ORDER  BY SSN;
 

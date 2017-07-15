@@ -22,8 +22,8 @@ SELECT DISTINCT CONCAT(Substring(eocc.Fed_Id, 0, 3), '-', Substring(eocc.Fed_Id,
        Upper(Format(eocs.Updated_On, 'MM/dd/yyyy'))                                            AS DATE_ENTERED,
        Upper(Format(eocs.Updated_On, 'hh:mm'))                                                AS TIME_ENTERED,
        0                                                                                      AS IN_USE
-FROM   CapsPay.Eo_Eor_Loan_Out_Corp_State eocs
-       INNER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eocc ON eocc.Eor_Loan_Out_Corp_Id = eocs.Eor_Loan_Out_Corp_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp_State eocs
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp eocc ON eocc.Eor_Loan_Out_Corp_Id = eocs.Eor_Loan_Out_Corp_Id
 	  INNER JOIN dbo.corp co ON co.TAX_ID_NUMBER  = Concat(Substring(eocc.Fed_Id, 0, 3), '-', Substring(eocc.Fed_Id, 3, Len(eocc.Fed_Id))) 
 WHERE  eocs.Status = 'ACT' 
 
