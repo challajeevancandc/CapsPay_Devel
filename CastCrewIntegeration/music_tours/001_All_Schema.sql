@@ -1659,15 +1659,15 @@ SET ANSI_PADDING OFF
 GO
 
 
-ALTER TABLE CapsPay.Cl_Project_Location 
+ALTER TABLE Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project_Location 
 ADD Psd_Code VARCHAR(6), Psd_Rate DECIMAL(10, 4);
 
-ALTER TABLE CapsPay.Eo_Eor_Employee_Address 
+ALTER TABLE Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address 
 ADD Psd_Code VARCHAR(6), Psd_Rate DECIMAL(10, 4);
 
-ALTER TABLE CapsPay.Pr_Tax_Type 
+ALTER TABLE Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Tax_Type 
 ADD Psd_Code VARCHAR(6), Psd_Rate DECIMAL(10, 4);
 
-UPDATE CapsPay.Cl_Project
+UPDATE Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project
 SET Credit_Terms = NULL 
 WHERE Credit_Terms = ''

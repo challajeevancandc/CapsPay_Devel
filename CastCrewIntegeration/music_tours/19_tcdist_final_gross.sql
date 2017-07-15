@@ -49,13 +49,13 @@ SELECT t1.tc_row_number,
        0                                           AS in_use
  INTO   #zz_tcdist_gross
 FROM   dbo.timecard_final t1
-       INNER JOIN CapsPay.Tc_Timecard_Header tch ON t1.timecard_number = tch.Timecard_Header_Id
-       INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON t1.timecard_number = tch.Timecard_Header_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                                    AND tcg.Work_State = t1.work_state
                                                    AND t1.Occupation_Id = tcg.Occupation_Id
-       INNER JOIN CapsPay.Em_Occupation eo ON t1.Occupation_Id = eo.Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation eo ON t1.Occupation_Id = eo.Occupation_Id
                                               AND eo.Is_Deleted = 0
-       INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
                                                         AND hso.Is_Deleted = 0
        LEFT JOIN cc_pay_type_mapping t2 ON t2.pay_type = tcg.Pay_Type
        INNER JOIN cc_occ_code_mapping t3 ON t3.occ_code = hso.Occ_Code AND t3.caps_job_title = hso.Description

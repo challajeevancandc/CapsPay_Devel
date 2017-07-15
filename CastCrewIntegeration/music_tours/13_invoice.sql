@@ -32,12 +32,12 @@ SELECT tig.invoice_group_id,
        inv.invoice_num,
        Format(Sum(Ps.net_amount), 'N') AS Net_amount
 INTO   #tmp_ig_net_amount
-FROM   Capspay.Pr_Invoice_Group tig
-       INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = tig.invoice_group_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group tig
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv ON inv.invoice_group_id = tig.invoice_group_id
                                             AND inv.is_deleted = 0
-       INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Tig.invoice_group_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet ps ON Ps.invoice_group_id = Tig.invoice_group_id
                                              AND Ps.is_deleted = 0
-       LEFT OUTER JOIN Capspay.Ps_Payment pp ON Pp.pay_sheet_id = Ps.pay_sheet_id
+       LEFT OUTER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Payment pp ON Pp.pay_sheet_id = Ps.pay_sheet_id
                                                 AND Pp.is_deleted = 0
                                                 AND Pp.is_sep_expense = 1
                                                 AND Pp.amount >= 0
@@ -58,19 +58,19 @@ FROM   (
        SELECT Tig.invoice_group_id,
               inv.invoice_num,
               Tcg.g_gross AS Pay_amount
-       FROM   Capspay.Pr_Invoice_Group tig
-              INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
+       FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group tig
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
                                                    AND Inv.is_deleted = 0
-              INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
                                                   AND cp.Is_Deleted = 0
               INNER JOIN dbo.project t1 ON t1.project_number = cp.CC_Project
-              INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                                  AND cl.CC_ProdCo = t1.production_comp
-              INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
                                                 AND Pb.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
                                                            AND Tch.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                           AND Tcg.is_deleted = 0
        WHERE  tig.is_deleted = 0
               AND tig.eor_id = 3
@@ -82,20 +82,20 @@ FROM   (
        SELECT Tig.invoice_group_id,
               inv.invoice_num,
               Tce.expense_amount AS Expense_pay_amount
-       FROM   Capspay.Pr_Invoice_Group tig
-              INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
+       FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group tig
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
                                                    AND Inv.is_deleted = 0
-              INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
                                                   AND cp.Is_Deleted = 0
               INNER JOIN dbo.project t1 ON t1.project_number = cp.CC_Project
-              INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                                  AND cl.CC_ProdCo = t1.production_comp
-              INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
                                                 AND Pb.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
                                                            AND Tch.is_deleted = 0
                                                            AND Tch.timecard_type_id != 5
-              INNER JOIN Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
+              INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                    AND Tce.is_deleted = 0
        WHERE  tig.is_deleted = 0
               AND tig.eor_id = 3
@@ -107,20 +107,20 @@ FROM   (
         SELECT Tig.invoice_group_id,
                inv.invoice_num,
                Tco.other_pay_total_gross AS Other_pay_amount
-        FROM   Capspay.Pr_Invoice_Group tig
-               INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
+        FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group tig
+               INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
                                                     AND Inv.is_deleted = 0
-               INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
+               INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
                                                    AND cp.Is_Deleted = 0
                INNER JOIN dbo.project t1 ON t1.project_number = cp.CC_Project
-               INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+               INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                                   AND cl.CC_ProdCo = t1.production_comp
-               INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+               INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
                                                  AND Pb.is_deleted = 0
-               INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+               INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
                                                             AND Tch.is_deleted = 0
                                                             AND Tch.timecard_type_id != 5
-               INNER JOIN Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
+               INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                       AND Tco.is_deleted = 0
         WHERE  tig.is_deleted = 0
                AND tig.eor_id = 3
@@ -140,19 +140,19 @@ SELECT Tig.invoice_group_id,
        inv.invoice_num,
        Sum(Tcb.amount) AS Bill_amount
 INTO   #tmp_ig_billing
-FROM   Capspay.Pr_Invoice_Group tig
-       INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group tig
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
                                             AND Inv.is_deleted = 0
-       INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
                                            AND cp.Is_Deleted = 0
        INNER JOIN dbo.project t1 ON t1.project_number = cp.CC_Project
-       INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                           AND cl.CC_ProdCo = t1.production_comp
-       INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
                                          AND Pb.is_deleted = 0
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
                                                     AND Tch.is_deleted = 0
-       INNER JOIN Capspay.Vw_Timecard_Billing tcb ON Tcb.timecard_header_id = Tch.timecard_header_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Vw_Timecard_Billing tcb ON Tcb.timecard_header_id = Tch.timecard_header_id
                                                      AND Tcb.is_deleted = 0
 WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
@@ -170,21 +170,21 @@ SELECT Tig.invoice_group_id,
        inv.invoice_num,
        Sum(Tcf.fringe_amount) AS Fringe_amount
 INTO   #tmp_ig_fringes
-FROM   Capspay.Pr_Invoice_Group tig
-       INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group tig
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
                                             AND Inv.is_deleted = 0
-       INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
                                            AND cp.Is_Deleted = 0
        INNER JOIN dbo.project t1 ON t1.project_number = cp.CC_Project
-       INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                           AND cl.CC_ProdCo = t1.production_comp
-       INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
                                          AND Pb.is_deleted = 0
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON Tch.batch_id = Pb.batch_id
                                                     AND Tch.is_deleted = 0
-       INNER JOIN Capspay.Tc_Fringe tcf ON Tcf.timecard_header_id = Tch.timecard_header_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Fringe tcf ON Tcf.timecard_header_id = Tch.timecard_header_id
                                            AND Tcf.is_deleted = 0
-       INNER JOIN Capspay.Fr_Fringe_Line frl ON Frl.fr_fringe_line_id = Tcf.fr_fringe_line_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Fr_Fringe_Line frl ON Frl.fr_fringe_line_id = Tcf.fr_fringe_line_id
                                                 --AND Frl.is_deleted = 0
                                                 /*removed is_deleted=0, because used fringe lines deleted */
                                                 AND Frl.is_bill_to_client = 1
@@ -205,17 +205,17 @@ SELECT Tig.invoice_group_id,
        inv.invoice_num,
        Sum(Pb_billing.amount) AS Bill_amount
 INTO   #tmp_ig_fee
-FROM   Capspay.Pr_Invoice_Group tig
-       INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group tig
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Tig.invoice_group_id
                                             AND Inv.is_deleted = 0
-       INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
                                            AND cp.Is_Deleted = 0
        INNER JOIN dbo.project t1 ON t1.project_number = cp.CC_Project
-       INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                           AND cl.CC_ProdCo = t1.production_comp
-       INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
                                          AND Pb.is_deleted = 0
-       INNER JOIN Capspay.Pa_Batch_Billing pb_billing ON Pb_billing.batch_id = Pb.batch_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch_Billing pb_billing ON Pb_billing.batch_id = Pb.batch_id
                                                          AND Pb_billing.is_deleted = 0
 WHERE  tig.is_deleted = 0
        AND tig.eor_id = 3
@@ -239,15 +239,15 @@ SELECT DISTINCT Ig.invoice_group_id,
                       + Isnull(Igg.pay_amount, 0)
                       + Isnull(Fee_only_batches.bill_amount, 0), 2) AS Invoicetotal
 INTO   #tmp_inv_total
-FROM   Capspay.Pr_Invoice_Group Tig
-       INNER JOIN Capspay.Pr_Invoice_Group Ig ON Tig.invoice_group_id = Ig.invoice_group_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group Tig
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group Ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                  AND Ig.is_deleted = 0
-       INNER JOIN Capspay.Pr_Invoice Inv ON Inv.invoice_group_id = Ig.invoice_group_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice Inv ON Inv.invoice_group_id = Ig.invoice_group_id
                                             AND Inv.is_deleted = 0
-       INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Project_Id = tig.Project_Id
                                            AND cp.Is_Deleted = 0
        INNER JOIN dbo.project t1 ON t1.project_number = cp.CC_Project
-       INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.Client_Id = cp.Client_Id
                                           AND cl.CC_ProdCo = t1.production_comp
        LEFT OUTER JOIN #tmp_ig_net_amount Na ON Na.invoice_group_id = Tig.invoice_group_id
                                                 AND Na.invoice_num = Inv.invoice_num
@@ -307,86 +307,86 @@ SELECT DISTINCT inv.invoice_num                            AS INVOICE_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS SEPARATE_CHECKS,/*default values not given and found no clue, please provide info*/
        CONVERT(VARCHAR, NULL)                     AS SESSION_DATE,/*default values not given and found no clue, please provide info*/
        CONVERT(VARCHAR, NULL)                     AS INVOICE_MEMO,/*default values not given and found no clue, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS APPROVED_BY,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS DATE_APPROVED,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS TAX_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS PEN_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS WCI_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS WKD_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS GRN_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS FWC_SCHEDULE,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS EMPR_OF_RECORD,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS DONT_COMP_DEDS,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       CONVERT(VARCHAR, NULL)                     AS CHECK_DESC,/*default values not given,no relevant column in capspay, please provide info*/
-       CONVERT(VARCHAR, NULL)                     AS MARKET_TYPE,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       NULL                                       AS RUN_NUMBER,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       CONVERT(VARCHAR, NULL)                     AS PRODUCT_MASTER,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       CONVERT(VARCHAR, NULL)                     AS PRODUCT_ID,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       CONVERT(VARCHAR, NULL)                     AS POSTED_TO_AP,/*default values not given,no relevant column in capspay, please provide info- date column*/
-       CONVERT(VARCHAR, NULL)                     AS EXPORTED_TO_AP,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       CONVERT(VARCHAR, NULL)                     AS I_CMU_CMU_CMV_CMV_CMR,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       CONVERT(VARCHAR, NULL)                     AS I_CMU_CMU_CMV_CMV_NUM,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       CONVERT(VARCHAR, NULL)                     AS I_CMU_CMU_CYCL,/*default values not given,no relevant column in capspay, C&C column has all NULL values, leaving it as null for now.*/
-       CONVERT(VARCHAR, NULL)                     AS PO_NUMBER,/*I see only one value 2000466941 for distinct records, I did not find any data in Capspay relevant to this. Will this be hard coded for all?*/
+       CONVERT(VARCHAR, NULL)                     AS APPROVED_BY,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS DATE_APPROVED,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS TAX_SCHEDULE,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS PEN_SCHEDULE,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS WCI_SCHEDULE,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS WKD_SCHEDULE,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS GRN_SCHEDULE,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS FWC_SCHEDULE,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS EMPR_OF_RECORD,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS DONT_COMP_DEDS,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       CONVERT(VARCHAR, NULL)                     AS CHECK_DESC,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info*/
+       CONVERT(VARCHAR, NULL)                     AS MARKET_TYPE,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       NULL                                       AS RUN_NUMBER,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       CONVERT(VARCHAR, NULL)                     AS PRODUCT_MASTER,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       CONVERT(VARCHAR, NULL)                     AS PRODUCT_ID,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       CONVERT(VARCHAR, NULL)                     AS POSTED_TO_AP,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, please provide info- date column*/
+       CONVERT(VARCHAR, NULL)                     AS EXPORTED_TO_AP,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       CONVERT(VARCHAR, NULL)                     AS I_CMU_CMU_CMV_CMV_CMR,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       CONVERT(VARCHAR, NULL)                     AS I_CMU_CMU_CMV_CMV_NUM,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       CONVERT(VARCHAR, NULL)                     AS I_CMU_CMU_CYCL,/*default values not given,no relevant column in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay, C&C column has all NULL values, leaving it as null for now.*/
+       CONVERT(VARCHAR, NULL)                     AS PO_NUMBER,/*I see only one value 2000466941 for distinct records, I did not find any data in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay relevant to this. Will this be hard coded for all?*/
        CONVERT(VARCHAR, NULL)                     AS UNION_ID,/*I see C&C union_id column has all NULL values, if i map, it is going to have duplicate lines as it is 1-to-many. Please suggest. */
-       NULL                                       AS PR_COST_PERCENT,/*Found all null values in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS PEN_COST_PERCENT,/*Found all null values in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS HANDLING_PERCENT,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS HANDLING_FLAT,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS HOLD_CYCLE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+       NULL                                       AS PR_COST_PERCENT,/*Found all null values in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS PEN_COST_PERCENT,/*Found all null values in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS HANDLING_PERCENT,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS HANDLING_FLAT,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS HOLD_CYCLE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
        CONVERT(VARCHAR, NULL)                     AS FAX_RTN_RECEIPT,/*CLOB type data, did not find data for this column in C&C table*/
-       NULL                                       AS MASTER_INVOICE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+       NULL                                       AS MASTER_INVOICE,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
        Upper(Format(invg.pay_date, 'MM/dd/yyyy'))    AS INVOICE_DUE_DATE,
        Upper(Format(invg.pay_date, 'MM/dd/yyyy'))    AS CHECKS_DUE_DATE,
-       NULL                                       AS USE_WEEKS_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS OLD_ESTIMATE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS CLIENT_JOB_NUM,/*Found all null values for distinct records in C&C table, relevant column found in Capspay is - Client_Prod_Job_Num_Id of pa_batch*/
-       CONVERT(VARCHAR, NULL)                     AS DATE_OF_PRINTING,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS CLIENT_PRINT_DT,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS I_CMU2_CMU_CMV_CMV_CMR,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS I_CMU2_CMU_CMV_CMV_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS I_CMU2_CMU_CYCL,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS DIVISION_CODE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS SHOW_NUMBER,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS SHOW_NAME,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS SHOW_DATE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS SHOW_TIMES,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS UNION_OFFICE_CTY,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS UNION_OFFICE_ST,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS ESTIMATE_NUMBER,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS USE_WEEKS_NUM2,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       NULL                                       AS SHOW_NUMBER2,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS SEASON_CODE,/*No relevant column found in Capspay. No default Value provided.*/
-       CONVERT(VARCHAR, NULL)                     AS ALT_CLNT_NAME,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+       NULL                                       AS USE_WEEKS_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS OLD_ESTIMATE_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS CLIENT_JOB_NUM,/*Found all null values for distinct records in C&C table, relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay is - Client_Prod_Job_Num_Id of pa_batch*/
+       CONVERT(VARCHAR, NULL)                     AS DATE_OF_PRINTING,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS CLIENT_PRINT_DT,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS I_CMU2_CMU_CMV_CMV_CMR,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS I_CMU2_CMU_CMV_CMV_NUM,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS I_CMU2_CMU_CYCL,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS DIVISION_CODE,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS SHOW_NUMBER,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS SHOW_NAME,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS SHOW_DATE,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS SHOW_TIMES,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS UNION_OFFICE_CTY,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS UNION_OFFICE_ST,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS ESTIMATE_NUMBER,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS USE_WEEKS_NUM2,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       NULL                                       AS SHOW_NUMBER2,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS SEASON_CODE,/*No relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay. No default Value provided.*/
+       CONVERT(VARCHAR, NULL)                     AS ALT_CLNT_NAME,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
        CONVERT(VARCHAR, NULL)                     AS PROCESS_OFFICE,/*Office_Abrev(Length - varchar(10)) or Addr_State(Length - varchar(15))*/
-       CONVERT(VARCHAR, NULL)                     AS ON_SITE_CHECKS,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS ON_SITE_CHECKS,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
        CONVERT(VARCHAR, NULL)                     AS WRK_SUB_DIV_TYPE,
-       /*Found 'PSD' and null as values for distinct records in C&C table, no relevant column found in Capspay. Should it be hard coded for all records.? Please confirm. */
+       /*Found 'PSD' and null as values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay. Should it be hard coded for all records.? Please confirm. */
        CONVERT(VARCHAR, NULL)                     AS WRK_SUB_DIV_CODE,
-       /*Found '700102', '510101' and null as values for distinct records in C&C table, no relevant column found in Capspay. On what basis we need to update this column data ? Please confirm.*/
-       NULL                                       AS RELATED_INVOICE,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS OFF_CYCLE_ACH,/*Found all null values for distinct records in C&C table, no relevant column found in Capspay.*/
-       CONVERT(VARCHAR, NULL)                     AS SPECIAL_OPTIONS,/*No relevant column found in Capspay. No default Value provided. Please provide info.*/
+       /*Found '700102', '510101' and null as values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay. On what basis we need to update this column data ? Please confirm.*/
+       NULL                                       AS RELATED_INVOICE,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS OFF_CYCLE_ACH,/*Found all null values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.*/
+       CONVERT(VARCHAR, NULL)                     AS SPECIAL_OPTIONS,/*No relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay. No default Value provided. Please provide info.*/
        'caps'                                     AS ENTERED_BY_USER,
        Upper(Format(inv.updated_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
        Upper(Format(inv.updated_on, 'hh:mm'))     AS TIME_ENTERED,
        0                                          AS IN_USE,
        invg.invoice_group_id                      AS Invoice_Group_Id
 INTO   #tmp_inv
-FROM   Capspay.Pr_Invoice inv
-       JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = inv.invoice_group_id
                                              AND invg.is_deleted = 0
 
-       INNER JOIN Capspay.Cl_Client cc ON cc.client_id = invg.client_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cc ON cc.client_id = invg.client_id
                                           AND cc.is_deleted = 0
-       INNER JOIN Capspay.Cl_Project cp ON cp.project_id = invg.project_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.project_id = invg.project_id
                                            AND cp.is_deleted = 0
 
 	   INNER JOIN dbo.project t1 ON t1.project_number = cp.CC_Project AND t1.production_comp = cc.CC_ProdCo
-       --INNER JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = invg.Eor_Id AND eor.Is_Deleted = 0
-       INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+       --INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Aa_Eor eor ON eor.Eor_Id = invg.Eor_Id AND eor.Is_Deleted = 0
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                          AND pb.is_deleted = 0
-       INNER JOIN Capspay.Ax_Office ofc ON ofc.office_id = invg.office_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ax_Office ofc ON ofc.office_id = invg.office_id
                                            AND ofc.is_deleted = 0
        LEFT JOIN #tmp_inv_total invt ON invt.invoice_group_id = invg.invoice_group_id
                                         AND invt.invoice_num = inv.invoice_num
@@ -399,19 +399,19 @@ WHERE  cc.eor_id = 3
 --UPDATE #tmp_inv
 --SET    combine_checks = (SELECT iif(COUNT(inv.invoice_num) > 1, 'Y', 'N') AS isCombined
 --                         FROM   #tmp_inv tmp
---                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = tmp.invoice_group_id
+--                         JOIN   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv ON inv.invoice_group_id = tmp.invoice_group_id
 --                                                          AND inv.is_deleted = 0); 
 -- WEEK_ENDING_DATE
 SELECT inv.invoice_group_id,
        inv.invoice_num,
        Max(tcg.work_start_date) AS work_start_date
 INTO   #tmp_inv_max_work_date
-FROM   Capspay.Pr_Invoice inv
-       INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                          AND pb.is_deleted = 0
-       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                     AND tch.is_deleted = 0
-       INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                    AND tcg.is_deleted = 0
        INNER JOIN #tmp_inv tinv ON tinv.invoice_group_id = inv.invoice_group_id
                                    AND tinv.invoice_number = inv.invoice_num
@@ -437,12 +437,12 @@ FROM   #tmp_inv t_inv
                     END AS week_ending_date,
                     inv.invoice_group_id,
                     inv.invoice_num
-             FROM   Capspay.Pr_Invoice inv
-                    INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+             FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice inv
+                    INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                                       AND pb.is_deleted = 0
-                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                    INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                  AND tch.is_deleted = 0
-                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                    INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     INNER JOIN #tmp_inv tinv ON tinv.invoice_group_id = inv.invoice_group_id
                                                 AND tinv.invoice_number = inv.invoice_num

@@ -12,7 +12,7 @@ SELECT fee.Timecard_Header_Id,
        Sum(Amount_Billed_On) AS Amount_Billed_On,
        Sum(Amount)           AS amount
 INTO   #zz_tc_timecard_billing_fee
-FROM   CapsPay.Tc_Timecard_Billing_Fee fee
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Billing_Fee fee
        INNER JOIN (SELECT DISTINCT timecard_number FROM dbo.timecard_final) t1 ON t1.timecard_number = fee.Timecard_Header_Id
 WHERE  fee.Is_Deleted = 0 AND fee.Amount != 0 -- AND fee.Timecard_Header_Id  = 4160897
 GROUP  BY fee.Timecard_Header_Id,
@@ -29,7 +29,7 @@ SELECT MAX(t1.tc_row_number)       AS tcRowNumber,
 	  MAX(fee.Amount)                   AS correct_fee
 INTO   #tmp_billing_fee
 FROM   #zz_tc_timecard_billing_fee fee
-       INNER JOIN CapsPay.Cf_Fee_Type pt ON pt.Fee_Type_Id = fee.Fee_Type_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cf_Fee_Type pt ON pt.Fee_Type_Id = fee.Fee_Type_Id
                                             AND pt.Is_Deleted = 0
        INNER JOIN dbo.timecard_final t1 ON t1.timecard_number = fee.Timecard_Header_Id
 GROUP BY fee.Timecard_Header_Id, fee.Fee_Type_Id, pt.Fee_Type
@@ -121,13 +121,13 @@ SELECT DISTINCT t1.tcRowNumber                             AS timecard_number,
                 0                                          AS in_use
 FROM   #tmp_billing_fee t1
        INNER JOIN dbo.timecard_final t2 ON t2.tc_row_number = t1.tcRowNumber
-       INNER JOIN CapsPay.Cf_Fee_Type pt ON pt.Fee_Type_Id = t1.Fee_Type_Id
-       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t1.timecardHeaderId
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cf_Fee_Type pt ON pt.Fee_Type_Id = t1.Fee_Type_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = t1.timecardHeaderId
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
        INNER JOIN dbo.cc_handling_fee_mapping tmap ON tmap.fee_code = pt.Fee_Type
-       INNER JOIN CapsPay.Em_Occupation eo ON eo.Occupation_Id = t2.Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation eo ON eo.Occupation_Id = t2.Occupation_Id
                                               AND eo.Is_Deleted = 0
-       INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = eo.Schedule_Occupation_Id
                                                         AND hso.Is_Deleted = 0
        INNER JOIN dbo.cc_occ_code_mapping omap ON omap.occ_code = hso.Occ_Code
                                                   AND omap.caps_job_title = hso.Description

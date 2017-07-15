@@ -59,9 +59,9 @@ SELECT
        UPPER(FORMAT(eop.Created_On, 'MM/dd/yyyy'))     AS DATE_ENTERED,
 	  UPPER(FORMAT(eop.Created_On, 'hh:mm'))           AS TIME_ENTERED, 
        0 AS IN_USE
-FROM CapsPay.Eo_Eor_Employee_Master emast
-INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id 
-INNER JOIN CapsPay.Eo_Eor_Employee_Payment eop ON eop.Eor_Employee_Id = eo.Eor_Employee_Id
+FROM Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master emast
+INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = emast.Eor_Employee_Master_Id 
+INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Payment eop ON eop.Eor_Employee_Id = eo.Eor_Employee_Id
 INNER JOIN dbo.employee emp ON emast.SSN = REPLACE(emp.ssn, '-', '')
 WHERE emast.Is_Deleted = 0
 AND eo.Is_Deleted = 0

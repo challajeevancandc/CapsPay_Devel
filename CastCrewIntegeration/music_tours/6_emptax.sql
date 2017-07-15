@@ -16,14 +16,14 @@ IF Object_id('tempdb..#zz_employee_state_w4') IS NOT NULL
 
 SELECT eos.*
 INTO   #zz_employee_state_w4
-FROM   CapsPay.Eo_Eor_Employee_W4_State eos
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_W4_State eos
        INNER JOIN SymmetryTaxes.dbo.#zz_symmetry_defualts t1 ON eos.State = t1.stateabbrev
                                                                 AND eos.Internal_Param_Name = t1.internalparmname
 WHERE  eos.Is_Deleted = 0
        AND Year(eos.Created_On) > 2014
        AND t1.defaultvalue != eos.Value
        AND eos.Effective_Date = (SELECT TOP(1) t2.Effective_Date
-                                 FROM   CapsPay.Eo_Eor_Employee_W4_State t2
+                                 FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_W4_State t2
                                  WHERE  t2.Is_Deleted = 0
                                         AND t2.Eor_Employee_Id = eos.Eor_Employee_Id
                                         AND t2.State = eos.State
@@ -88,10 +88,10 @@ SELECT DISTINCT eo.Eor_Employee_Id,
                 NULL                                       AS in_use
 INTO   #zz_emp_tax
 FROM   #zz_employee_state_w4_final t1
-       INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = t1.Eor_Employee_Id
-       INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = t1.Eor_Employee_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
        INNER JOIN dbo.employee emp ON Replace(emp.SSN, '-', '') = em.SSN
-       INNER JOIN CapsPay.Eo_Eor_Employee_W4_Fed fed ON fed.Eor_Employee_Id = eo.Eor_Employee_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_W4_Fed fed ON fed.Eor_Employee_Id = eo.Eor_Employee_Id
                                                         AND fed.Is_Deleted = 0
                                                         AND fed.Is_Latest = 1
 WHERE  eo.Is_Deleted = 0

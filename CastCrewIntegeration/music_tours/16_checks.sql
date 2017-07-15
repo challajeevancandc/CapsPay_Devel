@@ -91,33 +91,33 @@ SELECT DISTINCT ps.pay_sheet_id,
                 Upper(Format(pp.created_on, 'MM/dd/yyyy')) AS DATE_ENTERED,
                 Upper(Format(pp.created_on, 'hh:mm')) AS TIME_ENTERED
 INTO   #tmp_checks
-FROM   Capspay.Ps_Payment pp
-       JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Payment pp
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
                                        AND ps.is_deleted = 0
                                        AND pp.Is_Deleted = 0
-       JOIN Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                              AND invg.is_deleted = 0
                                              AND invg.Is_Sent_To_Accounting = 1
                                              -- AND invg.Client_Id = 9040
                                              AND Year(invg.Pay_Date) = 2017
-       JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
                                            AND emp.is_deleted = 0
-       JOIN Capspay.Eo_Eor_Employee_Master empm ON empm.eor_employee_master_id = emp.eor_employee_master_id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master empm ON empm.eor_employee_master_id = emp.eor_employee_master_id
                                                    AND empm.is_deleted = 0
        INNER JOIN dbo.employee e1 ON Replace(e1.ssn, '-', '') = empm.SSN
-       LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
                                                      AND loc.is_deleted = 0
-       LEFT JOIN Capspay.Eo_Eor_Employee_Address emp_res_addr ON emp_res_addr.eor_employee_address_id = ps.eor_employee_address_res_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address emp_res_addr ON emp_res_addr.eor_employee_address_id = ps.eor_employee_address_res_id
                                                                  AND emp_res_addr.is_deleted = 0
-       LEFT JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_W4_Fed w4fed ON w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
                                                          AND w4fed.is_deleted = 0
-       LEFT JOIN CapsPay.Ps_Payment ppvr ON ppvr.Ps_Payment_Id = pp.Ps_Payment_Reissue_From_Id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Payment ppvr ON ppvr.Ps_Payment_Id = pp.Ps_Payment_Reissue_From_Id
                                             AND ppvr.Payment_Status = 'V'
                                             AND ppvr.Is_Deleted = 0
        LEFT JOIN (SELECT DISTINCT addr.city,
                                   c.abbreviation
-                  FROM   Capspay.Eo_Eor_Employee_Address addr
-                         LEFT JOIN Capspay.Su_Location loc ON loc.city = addr.city
+                  FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address addr
+                         LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Su_Location loc ON loc.city = addr.city
                                                               AND loc.is_deleted = 0
                          LEFT JOIN Cities c ON addr.city = c.NAME
                   WHERE  c.abbreviation IS NOT NULL
@@ -125,8 +125,8 @@ FROM   Capspay.Ps_Payment pp
                   UNION ALL
                   SELECT DISTINCT addr.city,
                                   LEFT(loc.loc_code, 2)
-                  FROM   Capspay.Eo_Eor_Employee_Address addr
-                         LEFT JOIN Capspay.Su_Location loc ON loc.city = addr.city
+                  FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Address addr
+                         LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Su_Location loc ON loc.city = addr.city
                                                               AND loc.is_deleted = 0
                          LEFT JOIN Cities c ON addr.city = c.NAME
                   WHERE  c.abbreviation IS NULL
@@ -140,8 +140,8 @@ FROM   #tmp_checks tmp
                     + Sum(tch.Total_Expenses)
                     + Sum(tch.Total_Otherpay) AS gross,
                     ps.Pay_Sheet_Id
-             FROM   Capspay.Tc_Timecard_Header tch
-                    JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+             FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
+                    JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
              WHERE  tch.is_deleted = 0
              GROUP  BY ps.Pay_Sheet_Id) a ON tmp.Pay_Sheet_Id = a.Pay_Sheet_Id;
@@ -330,7 +330,7 @@ SELECT t2.check_sequence AS check_sequence,
        0 AS in_use
 FROM   #tmp_checks t1
        INNER JOIN dbo.checks t2 ON t1.check_number = t2.check_number
-       INNER JOIN CapsPay.Ps_Payment pm ON pm.Pay_Sheet_Id = t1.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Payment pm ON pm.Pay_Sheet_Id = t1.Pay_Sheet_Id
 WHERE  pm.Is_Deleted = 0
        AND pm.Payment_Type = 'D'; 
 

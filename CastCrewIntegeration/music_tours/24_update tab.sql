@@ -39,9 +39,9 @@ IF Object_id('tempdb..#zz_ct_w4') IS NOT NULL
 SELECT DISTINCT w4.ssn, wstate.Value 
 INTO #zz_ct_w4
 FROM dbo.w4
-INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.SSN = REPLACE(w4.ssn, '-', '')
-INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = em.Eor_Employee_Master_Id
-INNER JOIN CapsPay.Eo_Eor_Employee_W4_State wstate ON wstate.Eor_Employee_Id = eo.Eor_Employee_Id
+INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master em ON em.SSN = REPLACE(w4.ssn, '-', '')
+INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Master_Id = em.Eor_Employee_Master_Id
+INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_W4_State wstate ON wstate.Eor_Employee_Id = eo.Eor_Employee_Id
 WHERE em.Is_Deleted = 0 AND eo.Is_Deleted = 0 
 AND wstate.Is_Deleted = 0
 AND eo.Eor_Id = 3

@@ -45,12 +45,12 @@ SELECT DISTINCT NULL                                               production_co
                     Partition BY cl.cc_prodco, cp.CC_Project
                     ORDER BY date_entered DESC, time_entered DESC) AS rowid
 INTO   #zz_unionagr
-FROM   Capspay.Cl_Client_Contract cl_cont
-       JOIN Capspay.Cl_Client cl ON cl.client_id = cl_cont.client_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client_Contract cl_cont
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Client cl ON cl.client_id = cl_cont.client_id
                                     AND cl.is_deleted = 0
-       INNER JOIN CapsPay.Cl_Project cp ON cp.Client_Id = cl.Client_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project cp ON cp.Client_Id = cl.Client_Id
                                            AND cp.Is_Deleted = 0
-       LEFT JOIN CapsPay.Hg_Union_Contract uncont ON uncont.Contract_Id = cl_cont.Contract_Id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Hg_Union_Contract uncont ON uncont.Contract_Id = cl_cont.Contract_Id
                                                      AND uncont.Is_Deleted = 0
        INNER JOIN dbo.project t1 ON cl.CC_ProdCo = t1.production_comp
                                     AND cp.CC_Project = t1.project_number

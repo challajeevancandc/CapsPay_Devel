@@ -49,17 +49,17 @@ SELECT empl.SSN                                         AS ssn,
        0                                                AS in_use
 	  
 INTO   #zz_garish
-FROM   CapsPay.Eo_Eor_Employee_Master empm
-       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master empm
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
                                            AND emp.Is_Deleted = 0
        JOIN dbo.employee empl ON Replace(empl.SSN, '-', '') = empm.SSN
-       JOIN CapsPay.Eo_Eor_Employee_Garnishment garn ON garn.Eor_Employee_Id = emp.Eor_Employee_Id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Garnishment garn ON garn.Eor_Employee_Id = emp.Eor_Employee_Id
                                                         AND garn.Is_Deleted = 0
                                                         AND garn.Pay_Cycle = emp.Pay_Frequency
-       JOIN CapsPay.Pr_Garnishment_Type pt ON pt.Garnishment_Type_Id = garn.Garnishment_Type_Id
-       LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Garnishment_Type pt ON pt.Garnishment_Type_Id = garn.Garnishment_Type_Id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
                                                      AND loc.Is_Deleted = 0
-       LEFT JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id = garn.Updated_By
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Sys_Security_User usr ON usr.Security_User_Id = garn.Updated_By
 -- WHERE  garn.Is_Active = 1
 ORDER  BY ssn;
 

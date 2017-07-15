@@ -45,14 +45,14 @@ IF Object_id('tempdb..#zz_reverses') IS NOT NULL
 
 SELECT DISTINCT tch.Timecard_Header_Id
 INTO   #tmp_all_tc
-FROM   CapsPay.Tc_Timecard_Header tch
-       INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
        INNER JOIN dbo.batch b ON b.batch_number = pb.Batch_Id
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-       INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
-       INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
        INNER JOIN Dbo.Employee em ON Replace(em.ssn, '-', '') = emast.ssn
-       LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eoc ON eoc.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp eoc ON eoc.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id
                                                      AND eoc.Is_Deleted = 0
        INNER JOIN dbo.invoice inv ON inv.invoice_number = b.invoice_number
 WHERE  pb.Is_Deleted = 0
@@ -63,9 +63,9 @@ SELECT tch.Timecard_Header_Id,
        COALESCE(tcg.Occupation_Id, tch.Occupation_Id) AS occupation_id,
        Sum(tcg.G_Gross) AS gross
 INTO   #zz_timecard_gross
-FROM   CapsPay.Tc_Timecard_Header tch
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
        INNER JOIN #tmp_all_tc t1 ON t1.Timecard_Header_Id = tch.Timecard_Header_Id
-       JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                              AND tcg.Is_Deleted = 0
 WHERE  tch.Is_Deleted = 0
 GROUP  BY tch.Timecard_Header_Id,
@@ -152,33 +152,33 @@ SELECT DISTINCT tch.Timecard_Header_Id AS timecard_number,
                 occ.Occupation_Id AS Occupation_Id,
                 tgross.gross actual_gross
 INTO   #zz_timecard
-FROM   CapsPay.Tc_Timecard_Header tch
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
        INNER JOIN #tmp_all_tc tch1 ON tch1.Timecard_Header_Id = tch.Timecard_Header_Id
-       INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
                                          AND pb.Is_Deleted = 0
        INNER JOIN dbo.batch b ON b.batch_number = pb.Batch_Id
-       INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
                                                 AND tch.Is_Deleted = 0
-       INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                                                  AND ig.Is_Deleted = 0
                                                  AND ig.Is_Sent_To_Accounting = 1
                                                  -- AND ig.Client_Id = 9040 
                                                  AND Year(b.pay_date) = 2017
-       INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
                                                 AND eo.Is_Deleted = 0
-       INNER JOIN CapsPay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Employee_Master emast ON emast.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
                                                           AND emast.Is_Deleted = 0
        INNER JOIN checks_final c ON c.pay_sheet_id = sheet.Pay_Sheet_Id
                                     AND c.check_number = sheet.Check_Number
        INNER JOIN dbo.employee em ON Replace(em.ssn, '-', '') = emast.SSN
-       LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eoc ON eoc.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id
+       LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Eo_Eor_Loan_Out_Corp eoc ON eoc.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id
                                                      AND eoc.Is_Deleted = 0
        INNER JOIN dbo.invoice inv ON inv.invoice_number = b.invoice_number
        -- CONCAT('9', RIGHT(b.invoice_number, 7))
-       INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-       INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
-       INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = cpl.Location_Id
-       INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Cl_Project_Location cpl ON cpl.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Su_Location loc ON loc.Location_Id = cpl.Location_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Em_Occupation occ ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)
                                                AND occ.Is_Deleted = 0
        INNER JOIN #zz_timecard_gross tgross ON tgross.Timecard_Header_Id = tcg.Timecard_Header_Id
                                                AND tgross.occupation_id = occ.Occupation_Id
@@ -364,18 +364,18 @@ SELECT DISTINCT tchf.tc_row_number,
                 pb.Batch_Id,
                 pb.Batch_Type
 INTO   #tmp_adjustments
-FROM   CapsPay.Tc_Timecard_Header tch
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
        INNER JOIN dbo.timecard_final tchf ON tchf.timecard_number = tch.Timecard_Header_Id
-       INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
        LEFT JOIN (SELECT tch.Timecard_Header_Adjusted_From_Id,
                          tch.Timecard_Header_Id,
                          tchf.tc_row_number,
                          tchf.work_state,
                          tchf.work_country,
                          tchf.Occupation_Id
-                  FROM   CapsPay.Tc_Timecard_Header tch
+                  FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
                          INNER JOIN dbo.timecard_final tchf ON tchf.timecard_number = tch.Timecard_Header_Id
-                         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                         LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                   WHERE  tch.Is_Deleted = 0
                          AND tch.Total_Gross > 0) tchreplaced_by ON tchreplaced_by.Timecard_Header_Adjusted_From_Id = tch.Timecard_Header_Id
                                                                     AND tchreplaced_by.Occupation_Id = tchf.Occupation_Id
@@ -387,9 +387,9 @@ FROM   CapsPay.Tc_Timecard_Header tch
                           tchf.work_state,
                           tchf.work_country,
                           tchf.Occupation_Id
-                   FROM   CapsPay.Tc_Timecard_Header tch
+                   FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
                           INNER JOIN dbo.timecard_final tchf ON tchf.timecard_number = tch.Timecard_Header_Id
-                          LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                          LEFT JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                    WHERE  tch.Is_Deleted = 0
                           AND tch.Total_Gross < 0) tchreversed_by ON tchreversed_by.Timecard_Header_Adjusted_From_Id = tch.Timecard_Header_Id
                                                                      AND tchreversed_by.Occupation_Id = tchf.Occupation_Id

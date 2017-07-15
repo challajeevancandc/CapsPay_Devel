@@ -11,7 +11,7 @@ SELECT batch_id                                   AS BATCH_NUMBER,
        loc.country                                AS WORK_COUNTRY,
        loc.state                                  AS WORK_STATE,
        CONVERT(VARCHAR, NULL)                     AS WORK_COUNTY,
-	  COALESCE(c.abbreviation, 'XX')  AS WORK_CITY,/*work city in cnc tables have abbreviation where as capspay has full name of the city, currently making it null until further clarification*/
+	  COALESCE(c.abbreviation, 'XX')  AS WORK_CITY,/*work city in cnc tables have abbreviation where as Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay has full name of the city, currently making it null until further clarification*/
        'S'                                        AS ON_LOCATION,/*Required Column - Hard coded as 'S' for Music tours*/
        Upper(Format(invg.pay_date, 'MM/dd/yyyy')) AS PAY_DATE,
        Year(invg.pay_date)                        AS PAY_YEAR,
@@ -34,11 +34,11 @@ SELECT batch_id                                   AS BATCH_NUMBER,
        CONVERT(VARCHAR, NULL)                     AS USAGE_TYPE,/*Found all NULL in C&C table, No default value is given in Provided Excel, For now leaving as NULL*/
        NULL                                       AS USAGE_NUMBER,/*Found all NULL in C&C table, No default value is given in Provided Excel, For now leaving as NULL*/
        CONVERT(VARCHAR, NULL)                     AS DATES_WORKED,/**/
-       'N'                                        AS ON_PRODUCTION,/*Required Column - No relevant column found in Capspay- Loading Default, as per the excel sheet*/
+       'N'                                        AS ON_PRODUCTION,/*Required Column - No relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay- Loading Default, as per the excel sheet*/
        CONVERT(VARCHAR, NULL)                     AS PAY_FREQUENCY,/*Please confirm how to get payFrequency at batch_level*/
-       'N'                                        AS PENSION_ONLY,/*Required Column - No relevant column found in Capspay- Loading Default, as per the excel sheet*/
-       'N'                                        AS USE_RESIDENT,/*Required Column - No relevant column found in Capspay- Loading Default, as per the excel sheet*/
-       'N'                                        AS ON_CAMERA,/*Required Column - No relevant column found in Capspay- Loading Default, as per the excel sheet*/
+       'N'                                        AS PENSION_ONLY,/*Required Column - No relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay- Loading Default, as per the excel sheet*/
+       'N'                                        AS USE_RESIDENT,/*Required Column - No relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay- Loading Default, as per the excel sheet*/
+       'N'                                        AS ON_CAMERA,/*Required Column - No relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay- Loading Default, as per the excel sheet*/
        NULL                                       AS EXPECT_TIMECARDS,/*no relevant column found, No default value is given in Provided Excel, For now leaving as NULL*/
        NULL                                       AS ACCEPT_TIMECARDS,/*no relevant column found, No default value is given in Provided Excel, For now leaving as NULL*/
        CONVERT(VARCHAR, NULL)                     AS SEPARATE_CHECKS,/*no relevant column found, No default value is given in Provided Excel, For now leaving as NULL*/
@@ -49,14 +49,14 @@ SELECT batch_id                                   AS BATCH_NUMBER,
        END                                        AS APPROVED,/*Required Column -  Assigning 'A' for 'Approved', 'Invoiced', 'Invoiced-cp', 'Pre-Invoiced', 'Sent', 'Sent to GL' batch status*/
        CONVERT(VARCHAR, NULL)                     AS APPROVED_BY,/*no relevant column found, For now leaving as NULL*/
        CONVERT(VARCHAR, NULL)                     AS DATE_APPROVED,/*no relevant column found, For now leaving as NULL*/
-       'N'                                        AS EMPR_PAYS_PEN,/*Required Column - No relevant column found in Capspay- Loading Default, as per the excel sheet*/
+       'N'                                        AS EMPR_PAYS_PEN,/*Required Column - No relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay- Loading Default, as per the excel sheet*/
         0                                       AS ERROR_COUNT,
        CONVERT(VARCHAR, NULL)                     AS ERROR_MESSAGE,/*No data Found in C&C table, No default value is given in Provided Excel, For now leaving as NULL*/
        CONVERT(VARCHAR, NULL)                     AS DESCRIPTION,/*Found all NULL in C&C table, For now leaving as NULL*/
        pb.batch_description                       AS TC_DESCRIPTION,
        NULL                                       AS AFM_CONTRACT_ID,/*Found all NULL in C&C table, No default value is given in Provided Excel, For now leaving as NULL*/
        CONVERT(VARCHAR, NULL)                     AS WRK_SUB_DIV_TYPE,
-       /*Found 'PSD' and null as values for distinct records in C&C table, no relevant column found in Capspay. Should it be hard coded for all records.? Please confirm. */
+       /*Found 'PSD' and null as values for distinct records in C&C table, no relevant column found in Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay. Should it be hard coded for all records.? Please confirm. */
        CONVERT(VARCHAR, NULL)                     AS WRK_SUB_DIV_CODE,/*No clue what this column is for, No default value is given in Provided Excel,  For now leaving as null*/
        'N'                                        AS SPECIAL_OPTIONS,/*Hard coded 'N' as found 'N' as Distinct value in C&C table*/
        'CAPS'                                     AS ENTRY_LOGIN_NAME,
@@ -64,15 +64,15 @@ SELECT batch_id                                   AS BATCH_NUMBER,
        Upper(Format(pb.created_on, 'hh:mm'))      AS TIME_ENTERED,
        0                                          AS IN_USE
 INTO   #tmp_batch
-FROM   CapsPay.Pa_Batch pb
-       INNER JOIN CapsPay.Pr_Invoice invc ON invc.invoice_id = pb.invoice_id
+FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pa_Batch pb
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice invc ON invc.invoice_id = pb.invoice_id
                                             AND invc.is_deleted = 0
-       INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = invc.invoice_group_id
+       INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Pr_Invoice_Group invg ON invg.invoice_group_id = invc.invoice_group_id
                                                   AND invg.is_deleted = 0										
 										
        INNER JOIN dbo.invoice t1 ON t1.invoice_number = -- Concat('9', RIGHT(invc.invoice_num, 7)) 
 	  invc.invoice_num
-       JOIN CapsPay.Su_Location loc ON loc.location_id = pb.location_id
+       JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Su_Location loc ON loc.location_id = pb.location_id
                                        AND loc.is_deleted = 0
 	  LEFT JOIN dbo.cities c ON c.name = loc.City AND c.STATE = loc.State
 
@@ -91,8 +91,8 @@ FROM   #tmp_batch t_bat
                       WHEN Datename(Dw, Max(tcg.work_start_date)) = 'Sunday' THEN Dateadd(Dd, -1, Max(tcg.work_start_date))
                     END AS week_ending_date,
                     tch.batch_id
-             FROM   Capspay.Tc_Timecard_Header tch
-                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+             FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
+                    INNER JOIN Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     INNER JOIN #tmp_batch tbat ON tbat.batch_number = tch.batch_id
 				
@@ -102,8 +102,8 @@ FROM   #tmp_batch t_bat
 --SELECT * FROM #tmp_batch
 --SELECT STUFF((SELECT DISTINCT
 --                     concat(';', MIN(tcd.g_date), ' - ', MAX(tcd.G_Date))
---              FROM   CapsPay.Tc_Timecard_Header tch
---              JOIN   CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+--              FROM   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Header tch
+--              JOIN   Caps_Pay_Payroll_Dev_Redesign_Patil.Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
 --                                                    AND tcd.is_deleted = 0
 --			WHERE tch.Batch_Id  = 249155
 --			--JOIN #tmp_batch tbatch ON tbatch.BATCH_NUMBER = tch.Batch_Id 							  
