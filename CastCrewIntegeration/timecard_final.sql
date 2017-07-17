@@ -72,6 +72,8 @@ GROUP  BY tch.Timecard_Header_Id,
           tcg.Work_State,
           COALESCE(tcg.Occupation_Id, tch.Occupation_Id);
 
+CREATE INDEX idx_#zz_timecard_gross ON #zz_timecard_gross (Timecard_Header_Id, occupation_id, Work_State)
+
 SELECT DISTINCT tch.Timecard_Header_Id AS timecard_number,
                 NULL AS htg_timecard_num,
                 'A' AS verify_flag,

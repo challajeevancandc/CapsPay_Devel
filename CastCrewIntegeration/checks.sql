@@ -10,11 +10,13 @@ TRUNCATE TABLE checks_final;
 SELECT DISTINCT ps.pay_sheet_id,
                 NULL AS CL_EMPLOYER_ID,
                 'PAI' AS PAYROLL_COMPANY,
-                'PAI' AS BANK_CODE,
+                'PAIB' AS BANK_CODE,
                 -- CONCAT(LEFT(ps.check_number, 1), RIGHT(ps.check_number, 7)) AS check_number,
 			 ps.check_number,
                 e1.ssn AS SSN,
-                loc.fed_id AS TAX_ID_NUMBER,
+                CASE WHEN COALESCE(loc.fed_id, '') != '' THEN 
+				CONCAT(SUBSTRING(loc.Fed_Id, 0, 3), '-',  SUBSTRING(loc.Fed_Id, 3, LEN(loc.Fed_Id)))
+			 ELSE NULL END AS TAX_ID_NUMBER,
                 ps.payee AS NAME,
                 CONVERT(DECIMAL(13,2),NULL) AS GROSS,
                 ps.net_amount AS NET,
@@ -100,6 +102,7 @@ FROM   Capspay.Ps_Payment pp
                                              AND invg.Is_Sent_To_Accounting = 1
                                              -- AND invg.Client_Id = 9040
                                              AND Year(invg.Pay_Date) = 2017
+									AND invg.Eor_Id = 3
        JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
                                            AND emp.is_deleted = 0
        JOIN Capspay.Eo_Eor_Employee_Master empm ON empm.eor_employee_master_id = emp.eor_employee_master_id
