@@ -33,7 +33,7 @@ SELECT t1.Cost_Group AS fringe_table_id,
        Upper(Format(t1.Updated_On, 'hh:mm')) AS time_entered,
        0 AS in_use
 FROM   CapsPay.Cc_Cost_Group t1
-WHERE  t1.Cost_Group_Id = 2452 
+-- WHERE  t1.Cost_Group_Id = 2452 
 
 IF OBJECT_ID('tempdb..#zz_cost_group_mapping') IS NOT NULL
     DROP TABLE #zz_cost_group_mapping

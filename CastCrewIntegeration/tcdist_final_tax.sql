@@ -47,6 +47,8 @@ WHERE  tax.Is_Deleted = 0
 ORDER  BY tax.Timecard_Header_Id,
           tax.Tax_Type_Id;
 
+CREATE INDEX idx_#tmp_eor_tax_state ON #tmp_eor_tax_state(timecardHeaderId, taxTypeId, Tax_Type);
+
 UPDATE #tmp_eor_tax_state
 SET    correct_tax = t.correct_tax + tax_amount_diff,
        correct_amount_calculated_on = t.correct_amount_calculated_on
@@ -106,6 +108,8 @@ WHERE  tax.Is_Deleted = 0
        AND tax.Is_Employee_Tax = 1       
 ORDER  BY tax.Timecard_Header_Id,
           tax.Tax_Type_Id;
+
+CREATE INDEX idx_#tmp_eor_tax_fed ON #tmp_eor_tax_fed(timecardHeaderId, taxTypeId, Tax_Type);
 
 UPDATE #tmp_eor_tax_fed
 SET    correct_tax = t.correct_tax + tax_amount_diff,
@@ -208,6 +212,9 @@ FROM   #zz_tc_timecard_billing_tax tax
 WHERE  COALESCE(tax.Work_State, '') = ''
 ORDER  BY tax.Timecard_Header_Id,
           tax.Tax_Type_Id;
+
+CREATE INDEX idx_#tmp_billing_tax_fed ON #tmp_billing_tax_fed(timecardHeaderId, taxTypeId, Tax_Type);
+CREATE INDEX idx_#tmp_billing_tax_state ON #tmp_billing_tax_state(timecardHeaderId, taxTypeId, Tax_Type);
 
 UPDATE #tmp_billing_tax_state
 SET    correct_amount_billed_on = t.correct_amount_billed_on

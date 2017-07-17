@@ -59,7 +59,7 @@ SELECT DISTINCT CASE
                 padd.psd_code AS HOME_SUB_DIV_COD,
                 'N' AS LOCK_OUT,-- Need to check 
                 CASE
-                  WHEN fed.filing_status = 1 OR ed.filing_status = 4
+                  WHEN fed.filing_status = 1 OR fed.filing_status = 4
                         OR fed.filing_status = 3 THEN 'S'
                   WHEN fed.filing_status = 2 THEN 'M'                  
                   ELSE 'S'

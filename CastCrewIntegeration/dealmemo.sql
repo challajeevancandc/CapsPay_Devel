@@ -135,8 +135,8 @@ SELECT DISTINCT emp.ssn,
                 NULL                                                             AS id_number,
                 NULL                                                             AS vcom_wbselement,
                 NULL                                                             AS vcom_costcenter,
-                NULL                                                             AS vcom_string1,
-                NULL                                                             AS vcom_string2,
+                'N'                                                             AS vcom_string1,
+                'N'                                                             AS vcom_string2,
                 NULL                                                             AS status_code,
                 NULL                                                             AS benefit_status,
                 NULL                                                             AS p45_job_name,
@@ -180,6 +180,8 @@ WHERE  cl.Is_Deleted = 0
        AND hso.Is_Deleted = 0
 	  AND cl.Eor_Id = 3
 	  AND eo.Eor_Id = 3
+       AND cp.CC_Project IS NOT NULL;
+
 	  --AND emp.ssn = '194-56-4616'
        -- AND Len(hso.Occ_Code) < 6
        -- AND Len(hso.Description) <= 40

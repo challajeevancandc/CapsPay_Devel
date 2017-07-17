@@ -31,6 +31,11 @@ UPDATE dbo.batch
 SET tc_description = REPLACE(tc_description, CHAR(10), ' ')
 
 
+UPDATE dbo.project
+SET title = REPLACE(title, '<', ' ');
+
+UPDATE dbo.project
+SET title = REPLACE(title, '>', ' ');
 
 IF Object_id('tempdb..#zz_ct_w4') IS NOT NULL
   DROP TABLE #zz_ct_w4;
