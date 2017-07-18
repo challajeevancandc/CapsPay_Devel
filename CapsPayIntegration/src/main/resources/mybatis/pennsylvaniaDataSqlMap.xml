@@ -68,7 +68,7 @@
 			UPDATE CapsPay.Eo_Eor_Employee_Address
 			SET    psd_code = #{eoraddr.psdCode},
 			       psd_rate = #{eoraddr.psdRate}
-			WHERE  Eor_Employee_Address_Id = #{eoraddr.projectLocationId}
+			WHERE  Eor_Employee_Address_Id = #{eoraddr.eorEmployeeAddressId}
 		</foreach>
 		</update>
 
