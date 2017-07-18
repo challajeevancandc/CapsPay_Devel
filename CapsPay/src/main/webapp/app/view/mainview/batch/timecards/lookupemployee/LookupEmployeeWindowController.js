@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 				unionLocalId : selectedRecord.get('unionLocalId'),
 				eorEmployeeId : selectedRecord.get('eorEmployeeId'),
 				timecardTypeId : selectedRecord.get('timecardTypeId'),
+				isSickTimeAccrual : selectedRecord.get('isSickTimeAccrual'),
 				timecardHeaderId : null,
 				checkMemo : ''
 			};
@@ -100,6 +101,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 								unionLocalId : selectedRecord.get('unionLocalId'),
 								eorEmployeeId : selectedRecord.get('eorEmployeeId'),
 								timecardTypeId : selectedRecord.get('timecardTypeId'),
+								isSickTimeAccrual : selectedRecord.get('isSickTimeAccrual'),
 								timecardHeaderId : null,
 								checkMemo : ''
 							};

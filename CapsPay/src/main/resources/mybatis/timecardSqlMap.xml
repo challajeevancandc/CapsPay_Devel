@@ -410,7 +410,8 @@
 			    temp.updateCount,
 			    temp.timecardTypeId,
 			    temp.payRate,
-			    temp.rateUnits
+			    temp.rateUnits,
+			    temp.isSickTimeAccrual
 		FROM    ( SELECT DISTINCT
 		                    projem.project_id AS projectId,
 		                    CASE WHEN projem.project_id = #{projectId} THEN 1
@@ -436,8 +437,11 @@
 						    unloc.union_local_id AS unionLocalId,
 			    			emem.Eor_Employee_Id AS eorEmployeeId,
 							projem.Update_Count AS updateCount,
-							sch.Timecard_Type_Id AS timecardTypeId
+							sch.Timecard_Type_Id AS timecardTypeId,
+							proj.Is_sick_time_accrual AS isSickTimeAccrual
 		          FROM      CapsPay.Em_Project_Employee projem WITH (NOLOCK) 
+		          			INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = projem.Project_Id
+																AND proj.Is_Deleted = 0
 		                    INNER JOIN CapsPay.Em_Employee emEm  WITH (NOLOCK) ON projem.employee_id = emEm.employee_id
 		                                                           AND emEm.is_deleted = 0
 		                    INNER JOIN CapsPay.Hg_Union_Contract uncon  WITH (NOLOCK) ON projem.union_contract_id = uncon.union_contract_id
@@ -488,8 +492,11 @@
 		        hso.schedule_occupation_id AS contractUnionScheduleOccupationId,
 			    unloc.union_local_id AS unionLocalId,
 			    emem.Eor_Employee_Id AS eorEmployeeId,
-			    sch.Timecard_Type_Id AS timecardTypeId
+			    sch.Timecard_Type_Id AS timecardTypeId,
+				proj.Is_Sick_Time_Accrual AS isSickTimeAccrual
 		FROM    Capspay.Em_Project_Employee projem WITH (NOLOCK) 
+				INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = projem.Project_Id 
+													AND proj.Is_Deleted = 0
 		        INNER JOIN Capspay.Em_Employee emem  WITH (NOLOCK) ON projem.employee_id = emem.employee_id
 		                                               AND emem.is_deleted = 0
 		        INNER JOIN Capspay.Hg_Union_Contract uncon  WITH (NOLOCK) ON projem.union_contract_id = uncon.union_contract_id

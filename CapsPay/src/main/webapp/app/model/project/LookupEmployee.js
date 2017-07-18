@@ -57,5 +57,8 @@ Ext.define('CapsPay.model.project.LookupEmployee', {
 	}, {
 		name : 'isDifferentProject',
 		type : 'int'
+	}, {
+		name : 'isSickTimeAccrual',
+		type : 'int'
 	}]
 });

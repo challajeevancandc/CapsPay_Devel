@@ -582,7 +582,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId, Integer timecardTypeId) throws Exception {
+	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId, Integer timecardTypeId, Integer isSickTimeAccrual) throws Exception {
 		logger.info("TimecardServiceImpl -> saveOrUpdateLookupEmployeeDetails");
 
 		TimecardHeader timecardHeader = new TimecardHeader();
@@ -624,6 +624,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardHeader.setEorEmployeeId(eorEmployeeId);
 		timecardHeader.setCalcError(0);
 		timecardHeader.setIsNoPension(0);
+		timecardHeader.setIsSickTimeAccrual(isSickTimeAccrual);
 		
 		if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
 			timecardHeader.setTimecardHeaderId(null);
