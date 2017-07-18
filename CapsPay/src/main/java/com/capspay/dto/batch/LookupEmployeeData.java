@@ -28,6 +28,7 @@ public class LookupEmployeeData implements Serializable {
 	private Integer eorEmployeeId;
 	private int updateCount;
 	private Integer timecardTypeId;
+	private Integer isSickTimeAccrual;
 	
 	// #1519: Show Project Employee Occupation Pay Rate and Rate Units in Project Employee Lookup search
 	private BigDecimal payRate;
@@ -202,6 +203,14 @@ public class LookupEmployeeData implements Serializable {
 	}
 
 	
+	public Integer getIsSickTimeAccrual() {
+		return isSickTimeAccrual;
+	}
+
+	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
+		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
 	public BigDecimal getPayrate() {
 		return payRate;
 	}

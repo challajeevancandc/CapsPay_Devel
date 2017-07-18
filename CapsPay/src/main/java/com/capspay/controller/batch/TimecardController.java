@@ -340,10 +340,10 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId, Integer timecardTypeId) throws Exception {
+	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId, Integer timecardTypeId, Integer isSickTimeAccrual) throws Exception {
 		logger.info("TimecardController -> saveOrUpdateLookupEmployeeDetails");
 		try {
-			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId, eorEmployeeId, timecardTypeId);
+			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId, eorEmployeeId, timecardTypeId, isSickTimeAccrual);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
