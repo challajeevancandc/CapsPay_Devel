@@ -83,7 +83,7 @@ AS
                  AND tch.timecard_type_id != 5
                  AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
-                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule)
+                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Active = 1 AND is_deleted = 0)
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
 
       INSERT INTO #zz_hourly_cards_list
@@ -142,7 +142,7 @@ AS
                  -- AND ig.idInvoice_group = 142266                 
                  AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
-                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule)
+                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Active = 1 AND is_deleted = 0)
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
 
       INSERT INTO #zz_hourly_cards_list
@@ -158,13 +158,15 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
-                   WHEN tch.rate_units = 'H'
-                         OR hso.description NOT LIKE '%EXEMPT%' THEN
+                   WHEN hso.description NOT LIKE '%EXEMPT%' AND ig.Eor_Id = 1 THEN
                      tcg.g_hours
-                   WHEN (tch.rate_units = 'D' OR tch.rate_units = 'W') AND (tcg.g_hours = 1 OR tcg.g_hours = -1)
-                        AND hso.description LIKE '%EXEMPT%' THEN
-                     tcg.g_hours * 8
-				   ELSE tcg.g_hours
+                   WHEN ig.Eor_Id = 3 OR ((tcg.g_hours = 1 OR tcg.g_hours = -1 
+							OR tcg.g_hours = 0.50 OR tcg.g_hours = -0.50)
+							AND hso.description LIKE '%EXEMPT%') THEN
+						tcg.g_hours * 8 * (DATEDIFF(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) + 1)
+				   WHEN hso.description LIKE '%EXEMPT%'  THEN
+						tcg.g_hours * 8
+				   ELSE tcg.g_hours					   		    
 				 END AS worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
@@ -209,7 +211,7 @@ AS
                  AND pt.pay_type IN ('SICK', '91', '432', '328', '004')
                  AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND tcg.work_start_date >= '2015-01-01'
-                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule);
+                 AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Active = 1 AND is_deleted = 0);
 
       --- SELECT SUM(worked_hours) FROM #zz_hourly_cards_list
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
@@ -236,7 +238,9 @@ AS
              MAX(pay_date) AS pay_date
       INTO   #zz_hourly_cards_list_final
       FROM   #zz_hourly_cards_list t1
-	  INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON COALESCE(t2.City, '') = COALESCE(t1.city, '') AND t1.Work_State = t2.State
+	  INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 
+			ON COALESCE(t2.City, '') = COALESCE(t1.city, '') AND t1.Work_State = t2.State
+				AND t2.Is_Deleted  = 0 AND t2.Is_Active  = 1
       WHERE t1.Work_Start_Date >= t2.Effective_Date
       GROUP  BY
         client_id,
@@ -327,16 +331,13 @@ AS
                   GROUP      BY
                    ig.client_id) t2 ON t2.client_id = t1.client_id
       LEFT JOIN  (SELECT client_id,
-                         eor_employee_id,
-                         work_state,
+                         eor_employee_id,                         
                          SUM(numberofworkdays) AS numberOfWorkDays
                   FROM   #employee_work_days
                   GROUP  BY
                    client_id,
-                   eor_employee_id,
-                   work_state) t3 ON t3.client_id = t1.client_id
-                                     AND t3.eor_employee_id = t1.eor_employee_id
-                                     AND t3.work_state = t1.work_state
+                   eor_employee_id) t3 ON t3.client_id = t1.client_id
+                                     AND t3.eor_employee_id = t1.eor_employee_id                                     
       WHERE      ee.is_deleted = 0;
 
       SELECT    DISTINCT
@@ -360,9 +361,14 @@ AS
                 COALESCE(t2.total_sick_time_taken, 0) AS totalSickTimeTaken,
                 COALESCE(t2.prev_year_sick_time_available, 0) AS prevYearSickTimeAvailable,
                 COALESCE(t2.partial_hours, 0) AS partialHours,
-			    COALESCE(t3.Max_Accrual_Per_Year, 0) AS clientMaxAccrualPerYear
+			    CASE WHEN COALESCE(t4.Max_Accrual_Per_Year, 0) > 0 
+					THEN t4.Max_Accrual_Per_Year
+				ELSE 
+					COALESCE(t3.Max_Accrual_Per_Year, 0) 
+				END AS clientMaxAccrualPerYear
       FROM      Capspay.sick_time_accrual_caps_weekly_data t1
 	  LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule t3 ON t3.Client_Id = t1.Client_Id AND t3.Is_Deleted = 0
+	  LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual t4 ON t4.Client_Id = t1.Client_Id AND t4.Eor_Employee_Id = t1.Eor_Employee_Id 
       LEFT JOIN Capspay.sick_time_accrual_processed_data t2 ON t1.client_id = t2.client_id
                                                                AND t1.eor_employee_id = t2.eor_employee_id
                                                                AND t1.work_state = t2.work_state
