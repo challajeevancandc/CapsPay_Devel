@@ -6857,9 +6857,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if ((workStatus != "") || me.getFloatValue(timeOutVal) != 0) {
 						
 						if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 
-								&& (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || !regExp1.test(record.get('tk1Value')))) {
+								&& (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0)) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk1Name + " is required on " + dayOfWeek + " " + gridDate);
+						} else if (trackingKeydData.tk1Allow == 1 && !regExp1.test(record.get('tk1Value'))) {
+							isValid = false;
+							errorList.push("Please Enter Valid " + trackingKeydData.tk1Name + " on " + dayOfWeek + " " + gridDate);
 						}
 
 						if (trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && (record.get('tk2Value') == null || record.get('tk2Value').trim().length <= 0 || !regExp.test(record.get('tk2Value')))) {
