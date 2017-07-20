@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.6500000000000066"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="720"/>
+	<property name="ireport.y" value="650"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1074,14 +1074,14 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{print_check_amount}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="03a801b6-b694-43e6-8eac-54100cc5be58" x="299" y="4" width="137" height="11"/>
+				<reportElement uuid="03a801b6-b694-43e6-8eac-54100cc5be58" x="324" y="4" width="127" height="11"/>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_name}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="3aa0299e-b107-48df-bbd6-b26f4798e869" x="436" y="4" width="65" height="11"/>
+				<reportElement uuid="3aa0299e-b107-48df-bbd6-b26f4798e869" x="445" y="4" width="68" height="11"/>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="8" isBold="true"/>
 				</textElement>
@@ -1126,7 +1126,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[PAY TO THE ORDER OF]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="02b2f297-e6f0-4e16-a1ed-3f56ee3e2242" x="299" y="15" width="145" height="11">
+				<reportElement uuid="02b2f297-e6f0-4e16-a1ed-3f56ee3e2242" x="324" y="15" width="152" height="11">
 					<printWhenExpression><![CDATA[($F{bank_city}).equals(null) && ($F{bank_state}).equals(null)? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
