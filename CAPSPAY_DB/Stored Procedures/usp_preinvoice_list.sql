@@ -334,7 +334,7 @@ AS
 											 AND cp.is_deleted = 0
 				    WHERE   invg.is_deleted = 0
 						   AND (cp.credit_terms = 'COD ACH' OR
-								(COALESCE(cp.Credit_Terms, '') = '' AND cl.credit_terms = 'COD ACH'))
+								(COALESCE(cp.Credit_Terms, '') = '' AND cl.credit_terms IN ('COD ACH','COD CK','COD EFT')))
 				    ) client_ach ON client_ach.clientId = ig.Client_Id AND client_ach.projectId = ig.Project_Id
 
           INNER JOIN      Capspay.Ax_Office ofc ON Ofc.office_id = Isnull(Ig.invoice_office_id, Ig.office_id)
