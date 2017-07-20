@@ -1,21 +1,21 @@
 CREATE PROCEDURE [CapsPay].[rp_sagpphp_new] @P_Office_Id              TINYINT,
-                                            @P_Client_Id              VARCHAR(Max),
-                                            @P_Union_Local_Id         VARCHAR(Max),
-                                            @P_Contract_Id            VARCHAR(Max),
-                                            @P_Project_Id             VARCHAR(Max),
-                                            @P_Client_Prod_Job_Num_Id VARCHAR(Max),
-                                            @P_Invoice_From           BIGINT,
-                                            @P_Invoice_To             BIGINT,
-                                            @P_Batch_From             BIGINT,
-                                            @P_Batch_To               BIGINT,
-                                            @P_Invoicedate_From       DATE,
-                                            @P_Invoicedate_To         DATE,
-                                            @P_Checkdate_From         DATE,
-                                            @P_Checkdate_To           DATE,
-                                            @P_Period_End_Date        DATE,
-                                            @P_Rptfmt                 VARCHAR(50),
-                                            @P_User_Id                BIGINT,
-                                            @P_Eor_Id                 TINYINT
+                                           @P_Client_Id              VARCHAR(Max),
+                                           @P_Union_Local_Id         VARCHAR(Max),
+                                           @P_Contract_Id            VARCHAR(Max),
+                                           @P_Project_Id             VARCHAR(Max),
+                                           @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                           @P_Invoice_From           BIGINT,
+                                           @P_Invoice_To             BIGINT,
+                                           @P_Batch_From             BIGINT,
+                                           @P_Batch_To               BIGINT,
+                                           @P_Invoicedate_From       DATE,
+                                           @P_Invoicedate_To         DATE,
+                                           @P_Checkdate_From         DATE,
+                                           @P_Checkdate_To           DATE,
+                                           @P_Period_End_Date        DATE,
+                                           @P_Rptfmt                 VARCHAR(50),
+                                           @P_User_Id                BIGINT,
+                                           @P_Eor_Id                 TINYINT
 AS
   BEGIN
       SET Nocount ON;
@@ -28,6 +28,12 @@ AS
       DECLARE @Totalnumberpayments BIGINT;
       DECLARE @Grosssubject DECIMAL(18, 2);
       DECLARE @Grossamountpaid DECIMAL(18, 2);
+
+      IF @P_Invoice_To IS NULL
+        SET @P_Invoice_To = @P_Invoice_From
+
+      IF @P_Batch_To IS NULL
+        SET @P_Batch_To = @P_Batch_From
 
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
         BEGIN
@@ -208,7 +214,7 @@ AS
                  ps.last_name AS lastName,-- Last_Name,
                  loc.fed_id AS loanOutNumber,-- Loan_Out_Number,
                  loc.corp_name AS loanOutName,-- Loan_Out_Name,
-                 IIF(sched_occ.is_talent=1,'Principal','Background') AS performerType,-- Performer_Type,
+                 iif(sched_occ.is_talent = 1, 'Principal', 'Background') AS performerType,-- Performer_Type,
                  NULL AS performerCategory,-- Performer_Category,		  
                  NULL AS cameraCode,-- Camera_Code,			  
                  NULL AS useFrom,-- Use_From,				  
@@ -336,8 +342,6 @@ AS
                  AND (cont.contract_name LIKE '%SAG%'
                        OR un.union_id LIKE '%SAG%'
                        OR un.description LIKE '%SAG%');
-
-
 
       SELECT @Totalsignatories = COUNT(DISTINCT signatoryname),
              @Totalprojects = COUNT(DISTINCT title),
