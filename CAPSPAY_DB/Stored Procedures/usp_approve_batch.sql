@@ -637,8 +637,8 @@ AS
                                                                 JOIN   Capspay.Em_Occupation occ1 ON occ1.schedule_occupation_id = scalert.schedule_occupation_id
                                                                                                      AND occ.occupation_id = occ1.occupation_id)
                                        AND isnull(sc.hourly_scale_rate, 0) > COALESCE(tcg.hourly_pay_rate, tch.hourly_pay_rate, 0)
-                                       AND isnull(proj.is_allow_pay_below_scale, 0) = 0
-                                       AND isnull(pe.is_allow_pay_below_scale, 0) = 0
+                                       AND (isnull(proj.is_allow_pay_below_scale, 0) = 0
+											OR isnull(pe.is_allow_pay_below_scale, 0) = 0)
 									   AND ISNULL(tch.Total_Gross, 0) >= 0
                             ORDER      BY
                              concat(',', tch.timecard_header_id)
