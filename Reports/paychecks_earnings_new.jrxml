@@ -49,6 +49,9 @@
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
 	</variable>
+	<variable name="sick_count" class="java.lang.Integer" incrementType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{is_accrual} ? 1 : 0]]></variableExpression>
+	</variable>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -240,8 +243,15 @@
 		</band>
 	</detail>
 	<columnFooter>
-		<band height="45" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		<band height="20" splitType="Stretch">
+			<printWhenExpression><![CDATA[$V{sick_count} == 0]]></printWhenExpression>
+			<textField>
+				<reportElement uuid="657fc8d5-38fa-4151-bca0-10fcae4b7422" x="1" y="10" width="569" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Available Sick Time Balance is 0.00"]]></textFieldExpression>
+			</textField>
 		</band>
 	</columnFooter>
 	<pageFooter>
