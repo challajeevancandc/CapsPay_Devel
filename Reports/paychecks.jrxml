@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="816"/>
+	<property name="ireport.y" value="934"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -210,6 +210,7 @@
     : "Default"
     )]]></initialValueExpression>
 	</variable>
+	<variable name="variable1" class="java.lang.String"/>
 	<background>
 		<band/>
 	</background>
@@ -1197,7 +1198,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{void_watermark_text}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="16180931-bfe9-4319-b943-89048267db3f" x="297" y="187" width="72" height="9">
+				<reportElement uuid="16180931-bfe9-4319-b943-89048267db3f" x="336" y="187" width="72" height="9">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("D") ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Bottom" markup="none">
