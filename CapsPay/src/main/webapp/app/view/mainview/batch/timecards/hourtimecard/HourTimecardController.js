@@ -1041,11 +1041,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardGross.set('sickTimeHours', '0.00');
 					} else {
 						hourcardGross.set('isSickTimeAccrual', contractComboDetail.get('isSickTimeAccrual'));
-						if ((jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0) || Helper.getEorId() == '3') {
+						hourcardGross.set('sickTimeHours', me.calculateSickTimeHours());
+						/*if ((jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0) || Helper.getEorId() == '3') {
 							hourcardGross.set('sickTimeHours', me.lookupReference('sickTimeHoursField').getValue());
 						} else {
 							hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
-						}
+						}*/
 					}
 				}
 
