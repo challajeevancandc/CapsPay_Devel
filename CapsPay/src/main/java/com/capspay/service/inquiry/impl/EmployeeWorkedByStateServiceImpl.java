@@ -12,7 +12,7 @@ import com.capspay.dao.inquiry.EmployeeWorkedByStateDao;
 import com.capspay.dto.inquiry.EmployeeWorkedByStateDto;
 import com.capspay.service.inquiry.EmployeeWorkedByStateService;
 
-@Transactional
+@Transactional (timeout = 3600)
 @Service(value = "employeeWorkedByStateService")
 public class EmployeeWorkedByStateServiceImpl implements EmployeeWorkedByStateService {
 	private static final Logger logger = LoggerFactory.getLogger(EmployeeWorkedByStateServiceImpl.class);

@@ -18,7 +18,7 @@ import com.capspay.dto.inquiry.PayTypeComboDto;
 import com.capspay.dto.inquiry.ProjectInquiryDto;
 import com.capspay.service.inquiry.EmployeeInquiryService;
 
-@Transactional
+@Transactional (timeout = 3600)
 @Service(value = "employeeInquiryService")
 public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 	
