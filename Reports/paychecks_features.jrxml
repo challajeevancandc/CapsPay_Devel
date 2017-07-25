@@ -1193,7 +1193,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{void_watermark_text}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="5700ff3b-c5b7-4df5-ae3f-e2e87007272e" x="48" y="187" width="72" height="9">
+				<reportElement uuid="5700ff3b-c5b7-4df5-ae3f-e2e87007272e" x="336" y="187" width="72" height="9">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("D") ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Bottom" markup="none">
