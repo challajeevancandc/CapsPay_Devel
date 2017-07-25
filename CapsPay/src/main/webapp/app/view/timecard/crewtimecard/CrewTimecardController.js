@@ -3446,6 +3446,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				return;
 			}
 			var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
+			var jobTitleRecord = me.lookupReference('jobTitleCombo').getSelectedRecord();
 			if (timecardHeaderRecord.get('negotiationRate') > 0) {
 				timecardHeaderRecord.set('isPayPremiumOt', me.crewTimecardData.isPayPremiumOt);
 				timecardHeaderRecord.set('payPremiumOTBasedOn', me.crewTimecardData.payPremiumOTBasedOn);				
@@ -3552,7 +3553,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							timecardHeaderRecord.set('isPayPremiumOt', timecardHeaderRecord.get('isAllowPremiumOT'));
 						}
 						if (timecardHeaderRecord.get('rateUnit') == "D" || timecardHeaderRecord.get('rateUnit') == "H") {
-							me.checkAndHideOrShowOtPrem(unionRecord);
+							me.checkAndHideOrShowOtPrem(jobTitleRecord);
 						} else {
 							me.hideOtPrem();
 						}
@@ -3758,7 +3759,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.lookupReference('sickOrVacationHoursColumn').hide();
 				}
 
-				if (record.get('isAllowOtPremium') == 1) {
+				/*if (record.get('isAllowOtPremium') == 1) {
 					if (me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates != 0 && me.crewTimecardData.unionId == record.get('unionId')
 							&& me.crewTimecardData.occupationId == (me.lookupReference('jobTitleCombo').getSelectedRecord() != undefined ? me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode') : '') && me.getFloatValue(me.crewTimecardData.negotiatedRate) > 0) {
 						me.showOtPremReadOnly();
@@ -3767,7 +3768,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				} else {
 					me.checkAndHideOrShowOtPrem(record);
-				}
+				}*/
 				if (Helper.isCommercialClient()) {
 					var occupation = me.lookupReference('jobTitleCombo').getSelectedRecord();
 					if (occupation) {
@@ -3879,8 +3880,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		try {
 			if (me.crewTimecardData != null && me.crewTimecardData.clientType == "COMMERCIAL" && me.crewTimecardData.isIgnorePremiumOT == 0 && (!Helper.isClientUser() || (Helper.isClientUser() && Helper.getCurrentClientData().ignorePremiumOt == 2))) {
-				if (me.lookupReference('unionLocalCombo').getSelectedRecord()) {
-					if (me.lookupReference('unionLocalCombo').getSelectedRecord().get('isAllowOtPremium') == 1) {
+				if (me.lookupReference('jobTitleCombo').getSelectedRecord()) {
+					if (me.lookupReference('jobTitleCombo').getSelectedRecord().get('isAllowOtPremium') == 1) {
 						if (me.isUnlockCommOccPayRates != 0 && me.crewTimecardData.unionId == record.get('unionId')
 								&& me.crewTimecardData.occupationId == (me.lookupReference('jobTitleCombo').getSelectedRecord() != undefined ? me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode') : '')
 								&& me.getFloatValue(me.crewTimecardData.negotiatedRate) > 0) {
@@ -3926,6 +3927,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('rateUnitComboDspField').setValue();
 				me.lookupReference('guaranteedHoursDspField').setValue();
 			}
+		}
+		
+		if (record.get('isAllowOtPremium') == 1) {
+			if (me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates != 0 && me.crewTimecardData.unionId == record.get('unionId')
+					&& me.crewTimecardData.occupationId == (me.lookupReference('jobTitleCombo').getSelectedRecord() != undefined ? me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode') : '') && me.getFloatValue(me.crewTimecardData.negotiatedRate) > 0) {
+				me.showOtPremReadOnly();
+			} else {
+				me.checkAndHideOrShowOtPrem(record);
+			}
+		} else {
+			me.checkAndHideOrShowOtPrem(record);
 		}
 
 		if (Helper.isCommercialClient()) {
