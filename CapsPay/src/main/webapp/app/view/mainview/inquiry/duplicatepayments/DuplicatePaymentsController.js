@@ -38,6 +38,9 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 
 	fetchDuplicatePaymentList : function() {
 		var me = this;
+		
+		Ext.Ajax.timeout = 1500000;
+		
 		var currentForm = me.lookupReference('duplicatePaymentsForm').getValues();
 		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
