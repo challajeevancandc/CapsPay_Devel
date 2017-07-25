@@ -38,6 +38,10 @@ public class TimecardOccupationComboDto implements Serializable {
 	private BigDecimal scaleRate;
 	
 	private BigDecimal benefitHourlyScaleRate;
+	
+	private Integer isAllowOtPremium;
+	
+	private String unionId;
 
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
@@ -166,6 +170,22 @@ public class TimecardOccupationComboDto implements Serializable {
 
 	public void setBenefitHourlyScaleRate(BigDecimal benefitHourlyScaleRate) {
 		this.benefitHourlyScaleRate = benefitHourlyScaleRate;
+	}
+
+	public Integer getIsAllowOtPremium() {
+		return isAllowOtPremium;
+	}
+
+	public void setIsAllowOtPremium(Integer isAllowOtPremium) {
+		this.isAllowOtPremium = isAllowOtPremium;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
 	}
 
 }
