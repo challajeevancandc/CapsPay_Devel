@@ -12,7 +12,7 @@ import com.capspay.dao.inquiry.EmployeeCheckDao;
 import com.capspay.dto.inquiry.EmployeeCheckDto;
 import com.capspay.service.inquiry.EmployeeCheckService;
 
-@Transactional
+@Transactional (timeout = 3600)
 @Service(value = "employeeCheckService")
 public class EmployeeCheckServiceImpl implements EmployeeCheckService {
 

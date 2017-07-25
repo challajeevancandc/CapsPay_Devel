@@ -16,7 +16,7 @@ import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
 
 @Service(value = "duplicatePaymentService")
-@Transactional
+@Transactional (timeout = 3600)
 public class DuplicatePaymentServiceImpl implements DuplicatePaymentService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(DuplicatePaymentServiceImpl.class);
@@ -46,6 +46,7 @@ public class DuplicatePaymentServiceImpl implements DuplicatePaymentService {
 			throw e;
 		}
 	}
+	
 	private StringBuilder getFilterParams(String filterParam) {
 		StringBuilder filterParams = new StringBuilder();
 		if (filterParam != null && !filterParam.isEmpty()) {
