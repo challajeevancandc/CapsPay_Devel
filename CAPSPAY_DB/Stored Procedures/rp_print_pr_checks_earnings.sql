@@ -213,25 +213,33 @@ BEGIN
                  Stapd.City,
                  Stapd.Prev_year_sick_time_available +  Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
       FROM       Capspay.Sick_time_accrual_processed_history_data stapd
-      INNER JOIN (SELECT     Sheet.Eor_employee_id,
-                             Ig.Client_id,
-                             Work_state,
-                             City,
-                             MAX(Stapd.Processeed_history_id) AS Processeed_history_id
-                  FROM       Capspay.Sick_time_accrual_processed_history_data stapd
-                  INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
-                  INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
-                                                            AND Ig.Client_id = Stapd.Client_id
-                  WHERE      Sheet.Is_deleted = 0
-                             AND Ig.Is_deleted = 0
-                             AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
-                             AND Stapd.Is_eligible = 1
-                             AND Stapd.Last_run_date <= Sheet.Pay_date
-                  GROUP      BY
-                   Sheet.Eor_employee_id,
-                   Ig.Client_id,
-                   Work_state,
-                   City) t1 ON T1.Processeed_history_id = Stapd.Processeed_history_id;
+		         INNER JOIN (SELECT     Sheet.Eor_employee_id,
+		               Ig.Client_id,
+		               Max(Tcg.Work_state) AS Work_state,
+		               City,
+		               Max(Stapd.Processeed_history_id) AS Processeed_history_id
+		    FROM       Capspay.Sick_time_accrual_processed_history_data Stapd
+		    INNER JOIN Capspay.Ps_pay_sheet Sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
+		    INNER JOIN Capspay.Tc_timecard_header Tch ON Tch.Pay_sheet_id = Sheet.Pay_sheet_id
+		                                                 AND Tch.Is_deleted = 0
+		    INNER JOIN Capspay.Tc_timecard_gross Tcg ON Tcg.Timecard_header_id = Tch.Timecard_header_id
+		                                                AND Tcg.Is_deleted = 0
+		                                                AND Tcg.Work_state = Stapd.Work_state
+		    LEFT JOIN  Capspay.Tc_timecard_header_adjustment Tcha ON Tcha.Timecard_header_id = Tch.Timecard_header_id
+		                                                             AND Tcha.Is_deleted = 0
+		    INNER JOIN Capspay.Pr_invoice_group Ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
+		                                              AND Ig.Client_id = Stapd.Client_id
+		    WHERE      Sheet.Is_deleted = 0
+		               AND Ig.Is_deleted = 0
+		               AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
+		               AND Isnull(Tcha.Is_negative_adjustment, 0) = 0
+		               AND Stapd.Is_eligible = 1
+					   AND Stapd.Last_run_date <= Sheet.Pay_date
+		    GROUP      BY
+		      Sheet.Eor_employee_id,
+		      Ig.Client_id,
+		      City ) T1 ON T1.Processeed_history_id = Stapd.Processeed_history_id;
+		    
 
       UPDATE #taccrual
       SET    Row_num = iif((Table_id % 3) != 0, Table_id % 3, 3);
