@@ -60,7 +60,7 @@ BEGIN
            Work_state               VARCHAR(20),
            Earnings_description     VARCHAR(100),
            Tk1_name                 VARCHAR(50),
-           Tk1_val                  VARCHAR(50),
+           Tk1_val                  VARCHAR(250),
            Units                    DECIMAL(18, 2),
            Pen_units                DECIMAL(18, 2),
            Rate                     DECIMAL(18, 6),
