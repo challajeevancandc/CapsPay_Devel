@@ -73,7 +73,7 @@ AS
            sort_order               SMALLINT,
            earnings_description     VARCHAR(128),
            tk1_name                 VARCHAR(50),
-           tk1_val                  VARCHAR(60),
+           tk1_val                  VARCHAR(250),
            units                    DECIMAL(18, 2),
            pen_units                DECIMAL(18, 2),
            rate                     DECIMAL(20, 6),
@@ -103,7 +103,7 @@ AS
            sort_order               SMALLINT,
            earnings_description     VARCHAR(128),
            tk1_name                 VARCHAR(50),
-           tk1_val                  VARCHAR(60),
+           tk1_val                  VARCHAR(250),
            units                    DECIMAL(18, 2),
            pen_units                DECIMAL(18, 2),
            rate                     DECIMAL(20, 6),
@@ -142,7 +142,7 @@ AS
            sort_order               SMALLINT,
            earnings_description     VARCHAR(128),
            tk1_name                 VARCHAR(50),
-           tk1_val                  VARCHAR(60),
+           tk1_val                  VARCHAR(250),
            units                    DECIMAL(18, 2),
            pen_units                DECIMAL(18, 2),
            rate                     DECIMAL(20, 6),
@@ -425,7 +425,7 @@ AS
            sort_order           SMALLINT,
            earnings_description VARCHAR(128),
            tk1_name             VARCHAR(50),
-           tk1_val              VARCHAR(60),
+           tk1_val              VARCHAR(250),
            units                DECIMAL(18, 2),
            pen_units            DECIMAL(18, 2),
            rate                 DECIMAL(20, 6),
@@ -518,6 +518,9 @@ AS
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
+	  IF OBJECT_ID('tempdb..#tresults') IS NOT NULL
+        DROP TABLE #tresults
+
       IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
         DROP TABLE #taccrual
 
