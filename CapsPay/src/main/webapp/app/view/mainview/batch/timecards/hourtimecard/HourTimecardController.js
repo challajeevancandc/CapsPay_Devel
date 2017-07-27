@@ -1960,7 +1960,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('expenseLocationField').hide();
 							me.lookupReference('expenseLocationField').setValue('');
 						}
-						if (me.lookupReference('sickTimeAccrualCheckBox').getValue() && payTypeRecord[0].isSickTimeAccrual == 1) {
+						if (payTypeRecord[0].isSickTimeAccrual == 1) {
 							me.lookupReference('sickTimeHoursField').show();
 							Permission.getIsMasterAdmin() ? me.lookupReference('overrideSickTimeHours').show() : me.lookupReference('overrideSickTimeHours').hide();
 						} else {
