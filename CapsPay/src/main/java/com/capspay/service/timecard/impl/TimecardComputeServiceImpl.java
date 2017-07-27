@@ -2268,7 +2268,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		
 		params.put("projectEmployeeId", crewTimecardDto.getProjectEmployeeId());
-		params.put("startOfWeek", tcd.getGridDate());
+//		params.put("startOfWeek", tcd.getGridDate());
+		if (tcd.getCdRuleName().equals("Work Default - GUAR / Neg / Pension - PAID")) {
+			params.put("startOfWeek", crewTimecardDto.getStartOfWeek());
+		} else {
+			params.put("startOfWeek", tcd.getGridDate());
+		}
+		
 
 		BigDecimal previousTimecardGross = htgCalculationDao.getPreviousTimecardGross(params);
 		htgDetails.setPreviousGross(previousTimecardGross);
