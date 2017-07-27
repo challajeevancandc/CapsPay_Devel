@@ -215,7 +215,7 @@ BEGIN
       FROM       Capspay.Sick_time_accrual_processed_history_data stapd
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
-                             MAX(Work_state) AS Work_state,
+                             Work_state,
                              City,
                              MAX(Stapd.Processeed_history_id) AS Processeed_history_id
                   FROM       Capspay.Sick_time_accrual_processed_history_data stapd
@@ -230,6 +230,7 @@ BEGIN
                   GROUP      BY
                    Sheet.Eor_employee_id,
                    Ig.Client_id,
+				   Work_state,
                    City) t1 ON T1.Processeed_history_id = Stapd.Processeed_history_id;
 
       UPDATE #taccrual
