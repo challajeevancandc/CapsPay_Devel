@@ -48,6 +48,19 @@ AS
                 RETURN
             END
 
+          --DELETE previous deductions
+          UPDATE tcd
+          SET    Is_Deleted = 1
+          FROM   CapsPay.Tc_Timecard_Deduction tcd
+                 JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
+                                                        AND tch.is_deleted = 0
+                 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                         AND tcha.is_deleted = 0
+                 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                 AND ps.is_deleted = 0
+          WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                 AND tcd.is_deleted = 0
+
           --
           -- temp fix for HRC wiping out is_adjust_EOR and is_adjust_billing flags on PC
           --
