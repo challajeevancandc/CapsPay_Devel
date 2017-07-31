@@ -6,7 +6,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -784,6 +786,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 		crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 		
+		Map<Integer, Integer> projectOccupationMap = new HashMap<Integer, Integer>();
+		
 		ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 		BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, crewTimecardDto);
 		detailProjectEmployeeOccupationDto.setEffectiveDate(crewTimecardDto.getStartOfWeek());
@@ -794,26 +798,34 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 		crewTimecardDto.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
 		
+		projectOccupationMap.put(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId(), detailProjectEmployeeOccupationDto.getOccupationId());
+		
 		// Check for day level occupation if exists
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardDto.getTimecardDayList();
 		
 		for (CrewTimecardDayDto tcd : timecardDayList) {
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && StringUtils.isNotBlank(tcd.getOccupationCode()) && !tcd.getOccupationCode().equalsIgnoreCase(crewTimecardDto.getOccupationCode())) {
-				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
-				
-				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
-					tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-				} 
-				
-				BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
-				detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
-				detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
-				detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
-				detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
-				detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
-				tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
-				tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+				if (projectOccupationMap != null && !projectOccupationMap.isEmpty() 
+						&& projectOccupationMap.containsKey(tcd.getContractUnionScheduleOccupationId())) {
+					tcd.setOccupationId(projectOccupationMap.get(tcd.getContractUnionScheduleOccupationId()));
+				} else {
+					ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
+					
+					if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+						tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+						tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+					}  else {
+						BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
+						detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
+						detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
+						detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+						detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+						detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
+						tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
+						tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+					}
+					projectOccupationMap.put(tcd.getContractUnionScheduleOccupationId(), tcd.getOccupationId());
+				}
 			}
 		}
 	}
@@ -828,6 +840,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 		projectEmployeeForTimecardDto = timecardDao.getExistingProjectEmployee(crewTimecardDto.getEmployeeId(), crewTimecardDto.getContractId(), crewTimecardDto.getContractUnionId(), crewTimecardDto.getScheduleId(), crewTimecardDto.getProjectId());
 
+		Map<Integer, Integer> projectOccupationMap = new HashMap<Integer, Integer>();
+		
 		if (projectEmployeeForTimecardDto == null) {
 
 			// No project employee for this project, contract and schedule. Then
@@ -858,6 +872,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			crewTimecardDto.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
 			crewTimecardDto.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 
+			projectOccupationMap.put(crewTimecardDto.getContractUnionScheduleOccupationId(), crewTimecardDto.getOccupationId());
 		} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
 
 			// Project employee exists, check for occupation
@@ -890,7 +905,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
 			crewTimecardDto.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
 			crewTimecardDto.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
-		
+			
+			projectOccupationMap.put(crewTimecardDto.getContractUnionScheduleOccupationId(), crewTimecardDto.getOccupationId());
 		}
 		
 		// Check for day level occupation if exists
@@ -898,33 +914,42 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		for (CrewTimecardDayDto tcd : timecardDayList) {
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && StringUtils.isNotBlank(tcd.getOccupationCode()) && !tcd.getOccupationCode().equalsIgnoreCase(crewTimecardDto.getOccupationCode())) {
-				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
-				
-				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
-					tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-				} // else {
-					// Create EmOccupation
-					detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
-					BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
+				if (projectOccupationMap != null && !projectOccupationMap.isEmpty() 
+						&& projectOccupationMap.containsKey(tcd.getContractUnionScheduleOccupationId())) {
+					tcd.setOccupationId(projectOccupationMap.get(tcd.getContractUnionScheduleOccupationId()));
+				}  else {
+					ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
 					
-					detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
-					
-					detailProjectEmployeeOccupationDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
-					detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
-					detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
-					detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
-					
-					// Update prod fee details
 					if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-						detailProjectEmployeeOccupationDto.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
-						detailProjectEmployeeOccupationDto.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
-						detailProjectEmployeeOccupationDto.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
+						tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+						tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+					}   else {
+						// Create EmOccupation
+						detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+						BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
+						
+						detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
+						
+						detailProjectEmployeeOccupationDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
+						detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
+						detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+						detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
+						
+						// Update prod fee details
+						if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+							detailProjectEmployeeOccupationDto.setProductionFee(projectEmployeeOccupationDto.getProductionFee());
+							detailProjectEmployeeOccupationDto.setProductionFeeCap(projectEmployeeOccupationDto.getProductionFeeCap());
+							detailProjectEmployeeOccupationDto.setProductionFeeUnits(projectEmployeeOccupationDto.getProductionFeeUnits());
+						}
+						
+						detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
+						tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
+						tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+						
 					}
 					
-					detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
-					tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
-					tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+					projectOccupationMap.put(tcd.getContractUnionScheduleOccupationId(), tcd.getOccupationId());
+				}
 			}
 		}
 	}
