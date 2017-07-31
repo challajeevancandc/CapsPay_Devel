@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -145,6 +147,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		try {
 			
+			Map<Integer, HashMap<Integer, Integer>> projectOccupationMap = new HashMap<Integer, HashMap<Integer, Integer>>();
+			
 			if (hourTimecardDto.getHourTimecardGrossList() != null && hourTimecardDto.getHourTimecardGrossList().size() > 0) {
 
 				// for Override TC
@@ -214,6 +218,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 					hourTimecardDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
 					hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+					
+					HashMap<Integer, Integer> occupation = new HashMap<Integer, Integer>();
+					occupation.put(projectEmployeeOccupation.getContractUnionScheduleOccupationId(), projectEmployeeOccupation.getOccupationId());
+					projectOccupationMap.put(projectEmployee.getProjectEmployeeId(), occupation);
 				} else {
 					if (projectEmployeeForTimecardDto != null && projectEmployeeForTimecardDto.getProjectEmployeeId() != null && hourTimecardGrossDto.getDeleted() == 0) {
 						hourTimecardDto.setProjectEmployeeId(projectEmployeeForTimecardDto.getProjectEmployeeId());
@@ -223,6 +231,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 							hourTimecardDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
 							hourTimecardDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+						} else if (!projectOccupationMap.isEmpty() && projectOccupationMap.containsKey(projectEmployee.getProjectEmployeeId())
+								&& !projectOccupationMap.get(projectEmployee.getProjectEmployeeId()).isEmpty()
+								&& projectOccupationMap.get(projectEmployee.getProjectEmployeeId()).containsKey(projectEmployeeOccupation.getContractUnionScheduleOccupationId())) {
+							hourTimecardDto.setOccupationId(projectOccupationMap.get(projectEmployee.getProjectEmployeeId()).get(projectEmployeeOccupation.getContractUnionScheduleOccupationId()));
+							hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 						} else {
 							// Create EmOccupation
 							hourTimecardDto.setOccupationId(null);
@@ -243,6 +256,14 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
 							hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 							hourTimecardDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+							
+							HashMap<Integer, Integer> occupation = projectOccupationMap.get(projectEmployee.getProjectEmployeeId());
+							
+							if (occupation == null) {
+								occupation = new HashMap<Integer, Integer>();
+							}
+							occupation.put(projectEmployeeOccupation.getContractUnionScheduleOccupationId(), projectEmployeeOccupation.getOccupationId());
+							projectOccupationMap.put(projectEmployee.getProjectEmployeeId(), occupation);
 						}
 					}
 				}
@@ -555,7 +576,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 									timecardGrossDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
 									timecardGrossDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-								} else {
+								} else if (!projectOccupationMap.isEmpty() && projectOccupationMap.containsKey(timecardGrossDto.getProjectEmployeeId())
+										&& !projectOccupationMap.get(timecardGrossDto.getProjectEmployeeId()).isEmpty()
+										&& projectOccupationMap.get(timecardGrossDto.getProjectEmployeeId()).containsKey(timecardGrossDto.getContractUnionScheduleOccupationId())) {
+									timecardGrossDto.setOccupationId(projectOccupationMap.get(timecardGrossDto.getProjectEmployeeId()).get(timecardGrossDto.getContractUnionScheduleOccupationId()));
+									timecardGrossDto.setContractUnionScheduleOccupationId(timecardGrossDto.getContractUnionScheduleOccupationId());
+								}  else {
 									// Create EmOccupation
 									timecardGrossDto.setOccupationId(null);
 									BeanUtils.copyProperties(timecardGrossDto, detailProjectEmployeeOccupationDto);
@@ -572,6 +598,14 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									timecardGrossDto.setOccupationId(occupationId);
 									//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 									timecardGrossDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+									
+									HashMap<Integer, Integer> occupation = projectOccupationMap.get(timecardGrossDto.getProjectEmployeeId());
+									
+									if (occupation == null) {
+										occupation = new HashMap<Integer, Integer>();
+									}
+									occupation.put(timecardGrossDto.getContractUnionScheduleOccupationId(), occupationId);
+									projectOccupationMap.put(timecardGrossDto.getProjectEmployeeId(), occupation);
 								}
 								
 							} else if (hourTimecardGross.getDeleted() == 0 ) {
@@ -614,6 +648,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 //									hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 									//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 									
+									HashMap<Integer, Integer> occupation = new HashMap<Integer, Integer>();
+									occupation.put(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId(), occupationId);
+									projectOccupationMap.put(detailPrjEmployee.getProjectEmployeeId(), occupation);
+									
 								} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
 									
 									BeanUtils.copyProperties(projectEmployeeForTimecardDto, timecardGrossDto);
@@ -624,7 +662,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 										timecardGrossDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
 										timecardGrossDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-									} else {
+									}  else if (!projectOccupationMap.isEmpty() && projectOccupationMap.containsKey(timecardGrossDto.getProjectEmployeeId())
+											&& !projectOccupationMap.get(timecardGrossDto.getProjectEmployeeId()).isEmpty()
+											&& projectOccupationMap.get(timecardGrossDto.getProjectEmployeeId()).containsKey(timecardGrossDto.getContractUnionScheduleOccupationId())) {
+										timecardGrossDto.setOccupationId(projectOccupationMap.get(timecardGrossDto.getProjectEmployeeId()).get(timecardGrossDto.getContractUnionScheduleOccupationId()));
+										timecardGrossDto.setContractUnionScheduleOccupationId(timecardGrossDto.getContractUnionScheduleOccupationId());
+									}   else {
 										// Create EmOccupation
 										timecardGrossDto.setOccupationId(null);
 										BeanUtils.copyProperties(timecardGrossDto, detailProjectEmployeeOccupationDto);
@@ -641,6 +684,14 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										timecardGrossDto.setOccupationId(occupationId);
 										//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 										timecardGrossDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+										
+										HashMap<Integer, Integer> occupation = projectOccupationMap.get(timecardGrossDto.getProjectEmployeeId());
+										
+										if (occupation == null) {
+											occupation = new HashMap<Integer, Integer>();
+										}
+										occupation.put(timecardGrossDto.getContractUnionScheduleOccupationId(), occupationId);
+										projectOccupationMap.put(timecardGrossDto.getProjectEmployeeId(), occupation);
 									}
 								}
 							}
