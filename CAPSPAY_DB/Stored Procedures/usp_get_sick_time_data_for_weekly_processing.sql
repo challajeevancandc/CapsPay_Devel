@@ -66,6 +66,7 @@ AS
       INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
       LEFT JOIN  Capspay.sick_time_city_zip_code_mapping map WITH (Nolock) ON map.state = loc.state
                                                                               AND loc.zip BETWEEN map.zip_from AND map.zip_to
+																			  AND tcg.Work_Start_Date >= map.effective_date
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
@@ -125,6 +126,7 @@ AS
       INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
       LEFT JOIN  Capspay.sick_time_city_zip_code_mapping map WITH (Nolock) ON map.state = loc.state
                                                                               AND loc.zip BETWEEN map.zip_from AND map.zip_to
+																			  AND tcg.Work_Start_Date >= map.effective_date
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
@@ -194,6 +196,7 @@ AS
       INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
       LEFT JOIN  Capspay.sick_time_city_zip_code_mapping map WITH (Nolock) ON map.state = loc.state
                                                                               AND loc.zip BETWEEN map.zip_from AND map.zip_to
+																			  AND tcg.Work_Start_Date >= map.effective_date
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
@@ -240,7 +243,7 @@ AS
       FROM   #zz_hourly_cards_list t1
 	  INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 
 			ON COALESCE(t2.City, '') = COALESCE(t1.city, '') AND t1.Work_State = t2.State
-				AND t2.Is_Deleted  = 0 AND t2.Is_Active  = 1
+										AND t2.Is_Deleted  = 0 AND t2.Is_Active  = 1
       WHERE t1.Work_Start_Date >= t2.Effective_Date
       GROUP  BY
         client_id,
