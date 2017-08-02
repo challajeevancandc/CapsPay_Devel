@@ -2165,7 +2165,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "\n" +
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="ac913631-4f1f-4b5f-8166-96fb1e9a35be" positionType="FixRelativeToBottom" x="29" y="18" width="100" height="10"/>
-				<textElement verticalAlignment="Bottom">
+				<textElement verticalAlignment="Top">
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new SimpleDateFormat("MM/dd/yy").format($F{work_date_first}) + "-" + new SimpleDateFormat("MM/dd/yy").format($F{work_date_last})]]></textFieldExpression>
