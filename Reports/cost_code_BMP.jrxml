@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="3.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="480"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -2135,7 +2135,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{phw}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="94e2d86c-8d0d-49a2-b2bb-3d257fd1ce2b" x="29" y="0" width="96" height="18"/>
+				<reportElement uuid="94e2d86c-8d0d-49a2-b2bb-3d257fd1ce2b" x="29" y="0" width="100" height="18"/>
 				<textElement>
 					<font fontName="Arial" size="6"/>
 					<paragraph lineSpacing="Proportional" spacingAfter="5"/>
@@ -2164,8 +2164,8 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{handling_fee}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="ac913631-4f1f-4b5f-8166-96fb1e9a35be" x="29" y="18" width="100" height="10"/>
-				<textElement>
+				<reportElement uuid="ac913631-4f1f-4b5f-8166-96fb1e9a35be" positionType="FixRelativeToBottom" x="29" y="18" width="100" height="10"/>
+				<textElement verticalAlignment="Bottom">
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new SimpleDateFormat("MM/dd/yy").format($F{work_date_first}) + "-" + new SimpleDateFormat("MM/dd/yy").format($F{work_date_last})]]></textFieldExpression>
@@ -2259,7 +2259,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "\n" +
 				<text><![CDATA[Holiday: Accrued]]></text>
 			</staticText>
 		</band>
-		<band height="2">
+		<band height="1">
 			<line>
 				<reportElement uuid="f6a0aabb-2e72-4403-a40f-b8aaaa47cc3f" key="line-21" x="2" y="0" width="746" height="1" forecolor="#999999"/>
 				<graphicElement>
