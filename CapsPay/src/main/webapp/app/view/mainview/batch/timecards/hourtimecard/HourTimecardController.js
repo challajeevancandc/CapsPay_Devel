@@ -416,6 +416,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var record = hourcardListStore.data.items[i];
 			if (record.get('timecardType') != 'HRC') {
 				hourcardListStore.data.splice(i,1);
+				i--;
 			}
 		}
 		timecardListStore.reload();
