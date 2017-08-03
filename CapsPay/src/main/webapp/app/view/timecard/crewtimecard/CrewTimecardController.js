@@ -6138,14 +6138,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if (type == 'prevFlagged' || type == 'nextFlagged') {
 						if (record.get('timecardType') == 'HRC' && record.get('isFlagged') != 1) {
 							storeDataOfCurrentPage.data.splice(i,1);
+							i--;
+						} else if (record.get('timecardType') != 'HRC' && record.get('isFlagged') != 1) {
+							storeDataOfCurrentPage.data.splice(i,1);
+							i--;
 						}
 					} else if (type == 'prevNoTc' || type == 'nextNoTc') {
 						if (record.get('timecardType') == 'HRC' && (record.get('timecardHeaderId') != -1 || record.get('timecardHeaderId') != 0 || record.get('timecardHeaderId') != null)) {
 							storeDataOfCurrentPage.data.splice(i,1);
+							i--;
 						}
 					} else {
 						if (record.get('timecardType') == 'HRC') {
 							storeDataOfCurrentPage.data.splice(i,1);
+							i--;
 						}
 					}
 				}
