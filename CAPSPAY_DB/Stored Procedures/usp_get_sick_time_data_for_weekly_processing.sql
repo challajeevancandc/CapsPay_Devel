@@ -162,9 +162,9 @@ AS
                  CASE
                    WHEN hso.description NOT LIKE '%EXEMPT%' AND ig.Eor_Id = 1 THEN
                      tcg.g_hours
-                   WHEN ig.Eor_Id = 3 OR ((tcg.g_hours = 1 OR tcg.g_hours = -1 
+                   WHEN ((tcg.g_hours = 1 OR tcg.g_hours = -1 
 							OR tcg.g_hours = 0.50 OR tcg.g_hours = -0.50)
-							AND hso.description LIKE '%EXEMPT%') THEN
+							AND (ig.Eor_Id = 3 OR hso.description LIKE '%EXEMPT%')) THEN
 						tcg.g_hours * 8 * (DATEDIFF(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) + 1)
 				   WHEN hso.description LIKE '%EXEMPT%'  THEN
 						tcg.g_hours * 8

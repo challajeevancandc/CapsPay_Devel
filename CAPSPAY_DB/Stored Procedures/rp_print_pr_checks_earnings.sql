@@ -226,7 +226,7 @@ BEGIN
                              AND Ig.Is_deleted = 0
                              AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
                              AND Stapd.Is_eligible = 1
-							 AND stapd.Work_State IN (SELECT DISTINCT Work_state FROM #tworking)
+							 AND stapd.Work_State IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
                   GROUP      BY
                    Sheet.Eor_employee_id,
                    Ig.Client_id,

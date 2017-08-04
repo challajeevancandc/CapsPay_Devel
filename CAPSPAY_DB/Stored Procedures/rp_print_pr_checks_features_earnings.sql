@@ -437,7 +437,7 @@ AS
                              AND ps.pay_sheet_id = @P_Pay_Sheet_Id
                              AND stapd.is_eligible = 1
                              AND stapd.last_run_date <= ps.pay_date
-                             AND stapd.work_state IN ('CA', 'WA')
+                             AND stapd.work_state IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
                   GROUP      BY
                    stapd.eor_employee_id,
                    stapd.client_id,
