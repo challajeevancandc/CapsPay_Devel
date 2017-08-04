@@ -31,7 +31,7 @@ VALUES  ( 14 , -- Employee_Type_Id - smallint
           0 , -- Is_Exempt_Suta - bit
           0 , -- Is_Exempt_Sdi - bit
           1 , -- Is_Symmetry_Nra - bit
-          1 , -- Is_Allow_Fed_W4_Override - bit
+          0 , -- Is_Allow_Fed_W4_Override - bit
           37 , -- Display_Order - smallint
           0 , -- Is_Deleted - bit
           0 , -- Update_Count - int
