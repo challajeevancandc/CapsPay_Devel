@@ -132,6 +132,12 @@ AS
                             ELSE
                               COALESCE(tch_loc.loc_state, pb_loc.loc_state, '')
                           END AS workstate,
+						  CASE
+                            WHEN COALESCE(sched_tc_type.timecard_type, tch_tc_type.timecard_type, '') = '1DSAG' THEN
+                              COALESCE(pb_loc.Country, '')
+                            ELSE
+                              COALESCE(tch_loc.Country, pb_loc.Country, '')
+                          END AS workCountry,
                           COALESCE(Tch_tk.tk1_val, occ.tk1_default) AS tk1Value,
                           COALESCE(Tch_tk.tk2_val, occ.tk2_default) AS tk2Value,
                           COALESCE(Tch_tk.tk3_val, occ.tk3_default) AS tk3Value,
