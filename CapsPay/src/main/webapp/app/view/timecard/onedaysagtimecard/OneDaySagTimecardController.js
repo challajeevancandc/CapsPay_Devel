@@ -1305,10 +1305,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		if (me.sagTimecardData.employeeTypeName != 'W2' && me.sagTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
 			var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 			if (me.sagTimecardData.workCountry != 'US') {
-				Helper.showMessage("Error", 'Employee NRA with Foreign Location is not allowed');
+				Helper.showMessage("Error", 'NRA Employees with Foreign Location is not allowed');
 				return false;
 			} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
-				Helper.showMessage("Error", 'Employee NRA with Foreign Title is not allowed');
+				Helper.showMessage("Error", 'NRA Employees with Foreign Title is not allowed');
 				me.lookupReference('jobTitleCombo').focus();
 				return false;
 			}

@@ -6439,11 +6439,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (me.crewTimecardData.employeeTypeName != 'W2' && me.crewTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
 				var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 				if (me.lookupReference('workLocationCombo').getSelectedRecord().get('country') != 'US') {
-					Helper.showMessage("Error", 'Employee NRA with Foreign Location is not allowed');
+					Helper.showMessage("Error", 'NRA Employees with Foreign Location is not allowed');
 					me.lookupReference('workLocationCombo').focus();
 					return false;
 				} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
-					Helper.showMessage("Error", 'Employee NRA with Foreign Title is not allowed');
+					Helper.showMessage("Error", 'NRA Employees with Foreign Title is not allowed');
 					me.lookupReference('jobTitleCombo').focus();
 					return false;
 				}
