@@ -127,6 +127,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			oneDaySagHeaderDto.setLastName(oneDaySagHeaderDto1.getLastName());
 			oneDaySagHeaderDto.setEorEmployeeId(oneDaySagHeaderDto1.getEorEmployeeId());
 			oneDaySagHeaderDto.setEmployeeId(oneDaySagHeaderDto1.getEmployeeId());
+			oneDaySagHeaderDto.setEmployeeTypeName(oneDaySagHeaderDto1.getEmployeeTypeName());
 			oneDaySagHeaderDto.setUnionId(oneDaySagHeaderDto1.getUnionId());
 			oneDaySagHeaderDto.setContractUnionId(oneDaySagHeaderDto1.getContractUnionId());
 			oneDaySagHeaderDto.setOccupationCode(oneDaySagHeaderDto1.getOccupationCode());
@@ -997,7 +998,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			NoteDto noteDto = new NoteDto(); 
 			noteDto.setNote(crewTimecardDto.getNotes());
 			
-			if (noteDto.getNote() != null) {
+			if (StringUtils.isNotBlank(noteDto.getNote())) {
 				
 				BeanUtils.copyProperties(oneDaySagHeaderDto, noteDto);
 				

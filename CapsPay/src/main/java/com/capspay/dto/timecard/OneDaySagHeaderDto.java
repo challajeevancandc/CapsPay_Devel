@@ -237,6 +237,8 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private String workState;
     
+    private String workCountry;
+    
     //one day sag information
     private String ssn;
     
@@ -247,6 +249,8 @@ public class OneDaySagHeaderDto implements Serializable {
 	private Integer eorEmployeeId;
 	    
     private Integer employeeId;
+    
+    private String employeeTypeName;
 	
     private String projectName;
     
@@ -1083,6 +1087,14 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.workState = workState;
 	}
 
+	public String getWorkCountry() {
+		return workCountry;
+	}
+
+	public void setWorkCountry(String workCountry) {
+		this.workCountry = workCountry;
+	}
+
 	public String getSsn() {
 		return ssn;
 	}
@@ -1121,6 +1133,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setEmployeeId(Integer employeeId) {
 		this.employeeId = employeeId;
+	}
+
+	public String getEmployeeTypeName() {
+		return employeeTypeName;
+	}
+
+	public void setEmployeeTypeName(String employeeTypeName) {
+		this.employeeTypeName = employeeTypeName;
 	}
 
 	public String getProjectName() {
