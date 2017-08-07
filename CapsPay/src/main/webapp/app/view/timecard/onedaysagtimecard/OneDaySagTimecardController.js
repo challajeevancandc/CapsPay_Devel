@@ -798,10 +798,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				if (type == 'prevFlagged' || type == 'nextFlagged') {
 					if (record.get('timecardType') != '1DSAG' && record.get('isFlagged') != 1) {
 						storeDataOfCurrentPage.data.splice(i,1);
+						i--;
+					} else if (record.get('timecardType') == '1DSAG' && record.get('isFlagged') != 1) {
+						storeDataOfCurrentPage.data.splice(i,1);
+						i--;
 					}
 				} else {
 					if (record.get('timecardType') != '1DSAG') {
 						storeDataOfCurrentPage.data.splice(i,1);
+						i--;
 					}
 				}
 			}
