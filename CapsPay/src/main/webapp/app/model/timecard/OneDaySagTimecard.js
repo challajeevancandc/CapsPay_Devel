@@ -200,6 +200,9 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 		name : 'workLocation',
 		type : 'string'
 	}, {
+		name : 'workCountry',
+		type : 'string'
+	}, {
 		name : 'workStatusDescription',
 		type : 'string'
 	}, {

@@ -5061,7 +5061,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if (Ext.isNumeric(timecardDay.timeIn) && !Ext.isNumeric(timecardDay.timeOut)) {
 						timecardDay.timeIn = "";
 					}
-					// timecardDay.clientProductionJobNumberId
 					timecardDayList.push(timecardDay);
 				}
 
@@ -5069,7 +5068,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				//console.log(timecardDayList);
 				var change = false;
 				for (var i = 0; i < timecardDayList.length; i++ ) {
-					// if (timecardDayList[i].gridDayNumber != timecardDayList[i].gridConsecutiveDay) {
 					if (timecardDayList[i].gridConsecutiveDay != timecardDayList[i].gridConsecutiveDay) {
 						change = true;
 						break;
@@ -5092,7 +5090,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								crewTimecardData.dayOverride = 0;
 								crewTimecardData.isOverrideConsecutiveDay = 0;
 							}
-							// if (crewTimecardData.timecardHeaderId == null || crewTimecardData.timecardHeaderId == 0) {
 							// Work start date validation
 							var maxDate = new Date();
 							var minDate = new Date();
@@ -5112,8 +5109,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									}
 								});
 							}
-							// }
-
 						}
 
 					});
@@ -5275,7 +5270,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		// write code here to save crewtimecard
 		var me = this;
 		crewTimecardData.isClientUser = Helper.isClientUser() == true ? 1 : 0;
-//		crewTimecardData.isProjectUser = Helper.isProjectUser() == true ? 1 : 0;
 		Helper.showProgressWin('Computing...', 'Please wait...');
 		Ext.Ajax.request({
 			url : url,
@@ -5284,7 +5278,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			jsonData : crewTimecardData,
 			success : function(response) {
 				try {
-
 					// reseting the modified records on save
 					var errorList = [];
 					me.errorList = null;
@@ -5350,16 +5343,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							fringeErrorStore.load();
 						}
 
-						// me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
-						/*
-						 * me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId); me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross); me.lookupReference('estimatedGrossField').setValue(responseObj.estimatedGross);
-						 * me.getStore('timecardDayList').loadData(responseObj.timecardDayList); for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) { var record = me.getStore('timecardDayList').getAt(i); var gridDate = record.get('gridDate'); if
-						 * (record.get('deleted') == 1) { var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay'); Ext.apply(record.data, timecardDay.data); record.set('gridDate', gridDate); record.set('gridDayNumber', 0); record.commit(); } else { record.commit(); } }
-						 * Ext.MessageBox.hide();
-						 */
-						// var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-						// var timecardViewController = timecardView.getController();
-						// timecardViewController.onRefreshBtnClick();
 					} else {
 						if (isMsgBoxHidden == false) {
 							Ext.MessageBox.hide();
@@ -6450,6 +6433,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('tk10Name').focus();
 						return false;
 					}
+				}
+			}
+			
+			if (me.crewTimecardData.employeeTypeName != 'W2' && me.crewTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
+				var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
+				if (me.lookupReference('workLocationCombo').getSelectedRecord().get('country') != 'US') {
+					Helper.showMessage("Error", 'Employee NRA with Foreign Location is not allowed');
+					me.lookupReference('workLocationCombo').focus();
+					return false;
+				} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
+					Helper.showMessage("Error", 'Employee NRA with Foreign Title is not allowed');
+					me.lookupReference('jobTitleCombo').focus();
+					return false;
 				}
 			}
 

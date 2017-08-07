@@ -90,6 +90,7 @@
 		        pb.Project_Location_Id AS projectlocationId ,
 		        COALESCE(loc.Loc_Name, '') AS workLocation ,
 		        COALESCE(loc.Loc_State, '') AS workState ,
+		        COALESCE(loc.Country, '') AS workCountry ,
 		       <!--  COALESCE(tks.Set_Name, '') AS Setname ,
 		        COALESCE(tks.Tk1_Name, '') AS Tk1name ,
 		        COALESCE(tks.Is_Tk1_Allow, '0') AS Tk1allow ,

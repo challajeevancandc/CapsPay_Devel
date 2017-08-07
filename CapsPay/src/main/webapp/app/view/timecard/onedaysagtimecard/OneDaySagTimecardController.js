@@ -290,7 +290,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						me.expenseList = [];
 						me.tempDeductionList = [];
 						// load crew timecard
-						// me.loadTimecard(responseObj, "Read");
 						me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 					} else {
 						if (isMsgBoxHidden == false) {
@@ -1295,6 +1294,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				if (me.getFloatValue(travelFinishAfterWorkField.getValue()) > 0 && me.getFloatValue(travelFinishAfterWorkField.getValue()) != me.getFloatValue(workEndTimeField.getValue())) {
 					Helper.showMessage("Warning", "THERE ARE GAPS IN TIME PUNCHES ON " + startOfWeek + ". PLEASE CORRECT TIME PUNCHES, OTHERWISE GAP(S) WILL BE PAID AS TIME WORKED", null, Ext.MessageBox.ALERT);
 				}
+			}
+		}
+		
+		if (me.sagTimecardData.employeeTypeName != 'W2' && me.sagTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
+			var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
+			if (me.sagTimecardData.workCountry != 'US') {
+				Helper.showMessage("Error", 'Employee NRA with Foreign Location is not allowed');
+				return false;
+			} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
+				Helper.showMessage("Error", 'Employee NRA with Foreign Title is not allowed');
+				me.lookupReference('jobTitleCombo').focus();
+				return false;
 			}
 		}
 
