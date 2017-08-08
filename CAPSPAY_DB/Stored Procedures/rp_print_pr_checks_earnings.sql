@@ -211,7 +211,7 @@ BEGIN
       SELECT     Stapd.Processeed_history_id,
                  Stapd.Work_state,
                  Stapd.City,
-                 Stapd.Prev_year_sick_time_available +  Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
+                 Stapd.Total_sick_time_availble AS Hours
       FROM       Capspay.Sick_time_accrual_processed_history_data stapd
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
