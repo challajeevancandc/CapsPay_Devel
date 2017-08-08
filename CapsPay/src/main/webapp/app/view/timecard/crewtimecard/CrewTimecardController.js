@@ -4925,6 +4925,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.isAllowPayBelowScale = me.crewTimecardData.isAllowPayBelowScale;
 			}
 			crewTimecardData.isSickTimeAccrual = me.crewTimecardData.isSickTimeAccrual;
+			crewTimecardData.hourlyOTRate = crewTimecardData.scaleOtRate;
 			// timecard type
 			if (me.timecardType != null) {
 				crewTimecardData.timecardType = me.timecardType;
