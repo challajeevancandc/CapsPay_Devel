@@ -420,8 +420,7 @@ AS
       SELECT     stapd.processeed_history_id,
                  stapd.work_state,
                  stapd.city,
-                 (stapd.prev_year_sick_time_available
-                  + stapd.total_sick_time_availble - stapd.total_sick_time_taken) AS hours
+                 stapd.total_sick_time_availble  AS hours
       FROM       Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     stapd.eor_employee_id,
                              stapd.client_id,
