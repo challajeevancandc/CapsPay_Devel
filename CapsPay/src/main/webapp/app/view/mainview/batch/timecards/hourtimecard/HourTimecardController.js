@@ -930,6 +930,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('geoCode', me.lookupReference('workLocationCombo').getSelectedRecord().get('geocode'));
 					hourcardGross.set('workLocation', me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
 					hourcardGross.set('workState', me.lookupReference('workLocationCombo').getSelectedRecord().get('locationState'));
+					hourcardGross.set('workCountry', me.lookupReference('workLocationCombo').getSelectedRecord().get('country'));
 					hourcardGross.set('locationId', me.lookupReference('workLocationCombo').getSelectedRecord().get('locationId'));
 					hourcardGross.set('locationCode', me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
 				}
@@ -1446,6 +1447,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.timecardDayId = 0;
 				hourcardGross.timecardGrossId = 0;
 				hourcardGross.timecardHeaderId = 0;
+			}
+			if (me.keepHourcardGrossList == true) {
+				var employeeTypeField = me.lookupReference('employeeTypeField').getValue();
+				if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
+					
+					if (hourcardGross.workCountry != 'US') {
+						Helper.showMessage("Error", 'NRA Employees with Foreign Location is not allowed');
+						return false;
+					} else if ((hourcardGross.occupationDescription != null && hourcardGross.occupationDescription.indexOf("FOREIGN") != -1)) {
+						Helper.showMessage("Error", 'NRA Employees with Foreign Title is not allowed');
+						return false;
+					}
+				}
 			}
 			hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
 			hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
