@@ -28,6 +28,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal multiplier = BigDecimal.ZERO;
 	private BigDecimal guaranteeHours;
 	private String workState;
+	private String workCountry;
 	private Integer isMultiple;
 	private Integer isUsage;
 	private Integer isOverridePayAmount;
@@ -276,6 +277,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setWorkState(String workState) {
 		this.workState = workState;
+	}
+
+	public String getWorkCountry() {
+		return workCountry;
+	}
+
+	public void setWorkCountry(String workCountry) {
+		this.workCountry = workCountry;
 	}
 
 	public Integer getIsMultiple() {

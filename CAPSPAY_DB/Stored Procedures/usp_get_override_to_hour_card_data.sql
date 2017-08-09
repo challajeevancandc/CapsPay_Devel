@@ -109,7 +109,8 @@ AS
                       pt.is_show_location AS isShowLocation,
                       tcg.expense_location AS expenseLocation,
                       COALESCE(tcg.project_employee_id, tch.project_employee_id) AS projectEmployeeId,
-                      loc.loc_code AS locationCode
+                      loc.loc_code AS locationCode,
+					  loc.Country AS workCountry
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
@@ -230,7 +231,8 @@ AS
                       Pt.is_show_location AS Isshowlocation,
                       tce.expense_location AS Expenselocation,
                       Tch.project_employee_id AS Projectemployeeid,
-                      Loc.loc_code AS Locationcode
+                      Loc.loc_code AS Locationcode,
+					  loc.Country AS workCountry
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
@@ -351,7 +353,8 @@ AS
                       pt.is_show_location AS Isshowlocation,
                       NULL AS Expenselocation,
                       Tch.project_employee_id AS Projectemployeeid,
-                      Loc.loc_code AS Locationcode
+                      Loc.loc_code AS Locationcode,
+					  Loc.Country AS workCountry
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0
