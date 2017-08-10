@@ -83,7 +83,7 @@ AS
                  -- AND ig.idInvoice_group = 142266
                  AND tch.timecard_type_id != 5
                  AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
-                 AND tcg.work_start_date >= '2015-01-01'
+                 AND YEAR(tcg.work_start_date) = 2017
                  AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Active = 1 AND is_deleted = 0)
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
 
@@ -280,7 +280,7 @@ AS
                  AND ig.is_sent_to_accounting = 1
                  -- AND ig.idClient = 8161
                  AND sheet.pay_date >= '2014-01-01'
-                 AND YEAR(tcg.work_start_date) = 2017
+                 AND tcg.work_start_date >= '2014-01-01'
       -- AND sheet.ideor_employee = 573561
       GROUP      BY
         ig.client_id,
