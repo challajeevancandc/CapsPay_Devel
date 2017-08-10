@@ -1077,6 +1077,7 @@
 	        AND cont_work_loc.location_id = #{locationId}
 	        AND hso.occ_code = #{scheduleOccCode}        
 	        AND un.is_deleted = 0
+	        AND hso.Is_Active = 1
 	        AND hc.contract_id = #{contractId}
 	        AND hs.Schedule_id = #{scheduleId}
 	         <![CDATA[AND hsr.Effective_Date <= #{startOfWeek} ]]>
