@@ -1,30 +1,30 @@
-SET ANSI_NULLS ON
+SET Ansi_nulls ON
 
-GO
+Go
 
-SET QUOTED_IDENTIFIER ON
+SET Quoted_identifier ON
 
-GO
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@P_Client_Id                 INT,
-                                                                 @P_Project_Id                INT,
-                                                                 @P_Batch_Id                  BIGINT,
-                                                                 @P_Is_Check_Payment_Type     INT,
-                                                                 @P_Show_All_Batches          BIT,
-                                                                 @P_Is_Check_Performance_Type BIT,
-                                                                 @P_Is_Check_Costcode         BIT,
-                                                                 @P_Is_Check_Cpjn             BIT,
-                                                                 @P_Show_All_Projects         BIT,
-                                                                 @P_Work_Start_Date_From      DATE,
-                                                                 @P_Work_Start_Date_To        DATE,
-                                                                 @P_Filter                    VARCHAR(250),
-                                                                 @P_Order_By                  VARCHAR(100),
-                                                                 @P_Offset                    SMALLINT,
-                                                                 @P_Pagelimit                 SMALLINT)
+                                                                  @P_Project_Id                INT,
+                                                                  @P_Batch_Id                  BIGINT,
+                                                                  @P_Is_Check_Payment_Type     INT,
+                                                                  @P_Show_All_Batches          BIT,
+                                                                  @P_Is_Check_Performance_Type BIT,
+                                                                  @P_Is_Check_Costcode         BIT,
+                                                                  @P_Is_Check_Cpjn             BIT,
+                                                                  @P_Show_All_Projects         BIT,
+                                                                  @P_Work_Start_Date_From      DATE,
+                                                                  @P_Work_Start_Date_To        DATE,
+                                                                  @P_Filter                    VARCHAR(250),
+                                                                  @P_Order_By                  VARCHAR(100),
+                                                                  @P_Offset                    SMALLINT,
+                                                                  @P_Pagelimit                 SMALLINT)
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       IF OBJECT_ID('tempdb..#dpk_pmt_keys') IS NOT NULL
         DROP TABLE #dpk_pmt_keys
@@ -35,7 +35,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results
 
-      BEGIN TRY
+      BEGIN Try
           DECLARE @Sql NVARCHAR(4000);
 
           CREATE TABLE #dpk_pmt_keys
@@ -66,8 +66,13 @@ AS
                              Proj.project_id,
                              Proj.client_id,
                              Tcg.pay_type_id,
-                             Tcg.pay_type_code,
-                             ISNULL(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
+                             CASE
+                               WHEN Tcg.pay_type_code = 'STRAIGHT-TIME' THEN
+                                 'REG'
+                               ELSE
+                                 Tcg.pay_type_code
+                             END AS Pay_type_code,
+                             isnull(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
                              Sched_occ.occ_code,
                              Tcg.tk1_val,
                              COALESCE(Tcg.client_prod_job_num_id, Tcd.client_prod_job_num_id, Tch.client_prod_job_num_id) AS Client_prod_job_num_id,
@@ -93,7 +98,7 @@ AS
                              AND pb.batch_type != 'Reissue-Checks'
                              AND Cl.client_id = @P_Client_Id
                              AND (@P_Work_Start_Date_From IS NULL
-                                   OR (ISNULL(Tcg.work_start_date, Tcd.g_date) BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
+                                   OR (isnull(Tcg.work_start_date, Tcd.g_date) BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
                              AND (@P_Show_All_Projects = 1
                                    OR (Proj.project_id = @P_Project_Id))
                              AND (@P_Show_All_Batches = 1
@@ -108,11 +113,16 @@ AS
                              Proj.project_id,
                              Proj.client_id,
                              Tcg.pay_type_id,
-                             Tcg.pay_type_code,
+                             CASE
+                               WHEN Tcg.pay_type_code = 'STRAIGHT-TIME' THEN
+                                 'REG'
+                               ELSE
+                                 Tcg.pay_type_code
+                             END AS Pay_type_code,
                              Tcg.work_start_date AS Work_start_date,
                              Sched_occ.occ_code,
                              Tcg.tk1_val,
-                             ISNULL(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id) AS Client_prod_job_num_id,
+                             isnull(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id) AS Client_prod_job_num_id,
                              'gross' AS Lines
                   FROM       Capspay.Tc_Timecard_Header tch
                   INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
@@ -151,7 +161,7 @@ AS
                              Tce.expense_date,
                              Sched_occ.occ_code,
                              Tce.tk1_val,
-                             ISNULL(Tce.client_prod_job_num_id, Tch.client_prod_job_num_id) AS Client_prod_job_num_id,
+                             isnull(Tce.client_prod_job_num_id, Tch.client_prod_job_num_id) AS Client_prod_job_num_id,
                              'expense' AS Lines
                   FROM       Capspay.Tc_Timecard_Header tch
                   INNER JOIN Capspay.Tc_Expense tce ON Tch.timecard_header_id = Tce.timecard_header_id
@@ -166,12 +176,12 @@ AS
                                                           AND Occ.is_deleted = 0
                   INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                          AND Sched_occ.is_deleted = 0
-                  INNER JOIN Capspay.As_Expense_Definition exp_def (NOLOCK) ON exp_def.expense_definition_id = tce.expense_definition_id
+                  INNER JOIN Capspay.As_Expense_Definition exp_def (Nolock) ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                                AND exp_def.is_deleted = 0
                   WHERE      Tch.is_deleted = 0
                              AND Pb.batch_type != 'Adjustment'
                              AND pb.batch_type != 'Reissue-Checks'
-                             AND ISNULL(Tch.timecard_type_id, 0) != 5
+                             AND isnull(Tch.timecard_type_id, 0) != 5
                              AND Cl.client_id = @P_Client_Id
                              AND (@P_Work_Start_Date_From IS NULL
                                    OR (Tce.expense_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
@@ -207,12 +217,12 @@ AS
                                                           AND Occ.is_deleted = 0
                   INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                          AND Sched_occ.is_deleted = 0
-                  INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def (NOLOCK) ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
+                  INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def (Nolock) ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                                        AND other_pay_def.is_deleted = 0
                   WHERE      Tch.is_deleted = 0
                              AND Pb.batch_type != 'Adjustment'
                              AND pb.batch_type != 'Reissue-Checks'
-                             AND ISNULL(Tch.timecard_type_id, 0) != 5
+                             AND isnull(Tch.timecard_type_id, 0) != 5
                              AND Cl.client_id = @P_Client_Id
                              AND (@P_Work_Start_Date_From IS NULL
                                    OR (Tco.other_pay_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To))
@@ -223,7 +233,7 @@ AS
 
           CREATE INDEX Ix_#dpk_pmt_keys
             ON #dpk_pmt_keys(client_id, work_start_date, eor_employee_id, project_id, pay_type_id, client_prod_job_num_id, tk1_val, occ_code, timecard_gross_id)
-            INCLUDE(Timecard_header_id, Timecard_day_id)
+            Include(Timecard_header_id, Timecard_day_id)
 
           CREATE TABLE #tmp_pre_results
             (
@@ -298,16 +308,16 @@ AS
                           Emp_m.ssn AS Ssn,
                           Proj.proj_name AS Projectname,
                           Pb.batch_id AS Batchid,
-                          ISNULL(Tcg.work_start_date, Tcd.g_date) AS Workstartdate,
-                          CONCAT(Sched_occ.occ_code, '-', Sched_occ.[description]) AS Performancetype,
+                          isnull(Tcg.work_start_date, Tcd.g_date) AS Workstartdate,
+                          concat(Sched_occ.occ_code, '-', Sched_occ.[description]) AS Performancetype,
                           Tcg.pay_type AS Paymenttype,
                           Tcg.tk1_val AS Costcode,
                           Cpjn.prod_job_num AS Clientprojectjobnumber,
                           Tcg.g_hours AS Payunits,
-                          ISNULL(Tcg.pay_rate, Tcd.pay_rate) AS Payrate,
+                          isnull(Tcg.pay_rate, Tcd.pay_rate) AS Payrate,
                           Tcg.g_gross AS Payamount,
                           Tcg.timecard_header_id AS Timecardheaderid,
-                          IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS Isadjustment,
+                          iif(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS Isadjustment,
                           Pb.batch_status AS Batchstatus,
                           Tcg.timecard_gross_id,
                           NULL AS Totalcount,
@@ -343,23 +353,28 @@ AS
           WHERE           Tch.is_deleted = 0
                           AND Pb.batch_type != 'Adjustment'
                           AND pb.batch_type != 'Reissue-Checks'
-                          AND ISNULL(Tcg.work_start_date, Tcd.g_date) = Dpk.work_start_date
+                          AND isnull(Tcg.work_start_date, Tcd.g_date) = Dpk.work_start_date
                           AND Emp.eor_employee_id = Dpk.eor_employee_id
                           AND Dpk.lines = 'gross'
                           AND (@P_Show_All_Projects = 1
                                 OR Proj.project_id = Dpk.project_id)
                           AND Tcg.timecard_gross_id != Dpk.timecard_gross_id
                           AND (@P_Is_Check_Payment_Type = 0
-                                OR (ISNULL(Tcg.pay_type_id, '') = ISNULL(Dpk.pay_type_id, '')
-                                    AND ISNULL(Tcg.pay_type_code, '') = ISNULL(Dpk.pay_type_code, '')))
+                                OR (isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
+                                    AND isnull(CASE
+                                               WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
+                                                 'REG'
+                                               ELSE
+                                                 tcg.pay_type_code
+                                             END, '') = isnull(Dpk.pay_type_code, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tcg.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
                                 OR (COALESCE(Tcg.client_prod_job_num_id, Tcd.client_prod_job_num_id, Tch.client_prod_job_num_id, '') = COALESCE(Dpk.client_prod_job_num_id, '')))
                           AND (@P_Work_Start_Date_From IS NULL
-                                OR ISNULL(Tcg.work_start_date, Tcd.g_date) BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To)
+                                OR isnull(Tcg.work_start_date, Tcd.g_date) BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To)
                           AND (@P_Is_Check_Performance_Type = 0
-                                OR ISNULL(Sched_occ.occ_code, '') = ISNULL(Dpk.occ_code, ''));
+                                OR isnull(Sched_occ.occ_code, '') = isnull(Dpk.occ_code, ''));
 
           --HRC expenses and fringe lines for which timecard_day_id is null tcg
           INSERT INTO #tmp_pre_results
@@ -389,7 +404,7 @@ AS
                           Proj.proj_name AS Projectname,
                           Pb.batch_id AS Batchid,
                           Tcg.work_start_date AS Workstartdate,
-                          CONCAT(Sched_occ.occ_code, '-', Sched_occ.[description]) AS Performancetype,
+                          concat(Sched_occ.occ_code, '-', Sched_occ.[description]) AS Performancetype,
                           Tcg.pay_type AS Paymenttype,
                           Tcg.tk1_val AS Costcode,
                           Cpjn.prod_job_num AS Clientprojectjobnumber,
@@ -397,7 +412,7 @@ AS
                           Tcg.pay_rate AS Payrate,
                           Tcg.g_gross AS Payamount,
                           Tcg.timecard_header_id AS Timecardheaderid,
-                          IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS Isadjustment,
+                          iif(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS Isadjustment,
                           Pb.batch_status AS Batchstatus,
                           Tcg.timecard_gross_id,
                           NULL AS Totalcount,
@@ -425,7 +440,7 @@ AS
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User Usr ON Usr.security_user_id = Tcg.updated_by
-          LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON Cpjn.client_prod_job_num_id = ISNULL(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id)
+          LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON Cpjn.client_prod_job_num_id = isnull(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id)
                                                                  AND Cpjn.is_deleted = 0
           WHERE           Tch.is_deleted = 0
                           AND Tcg.timecard_day_id IS NULL
@@ -440,8 +455,13 @@ AS
                           AND Tcg.timecard_gross_id != Dpk.timecard_gross_id
                           AND (@P_Is_Check_Payment_Type = 0
                                 --OR isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, ''))
-                                OR (ISNULL(Tcg.pay_type_id, '') = ISNULL(Dpk.pay_type_id, '')
-                                    AND ISNULL(Tcg.pay_type_code, '') = ISNULL(Dpk.pay_type_code, '')))
+                                OR (isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
+                                    AND isnull(CASE
+                                               WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
+                                                 'REG'
+                                               ELSE
+                                                 tcg.pay_type_code
+                                             END, '') = isnull(Dpk.pay_type_code, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tcg.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
@@ -449,7 +469,7 @@ AS
                           AND (@P_Work_Start_Date_From IS NULL
                                 OR Tcg.work_start_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To)
                           AND (@P_Is_Check_Performance_Type = 0
-                                OR ISNULL(Sched_occ.occ_code, '') = ISNULL(Dpk.occ_code, ''));
+                                OR isnull(Sched_occ.occ_code, '') = isnull(Dpk.occ_code, ''));
 
           INSERT INTO #tmp_pre_results
                       (lastname,
@@ -478,7 +498,7 @@ AS
                           Proj.proj_name AS Projectname,
                           Pb.batch_id AS Batchid,
                           Tce.expense_date AS Workstartdate,
-                          CONCAT(Sched_occ.occ_code, '-', Sched_occ.[description]) AS Performancetype,
+                          concat(Sched_occ.occ_code, '-', Sched_occ.[description]) AS Performancetype,
                           Exp_def.am_pay_code AS Paymenttype,
                           Tce.tk1_val AS Costcode,
                           Cpjn.prod_job_num AS Clientprojectjobnumber,
@@ -486,7 +506,7 @@ AS
                           Tce.expense_rate AS Payrate,
                           Tce.expense_amount AS Payamount,
                           Tce.timecard_header_id AS Timecardheaderid,
-                          IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS Isadjustment,
+                          iif(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS Isadjustment,
                           Pb.batch_status AS Batchstatus,
                           Tce.timecard_expense_id,
                           NULL AS Totalcount,
@@ -512,30 +532,30 @@ AS
           LEFT JOIN       Capspay.Sys_Security_User usr ON Usr.security_user_id = Tce.updated_by
           INNER JOIN      Capspay.As_Expense_Definition exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
                                                                    AND Exp_def.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = ISNULL(Tce.client_prod_job_num_id, Tch.client_prod_job_num_id)
+          LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = isnull(Tce.client_prod_job_num_id, Tch.client_prod_job_num_id)
                                                                  AND Cpjn.is_deleted = 0
           WHERE           Tch.is_deleted = 0
                           AND Pb.batch_type != 'Adjustment'
                           AND pb.batch_type != 'Reissue-Checks'
-                          AND ISNULL(Tch.timecard_type_id, 0) != 5
+                          AND isnull(Tch.timecard_type_id, 0) != 5
                           AND Tce.expense_date = Dpk.work_start_date
                           AND Emp.eor_employee_id = Dpk.eor_employee_id
                           AND Dpk.lines = 'expense'
                           AND (@P_Show_All_Projects = 1
-                                OR ISNULL(Proj.project_id, '') = ISNULL(Dpk.project_id, ''))
+                                OR isnull(Proj.project_id, '') = isnull(Dpk.project_id, ''))
                           AND Tce.timecard_expense_id != Dpk.timecard_gross_id
                           AND (@P_Is_Check_Payment_Type = 0
                                 -- OR isnull(Tce.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
-                                OR (ISNULL(Tce.pay_type_id, '') = ISNULL(Dpk.pay_type_id, '')
-                                    AND ISNULL(exp_def.expense_code, '') = ISNULL(Dpk.pay_type_code, '')))
+                                OR (isnull(Tce.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
+                                    AND isnull(exp_def.expense_code, '') = isnull(Dpk.pay_type_code, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tce.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
-                                OR (ISNULL(Tce.client_prod_job_num_id, '') = COALESCE(Dpk.client_prod_job_num_id, '')))
+                                OR (isnull(Tce.client_prod_job_num_id, '') = COALESCE(Dpk.client_prod_job_num_id, '')))
                           AND (@P_Work_Start_Date_From IS NULL
                                 OR Tce.expense_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To)
                           AND (@P_Is_Check_Performance_Type = 0
-                                OR ISNULL(Sched_occ.occ_code, '') = ISNULL(Dpk.occ_code, ''));
+                                OR isnull(Sched_occ.occ_code, '') = isnull(Dpk.occ_code, ''));
 
           --Other Pay
           INSERT INTO #tmp_pre_results
@@ -565,7 +585,7 @@ AS
                           Proj.proj_name AS Projectname,
                           Pb.batch_id AS Batchid,
                           Tco.other_pay_date AS Workstartdate,
-                          CONCAT(Sched_occ.occ_code, '-', Sched_occ.[description]) AS Performancetype,
+                          concat(Sched_occ.occ_code, '-', Sched_occ.[description]) AS Performancetype,
                           Exp_def.am_pay_code AS Paymenttype,
                           Tco.tk1_val AS Costcode,
                           Cpjn.prod_job_num AS Clientprojectjobnumber,
@@ -573,7 +593,7 @@ AS
                           Tco.other_pay_rate AS Payrate,
                           Tco.other_pay_total_gross AS Payamount,
                           Tch.timecard_header_id AS Timecardheaderid,
-                          IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS Isadjustment,
+                          iif(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS Isadjustment,
                           Pb.batch_status AS Batchstatus,
                           Tco.timecard_other_pay_id,
                           NULL AS Totalcount,
@@ -606,30 +626,30 @@ AS
           WHERE           Tch.is_deleted = 0
                           AND Pb.batch_type != 'Adjustment'
                           AND pb.batch_type != 'Reissue-Checks'
-                          AND ISNULL(Tch.timecard_type_id, 0) != 5
+                          AND isnull(Tch.timecard_type_id, 0) != 5
                           AND Tco.other_pay_date = Dpk.work_start_date
                           AND Emp.eor_employee_id = Dpk.eor_employee_id
                           AND Dpk.lines = 'otherpay'
                           AND (@P_Show_All_Projects = 1
-                                OR ISNULL(Proj.project_id, '') = ISNULL(Dpk.project_id, ''))
+                                OR isnull(Proj.project_id, '') = isnull(Dpk.project_id, ''))
                           AND Tco.timecard_other_pay_id != Dpk.timecard_gross_id
                           AND (@P_Is_Check_Payment_Type = 0
                                 --OR isnull(Tco.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
-                                OR (ISNULL(Tco.pay_type_id, '') = ISNULL(Dpk.pay_type_id, '')
-                                    AND ISNULL(exp_def.other_pay_code, '') = ISNULL(Dpk.pay_type_code, '')))
+                                OR (isnull(Tco.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
+                                    AND isnull(exp_def.other_pay_code, '') = isnull(Dpk.pay_type_code, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tco.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
-                                OR (ISNULL(Tch.client_prod_job_num_id, '') = COALESCE(Dpk.client_prod_job_num_id, '')))
+                                OR (isnull(Tch.client_prod_job_num_id, '') = COALESCE(Dpk.client_prod_job_num_id, '')))
                           AND (@P_Work_Start_Date_From IS NULL
                                 OR Tco.other_pay_date BETWEEN @P_Work_Start_Date_From AND @P_Work_Start_Date_To)
                           AND (@P_Is_Check_Performance_Type = 0
-                                OR ISNULL(Sched_occ.occ_code, '') = ISNULL(Dpk.occ_code, ''));
+                                OR isnull(Sched_occ.occ_code, '') = isnull(Dpk.occ_code, ''));
 
           --Results Insert
           SET @Sql = 'INSERT INTO #tmp_results SELECT * FROM #tmp_pre_results WHERE 1 = 1'
-                     + ISNULL(@P_Filter, ' and 2=2 ') + 'ORDER BY '
-                     + ISNULL(@P_Order_By, ' 1 ') + ' OFFSET '
+                     + isnull(@P_Filter, ' and 2=2 ') + 'ORDER BY '
+                     + isnull(@P_Order_By, ' 1 ') + ' OFFSET '
                      + CONVERT(VARCHAR, @P_Offset)
                      + ' ROWS FETCH NEXT '
                      + CONVERT(VARCHAR, @P_Pagelimit)
@@ -653,11 +673,11 @@ AS
           FROM   #tmp_results
           ORDER  BY
             id
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
 
       IF OBJECT_ID('tempdb..#dpk_pmt_keys') IS NOT NULL
         DROP TABLE #dpk_pmt_keys
