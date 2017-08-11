@@ -69,6 +69,8 @@ AS
                              CASE
                                WHEN Tcg.pay_type_code = 'STRAIGHT-TIME' THEN
                                  'REG'
+                               WHEN Tcg.pay_type_code = 'OVERTIME' THEN
+                                 'OREG'
                                ELSE
                                  Tcg.pay_type_code
                              END AS Pay_type_code,
@@ -116,6 +118,8 @@ AS
                              CASE
                                WHEN Tcg.pay_type_code = 'STRAIGHT-TIME' THEN
                                  'REG'
+                               WHEN Tcg.pay_type_code = 'OVERTIME' THEN
+                                 'OREG'
                                ELSE
                                  Tcg.pay_type_code
                              END AS Pay_type_code,
@@ -362,11 +366,13 @@ AS
                           AND (@P_Is_Check_Payment_Type = 0
                                 OR (isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
                                     AND isnull(CASE
-                                               WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
-                                                 'REG'
-                                               ELSE
-                                                 tcg.pay_type_code
-                                             END, '') = isnull(Dpk.pay_type_code, '')))
+                                                 WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
+                                                   'REG'
+                                                 WHEN Tcg.pay_type_code = 'OVERTIME' THEN
+                                                   'OREG'
+                                                 ELSE
+                                                   tcg.pay_type_code
+                                               END, '') = isnull(Dpk.pay_type_code, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tcg.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
@@ -457,11 +463,13 @@ AS
                                 --OR isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, ''))
                                 OR (isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
                                     AND isnull(CASE
-                                               WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
-                                                 'REG'
-                                               ELSE
-                                                 tcg.pay_type_code
-                                             END, '') = isnull(Dpk.pay_type_code, '')))
+                                                 WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
+                                                   'REG'
+                                                 WHEN Tcg.pay_type_code = 'OVERTIME' THEN
+                                                   'OREG'
+												 ELSE
+                                                   tcg.pay_type_code
+                                               END, '') = isnull(Dpk.pay_type_code, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tcg.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
