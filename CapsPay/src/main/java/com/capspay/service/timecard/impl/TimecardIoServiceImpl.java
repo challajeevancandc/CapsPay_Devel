@@ -252,7 +252,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDayDto.getLocationId() == null || timecardDayDto.getLocationId() == 0) {
 					timecardDay.setLocationId(null);
 					timecardDay.setProjectLocationId(null);
-				} else if (timecardDayDto.getLocationId() == crewTimecardDto.getLocationId()) {
+				} else if (timecardDayDto.getProjectLocationId() == crewTimecardDto.getProjectLocationId()) {
 					timecardDay.setLocationId(null);
 					timecardDay.setProjectLocationId(null);
 				}
