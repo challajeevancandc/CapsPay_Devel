@@ -1393,13 +1393,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());
 		tch.setContractUnionId(crewTimeCardHtgDetails.getUnionContractId());
 		
-		
-//		tch.setHourlyOTRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+		if (crewTimeCardHtgDetails.getHourlyScaleOtRate() != null && crewTimeCardHtgDetails.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0) {
+			tch.setHourlyOTRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+			tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+		}		
 		tch.setDistantHourlyOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
 		
 		tch.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
 		tch.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
-		tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
 		tch.setIsNdbAllowed(crewTimeCardHtgDetails.getIsNdbAllowed());
 		tch.setIsOnCallIndicator(crewTimeCardHtgDetails.getIsOnCallIndicator());
 		
@@ -1490,7 +1491,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
 					tcd.setProdFee(dayScheduleRate.getProdFee());
 					tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
-					tcd.setHourlyOtRate(tcd.getScaleOtRate());
+					if (dayScheduleRate.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0) {
+						tcd.setHourlyOtRate(tcd.getScaleOtRate());
+					} else {
+						tcd.setHourlyOtRate(tch.getHourlyOTRate());
+						tcd.setScaleOtRate(tch.getScaleOtRate());
+					}
 				}
 			}
 		}
