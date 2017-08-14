@@ -51,6 +51,8 @@ public class HtgPreviousTcDayDetails implements Serializable {
 	private BigDecimal total1xHours = BigDecimal.ZERO;
 	private BigDecimal totalWorkedHours = BigDecimal.ZERO;
 	private BigDecimal totalWorked1xHours = BigDecimal.ZERO;
+	
+	private String tchStartOfWeek;
 
 	public Date getGridDate() {
 		return gridDate;
@@ -234,6 +236,14 @@ public class HtgPreviousTcDayDetails implements Serializable {
 
 	public void setTotalWorked1xHours(BigDecimal totalWorked1xHours) {
 		this.totalWorked1xHours = totalWorked1xHours;
+	}
+
+	public String getTchStartOfWeek() {
+		return tchStartOfWeek;
+	}
+
+	public void setTchStartOfWeek(String tchStartOfWeek) {
+		this.tchStartOfWeek = tchStartOfWeek;
 	}
 
 }
