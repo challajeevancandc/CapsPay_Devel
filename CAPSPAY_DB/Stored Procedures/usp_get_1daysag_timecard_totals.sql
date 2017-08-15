@@ -157,15 +157,32 @@ AS
             Tcg.Other_Pay_Date
 
           INSERT INTO #tch_totals
-          SELECT 4 AS Sortorder,
-                 '--------------- TOTAL GROSS PAY ---------------' AS Keyfield,
-                 SUM(Tcg.Pay_amount) AS Valuefield,
-			  NULL AS Account
-          FROM   Capspay.Vw_gross_lines tcg
-          WHERE  Tcg.Is_deleted = 0
-                 AND Tcg.Timecard_header_id = @P_Timecard_Header_Id
-                 AND Tcg.Pay_type_code NOT LIKE 'FR%'
-		HAVING SUM(tcg.pay_amount)>0
+                        SELECT 4 AS sortOrder ,
+                               '--------------- TOTAL GROSS PAY ---------------' AS keyField ,
+                               SUM(valueField) AS valueField
+                        FROM   (   SELECT tcg.G_Gross AS valueField
+                                   FROM   CapsPay.Tc_Timecard_Gross tcg
+                                   WHERE  tcg.Is_Deleted = 0
+                                          AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
+                                          AND tcg.Pay_Type_Code NOT LIKE 'FR%'
+                                   UNION ALL
+                                   SELECT tcg.Expense_Amount AS valueField
+                                   FROM   CapsPay.Tc_Expense tcg
+                                          INNER JOIN CapsPay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.Expense_Definition_Id = tcg.Expense_Definition_Id
+                                                                                                         AND exp_def.Is_Deleted = 0
+                                   WHERE  tcg.Is_Deleted = 0
+                                          AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
+                                          AND exp_def.Expense_Code NOT LIKE 'FR%'
+                                   UNION ALL
+                                   SELECT tcg.Other_Pay_Total_Gross AS valueField
+                                   FROM   CapsPay.Tc_Other_Pay tcg
+                                          INNER JOIN CapsPay.As_Other_Pay_Definition exp_def ( NOLOCK ) ON exp_def.Other_Pay_Definition_Id = tcg.Other_Pay_Definition_Id
+                                                                                                           AND exp_def.Is_Deleted = 0
+                                   WHERE  tcg.Is_Deleted = 0
+                                          AND tcg.Timecard_Header_Id = @P_Timecard_Header_Id
+                                          AND exp_def.Other_Pay_Code NOT LIKE 'FR%'
+                               ) AS a
+							   HAVING SUM(valueField)>0
 
           SELECT Sortorder AS Sortorder,
                  Keyfield AS Keyfield,
