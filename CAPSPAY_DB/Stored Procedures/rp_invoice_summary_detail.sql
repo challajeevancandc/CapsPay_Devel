@@ -1,24 +1,166 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_summary_detail] @P_Invoice_Id BIGINT
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
-      SELECT *
+
+
+      SELECT tmp_tcg.*
       INTO   #tmp_gross_lines
-      FROM   Capspay.Vw_Gross_Lines
-      WHERE  invoice_id = @P_Invoice_Id
+      FROM   (SELECT          DISTINCT
+                              tcg.g_hours AS pay_units,
+                              tcg.g_gross AS pay_amount,
+                              tcg.timecard_header_id,
+                              sched_occ.[description] AS occ_desc,
+                              sched_occ.occ_code,
+                              COALESCE(tcg.tk1_val, tch_tk.tk1_val) AS tk1_val,
+                              COALESCE(tcg.tk2_val, tch_tk.tk2_val) AS tk2_val,
+                              COALESCE(tcg.tk3_val, tch_tk.tk3_val) AS tk3_val,
+                              COALESCE(tcg.tk4_val, tch_tk.tk4_val) AS tk4_val,
+                              COALESCE(tcg.tk5_val, tch_tk.tk5_val) AS tk5_val,
+                              COALESCE(tcg.tk6_val, tch_tk.tk6_val) AS tk6_val,
+                              COALESCE(tcg.tk7_val, tch_tk.tk7_val) AS tk7_val,
+                              COALESCE(tcg.tk8_val, tch_tk.tk8_val) AS tk8_val,
+                              COALESCE(tcg.tk9_val, tch_tk.tk9_val) AS tk9_val,
+                              COALESCE(tcg.tk10_val, tch_tk.tk10_val) AS tk10_val,
+                              tch.pay_sheet_id,
+                              tcg.pay_type_id,
+                              tcg.timecard_gross_id
+              FROM            CapsPay.Tc_Timecard_Header tch (NOLOCK)
+              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk (NOLOCK) ON tch_tk.timecard_header_id = tch.timecard_header_id
+                                                                               AND tch_tk.is_deleted = 0
+              INNER JOIN      CapsPay.Tc_Timecard_Day tcd (NOLOCK) ON tch.timecard_header_id = tcd.timecard_header_id
+                                                                      AND tcd.is_deleted = 0
+              INNER JOIN      CapsPay.Tc_Timecard_Gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                        AND tcg.is_deleted = 0
+              INNER JOIN      Capspay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
+                                                                    AND occ.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+                                                                                   AND sched_occ.is_deleted = 0
+              INNER JOIN      CapsPay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
+                                                              AND pb.is_deleted = 0
+              WHERE           pb.invoice_id = @P_Invoice_Id
+                              AND tch.is_deleted = 0
+              UNION ALL
+              SELECT          DISTINCT
+                              tcg.g_hours AS pay_units,
+                              tcg.g_gross AS pay_amount,
+                              tcg.timecard_header_id,
+                              sched_occ.[description] AS occ_desc,
+                              sched_occ.occ_code,
+                              COALESCE(tcg.tk1_val, tch_tk.tk1_val) AS tk1_val,
+                              COALESCE(tcg.tk2_val, tch_tk.tk2_val) AS tk2_val,
+                              COALESCE(tcg.tk3_val, tch_tk.tk3_val) AS tk3_val,
+                              COALESCE(tcg.tk4_val, tch_tk.tk4_val) AS tk4_val,
+                              COALESCE(tcg.tk5_val, tch_tk.tk5_val) AS tk5_val,
+                              COALESCE(tcg.tk6_val, tch_tk.tk6_val) AS tk6_val,
+                              COALESCE(tcg.tk7_val, tch_tk.tk7_val) AS tk7_val,
+                              COALESCE(tcg.tk8_val, tch_tk.tk8_val) AS tk8_val,
+                              COALESCE(tcg.tk9_val, tch_tk.tk9_val) AS tk9_val,
+                              COALESCE(tcg.tk10_val, tch_tk.tk10_val) AS tk10_val,
+                              tch.pay_sheet_id,
+                              tcg.pay_type_id,
+                              tcg.timecard_gross_id
+              FROM            CapsPay.Tc_Timecard_Header tch
+              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk (NOLOCK) ON tch_tk.timecard_header_id = tch.timecard_header_id
+                                                                               AND tch_tk.is_deleted = 0
+              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
+                                                             AND tcd.is_deleted = 0
+              INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                               AND tcg.is_deleted = 0
+              INNER JOIN      Capspay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
+                                                                    AND occ.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+                                                                                   AND sched_occ.is_deleted = 0
+              INNER JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                     AND pb.is_deleted = 0
+              WHERE           pb.invoice_id = @P_Invoice_Id
+                              AND tch.is_deleted = 0
+                              AND tcg.timecard_day_id IS NULL
+              UNION ALL
+              SELECT          DISTINCT
+                              tce.expense_quantity AS pay_units,
+                              tce.expense_amount AS pay_amount,
+                              tce.timecard_header_id,
+                              sched_occ.[description] AS occ_desc,
+                              sched_occ.occ_code,
+                              COALESCE(tce.tk1_val, tch_tk.tk1_val) AS tk1_val,
+                              COALESCE(tce.tk2_val, tch_tk.tk2_val) AS tk2_val,
+                              COALESCE(tce.tk3_val, tch_tk.tk3_val) AS tk3_val,
+                              COALESCE(tce.tk4_val, tch_tk.tk4_val) AS tk4_val,
+                              COALESCE(tce.tk5_val, tch_tk.tk5_val) AS tk5_val,
+                              COALESCE(tce.tk6_val, tch_tk.tk6_val) AS tk6_val,
+                              COALESCE(tce.tk7_val, tch_tk.tk7_val) AS tk7_val,
+                              COALESCE(tce.tk8_val, tch_tk.tk8_val) AS tk8_val,
+                              COALESCE(tce.tk9_val, tch_tk.tk9_val) AS tk9_val,
+                              COALESCE(tce.tk10_val, tch_tk.tk10_val) AS tk10_val,
+                              tch.pay_sheet_id,
+                              tce.pay_type_id,
+                              tce.Timecard_Expense_Id AS Timecard_Gross_Id
+              FROM            CapsPay.Tc_Timecard_Header tch
+              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk (NOLOCK) ON tch_tk.timecard_header_id = tch.timecard_header_id
+                                                                               AND tch_tk.is_deleted = 0
+              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
+                                                             AND tcd.is_deleted = 0
+              INNER JOIN      CapsPay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                                                        AND tce.is_deleted = 0
+              INNER JOIN      Capspay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = tch.occupation_id
+                                                                    AND occ.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+                                                                                   AND sched_occ.is_deleted = 0
+              INNER JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                     AND pb.is_deleted = 0
+              WHERE           pb.invoice_id = @P_Invoice_Id
+                              AND tch.is_deleted = 0
+              UNION ALL
+              SELECT          DISTINCT
+                              tco.other_pay_quantity AS pay_units,
+                              tco.other_pay_total_gross AS pay_amount,
+                              tco.timecard_header_id,
+                              sched_occ.[description] AS occ_desc,
+                              sched_occ.occ_code,
+                              COALESCE(tco.tk1_val, tch_tk.tk1_val) AS tk1_val,
+                              COALESCE(tco.tk2_val, tch_tk.tk2_val) AS tk2_val,
+                              COALESCE(tco.tk3_val, tch_tk.tk3_val) AS tk3_val,
+                              COALESCE(tco.tk4_val, tch_tk.tk4_val) AS tk4_val,
+                              COALESCE(tco.tk5_val, tch_tk.tk5_val) AS tk5_val,
+                              COALESCE(tco.tk6_val, tch_tk.tk6_val) AS tk6_val,
+                              COALESCE(tco.tk7_val, tch_tk.tk7_val) AS tk7_val,
+                              COALESCE(tco.tk8_val, tch_tk.tk8_val) AS tk8_val,
+                              COALESCE(tco.tk9_val, tch_tk.tk9_val) AS tk9_val,
+                              COALESCE(tco.tk10_val, tch_tk.tk10_val) AS tk10_val,
+                              tch.pay_sheet_id,
+                              tco.pay_type_id,
+                              tco.Timecard_Other_Pay_Id AS Timecard_Gross_Id
+              FROM            CapsPay.Tc_Timecard_Header tch
+              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk (NOLOCK) ON tch_tk.timecard_header_id = tch.timecard_header_id
+                                                                               AND tch_tk.is_deleted = 0
+              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
+                                                             AND tcd.is_deleted = 0
+              INNER JOIN      CapsPay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                                                          AND tco.is_deleted = 0
+              INNER JOIN      Capspay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = tch.occupation_id
+                                                                    AND occ.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+                                                                                   AND sched_occ.is_deleted = 0
+              INNER JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                     AND pb.is_deleted = 0
+              WHERE           pb.invoice_id = @P_Invoice_Id
+                              AND tch.is_deleted = 0) AS tmp_tcg
+
+
 
       --  Payment Types
       SELECT *
@@ -37,7 +179,6 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                            AND 0 = tch.is_deleted
               INNER JOIN Capspay.#tmp_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                         AND 0 = tcg.is_deleted
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tcg.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type payType ON tcg.pay_type_id = payType.pay_type_id
@@ -67,7 +208,6 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                            AND 0 = tch.is_deleted
               INNER JOIN Capspay.#tmp_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                         AND 0 = tcg.is_deleted
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tcg.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
               WHERE      inv.invoice_id = @P_Invoice_Id
@@ -100,7 +240,6 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                            AND 0 = tch.is_deleted
               INNER JOIN Capspay.#tmp_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                         AND 0 = tcg.is_deleted
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tcg.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type payType ON tcg.pay_type_id = payType.pay_type_id
@@ -140,7 +279,6 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                            AND 0 = tch.is_deleted
               INNER JOIN Capspay.#tmp_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                         AND 0 = tcg.is_deleted
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tcg.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
               LEFT JOIN  Capspay.Pr_Pay_Type payType ON tcg.pay_type_id = payType.pay_type_id
@@ -208,7 +346,6 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                            AND 0 = tch.is_deleted
               INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                 AND 0 = tcg.is_deleted
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON tcg.pay_sheet_id = ps.pay_sheet_id
                                                     AND ps.is_deleted = 0
               INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
@@ -286,8 +423,8 @@ AS
                                                       VARCHAR, tcg.tk7_val), '') > '' THEN
                                                       ' | '
                                                       + tcg.tk7_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk8_val), '') > '' THEN ' | '+ tcg.tk8_val ELSE '' END + CASE WHEN isnull(
-                                                      CONVERT(
-                                                      VARCHAR,
+                                                      CONVERT
+                                                      ( VARCHAR,
                                                       tcg.tk9_val), '') > '' THEN
                                                       ' | '+tcg.tk9_val ELSE '' END + CASE WHEN isnull(CONVERT(VARCHAR, tcg.tk10_val), '') > '' THEN ' | '+tcg.tk10_val ELSE '' END = cc.cost_code
               WHERE      inv.invoice_id = @P_Invoice_Id
@@ -310,7 +447,7 @@ AS
                 cc.cost_code_desc,
                 tcg.tk1_val) AS outerselect
       ORDER  BY
-        idInvoice,
+        idinvoice,
         category_order,
         CASE
           WHEN (CAST('Payment Types' AS CHAR(50)) = 'Payment Types'
@@ -335,4 +472,4 @@ AS
         item_description
   END
 
-Go 
+GO 
