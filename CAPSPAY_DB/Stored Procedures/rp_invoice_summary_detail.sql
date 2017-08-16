@@ -52,43 +52,7 @@ AS
               INNER JOIN      CapsPay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
                                                               AND pb.is_deleted = 0
               WHERE           pb.invoice_id = @P_Invoice_Id
-                              AND tch.is_deleted = 0
-              UNION ALL
-              SELECT          DISTINCT
-                              tcg.g_hours AS pay_units,
-                              tcg.g_gross AS pay_amount,
-                              tcg.timecard_header_id,
-                              sched_occ.[description] AS occ_desc,
-                              sched_occ.occ_code,
-                              COALESCE(tcg.tk1_val, tch_tk.tk1_val) AS tk1_val,
-                              COALESCE(tcg.tk2_val, tch_tk.tk2_val) AS tk2_val,
-                              COALESCE(tcg.tk3_val, tch_tk.tk3_val) AS tk3_val,
-                              COALESCE(tcg.tk4_val, tch_tk.tk4_val) AS tk4_val,
-                              COALESCE(tcg.tk5_val, tch_tk.tk5_val) AS tk5_val,
-                              COALESCE(tcg.tk6_val, tch_tk.tk6_val) AS tk6_val,
-                              COALESCE(tcg.tk7_val, tch_tk.tk7_val) AS tk7_val,
-                              COALESCE(tcg.tk8_val, tch_tk.tk8_val) AS tk8_val,
-                              COALESCE(tcg.tk9_val, tch_tk.tk9_val) AS tk9_val,
-                              COALESCE(tcg.tk10_val, tch_tk.tk10_val) AS tk10_val,
-                              tch.pay_sheet_id,
-                              tcg.pay_type_id,
-                              tcg.timecard_gross_id
-              FROM            CapsPay.Tc_Timecard_Header tch
-              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk (NOLOCK) ON tch_tk.timecard_header_id = tch.timecard_header_id
-                                                                               AND tch_tk.is_deleted = 0
-              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
-                                                             AND tcd.is_deleted = 0
-              INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                               AND tcg.is_deleted = 0
-              INNER JOIN      Capspay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
-                                                                    AND occ.is_deleted = 0
-              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
-                                                                                   AND sched_occ.is_deleted = 0
-              INNER JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                     AND pb.is_deleted = 0
-              WHERE           pb.invoice_id = @P_Invoice_Id
-                              AND tch.is_deleted = 0
-                              AND tcg.timecard_day_id IS NULL
+                              AND tch.is_deleted = 0              
               UNION ALL
               SELECT          DISTINCT
                               tce.expense_quantity AS pay_units,
@@ -124,6 +88,7 @@ AS
                                                      AND pb.is_deleted = 0
               WHERE           pb.invoice_id = @P_Invoice_Id
                               AND tch.is_deleted = 0
+							  AND tch.timecard_type_id != 5
               UNION ALL
               SELECT          DISTINCT
                               tco.other_pay_quantity AS pay_units,
@@ -158,7 +123,8 @@ AS
               INNER JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
               WHERE           pb.invoice_id = @P_Invoice_Id
-                              AND tch.is_deleted = 0) AS tmp_tcg
+                              AND tch.is_deleted = 0
+							  AND tch.timecard_type_id != 5) AS tmp_tcg
 
 
 
