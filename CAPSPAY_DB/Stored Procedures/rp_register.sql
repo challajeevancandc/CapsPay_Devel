@@ -5,7 +5,6 @@ Go
 SET Ansi_nulls ON
 
 Go
-
 CREATE PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
                                          @P_Client_Id              VARCHAR(Max),
                                          @P_Project_Id             VARCHAR(Max),
@@ -426,8 +425,7 @@ AS
                                cont_type.contract_type,
                                inv.invoice_num,
                                tch.batch_id,
-                               cl.client_id,
-                               tcg.timecard_gross_id
+                               cl.client_id
                     FROM       CapsPay.Tc_Timecard_Gross tcg
                     JOIN       CapsPay.Tc_Timecard_Header tch (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                           AND tch.is_deleted = 0
@@ -482,8 +480,7 @@ AS
                                cont_type.contract_type,
                                inv.invoice_num,
                                tch.batch_id,
-                               cl.client_id,
-                               tce.timecard_expense_id AS timecard_gross_id
+                               cl.client_id
                     FROM       CapsPay.Tc_Expense tce
                     JOIN       CapsPay.Tc_Timecard_Header tch (NOLOCK) ON tch.timecard_header_id = tce.timecard_header_id
                                                                           AND tch.is_deleted = 0
@@ -536,8 +533,7 @@ AS
                                cont_type.contract_type,
                                inv.invoice_num,
                                tch.batch_id,
-                               cl.client_id,
-                               tco.timecard_other_pay_id AS timecard_gross_id
+                               cl.client_id
                     FROM       CapsPay.Tc_Other_Pay tco
                     JOIN       CapsPay.Tc_Timecard_Header tch (NOLOCK) ON tch.timecard_header_id = tco.timecard_header_id
                                                                           AND tch.is_deleted = 0
