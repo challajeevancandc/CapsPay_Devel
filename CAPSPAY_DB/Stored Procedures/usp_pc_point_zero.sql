@@ -1,7 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
 
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[Usp_pc_point_zero] (@P_Batch_Id INT)
@@ -46,7 +48,9 @@ AS
                      tcg.Union_Local_Id,
                      tcg.tk1_val AS tk1_val,
                      tcg.G_Mult AS multiplier,
-                     tcg.pay_type_code AS Pay_Type_Code
+                     tcg.pay_type_code AS Pay_Type_Code,
+                     tcg.Timecard_Day_Id,
+                     tcg.Occupation_Id
               FROM   Capspay.Tc_Timecard_Header tch
                      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                  AND tcg.is_deleted = 0
@@ -81,7 +85,9 @@ AS
                      tch.Union_Local_Id,
                      tce.tk1_val AS tk1_val,
                      100 AS multiplier,
-                     exp_def.expense_code AS Pay_Type_Code
+                     exp_def.expense_code AS Pay_Type_Code,
+                     NULL AS Timecard_Day_Id,
+                     tch.Occupation_Id
               FROM   Capspay.Tc_Timecard_Header tch
                      INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                           AND tce.is_deleted = 0
@@ -121,7 +127,9 @@ AS
                      tch.Union_Local_Id,
                      tco.tk1_val,
                      100 AS multiplier,
-                     other_pay_def.other_pay_code AS Pay_Type_Code
+                     other_pay_def.other_pay_code AS Pay_Type_Code,
+                     NULL AS Timecard_Day_Id,
+                     tch.Occupation_Id
               FROM   Capspay.Tc_Timecard_Header tch
                      INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                             AND tco.is_deleted = 0
@@ -269,7 +277,6 @@ AS
                                                                      AND unionLocal.is_deleted = 0
                      INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND Substring(tcg.pay_type_code, 1, 2) != 'FR'
-                                                        AND tcg.is_deleted = 0
                      LEFT OUTER JOIN Capspay.Tc_Timecard_Day td ON tch.timecard_header_id = td.timecard_header_id
                                                                    AND td.timecard_day_id = tcg.timecard_day_id
                                                                    AND 0 = td.is_deleted
@@ -295,7 +302,6 @@ AS
                                                                                  AND Substring(tcg1.pay_type_code, 1, 2) != 'FR'
                                                                                  AND ( tcg1.pay_type_code = 'REG'
                                                                                         OR tcg1.pay_type_code = 'OREG' )
-                                                                                 AND tcg1.is_deleted = 0
                                       WHERE  tch1.batch_id = @Batchid
                                              AND tch1.is_deleted = 0
                                       GROUP  BY tch1.timecard_header_id,
@@ -343,6 +349,4 @@ AS
                 start_of_week,
                 aicp_code,
                 Sum(num_days) DESC;
-  END
-
-GO 
+  END 
