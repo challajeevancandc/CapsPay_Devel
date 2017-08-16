@@ -32,7 +32,7 @@ AS
                  + ISNULL(federalwhamount, 0) 
 				 + ISNULL(medi2WHAmount, 0) AS totalFederal
           FROM   (SELECT     ISNULL(SUM(CASE
-                                          WHEN tt.tax_type LIKE '%-FIT-%' THEN
+                                          WHEN tt.tax_type LIKE '%-FIT-%' AND em_type.Employee_Type !='NRACW' THEN
                                             eor_tax.amount_calculated_on
                                           ELSE
                                             0
@@ -107,10 +107,12 @@ AS
                                                         AND (1900 > @P_Tax_Year
                                                               OR @P_Tax_Year IS NULL
                                                               OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
+				  INNER JOIN CapsPay.Aa_Employee_Type em_type ON em_type.Employee_Type_Id = ps.Employee_Type_Id AND em_type.Is_Deleted = 0
+
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                             AND ig.is_checks_printed = 1
                   INNER JOIN Capspay.Pr_Tax_Type tt ON tt.tax_type_id = eor_tax.tax_type_id
-                                                       AND tt.is_deleted = 0
+                                                       AND tt.is_deleted = 0				  
                   WHERE      eor_tax.is_employee_tax = 1
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
