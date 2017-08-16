@@ -67,38 +67,6 @@ BEGIN
                                                                                              AND tch_tk.Is_Deleted = 0
                    WHERE  tch.Is_Deleted = 0
                           AND tch.Pay_Sheet_Id = @P_Pay_Sheet_Id
-                   UNION ALL
-                   SELECT tcg.Timecard_Gross_Id ,
-                          un.Union_Id ,
-                          sched_occ.[Description] AS occ_desc ,
-                          tcg.Work_Start_Date AS Work_Start_Date ,
-                          tcg.Work_End_Date AS Work_End_Date ,
-                          tcg.Work_State ,
-                          COALESCE(tcg.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val ,
-                          tcg.G_Calc_Pay_Rate AS calc_rate ,
-                          tcg.G_Hours AS pay_units ,
-                          tcg.G_Gross AS pay_amount ,
-                          tcg.G_Pension_Hours AS pension_hours ,
-                          tcg.Scale ,
-                          tch.Pay_Sheet_Id ,
-                          tcg.Is_Hide_Rate
-                   FROM   CapsPay.Tc_Timecard_Header tch ( NOLOCK )
-                          INNER JOIN CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-                                                                                 AND tcg.Is_Deleted = 0
-                          INNER JOIN CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)
-                                                                             AND occ.Is_Deleted = 0
-                          INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
-                                                                                            AND sched_occ.Is_Deleted = 0
-                          INNER JOIN CapsPay.Ax_Union_Local un ( NOLOCK ) ON un.Union_Local_Id = ISNULL(
-                                                                                                           tcg.Union_Local_Id ,
-                                                                                                           tch.Union_Local_Id
-                                                                                                       )
-                                                                             AND un.Is_Deleted = 0
-                          LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.Timecard_Header_Id = tch.Timecard_Header_Id
-                                                                                             AND tch_tk.Is_Deleted = 0
-                   WHERE  tch.Is_Deleted = 0
-                          AND tcg.Timecard_Day_Id IS NULL
-                          AND tch.Pay_Sheet_Id = @P_Pay_Sheet_Id
                    --Expenses
                    UNION ALL
                    SELECT NULL AS timecard_gross_id ,
@@ -138,7 +106,7 @@ BEGIN
                                                                                              AND tch_tk.Is_Deleted = 0
                    WHERE  tch.Is_Deleted = 0
                           AND tch.Pay_Sheet_Id = @P_Pay_Sheet_Id
-                          AND ISNULL(tch.Timecard_Type_Id, 0) != 5
+                          AND tch.Timecard_Type_Id != 5
                    --Other Pay
                    UNION ALL
                    SELECT NULL AS timecard_gross_id ,
@@ -175,7 +143,7 @@ BEGIN
                                                                                              AND tch_tk.Is_Deleted = 0
                    WHERE  tch.Is_Deleted = 0
                           AND tch.Pay_Sheet_Id = @P_Pay_Sheet_Id
-                          AND ISNULL(tch.Timecard_Type_Id, 0) != 5
+                          AND tch.Timecard_Type_Id != 5
                ) AS a;
 
       CREATE INDEX Ix_#tmp_gross_lines_batch_id
