@@ -215,6 +215,12 @@ AS
                  AND sheet.pay_date BETWEEN Format(Getdate() - 7, 'yyyy-MM-dd') AND  Format(Getdate(), 'yyyy-MM-dd')
                  AND YEAR(tcg.work_start_date) = 2017
                  AND loc.state IN (SELECT DISTINCT State FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Active = 1 AND is_deleted = 0);
+				 
+
+	  -- Hard code for warner brothers
+	  UPDATE #zz_hourly_cards_list
+	  set city = ''
+	  where Work_State = 'CA' and  Client_Id  = 10057;				 
 
       --- SELECT SUM(worked_hours) FROM #zz_hourly_cards_list
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
