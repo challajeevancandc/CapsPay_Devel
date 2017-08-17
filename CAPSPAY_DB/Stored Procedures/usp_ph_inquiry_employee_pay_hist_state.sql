@@ -1,7 +1,4 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Employee_Id INT,
                                                                     @P_Pay_Sheet_Id    BIGINT,
@@ -14,7 +11,6 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Emplo
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
-
   BEGIN
       DECLARE @V_Pay_Year_Month_To INT
       DECLARE @V_Pay_Year_Month_From INT
@@ -199,7 +195,7 @@ AS
                                    ELSE
                                      0
                                  END) AS stateOtherWh,
-                             tax_type.[state] AS [state],
+                             'WA' AS [state],
                              MAX(tax_type.tax_type) AS taxType,
                              MAX(tax_type.[description]) AS stateDescription
                   FROM       Capspay.Ps_Eor_Tax eor_tax
@@ -218,7 +214,7 @@ AS
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                             AND ig.is_checks_printed = 1
-                  WHERE      eor_tax.is_deleted = 0 AND tax_type='Washington Industrial Insurance'
+                  WHERE      eor_tax.is_deleted = 0 AND tax_type.Description ='Washington Industrial Insurance'
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
 							 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)
@@ -247,4 +243,3 @@ AS
       END Catch
   END
 
-GO
