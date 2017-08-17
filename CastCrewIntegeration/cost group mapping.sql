@@ -1,5 +1,71 @@
 TRUNCATE TABLE fringet;
 TRUNCATE TABLE fringel;
+TRUNCATE TABLE cc_cost_group_fringe_mapping;
+
+
+IF OBJECT_ID('tempdb..#zz_cost_group_mapping') IS NOT NULL
+    DROP TABLE #zz_cost_group_mapping
+
+IF OBJECT_ID('tempdb..#zz_tmp_cost_group') IS NOT NULL
+    DROP TABLE #zz_tmp_cost_group
+
+IF OBJECT_ID('tempdb..#zz_tmp_cost_group_final') IS NOT NULL
+    DROP TABLE #zz_tmp_cost_group_final
+
+SELECT CONCAT('C', REPLACE(t1.Cost_Group, ' ', '')) AS fringe_table_id,
+       t1.Description,
+       NULL AS account_mask,
+       'N' AS collapse_fringe,
+       'N' AS summarize_by_cat,
+       'N' AS summarize_by_fng,
+       'N' AS col_clearing_ser,
+       'N' AS locked,
+       NULL AS remarks,
+       NULL AS next_table_id,
+       NULL AS special_options,
+       'caps' entry_login_name,
+       Upper(Format(t1.Updated_On, 'dd-MMM-yy')) AS date_entered,
+       Upper(Format(t1.Updated_On, 'hh:mm')) AS time_entered,
+       0 AS in_use,
+	  t1.Cost_Group_Id,
+	  ROW_NUMBER() OVER(ORDER BY t1.Cost_Group_Id) AS row_id
+INTO #zz_tmp_cost_group
+FROM   CAPSPAY_SOURCEDATA.CapsPay.Cc_Cost_Group t1
+WHERE  t1.Is_Deleted = 0 AND t1.Eor_Id = 3;
+
+SELECT CASE
+         WHEN Len(fringe_table_id) <= 8 THEN fringe_table_id
+         WHEN Len(fringe_table_id) > 8
+              AND row_id < 10 THEN Concat(LEFT(fringe_table_id, 7), row_id)
+         WHEN Len(fringe_table_id) > 8
+              AND row_id < 100 THEN Concat(LEFT(fringe_table_id, 6), row_id)
+         WHEN Len(fringe_table_id) > 8
+              AND row_id < 1000 THEN Concat(LEFT(fringe_table_id, 5), row_id)
+         ELSE Concat(LEFT(fringe_table_id, 4), row_id)
+       END AS fringe_table_id,
+       LEFT(description, 30) AS description,
+       account_mask,
+       collapse_fringe,
+       summarize_by_cat,
+       summarize_by_fng,
+       col_clearing_ser,
+       locked,
+       remarks,
+       next_table_id,
+       special_options,
+       entry_login_name,
+       date_entered,
+       time_entered,
+       in_use,
+	  Cost_Group_Id
+INTO #zz_tmp_cost_group_final
+FROM   #zz_tmp_cost_group 
+;
+
+CREATE INDEX idx_#zz_tmp_cost_group_final ON #zz_tmp_cost_group_final (Cost_Group_Id);
+
+INSERT INTO dbo.cc_cost_group_fringe_mapping (cost_group_id, fringe_table_id)
+SELECT cost_group_id, fringe_table_id FROM #zz_tmp_cost_group_final;
 
 INSERT INTO dbo.fringet
             (fringe_table_id,
@@ -17,26 +83,23 @@ INSERT INTO dbo.fringet
              date_entered,
              time_entered,
              in_use)
-SELECT t1.Cost_Group AS fringe_table_id,
-       t1.Description,
-       NULL AS account_mask,
-       'N' AS collapse_fringe,
-       'N' AS summarize_by_cat,
-       'N' AS summarize_by_fng,
-       'N' AS col_clearing_ser,
-       'N' AS locked,
-       NULL AS remarks,
-       NULL AS next_table_id,
-       NULL AS special_options,
-       'caps' entry_login_name,
-       Upper(Format(t1.Updated_On, 'dd-MMM-yy')) AS date_entered,
-       Upper(Format(t1.Updated_On, 'hh:mm')) AS time_entered,
-       0 AS in_use
-FROM   CapsPay.Cc_Cost_Group t1
--- WHERE  t1.Cost_Group_Id = 2452 
+SELECT fringe_table_id,
+             description,
+             account_mask,
+             collapse_fringe,
+             summarize_by_cat,
+             summarize_by_fng,
+             col_clearing_ser,
+             locked,
+             remarks,
+             next_table_id,
+             special_options,
+             entry_login_name,
+             date_entered,
+             time_entered,
+             in_use
+FROM #zz_tmp_cost_group_final
 
-IF OBJECT_ID('tempdb..#zz_cost_group_mapping') IS NOT NULL
-    DROP TABLE #zz_cost_group_mapping
 
 CREATE TABLE #zz_cost_group_mapping
 (
@@ -127,7 +190,7 @@ INSERT INTO dbo.fringel
           time_entered,
           in_use
         )
-SELECT DISTINCT cg.Cost_Group AS fringe_table_id,
+SELECT DISTINCT t1.fringe_table_id AS fringe_table_id,
        'E' AS clearing_or_exp,
        cc.Tk1_Val AS starting_account,
        cc.Tk1_Val AS ending_account,
@@ -199,50 +262,21 @@ SELECT DISTINCT cg.Cost_Group AS fringe_table_id,
    --    cotype.Overhead_Type,
    --    cotype.Description,
    --    cgo.Tk1_Val AS fringe_tk1_val
-FROM   CapsPay.Cc_Cost_Group cg
-       INNER JOIN CapsPay.Cc_Cost_Group_Overhead cgo ON cgo.Cost_Group_Id = cg.Cost_Group_Id
-       INNER JOIN CapsPay.Cc_Cat_Type ctype ON ctype.Cat_Type_Id = cgo.Cat_Type_Id
+FROM   CAPSPAY_SOURCEDATA.CapsPay.Cc_Cost_Group cg
+       INNER JOIN CAPSPAY_SOURCEDATA.CapsPay.Cc_Cost_Group_Overhead cgo ON cgo.Cost_Group_Id = cg.Cost_Group_Id
+       INNER JOIN CAPSPAY_SOURCEDATA.CapsPay.Cc_Cat_Type ctype ON ctype.Cat_Type_Id = cgo.Cat_Type_Id
                                                AND ctype.Is_Deleted = 0
-       INNER JOIN CapsPay.Cc_Overhead_Type cotype ON cotype.Overhead_Type_Id = cgo.Overhead_Type_Id
+       INNER JOIN CAPSPAY_SOURCEDATA.CapsPay.Cc_Overhead_Type cotype ON cotype.Overhead_Type_Id = cgo.Overhead_Type_Id
                                                      AND cotype.Is_Deleted = 0
-       INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd ON cgd.Cost_Group_Id = cg.Cost_Group_Id
+       INNER JOIN CAPSPAY_SOURCEDATA.CapsPay.Cc_Cost_Group_Detail cgd ON cgd.Cost_Group_Id = cg.Cost_Group_Id
                                                       AND cgd.Cat_Type_Id = cgo.Cat_Type_Id
                                                       AND cgd.Is_Deleted = 0
-       INNER JOIN CapsPay.Cc_Cost_Code cc ON cc.Cost_Code_Id = cgd.Cost_Code_Id
+       INNER JOIN CAPSPAY_SOURCEDATA.CapsPay.Cc_Cost_Code cc ON cc.Cost_Code_Id = cgd.Cost_Code_Id
                                              AND cc.Is_Deleted = 0
        INNER JOIN #zz_cost_group_mapping cgom ON cgom.caps_type = cotype.Overhead_Type
+	  INNER JOIN #zz_tmp_cost_group_final t1 ON t1.Cost_Group_Id = cg.Cost_Group_Id
 WHERE  cg.Is_Deleted = 0
        AND cgo.Is_Deleted = 0
-       AND cg.Eor_Id = 3
-       -- AND cg.Cost_Group = 'AICP'
-       AND cg.Cost_Group_Id = 2452
---       AND cgd.Cost_Code_Id = 77906 
-ORDER  BY cg.Description,
-          ctype.Cat_Type;
-
-
-
---SELECT DISTINCT
---       cotype.Overhead_Type,
---       cotype.Description
---FROM   CapsPay.Cc_Cost_Group cg
---       INNER JOIN CapsPay.Cc_Cost_Group_Overhead cgo ON cgo.Cost_Group_Id = cg.Cost_Group_Id
---       INNER JOIN CapsPay.Cc_Cat_Type ctype ON ctype.Cat_Type_Id = cgo.Cat_Type_Id
---                                               AND ctype.Is_Deleted = 0
---       INNER JOIN CapsPay.Cc_Overhead_Type cotype ON cotype.Overhead_Type_Id = cgo.Overhead_Type_Id
---                                                     AND cotype.Is_Deleted = 0
---       INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd ON cgd.Cost_Group_Id = cg.Cost_Group_Id
---                                                      AND cgd.Cat_Type_Id = cgo.Cat_Type_Id
---                                                      AND cgd.Is_Deleted = 0
---       INNER JOIN CapsPay.Cc_Cost_Code cc ON cc.Cost_Code_Id = cgd.Cost_Code_Id
---                                             AND cc.Is_Deleted = 0
---WHERE  cg.Is_Deleted = 0
---       AND cgo.Is_Deleted = 0
---       AND cg.Eor_Id = 3
---	  -- AND cg.Cost_Group = 'AICP'
---       AND cg.Cost_Group_Id = 2209
-----       AND cgd.Cost_Code_Id = 77906 
---ORDER BY cg.Description, ctype.Cat_Type
-
+       AND cg.Eor_Id = 3;
 
 
