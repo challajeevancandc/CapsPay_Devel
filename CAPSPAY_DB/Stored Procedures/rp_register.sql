@@ -401,8 +401,7 @@ AS
             --Gross
             INSERT INTO #tmp_gross_lines
             SELECT *
-            FROM   (SELECT     DISTINCT
-                               tcg.timecard_header_id,
+            FROM   (SELECT     tcg.timecard_header_id,
                                ps.eor_employee_id,
                                COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
                                tcg.work_start_date,
@@ -456,8 +455,7 @@ AS
                     WHERE      ps.invoice_group_id = @P_Invoice_Group_From
                                AND tcg.is_deleted = 0                    
                     UNION ALL
-                    SELECT     DISTINCT
-                               tce.timecard_header_id,
+                    SELECT     tce.timecard_header_id,
                                ps.eor_employee_id,
                                COALESCE(tce.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
                                tce.expense_date,
@@ -507,10 +505,9 @@ AS
                                                                      AND cont_type.is_deleted = 0
                     WHERE      ps.invoice_group_id = @P_Invoice_Group_From
                                AND tce.is_deleted = 0
-							   AND tch.Timecard_Type_Id != 5
+							   AND ISNULL(tch.Timecard_Type_Id,0) != 5
                     UNION ALL
-                    SELECT     DISTINCT
-                               tco.timecard_header_id,
+                    SELECT     tco.timecard_header_id,
                                ps.eor_employee_id,
                                tch.client_prod_job_num_id,
                                tco.other_pay_date,
@@ -560,7 +557,7 @@ AS
                                                                      AND cont_type.is_deleted = 0
                     WHERE      ps.invoice_group_id = @P_Invoice_Group_From
                                AND tco.is_deleted = 0
-							   AND tch.Timecard_Type_Id != 5) AS tmp_tcg
+							   AND ISNULL(tch.Timecard_Type_Id,0) != 5) AS tmp_tcg
         END
       ELSE IF (@P_Is_Gtn_Process = 0)
         BEGIN
