@@ -112,7 +112,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					me.w4InfoWindow = result.payrollHistoryW4Information;
 					me.getStore('taxDeductionList').loadData(result.payrollHistoryDeductions);
 					me.getStore('localTaxList').loadData(result.payrollHistoryLocal);
-					me.getStore('stateTaxList').loadData(result.payrollHistoryState);
+					var stateList = result.payrollHistoryState;
+					for (var i = 0; i < stateList.length; i++) {
+						if (stateList[i].sutaTaxableGross == 0 && stateList[i].sutaWh == 0 && stateList[i].stateTaxableGross == 0 && stateList[i].stateWh == 0 && stateList[i].stateSDIGross == 0 && stateList[i].stateSDIWh == 0) {
+							stateList.splice(i, 1);
+						}
+					}
+					me.getStore('stateTaxList').loadData(stateList);
 					me.lookupReference('deductionsTotal').setValue(result.deductionsTotal ? result.deductionsTotal : 0.00);
 					if (result.payrollHistoryEarnings != null) {
 						me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.wagesTotal ? result.payrollHistoryEarnings.wagesTotal : 0.00);
