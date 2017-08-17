@@ -648,42 +648,34 @@ AS
                     ORDER BY work_start_date ,
                              work_end_date;
 
-        INSERT INTO #taccrual (   employee_accrual_id ,
-                                  work_state ,
-                                  city ,
-                                  hours
-                              )
-                    SELECT stapd.Processeed_History_Id ,
-                           stapd.Work_State ,
-                           stapd.City ,
-                           stapd.Total_Sick_Time_Availble AS hours
-                    FROM   Sick_Time_Accrual_Processed_History_Data stapd
-                           INNER JOIN (   SELECT   stapd.Eor_Employee_Id ,
-                                                   stapd.Client_Id ,
-                                                   Work_State ,
-                                                   City ,
-                                                   MAX(stapd.Processeed_History_Id) AS processeed_history_id
-                                          FROM     CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
-                                                   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = stapd.Eor_Employee_Id
-                                                   INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-                                                                                             AND ig.Client_Id = stapd.Client_Id
-                                          WHERE    ps.Is_Deleted = 0
-                                                   AND ig.Is_Deleted = 0
-                                                   AND ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
-                                                   AND stapd.Is_Eligible = 1
-                                                   AND stapd.Last_Run_Date <= ps.Pay_Date
-                                                   AND stapd.Work_State IN (   SELECT DISTINCT SUBSTRING(
-                                                                                                            work_state ,
-                                                                                                            0 ,
-                                                                                                            3
-                                                                                                        )
-                                                                               FROM   #tworking
-                                                                           )
-                                          GROUP BY stapd.Eor_Employee_Id ,
-                                                   stapd.Client_Id ,
-                                                   Work_State ,
-                                                   City
-                                      ) t1 ON t1.processeed_history_id = stapd.Processeed_History_Id;
+      INSERT INTO #taccrual
+                  (Employee_accrual_id,
+                   Work_state,
+                   City,
+                   Hours)
+      SELECT     Stapd.Employee_Accrual_Id,
+                 Stapd.Work_state,
+                 Stapd.City,
+                 Stapd.Prev_year_sick_time_available +  Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
+      FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
+      INNER JOIN (SELECT     Sheet.Eor_employee_id,
+                             Ig.Client_id,
+                             Work_state,
+                             City,
+                             MAX(Stapd.Employee_Accrual_Id) AS Employee_Accrual_Id
+                  FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
+                  INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
+                  INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                            AND Ig.Client_id = Stapd.Client_id
+                  WHERE      Sheet.Is_deleted = 0
+                             AND Ig.Is_deleted = 0
+                             AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id                             
+							 AND stapd.Work_State IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
+                  GROUP      BY
+                   Sheet.Eor_employee_id,
+                   Ig.Client_id,
+				   Work_state,
+                   City) t1 ON t1.Employee_Accrual_Id = Stapd.Employee_Accrual_Id AND Stapd.Is_eligible = 1;
 
         UPDATE #taccrual
         SET    row_num = IIF(( idtable % 3 ) != 0, idtable % 3, 3);

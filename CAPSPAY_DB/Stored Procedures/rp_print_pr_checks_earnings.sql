@@ -360,37 +360,34 @@ AS
                                                                             AND Cost_group_detail.cat_type_id = Cat_type.cat_type_id
                                                                             AND Cost_group_detail.is_deleted = 0
 
-      INSERT INTO #taccrual
-                  (employee_accrual_id,
-                   work_state,
-                   city,
-                   hours)
-      SELECT     Stapd.processeed_history_id,
-                 Stapd.work_state,
-                 Stapd.city,
-                 Stapd.total_sick_time_availble AS Hours
-      FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
-      INNER JOIN (SELECT     Sheet.eor_employee_id,
-                             Ig.client_id,
-                             work_state,
-                             city,
-                             MAX(Stapd.processeed_history_id) AS Processeed_history_id
-                  FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
-                  INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = Stapd.eor_employee_id
-                  INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
-                                                            AND Ig.client_id = Stapd.client_id
-                  WHERE      Sheet.is_deleted = 0
-                             AND Ig.is_deleted = 0
-                             AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
-                             AND Stapd.is_eligible = 1
-                             AND stapd.work_state IN (SELECT DISTINCT
-                                                             SUBSTRING(work_state, 0, 3)
-                                                      FROM   #tworking)
+       INSERT INTO #taccrual
+                  (Employee_accrual_id,
+                   Work_state,
+                   City,
+                   Hours)
+      SELECT     Stapd.Employee_Accrual_Id,
+                 Stapd.Work_state,
+                 Stapd.City,
+                 Stapd.Prev_year_sick_time_available +  Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
+      FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
+      INNER JOIN (SELECT     Sheet.Eor_employee_id,
+                             Ig.Client_id,
+                             Work_state,
+                             City,
+                             MAX(Stapd.Employee_Accrual_Id) AS Employee_Accrual_Id
+                  FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
+                  INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
+                  INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                            AND Ig.Client_id = Stapd.Client_id
+                  WHERE      Sheet.Is_deleted = 0
+                             AND Ig.Is_deleted = 0
+                             AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id                             
+							 AND stapd.Work_State IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
                   GROUP      BY
-                   Sheet.eor_employee_id,
-                   Ig.client_id,
-                   work_state,
-                   city) t1 ON T1.processeed_history_id = Stapd.processeed_history_id;
+                   Sheet.Eor_employee_id,
+                   Ig.Client_id,
+				   Work_state,
+                   City) t1 ON t1.Employee_Accrual_Id = Stapd.Employee_Accrual_Id AND Stapd.Is_eligible = 1;
 
       UPDATE #taccrual
       SET    row_num = IIF((table_id % 3) != 0, table_id % 3, 3);
