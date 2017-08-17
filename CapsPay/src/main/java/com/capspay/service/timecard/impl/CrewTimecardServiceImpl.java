@@ -1394,8 +1394,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setContractUnionId(crewTimeCardHtgDetails.getUnionContractId());
 		
 		if (crewTimeCardHtgDetails.getHourlyScaleOtRate() != null && crewTimeCardHtgDetails.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0) {
-			tch.setHourlyOTRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
 			tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+			if (tch.getTimecardHeaderId() == null || tch.getTimecardHeaderId() < 1) {
+				tch.setHourlyOTRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+			}
 		}		
 		tch.setDistantHourlyOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
 		
@@ -1491,12 +1493,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
 					tcd.setProdFee(dayScheduleRate.getProdFee());
 					tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
-					if (dayScheduleRate.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0) {
-						tcd.setHourlyOtRate(tcd.getScaleOtRate());
-					} else {
-						tcd.setHourlyOtRate(tch.getHourlyOTRate());
-						tcd.setScaleOtRate(tch.getScaleOtRate());
-					}
+					tcd.setHourlyOtRate(tch.getHourlyOTRate());
+					
 				}
 			}
 		}
