@@ -1,378 +1,42 @@
-SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON
 GO
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_process_void_adjustment]
-    (
-      @P_Invoice_Group_Id BIGINT,
-      @P_User_Id INT,
-      @P_Void_Type VARCHAR(20),
-      @P_Net_Returned BIT
-    )
+CREATE PROCEDURE [CapsPay].[usp_gtn_process_void_adjustment](@P_Invoice_Group_Id BIGINT,
+                                                        @P_User_Id          INT,
+                                                        @P_Void_Type        VARCHAR(20),
+                                                        @P_Net_Returned     BIT)
 AS
-    SET NOCOUNT ON;
-    BEGIN  
-        IF OBJECT_ID('tempdb..#zz_pay_sheets') IS NOT NULL
-            DROP TABLE #zz_pay_sheets;
+  BEGIN    
 
-        IF OBJECT_ID('tempdb..#tmp_ded_detais') IS NOT NULL
-            DROP TABLE #tmp_ded_detais;
-
-        DECLARE @V_Recoup_Deduction_Count INT = 0;
-        DECLARE @V_Offset_Deduction_Count INT = 0;
-        DECLARE @V_Warning_Message VARCHAR(255) = '';
       -- Get all invoice sheets
-        SELECT  sheet.pay_sheet_id,
-                origSheet.pay_sheet_id AS orig_pay_sheet_id,
-                origSheet.net_amount,
-                tcha.Is_Force_Mtf_Refund,
-                tcha.Is_Force_Garnishments_Refund
-        INTO    #zz_pay_sheets
-        FROM    Capspay.Ps_Pay_Sheet sheet
-                INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = sheet.pay_sheet_id
-                INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                INNER JOIN Capspay.Tc_Timecard_Header origTch ON origTch.timecard_header_id = tch.timecard_header_adjusted_from_id
-                INNER JOIN Capspay.Ps_Pay_Sheet origSheet ON origSheet.pay_sheet_id = origTch.pay_sheet_id
-        WHERE   sheet.is_deleted = 0
-                AND tch.is_deleted = 0
-                AND tcha.is_deleted = 0
-                AND origTch.is_deleted = 0
-                AND origSheet.is_deleted = 0
-                AND sheet.invoice_group_id = @P_Invoice_Group_Id;
+      SELECT     sheet.pay_sheet_id,
+                 origSheet.pay_sheet_id AS orig_pay_sheet_id,
+                 origSheet.net_amount,
+			  tcha.Is_Force_Mtf_Refund,
+			  tcha.Is_Force_Garnishments_Refund
+      INTO       #zz_pay_sheets
+      FROM       Capspay.Ps_Pay_Sheet sheet
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = sheet.pay_sheet_id
+      INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+      INNER JOIN Capspay.Tc_Timecard_Header origTch ON origTch.timecard_header_id = tch.timecard_header_adjusted_from_id
+      INNER JOIN Capspay.Ps_Pay_Sheet origSheet ON origSheet.pay_sheet_id = origTch.pay_sheet_id
+      WHERE      sheet.is_deleted = 0
+                 AND tch.is_deleted = 0
+                 AND tcha.is_deleted = 0
+                 AND origTch.is_deleted = 0
+                 AND origSheet.is_deleted = 0
+                 AND sheet.invoice_group_id = @P_Invoice_Group_Id;
 
 	 -- Update netgetive amount
-        UPDATE  CapsPay.Ps_Pay_Sheet
-        SET     Net_Amount = -t1.Net_Amount
-        FROM    CapsPay.Ps_Pay_Sheet sheet
-                INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-        WHERE   sheet.Is_Deleted = 0
-                AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
-
-	 -- Update netgetive amount
-        INSERT  INTO Capspay.Ps_Payment
-                ( pay_sheet_id,
-                  bank_id,
-                  ps_payment_void_from_id,
-                  ps_payment_reissue_from_id,
-                  payment_type,
-                  is_sep_expense,
-                  payment_status,
-                  payment_number,
-                  amount,
-                  check_number,
-                  bank_name,
-                  bank_route,
-                  acct_type,
-                  bank_acct,
-                  limit_amount,
-                  memo_line,
-                  is_deleted,
-                  update_count,
-                  created_on,
-                  cleared_datetime,
-                  updated_on,
-                  updated_by,
-                  timecard_header_void_id
-                )
-                SELECT  t1.pay_sheet_id,
-                        t2.bank_id,
-                        t2.ps_payment_id AS ps_payment_void_from_id,
-                        NULL ps_payment_reissue_from_id,
-                        t2.payment_type,
-                        t2.is_sep_expense,
-                        'V' payment_status,
-                        t2.payment_number,
-                        -t2.amount AS amount,
-                        NULL check_number,
-                        t2.bank_name,
-                        t2.bank_route,
-                        t2.acct_type,
-                        t2.bank_acct,
-                        t2.limit_amount,
-                        t2.memo_line,
-                        0 is_deleted,
-                        0 update_count,
-                        GETDATE() AS created_on,
-                        NULL AS cleared_datetime,
-                        GETDATE() AS updated_on,
-                        @P_User_Id updated_by,
-                        NULL timecard_header_void_id
-                FROM    #zz_pay_sheets t1
-                        INNER JOIN Capspay.Ps_Payment t2 ON t2.pay_sheet_id = t1.orig_pay_sheet_id
-                                                            AND t2.is_deleted = 0;
+	 UPDATE CapsPay.Ps_Pay_Sheet
+	 SET Net_Amount = -t1.Net_Amount
+	 FROM CapsPay.Ps_Pay_Sheet sheet
+	 INNER JOIN #zz_pay_sheets t1 ON t1.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+	 WHERE sheet.Is_Deleted = 0 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
+  END 
 
 
-        IF ISNULL(@P_Void_Type, '') = 'ChkCashed'  -- as we call this SP only if it is Customervoid
-            BEGIN
-                SELECT  DISTINCT
-                        ps.Eor_Employee_Id AS eorEmployeeId,
-                        ps.Net_Amount AS netAmount,
-                        CONCAT(ps.First_Name, ' ', ps.Last_Name) AS employeeName,
-                        ps.Ssn AS ssn,
-                        tch.Timecard_Header_Id AS timecardHeaderId
-                INTO    #tmp_ded_detais
-                FROM    Capspay.Tc_Timecard_Header tch
-                        INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                              AND ps.is_deleted = 0
-                        INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.Timecard_Header_Id = tch.Timecard_Header_Id
-                                                              AND tch_adj.Is_Deleted = 0
-                        INNER JOIN Capspay.Pr_Invoice_Group invg ON invg.Invoice_Group_Id = ps.Invoice_Group_Id
-                                                              AND invg.is_deleted = 0
-                WHERE   tch.is_deleted = 0
-                        --AND tch_adj.Is_Net_Returned = 0
-                        AND tch_adj.Void_Type = 'ChkCashed'
-                        AND tch_adj.Adjustment_Type = 'CUSTOMER_VOID'
-                        AND ps.invoice_group_id = @P_Invoice_Group_Id;
-
-		-- Insert 1-Time Offsetting  Deduction  
-                INSERT  INTO Capspay.Tc_Timecard_Deduction
-                        ( timecard_header_id,
-                          deduction_type_id,
-                          eor_employee_deduction_id,
-                          union_contract_deduction_id,
-                          batch_deduction_id,
-                          eor_employee_garnishment_id,
-                          eor_employee_minor_trust_fund_id,
-                          client_prod_job_num_id,
-                          deduction_date,
-                          amount,
-                          amount_calculated_on,
-                          is_not_taken,
-                          is_one_time_deduction,
-                          is_zero_net,
-                          calc_by,
-                          calc_rate,
-                          pr_vendor_id,
-                          tk1_val,
-                          tk2_val,
-                          tk3_val,
-                          tk4_val,
-                          tk5_val,
-                          tk6_val,
-                          tk7_val,
-                          tk8_val,
-                          tk9_val,
-                          tk10_val,
-                          note,
-                          is_deleted,
-                          update_count,
-                          created_on,
-                          updated_on,
-                          updated_by,
-                          is_split
-                        )
-                        SELECT     DISTINCT
-                                ded.timecardHeaderId,
-                                1139 deduction_type_id,
-                                NULL AS eor_employee_deduction_id,
-                                NULL AS union_contract_deduction_id,
-                                NULL AS batch_deduction_id,
-                                NULL AS eor_employee_garnishment_id,
-                                NULL AS eor_employee_minor_trust_fund_id,
-                                NULL AS client_prod_job_num_id,
-                                CONVERT(DATE, GETDATE()) deduction_date,
-                                ded.netAmount AS amount,
-                                0 AS amount_calculated_on,
-                                0 AS is_not_taken,
-                                1 AS is_one_time_deduction,
-                                0 AS is_zero_net,
-                                'F' AS calc_by,
-                                ded.netAmount AS calc_rate,
-                                NULL AS pr_vendor_id,
-                                NULL AS tk1_val,
-                                NULL AS tk2_val,
-                                NULL AS tk3_val,
-                                NULL AS tk4_val,
-                                NULL AS tk5_val,
-                                NULL AS tk6_val,
-                                NULL AS tk7_val,
-                                NULL AS tk8_val,
-                                NULL AS tk9_val,
-                                NULL AS tk10_val,
-                                'System Generated 1-Time Offsetting Deduction for previously Cashed /Returned amount for Invoice Group - ' AS note,
-                                0 AS Is_Deleted,
-                                0 AS Update_Count,
-                                GETDATE() AS Created_On,
-                                GETDATE() AS Updated_On,
-                                @P_User_Id AS Updated_By,
-                                0 AS Is_Split
-                        FROM    #tmp_ded_detais ded;
-                SET @V_Offset_Deduction_Count = @@ROWCOUNT;
-                IF @V_Offset_Deduction_Count >= 1
-                    BEGIN
-                        IF @P_Net_Returned = 1
-                            SET @V_Warning_Message = ( SELECT CONCAT('Employee -  ',
-                                                              ded.employeeName,
-                                                              ' SSN ', ded.ssn,
-                                                              '- System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group ',
-                                                              @P_Invoice_Group_Id)
-                                                       FROM   #tmp_ded_detais ded
-                                                     );
-                        ELSE
-                            SET @V_Warning_Message = ( SELECT CONCAT('Employee -  ',
-                                                              ded.employeeName,
-                                                              ' SSN ', ded.ssn,
-                                                              ' - System Generated Net Recoup and 1-Time Offsetting Deduction for Invoice Group ',
-                                                              @P_Invoice_Group_Id)
-                                                       FROM   #tmp_ded_detais ded
-                                                     );
-
-                        INSERT  INTO CapsPay.Pr_Invoice_Messages
-                                ( Invoice_Id,
-                                  Invoice_Sheet_Id,
-                                  Message_Type,
-                                  Message,
-                                  Is_Deleted,
-                                  Created_On,
-                                  Created_By,
-                                  Invoice_Group_Id,
-                                  Severity
-                                )
-                                SELECT  DISTINCT
-                                        NULL,
-                                        NULL,
-                                        'GTN-PAYMNT',
-                                        @V_Warning_Message,
-                                        0,
-                                        GETDATE(),
-                                        @P_User_Id,
-                                        @P_Invoice_Group_Id,
-                                        'W'
-                                FROM    #tmp_ded_detais ded;
-                    END; 
-
-		-- Insert Net Recoup Deduction
-                IF @P_Net_Returned = 0
-                    BEGIN
-                        INSERT  INTO CapsPay.Eo_Eor_Employee_Deduction
-                                ( Eor_Employee_Id,
-                                  Deduction_Type_Id,
-                                  Union_Contract_Id,
-                                  Union_Local_Id,
-                                  Description,
-                                  Is_Billable_Deduction,
-                                  Client_Id,
-                                  Invoice_Group_Id,
-                                  Tk1_Val,
-                                  Tk2_Val,
-                                  Tk3_Val,
-                                  Tk4_Val,
-                                  Tk5_Val,
-                                  Tk6_Val,
-                                  Tk7_Val,
-                                  Tk8_Val,
-                                  Tk9_Val,
-                                  Tk10_Val,
-                                  Calc_By,
-                                  Calc_On,
-                                  Calc_Rate,
-                                  Pay_Cycle,
-                                  Cap_Lifetime_Amt,
-                                  Cap_Ytd_Amt,
-                                  Cap_Work_Period_Amt,
-                                  Cap_Month_Amt,
-                                  Cap_Check_Amt,
-                                  Pr_Vendor_Id,
-                                  Bank_Route,
-                                  Net_Check_Min,
-                                  Inactive_Reason,
-                                  Priority,
-                                  Effective_Date,
-                                  Cap_Ytd_Catchup_Amt,
-                                  Is_Zero_Net,
-                                  Emp_Match_Pct,
-                                  Emp_Match_Amt,
-                                  Is_Active,
-                                  Created_On,
-                                  Is_Deleted,
-                                  Update_Count,
-                                  Updated_On,
-                                  Updated_By,
-                                  Is_Restrict_To_Client_Parent
-                                )
-                                SELECT DISTINCT
-                                        ded.eorEmployeeId,
-                                        897,
-                                        NULL,
-                                        NULL,
-                                        CONCAT('System Generated Recoup Deduction for Invoice Group - ',
-                                               @P_Invoice_Group_Id),
-                                        0,
-                                        NULL,
-                                        @P_Invoice_Group_Id,
-                                        NULL,
-                                        NULL,
-                                        NULL,
-                                        NULL,
-                                        NULL,
-                                        NULL,
-                                        NULL,
-                                        NULL,
-                                        NULL,
-                                        NULL,
-                                        'F',
-                                        'F',
-                                        -ded.netAmount,
-                                        NULL,
-                                        -ded.netAmount,
-                                        0.00,
-                                        0.00,
-                                        0.00,
-                                        0.00,
-                                        NULL,
-                                        NULL,
-                                        0,
-                                        'AWAITING',
-                                        1,
-                                        GETDATE(),
-                                        0.00,
-                                        0,
-                                        0.00,
-                                        0.00,
-                                        0,
-                                        GETDATE(),
-                                        1,
-                                        0,
-                                        GETDATE(),
-                                        @P_User_Id,
-                                        0
-                                FROM    #tmp_ded_detais ded;
-                        SET @V_Recoup_Deduction_Count = @@ROWCOUNT;
 
 
-    -- Insert Invoice messages
-                        IF @V_Recoup_Deduction_Count >= 1
-                            BEGIN
-
-                                INSERT  INTO CapsPay.Pr_Invoice_Messages
-                                        ( Invoice_Id,
-                                          Invoice_Sheet_Id,
-                                          Message_Type,
-                                          Message,
-                                          Is_Deleted,
-                                          Created_On,
-                                          Created_By,
-                                          Invoice_Group_Id,
-                                          Severity
-                                        )
-                                        SELECT  DISTINCT
-                                                NULL,
-                                                NULL,
-                                                'GTN-PAYMNT',
-                                                CONCAT('Employee -  ',
-                                                       ded.employeeName,
-                                                       ' SSN ', ded.ssn,
-                                                       ' Recoup Deduction will be created for Invoice Group ',
-                                                       @P_Invoice_Group_Id),
-                                                0,
-                                                GETDATE(),
-                                                @P_User_Id,
-                                                @P_Invoice_Group_Id,
-                                                'W'
-                                        FROM    #tmp_ded_detais ded;
-                            END;
-                    END;
-            END;
-    END; 
-GO
