@@ -41,33 +41,23 @@
 	<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver"
 		global="jdbc/capspayAdmin" maxActive="100" maxIdle="20" maxWait="10000"
 		minIdle="5" name="jdbc/capspayAdmin" password="c@ps2015" type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://EL-CP2-SQL-TEST;instance=Capspay;DatabaseName=Caps_Pay_Payroll_TEST"
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
 		username="jndi1" />
 
 	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
 		global="jdbc/capspayReport" maxActive="100" maxIdle="20" maxWait="10000"
 		minIdle="5" name="jdbc/capspayReport" password="c@ps2015" type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://EL-CP2-SQL-TEST;instance=Capspay;DatabaseName=Caps_Pay_Payroll_TEST"
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
 		username="jndi2" />
-
-	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
-		global="jdbc/capspaySubmitReport" maxActive="100" maxIdle="20"
-		maxWait="10000" minIdle="5" name="jdbc/capspaySubmitReport" password="c@ps2015"
-		type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://EL-CP2-SQL-TEST;instance=Capspay;DatabaseName=Caps_Pay_Payroll_TEST"
-		username="jndi3" />
-
-
-	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
-		global="jdbc/capspayIntegration" maxActive="100" maxIdle="20" maxWait="10000"
-		minIdle="5" name="jdbc/capspayIntegration" password="c@ps2015"
-		type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://EL-CP2-SQL-DEV;instance=Capspay;DatabaseName=CAPSPAY_SOURCEDATA"
-		username="jndi3" />
 		
+	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
+		global="jdbc/capspaySubmitReport" maxActive="100" maxIdle="20" maxWait="10000"
+		minIdle="5" name="jdbc/capspaySubmitReport" password="c@ps2015" type="javax.sql.DataSource"
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
+		username="jndi3" />
 				
   </GlobalNamingResources>
-  
+
   <!-- A "Service" is a collection of one or more "Connectors" that share
        a single "Container" Note:  A "Service" is not itself a "Container",
        so you may not define subcomponents such as "Valves" at this level.
@@ -78,8 +68,6 @@
        url="jdbc:jtds:sqlserver://EL-CP2-SQL-TEST;instance=Capspay;DatabaseName=Caps_Pay_Payroll_TEST"
        
        url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
-       
-       url="jdbc:jtds:sqlserver://EL-CP2-W2-SQL;instance=W22016;DatabaseName=Caps_Pay_Payroll_W2"
    -->
   <Service name="Catalina">
 
