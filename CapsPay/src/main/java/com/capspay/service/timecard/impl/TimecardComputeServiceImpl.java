@@ -1071,8 +1071,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
 				// must be hourly paid with no guaranteed hours
 				tch.setHourlyPayRate(originalTch.getNegotiationRate());
-			} else {
-				
+			} else {	
 
 				if (tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
 					tch.setHourlyPayRate(originalTch.getNegotiationRate());
@@ -1100,8 +1099,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							temp = temp.add(otRule.getWeekOtAfter());
 							tch.setHourlyPayRate(originalTch.getNegotiationRate().divide(temp, 6, RoundingMode.HALF_UP));
 						}
-					} 
-					
+					} 					
 					
 					tch.setGuaranteeHours(originalTch.getGuaranteeHours().divide(new BigDecimal(originalTch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
 				}
@@ -1140,10 +1138,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			HtgCdRule dayCdRule = htgDetails.getCdRules().get(dayGridDate);
 			// HtgOtRule dayOtRule = htgDetails.getOtRules().get(dayGridDate);
 
-			BigDecimal scaleRate =tch.getHourlyScaleRate();
+			BigDecimal scaleRate = tch.getHourlyScaleRate();
+			BigDecimal scaleOTRate = tch.getScaleOtRate();
 			boolean isHourlyRateCalculated = false;
 			if (timecardDay.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 				scaleRate = timecardDay.getHourlyScaleRate();
+			}
+			if (timecardDay.getScaleOtRate().compareTo(BigDecimal.ZERO) > 0) {
+				scaleOTRate = timecardDay.getScaleOtRate();
 			}
 			
 			if ("SCALE".equalsIgnoreCase(dayCdRule.getPayRateSource())) {
@@ -1336,6 +1338,21 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				//return;
+			}
+			
+			if ((timecardDay.getHourlyOtRate().compareTo(scaleOTRate) < 0) 
+					  && (originalTch.getIsAllowPayBelowScale() == 0)
+					  && (originalTch.getIsScaleOT() == 1)
+					  && (((timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK)) 
+						  || (timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)))		//Work or HOA
+						  || (((originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_COMMERCIAL)) || (originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_FEATURE)))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
+							&& ((timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_TRAVEL))
+		  				      || ((timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_IDLE)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))) 														
+							  || ((timecardDay.getWorkStatus().startsWith(TC_STATUS_HOL)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))))))) {
+				
+				originalTch.setIsCalcError(1);
+				timecardDay.setIsRateLessThanScale(1);
+				originalTch.getMessageList().add(new MessageDto(1, "Scale Rate (" + timecardDay.getHourlyOtRate().toString() + ") cannot be less than Scale OT Rate (" + scaleOTRate + ") on " + timecardDay.getGridDate()));
 			}
 			
 			if ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0) || StringUtils.isNotBlank(timecardDay.getWorkStatus())) {
