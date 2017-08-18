@@ -906,14 +906,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var errorList = [];
 					me.errorList = null;
 					var result = Ext.decode(response.responseText);
-					if (result != null && result.length > 0) {
+					if (result != null && result.length == 1 && result[0].startsWith("isNegativeSickTime")) {
+						Ext.Msg.show({
+							title : 'Warning',
+							msg : result[0].replace("isNegativeSickTime - ", ""),
+							buttons : Ext.Msg.OK,
+							icon : Ext.MessageBox.WARNING,
+							fn : function(btn) {
+								if (btn === 'ok' || btn === 'cancel') {
+									me.enableOrDisableAllButtons(false);
+									me.updateBatchHeader();
+									me.setButtonsDisabled();
+								}
+							}
+						});
+					} else if (result != null && result.length > 0) {
 						Ext.MessageBox.hide();
 						for (var i = 0; i < result.length; i++ ) {
+							if (result[i].startsWith("isNegativeSickTime")) {
+								result[i] = result[i].replace("isNegativeSickTime - ", "[W] ");
+							}
 							errorList.push(result[i]);
 						}
 						me.errorList = errorList;
 						me.showErrors(errorList);
-
 						me.enableOrDisableAllButtons(false);
 					} else {
 						me.enableOrDisableAllButtons(false);
