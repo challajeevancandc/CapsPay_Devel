@@ -61,6 +61,7 @@
                     t1.is_wage_base_per_client AS wageBasePerClient,
                     t1.fein_number AS feinNumber,
                     t1.is_sick_time_accrual AS isSickTimeAccrual,
+                    t1.is_negative_sick_time_warning AS isNegativeSickTimeWarning,
                     t1.is_egnyte AS isEgnyte,
                     t2.user_id AS updateUserId,
                     dpt.department_id AS departmentId,

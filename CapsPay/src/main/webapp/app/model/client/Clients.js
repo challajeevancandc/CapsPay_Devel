@@ -196,6 +196,9 @@ Ext.define('CapsPay.model.client.Clients', {
 		name : 'isSickTimeAccrual',
 		type : 'int'
 	}, {
+		name : 'isNegativeSickTimeWarning',
+		type : 'int'
+	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {
@@ -219,8 +222,5 @@ Ext.define('CapsPay.model.client.Clients', {
 	}, {
 		name : 'ccProdCo',
 		type : 'int'
-	}
-
-	]
-
+	}]
 });
