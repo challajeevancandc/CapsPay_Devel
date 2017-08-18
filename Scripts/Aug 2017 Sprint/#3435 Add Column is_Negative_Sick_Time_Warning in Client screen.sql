@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Cl_Client ADD is_Negative_Sick_Time_Warning BIT DEFAULT 0 NOT NULL;
