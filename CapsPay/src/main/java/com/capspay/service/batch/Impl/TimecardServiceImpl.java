@@ -771,7 +771,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> approveBatch");
 		List<String> errors = timecardDao.getBatchErrors(batchId);
 		
-		if (errors == null || errors.isEmpty()) {
+		if (errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
 			timecardDao.approveBatch(batchId, userId);
 		} 
 		return errors;
