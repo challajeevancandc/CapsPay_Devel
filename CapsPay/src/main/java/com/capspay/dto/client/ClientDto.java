@@ -61,6 +61,7 @@ public class ClientDto implements Serializable {
 	private Integer wageBasePerClient;
 	private String feinNumber;
 	private Integer isSickTimeAccrual;
+	private Integer isNegativeSickTimeWarning;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private String updateDatetime;
@@ -513,6 +514,14 @@ public class ClientDto implements Serializable {
 
 	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
 		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public Integer getIsNegativeSickTimeWarning() {
+		return isNegativeSickTimeWarning;
+	}
+
+	public void setIsNegativeSickTimeWarning(Integer isNegativeSickTimeWarning) {
+		this.isNegativeSickTimeWarning = isNegativeSickTimeWarning;
 	}
 
 	public Integer getDeleted() {

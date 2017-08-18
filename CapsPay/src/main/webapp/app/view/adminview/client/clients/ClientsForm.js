@@ -727,6 +727,33 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					maxWidth : 320
 				}]
 			}, {
+				xtype : 'container',
+				layout : 'hbox',
+				defaults : {
+					labelWidth : 160,
+					inputValue : 1,
+					uncheckedValue : 0,
+					width : '33%'
+				},
+				items : [{
+					xtype : 'checkbox',
+					fieldLabel : "Warn Negative Sick Time",
+					name : 'isNegativeSickTimeWarning',
+					reference : 'negativeSickTimeWarningChkBox',
+					maxWidth : 190
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : "Sick Time Accrual",
+					reference : 'sickTimeAccrualField',
+					name : 'isSickTimeAccrual',
+					checked : true,
+					margin : '0 0 0 10',
+					labelWidth : 115,
+					maxWidth : 140
+				}]
+			},
+			
+			/*{
 				xtype : 'checkbox',
 				fieldLabel : "Sick Time Accrual",
 				reference : 'sickTimeAccrualField',
@@ -736,7 +763,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				uncheckedValue : 0,
 				labelWidth : 160,
 				maxWidth : 200
-			}, {
+			}, */{
 				xtype : 'textfield',
 				fieldLabel : 'ProdCo Number',
 				name : 'ccProdCo',

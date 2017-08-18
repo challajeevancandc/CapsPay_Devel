@@ -179,6 +179,9 @@ public class Client implements Serializable {
 
 	@Column(name = "Is_Sick_Time_Accrual")
 	private Integer isSickTimeAccrual;
+	
+	@Column(name = "is_Negative_Sick_Time_Warning")
+	private Integer isNegativeSickTimeWarning;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -616,6 +619,14 @@ public class Client implements Serializable {
 
 	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
 		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public Integer getIsNegativeSickTimeWarning() {
+		return isNegativeSickTimeWarning;
+	}
+
+	public void setIsNegativeSickTimeWarning(Integer isNegativeSickTimeWarning) {
+		this.isNegativeSickTimeWarning = isNegativeSickTimeWarning;
 	}
 
 	public Integer getDeleted() {
