@@ -69,6 +69,8 @@ AS
                              CASE
                                WHEN Tcg.pay_type_code = 'STRAIGHT-TIME' THEN
                                  'REG'
+                               WHEN tcg.pay_type_code = 'TIME-AND-ONE-HALF' THEN
+                                 'REG'
                                WHEN Tcg.pay_type_code = 'OVERTIME' THEN
                                  'OREG'
                                ELSE
@@ -117,6 +119,8 @@ AS
                              Tcg.pay_type_id,
                              CASE
                                WHEN Tcg.pay_type_code = 'STRAIGHT-TIME' THEN
+                                 'REG'
+                               WHEN tcg.pay_type_code = 'TIME-AND-ONE-HALF' THEN
                                  'REG'
                                WHEN Tcg.pay_type_code = 'OVERTIME' THEN
                                  'OREG'
@@ -368,6 +372,8 @@ AS
                                     AND isnull(CASE
                                                  WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
                                                    'REG'
+                                                 WHEN tcg.pay_type_code = 'TIME-AND-ONE-HALF' THEN
+                                                   'REG'
                                                  WHEN Tcg.pay_type_code = 'OVERTIME' THEN
                                                    'OREG'
                                                  ELSE
@@ -465,9 +471,11 @@ AS
                                     AND isnull(CASE
                                                  WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
                                                    'REG'
+                                                 WHEN tcg.pay_type_code = 'TIME-AND-ONE-HALF' THEN
+                                                   'REG'
                                                  WHEN Tcg.pay_type_code = 'OVERTIME' THEN
                                                    'OREG'
-												 ELSE
+                                                 ELSE
                                                    tcg.pay_type_code
                                                END, '') = isnull(Dpk.pay_type_code, '')))
                           AND (@P_Is_Check_Costcode = 0
