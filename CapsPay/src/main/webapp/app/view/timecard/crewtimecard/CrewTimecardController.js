@@ -6572,6 +6572,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 				var timeInVal=record.get('timeIn');
 				if (me.lookupReference('unionLocalCombo').getRawValue() == "NON") {
+					if (record.get('sickOrVacation') == null) {
+						record.set('sickOrVacation', "");
+					}
 					if (me.getFloatValue(record.get('sickOrVacationHours')) > 0 && record.get('sickOrVacation').trim().length <= 0) {
 						errorList.push("Please fix the type Vacation " + dayOfWeek + " " + gridDate);
 						isTimecardDayValid = false;
@@ -6579,7 +6582,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if (record.get('sickOrVacation').trim().length > 0 && me.getFloatValue(record.get('sickOrVacationHours')) <= 0) {
 							errorList.push("Please enter valid sick/vacation hours " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
-						} else if (record.get('sickOrVacation') != 'B' && record.get('sickOrVacationHours').trim().length > 0
+						} else if (record.get('sickOrVacation') != 'B' && me.getFloatValue(record.get('sickOrVacationHours')) > 0
 								&& (me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(timeOutVal) - me.getFloatValue(timeInVal)) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me
 										.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 8) {
 							errorList.push("Sum Of hours cannot be greater than 8 if it has sicktime/vacation " + dayOfWeek + " " + gridDate);
