@@ -211,7 +211,7 @@ AS
                          AND tch.batch_id = @P_Batch_Id) AS a
 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('isNegativeSickTime - Employee(s) - ', sick.ssn, ' has negative Sick Hours.') AS error_message,
+      SELECT CONCAT('isNegativeSickTime - Employee(s) - ', sick.ssn, ' has Negative Sick Time balance.') AS error_message,
              1
       FROM   (SELECT STUFF((SELECT DISTINCT
                                    CONCAT(',', mstr.ssn)
