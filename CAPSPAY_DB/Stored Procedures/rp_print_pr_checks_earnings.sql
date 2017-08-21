@@ -368,7 +368,7 @@ AS
       SELECT     Stapd.Employee_Accrual_Id,
                  Stapd.Work_state,
                  Stapd.City,
-                 Stapd.Prev_year_sick_time_available +  Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
+                 IIF(Sign(Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken) = -1, 0.00, Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken) AS Hours                 
       FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
