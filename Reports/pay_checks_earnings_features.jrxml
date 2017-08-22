@@ -52,6 +52,9 @@
 	<variable name="sick_count" class="java.lang.Integer" incrementType="Report" calculation="Sum">
 		<variableExpression><![CDATA[$F{is_accrual} ? 1 : 0]]></variableExpression>
 	</variable>
+	<variable name="sick_negative_count" class="java.lang.Integer" incrementType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{hours1}.signum() == -1  ? 1 : 0]]></variableExpression>
+	</variable>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -197,7 +200,7 @@
 			</staticText>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && $V{sick_negative_count} == 0]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="8a90eccc-2ac6-446d-b260-52ef78b9f219" x="0" y="1" width="73" height="9"/>
 				<textElement>
@@ -244,7 +247,7 @@
 	</detail>
 	<columnFooter>
 		<band height="21" splitType="Stretch">
-			<printWhenExpression><![CDATA[$V{sick_count} == 0]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$V{sick_count} == 0 || $V{sick_negative_count} > 0]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="345e047a-d71f-4b2f-8137-8731e5077efe" x="1" y="10" width="569" height="10"/>
 				<textElement>

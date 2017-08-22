@@ -656,7 +656,7 @@ AS
       SELECT     Stapd.Employee_Accrual_Id,
                  Stapd.Work_state,
                  Stapd.City,
-                 IIF(SIGN(Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken) = -1, 0.00, Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken) AS Hours   
+                 Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
       FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
@@ -729,6 +729,13 @@ AS
                                                            AND a1.row_num = a3.row_num
                                                                             - 2
                     WHERE  a1.row_num = 1;
+
+		UPDATE #tworkingcons
+		SET    hours1 = (SELECT hours1
+						 FROM   #tworkingcons
+						 WHERE  hours1 IS NOT NULL)
+		WHERE  pay_date IS NOT NULL
+			   AND is_accrual = 1 
 
         CREATE TABLE #tresults
             (
