@@ -34,6 +34,10 @@ AS
       IF OBJECT_ID('tempdb..#tmp_employee_id') IS NOT NULL
         DROP TABLE #tmp_employee_id
 
+      IF OBJECT_ID('tempdb..#tmp_sick_data') IS NOT NULL
+        DROP TABLE #tmp_sick_data
+	   
+
       -- Ticket# 1373  Updating tcg with batch's CPJN# if tcg has no CPJN#
       UPDATE tcg
       SET    Client_Prod_Job_Num_Id = pb.client_prod_job_num_id
@@ -209,47 +213,52 @@ AS
               WHERE      tch.is_deleted = 0
                          AND ISNULL(tch.timecard_type_id, 0) != 5
                          AND tch.batch_id = @P_Batch_Id) AS a
+-- #3435
+      SELECT SUM(tcg.g_hours) AS sickhours,
+             MAX(cc.client_id) AS clientId,
+             tch.eor_employee_id,
+             tcg.timecard_header_id,
+             tcg.work_state
+      INTO   #tmp_sick_data
+      FROM   CapsPay.Tc_Timecard_Gross tcg
+      JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                               AND tch.is_deleted = 0
+      JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                    AND pb.is_deleted = 0
+      JOIN   CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
+                                      AND cp.is_deleted = 0
+      JOIN   CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
+                                     AND cc.is_deleted = 0
+      JOIN   CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+                                       AND pt.is_deleted = 0
+      WHERE  tch.batch_id = @P_Batch_Id
+             AND pt.pay_type IN ('SICK', '91', '432', '328')
+             AND tcg.is_deleted = 0
+             AND cc.is_negative_sick_time_warning = 1
+      GROUP  BY
+        tcg.timecard_header_id,
+        tch.eor_employee_id,
+        tcg.work_state
 
       INSERT INTO @V_Error_Msg
       SELECT CONCAT('isNegativeSickTime - Employee(s) - ', sick.ssn, ' has Negative Sick Time balance.') AS error_message,
              1
-      FROM   (SELECT STUFF((SELECT DISTINCT
-                                   CONCAT(',', mstr.ssn)
-                            FROM   CapsPay.Sick_Time_Accrual_Processed_Data sickData
-                            JOIN   (SELECT SUM(tcg.Sick_Time_Hours) AS sickhours,
-                                           MAX(cc.client_id) AS clientId,
-                                           tch.eor_employee_id,
-                                           tcg.timecard_header_id
-                                    FROM   CapsPay.Tc_Timecard_Gross tcg
-                                    JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                             AND tch.is_deleted = 0
-                                    JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                                  AND pb.is_deleted = 0
-                                    JOIN   CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
-                                                                    AND cp.is_deleted = 0
-                                    JOIN   CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
-                                                                   AND cc.is_deleted = 0
-                                    JOIN   CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
-                                                                     AND pt.is_deleted = 0
-                                    WHERE  tch.batch_id = @P_Batch_Id
-                                           AND pt.pay_type IN ('SICK', '91', '432', '328')
-                                           AND tcg.is_deleted = 0
-                                           AND cc.is_negative_sick_time_warning = 1
-                                    GROUP  BY
-                                     tcg.timecard_header_id,
-                                     tch.eor_employee_id) AS gross ON gross.eor_employee_id = sickData.eor_employee_id
-                                                                      AND gross.clientid = sickData.client_id
-                            JOIN   CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = gross.eor_employee_id
-                                                                  AND emp.is_deleted = 0
-                            JOIN   CapsPay.Eo_Eor_Employee_Master mstr ON mstr.eor_employee_master_id = emp.eor_employee_master_id
-                                                                          AND mstr.is_deleted = 0
-                            WHERE  (sickData.total_sick_time_availble
-                                    + sickData.prev_year_sick_time_available) - (sickData.total_sick_time_taken
-                                                                                 + gross.sickhours) < 0
-                            ORDER  BY
+      FROM   (SELECT STUFF((SELECT    CONCAT(',', mstr.ssn)
+                            FROM      #tmp_sick_data tmp
+                            LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
+                                                                                           AND sickData.work_state = tmp.work_state
+                                                                                           AND clientid = sickData.client_id
+                            JOIN      CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tmp.eor_employee_id
+                                                                     AND emp.is_deleted = 0
+                            JOIN      CapsPay.Eo_Eor_Employee_Master mstr ON mstr.eor_employee_master_id = emp.eor_employee_master_id
+                                                                             AND mstr.is_deleted = 0
+                            WHERE     (ISNULL(sickData.total_sick_time_availble, 0)
+                                       + ISNULL(sickData.prev_year_sick_time_available, 0)) - (ISNULL(sickData.total_sick_time_taken, 0)
+                                                                                               + tmp.sickhours) < 0
+                            ORDER     BY
                              CONCAT(',', mstr.ssn)
                             FOR XML PATH('')), 1, 1, '') AS ssn) AS sick
-					   WHERE sick.ssn IS NOT NULL
+      WHERE  sick.ssn IS NOT NULL
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
