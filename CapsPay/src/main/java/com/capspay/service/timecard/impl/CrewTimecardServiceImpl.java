@@ -1397,6 +1397,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
 			if (tch.getTimecardHeaderId() == null || tch.getTimecardHeaderId() < 1) {
 				tch.setHourlyOTRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+			} else if (tch.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0) {
+				tch.setHourlyOTRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
 			}
 		}		
 		tch.setDistantHourlyOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
