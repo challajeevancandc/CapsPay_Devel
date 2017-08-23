@@ -17,6 +17,7 @@ import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.AdjustBillingTypeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.service.eor.AdjustBillingService;
+import com.capspay.service.eor.AdjustTaxesService;
 
 @RestController
 public class AdjustBillingController extends ErrorHandlingController {
@@ -25,6 +26,9 @@ public class AdjustBillingController extends ErrorHandlingController {
 
 	@Autowired
 	AdjustBillingService adjustBillingService;
+	
+	@Autowired
+	AdjustTaxesService adjustTaxesService;
 
 	@RequestMapping(value = "/adjustBillingController/getAdjustBillingList", method = RequestMethod.GET)
 	@ResponseBody
@@ -39,7 +43,13 @@ public class AdjustBillingController extends ErrorHandlingController {
 	public @ResponseBody
 	BillingDto saveOrUpdateBilling(@RequestBody BillingDto timecardBillingTaxDto) throws Exception {
 		logger.info("AdjustBillingController -> saveOrUpdateBilling");
-		return adjustBillingService.saveOrUpdateBilling(timecardBillingTaxDto);
+		
+		BillingDto timecardBillingDto = new BillingDto();
+		timecardBillingDto = adjustBillingService.saveOrUpdateBilling(timecardBillingTaxDto);
+		
+		// update Invoice Total amounts
+		adjustTaxesService.updateInvoiceTotals(timecardBillingTaxDto.getInvoiceGroupId(), timecardBillingTaxDto.getUpdateUser());
+		return timecardBillingDto;
 	}
 	
 	@RequestMapping(value = "/adjustBillingController/getEorEmployeeListByInvoiceGroupId", method = RequestMethod.GET)

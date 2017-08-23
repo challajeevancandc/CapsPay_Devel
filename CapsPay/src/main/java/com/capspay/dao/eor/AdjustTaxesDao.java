@@ -33,4 +33,6 @@ public interface AdjustTaxesDao {
     public List<PaymentDto> getPaymentForPaySheet(Long paySheetId);
     
     public Integer updatePayment(Payment payment);
+    
+    public void updateInvoiceTotals(Long invoiceGroupId, Integer updateUser);
 }

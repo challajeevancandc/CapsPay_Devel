@@ -51,6 +51,9 @@ public class AdjustTaxesController extends ErrorHandlingController {
 		List<EorTaxDto> eorTaxDtoList = new ArrayList<EorTaxDto>();
 		try {
 			eorTaxDtoList = this.adjustTaxesService.updateEorTaxes(invoiceGroupTaxDto.getEorTaxDtoList());
+			// update Invoice Total amounts
+			adjustTaxesService.updateInvoiceTotals(invoiceGroupTaxDto.getInvoiceGroupId(), invoiceGroupTaxDto.getEorTaxDtoList().get(0).getUpdateUser());
+			
 			return eorTaxDtoList;
 		} catch (Exception e) {
 			throw e;

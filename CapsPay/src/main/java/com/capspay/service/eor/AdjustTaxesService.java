@@ -12,5 +12,7 @@ public interface AdjustTaxesService {
     public List<EorTaxDto> getAdjustEorTaxList(Long invoiceGroupId, Long eorEmployeeId) throws Exception;
 
     public List<EorTaxDto> updateEorTaxes(List<EorTaxDto> eorTaxDtoList) throws Exception;
+    
+    public void updateInvoiceTotals(Long invoiceGroupId, Integer updateUser) throws Exception;
 
 }
