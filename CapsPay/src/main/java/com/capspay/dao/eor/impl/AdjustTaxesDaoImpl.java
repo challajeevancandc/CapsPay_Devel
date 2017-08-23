@@ -135,4 +135,16 @@ public class AdjustTaxesDaoImpl implements AdjustTaxesDao {
     	return sessionTemplate.selectList("adjustTaxesSqlMap.getPaymentForPaySheet", paySheetId);
     }
 
+	@Override
+	public void updateInvoiceTotals(Long invoiceGroupId, Integer updateUser) {
+		logger.info("AdjustTaxesDaoImpl -> updateInvoiceTotals");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		params.put("isCheckPrinting", 0);
+		params.put("isAdjustTaxBilling", 1);
+		sessionTemplate.selectList("adjustTaxesSqlMap.updateInvoiceTotals", params);
+		
+	}
+
 }

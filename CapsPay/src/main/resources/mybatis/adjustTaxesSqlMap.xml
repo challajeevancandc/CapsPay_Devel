@@ -233,4 +233,10 @@
 		ORDER BY pp.payment_number;
     
     </select>
+    
+    <select id="updateInvoiceTotals" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.PostGtnDto">
+		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId}, 1, #{updateUser}, 0, NULL, #{isCheckPrinting}, #{isAdjustTaxBilling};
+		
+	</select>
+    
     </mapper>

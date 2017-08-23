@@ -58,7 +58,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
     
     @Override
 	public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
-		logger.info("AdjustBillingServiceImpl -> getAdjustEorEmployeeList");
+		logger.info("AdjustTaxesServiceImpl -> getAdjustEorEmployeeList");
 		List<AdjustBillingEmployeeComboDto> eorTaxEmployeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
 		try {
 			eorTaxEmployeeList = this.adjustTaxesDao.getAdjustEorEmployeeList(invoiceGroupId);
@@ -71,7 +71,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
     @Override
 	public List<EorTaxDto> getAdjustEorTaxList(Long invoiceGroupId, Long eorEmployeeId) throws Exception {
-		logger.info("AdjustBillingServiceImpl -> getAdjustBillingList");
+		logger.info("AdjustTaxesServiceImpl -> getAdjustBillingList");
 		List<EorTaxDto> eorTaxResultList = new ArrayList<EorTaxDto>();
 		try {
 			eorTaxResultList = this.adjustTaxesDao.getAdjustEorTaxList(invoiceGroupId, eorEmployeeId);
@@ -85,7 +85,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
     @Override
     @Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public List<EorTaxDto> updateEorTaxes(List<EorTaxDto> eorTaxList) throws Exception {
-		logger.info("AdjustBillingServiceImpl -> updateEorTaxes");
+		logger.info("AdjustTaxesServiceImpl -> updateEorTaxes");
 		Integer updateUser = eorTaxList.get(0).getUpdateUser();
 		BigDecimal deltaAmount = BigDecimal.ZERO;
 		BigDecimal netAmount = BigDecimal.ZERO;
@@ -377,9 +377,18 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 		eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction, true);
 		
 	}
+	
+	@Override
+	public void updateInvoiceTotals(Long invoiceGroupId, Integer updateUser) throws Exception {
+		logger.info("AdjustTaxesServiceImpl -> updateInvoiceTotals");
+		adjustTaxesDao.updateInvoiceTotals(invoiceGroupId, updateUser);
+		
+	}
 
     public void setAdjustTaxesDao(AdjustTaxesDao adjustTaxesDao) {
         this.adjustTaxesDao = adjustTaxesDao;
     }
+
+	
     
 }

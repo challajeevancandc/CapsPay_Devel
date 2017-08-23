@@ -76,6 +76,7 @@ public class BillingDto implements Serializable {
 	private String lineTypeDescription;
 	
 	private Integer wcStateId;
+	private Long invoiceGroupId;
 	
 	public Long getTimecardBillingId() {
 		return timecardBillingId;
@@ -603,6 +604,14 @@ public class BillingDto implements Serializable {
 
 	public void setWcStateId(Integer wcStateId) {
 		this.wcStateId = wcStateId;
+	}
+
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
 	}
 	
 }
