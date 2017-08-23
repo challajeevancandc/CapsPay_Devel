@@ -1231,7 +1231,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							if (timecardDay.getIsHoliday() == 1 || timecardDay.getGridConsecutiveDay() == 6 || timecardDay.getGridConsecutiveDay() == 7) {
 								timecardDay.setHourlyPayRate(timecardDay.getHourlyOtRate());
 							}
-						} else if (htgDetails.getIsScaleOtIndicator() == 0) {
+						} else if (htgDetails.getIsScaleOtIndicator() == 0 || timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0) {
 							timecardDay.setHourlyOtRate(tch.getHourlyPayRate());
 						}
 						
