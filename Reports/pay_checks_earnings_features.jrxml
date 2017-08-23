@@ -199,45 +199,45 @@
 				<text><![CDATA[]]></text>
 			</staticText>
 		</band>
-		<band height="10" splitType="Stretch">
+		<band height="15" splitType="Stretch">
 			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && $V{sick_negative_count} == 0]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="8a90eccc-2ac6-446d-b260-52ef78b9f219" x="0" y="1" width="73" height="9"/>
+				<reportElement uuid="8a90eccc-2ac6-446d-b260-52ef78b9f219" x="0" y="5" width="73" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state1} != null ? $F{work_state1} + " " + $F{city1} : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="de79003e-aa7b-43a9-999c-4e2d1e1ee388" x="455" y="1" width="117" height="9"/>
+				<reportElement uuid="de79003e-aa7b-43a9-999c-4e2d1e1ee388" x="455" y="5" width="117" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{hours3} != null ? $F{hours3} + " Hours" : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="9f88871a-0cdc-445a-a52b-cbbcb8efbd86" x="264" y="1" width="118" height="9"/>
+				<reportElement uuid="9f88871a-0cdc-445a-a52b-cbbcb8efbd86" x="264" y="5" width="118" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{hours2} != null ? $F{hours2} + " Hours" : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="2a83b1d8-04c1-4524-b991-556112ad7209" x="191" y="1" width="73" height="9"/>
+				<reportElement uuid="2a83b1d8-04c1-4524-b991-556112ad7209" x="191" y="5" width="73" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state2} != null ? $F{work_state2} + " " + $F{city2} : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="c07a6f88-0631-4619-bf38-ebffca8b8668" x="73" y="1" width="118" height="9"/>
+				<reportElement uuid="c07a6f88-0631-4619-bf38-ebffca8b8668" x="73" y="5" width="118" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + " Hours" : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="dda3208f-46f4-4436-bf86-12bedd392452" x="382" y="1" width="73" height="9"/>
+				<reportElement uuid="dda3208f-46f4-4436-bf86-12bedd392452" x="382" y="5" width="73" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
