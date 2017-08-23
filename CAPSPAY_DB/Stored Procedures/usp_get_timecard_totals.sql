@@ -51,8 +51,8 @@ AS
                                            ' @ ' ,
                                            IIF(
                                                ISNULL(tcg.Pay_Type_Code, '') LIKE '%DAY%' ,
-                                               tcg.G_Calc_Pay_Rate,
-                                               tcg.Hourly_Pay_Rate),
+                                               tcg.Hourly_Pay_Rate,
+                                               tcg.G_Calc_Pay_Rate),
                                            ' (' ,
                                            tcg.Pay_Type_Code,
                                            ')'
@@ -72,16 +72,16 @@ AS
                                  tcg.G_Mult ,
                                  IIF(
                                      ISNULL(tcg.Pay_Type_Code, '') LIKE '%DAY%' ,
-                                     tcg.G_Calc_Pay_Rate,
-                                     tcg.Hourly_Pay_Rate) ,
+                                     tcg.Hourly_Pay_Rate,
+                                     tcg.G_Calc_Pay_Rate) ,
                                  tch.Rate_Units
                         HAVING   SUM(tcg.G_Gross) > 0
                         ORDER BY tcg.G_Mult ,
                                  tcg.Pay_Type_Code ,
                                  IIF(
                                      ISNULL(tcg.Pay_Type_Code, '') LIKE '%DAY%' ,
-                                     tcg.G_Calc_Pay_Rate,
-                                     tcg.Hourly_Pay_Rate);
+                                     tcg.Hourly_Pay_Rate,
+                                     tcg.G_Calc_Pay_Rate);
 
             INSERT INTO #tch_totals
                         SELECT   2 AS sortOrder ,
