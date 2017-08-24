@@ -48,7 +48,7 @@ AS
                project_id             INT,
                client_id              INT,
                pay_type_id            SMALLINT,
-               pay_type_code          VARCHAR(50),
+               pay_type				  VARCHAR(50),
                work_start_date        DATE,
                occ_code               VARCHAR(100),
                tk1_val                VARCHAR(20),
@@ -66,16 +66,7 @@ AS
                              Proj.project_id,
                              Proj.client_id,
                              Tcg.pay_type_id,
-                             CASE
-                               WHEN Tcg.pay_type_code = 'STRAIGHT-TIME' THEN
-                                 'REG'
-                               WHEN tcg.pay_type_code = 'TIME-AND-ONE-HALF' THEN
-                                 'REG'
-                               WHEN Tcg.pay_type_code = 'OVERTIME' THEN
-                                 'OREG'
-                               ELSE
-                                 Tcg.pay_type_code
-                             END AS Pay_type_code,
+							 tcg.pay_type,
                              isnull(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
                              Sched_occ.occ_code,
                              Tcg.tk1_val,
@@ -117,16 +108,7 @@ AS
                              Proj.project_id,
                              Proj.client_id,
                              Tcg.pay_type_id,
-                             CASE
-                               WHEN Tcg.pay_type_code = 'STRAIGHT-TIME' THEN
-                                 'REG'
-                               WHEN tcg.pay_type_code = 'TIME-AND-ONE-HALF' THEN
-                                 'REG'
-                               WHEN Tcg.pay_type_code = 'OVERTIME' THEN
-                                 'OREG'
-                               ELSE
-                                 Tcg.pay_type_code
-                             END AS Pay_type_code,
+							 tcg.pay_type,
                              Tcg.work_start_date AS Work_start_date,
                              Sched_occ.occ_code,
                              Tcg.tk1_val,
@@ -165,7 +147,7 @@ AS
                              Proj.project_id,
                              Proj.client_id,
                              Tce.pay_type_id,
-                             exp_def.expense_code,
+                             NULL AS pay_type,
                              Tce.expense_date,
                              Sched_occ.occ_code,
                              Tce.tk1_val,
@@ -206,7 +188,7 @@ AS
                              Proj.project_id,
                              Proj.client_id,
                              Tco.pay_type_id,
-                             other_pay_def.other_pay_code,
+                             NULL AS pay_type,
                              Tco.other_pay_date,
                              Sched_occ.occ_code,
                              Tco.tk1_val,
@@ -369,16 +351,7 @@ AS
                           AND Tcg.timecard_gross_id != Dpk.timecard_gross_id
                           AND (@P_Is_Check_Payment_Type = 0
                                 OR (isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
-                                    AND isnull(CASE
-                                                 WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
-                                                   'REG'
-                                                 WHEN tcg.pay_type_code = 'TIME-AND-ONE-HALF' THEN
-                                                   'REG'
-                                                 WHEN Tcg.pay_type_code = 'OVERTIME' THEN
-                                                   'OREG'
-                                                 ELSE
-                                                   tcg.pay_type_code
-                                               END, '') = isnull(Dpk.pay_type_code, '')))
+                                    AND isnull(TCG.pay_type, '') = isnull(Dpk.pay_type, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tcg.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
@@ -468,16 +441,7 @@ AS
                           AND (@P_Is_Check_Payment_Type = 0
                                 --OR isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, ''))
                                 OR (isnull(Tcg.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
-                                    AND isnull(CASE
-                                                 WHEN tcg.pay_type_code = 'STRAIGHT-TIME' THEN
-                                                   'REG'
-                                                 WHEN tcg.pay_type_code = 'TIME-AND-ONE-HALF' THEN
-                                                   'REG'
-                                                 WHEN Tcg.pay_type_code = 'OVERTIME' THEN
-                                                   'OREG'
-                                                 ELSE
-                                                   tcg.pay_type_code
-                                               END, '') = isnull(Dpk.pay_type_code, '')))
+                                    AND isnull(Tcg.pay_type, '') = isnull(Dpk.pay_type, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tcg.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
@@ -562,8 +526,7 @@ AS
                           AND Tce.timecard_expense_id != Dpk.timecard_gross_id
                           AND (@P_Is_Check_Payment_Type = 0
                                 -- OR isnull(Tce.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
-                                OR (isnull(Tce.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
-                                    AND isnull(exp_def.expense_code, '') = isnull(Dpk.pay_type_code, '')))
+                                OR (isnull(Tce.pay_type_id, '') = isnull(Dpk.pay_type_id, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tce.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
@@ -651,8 +614,7 @@ AS
                           AND Tco.timecard_other_pay_id != Dpk.timecard_gross_id
                           AND (@P_Is_Check_Payment_Type = 0
                                 --OR isnull(Tco.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
-                                OR (isnull(Tco.pay_type_id, '') = isnull(Dpk.pay_type_id, '')
-                                    AND isnull(exp_def.other_pay_code, '') = isnull(Dpk.pay_type_code, '')))
+                                OR (isnull(Tco.pay_type_id, '') = isnull(Dpk.pay_type_id, '')))
                           AND (@P_Is_Check_Costcode = 0
                                 OR (COALESCE(Tco.tk1_val, '') = COALESCE(Dpk.tk1_val, '')))
                           AND (@P_Is_Check_Cpjn = 0
