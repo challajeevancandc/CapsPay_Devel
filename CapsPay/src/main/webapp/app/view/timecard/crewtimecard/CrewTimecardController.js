@@ -3934,13 +3934,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
 			me.lookupReference('rateUnitCombo').setValue(me.crewTimecardData.rateUnit);
 			me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
-			me.lookupReference('scaleOTRateField').setValue(me.crewTimecardData.hourlyOTRate);
-			me.lookupReference('scaleOTRateField').show();
-
+			if (me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
+				me.lookupReference('scaleOTRateField').setValue(me.crewTimecardData.hourlyOTRate);
+				me.lookupReference('scaleOTRateDspField').setValue(me.crewTimecardData.hourlyOTRate);
+				me.lookupReference('scaleOTRateField').show();
+			}
 			me.lookupReference('negotiatedRateDspField').setValue(me.crewTimecardData.negotiationRate);
 			me.lookupReference('rateUnitComboDspField').setValue(me.crewTimecardData.rateUnit);
 			me.lookupReference('guaranteedHoursDspField').setValue(me.crewTimecardData.guaranteeHours);
-			me.lookupReference('scaleOTRateDspField').setValue(me.crewTimecardData.hourlyOTRate);
 		} else {
 			if (me.crewTimecardData.clientType == "COMMERCIAL") {
 				me.lookupReference('negotiatedRateField').setValue();
