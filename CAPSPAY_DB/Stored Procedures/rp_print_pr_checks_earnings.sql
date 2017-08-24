@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_earnings] @P_Pay_Sheet_Id              BIGINT,
+ALTER PROCEDURE [CapsPay].[rp_print_pr_checks_earnings] @P_Pay_Sheet_Id              BIGINT,
                                                          @P_Is_Separate_Expense_Check BIT,
                                                          @P_Void_Status               INT,
                                                          @P_Return_Rows               BIGINT,
@@ -452,6 +452,26 @@ AS
                                @P_Return_Rows
                            END
       SET @V_Offset = (@V_Check_Page - 1) * @V_Return_Rows;
+
+   	UPDATE #tworking
+   	SET    work_state1 = (SELECT work_state1
+   						  FROM   #tworking
+   						  WHERE  work_state1 IS NOT NULL),
+   		   work_state2 = (SELECT work_state2
+   						  FROM   #tworking
+   						  WHERE  work_state2 IS NOT NULL),
+   		   work_state3 = (SELECT work_state3
+   						  FROM   #tworking
+   						  WHERE  work_state3 IS NOT NULL)
+   	WHERE  pay_date IS NOT NULL
+   
+   	UPDATE #tworking
+   	SET    work_state1 = NULL
+   	WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
+   							   'Chicago', 'CT', 'MA', 'MN',
+   							   'St', 'Paul', 'MN', 'OR',
+   							   'Seattle', 'WA') 
+   
 
       SELECT work_start_date,
              work_end_date,
