@@ -1117,6 +1117,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('jobTitleCombo').reset();
 			me.lookupReference('jobTitleComboDspField').reset();
 		}
+		me.lookupReference('scaleOTRateField').setValue();
+		me.lookupReference('scaleOTRateField').hide();
 
 		var unionLocalStore = me.getStore('unionLocalComboList');
 		unionLocalStore.getProxy().setExtraParams({
@@ -1191,6 +1193,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	loadJobTitles : function(locationId, unionId) {
 		var me = this;
 		var jobTitleCombo = me.lookupReference('jobTitleCombo');
+		var occupationCode = me.crewTimecardData.occupationCode;
 		if (jobTitleCombo) {
 			jobTitleCombo.reset();
 			me.lookupReference('jobTitleComboDspField').reset();
@@ -1204,10 +1207,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			'unionId' : unionId,// get union id based upon
 			'isHRCSchedules' : 0
 		});
-		jobTitleStore.load({callback:function(){
-			jobTitleCombo.setStore(jobTitleStore);
-		}});
 		
+		jobTitleStore.load(function(records, operation, success) {
+			if (success) {
+				var jobTitleCombo = me.lookupReference('jobTitleCombo');
+				if (jobTitleStore.getCount() == 1) {
+					var selectedRecord = jobTitleStore.getAt(0);
+					jobTitleCombo.select(selectedRecord);
+					jobTitleCombo.fireEvent('select', jobTitleCombo, selectedRecord);
+					me.lookupReference('jobTitleComboDspField').setValue(jobTitleCombo.getRawValue());
+				} else {
+					var workIndex = jobTitleStore.findExact('occupationCode', occupationCode);
+					if (workIndex >= 0) {
+						var selectedRecord = jobTitleStore.getAt(workIndex);
+						jobTitleCombo.select(selectedRecord);
+						jobTitleCombo.fireEvent('select', jobTitleCombo, selectedRecord);
+						me.lookupReference('jobTitleComboDspField').setValue(jobTitleCombo.getRawValue());
+					}
+				}
+			}
+		});
 	},
 
 	loadHirelocations : function(locationId, unionId) {
@@ -3781,6 +3800,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.lookupReference('hideDriveTimeButton').show();
 						}
 					}
+					me.lookupReference('scaleOTRateField').setValue();
+					me.lookupReference('scaleOTRateField').hide();
 				}
 
 			}
@@ -3913,19 +3934,25 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
 			me.lookupReference('rateUnitCombo').setValue(me.crewTimecardData.rateUnit);
 			me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
+			me.lookupReference('scaleOTRateField').setValue(me.crewTimecardData.hourlyOTRate);
+			me.lookupReference('scaleOTRateField').show();
 
 			me.lookupReference('negotiatedRateDspField').setValue(me.crewTimecardData.negotiationRate);
 			me.lookupReference('rateUnitComboDspField').setValue(me.crewTimecardData.rateUnit);
 			me.lookupReference('guaranteedHoursDspField').setValue(me.crewTimecardData.guaranteeHours);
+			me.lookupReference('scaleOTRateDspField').setValue(me.crewTimecardData.hourlyOTRate);
 		} else {
 			if (me.crewTimecardData.clientType == "COMMERCIAL") {
 				me.lookupReference('negotiatedRateField').setValue();
 				me.lookupReference('rateUnitCombo').setValue();
 				me.lookupReference('guaranteedHoursField').setValue();
+				me.lookupReference('scaleOTRateField').setValue();
+				me.lookupReference('scaleOTRateField').hide();
 
 				me.lookupReference('negotiatedRateDspField').setValue();
 				me.lookupReference('rateUnitComboDspField').setValue();
 				me.lookupReference('guaranteedHoursDspField').setValue();
+				me.lookupReference('scaleOTRateDspField').setValue();
 			}
 		}
 		
