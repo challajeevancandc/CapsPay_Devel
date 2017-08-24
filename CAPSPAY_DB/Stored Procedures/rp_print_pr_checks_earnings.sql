@@ -368,7 +368,7 @@ AS
       SELECT     Stapd.Employee_Accrual_Id,
                  Stapd.Work_state,
                  Stapd.City,
-				 Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
+                 IIF(Sign(Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken) = -1, 0.00, Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken) AS Hours                 
       FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
@@ -453,14 +453,6 @@ AS
                            END
       SET @V_Offset = (@V_Check_Page - 1) * @V_Return_Rows;
 
-	  UPDATE #tworking
-	  SET    hours1 = (SELECT hours1
-	  				 FROM   #tworking
-	  				 WHERE  hours1 IS NOT NULL)
-	  WHERE  pay_date IS NOT NULL
-	  	   AND is_accrual = 1 
-	  
-
       SELECT work_start_date,
              work_end_date,
              union_number,
@@ -485,7 +477,6 @@ AS
              city3,
              hours3
       FROM   #tworking
-
       ORDER  BY
         is_accrual,
         work_start_date,
