@@ -52,10 +52,6 @@
 	<variable name="sick_count" class="java.lang.Integer" incrementType="Report" calculation="Sum">
 		<variableExpression><![CDATA[$F{is_accrual} ? 1 : 0]]></variableExpression>
 	</variable>
-	<variable name="sick_negative_count" class="java.lang.Integer" incrementType="Report" calculation="Sum">
-		<variableExpression><![CDATA[$F{hours1}.signum() == -1  ? 1 : 0]]></variableExpression>
-		<initialValueExpression><![CDATA[]]></initialValueExpression>
-	</variable>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -204,10 +200,10 @@
 				<textFieldExpression><![CDATA[$F{tk1_val}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="15" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null && $V{sick_negative_count} == 0]]></printWhenExpression>
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
 			<textField>
-				<reportElement uuid="c420444a-4d16-42e0-929b-ccd29abd04c0" x="0" y="5" width="569" height="10"/>
+				<reportElement uuid="c420444a-4d16-42e0-929b-ccd29abd04c0" x="0" y="0" width="569" height="10"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -215,7 +211,7 @@
 			</textField>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && $V{sick_negative_count} == 0]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="3e3d3541-e677-40c2-b0c9-7f6d8da63138" x="0" y="1" width="73" height="9"/>
 				<textElement>
@@ -262,7 +258,7 @@
 	</detail>
 	<columnFooter>
 		<band height="37" splitType="Stretch">
-			<printWhenExpression><![CDATA[$V{sick_count} == 0 || $V{sick_negative_count} > 0]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$V{sick_count} == 0]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="7306af98-74ef-4667-84f3-17cc8eef3b20" x="0" y="26" width="569" height="10"/>
 				<textElement>
