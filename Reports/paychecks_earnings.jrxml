@@ -50,7 +50,20 @@
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
 	</variable>
 	<variable name="sick_count" class="java.lang.Integer" incrementType="Report" calculation="Sum">
-		<variableExpression><![CDATA[$F{is_accrual} ? 1 : 0]]></variableExpression>
+		<variableExpression><![CDATA[$F{is_accrual} || !($F{work_state}.equals("AZ")
+|| $F{work_state}.equals("CA")
+|| $F{work_state}.equals("CA-LAC")
+|| $F{work_state}.equals("CA-SF")
+|| $F{work_state}.equals("MA")
+|| $F{work_state}.equals("MN")
+|| $F{work_state}.equals("ST")
+|| $F{work_state}.equals("Paul")
+|| $F{work_state}.equals("MN")
+|| $F{work_state}.equals("OR")
+|| $F{work_state}.equals("Seattle")
+|| $F{work_state}.equals("WA")
+|| $F{work_state}.equals("IL CHICAGO")
+)? 1  : 0]]></variableExpression>
 	</variable>
 	<background>
 		<band splitType="Stretch"/>
@@ -200,10 +213,10 @@
 				<textFieldExpression><![CDATA[$F{tk1_val}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
+		<band height="15" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null && $F{work_state1} != null]]></printWhenExpression>
 			<textField>
-				<reportElement uuid="c420444a-4d16-42e0-929b-ccd29abd04c0" x="0" y="0" width="569" height="10"/>
+				<reportElement uuid="c420444a-4d16-42e0-929b-ccd29abd04c0" x="0" y="5" width="569" height="10"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -211,7 +224,20 @@
 			</textField>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && ($F{work_state1}.equals("AZ")
+|| $F{work_state1}.equals("CA")
+|| $F{work_state1}.equals("CA-LAC")
+|| $F{work_state1}.equals("CA-SF")
+|| $F{work_state1}.equals("MA")
+|| $F{work_state1}.equals("MN")
+|| $F{work_state1}.equals("ST")
+|| $F{work_state1}.equals("Paul")
+|| $F{work_state1}.equals("MN")
+|| $F{work_state1}.equals("OR")
+|| $F{work_state1}.equals("Seattle")
+|| $F{work_state1}.equals("WA")
+|| $F{work_state1}.equals("IL CHICAGO")
+)]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="3e3d3541-e677-40c2-b0c9-7f6d8da63138" x="0" y="1" width="73" height="9"/>
 				<textElement>
