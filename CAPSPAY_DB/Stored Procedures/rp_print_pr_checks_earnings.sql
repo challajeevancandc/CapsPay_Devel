@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 
 GO
 
-ALTER PROCEDURE [CapsPay].[rp_print_pr_checks_earnings] @P_Pay_Sheet_Id              BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_earnings] @P_Pay_Sheet_Id              BIGINT,
                                                          @P_Is_Separate_Expense_Check BIT,
                                                          @P_Void_Status               INT,
                                                          @P_Return_Rows               BIGINT,
@@ -368,7 +368,7 @@ AS
       SELECT     Stapd.Employee_Accrual_Id,
                  Stapd.Work_state,
                  Stapd.City,
-                 Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
+                 Stapd.prev_year_sick_time_available + Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
       FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
