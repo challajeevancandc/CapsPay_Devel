@@ -267,6 +267,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDayDto.getContractUnionScheduleOccupationId() == 0 || timecardDayDto.getContractUnionScheduleOccupationId() == crewTimecardDto.getContractUnionScheduleOccupationId()) {
 					timecardDay.setContractUnionScheduleOccupationId(null);
 					timecardDay.setOccupationId(null);
+					if (timecardDayDto.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
+						timecardDay.setHourlyOTRate(timecardDayDto.getHourlyOtRate());
+					}
 				} else {
 					timecardDay.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
 
@@ -274,6 +277,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						timecardDay.setOccupationId(null);
 					} else {
 						timecardDay.setOccupationId(timecardDayDto.getOccupationId());
+						timecardDay.setHourlyOTRate(timecardDayDto.getHourlyOtRate());
 					}
 				}
 				
