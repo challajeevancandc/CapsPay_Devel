@@ -3186,6 +3186,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 			var scaleRateColumn=me.lookupReference('scaleRateColumn');
+			var scaleOTRateColumn=me.lookupReference('scaleOTRateColumn');
 			var jobTitleColumn=me.lookupReference('jobTitleColumn');
 			var negotiateRateColumn=me.lookupReference('negotiateRateColumn');
 			var guaranteeHoursColumn=me.lookupReference('guaranteeHoursColumn');
@@ -3369,6 +3370,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (timecardHeaderRecord.get('isOccFound') == 1) {
 				if (scaleRateColumn.isHidden() && jobTitleColumn.isHidden() && negotiateRateColumn.isHidden() && guaranteeHoursColumn.isHidden()) {
 					// me.showHideOccupationColumns(null, true);
+					me.showHideOccupationColumns(true);
+				} else if (scaleOTRateColumn.isHidden() && !jobTitleColumn.isHidden()) {
 					me.showHideOccupationColumns(true);
 				}
 	
