@@ -1462,11 +1462,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					
 					if (StringUtils.isNotBlank(tcd.getOccupationCode())) {
-						params.put("scheduleOccCode", tcd.getOccupationCode());
+						params.put("scheduleOccCode", tcd.getOccupationCode());						
 					} else {
 						params.put("scheduleOccCode", tch.getOccupationCode());
 					}
-					
+					tcd.setHourlyOtRate(tcd.getScaleOtRate());
 					params.put("scheduleId", crewTimeCardHtgDetails.getScheduleId());
 					
 					params.put("startOfWeek", tcd.getGridDate());
@@ -1495,7 +1495,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
 					tcd.setProdFee(dayScheduleRate.getProdFee());
 					tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
-					tcd.setHourlyOtRate(tch.getHourlyOTRate());
+					if (dayScheduleRate.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0 && StringUtils.isNotBlank(tcd.getOccupationCode()) && tcd.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0) {
+						tcd.setHourlyOtRate(dayScheduleRate.getHourlyScaleOtRate());
+					} else if (!StringUtils.isNotBlank(tcd.getOccupationCode()) && tcd.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0) {
+						tcd.setHourlyOtRate(tch.getHourlyOTRate());
+					}
 					
 				}
 			}

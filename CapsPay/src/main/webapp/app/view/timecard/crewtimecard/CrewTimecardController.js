@@ -4129,6 +4129,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		if (me.crewTimecardData.isScaleOT == 1) {
 			me.lookupReference('scaleOTRateColumn').show();
+			if (me.lookupReference('jobTitleColumn').isHidden()) {
+				me.lookupReference('scaleOTRateColumn').hide();
+			}
 		} else {
 			me.lookupReference('scaleOTRateColumn').hide();
 		}
