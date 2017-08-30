@@ -605,7 +605,7 @@ AS
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
                               isnull(tcg.G_Pension_Hours, tcg.G_Hours) AS g_hours,
-                              tcg.g_gross,
+                              IIF(tcg.Is_Pensionable = 1, tcg.g_gross, 0.00) AS g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
                               tcg.work_start_date,
@@ -667,7 +667,7 @@ AS
                    LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
                                                                   AND loc.is_deleted = 0
                    INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
-                                                        AND pt.is_deleted = 0 AND tcg.Pay_Type_Code NOT IN ('MP','TRVD')
+                                                        AND pt.is_deleted = 0 AND (tcg.Pay_Type_Code!='MP' OR (tcg.Pay_Type_Code = 'TRVD' AND tcg.Is_Pensionable = 1))
                    LEFT JOIN  Capspay.Tc_Timecard_Type tt ON tt.timecard_type_id = tch.timecard_type_id
                                                              AND tt.is_deleted = 0
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -1157,7 +1157,7 @@ AS
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
                               isnull(tcg.G_Pension_Hours, tcg.G_Hours) AS g_hours,
-                              tcg.g_gross,
+                              IIF(tcg.Is_Pensionable = 1, tcg.g_gross, 0.00) AS g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
                               tcg.work_start_date,
@@ -1217,13 +1217,13 @@ AS
                    LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc ON loc.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
                                                                   AND loc.is_deleted = 0
                    INNER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
-                                                        AND pt.is_deleted = 0 AND tcg.Pay_Type_Code NOT IN ('MP','TRVD')
+                                                        AND pt.is_deleted = 0 AND (tcg.Pay_Type_Code!='MP' OR (tcg.Pay_Type_Code = 'TRVD' AND tcg.Is_Pensionable = 1))
                    LEFT JOIN  Capspay.Tc_Timecard_Type tt ON tt.timecard_type_id = tch.timecard_type_id
                                                              AND tt.is_deleted = 0
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-				              AND (Tcg.Is_vacationable = 0 OR tcg.Pay_Type_Code = 'FR-VAC')
+				              AND (Tcg.Is_vacationable = 0 OR tcg.Pay_Type_Code = 'FR-VAC') 
 							  AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
