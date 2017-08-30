@@ -2229,7 +2229,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if ((i == 0 && !isDownDay && htgDetails.getIsFirstWeek() == 1 && StringUtils.isBlank(tcd.getWorkStatus())) 
 						|| (workStatus.equals(TC_STATUS_DOWN) && i > 0 && tcd.getGridIndex() == 7) 
 						|| (workStatus.equals(TC_STATUS_DOWN) && i > 0 && (tcd.getGridIndex() + crewTimecardDto.getDayOverride()) == 8)
-						|| (workStatus.equals(TC_STATUS_DOWN) && i > 0 && (tcd.getGridIndex() + Integer.parseInt(dayNumber)) == 8)) {
+						|| (workStatus.equals(TC_STATUS_DOWN) && i > 0 && (tcd.getGridIndex() + Integer.parseInt(dayNumber)) == 8 && crewTimecardDto.getDayOverride() == 0)
+						) {
 					cdRule.setIsCountsToWorkWeek(0);
 				} else {
 					cdRule.setIsCountsToWorkWeek(1);
