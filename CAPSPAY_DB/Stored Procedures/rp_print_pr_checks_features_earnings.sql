@@ -83,7 +83,6 @@ AS
                                                                                                        )
                                                                              AND un.Is_Deleted = 0
                           INNER JOIN CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tcd.Project_Location_Id, tch.Project_Location_Id)
-                                                                                        AND proj_loc.Is_Deleted = 0
                           INNER JOIN CapsPay.Su_Location loc ( NOLOCK ) ON loc.Location_Id = COALESCE(proj_loc.Location_Id, tcd.Location_Id)
                                                                            AND loc.Is_Deleted = 0
                           LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -129,7 +128,6 @@ AS
                                                                                                                                  tcg.Project_Location_Id ,
                                                                                                                                  tch.Project_Location_Id
                                                                                                                              )
-                                                                                        AND proj_loc.Is_Deleted = 0
                           INNER JOIN CapsPay.Su_Location loc ( NOLOCK ) ON loc.Location_Id = proj_loc.Location_Id
                                                                            AND loc.Is_Deleted = 0
                           LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -172,7 +170,6 @@ AS
                                                                                                                                  tce.Project_Location_Id ,
                                                                                                                                  tch.Project_Location_Id
                                                                                                                              )
-                                                                                        AND proj_loc.Is_Deleted = 0
                           INNER JOIN CapsPay.Su_Location loc ( NOLOCK ) ON loc.Location_Id = COALESCE(tce.Location_Id, proj_loc.Location_Id, tch.Location_Id)
                                                                            AND loc.Is_Deleted = 0
                           INNER JOIN CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.Occupation_Id = tch.Occupation_Id
@@ -222,7 +219,6 @@ AS
                           INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                                                                                             AND sched_occ.Is_Deleted = 0
                           INNER JOIN CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.Project_Location_Id = tch.Project_Location_Id
-                                                                                        AND proj_loc.Is_Deleted = 0
                           INNER JOIN CapsPay.Su_Location loc ( NOLOCK ) ON loc.Location_Id = proj_loc.Location_Id
                                                                            AND loc.Is_Deleted = 0
                           INNER JOIN CapsPay.Ax_Union_Local un ( NOLOCK ) ON un.Union_Local_Id = tch.Union_Local_Id
