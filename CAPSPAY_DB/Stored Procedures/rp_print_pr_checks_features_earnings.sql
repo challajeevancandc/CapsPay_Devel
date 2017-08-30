@@ -74,7 +74,7 @@ AS
                                                                                  AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
                                                                                  AND tcg.Is_Deleted = 0
                           INNER JOIN CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tcd.Occupation_Id, tch.Occupation_Id)
-                                                                             AND occ.Is_Deleted = 0
+                                                                          --   AND occ.Is_Deleted = 0
                           INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                                                                                             AND sched_occ.Is_Deleted = 0
                           INNER JOIN CapsPay.Ax_Union_Local un ( NOLOCK ) ON un.Union_Local_Id = ISNULL(
@@ -117,7 +117,7 @@ AS
                           INNER JOIN CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                                  AND tcg.Is_Deleted = 0
                           INNER JOIN CapsPay.Em_Occupation occ ( NOLOCK ) ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tch.Occupation_Id)
-                                                                             AND occ.Is_Deleted = 0
+                                                                            -- AND occ.Is_Deleted = 0
                           INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
                                                                                             AND sched_occ.Is_Deleted = 0
                           INNER JOIN CapsPay.Ax_Union_Local un ( NOLOCK ) ON un.Union_Local_Id = ISNULL(

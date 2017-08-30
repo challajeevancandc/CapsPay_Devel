@@ -135,7 +135,7 @@ AS
               INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = COALESCE(tcg.location_id, Tcd.location_id, tch.location_id)
                                                          AND Loc.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, tch.occupation_id)
-                                                           AND Occ.is_deleted = 0
+                                                          -- AND Occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                           AND Sched_occ.is_deleted = 0
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
@@ -238,7 +238,7 @@ AS
               INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = isnull(tcg.location_id, tch.location_id)
                                                          AND Loc.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
-                                                           AND Occ.is_deleted = 0
+                                                          -- AND Occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                           AND Sched_occ.is_deleted = 0
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet Ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
@@ -343,7 +343,7 @@ AS
               INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = isnull(Tce.location_id, Tch.location_id)
                                                          AND Loc.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
-                                                           AND Occ.is_deleted = 0
+                                                           --AND Occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                           AND Sched_occ.is_deleted = 0
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
@@ -451,7 +451,7 @@ AS
               INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = Tch.location_id
                                                          AND Loc.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
-                                                           AND Occ.is_deleted = 0
+                                                           --AND Occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                           AND Sched_occ.is_deleted = 0
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
