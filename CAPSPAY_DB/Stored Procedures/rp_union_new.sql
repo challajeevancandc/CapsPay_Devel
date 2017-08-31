@@ -2080,7 +2080,8 @@ AS
 
       ---------------------------------------------------------------------------------------
       --fringes and deductions
-      SELECT invoice_num,
+      SELECT Timecard_Header_Id,
+	         invoice_num,
              batch_id,
              eor_employee_id,
              schedule_occupation_id,
@@ -2096,7 +2097,8 @@ AS
       INTO   #tmp_ded
       FROM   (
              --fringes
-             SELECT     inv.invoice_num,
+             SELECT     tch.Timecard_Header_Id,
+			            inv.invoice_num,
                         pb.batch_id,
                         ps.eor_employee_id,
                         isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id) AS Schedule_Occupation_Id,
@@ -2175,7 +2177,8 @@ AS
                              AND fr_type.is_vacation = 0)
               UNION ALL
               --deductions
-              SELECT     inv.invoice_num,
+              SELECT     tch.Timecard_Header_Id,
+			             inv.invoice_num,
                          pb.batch_id,
                          ps.eor_employee_id,
                          sched_occ.schedule_occupation_id,
@@ -2267,6 +2270,7 @@ AS
                                                                                                                AND max_fringe_effective_date.union_local_id = isnull(ucon.union_local_id,
                                                                                                                                                               max_tcg_sched_occ.union_local_id)) AS a
       GROUP  BY
+	    Timecard_Header_Id,
         invoice_num,
         batch_id,
         eor_employee_id,
@@ -2284,6 +2288,7 @@ AS
                  d.leg_edu AS leg_edu
       INTO       #tmp_gross_results
       FROM       (SELECT '01-empdtl' AS record_type,
+	                     timecard_header_id AS timecard_header_id,
                          invoice_num AS invoice_num,
                          batch_id AS batch_id,
                          job_number,
@@ -2334,6 +2339,7 @@ AS
                          tcg.union_local_id
                   FROM   #tmp_gross_lines tcg
                   GROUP  BY
+				  timecard_header_id,
                    invoice_num,
                    batch_id,
                    job_number,
@@ -2367,6 +2373,7 @@ AS
                    tcg.contract_id,
                    tcg.union_local_id) gross
       INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
+	                           AND d.Timecard_Header_Id =gross.timecard_header_id
                                AND d.eor_employee_id = gross.eor_employee_id
                                AND d.invoice_num = gross.invoice_num
                                AND d.schedule_occupation_id = gross.schedule_occupation_id
@@ -2375,6 +2382,23 @@ AS
                                AND d.is_negative_adjustment = gross.is_negative_adjustment
                                AND d.is_dga = gross.is_dga_vacation
                                AND isnull(d.fringe_effective_date, '') = isnull(gross.fringe_effective_date, '')
+
+
+		UPDATE #tmp_gross_results
+		SET    pay_amount = tf.fringe_quantity
+		FROM   #tmp_gross_results tcg
+			   INNER JOIN (SELECT tcf.timecard_header_id,
+								  SUM(tcf.fringe_quantity) AS fringe_quantity,
+								  tcf.multiplier_code
+						   FROM   Capspay.Tc_Fringe tcf
+						   JOIN   #tmp_gross_results tcg ON tcg.timecard_header_id = tcf.timecard_header_id
+						   WHERE  tcf.is_deleted = 0
+								  AND tcf.multiplier_code = 'SCHWG'
+						   GROUP  BY
+							tcf.timecard_header_id,
+							tcf.multiplier_code) tf ON tf.timecard_header_id = tcg.timecard_header_id
+		WHERE  tf.multiplier_code = 'SCHWG' 
+
 
       SELECT     '02-feedtot' AS record_type,
                  CASE
