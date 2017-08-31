@@ -379,9 +379,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				numPrevIdleDays++;
 			}
 			
-			int tempDayNumber = dayNumber;
+			if (numPrevIdleDays == 1 && tcd.getGridDayNumber() == 0 && ((tch.getDayOverride() != 0 && ((tch.getDayOverride() + tcd.getGridIndex()) - (firstDataEntryDay + 1)) == 7) 
+					|| (tch.getDayOverride() != 0 && tcd.getGridIndex() - (firstDataEntryDay + 1) == 7))) {
+				dayNumber = dayNumber -1;
+			}
 			
-
+			int tempDayNumber = dayNumber;
 			if (prvTcd != null && prvTcd.getGridDayNumber() == 0
 					&& ((TC_STATUS_TRAVEL.equalsIgnoreCase(prvTcd.getWorkStatus())
 							&& TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus()))
@@ -2226,11 +2229,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				cdRule.setPayCode(EMPTY_STRING);
 				cdRule.setIsAnyIdleDayBreakWeek(1);
 
-				if ((i == 0 && !isDownDay && htgDetails.getIsFirstWeek() == 1 && StringUtils.isBlank(tcd.getWorkStatus())) 
-						|| (workStatus.equals(TC_STATUS_DOWN) && i > 0 && tcd.getGridIndex() == 7) 
-						|| (workStatus.equals(TC_STATUS_DOWN) && i > 0 && (tcd.getGridIndex() + crewTimecardDto.getDayOverride()) == 8)
-						|| (workStatus.equals(TC_STATUS_DOWN) && i > 0 && (tcd.getGridIndex() + Integer.parseInt(dayNumber)) == 8 && crewTimecardDto.getDayOverride() == 0)
-						) {
+				if (i == 0 && !isDownDay && htgDetails.getIsFirstWeek() == 1 && StringUtils.isBlank(tcd.getWorkStatus())) {
 					cdRule.setIsCountsToWorkWeek(0);
 				} else {
 					cdRule.setIsCountsToWorkWeek(1);
@@ -2286,6 +2285,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 
 	private int determineStartOfWeek(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int dayInd) throws ParseException {
+		
+		SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT);
+		int dateDifference = 0;
 		// Get previous time cards gross amount
 		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(dayInd);
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -2368,6 +2370,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					e.printStackTrace();
 				}
 				
+				if (sdf.parse(tcd.getGridDate()).after(previousTimecardDetails.get(0).getGridDate()) && previousTimecardDetails.get(0).getTchStartOfWeek().equals(crewTimecardDto.getStartOfWeek())) {
+					dateDifference = (int) (((sdf.parse(tcd.getGridDate()).getTime() - previousTimecardDetails.get(0).getGridDate().getTime()) / (1000 * 60 * 60 * 24))) == 2 ? 1 : 0;
+				}
+				
 				// If first day, previous time cards last day is down or idle, check cd rule whether to count number or not
 				if (dayInd == 0 && htgDetails.getIsSundayDay7() == 0) {
 					HtgCdRule downCdRule = getCdRule(crewTimecardDto, htgDetails, tcd, dayInd, prevTcd.getConsecutiveDayNum(), prevTcd.getWorkDayNum(), dayInd, true, gridDate);
@@ -2383,7 +2389,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						tcd.setGridDayNumber(prevTcd.getWorkDayNum());
 					}
 				} else if (htgDetails.getIsSundayDay7() == 0) {
-					tcd.setGridDayNumber(prevTcd.getWorkDayNum());
+					tcd.setGridDayNumber(prevTcd.getWorkDayNum() + dateDifference);
 					tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
 				}
 				
