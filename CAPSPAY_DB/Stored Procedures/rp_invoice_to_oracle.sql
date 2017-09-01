@@ -3586,7 +3586,7 @@ AS
 		   JOIN #rp_Invoice_To_Am  (NOLOCK) ON #rp_Invoice_To_Am.idinvoice = #tmptxout.invoice_id
 
 
-
+/*
 	  SELECT DISTINCT idInvoice_group 
 	  INTO #tmpExclude
 	  FROM #tmpTxOut (NOLOCK) 
@@ -3594,11 +3594,11 @@ AS
 	  WHERE (item_type = 'Invoice total' AND item_amount != 0)
 	   -- AND (item_type = 'Total of all Payroll Checks' AND item_amount != 0)
 	  )
-
+*/
 
 
 /* 2017-08-29		*/
-	DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude);
+--	DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude);
 
 		/*
       SELECT DISTINCT idInvoice_group 
@@ -3609,7 +3609,7 @@ AS
 	  DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude2);
 	  */
 
-	  --   DELETE FROM #tmpTxOut WHERE item_amount = 0;
+--	  DELETE FROM #tmpTxOut WHERE item_amount = 0 AND item_type NOT IN ('Invoice total', 'Net Pay');
 
       SELECT idclient,
              am_customer_num,
