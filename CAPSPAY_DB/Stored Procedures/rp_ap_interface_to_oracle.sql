@@ -1192,7 +1192,7 @@ AS
 
       /* end pensions */
 
-	  /* begin casting commissions */
+	  /* 2017-08-31 begin casting commissions */
       SELECT *
       INTO   #tmp_detail_casting_com
       FROM   (SELECT DISTINCT
