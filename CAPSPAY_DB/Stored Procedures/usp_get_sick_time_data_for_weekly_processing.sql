@@ -339,14 +339,19 @@ AS
                              AND sheet.pay_date >= '2014-01-01'
                   GROUP      BY
                    ig.client_id) t2 ON t2.client_id = t1.client_id
-      LEFT JOIN  (SELECT client_id,
+     LEFT JOIN  (SELECT client_id,
                          eor_employee_id,                         
-                         SUM(numberofworkdays) AS numberOfWorkDays
+                         SUM(numberofworkdays) AS numberOfWorkDays,
+						 Work_State
                   FROM   #employee_work_days
+				  WHERE YEAR(work_start_date) = '2017'
                   GROUP  BY
                    client_id,
-                   eor_employee_id) t3 ON t3.client_id = t1.client_id
+                   eor_employee_id,
+				  Work_State) t3 ON t3.client_id = t1.client_id
                                      AND t3.eor_employee_id = t1.eor_employee_id                                     
+									 AND t1.Work_State = t3.Work_State
+									 
       WHERE      ee.is_deleted = 0;
 
       SELECT    DISTINCT
