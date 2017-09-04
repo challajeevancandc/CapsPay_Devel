@@ -512,7 +512,12 @@ AS
                    ELSE
                      eor.logo_path
                  END AS logo_path,
-                 eor.corp_name AS eor_name,
+                 CASE
+					WHEN eor.Eor_Id = 1 AND (office_inv.process_center_name = 'NEW YORK' OR office_inv.process_center_name = 'LA OFFICE') THEN
+						'NEW C.A.P.S., LLC'
+					ELSE
+						eor.corp_name
+                 END AS eor_name,
                  invMsg.inv_comment AS COMMENT
       INTO       #tmpresult
       FROM       #tmpkeys
@@ -730,7 +735,12 @@ AS
           ELSE
             eor.logo_path
         END,
-        eor.corp_name,
+        CASE
+		  WHEN eor.Eor_Id = 1 AND (office_inv.process_center_name = 'NEW YORK' OR office_inv.process_center_name = 'LA OFFICE') THEN
+			'NEW C.A.P.S., LLC'
+		  ELSE
+			eor.corp_name
+        END,
         invMsg.inv_comment
       ORDER      BY
         CASE
