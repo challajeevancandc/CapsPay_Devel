@@ -756,20 +756,40 @@ AS
                 hours3 DECIMAL(8, 2)
             );
 
+
+
+    UPDATE #tworkingcons
+   	SET    work_state1 = (SELECT work_state1
+   						  FROM   #tworking
+   						  WHERE  work_state1 IS NOT NULL),
+   		   work_state2 = (SELECT work_state2
+   						  FROM   #tworking
+   						  WHERE  work_state2 IS NOT NULL),
+   		   work_state3 = (SELECT work_state3
+   						  FROM   #tworking
+   						  WHERE  work_state3 IS NOT NULL)
+   	WHERE  pay_date IS NOT NULL
+   
+   	UPDATE #tworkingcons
+   	SET    work_state1 = NULL
+   	WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
+   							   'Chicago', 'CT', 'MA', 'MN',
+   							   'St', 'Paul', 'MN', 'OR',
+   							   'Seattle', 'WA') 
         INSERT INTO #tresults
-                    SELECT   MIN(work_start_date) AS Work_start_date ,
-                             MAX(work_end_date) AS Work_end_date ,
+                    SELECT   work_start_date AS Work_start_date ,
+                             work_end_date AS Work_end_date ,
                              union_number ,
                              work_state ,
                              sort_order ,
                              earnings_description ,
-                             MAX(tk1_name) AS Tk1_name ,
-                             MAX(tk1_val) AS Tk1_val ,
-                             SUM(units) AS Units ,
-                             SUM(pen_units) AS Pen_units ,
-                             MAX(rate) AS Rate ,
+                             tk1_name AS Tk1_name ,
+                             tk1_val AS Tk1_val ,
+                             units AS Units ,
+                             pen_units AS Pen_units ,
+                             rate AS Rate ,
                              is_hide_rate ,
-                             SUM(earnings_amount) AS Earnings_amount ,
+                             earnings_amount AS Earnings_amount ,
                              is_accrual ,
                              pay_date ,
                              work_state1 ,
@@ -782,29 +802,8 @@ AS
                              city3 ,
                              hours3
                     FROM     #tworkingcons
-                    GROUP BY union_number ,
-                             work_state ,
-                             sort_order ,
-                             earnings_description ,
-                             is_hide_rate ,
-                             consecutive_group_id ,
-                             is_accrual ,
-                             accrual_order ,
-                             pay_date ,
-                             work_state1 ,
-                             city1 ,
-                             hours1 ,
-                             work_state2 ,
-                             city2 ,
-                             hours2 ,
-                             work_state3 ,
-                             city3 ,
-                             hours3
                     ORDER BY is_accrual ,
-                             accrual_order ,
-                             Work_start_date ,
-                             is_hide_rate ,
-                             sort_order;
+                             Work_start_date 
 
         SET @V_Check_Page = ( CASE WHEN @P_Check_Page IS NULL
                                         OR @P_Check_Page < 1 THEN 1
