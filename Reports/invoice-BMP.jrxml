@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.6620000000000017"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="672"/>
 	<property name="ireport.y" value="0"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -423,7 +423,7 @@ $F{remit_Country} + "<br>" +
 		<groupHeader>
 			<band height="17">
 				<textField evaluationTime="Group" evaluationGroup="G1" isBlankWhenNull="true">
-					<reportElement uuid="d1b4de4c-505e-48b9-8a69-6af9c839e018" x="336" y="4" width="93" height="12">
+					<reportElement x="336" y="4" width="93" height="12" uuid="d1b4de4c-505e-48b9-8a69-6af9c839e018">
 						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -432,7 +432,7 @@ $F{remit_Country} + "<br>" +
 					<textFieldExpression><![CDATA[$V{work_dates_header}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="8db80d6b-cee7-4f63-b445-970999f1f5b7" key="staticText-37" mode="Opaque" x="281" y="4" width="50" height="13" backcolor="#FFFF99">
+					<reportElement key="staticText-37" mode="Opaque" x="281" y="4" width="50" height="13" backcolor="#FFFF99" uuid="8db80d6b-cee7-4f63-b445-970999f1f5b7">
 						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -449,7 +449,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Work Dates:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="2ba37fdf-1573-4668-9cfe-296c5aa4939f" key="staticText-37" mode="Opaque" x="55" y="4" width="55" height="13" backcolor="#FFFF99">
+					<reportElement key="staticText-37" mode="Opaque" x="55" y="4" width="55" height="13" backcolor="#FFFF99" uuid="2ba37fdf-1573-4668-9cfe-296c5aa4939f">
 						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -466,7 +466,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Project:]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true">
-					<reportElement uuid="8dd0bb0c-6105-4956-b3d6-bada3c983845" x="115" y="4" width="162" height="12">
+					<reportElement x="115" y="4" width="162" height="12" uuid="8dd0bb0c-6105-4956-b3d6-bada3c983845">
 						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -480,7 +480,7 @@ $F{remit_Country} + "<br>" +
 			</band>
 			<band height="14">
 				<textField isStretchWithOverflow="true">
-					<reportElement uuid="ae63bb73-c939-44a6-a8b0-436cc5d56e85" x="115" y="0" width="162" height="13" forecolor="#000000">
+					<reportElement x="115" y="0" width="162" height="13" forecolor="#000000" uuid="ae63bb73-c939-44a6-a8b0-436cc5d56e85">
 						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -489,7 +489,7 @@ $F{remit_Country} + "<br>" +
 					<textFieldExpression><![CDATA[$F{batches}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="375d01f7-bec8-4c39-ad7b-4478640fd589" key="staticText-37" mode="Opaque" x="429" y="0" width="54" height="13" backcolor="#FFFF99"/>
+					<reportElement key="staticText-37" mode="Opaque" x="429" y="0" width="54" height="13" backcolor="#FFFF99" uuid="375d01f7-bec8-4c39-ad7b-4478640fd589"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -504,14 +504,14 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Invoice Group:]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true">
-					<reportElement uuid="f7e2543d-b040-4efa-8326-5a0b98c19a43" x="336" y="0" width="93" height="12"/>
+					<reportElement x="336" y="0" width="93" height="12" uuid="f7e2543d-b040-4efa-8326-5a0b98c19a43"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{client_type}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="cdb513da-1d05-457e-b507-d88133f135b5" key="staticText-37" mode="Opaque" x="55" y="0" width="55" height="13" backcolor="#FFFF99">
+					<reportElement key="staticText-37" mode="Opaque" x="55" y="0" width="55" height="13" backcolor="#FFFF99" uuid="cdb513da-1d05-457e-b507-d88133f135b5">
 						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -528,7 +528,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Batch:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="e57c202f-a69b-46f6-8c81-118124c60b6a" key="staticText-37" mode="Opaque" x="281" y="0" width="50" height="13" backcolor="#FFFF99"/>
+					<reportElement key="staticText-37" mode="Opaque" x="281" y="0" width="50" height="13" backcolor="#FFFF99" uuid="e57c202f-a69b-46f6-8c81-118124c60b6a"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -543,7 +543,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Project Type:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="d4f19b0b-20ef-49d7-9085-7ee5a46b7982" x="483" y="0" width="73" height="12"/>
+					<reportElement x="483" y="0" width="73" height="12" uuid="d4f19b0b-20ef-49d7-9085-7ee5a46b7982"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
@@ -553,7 +553,7 @@ $F{remit_Country} + "<br>" +
 			<band height="28">
 				<printWhenExpression><![CDATA[$F{comment}.compareTo(new String("")) != 0;]]></printWhenExpression>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="52219340-519e-4603-8879-ebb020979e1b" stretchType="RelativeToTallestObject" x="53" y="15" width="486" height="11" isRemoveLineWhenBlank="true"/>
+					<reportElement stretchType="RelativeToTallestObject" x="53" y="15" width="486" height="11" isRemoveLineWhenBlank="true" uuid="52219340-519e-4603-8879-ebb020979e1b"/>
 					<box>
 						<topPen lineWidth="0.0"/>
 						<leftPen lineWidth="0.0"/>
@@ -567,7 +567,7 @@ $F{remit_Country} + "<br>" +
 					<textFieldExpression><![CDATA[$F{comment}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="10de1b34-c6f5-4812-864c-086562528bde" key="staticText-37" mode="Opaque" x="55" y="0" width="35" height="15" forecolor="#000066" backcolor="#FFFFFF"/>
+					<reportElement key="staticText-37" mode="Opaque" x="55" y="0" width="35" height="15" forecolor="#000066" backcolor="#FFFFFF" uuid="10de1b34-c6f5-4812-864c-086562528bde"/>
 					<box topPadding="2" leftPadding="0" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.0" lineColor="#999900"/>
@@ -583,19 +583,19 @@ $F{remit_Country} + "<br>" +
 			</band>
 			<band height="27">
 				<line>
-					<reportElement uuid="fbca0769-28ad-426b-8df8-75e3dc7d9d76" key="line-21" x="53" y="3" width="484" height="1" forecolor="#999999"/>
+					<reportElement key="line-21" x="53" y="3" width="484" height="1" forecolor="#999999" uuid="fbca0769-28ad-426b-8df8-75e3dc7d9d76"/>
 					<graphicElement>
 						<pen lineWidth="0.5" lineStyle="Solid"/>
 					</graphicElement>
 				</line>
 				<line>
-					<reportElement uuid="b1965ad0-155c-400a-9638-ddb3eb8595bb" key="line-21" x="51" y="24" width="486" height="1" forecolor="#999999"/>
+					<reportElement key="line-21" x="51" y="24" width="486" height="1" forecolor="#999999" uuid="b1965ad0-155c-400a-9638-ddb3eb8595bb"/>
 					<graphicElement>
 						<pen lineWidth="0.5" lineStyle="Solid"/>
 					</graphicElement>
 				</line>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="4937b7c2-fb7b-4067-85ce-00309c4f8cb2" mode="Opaque" x="483" y="8" width="56" height="11" forecolor="#FFFFFF" backcolor="#666666"/>
+					<reportElement mode="Opaque" x="483" y="8" width="56" height="11" forecolor="#FFFFFF" backcolor="#666666" uuid="4937b7c2-fb7b-4067-85ce-00309c4f8cb2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph rightIndent="2"/>
@@ -603,7 +603,7 @@ $F{remit_Country} + "<br>" +
 					<textFieldExpression><![CDATA[$V{subTotal3}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="2323eb27-31af-4360-9b4a-c8131b884e5f" x="53" y="8" width="80" height="12"/>
+					<reportElement x="53" y="8" width="80" height="12" uuid="2323eb27-31af-4360-9b4a-c8131b884e5f"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -615,7 +615,7 @@ $F{remit_Country} + "<br>" +
 			<band height="12">
 				<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
 				<textField>
-					<reportElement uuid="bf8178ff-0213-4de9-95d2-254a7659b68d" x="144" y="0" width="47" height="11"/>
+					<reportElement x="144" y="0" width="47" height="11" uuid="bf8178ff-0213-4de9-95d2-254a7659b68d"/>
 					<textElement>
 						<font fontName="Arial" size="5"/>
 					</textElement>
@@ -624,13 +624,13 @@ $F{remit_Country} + "<br>" +
 			</band>
 			<band height="32">
 				<line>
-					<reportElement uuid="81a3e4d1-842b-4a48-8db6-98f9b2184d05" key="line-21" x="53" y="1" width="486" height="1" forecolor="#999999"/>
+					<reportElement key="line-21" x="53" y="1" width="486" height="1" forecolor="#999999" uuid="81a3e4d1-842b-4a48-8db6-98f9b2184d05"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineStyle="Solid"/>
 					</graphicElement>
 				</line>
 				<staticText>
-					<reportElement uuid="41ef0662-7ffb-4bab-acf8-93fa266c5d01" mode="Opaque" x="412" y="5" width="65" height="12" backcolor="#FFFFFF"/>
+					<reportElement mode="Opaque" x="412" y="5" width="65" height="12" backcolor="#FFFFFF" uuid="41ef0662-7ffb-4bab-acf8-93fa266c5d01"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -638,7 +638,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Invoice Total:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="248f756e-45e0-4739-9759-5a7a85df9fc8" mode="Opaque" x="483" y="5" width="56" height="11" forecolor="#000000" backcolor="#CCCCFF"/>
+					<reportElement mode="Opaque" x="483" y="5" width="56" height="11" forecolor="#000000" backcolor="#CCCCFF" uuid="248f756e-45e0-4739-9759-5a7a85df9fc8"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true" isUnderline="false"/>
 						<paragraph rightIndent="2"/>
@@ -646,7 +646,7 @@ $F{remit_Country} + "<br>" +
 					<textFieldExpression><![CDATA[$V{ReportTotal} == null ? $V{invoiceReportTotal}: $V{ReportTotal}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement uuid="4f22e0d1-1797-4807-ba6f-0fb1fdecd0cc" key="line-21" x="53" y="28" width="503" height="1" forecolor="#999999">
+					<reportElement key="line-21" x="53" y="28" width="503" height="1" forecolor="#999999" uuid="4f22e0d1-1797-4807-ba6f-0fb1fdecd0cc">
 						<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<graphicElement>
@@ -654,7 +654,7 @@ $F{remit_Country} + "<br>" +
 					</graphicElement>
 				</line>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement uuid="a15efc3f-9939-45c4-bf18-801a3127aaef" x="483" y="16" width="56" height="11" forecolor="#CC0000">
+					<reportElement x="483" y="16" width="56" height="11" forecolor="#CC0000" uuid="a15efc3f-9939-45c4-bf18-801a3127aaef">
 						<printWhenExpression><![CDATA[$V{subTotal10}.compareTo($V{subTotal4}) == -1]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
@@ -663,7 +663,7 @@ $F{remit_Country} + "<br>" +
 					<textFieldExpression><![CDATA[$V{subTotal10}.subtract($V{subTotal4})]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="f34cbf06-d285-4d16-884e-65a115699b9f" x="313" y="17" width="226" height="12" forecolor="#990000">
+					<reportElement x="313" y="17" width="226" height="12" forecolor="#990000" uuid="f34cbf06-d285-4d16-884e-65a115699b9f">
 						<printWhenExpression><![CDATA[$F{invoice_title}.compareTo("Invoice") == 0 ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
@@ -675,7 +675,7 @@ $F{remit_Country} + "<br>" +
 			<band height="71">
 				<printWhenExpression><![CDATA[$F{is_virtual_office}.compareTo(new Long(0)) == 0? false: true]]></printWhenExpression>
 				<staticText>
-					<reportElement uuid="78d96d5a-8fe8-4e92-a88b-744664d37e5c" key="staticText-37" mode="Opaque" x="55" y="0" width="73" height="15" forecolor="#000000" backcolor="#CCCCFF"/>
+					<reportElement key="staticText-37" mode="Opaque" x="55" y="0" width="73" height="15" forecolor="#000000" backcolor="#CCCCFF" uuid="78d96d5a-8fe8-4e92-a88b-744664d37e5c"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -690,7 +690,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Please Remit To:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="5bd841ca-1a8f-4e29-be70-b3bfaac525a8" x="55" y="17" width="305" height="47"/>
+					<reportElement x="55" y="17" width="305" height="47" uuid="5bd841ca-1a8f-4e29-be70-b3bfaac525a8"/>
 					<textElement markup="html">
 						<font fontName="Arial" size="9" isBold="true"/>
 					</textElement>
@@ -700,7 +700,7 @@ $F{remit_Country} + "<br>" +
 			<band height="50">
 				<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
 				<staticText>
-					<reportElement uuid="e30a230e-a2a8-4e28-adea-62b88323dbf1" key="staticText-37" mode="Opaque" x="0" y="3" width="122" height="15" backcolor="#CCCCFF">
+					<reportElement key="staticText-37" mode="Opaque" x="0" y="3" width="122" height="15" backcolor="#CCCCFF" uuid="e30a230e-a2a8-4e28-adea-62b88323dbf1">
 						<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -716,7 +716,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Parameters used to run this report:]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true">
-					<reportElement uuid="e06e0a7b-6e12-4c91-a1b5-8053c9f16e7c" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="126" y="3" width="428" height="15">
+					<reportElement stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="126" y="3" width="428" height="15" uuid="e06e0a7b-6e12-4c91-a1b5-8053c9f16e7c">
 						<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 					</reportElement>
 					<textElement markup="html">
@@ -725,7 +725,7 @@ $F{remit_Country} + "<br>" +
 					<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement uuid="70dc3266-46e1-4b8a-bff3-790c2ea6f238" key="line-21" x="1" y="0" width="553" height="1" forecolor="#999999">
+					<reportElement key="line-21" x="1" y="0" width="553" height="1" forecolor="#999999" uuid="70dc3266-46e1-4b8a-bff3-790c2ea6f238">
 						<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 					</reportElement>
 					<graphicElement>
@@ -733,7 +733,7 @@ $F{remit_Country} + "<br>" +
 					</graphicElement>
 				</line>
 				<textField>
-					<reportElement uuid="8396a0b0-aafe-4264-a591-ae5b6dc668ff" positionType="FixRelativeToBottom" x="0" y="23" width="153" height="17"/>
+					<reportElement positionType="FixRelativeToBottom" x="0" y="23" width="153" height="17" uuid="8396a0b0-aafe-4264-a591-ae5b6dc668ff"/>
 					<textElement markup="html">
 						<font size="7"/>
 					</textElement>
@@ -759,14 +759,14 @@ $F{remit_Country} + "<br>" +
 	<pageHeader>
 		<band height="144">
 			<textField>
-				<reportElement uuid="0e13c161-7952-466a-b271-34db5bbecc58" x="115" y="1" width="284" height="67" forecolor="#999999"/>
+				<reportElement x="115" y="1" width="284" height="67" forecolor="#999999" uuid="0e13c161-7952-466a-b271-34db5bbecc58"/>
 				<textElement verticalAlignment="Top" markup="html">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{report_page_header1}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="296bf812-d650-46a5-b70d-cc87d593a8f6" key="staticText-35" mode="Opaque" x="429" y="1" width="127" height="31" forecolor="#006600" backcolor="#CCCCCC"/>
+				<reportElement key="staticText-35" mode="Opaque" x="429" y="1" width="127" height="31" forecolor="#006600" backcolor="#CCCCCC" uuid="296bf812-d650-46a5-b70d-cc87d593a8f6"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="SansSerif" size="18" isBold="true" pdfFontName="Helvetica-Bold"/>
 					<paragraph lineSpacing="Single"/>
@@ -774,14 +774,14 @@ $F{remit_Country} + "<br>" +
 				<textFieldExpression><![CDATA[$F{invoice_title}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="958722e1-b779-4d2c-8628-fdbfd94348dd" stretchType="RelativeToTallestObject" x="499" y="49" width="57" height="30" forecolor="#666666"/>
+				<reportElement stretchType="RelativeToTallestObject" x="499" y="49" width="57" height="30" forecolor="#666666" uuid="958722e1-b779-4d2c-8628-fdbfd94348dd"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoice_num}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="36ad827f-30b5-47d5-a530-22e4c6e12874" key="staticText-37" mode="Opaque" x="429" y="49" width="65" height="15" forecolor="#666666" backcolor="#FFFF99"/>
+				<reportElement key="staticText-37" mode="Opaque" x="429" y="49" width="65" height="15" forecolor="#666666" backcolor="#FFFF99" uuid="36ad827f-30b5-47d5-a530-22e4c6e12874"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -796,7 +796,7 @@ $F{remit_Country} + "<br>" +
 				<text><![CDATA[Number:]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="e6de3ef8-75a0-4f77-bebb-f9caed442c6d" key="staticText-37" mode="Opaque" x="429" y="34" width="65" height="15" forecolor="#666666" backcolor="#FFFF99"/>
+				<reportElement key="staticText-37" mode="Opaque" x="429" y="34" width="65" height="15" forecolor="#666666" backcolor="#FFFF99" uuid="e6de3ef8-75a0-4f77-bebb-f9caed442c6d"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -811,14 +811,14 @@ $F{remit_Country} + "<br>" +
 				<text><![CDATA[Date:]]></text>
 			</staticText>
 			<textField pattern="MM/dd/yyyy">
-				<reportElement uuid="ef3d7708-e356-4238-a7da-48bf5f0d4c50" x="499" y="34" width="57" height="15" forecolor="#666666"/>
+				<reportElement x="499" y="34" width="57" height="15" forecolor="#666666" uuid="ef3d7708-e356-4238-a7da-48bf5f0d4c50"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="01bab466-56ea-441d-b953-f68e952ff69e" key="staticText-37" mode="Opaque" x="55" y="79" width="55" height="15" forecolor="#666666" backcolor="#FFFF99"/>
+				<reportElement key="staticText-37" mode="Opaque" x="55" y="79" width="55" height="15" forecolor="#666666" backcolor="#FFFF99" uuid="01bab466-56ea-441d-b953-f68e952ff69e"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -833,26 +833,26 @@ $F{remit_Country} + "<br>" +
 				<text><![CDATA[Bill To:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="ac963e48-4310-4069-960f-4dd765717bf5" x="115" y="79" width="187" height="62" forecolor="#000000"/>
+				<reportElement x="115" y="79" width="187" height="62" forecolor="#000000" uuid="ac963e48-4310-4069-960f-4dd765717bf5"/>
 				<textElement verticalAlignment="Top" markup="html">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{report_page_header2}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement uuid="455985dc-f124-4da2-bd48-29ef112f9840" key="line-21" positionType="FixRelativeToBottom" stretchType="RelativeToTallestObject" x="53" y="141" width="503" height="1" forecolor="#999999"/>
+				<reportElement key="line-21" positionType="FixRelativeToBottom" stretchType="RelativeToTallestObject" x="53" y="141" width="503" height="1" forecolor="#999999" uuid="455985dc-f124-4da2-bd48-29ef112f9840"/>
 				<graphicElement>
 					<pen lineWidth="0.75" lineStyle="Solid"/>
 				</graphicElement>
 			</line>
 			<image scaleImage="RetainShape">
-				<reportElement uuid="836576f0-cfb9-4c62-bf73-8c8ed79287eb" x="28" y="-8" width="80" height="46">
+				<reportElement x="28" y="-8" width="80" height="46" uuid="836576f0-cfb9-4c62-bf73-8c8ed79287eb">
 					<printWhenExpression><![CDATA[!($F{logo_path}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
 			</image>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="7f3d5a40-a96d-4330-9ae8-eba2250596cb" x="28" y="1" width="83" height="36">
+				<reportElement x="28" y="1" width="83" height="36" uuid="7f3d5a40-a96d-4330-9ae8-eba2250596cb">
 					<printWhenExpression><![CDATA[$F{logo_path}.equals("")]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -861,8 +861,8 @@ $F{remit_Country} + "<br>" +
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="cd16825e-5f1d-4644-8449-0110f5c0a8e8" x="302" y="79" width="264" height="62">
-					<printWhenExpression><![CDATA[$F{Process_Center_Name}.equals( "LA OFFICE" )]]></printWhenExpression>
+				<reportElement x="302" y="79" width="264" height="62" uuid="cd16825e-5f1d-4644-8449-0110f5c0a8e8">
+					<printWhenExpression><![CDATA[$F{Process_Center_Name}.equals( "LA OFFICE" ) || $F{Process_Center_Name}.equals( "NEW YORK" )]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="html">
 					<font fontName="Arial" size="9" isBold="true"/>
@@ -877,7 +877,7 @@ $F{remit_Country} + "<br>" +
 	<detail>
 		<band height="14">
 			<subreport>
-				<reportElement uuid="7aa56b6a-8ce7-433f-8cfc-dbce67e2df7d" x="28" y="1" width="511" height="13"/>
+				<reportElement x="28" y="1" width="511" height="13" uuid="7aa56b6a-8ce7-433f-8cfc-dbce67e2df7d"/>
 				<subreportParameter name="pidInvoice">
 					<subreportParameterExpression><![CDATA[$F{idInvoice}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -893,27 +893,27 @@ $F{remit_Country} + "<br>" +
 	<columnFooter>
 		<band height="15">
 			<line>
-				<reportElement uuid="412fc020-3f80-40b3-b052-95853f991da1" key="line-21" x="53" y="1" width="503" height="1" forecolor="#999999"/>
+				<reportElement key="line-21" x="53" y="1" width="503" height="1" forecolor="#999999" uuid="412fc020-3f80-40b3-b052-95853f991da1"/>
 				<graphicElement>
 					<pen lineWidth="0.75" lineStyle="Solid"/>
 				</graphicElement>
 			</line>
 			<textField>
-				<reportElement uuid="5428181a-26a0-4ce5-a58d-625aef76a751" x="68" y="2" width="87" height="12"/>
+				<reportElement x="68" y="2" width="87" height="12" uuid="5428181a-26a0-4ce5-a58d-625aef76a751"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{am_customer_num}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="f52bf213-3949-46aa-b6a8-89f570e2ac2f" x="514" y="2" width="40" height="12" forecolor="#000000"/>
+				<reportElement x="514" y="2" width="40" height="12" forecolor="#000000" uuid="f52bf213-3949-46aa-b6a8-89f570e2ac2f"/>
 				<textElement textAlignment="Right">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="d49774d5-0d22-42fb-998e-ac31f5116b93" x="53" y="2" width="15" height="12"/>
+				<reportElement x="53" y="2" width="15" height="12" uuid="d49774d5-0d22-42fb-998e-ac31f5116b93"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
@@ -937,14 +937,14 @@ $F{remit_Country} + "<br>" +
 	<noData>
 		<band height="67">
 			<textField>
-				<reportElement uuid="ae116a1f-2fa6-4499-86fb-23cb10048295" x="0" y="43" width="572" height="20"/>
+				<reportElement x="0" y="43" width="572" height="20" uuid="ae116a1f-2fa6-4499-86fb-23cb10048295"/>
 				<textElement textAlignment="Center" markup="html">
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="76c35b04-1c78-40d0-9c2a-b31b5c039fb2" mode="Opaque" x="0" y="10" width="572" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
+				<reportElement mode="Opaque" x="0" y="10" width="572" height="22" forecolor="#000000" backcolor="#FFFFFF" uuid="76c35b04-1c78-40d0-9c2a-b31b5c039fb2"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
