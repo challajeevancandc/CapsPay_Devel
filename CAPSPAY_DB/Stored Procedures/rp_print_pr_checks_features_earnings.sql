@@ -760,13 +760,13 @@ AS
 
     UPDATE #tworkingcons
    	SET    work_state1 = (SELECT work_state1
-   						  FROM   #tworking
+   						  FROM   #tworkingcons
    						  WHERE  work_state1 IS NOT NULL),
    		   work_state2 = (SELECT work_state2
-   						  FROM   #tworking
+   						  FROM   #tworkingcons
    						  WHERE  work_state2 IS NOT NULL),
    		   work_state3 = (SELECT work_state3
-   						  FROM   #tworking
+   						  FROM   #tworkingcons
    						  WHERE  work_state3 IS NOT NULL)
    	WHERE  pay_date IS NOT NULL
    
