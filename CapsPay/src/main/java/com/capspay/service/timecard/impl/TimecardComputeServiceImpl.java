@@ -355,6 +355,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tcd.setGridIndex(i);
 			c.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			CrewTimecardDayDto prvTcd = null;
+			Boolean isIdleDay = false;
 			
 			if (i > 0) {
 				prvTcd = timecardDayList.get(i - 1);
@@ -377,10 +378,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			if (StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus())) {
 				numPrevIdleDays++;
+				isIdleDay = true;
 			}
 			
-			if (numPrevIdleDays == 1 && tcd.getGridDayNumber() == 0 && ((tch.getDayOverride() != 0 && ((tch.getDayOverride() + tcd.getGridIndex()) - (firstDataEntryDay + 1)) == 7) 
-					|| (tch.getDayOverride() != 0 && tcd.getGridIndex() - (firstDataEntryDay + 1) == 7))) {
+			if (isIdleDay && tcd.getGridDayNumber() == 0 
+					&& ((tch.getDayOverride() != 0 && ((tch.getDayOverride() + tcd.getGridIndex()) - (firstDataEntryDay + 1)) == 7) 
+							|| (tch.getDayOverride() != 0 && tcd.getGridIndex() - (firstDataEntryDay + 1) == 7) 
+							|| dayNumber == 7)) {
 				dayNumber = dayNumber -1;
 			}
 			
