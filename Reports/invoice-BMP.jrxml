@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.6620000000000017"/>
-	<property name="ireport.x" value="672"/>
+	<property name="ireport.x" value="658"/>
 	<property name="ireport.y" value="0"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -414,8 +414,8 @@ $F{remit_Country} + "<br>" +
 	</variable>
 	<variable name="report_page_header3" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[(
-"Make check payable to: " +$F{eor_name}+ "<br>"+
-"Please note remittance address has changed."
+    ( $F{Process_Center_Name}.equals("LA OFFICE") ? "Make check payable to: " +$F{eor_name}+ "<br>" + "Please note remittance address has changed." :
+        ( $F{Process_Center_Name}.equals("NEW YORK") ? "Make check payable to: " +$F{eor_name} : "" ) )
 )]]></variableExpression>
 	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
@@ -861,9 +861,7 @@ $F{remit_Country} + "<br>" +
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="302" y="79" width="264" height="62" uuid="cd16825e-5f1d-4644-8449-0110f5c0a8e8">
-					<printWhenExpression><![CDATA[$F{Process_Center_Name}.equals( "LA OFFICE" ) || $F{Process_Center_Name}.equals( "NEW YORK" )]]></printWhenExpression>
-				</reportElement>
+				<reportElement x="302" y="79" width="264" height="62" uuid="cd16825e-5f1d-4644-8449-0110f5c0a8e8"/>
 				<textElement markup="html">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>

@@ -408,8 +408,8 @@ $F{remit_Country} + "<br>" +
 	</variable>
 	<variable name="report_page_header3" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[(
-"Make check payable to: " +$F{eor_name}+ "<br>"+
-"Please note remittance address has changed."
+    ( $F{Process_Center_Name}.equals("LA OFFICE") ? "Make check payable to: " +$F{eor_name}+ "<br>" + "Please note remittance address has changed." :
+        ( $F{Process_Center_Name}.equals("NEW YORK") ? "Make check payable to: " +$F{eor_name} : "" ) )
 )]]></variableExpression>
 	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
@@ -967,9 +967,7 @@ $F{remit_Country} + "<br>" +
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement x="302" y="79" width="254" height="62" uuid="7e9c0834-a57c-4520-9076-7fbc9aeb9a39">
-					<printWhenExpression><![CDATA[$F{Process_Center_Name}.equals("LA OFFICE") || $F{Process_Center_Name}.equals("NEW YORK")]]></printWhenExpression>
-				</reportElement>
+				<reportElement x="302" y="79" width="254" height="62" uuid="7e9c0834-a57c-4520-9076-7fbc9aeb9a39"/>
 				<textElement markup="html">
 					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
