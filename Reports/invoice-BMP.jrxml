@@ -414,7 +414,7 @@ $F{remit_Country} + "<br>" +
 	</variable>
 	<variable name="report_page_header3" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[( $F{Process_Center_Name}.equals("LA OFFICE") ? "Make check payable to: " +$F{eor_name}+ "<br>" + "Please note remittance address has changed." :
-        ( $F{Process_Center_Name}.equals("NEW YORK") ? "Make check payable to: " +$F{eor_name} : "" ) )]]></variableExpression>
+        ( $F{Process_Center_Name}.equals("NEW YORK") && $F{eor_name}.equals("NEW C.A.P.S., LLC") ? "Make check payable to: " +$F{eor_name} : "" ) )]]></variableExpression>
 	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
