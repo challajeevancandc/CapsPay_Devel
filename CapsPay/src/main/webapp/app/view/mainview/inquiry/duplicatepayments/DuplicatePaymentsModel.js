@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsMod
 			proxy : {
 				type : 'ajax',
 				url : 'submitReportController/getDuplicatePaymentList',
+				timeout : 1500000,
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
