@@ -675,7 +675,6 @@ AS
 		UPDATE #taccrual
 		SET    row_num = iif((idtable % 3) != 0, idtable % 3, 3),
 			   hours = iif(work_state = 'CA'
-						   AND city = 'LOS ANGELES'
 						   AND hours > 48, 48, hours); 
 
 
