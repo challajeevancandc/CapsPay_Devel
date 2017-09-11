@@ -672,9 +672,12 @@ AS
                    Ig.Client_id,
 				   Work_state,
                    City) t1 ON t1.Employee_Accrual_Id = Stapd.Employee_Accrual_Id AND Stapd.Is_eligible = 1;
+		UPDATE #taccrual
+		SET    row_num = iif((idtable % 3) != 0, idtable % 3, 3),
+			   hours = iif(work_state = 'CA'
+						   AND city = 'LOS ANGELES'
+						   AND hours > 48, 48, hours); 
 
-        UPDATE #taccrual
-        SET    row_num = IIF(( idtable % 3 ) != 0, idtable % 3, 3);
 
         IF EXISTS (   SELECT 1
                       FROM   #taccrual
