@@ -692,7 +692,7 @@ AS
             RETURN;
         END;
 
-        -- Check for Pay Below Scale Rates 
+/*        -- Check for Pay Below Scale Rates 
         INSERT INTO @V_Error_Msg
                     SELECT CONCAT(
                                      'Cannot approve batch. Timecard(s) - ' ,
@@ -825,7 +825,7 @@ AS
                                         ''
                                          ) AS tcs
                            ) AS a
-                    WHERE  a.tcs IS NOT NULL;
+                    WHERE  a.tcs IS NOT NULL;*/
 
       IF EXISTS(SELECT 1
                 FROM   @V_Error_Msg
