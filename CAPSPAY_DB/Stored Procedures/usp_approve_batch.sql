@@ -692,72 +692,140 @@ AS
             RETURN;
         END;
 
-      -- Check for Pay Below Scale Rates 
-      INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has HOURLY NEGOTIATED RATE LESS THAN SCALE RATE') AS error_message,
-             0
-      FROM   (SELECT STUFF((SELECT     DISTINCT
-                                       CONCAT(',', tch.timecard_header_id)
-                            FROM       Capspay.Tc_Timecard_Header tch
-                            INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                      AND tcd.is_deleted = 0
-                            INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                        AND tcg.is_deleted = 0
-                            INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
-                                                                    AND occ.is_deleted = 0
-                            INNER JOIN Capspay.Em_Project_Employee pe ON pe.project_employee_id = occ.project_employee_id
-                                                                         AND pe.is_deleted = 0
-                            INNER JOIN Capspay.Hg_Scale_Rate sc ON sc.schedule_occupation_id = occ.schedule_occupation_id
-                                                                   AND sc.is_deleted = 0
-                            INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pe.project_id
-                                                                  AND proj.is_deleted = 0
-                            WHERE      tch.batch_id = @P_Batch_Id
-                                       AND tch.timecard_type_id != 5
-                                       AND sc.effective_date = (SELECT MAX(scalert.effective_date)
-                                                                FROM   Capspay.Hg_Scale_Rate scalert
-                                                                JOIN   Capspay.Em_Occupation occ1 ON occ1.schedule_occupation_id = scalert.schedule_occupation_id
-                                                                                                     AND occ.occupation_id = occ1.occupation_id)
-                                       AND ISNULL(sc.hourly_scale_rate, 0) > COALESCE(tcg.hourly_pay_rate, tch.hourly_pay_rate, 0)
-                                       AND (ISNULL(proj.is_allow_pay_below_scale, 0) = 0
-                                             OR ISNULL(pe.is_allow_pay_below_scale, 0) = 0)
-                                       AND ISNULL(tch.total_gross, 0) >= 0
-                            ORDER      BY
-                             CONCAT(',', tch.timecard_header_id)
-                            FOR XML PATH('')), 1, 1, '') AS tcs) AS a
-      WHERE  a.tcs IS NOT NULL;
+        -- Check for Pay Below Scale Rates 
+        INSERT INTO @V_Error_Msg
+                    SELECT CONCAT(
+                                     'Cannot approve batch. Timecard(s) - ' ,
+                                     a.tcs,
+                                     ' has HOURLY NEGOTIATED RATE LESS THAN SCALE RATE'
+                                 ) AS error_message ,
+                           0
+                    FROM   ( SELECT STUFF(
+                                        (   SELECT   DISTINCT CONCAT(
+                                                                        ',' ,
+                                                                        tch.Timecard_Header_Id
+                                                                    )
+                                            FROM     CapsPay.Tc_Timecard_Header tch
+                                                     INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                                               AND tcd.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                                                 AND tcd.Timecard_Day_Id = tcg.Timecard_Day_Id
+                                                                                                 AND tcg.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tcd.Occupation_Id, tch.Occupation_Id)
+                                                                                             AND occ.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Em_Project_Employee pe ON pe.Project_Employee_Id = ISNULL(
+                                                                                                                                     occ.Project_Employee_Id ,
+                                                                                                                                     tcg.Project_Employee_Id
+                                                                                                                                 )
+                                                                                                  AND pe.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Hg_Scale_Rate sc ON sc.Schedule_Occupation_Id = ISNULL(
+                                                                                                                                  occ.Schedule_Occupation_Id ,
+                                                                                                                                  tcg.Schedule_Occupation_Id
+                                                                                                                              )
+                                                                                            AND sc.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pe.Project_Id
+                                                                                           AND proj.Is_Deleted = 0
+                                            WHERE    tch.Batch_Id = @P_Batch_Id
+                                                     AND tch.Timecard_Type_Id != 5
+                                                     AND sc.Effective_Date = (   SELECT MAX(scalert.Effective_Date)
+                                                                                 FROM   CapsPay.Hg_Scale_Rate scalert
+                                                                                        JOIN CapsPay.Em_Occupation occ1 ON occ1.Schedule_Occupation_Id = scalert.Schedule_Occupation_Id
+                                                                                                                           AND occ.Occupation_Id = occ1.Occupation_Id
+                                                                             )
+                                                     AND ISNULL(
+                                                                   sc.Hourly_Scale_Rate ,
+                                                                   0
+                                                               ) > COALESCE(tcd.Hourly_Pay_Rate, tcg.Hourly_Pay_Rate, tch.Hourly_Pay_Rate, 0)
+                                                     AND (   ISNULL(
+                                                                       proj.Is_Allow_Pay_Below_Scale ,
+                                                                       0
+                                                                   ) = 0
+                                                             OR ISNULL(
+                                                                          pe.Is_Allow_Pay_Below_Scale ,
+                                                                          0
+                                                                      ) = 0
+                                                         )
+                                                     AND ISNULL(tch.Total_Gross, 0) >= 0
+                                                     AND tcg.Pay_Type_Code IN ( 'REG' ,
+                                                                                'OREG'
+                                                                              )
+                                            ORDER BY CONCAT(
+                                                               ',' ,
+                                                               tch.Timecard_Header_Id
+                                                           )
+                                            FOR XML PATH('')
+                                        ) ,
+                                        1 ,
+                                        1 ,
+                                        ''
+                                         ) AS tcs
+                           ) AS a
+                    WHERE  a.tcs IS NOT NULL;
 
-	  -- Check for Pay Below Scale OT Rates 
-      INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has SCALE OT RATE LESS THAN HOURLY SCALE OT RATE') AS error_message,
-             0
-      FROM   (SELECT STUFF((SELECT     DISTINCT
-                                       CONCAT(',', tch.timecard_header_id)
-                            FROM       Capspay.Tc_Timecard_Header tch
-                            INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                      AND tcd.is_deleted = 0
-                            INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                        AND tcg.is_deleted = 0
-                            INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
-                                                                    AND occ.is_deleted = 0
-                            INNER JOIN Capspay.Em_Project_Employee pe ON pe.project_employee_id = occ.project_employee_id
-                                                                         AND pe.is_deleted = 0
-                            INNER JOIN Capspay.Hg_Scale_Rate sc ON sc.schedule_occupation_id = occ.schedule_occupation_id
-                                                                   AND sc.is_deleted = 0
-                            INNER JOIN CapsPay.Hg_Schedule sched ON sched.Schedule_Id = pe.Schedule_Id
-                                                                  AND sched.is_deleted = 0
-                            WHERE      tch.batch_id = @P_Batch_Id
-                                       AND tch.timecard_type_id != 5
-                                       AND sc.effective_date = (SELECT MAX(scalert.effective_date)
-                                                                FROM   Capspay.Hg_Scale_Rate scalert
-                                                                JOIN   Capspay.Em_Occupation occ1 ON occ1.schedule_occupation_id = scalert.schedule_occupation_id
-                                                                                                     AND occ.occupation_id = occ1.occupation_id)
-                                       AND ISNULL(sc.Hourly_Scale_Ot_Rate, 0) > COALESCE(tcg.Hourly_Ot_Rate, tch.Hourly_Ot_Rate, 0)
-                                       AND ISNULL(sched.Is_Scale_Ot_Ind, 0) = 1
-                                       AND ISNULL(tch.total_gross, 0) >= 0
-                            ORDER      BY
-                             CONCAT(',', tch.timecard_header_id)
-                            FOR XML PATH('')), 1, 1, '') AS tcs) AS a
-      WHERE  a.tcs IS NOT NULL;
+        -- Check for Pay Below Scale OT Rates 
+        INSERT INTO @V_Error_Msg
+                    SELECT CONCAT(
+                                     'Cannot approve batch. Timecard(s) - ' ,
+                                     a.tcs,
+                                     ' has SCALE OT RATE LESS THAN HOURLY SCALE OT RATE'
+                                 ) AS error_message ,
+                           0
+                    FROM   ( SELECT STUFF(
+                                        (   SELECT   DISTINCT CONCAT(
+                                                                        ',' ,
+                                                                        tch.Timecard_Header_Id
+                                                                    )
+                                            FROM     CapsPay.Tc_Timecard_Header tch
+                                                     INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                                               AND tcd.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                                                 AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+                                                                                                 AND tcg.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tcd.Occupation_Id, tch.Occupation_Id)
+                                                                                             AND occ.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Em_Project_Employee pe ON pe.Project_Employee_Id = ISNULL(
+                                                                                                                                     occ.Project_Employee_Id ,
+                                                                                                                                     tcg.Project_Employee_Id
+                                                                                                                                 )
+                                                                                                  AND pe.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Hg_Scale_Rate sc ON sc.Schedule_Occupation_Id = ISNULL(
+                                                                                                                                  occ.Schedule_Occupation_Id ,
+                                                                                                                                  tcg.Schedule_Occupation_Id
+                                                                                                                              )
+                                                                                            AND sc.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Hg_Schedule sched ON sched.Schedule_Id = pe.Schedule_Id
+                                                                                             AND sched.Is_Deleted = 0
+                                            WHERE    tch.Batch_Id = @P_Batch_Id
+                                                     AND tch.Timecard_Type_Id != 5
+                                                     AND sc.Effective_Date = (   SELECT MAX(scalert.Effective_Date)
+                                                                                 FROM   CapsPay.Hg_Scale_Rate scalert
+                                                                                        JOIN CapsPay.Em_Occupation occ1 ON occ1.Schedule_Occupation_Id = scalert.Schedule_Occupation_Id
+                                                                                                                           AND occ.Occupation_Id = occ1.Occupation_Id
+                                                                             )
+                                                     AND ISNULL(
+                                                                   sc.Hourly_Scale_Ot_Rate ,
+                                                                   0
+                                                               ) > COALESCE(tcd.Hourly_Ot_Rate, tcg.Hourly_Ot_Rate, tch.Hourly_Ot_Rate, 0)
+                                                     AND ISNULL(
+                                                                   sched.Is_Scale_Ot_Ind ,
+                                                                   0
+                                                               ) = 1
+                                                     AND ISNULL(tch.Total_Gross, 0) >= 0
+                                                     AND tcg.Pay_Type_Code IN ( 'REG' ,
+                                                                                'OREG'
+                                                                              )
+                                            ORDER BY CONCAT(
+                                                               ',' ,
+                                                               tch.Timecard_Header_Id
+                                                           )
+                                            FOR XML PATH('')
+                                        ) ,
+                                        1 ,
+                                        1 ,
+                                        ''
+                                         ) AS tcs
+                           ) AS a
+                    WHERE  a.tcs IS NOT NULL;
 
       IF EXISTS(SELECT 1
                 FROM   @V_Error_Msg
