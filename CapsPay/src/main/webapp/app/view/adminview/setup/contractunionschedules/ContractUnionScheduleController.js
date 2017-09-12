@@ -21,8 +21,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		formFieldValues.contractUnionId = me.lookupReference('unionLocalCombo').getValue();
 		formFieldValues.timeCardType = me.lookupReference('timecardTypeCmb').getRawValue();
 		if (me.currentForm.isValid()
-				&& me.isContractUnionScheduleValid(me.lookupReference('nfGuaranteeHrs'), me.lookupReference('cbHideGuaranteeHrs'), me.lookupReference('cbOnCallInd'), me.lookupReference('cbPaySameAsNonExempt'), me.lookupReference('cbPayGoldOTOnly'), me.lookupReference('cbPayMP'), 
-						me.lookupReference('cbPayNP'), me.lookupReference('cbPayRV'), me.lookupReference('cbPayLD'), me.lookupReference('cbVenueMaintCostcodeTime'), me.lookupReference('venueMaintCostcodeValue'))) {
+				&& me.isContractUnionScheduleValid(me.lookupReference('nfGuaranteeHrs'), me.lookupReference('cbHideGuaranteeHrs'), me.lookupReference('cbOnCallInd'), me.lookupReference('cbPaySameAsNonExempt'), me.lookupReference('cbPayGoldOTOnly'), me.lookupReference('cbPayMP'), me
+						.lookupReference('cbPayNP'), me.lookupReference('cbPayRV'), me.lookupReference('cbPayLD'), me.lookupReference('cbVenueMaintCostcodeTime'), me.lookupReference('venueMaintCostcodeValue'))) {
 			if (formFieldValues.contractUnionScheduleId != null && formFieldValues.contractUnionScheduleId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -30,83 +30,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			}
 		}
 	},
-	
-	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
-		// add login user id
-		formValues.updateUser = Helper.getLoginUserId();
-		var me = this;
-		// Validating form data
-		if (!currentForm.isValid()) {
-			return;
-		}
-		Ext.Ajax.setTimeout(6000000);
-		Ext.Ajax.request({
-			url : currentForm.url,
-			timeout : 6000000,
-			method : 'POST',
-			jsonData : formValues,
-			success : function(response) {
-				try {
-					var record = Ext.decode(response.responseText);
-					if (record != undefined) {
-						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
-							if (currentGrid.modelName != undefined) {
-								if (isGridListRefresh == null || !isGridListRefresh) {
-									var modelObj = Ext.create(currentGrid.modelName);
-									// copy all record data to model object
-									Ext.apply(modelObj.data, record);
-									var uniqueFieldNameToSearch = modelObj.getIdProperty();
-									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-									if (record.updateCount != undefined && record.updateCount >= 0) {
-										me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
-									}
-								} else {
-									// reload grid data if isGridListRefresh = true
-									me.reloadGrid(currentGrid, currentForm);
-								}
-								me.setDefaultValues();
-							} else {
-								// Hide the progress bar upon success of operation
-								Ext.MessageBox.hide();
-							}
-						}
-					}
-				} catch (ex) {
-					// Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					if (ex.Message) {
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-					}
-
-				}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
-			}
-		});
-	},
 
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.reloadGrid(me.lookupReference('contractUnionScheduleGrid'), me.lookupReference('contractUnionScheduleForm'));
-		me.setDefaultValues();
-	},
-	
-	// Reseting the form
-	onClearBtnClick : function(btn) {
-		var me = this;
-		me.resetFormFields(me.lookupReference('contractUnionScheduleForm'));
-		me.setDefaultValues();
-	},
-	
-	setDefaultValues : function() {
-		var me = this;
-		var contractUnionCmb = me.lookupReference('unionLocalCombo');
-		if (contractUnionCmb.getSelectedRecord() != null) {
-			me.lookupReference('cbpayPremiumOT').setValue(contractUnionCmb.getSelectedRecord().get('isAllowOtPremium'));
-		}
 	},
 
 	isContractUnionScheduleValid : function(nfGuaranteeHrs, cbHideGuaranteeHrs, cbOnCallInd, cbPaySameAsNonExempt, cbPayGoldOTOnly, cbPayMP, cbPayNP, cbPayRV, cbPayLD, cbVenueMaintCostcodeTime, venueMaintCostcodeValue) {
@@ -226,9 +153,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				'contractUnionId' : contractUnionCmb.getValue()
 			});
 			contractUnionScheduleStore.load();
-			if (contractUnionCmb.getSelectedRecord() != null) {
-				me.lookupReference('cbpayPremiumOT').setValue(contractUnionCmb.getSelectedRecord().get('isAllowOtPremium'));
-			}
+
 			// Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 			if (saveBtn) {

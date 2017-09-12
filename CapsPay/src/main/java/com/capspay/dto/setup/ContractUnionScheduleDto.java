@@ -65,7 +65,6 @@ public class ContractUnionScheduleDto implements Serializable {
 	private Integer isDisallowPayHourlyGuaranteesOnTimeCard;
 	private Integer isHideDriveTime;
 	private Integer isShowDailyRate;
-	private Integer isPayPremiumOT;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -584,14 +583,6 @@ public class ContractUnionScheduleDto implements Serializable {
 
 	public void setIsShowDailyRate(Integer isShowDailyRate) {
 		this.isShowDailyRate = isShowDailyRate;
-	}
-
-	public Integer getIsPayPremiumOT() {
-		return isPayPremiumOT;
-	}
-
-	public void setIsPayPremiumOT(Integer isPayPremiumOT) {
-		this.isPayPremiumOT = isPayPremiumOT;
 	}
 
 }
