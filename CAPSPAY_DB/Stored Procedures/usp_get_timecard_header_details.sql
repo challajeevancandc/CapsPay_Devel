@@ -60,7 +60,7 @@ AS
                     COALESCE(tch.is_pay_premium_ot, occ.is_pay_premium_ot) AS isPayPremiumOt,
                     COALESCE(tch.ot_premium_based_on, occ.ot_premium_based_on) AS payPremiumOtBasedOn,
                     ISNULL(cont.is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
-                    ISNULL(hs.is_pay_premium_ot, 0) AS isAllowPremiumOT,
+                    ISNULL(aul.is_allow_ot_premium, 0) AS isAllowPremiumOT,
                     eo.eor_employee_id AS eorEmployeeId,
                     cct.client_type AS clientType
             FROM    Capspay.Eo_Eor_Employee eo
