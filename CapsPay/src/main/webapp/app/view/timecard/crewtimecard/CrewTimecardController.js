@@ -3672,6 +3672,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				});
 				unionLocalStore.load(function(records, operation, success) {
 					if (success) {
+						if (records.length == 1 && Ext.isEmpty(crewTimecardData.unionId)) {
+							crewTimecardData.unionId = records[0].get('unionId');
+						}
 						if (crewTimecardData.unionId != null) {
 							// load work zones
 							me.loadWorkZones(crewTimecardData.unionId);
