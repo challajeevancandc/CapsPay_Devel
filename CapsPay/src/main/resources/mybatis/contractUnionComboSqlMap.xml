@@ -8,8 +8,7 @@
 		 SELECT t1.union_contract_id AS contractUnionId ,
 		        t2.union_id AS unionId ,
 		        t2.description AS description ,
-		        t1.union_local_id AS unionLocalId,
-		        t2.is_allow_ot_premium AS isAllowOtPremium
+		        t1.union_local_id AS unionLocalId
 		 FROM   capspay.hg_union_contract t1
 		        INNER JOIN capspay.ax_union_local t2 ON t1.union_local_id = t2.union_local_id
 		 WHERE  t1.is_deleted = 0

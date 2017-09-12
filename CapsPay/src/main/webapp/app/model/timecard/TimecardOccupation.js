@@ -40,12 +40,6 @@ Ext.define('CapsPay.model.timecard.TimecardOccupation', {
 		name : 'guaranteeDays',
 		type : 'int'
 	}, {
-		name : 'isAllowOtPremium',
-		type : 'int'
-	}, {
-		name : 'unionId',
-		type : 'string'
-	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {

@@ -16,7 +16,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	},
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor'
+		layout : 'anchor'// ,
+	// labelWidth : 150
 	},
 	items : [
 	/*
@@ -32,10 +33,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		name : 'updateCount'
 	},
 	/* end hidden field */
+
 	{
 		xtype : 'container',
 		anchor : '100%',
 		layout : 'column',
+		/*
+		 * defaults : { maxWidth : 700 },
+		 */
 		items : [{
 			columnWidth : .6,
 			maxWidth : 700,
@@ -70,6 +75,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					queryMode : 'local',
 					forceSelection : true,
 					allowBlank : false,
+					// maxWidth : 200,
 					width : '40%',
 					name : 'timeCardTypeId',
 					reference : 'timecardTypeCmb',
@@ -77,7 +83,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						change : 'onTimeCardTypeComboSelect'
 					}
 				}]
-			}, {
+
+			},
+
+			{
 				xtype : 'customtextfield',
 				fieldLabel : 'Schedule Name',
 				width : '70%',
@@ -86,7 +95,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				labelWidth : 180,
 				allowBlank : false,
 				name : 'scheduleName'
-			}]
+			}
+
+			]
 		}, {
 			width : 180,
 			xtype : 'fieldcontainer',
@@ -103,11 +114,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				labelSeparator : '',
 				fieldLabel : 'Disallow on Timecard'
 			}]
+
 		}, {
 			columnWidth : .4,
 			xtype : 'container',
 			layout : 'column',
 			items : [{
+				// columnWidth:.25,
 				width : 70,
 				xtype : 'fieldcontainer',
 				items : [{
@@ -123,6 +136,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					name : 'isDisallowPayHourlyOnTimeCard'
 				}]
 			}, {
+				// columnWidth:.25,
 				width : 70,
 				xtype : 'fieldcontainer',
 				items : [{
@@ -138,6 +152,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					name : 'isDisallowPayDailyOnTimeCard'
 				}]
 			}, {
+				// columnWidth:.25,
 				width : 75,
 				xtype : 'fieldcontainer',
 				items : [{
@@ -213,8 +228,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				name : 'isWeeklyOT',
 				width : '30%'
 			}]
-		}, {
+		},
+
+		{
 			xtype : 'checkbox',
+			// maxWidth : 300,
 			fieldLabel : 'Waive any 2 of 1.5X OT',
 			maxWidth : 300,
 			labelWidth : 200,
@@ -235,6 +253,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			}
 		}, {
 			xtype : 'checkbox',
+			// maxWidth : 300,
 			width : '20%',
 			fieldLabel : 'Venue High Time',
 			reference : 'cbVenueHighTime',
@@ -260,6 +279,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			name : 'isHideDriveTime'
 		}, {
 			xtype : 'customnumberfield',
+			// maxWidth : 300,
 			maxWidth : 300,
 			labelWidth : 200,
 			fieldLabel : 'Premium Cap for Day 6',
@@ -287,6 +307,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
+			// maxWidth : 300,
 			width : '20%',
 			fieldLabel : 'Venue Rigging Time',
 			reference : 'cbVenueRiggingTime',
@@ -346,6 +367,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
+			// maxWidth : 300,
 			width : '20%',
 			fieldLabel : 'Venue Const Time',
 			reference : 'cbVenueConstTime',
@@ -400,6 +422,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
+			// maxWidth : 300,
 			width : '20%',
 			fieldLabel : 'Venue Loading Time',
 			reference : 'cbVenueLoadingTime',
@@ -456,6 +479,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
+			// maxWidth : 300,
 			width : '20%',
 			fieldLabel : 'Venue Maint Costcode Time',
 			reference : 'cbVenueMaintCostcodeTime',
@@ -481,6 +505,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			name : 'distantGuaranteeHours'
 		}, {
 			xtype : 'customnumberfield',
+			// maxWidth : 300,
 			maxWidth : 300,
 			labelWidth : 200,
 			fieldLabel : 'Max mult when OT cap reached',
@@ -559,6 +584,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
+			// maxWidth : 300,
 			width : '20%',
 			fieldLabel : 'Venue JobTitle Day Split',
 			reference : 'cbVenueJobTitleDaySplit',
@@ -606,17 +632,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			displayField : 'sumTotalDescription',
 			queryMode : 'local',
 			width : '25%',
-			maxWidth : 240,
 			name : 'sumToTotal'
-		}, {
-			xtype : 'checkbox',
-			inputValue : 1,
-			uncheckedValue : 0,
-			width : '20%',
-			margin : '0 0 0 10',
-			fieldLabel : 'Pay Premium OT',
-			reference : 'cbpayPremiumOT',
-			name : 'isPayPremiumOT'
 		}]
 	}, {
 		xtype : 'container',
@@ -692,6 +708,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
+			// maxWidth : 300,
 			width : '20%',
 			fieldLabel : 'One idle day breaks week',
 			name : 'isOneIdleDayBreaksWeek'
@@ -729,6 +746,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			name : 'isDisplayMPMessage'
 		}, {
 			xtype : 'checkbox',
+			// maxWidth : 300,
 			width : '20%',
 			fieldLabel : 'Stay On Day7 Until Break',
 			name : 'isStayOnDay7UntilBreak'
@@ -759,6 +777,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			name : 'isSupressDailyGuaranteeForWeekly'
 		}, {
 			xtype : 'checkbox',
+			// maxWidth : 300,
 			labelWidth : 165,
 			fieldLabel : 'Suppress MP Waived Msg',
 			width : '20%',
@@ -766,6 +785,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			name : 'isSuppressMPWaivedMessage'
 		}, {
 			xtype : 'checkbox',
+			// maxWidth:250,
 			width : '20%',
 			fieldLabel : 'Set 2x After 8hrs 1.5x',
 			name : 'isSet200After8Hours150x'
