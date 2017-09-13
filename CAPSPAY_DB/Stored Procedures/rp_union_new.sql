@@ -2149,7 +2149,7 @@ AS
                                                              AND tcf.is_deleted = 0
                          INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                                    AND tcd.is_deleted = 0
-                         INNER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+                         INNER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id AND frld.Is_Deleted = 0
                          INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
                                                                                 AND sched_occ.is_deleted = 0
                          INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
@@ -2248,7 +2248,7 @@ AS
                                                               AND tcf.is_deleted = 0
                           INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                                     AND tcd.is_deleted = 0
-                          INNER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+                          INNER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id AND frld.Is_Deleted = 0
                           INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
                                                                                  AND sched_occ.is_deleted = 0
                           INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
