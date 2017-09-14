@@ -946,11 +946,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								originalTch.getTimecardDayList().get(0).setTimecardGrossList(grossList);
 							}
 						} else {
-							if ((i < 6 && tcd.getGridConsecutiveDay() > tch.getTimecardDayList().get(i + 1).getGridConsecutiveDay())
+							/*if ((i < 6 && tcd.getGridConsecutiveDay() > tch.getTimecardDayList().get(i + 1).getGridConsecutiveDay())
 									|| (!TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) && !TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()))) {
 								
 								tch.setHourlyPayRate(BigDecimal.ZERO);
-							}
+							}*/
+							tch.setHourlyPayRate(BigDecimal.ZERO);
 						}
 						
 					} else {
@@ -1219,6 +1220,26 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}*/
 					
 					isHourlyRateCalculated = true;
+				} else if (!TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus())
+						&& !TC_STATUS_HOA.equalsIgnoreCase(timecardDay.getWorkStatus())
+						&& StringUtils.isNotBlank(dayCdRule.getPayCode())
+						&& (!originalTch.getRateUnit().equals(RATE_UNIT_WEEK))
+						&& ("GUAR1".equalsIgnoreCase(dayCdRule.getPayCode())
+								|| "MC1X".equalsIgnoreCase(dayCdRule.getPayCode()))) {
+					//Check for CD rule - Pay Code - Guar1 & MC1X
+					BigDecimal guarHours = originalTch.getGuaranteeHours();
+					BigDecimal negotionRate = originalTch.getNegotiationRate();
+					BigDecimal dailyPayRate = timecardDay.getPayRate(); 
+					
+					if (originalTch.getRateUnit().equals(RATE_UNIT_HOUR)) {
+						dailyPayRate = negotionRate;
+					} else if (originalTch.getRateUnit().equals(RATE_UNIT_DAY)) {
+						dailyPayRate = negotionRate.divide(guarHours, 6, RoundingMode.HALF_UP);
+					}
+					
+					timecardDay.setHourlyPayRate(dailyPayRate);
+
+					isHourlyRateCalculated = true;
 				}
 				
 				if (!isHourlyRateCalculated) {
@@ -1417,17 +1438,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 						//Checking Minimum Wage with Scale OT Rate field also
-						if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getHourlyOtRate().compareTo(minimumFederalHourlyRate) < 0)) {
-							originalTch.setIsCalcError(1);
-							timecardDay.setIsRateLessThanStateMinWage(1);
-							originalTch.getMessageList().add(new MessageDto(1, "Scale Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
-						} else if (timecardDay.getHourlyOtRate().compareTo(minimumStateRate) < 0) {
-							originalTch.setIsCalcError(1);
-							timecardDay.setIsRateLessThanStateMinWage(1);
-							if (locationId > 0) {
-								originalTch.getMessageList().add(new MessageDto(1, "Scale Rate is less than Location Minimum Wage of " + minimumStateRate));
-							} else {
-								originalTch.getMessageList().add(new MessageDto(1, "Scale Rate is less than State Minimum Wage of " + minimumStateRate));
+						if (originalTch.getIsScaleOT() == 1) {
+							if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getHourlyOtRate().compareTo(minimumFederalHourlyRate) < 0)) {
+								originalTch.setIsCalcError(1);
+								timecardDay.setIsRateLessThanStateMinWage(1);
+								originalTch.getMessageList().add(new MessageDto(1, "Scale Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
+							} else if (timecardDay.getHourlyOtRate().compareTo(minimumStateRate) < 0) {
+								originalTch.setIsCalcError(1);
+								timecardDay.setIsRateLessThanStateMinWage(1);
+								if (locationId > 0) {
+									originalTch.getMessageList().add(new MessageDto(1, "Scale Rate is less than Location Minimum Wage of " + minimumStateRate));
+								} else {
+									originalTch.getMessageList().add(new MessageDto(1, "Scale Rate is less than State Minimum Wage of " + minimumStateRate));
+								}
 							}
 						}
 					}
