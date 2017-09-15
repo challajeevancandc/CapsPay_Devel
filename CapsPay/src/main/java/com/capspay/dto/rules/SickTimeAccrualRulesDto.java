@@ -35,6 +35,7 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private Integer availableBalance;
 	private Date updateDatetime;
 	private Integer updateCount;
+	private String userId;
 
 	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
@@ -251,6 +252,14 @@ public class SickTimeAccrualRulesDto implements Serializable {
 
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
