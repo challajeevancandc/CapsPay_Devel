@@ -2,6 +2,7 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 
 public class SickTimeAccrualRulesDto implements Serializable {
 
@@ -29,6 +30,11 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private Integer isActive;
 	private Integer deleted = 0;
 	private Integer updateUser;
+	private Integer isShowOnCheckStub;
+	private Integer balanceCarryOverHours;
+	private Integer availableBalance;
+	private Date updateDatetime;
+	private Integer updateCount;
 
 	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
@@ -205,6 +211,46 @@ public class SickTimeAccrualRulesDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsShowOnCheckStub() {
+		return isShowOnCheckStub;
+	}
+
+	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
+		this.isShowOnCheckStub = isShowOnCheckStub;
+	}
+
+	public Integer getBalanceCarryOverHours() {
+		return balanceCarryOverHours;
+	}
+
+	public void setBalanceCarryOverHours(Integer balanceCarryOverHours) {
+		this.balanceCarryOverHours = balanceCarryOverHours;
+	}
+
+	public Integer getAvailableBalance() {
+		return availableBalance;
+	}
+
+	public void setAvailableBalance(Integer availableBalance) {
+		this.availableBalance = availableBalance;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 
 }
