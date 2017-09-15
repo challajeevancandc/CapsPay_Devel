@@ -71,6 +71,11 @@ AS
       --GROUP BY sheet.Eor_Employee_Id, eo.Pay_Frequency;
       IF @V_Pay_Frequence = 'BW'
         BEGIN
+            DECLARE @V_Wrk_Strt_Dte DATE = (SELECT MIN(workstartdate)
+               FROM   #zz_employee_info)
+            DECLARE @V_Wrk_End_Dte DATE = (SELECT MAX(workenddate)
+               FROM   #zz_employee_info)
+
             INSERT INTO #zz_garnishment_employee_info
             SELECT      t1.eor_employee_id,
                         MIN(t1.workstartdate) AS workStartDate,
@@ -79,7 +84,7 @@ AS
                         t1.garnishmentworkweek,
                         work_period
             FROM        #zz_employee_info t1
-            CROSS APPLY [CapsPay].[fn_get_work_period_list_bw](t1.workstartdate, t1.workenddate)
+            CROSS APPLY [CapsPay].[fn_get_work_period_list_bw](@V_Wrk_Strt_Dte, @V_Wrk_End_Dte)
             GROUP       BY
               t1.eor_employee_id,
               t1.pay_frequency,
