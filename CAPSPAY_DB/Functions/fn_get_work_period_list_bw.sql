@@ -13,17 +13,16 @@ AS
         WITH cte
              AS (SELECT Date = @P_Work_Start_Date
                  UNION ALL
-                 SELECT DATEADD(DAY, 13, date)
+                 SELECT DATEADD(DAY, 7, date)
                  FROM   cte
-                 WHERE  DATEADD(DAY, 13, date) <= @P_Work_End_Date)
+                 WHERE  DATEADD(DAY, 7, date) <= @P_Work_End_Date)
         INSERT INTO @tmp_dates
-        SELECT DATEPART(Yyyy, date) * 100 + DATEPART(ww, date)
+        SELECT DATEPART(Yyyy, date) * 100 + (DATEPART(ww, date) / 2) + 1
         FROM   cte
         OPTION(MAXRECURSION 0)
 
-      DELETE TOP (1) FROM @tmp_dates
-
+        DELETE TOP (1) FROM @tmp_dates
       RETURN
   END
 
-GO 
+GO
