@@ -12,15 +12,6 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
-	onDeleteBtnClick : function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('sickTimeAccrualRulesForm');
-		me.currentGrid = me.lookupReference('sickTimeAccrualRulesGrid');
-		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
-
-		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
-	},
-
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// getting value
