@@ -9,8 +9,8 @@ GO
 -- Description: Return all garnishment for the employee for the work period.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_work_period_list] @P_Invoice_Group_Id            BIGINT,
-                                                                     @P_Eor_Employee_Id             INT,
-                                                                     @P_Eor_Employee_Garnishment_Id INT
+                                                                      @P_Eor_Employee_Id             INT,
+                                                                      @P_Eor_Employee_Garnishment_Id INT
 AS
   BEGIN
       -- SET NOCOUNT ON added to prevent extra result sets from
@@ -79,7 +79,7 @@ AS
                         t1.garnishmentworkweek,
                         work_period
             FROM        #zz_employee_info t1
-            CROSS APPLY [CapsPay].[fn_get_work_period_list_bw](t1.workstartdate, t1.workenddate, t1.garnishmentworkweek, t1.pay_frequency)
+            CROSS APPLY [CapsPay].[fn_get_work_period_list_bw](t1.workstartdate, t1.workenddate, t1.garnishmentworkweek)
             GROUP       BY
               t1.eor_employee_id,
               t1.pay_frequency,
