@@ -4,9 +4,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE FUNCTION [CapsPay].[fn_get_work_period_list_bw] (@P_Work_Start_Date DATE,
-                                                       @P_Work_End_Date   DATE,
-                                                       @P_Week_Start_Day  TINYINT=0,
-                                                       @P_Pay_Frequence   VARCHAR(2))
+                                                        @P_Work_End_Date   DATE,
+                                                        @P_Week_Start_Day  TINYINT = 0)
 RETURNS @tmp_dates TABLE (
   work_period INT )
 AS
