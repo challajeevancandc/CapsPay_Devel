@@ -35,6 +35,20 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			me.showConfirmation('Confirm that you want to copy this row to "' + copyRuleName + '"?', 'Confirm', Helper.DUPLICATE_OPERATION, me.lookupReference('sickTimeAccrualRulesGrid'), sickTimeAccrualForm, formValues);
 		}
 
+	},
+	
+	// overriding save functionality
+	onSaveBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('sickTimeAccrualRulesForm');
+		me.currentGrid = me.lookupReference('sickTimeAccrualRulesGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.balanceCarryOverHours = me.lookupReference('balanceCarryOverHoursField').getValue();		
+		if (formFieldValues.sickTimeAccrualRuleId != null && formFieldValues.sickTimeAccrualRuleId != '') { // update the record
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+		} else { // new record saving
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+		}
 	}
 
 });

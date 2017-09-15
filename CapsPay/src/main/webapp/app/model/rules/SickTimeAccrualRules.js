@@ -21,9 +21,7 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 		type : 'string'
 	}, {
 		name : 'effectiveDate',
-		type : 'string'/*
-						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
-						 */
+		type : 'string'
 	}, {
 		name : 'employeeMinimumWorkHours',
 		type : 'int'
@@ -73,7 +71,28 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 		name : 'deleted',
 		type : 'int'
 	}, {
+		name : 'balanceCarryOverHours',
+		type : 'int'
+	}, {
+		name : 'availableBalance',
+		type : 'int'
+	}, {
+		name : 'isShowOnCheckStub',
+		type : 'int'
+	}, {
 		name : 'updateUser',
 		type : 'int'
+	}, {
+		name : 'updateCount',
+		type : 'int'
+	}, {
+		name : 'userId',
+		type : 'string'
+	}, {
+		name : 'updateDatetime',
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+		}
 	}]
 });
