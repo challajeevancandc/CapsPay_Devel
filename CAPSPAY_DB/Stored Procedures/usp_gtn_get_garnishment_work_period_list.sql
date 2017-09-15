@@ -79,7 +79,7 @@ AS
                         t1.garnishmentworkweek,
                         work_period
             FROM        #zz_employee_info t1
-            CROSS APPLY [CapsPay].[fn_get_work_period_list_bw](t1.workstartdate, t1.workenddate, t1.garnishmentworkweek)
+            CROSS APPLY [CapsPay].[fn_get_work_period_list_bw](t1.workstartdate, t1.workenddate)
             GROUP       BY
               t1.eor_employee_id,
               t1.pay_frequency,
