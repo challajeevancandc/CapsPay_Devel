@@ -116,10 +116,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			hidden : true,
 			dataIndex : 'isCarryOnRehire'
 		}, {
-			text : 'Rehire Months',
+			text : 'Rehire Days',
 			minWidth : 130,
 			hidden : true,
-			dataIndex : 'rehiredMonths'
+			dataIndex : 'rehiredDays'
 		}, {
 			text : 'Min Weekly Work Hours',
 			minWidth : 160,

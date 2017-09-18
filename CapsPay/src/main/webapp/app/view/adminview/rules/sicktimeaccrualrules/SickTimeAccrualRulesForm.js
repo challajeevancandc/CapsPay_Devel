@@ -144,7 +144,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				maxWidth : 250,
 				maxLength : 4,
 				name : 'accrualRate'
-			}, {
+			}, /*{
 				columnWidth : 0.25,
 				xtype : 'container',
 				labelWidth : 130,
@@ -168,12 +168,21 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 					maxLength : 4,
 					decimalPrecision : 0,
 					margin : '0 0 0 30',
-					name : 'balanceCarryOverHours',
-					reference : 'balanceCarryOverHoursField',
+					name : 'balanceCarryOverCap',
+					reference : 'balanceCarryOverCapField',
 					bind : {
 						disabled : '{!isBalanceCarryOver.checked}'
 					}
 				}]
+			},*/ {
+				xtype : 'checkbox',
+				fieldLabel : 'Balance Carry Over',
+				inputValue : 1,
+				uncheckedValue : 0,
+				labelWidth : 130,
+				maxWidth : 250,
+				reference : 'isBalanceCarryOver',
+				name : 'isBalanceCarryOver'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Carry On Rehire',
@@ -182,6 +191,14 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				labelWidth : 130,
 				maxWidth : 250,
 				name : 'isCarryOnRehire'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Display Available Balance on Check Stub',
+				inputValue : 1,
+				uncheckedValue : 0,
+				maxWidth : 250,
+				labelWidth : 130,
+				name : 'isShowOnCheckStub'
 			}]
 		}, {
 			columnWidth : 0.25,
@@ -227,17 +244,21 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				maxLength : 4,
 				name : 'accrualMinimumHours'
 			}, {
-				xtype : 'checkbox',
-				fieldLabel : 'Payout',
-				inputValue : 1,
-				uncheckedValue : 0,
-				// width : '35%',
+				xtype : 'customnumberfield',
+				fieldLabel : 'Balance Carry Over Cap',
+				minValue : 0,
+				decimalPrecision : 0,
 				maxWidth : 250,
 				labelWidth : 130,
-				name : 'isPayout'
+				maxLength : 4,
+				name : 'balanceCarryOverCap',
+				reference : 'balanceCarryOverCapField',
+				bind : {
+					disabled : '{!isBalanceCarryOver.checked}'
+				}
 			}, {
 				xtype : 'numberfield',
-				fieldLabel : 'Rehired Months',
+				fieldLabel : 'Rehired Days',
 				minValue : 0,
 				hideTrigger : true,
 				keyNavEnabled : false,
@@ -246,7 +267,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				maxWidth : 250,
 				labelWidth : 130,
 				maxLength : 4,
-				name : 'rehiredMonths'
+				name : 'rehiredDays'
 			}]
 		}, {
 			columnWidth : 0.25,
@@ -290,21 +311,22 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				name : 'maximumAccrualPerYear'
 			}, {
 				xtype : 'customnumberfield',
-				fieldLabel : 'Available Balance',
+				fieldLabel : 'Available Balance Cap',
 				minValue : 0,
 				decimalPrecision : 0,
 				maxWidth : 250,
 				labelWidth : 150,
 				maxLength : 4,
-				name : 'availableBalance'
+				name : 'availableBalanceCap'
 			}, {
 				xtype : 'checkbox',
-				fieldLabel : 'Available Balance Show on Check Stub',
+				fieldLabel : 'Payout',
 				inputValue : 1,
 				uncheckedValue : 0,
+				// width : '35%',
 				maxWidth : 250,
 				labelWidth : 150,
-				name : 'isShowOnCheckStub'
+				name : 'isPayout'
 			}]
 		}]
 	}, {

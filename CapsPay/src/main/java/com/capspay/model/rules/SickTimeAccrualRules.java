@@ -81,8 +81,8 @@ public class SickTimeAccrualRules implements Serializable {
 	@Column(name = "Is_Carry_On_Rehire")
 	private Integer isCarryOnRehire;
 	
-	@Column(name = "Rehired_Months")
-	private Integer rehiredMonths;
+	@Column(name = "Rehired_Days")
+	private Integer rehiredDays;
 	
 	@Column(name = "Wait_Period_Days")
 	private Integer waitPeriodDays;
@@ -99,11 +99,11 @@ public class SickTimeAccrualRules implements Serializable {
 	@Column(name = "is_show_on_check_stub")
 	private Integer isShowOnCheckStub;
 	
-	@Column(name = "Balance_Carry_Over_Hours")
-	private Integer balanceCarryOverHours;
+	@Column(name = "Balance_Carry_Over_Cap")
+	private Integer balanceCarryOverCap;
 	
-	@Column(name = "Available_Balance")
-	private Integer availableBalance;
+	@Column(name = "Available_Balance_Cap")
+	private Integer availableBalanceCap;
 	
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -242,12 +242,12 @@ public class SickTimeAccrualRules implements Serializable {
 		this.isCarryOnRehire = isCarryOnRehire;
 	}
 
-	public Integer getRehiredMonths() {
-		return rehiredMonths;
+	public Integer getRehiredDays() {
+		return rehiredDays;
 	}
 
-	public void setRehiredMonths(Integer rehiredMonths) {
-		this.rehiredMonths = rehiredMonths;
+	public void setRehiredDays(Integer rehiredDays) {
+		this.rehiredDays = rehiredDays;
 	}
 
 	public Integer getWaitPeriodDays() {
@@ -290,20 +290,20 @@ public class SickTimeAccrualRules implements Serializable {
 		this.isShowOnCheckStub = isShowOnCheckStub;
 	}
 
-	public Integer getBalanceCarryOverHours() {
-		return balanceCarryOverHours;
+	public Integer getBalanceCarryOverCap() {
+		return balanceCarryOverCap;
 	}
 
-	public void setBalanceCarryOverHours(Integer balanceCarryOverHours) {
-		this.balanceCarryOverHours = balanceCarryOverHours;
+	public void setBalanceCarryOverCap(Integer balanceCarryOverCap) {
+		this.balanceCarryOverCap = balanceCarryOverCap;
 	}
 
-	public Integer getAvailableBalance() {
-		return availableBalance;
+	public Integer getAvailableBalanceCap() {
+		return availableBalanceCap;
 	}
 
-	public void setAvailableBalance(Integer availableBalance) {
-		this.availableBalance = availableBalance;
+	public void setAvailableBalanceCap(Integer availableBalanceCap) {
+		this.availableBalanceCap = availableBalanceCap;
 	}
 
 	public Date getUpdateDatetime() {

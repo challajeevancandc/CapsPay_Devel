@@ -56,7 +56,7 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 		name : 'isCarryOnRehire',
 		type : 'int'
 	}, {
-		name : 'rehiredMonths',
+		name : 'rehiredDays',
 		type : 'int'
 	}, {
 		name : 'waitPeriodDays',
@@ -71,10 +71,10 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 		name : 'deleted',
 		type : 'int'
 	}, {
-		name : 'balanceCarryOverHours',
+		name : 'balanceCarryOverCap',
 		type : 'int'
 	}, {
-		name : 'availableBalance',
+		name : 'availableBalanceCap',
 		type : 'int'
 	}, {
 		name : 'isShowOnCheckStub',
