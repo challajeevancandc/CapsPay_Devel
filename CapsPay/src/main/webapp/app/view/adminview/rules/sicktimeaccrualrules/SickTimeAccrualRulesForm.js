@@ -144,37 +144,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				maxWidth : 250,
 				maxLength : 4,
 				name : 'accrualRate'
-			}, /*{
-				columnWidth : 0.25,
-				xtype : 'container',
-				labelWidth : 130,
-				layout : {
-					type : 'hbox',
-					align : 'stretch'
-				},
-				items : [{
-					xtype : 'checkbox',
-					fieldLabel : 'Balance Carry Over',
-					inputValue : 1,
-					uncheckedValue : 0,
-					labelWidth : 130,
-					reference : 'isBalanceCarryOver',
-					name : 'isBalanceCarryOver'
-				}, {
-					xtype : 'customnumberfield',
-					maxWidth : 200,
-					width : '38%',
-					minValue : 0,
-					maxLength : 4,
-					decimalPrecision : 0,
-					margin : '0 0 0 30',
-					name : 'balanceCarryOverCap',
-					reference : 'balanceCarryOverCapField',
-					bind : {
-						disabled : '{!isBalanceCarryOver.checked}'
-					}
-				}]
-			},*/ {
+			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Balance Carry Over',
 				inputValue : 1,
@@ -323,7 +293,6 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				fieldLabel : 'Payout',
 				inputValue : 1,
 				uncheckedValue : 0,
-				// width : '35%',
 				maxWidth : 250,
 				labelWidth : 150,
 				name : 'isPayout'
