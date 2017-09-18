@@ -24,15 +24,15 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private Integer isBalanceCarryOver;
 	private Integer isPayout;
 	private Integer isCarryOnRehire;
-	private Integer rehiredMonths;
+	private Integer rehiredDays;
 	private Integer waitPeriodDays;
 	private Integer ruleOrder;
 	private Integer isActive;
 	private Integer deleted = 0;
 	private Integer updateUser;
 	private Integer isShowOnCheckStub;
-	private Integer balanceCarryOverHours;
-	private Integer availableBalance;
+	private Integer balanceCarryOverCap;
+	private Integer availableBalanceCap;
 	private Date updateDatetime;
 	private Integer updateCount;
 	private String userId;
@@ -166,12 +166,12 @@ public class SickTimeAccrualRulesDto implements Serializable {
 		this.isCarryOnRehire = isCarryOnRehire;
 	}
 
-	public Integer getRehiredMonths() {
-		return rehiredMonths;
+	public Integer getRehiredDays() {
+		return rehiredDays;
 	}
 
-	public void setRehiredMonths(Integer rehiredMonths) {
-		this.rehiredMonths = rehiredMonths;
+	public void setRehiredDays(Integer rehiredDays) {
+		this.rehiredDays = rehiredDays;
 	}
 
 	public Integer getWaitPeriodDays() {
@@ -222,20 +222,20 @@ public class SickTimeAccrualRulesDto implements Serializable {
 		this.isShowOnCheckStub = isShowOnCheckStub;
 	}
 
-	public Integer getBalanceCarryOverHours() {
-		return balanceCarryOverHours;
+	public Integer getBalanceCarryOverCap() {
+		return balanceCarryOverCap;
 	}
 
-	public void setBalanceCarryOverHours(Integer balanceCarryOverHours) {
-		this.balanceCarryOverHours = balanceCarryOverHours;
+	public void setBalanceCarryOverCap(Integer balanceCarryOverCap) {
+		this.balanceCarryOverCap = balanceCarryOverCap;
 	}
 
-	public Integer getAvailableBalance() {
-		return availableBalance;
+	public Integer getAvailableBalanceCap() {
+		return availableBalanceCap;
 	}
 
-	public void setAvailableBalance(Integer availableBalance) {
-		this.availableBalance = availableBalance;
+	public void setAvailableBalanceCap(Integer availableBalanceCap) {
+		this.availableBalanceCap = availableBalanceCap;
 	}
 
 	public Date getUpdateDatetime() {

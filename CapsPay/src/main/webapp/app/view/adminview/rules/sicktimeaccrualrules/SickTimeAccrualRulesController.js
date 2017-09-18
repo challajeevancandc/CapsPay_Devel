@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		me.currentForm = me.lookupReference('sickTimeAccrualRulesForm');
 		me.currentGrid = me.lookupReference('sickTimeAccrualRulesGrid');
 		var formFieldValues = me.currentForm.getValues();
-		formFieldValues.balanceCarryOverHours = me.lookupReference('balanceCarryOverHoursField').getValue();		
+		formFieldValues.balanceCarryOverCap = me.lookupReference('balanceCarryOverCapField').getValue();		
 		if (formFieldValues.sickTimeAccrualRuleId != null && formFieldValues.sickTimeAccrualRuleId != '') { // update the record
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
