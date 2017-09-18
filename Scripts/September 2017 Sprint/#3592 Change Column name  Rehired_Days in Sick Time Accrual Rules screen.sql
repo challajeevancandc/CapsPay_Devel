@@ -1,0 +1,1 @@
+sp_rename 'CapsPay.Sick_Time_Accrual_Rule.Rehired_Months', 'Rehired_Days', 'COLUMN';
