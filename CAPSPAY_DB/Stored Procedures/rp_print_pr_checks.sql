@@ -2601,6 +2601,7 @@ AS
                                  FROM       Capspay.Ps_Eor_Tax tax
                                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
                                                                               AND tch.is_deleted = 0
+								 INNER JOIN #tworking tt ON tt.pay_sheet_id = tch.Pay_Sheet_Id 
                                  INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
                                  WHERE      tax.is_employee_tax = 1
                                             AND sheet.eor_employee_id = #tworking.eor_employee_id
