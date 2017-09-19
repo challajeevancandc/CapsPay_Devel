@@ -1268,7 +1268,7 @@ AS
                                                                        AND emp_type.is_deleted = 0
                        INNER JOIN Capspay.Tc_Timecard_Deduction one_Ded ON tch.timecard_header_id = one_Ded.timecard_header_id
                                                                            -- AND one_Ded.is_not_taken = 0
-                                                                           AND one_Ded.is_deleted = 0
+                                                                            AND (one_Ded.is_deleted = 0 OR tcha.Timecard_Header_Adjustment_Id IS NOT NULL)
                        INNER JOIN Capspay.Pr_Deduction_Type ded_type ON one_Ded.deduction_type_id = ded_type.deduction_type_id
                                                                         AND ded_type.is_deleted = 0
                        INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
