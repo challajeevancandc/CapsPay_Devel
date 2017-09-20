@@ -2601,18 +2601,39 @@ AS
 
       -- Modified to display all the deductions on the check.	
       IF (ISNULL(@P_Display_Deductions, 1) = 1)
-        UPDATE #tworking
-        SET    deduction_rows = (SELECT     COUNT(DISTINCT tax.tax_type_id)
-                                 FROM       Capspay.Ps_Eor_Tax tax
-                                 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
-                                                                              AND tch.is_deleted = 0
-								 INNER JOIN #tworking tt ON tt.pay_sheet_id = tch.Pay_Sheet_Id 
-                                 INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
-                                 WHERE      tax.is_employee_tax = 1
-                                            AND sheet.eor_employee_id = #tworking.eor_employee_id
-                                            AND YEAR(#tworking.check_date) = YEAR(sheet.pay_date)
-                                            AND tax.is_deleted = 0
-                                            AND sheet.is_deleted = 0);
+		UPDATE #tworking
+		SET    deduction_rows = (SELECT COUNT(pay_sheet_id)
+								 FROM   (SELECT     Ps.pay_sheet_id,
+													Tax.tax_type_id,
+													Ig.finalized_date,
+													SUM(Tax.amount) AS Tax_amount
+										 FROM       Capspay.Ps_Eor_Tax tax
+										 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tax.timecard_header_id
+																					  AND Tch.is_deleted = 0
+										 INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.pay_sheet_id = Tch.pay_sheet_id
+																				  AND Sheet.is_deleted = 0
+										 INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON Sheet.invoice_group_id = Sheet_ig.invoice_group_id
+																						 AND Sheet_ig.is_deleted = 0
+										 INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.eor_employee_id = Sheet.eor_employee_id
+																			   -- 			AND ps.pay_date >= sheet.pay_date  -- Need to deal with the year end checks that are cut at year end for the following calender year
+																			   AND Ps.is_deleted = 0
+										 INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
+																				   AND Ig.is_deleted = 0
+										 WHERE      (#tworking.pay_sheet_id = Ps.pay_sheet_id)
+													AND Tax.is_deleted = 0
+													AND Tax.is_employee_tax = 1
+													AND ((Ps.pay_sheet_id <> Sheet.pay_sheet_id
+														  AND Sheet_ig.is_finalized = 1
+														  AND Ig.finalized_date >= Sheet_ig.finalized_date
+														  AND YEAR(Ig.finalized_date) = YEAR(Sheet_ig.finalized_date)
+														  AND Ps.pay_date >= Sheet.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
+														 )
+														  OR (Ps.pay_sheet_id = Sheet.pay_sheet_id)
+															 AND isnull(ps.pay_sheet_reprint_id, 0) <> isnull(sheet.pay_sheet_id, 0))
+										 GROUP      BY
+										  Ps.pay_sheet_id,
+										  Tax.tax_type_id,
+										  Ig.finalized_date)tax); 
       ELSE
         UPDATE #tworking
         SET    deduction_rows = (SELECT COUNT(*)
