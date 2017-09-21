@@ -53,7 +53,7 @@
 		WHERE	usr.user_id = #{userName}
 	          AND usr.is_deleted = 0
 	          AND usr.is_active = 1
-	          AND (usr.Project_Id IS NULL OR (usr.Project_Id IS NOT NULL AND pr.Is_Active=1)); 
+	          AND (usr.Project_Id IS NULL OR (usr.Project_Id IS NOT NULL AND pr.Is_Active=1 AND pr.is_deleted = 0)); 
     </select>
     
     <update id="updateFailedAttempt" parameterType="java.util.Map">
