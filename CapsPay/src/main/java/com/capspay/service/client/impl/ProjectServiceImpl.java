@@ -301,6 +301,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setUpdateDatetime(new Date());
 						project = this.projectDao.saveOrUpdateProject(project);
 						BeanUtils.copyProperties(project, projectDto);
+						if (projectDto.getDeleted() == 1) {
+							userService.deleteProjectUser(projectDto.getProjectId());
+						}
 					}
 				}
 			}

@@ -124,6 +124,12 @@ public class UserDaoImpl implements UserDao {
 		return sessionTemplate.selectOne("userSqlMap.getclientUserEmail", projectId);
 	}
 	
+	@Override
+	public void deleteProjectUser(Integer projectId) {
+		logger.info("UserDaoImpl -> deleteProjectUser");
+		sessionTemplate.update("userSqlMap.deleteProjectUser", projectId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
