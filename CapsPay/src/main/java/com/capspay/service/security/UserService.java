@@ -7,13 +7,14 @@ import com.capspay.dto.security.UserDto;
 import com.capspay.dto.security.RoleMappingDto;
 
 public interface UserService {
-	
-	 List<UserDto> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception;
-	 
-	 List<RoleMappingDto> getUserRoleList(Integer securityUserId) throws Exception;
 
-	 SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception;
+	List<UserDto> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception;
+
+	List<RoleMappingDto> getUserRoleList(Integer securityUserId) throws Exception;
+
+	SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception;
 
 	void sendResetPassword(String toAddresses, String ccAddresses, String userId, String oneTimePassword);
 
+	void deleteProjectUser(Integer projectId);
 }

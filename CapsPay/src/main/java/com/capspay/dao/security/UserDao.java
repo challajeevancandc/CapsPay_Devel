@@ -38,4 +38,5 @@ public interface UserDao {
 	
 	ClientUserEmailDto getclientUserEmail (Integer projectId);
 	
+	void deleteProjectUser(Integer projectId);	
 }

@@ -297,6 +297,12 @@
 		        AND cc.Is_Deleted = 0
     
     </select>
+    
+    <update id="deleteProjectUser" parameterType="java.lang.Integer">
+		UPDATE capspay.sys_security_user 
+		SET is_deleted = 1
+		WHERE project_id = #{projectId}
+	</update>
 
 </mapper>
 
