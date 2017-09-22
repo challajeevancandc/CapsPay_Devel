@@ -11,10 +11,15 @@ GO
 -- Create date: 18/09/2017
 -- Description:	Calculates Sick time hours.
 -- =============================================
-CREATE PROCEDURE [CapsPay].[usp_sick_time_process]
+CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
-      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
+  DECLARE @V_Database_Name VARCHAR(100);
+  SET @V_Database_Name = (SELECT DB_NAME())
+  --SELECT @V_Database_Name
+
+
+      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Id 
 
       DECLARE @V_Count INT;
       DECLARE @V_Days INT;
@@ -144,8 +149,8 @@ AS
                           + tmp.calculated_sick_time
                       END AS totalSickTimeAvailable,
                       CASE
-                        WHEN empDetail.employeeworkdays > sick.employee_min_work_days
-                             AND empDetail.workedhours > sick.employee_min_work_hours
+                        WHEN empDetail.employeeworkdays >= sick.employee_min_work_days
+                             AND empDetail.workedhours >= sick.employee_min_work_hours
                              AND (tmp.max_accrual_per_year - empDetail.prevyearsicktimeavailable) > 0 THEN
                           1
                         ELSE
