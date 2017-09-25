@@ -49,21 +49,6 @@
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
 	</variable>
-	<variable name="sick_count" class="java.lang.Integer" incrementType="Report" calculation="Sum">
-		<variableExpression><![CDATA[$F{is_accrual} || !($F{work_state}.equals("AZ")
-|| $F{work_state}.equals("CA")
-|| $F{work_state}.equals("CA-LAC")
-|| $F{work_state}.equals("CA-SF")
-|| $F{work_state}.equals("MA")
-|| $F{work_state}.equals("MN")
-|| $F{work_state}.equals("ST")
-|| $F{work_state}.equals("Paul")
-|| $F{work_state}.equals("MN")
-|| $F{work_state}.equals("OR")
-|| $F{work_state}.equals("Seattle")
-|| $F{work_state}.equals("WA")
-|| $F{work_state}.equals("IL CHICAGO")) ? 1 : 0]]></variableExpression>
-	</variable>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -282,14 +267,7 @@
 	</detail>
 	<columnFooter>
 		<band height="17" splitType="Stretch">
-			<printWhenExpression><![CDATA[$V{sick_count} == 0]]></printWhenExpression>
-			<textField>
-				<reportElement uuid="158000f8-4157-4214-b60f-2e8f56432a75" x="1" y="7" width="569" height="10"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA["Available Sick Time Balance is 0.00"]]></textFieldExpression>
-			</textField>
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</columnFooter>
 	<pageFooter>

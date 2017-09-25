@@ -79,6 +79,7 @@
 	</pageHeader>
 	<columnHeader>
 		<band height="12" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="cd7d28f2-9f42-4b9d-8879-a904b7b845d8" x="0" y="0" width="90" height="11"/>
 				<textElement>
@@ -268,14 +269,7 @@
 	</detail>
 	<columnFooter>
 		<band height="21" splitType="Stretch">
-			<printWhenExpression><![CDATA[$V{sick_count} == 0]]></printWhenExpression>
-			<textField>
-				<reportElement uuid="345e047a-d71f-4b2f-8137-8731e5077efe" x="1" y="10" width="569" height="10"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA["Available Sick Time Balance is 0.00"]]></textFieldExpression>
-			</textField>
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</columnFooter>
 	<pageFooter>
