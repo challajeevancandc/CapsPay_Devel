@@ -138,6 +138,7 @@ public class HtgTimecardDayDto implements Serializable {
 	private List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 
 	private int isRateLessThanScale;
+	private int isRateLessThanScaleOt;
 	private int isRateLessThanStateMinWage;
 
 	private int isMeal1Ignored = 0;
@@ -883,6 +884,14 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setIsRateLessThanScale(int isRateLessThanScale) {
 		this.isRateLessThanScale = isRateLessThanScale;
+	}
+
+	public int getIsRateLessThanScaleOt() {
+		return isRateLessThanScaleOt;
+	}
+
+	public void setIsRateLessThanScaleOt(int isRateLessThanScaleOt) {
+		this.isRateLessThanScaleOt = isRateLessThanScaleOt;
 	}
 
 	public int getIsRateLessThanStateMinWage() {
