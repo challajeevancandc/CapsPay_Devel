@@ -1146,8 +1146,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			HtgCdRule dayCdRule = htgDetails.getCdRules().get(dayGridDate);
 			// HtgOtRule dayOtRule = htgDetails.getOtRules().get(dayGridDate);
 
-			BigDecimal scaleRate = tch.getHourlyScaleRate();
-			BigDecimal scaleOTRate = tch.getScaleOtRate();
+			BigDecimal scaleRate = BigDecimal.ZERO;
+			BigDecimal scaleOTRate = BigDecimal.ZERO;
 			boolean isHourlyRateCalculated = false;
 			if (timecardDay.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 				scaleRate = timecardDay.getHourlyScaleRate();
@@ -1377,10 +1377,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							&& ((timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_TRAVEL))
 		  				      || ((timecardDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_IDLE)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))) 														
 							  || ((timecardDay.getWorkStatus().startsWith(TC_STATUS_HOL)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))))))) {
-				
-				originalTch.setIsCalcError(1);
-				timecardDay.setIsRateLessThanScale(1);
-				originalTch.getMessageList().add(new MessageDto(1, "Scale Rate (" + timecardDay.getHourlyOtRate().toString() + ") cannot be less than Scale OT Rate (" + scaleOTRate + ") on " + timecardDay.getGridDate()));
+				if (timecardDay.getIsRateLessThanScaleOt() == 0) {
+					originalTch.setIsCalcError(1);
+					timecardDay.setIsRateLessThanScaleOt(1);
+					originalTch.getMessageList().add(new MessageDto(1, "Scale Rate (" + timecardDay.getHourlyOtRate().toString() + ") cannot be less than Scale OT Rate (" + scaleOTRate + ") on " + timecardDay.getGridDate()));
+				}
 			}
 			
 			if ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0) || StringUtils.isNotBlank(timecardDay.getWorkStatus())) {
