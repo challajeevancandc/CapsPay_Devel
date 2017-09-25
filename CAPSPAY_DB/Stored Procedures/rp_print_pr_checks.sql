@@ -2623,7 +2623,7 @@ AS
                                    AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                   )
                                    OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id)
-							AND ISNULL(ps.Pay_Sheet_Reprint_Id,0)<>ISNULL(sheet.Pay_Sheet_Id,0)) 
+							AND ISNULL(ps.Pay_Sheet_Reprint_Id,0)<>ISNULL(sheet.Pay_Sheet_Id,0)) AND tax.Amount != 0.00
 
                   GROUP      BY
                    Ps.Pay_sheet_id,
