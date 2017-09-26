@@ -27,4 +27,6 @@ public interface ClientDao {
 	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName);
 	
 	String checkClientProdCoNumberExist(Integer clientId, Long ccProdCo);
+	
+	void deleteClientUser(Integer clientId);
 }

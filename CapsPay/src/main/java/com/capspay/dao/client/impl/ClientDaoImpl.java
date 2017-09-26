@@ -120,6 +120,12 @@ public class ClientDaoImpl implements ClientDao {
 		return sessionTemplate.selectOne("clientSqlMap.checkClientProdCoNumberExist", params);
 	}
 	
+	@Override
+	public void deleteClientUser(Integer clientId) {
+		logger.info("ClientDaoImpl -> deleteClientUser");
+		sessionTemplate.update("userSqlMap.deleteClientUser", clientId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
