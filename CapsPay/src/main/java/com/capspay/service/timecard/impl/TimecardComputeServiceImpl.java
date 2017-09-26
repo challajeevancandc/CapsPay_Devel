@@ -1319,6 +1319,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 									if (tch.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0) {
 										timecardDay.setHourlyOtRate(timecardDay.getHourlyOtRate());
 									}
+								} else if (originalTch.getIsScaleOT() == 1 && timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0) {
+									timecardDay.setHourlyOtRate(timecardDay.getHourlyPayRate());
 								} else {
 									timecardDay.setHourlyOtRate(tch.getHourlyOTRate());
 								}
