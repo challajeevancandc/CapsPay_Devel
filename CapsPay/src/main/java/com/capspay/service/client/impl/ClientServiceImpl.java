@@ -202,6 +202,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			client.setUpdateDatetime(new Date());
 			client = this.clientDao.saveOrUpdateClient(client);
+			if (client.getDeleted() == 1) {
+				clientDao.deleteClientUser(client.getClientId());
+			}
 			BeanUtils.copyProperties(client, clientDto);
 			return clientDto;
 		} catch (Exception e) {
