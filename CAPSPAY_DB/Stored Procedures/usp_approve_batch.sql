@@ -730,7 +730,7 @@ AS
 
        -- Check for Pay Below Scale OT Rates 
        INSERT INTO @V_Error_Msg
-       SELECT concat('Cannot approve batch. Timecard(s) - ', a.tcs, ' has SCALE OT RATE LESS THAN HOURLY SCALE OT RATE') AS error_message,
+       SELECT concat('Cannot approve batch. Timecard(s) - ', a.tcs, ' has NEGOTIATED SCALE OT RATE LESS THAN SCALE OT RATE') AS error_message,
               0
        FROM   (SELECT STUFF((SELECT     DISTINCT
                                         concat(',', tch.timecard_header_id)
