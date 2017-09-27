@@ -67,18 +67,23 @@ AS
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH (Nolock) ON map.state = loc.state
                                                                               AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                               AND tcg.work_start_date >= map.effective_date
+      INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
+                                                            AND sickRule.is_deleted = 0
+                                                            AND tcg.work_start_date >= sickRule.effective_date
+                                                            AND sickRule.city = COALESCE(map.city, '')
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
                  AND ig.is_deleted = 0
                  AND loc.is_deleted = 0
                  AND pt.is_deleted = 0
-                 AND ig.is_sent_to_accounting = 1
+                 --AND ig.is_sent_to_accounting = 1
                  AND pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
-                 AND ((@P_Invoice_Group_Id IS NULL
-                       AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
-                       OR IG.invoice_group_id = @P_Invoice_Group_Id)
+                 AND (
+			  --(@P_Invoice_Group_Id IS NULL AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
+     --                  OR 
+				   IG.invoice_group_id = @P_Invoice_Group_Id)
                  AND tch.timecard_type_id != 5
                  AND YEAR(tcg.work_start_date) = 2017
                  AND loc.state IN (SELECT DISTINCT
@@ -126,19 +131,24 @@ AS
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH (Nolock) ON map.state = loc.state
                                                                               AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                               AND tcg.work_start_date >= map.effective_date
+      INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
+                                                            AND sickRule.is_deleted = 0
+                                                            AND tcg.work_start_date >= sickRule.effective_date
+                                                            AND sickRule.city = COALESCE(map.city, '')
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
                  AND ig.is_deleted = 0
                  AND loc.is_deleted = 0
                  AND pt.is_deleted = 0
-                 AND ig.is_sent_to_accounting = 1
+                 --AND ig.is_sent_to_accounting = 1
                  AND tch.timecard_type_id = 5
                  AND pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
-                 AND ((@P_Invoice_Group_Id IS NULL
-                       AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
-                       OR IG.invoice_group_id = @P_Invoice_Group_Id)
+                 AND (
+			  --(@P_Invoice_Group_Id IS NULL AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
+     --                  OR 
+				   IG.invoice_group_id = @P_Invoice_Group_Id)
                  AND YEAR(tcg.work_start_date) = 2017
                  AND loc.state IN (SELECT DISTINCT
                                           state
@@ -201,18 +211,22 @@ AS
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH (Nolock) ON map.state = loc.state
                                                                               AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                               AND tcg.work_start_date >= map.effective_date
+      INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
+                                                            AND sickRule.is_deleted = 0
+                                                            AND tcg.work_start_date >= sickRule.effective_date
+                                                            AND sickRule.city = COALESCE(map.city, '')
       WHERE      tcg.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
                  AND ig.is_deleted = 0
                  AND loc.is_deleted = 0
                  AND pt.is_deleted = 0
-                 AND ig.is_sent_to_accounting = 1
+                 --AND ig.is_sent_to_accounting = 1
                  AND cpl.is_sick_time_accrual = 1
-                 AND ((@P_Invoice_Group_Id IS NULL
-                       AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
-                       OR IG.invoice_group_id = @P_Invoice_Group_Id)
-                 AND pt.pay_type IN ('SICK', '91', '432', '328', '004')
+                 AND (
+			  --(@P_Invoice_Group_Id IS NULL AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
+     --                  OR 
+				   IG.invoice_group_id = @P_Invoice_Group_Id)
                  AND YEAR(tcg.work_start_date) = 2017
                  AND loc.state IN (SELECT DISTINCT
                                           state
@@ -288,7 +302,7 @@ AS
                  AND ig.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND tcg.is_deleted = 0
-                 AND ig.is_sent_to_accounting = 1
+                 --AND ig.is_sent_to_accounting = 1
                  AND sheet.pay_date >= '2014-01-01'
                  AND tcg.work_start_date >= '2014-01-01'
       GROUP      BY
@@ -314,7 +328,8 @@ AS
                    client_employee_count,
                    employee_work_days,
                    last_run_date,
-                   is_processed)
+                   is_processed,
+			    First_Worked_Date)
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
@@ -328,7 +343,8 @@ AS
                  t2.number_of_employees,
                  COALESCE(t3.numberofworkdays, 0) AS numberOfWorkDays,
                  format(GETDATE(), 'yyyy-MM-dd'),
-                 0 AS is_processed
+                 0 AS is_processed,
+			  t1.work_start_date
       FROM       #zz_hourly_cards_list_final t1
       INNER JOIN Capspay.Eo_Eor_Employee ee WITH (Nolock) ON ee.eor_employee_id = t1.eor_employee_id
       INNER JOIN (SELECT     ig.client_id AS client_id,
