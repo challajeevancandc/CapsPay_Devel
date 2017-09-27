@@ -4949,6 +4949,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			} else {
 				crewTimecardData.isAllowPayBelowScale = me.crewTimecardData.isAllowPayBelowScale;
 			}
+			if ((me.crewTimecardData.timecardHeaderId == null || me.crewTimecardData.timecardHeaderId == 0) && me.crewTimecardData.projectEmployeeId == null) {
+				crewTimecardData.isAllowPayBelowScale = Helper.getCurrentProjectData().isAllowPayBelowScale;
+			}
 			crewTimecardData.isSickTimeAccrual = me.crewTimecardData.isSickTimeAccrual;
 			crewTimecardData.hourlyOTRate = crewTimecardData.scaleOtRate;
 			// timecard type
