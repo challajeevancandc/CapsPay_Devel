@@ -14,12 +14,13 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
-  DECLARE @V_Database_Name VARCHAR(100);
-  SET @V_Database_Name = (SELECT DB_NAME())
-  --SELECT @V_Database_Name
+      DECLARE @V_Database_Name VARCHAR(100);
 
+      SET @V_Database_Name = (SELECT DB_NAME())
 
-      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Id 
+      --SELECT @V_Database_Name
+      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
+        @P_Invoice_Group_Id
 
       DECLARE @V_Count INT;
       DECLARE @V_Days INT;
@@ -34,6 +35,7 @@ AS
                 t1.worked_hours AS workedHours,
                 t1.sick_time_applied_hours AS sickTimeAppliedHours,
                 t1.last_worked_date AS lastWorkedDate,
+                t1.first_worked_date AS firstWorkedDate,
                 t1.last_paid_date AS lastPaidDate,
                 t1.hire_date AS hireDate,
                 t1.rehire_date AS rehireDate,
@@ -96,7 +98,8 @@ AS
                    sick.rule_id,
                    empDetail.eoremployeeid,
                    empDetail.workedhours
-                   + empDetail.partialhours AS workedHours
+                   + empDetail.partialhours AS workedHours,
+			    empDetail.clientId
             INTO   #tmp_variables
             FROM   CapsPay.Sick_Time_Accrual_Rule sick
             JOIN   #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
@@ -106,6 +109,28 @@ AS
                    AND sick.is_deleted = 0
                    AND sick.is_active = 1
                    AND sick.effective_date <= GETDATE();
+
+            -- Carry On Rehire flag should cause the system to look at the Rehired Months field. 
+		  -- IF the employee does not work for that client again within the Rehired Days period, all sick time balances should be reset to 0 -- Rehire days 
+            DECLARE @V_Available_Hours BIT = 0
+
+            SET @V_Available_Hours = (SELECT CASE
+                                               WHEN COUNT(DISTINCT rhire.eor_employee_id) > 0 THEN
+                                                 1
+                                               ELSE
+                                                 0
+                                             END
+                                      FROM   #tmp_emp_weekly_work_details wrkDtls
+                                      JOIN   #tmp_variables tmp ON tmp.eoremployeeid = wrkDtls.eoremployeeid
+                                                                   AND tmp.clientid = wrkDtls.clientid --ADD clientId
+                                      JOIN   CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.rule_id = tmp.rule_id
+                                                                                        AND sickRule.is_deleted = 0
+                                                                                        AND sickRule.is_active = 1
+                                      JOIN   CapsPay.Eo_Eor_Employee_Client_Rehire rhire ON rhire.client_id = wrkDtls.clientid
+                                                                                            AND rhire.eor_employee_id = wrkDtls.eoremployeeid
+                                                                                            AND rhire.is_deleted = 0
+                                      WHERE  format(DATEADD(DAY, sickRule.rehired_days, rhire.rehire_date), 'yyyy-MM-dd') <= wrkDtls.firstworkeddate
+                                             AND sickRule.is_carry_on_rehire = 1)
 
             SELECT    sick.rule_id,
                       sick.city,
@@ -144,6 +169,8 @@ AS
                              AND (sick.is_carry_on_rehire = 0
                                    OR @V_Days >= sick.rehired_days) THEN
                           0
+                        WHEN @V_Available_Hours = 1 THEN
+                          tmp.calculated_sick_time
                         ELSE
                           empDetail.totalsicktimeavailable
                           + tmp.calculated_sick_time
@@ -162,7 +189,12 @@ AS
                       empDetail.lastpaiddate,
                       empDetail.employeeworkdays,
                       empDetail.workstate,
-                      empDetail.prevyearsicktimeavailable,
+                      CASE
+                        WHEN @V_Available_Hours = 1 THEN
+                          0
+                        ELSE
+                          empDetail.prevyearsicktimeavailable
+                      END AS prevyearsicktimeavailable,
                       empDetail.clientid
             INTO      #tmp_emp_sick_rule
             FROM      CapsPay.Sick_Time_Accrual_Rule sick
