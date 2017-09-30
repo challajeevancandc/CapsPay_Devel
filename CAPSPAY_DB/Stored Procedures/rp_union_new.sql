@@ -219,6 +219,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_work_dates') IS NOT NULL
         DROP TABLE #tmp_work_dates
 
+      IF OBJECT_ID('tempdb..#tmp_work_dates') IS NOT NULL
+        DROP TABLE #tmp_work_dates
+
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id
 
@@ -231,6 +234,27 @@ AS
       IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
         DROP TABLE #tmp_contract_id
 
+      IF OBJECT_ID('tempdb..#tmp_rownum_unc_max_effective_rg') IS NOT NULL
+        DROP TABLE #tmp_rownum_unc_max_effective_rg
+
+      IF OBJECT_ID('tempdb..#tmp_max_union_effective_date') IS NOT NULL
+        DROP TABLE #tmp_max_union_effective_date
+
+      IF OBJECT_ID('tempdb..#tmp_max_fringe_effective_date') IS NOT NULL
+        DROP TABLE #tmp_max_fringe_effective_date
+
+      IF OBJECT_ID('tempdb..#tmp_fringe_pension_hours') IS NOT NULL
+        DROP TABLE #tmp_fringe_pension_hours
+
+      IF OBJECT_ID('tempdb..#tmp_fringe_pension_gross') IS NOT NULL
+        DROP TABLE #tmp_fringe_pension_gross
+
+      IF OBJECT_ID('tempdb..#tmp_gross_results') IS NOT NULL
+        DROP TABLE #tmp_gross_results
+
+      IF OBJECT_ID('tempdb..#tmp_fringe_results') IS NOT NULL
+        DROP TABLE #tmp_fringe_results
+
       IF OBJECT_ID('tempdb..#tmp_work_state_id') IS NOT NULL
         DROP TABLE #tmp_work_state_id
 
@@ -239,6 +263,9 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_fringe_effective_date') IS NOT NULL
         DROP TABLE #tmp_fringe_effective_date
+
+      IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
+        DROP TABLE #tmp_inv_batches
 
       IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
         DROP TABLE #generic_gross_dates_stuff
@@ -258,8 +285,6 @@ AS
       IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
         DROP TABLE #tmp_ded
 
-      IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
-        DROP TABLE #tmp_inv_batches
 
       CREATE TABLE #tmp_client_id
         (
@@ -1912,7 +1937,90 @@ AS
         isnull(tcha.is_negative_adjustment, 0),
         max_fringe_effective_date.fringe_effective_date,
         frl.fr_fringe_line_id
-
+		/*
+	SELECT       invoice_num,
+                 batch_id,
+                 union_local_id,
+                 contract_id,
+                 eor_employee_id,
+                 Schedule_Occupation_Id,
+				 SUM(pension_gross) AS pension_gross,
+                 Is_Negative_Adjustment
+				 INTO       #tmp_fringe_pension_gross
+	FROM (
+      SELECT     CASE
+                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+                     inv.invoice_num
+                   ELSE
+                     NULL
+                 END AS invoice_num,
+                 CASE
+                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+                     invb.batch_id
+                   ELSE
+                     NULL
+                 END AS batch_id,
+                 un.union_local_id,
+                 cont.contract_id,
+                 ps.eor_employee_id AS eor_employee_id,
+                 tcf.schedule_occupation_id AS Schedule_Occupation_Id,tchk.timecard_header_id,
+				 MAX(iif(tcf.Multiplier_Code = 'Gross', tcf.fringe_quantity, NULL)) AS pension_gross,
+                 isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
+      FROM       #tmp_tch_keys tchk
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
+                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                        AND pb.is_deleted = 0
+      INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                           AND inv.is_deleted = 0
+      INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
+                                                AND ig.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                AND tcd.is_deleted = 0
+      INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
+                                          AND tcf.timecard_day_id = tcd.timecard_day_id
+                                          AND tcf.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                            AND ps.is_deleted = 0
+      INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = COALESCE(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                             AND sched_occ.is_deleted = 0
+      INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                              AND sched.is_deleted = 0
+      INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                      AND un_cont.is_deleted = 0
+      INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = un_cont.contract_id
+                                             AND cont.is_deleted = 0
+      INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+                                              AND un.is_deleted = 0
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                               AND tcha.is_deleted = 0
+	  LEFT JOIN  #tmp_inv_batches invb ON invb.invoice_num = inv.invoice_num
+      GROUP      BY
+        CASE
+          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+            inv.invoice_num
+          ELSE
+            NULL
+        END,
+        CASE
+          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
+            invb.batch_id
+          ELSE
+            NULL
+        END,
+        un.union_local_id,
+        cont.contract_id,
+        ps.eor_employee_id,tchk.timecard_header_id,
+        tcf.schedule_occupation_id,
+        isnull(tcha.is_negative_adjustment, 0)) AS a
+		GROUP BY invoice_num,
+                 batch_id,
+                 union_local_id,
+                 contract_id,
+                 eor_employee_id,
+                 Schedule_Occupation_Id,
+                 Is_Negative_Adjustment
+				 */
       ---------------------------------------------------------------------------------------
       CREATE TABLE #tmp_work_dates
         (
@@ -2384,20 +2492,23 @@ AS
                                AND isnull(d.fringe_effective_date, '') = isnull(gross.fringe_effective_date, '')
 
 
-		UPDATE #tmp_gross_results
-		SET    pay_amount = tf.fringe_quantity
+		UPDATE tcg
+		SET    pay_amount = IIF(ISNULL(tf.SCHWG_fringe_quantity,0)!=0,tf.SCHWG_fringe_quantity,IIF(ISNULL(tf.GROSS_fringe_quantity,0)!=0,tf.GROSS_fringe_quantity,ISNULL(Other_fringe_quantity,tcg.pay_amount)))
 		FROM   #tmp_gross_results tcg
-			   INNER JOIN (SELECT tcf.timecard_header_id,
-								  SUM(tcf.fringe_quantity) AS fringe_quantity,
-								  tcf.multiplier_code
+			   INNER JOIN (SELECT tcf.timecard_header_id,tcf.schedule_occupation_id,
+								  SUM(IIF(tcf.multiplier_code = 'SCHWG',tcf.fringe_quantity,NULL)) AS SCHWG_fringe_quantity,
+								  MAX(IIF(tcf.multiplier_code = 'GROSS',tcf.fringe_quantity,NULL)) AS GROSS_fringe_quantity,
+								  SUM(IIF(tcf.multiplier_code !='SCHWG' AND tcf.Multiplier_Code NOT LIKE 'GROSS%' AND 
+								  tcf.Calc_By NOT LIKE 'FLAT%',tcf.fringe_quantity,NULL)) AS Other_fringe_quantity/*,
+								  tcf.multiplier_code*/
 						   FROM   Capspay.Tc_Fringe tcf
-						   JOIN   #tmp_gross_results tcg ON tcg.timecard_header_id = tcf.timecard_header_id
+						   JOIN   (SELECT DISTINCT timecard_header_id FROM #tmp_gross_results) tcg ON tcg.timecard_header_id = tcf.timecard_header_id
 						   WHERE  tcf.is_deleted = 0
-								  AND tcf.multiplier_code = 'SCHWG'
+								  --AND tcf.multiplier_code IN ('SCHWG' ,'GROSS')
 						   GROUP  BY
-							tcf.timecard_header_id,
-							tcf.multiplier_code) tf ON tf.timecard_header_id = tcg.timecard_header_id
-		WHERE  tf.multiplier_code = 'SCHWG' 
+							tcf.timecard_header_id,tcf.schedule_occupation_id/*,
+							tcf.multiplier_code*/) tf ON tf.timecard_header_id = tcg.timecard_header_id AND tf.schedule_occupation_id = tcg.schedule_occupation_id
+		--WHERE  tf.multiplier_code IN ('SCHWG' ,'GROSS')
 
 
       SELECT     '02-feedtot' AS record_type,
@@ -2755,6 +2866,21 @@ AS
                                                           AND tcfp.union_local_id = tcg.union_local_id
       WHERE  tcfp.pension_hours IS NOT NULL
 
+/*	  
+      UPDATE #tmp_results
+      SET    pay_amount = tcfp.pension_gross
+      FROM   #tmp_results tcg
+             INNER JOIN #tmp_fringe_pension_gross tcfp ON tcfp.batch_id = tcg.batch_id
+                                                          AND tcfp.eor_employee_id = tcg.eor_employee_id
+                                                          AND tcfp.invoice_num = tcg.invoice_num
+                                                          AND tcfp.is_negative_adjustment = tcg.is_negative_adjustment
+                                                          AND tcfp.schedule_occupation_id = tcg.schedule_occupation_id
+                                                          AND tcfp.contract_id = tcg.contract_id
+                                                          AND tcfp.union_local_id = tcg.union_local_id
+      WHERE  ISNULL(tcfp.pension_gross,0)!=0 AND ISNULL(tcg.pay_amount,0)!=0
+	  AND ISNULL(tcfp.pension_gross,0)!=ISNULL(tcg.pay_amount,0)
+	  AND record_type = '01-empdtl'*/
+
       --work dates mapping
       UPDATE #tmp_results
       SET    work_dates = wd.returnval,
@@ -2892,6 +3018,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_work_dates') IS NOT NULL
         DROP TABLE #tmp_work_dates
 
+      IF OBJECT_ID('tempdb..#tmp_work_dates') IS NOT NULL
+        DROP TABLE #tmp_work_dates
+
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id
 
@@ -2904,6 +3033,27 @@ AS
       IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
         DROP TABLE #tmp_contract_id
 
+      IF OBJECT_ID('tempdb..#tmp_rownum_unc_max_effective_rg') IS NOT NULL
+        DROP TABLE #tmp_rownum_unc_max_effective_rg
+
+      IF OBJECT_ID('tempdb..#tmp_max_union_effective_date') IS NOT NULL
+        DROP TABLE #tmp_max_union_effective_date
+
+      IF OBJECT_ID('tempdb..#tmp_max_fringe_effective_date') IS NOT NULL
+        DROP TABLE #tmp_max_fringe_effective_date
+
+      IF OBJECT_ID('tempdb..#tmp_fringe_pension_hours') IS NOT NULL
+        DROP TABLE #tmp_fringe_pension_hours
+
+      IF OBJECT_ID('tempdb..#tmp_fringe_pension_gross') IS NOT NULL
+        DROP TABLE #tmp_fringe_pension_gross
+
+      IF OBJECT_ID('tempdb..#tmp_gross_results') IS NOT NULL
+        DROP TABLE #tmp_gross_results
+
+      IF OBJECT_ID('tempdb..#tmp_fringe_results') IS NOT NULL
+        DROP TABLE #tmp_fringe_results
+
       IF OBJECT_ID('tempdb..#tmp_work_state_id') IS NOT NULL
         DROP TABLE #tmp_work_state_id
 
@@ -2912,6 +3062,9 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_fringe_effective_date') IS NOT NULL
         DROP TABLE #tmp_fringe_effective_date
+
+      IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
+        DROP TABLE #tmp_inv_batches
 
       IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
         DROP TABLE #generic_gross_dates_stuff
@@ -2930,7 +3083,4 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
         DROP TABLE #tmp_ded
-
-      IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
-        DROP TABLE #tmp_inv_batches
   END 
