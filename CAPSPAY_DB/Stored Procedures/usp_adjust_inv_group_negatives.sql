@@ -59,7 +59,9 @@ AS
                  JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                  AND ps.is_deleted = 0
           WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-                 AND tcd.is_deleted = 0
+                 AND tcd.is_deleted = 0				 
+				 AND tcd.Is_One_Time_Deduction = 1
+				 AND tcd.Note LIKE '%System Generated%'
 
           --
           -- temp fix for HRC wiping out is_adjust_EOR and is_adjust_billing flags on PC
