@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		var formValues = sickTimeAccrualForm.getValues();
 		formValues.ruleName = copyRuleName;
 		formValues.sickTimeAccrualRuleId = null;
+		formValues.balanceCarryOverCap = me.lookupReference('balanceCarryOverCapField').getValue();
 		// code to copy record
 		if (me.lookupReference('sickTimeAccrualRulesForm').isValid()) {
 			me.showConfirmation('Confirm that you want to copy this row to "' + copyRuleName + '"?', 'Confirm', Helper.DUPLICATE_OPERATION, me.lookupReference('sickTimeAccrualRulesGrid'), sickTimeAccrualForm, formValues);
@@ -34,7 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		me.currentForm = me.lookupReference('sickTimeAccrualRulesForm');
 		me.currentGrid = me.lookupReference('sickTimeAccrualRulesGrid');
 		var formFieldValues = me.currentForm.getValues();
-		formFieldValues.balanceCarryOverCap = me.lookupReference('balanceCarryOverCapField').getValue();		
+		formFieldValues.balanceCarryOverCap = me.lookupReference('balanceCarryOverCapField').getValue();
 		if (formFieldValues.sickTimeAccrualRuleId != null && formFieldValues.sickTimeAccrualRuleId != '') { // update the record
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
