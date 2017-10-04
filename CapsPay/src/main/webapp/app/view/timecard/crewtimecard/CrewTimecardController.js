@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	isStartOfWeekChanged : 0,
 	isExternalUser : 0,
 	checkAllowPartial : 0,
+	isForeignTitle : null,
+	isForeignLocation : null,
 	
 	retainColumns: false,
 
@@ -5060,6 +5062,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						// timecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
 						timecardDay.locationId = workLocationRecord.get('locationId');
 						timecardDay.geocode = workLocationRecord.get('geocode');
+						if (me.crewTimecardData.employeeTypeName != 'W2' && me.crewTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
+							if (workLocationRecord.get('country') != 'US') {
+								me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
+							}
+						}
 					} else {
 						timecardDay.workState = "";
 						timecardDay.projectLocationId = "";
@@ -5076,6 +5083,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						timecardDay.occupationCode = jobTitleRecord.get('occupationCode');
 						timecardDay.occupationId = jobTitleRecord.get('occupationId');
 						timecardDay.jobTitle = jobTitleRecord.get('jobTitle');
+						if (me.crewTimecardData.employeeTypeName != 'W2' && me.crewTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
+							if (timecardDay.jobTitle.indexOf("FOREIGN") != -1) {
+								me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
+							}
+						}
 					} else {
 						timecardDay.occupationCode = "";
 						timecardDay.occupationId = "";
@@ -5326,18 +5338,37 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								errorList.push('Allow Partial Work should be Checked if No of days is less than Guaranteed Days');
 							}
 						}
+						if (me.isForeignLocation != null) {
+							errorList.push(me.isForeignLocation);
+							me.isForeignLocation = null;
+						}
+						if (me.isForeignTitle != null) {
+							errorList.push(me.isForeignTitle);
+							me.isForeignTitle = null;
+						}
 						me.errorList = errorList;
 						me.showErrors(errorList);
 						// Helper.showMessage('Error', responseObj.errorMessage, null, Ext.MessageBox.ERROR);
 						if (responseObj.isRequiredHireLocation == 1) {
 							me.lookupReference('hireLocationCombo').show();
 						}
+					} else if (responseObj.messageList.length == 0) {
+						if (me.isForeignLocation != null) {
+							errorList.push(me.isForeignLocation);
+							me.isForeignLocation = null;
+						}
+						if (me.isForeignTitle != null) {
+							errorList.push(me.isForeignTitle);
+							me.isForeignTitle = null;
+						}
+						me.errorList = errorList;
+						me.showErrors(errorList);
 					} else {
 						if (!Helper.isCommercialClient()) {
 							me.checkNoOfDayValidation(responseObj);
 						}
 					}
-
+					
 					if (responseObj.isSucces == 1) {
 						// set compute flag to auto refresh timecard screen
 						Helper.setComputeFlag(true);
@@ -6468,13 +6499,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (me.crewTimecardData.employeeTypeName != 'W2' && me.crewTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
 				var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 				if (me.lookupReference('workLocationCombo').getSelectedRecord().get('country') != 'US') {
-					Helper.showMessage("Error", 'NRA Employees with Foreign Location is not allowed');
-					me.lookupReference('workLocationCombo').focus();
-					return false;
-				} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
-					Helper.showMessage("Error", 'NRA Employees with Foreign Title is not allowed');
-					me.lookupReference('jobTitleCombo').focus();
-					return false;
+					me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
+				}
+				if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
+					me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
 				}
 			}
 

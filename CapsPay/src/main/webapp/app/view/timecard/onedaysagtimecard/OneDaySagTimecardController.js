@@ -17,6 +17,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	expenseList : [],
 	tempDeductionList : [],
 	requestType : null,
+	isForeignTitle : null,
+	isForeignLocation : null,
 
 	initViewModel : function(viewModel) {
 		var me = this;
@@ -268,6 +270,25 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						isMsgBoxHidden = true;
 						for (var i = 0; i < responseObj.messageList.length; i++ ) {
 							errorList.push(responseObj.messageList[i].message);
+						}
+						if (me.isForeignLocation != null) {
+							errorList.push(me.isForeignLocation);
+							me.isForeignLocation = null;
+						}
+						if (me.isForeignTitle != null) {
+							errorList.push(me.isForeignTitle);
+							me.isForeignTitle = null;
+						}
+						me.errorList = errorList;
+						me.showErrors(errorList);
+					} else if (responseObj.messageList.length == 0) {
+						if (me.isForeignLocation != null) {
+							errorList.push(me.isForeignLocation);
+							me.isForeignLocation = null;
+						}
+						if (me.isForeignTitle != null) {
+							errorList.push(me.isForeignTitle);
+							me.isForeignTitle = null;
 						}
 						me.errorList = errorList;
 						me.showErrors(errorList);
@@ -1305,12 +1326,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		if (me.sagTimecardData.employeeTypeName != 'W2' && me.sagTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
 			var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 			if (me.sagTimecardData.workCountry != 'US') {
-				Helper.showMessage("Error", 'NRA Employees with Foreign Location is not allowed');
-				return false;
-			} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
-				Helper.showMessage("Error", 'NRA Employees with Foreign Title is not allowed');
-				me.lookupReference('jobTitleCombo').focus();
-				return false;
+				me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
+			}
+			if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
+				me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
 			}
 		}
 
