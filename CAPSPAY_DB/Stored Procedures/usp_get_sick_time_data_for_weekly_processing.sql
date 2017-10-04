@@ -1,10 +1,10 @@
-SET Ansi_nulls ON
+SET ANSI_NULLS ON;
 
-Go
+GO
 
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON;
 
-Go
+GO
 
 -- =============================================
 -- Author:		Patil
@@ -14,8 +14,46 @@ Go
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
+      IF ISNULL(@P_Invoice_Group_Id, 0) = 0
+        SET @P_Invoice_Group_Id = NULL
+
+      DECLARE @paysheet TABLE
+        (
+           pay_sheet_id     BIGINT,
+           eor_employee_id  BIGINT,
+           pay_date         DATE,
+           invoice_group_id BIGINT,
+           eor_id           TINYINT
+        );
+
+      INSERT INTO @paysheet
+      SELECT     ps.pay_sheet_id,
+                 ps.eor_employee_id,
+                 ps.pay_date,
+                 ps.invoice_group_id,
+                 invg.eor_id
+      FROM       CapsPay.Ps_Pay_Sheet ps
+      INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+                                                  AND invg.is_deleted = 0
+      WHERE      (@P_Invoice_Group_Id IS NULL
+                  AND ps.pay_date BETWEEN FORMAT(GETDATE() - 7, 'yyyy-MM-dd') AND FORMAT(GETDATE(), 'yyyy-MM-dd'))
+                 AND ps.is_deleted = 0
+                 AND invg.is_sent_to_accounting = 1
+      UNION ALL
+      SELECT     ps.pay_sheet_id,
+                 ps.eor_employee_id,
+                 ps.pay_date,
+                 ps.invoice_group_id,
+                 invg.eor_id
+      FROM       CapsPay.Ps_Pay_Sheet ps
+      INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+                                                  AND invg.is_deleted = 0
+      WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+                 AND ps.is_deleted = 0
+                 AND invg.is_sent_to_accounting = 1;
+
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
-        DROP TABLE #zz_hourly_cards_list
+        DROP TABLE #zz_hourly_cards_list;
 
       SELECT     tcg.timecard_header_id,
                  tch.batch_id,
@@ -49,41 +87,34 @@ AS
                  tch.timecard_type_id,
                  1 AS is_worked_hours -- , pcg.* 
       INTO       #zz_hourly_cards_list
-      FROM       Capspay.Tc_Timecard_Gross tcg WITH (Nolock)
-      INNER JOIN Capspay.Tc_Timecard_Header tch WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+      FROM       @paysheet sheet
+      INNER JOIN Capspay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
+                                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                  AND tcg.is_deleted = 0
       INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN Capspay.Cl_Project cpl ON cpl.project_id = pb.project_id
                                            AND cpl.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet sheet WITH (Nolock) ON sheet.pay_sheet_id = tch.pay_sheet_id
-      INNER JOIN Capspay.Pr_Invoice_Group ig WITH (Nolock) ON ig.invoice_group_id = sheet.invoice_group_id
       INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
                                                     AND epe.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.project_id = epe.project_id
-                                                                  AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
-      INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
-      INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
-      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
-      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH (Nolock) ON map.state = loc.state
-                                                                              AND loc.zip BETWEEN map.zip_from AND map.zip_to
-                                                                              AND tcg.work_start_date >= map.effective_date
+      INNER JOIN Capspay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = epe.project_id
+                                                                    AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+                                                                    AND loc.is_deleted = 0
+      INNER JOIN Capspay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
+                                                           AND pt.is_deleted = 0
+      INNER JOIN Capspay.Em_Occupation eo WITH ( NOLOCK ) ON eo.occupation_id = tch.occupation_id
+                                                             AND eo.is_deleted = 0
+      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
+      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+                                                                                AND loc.zip BETWEEN map.zip_from AND map.zip_to
+                                                                                AND tcg.work_start_date >= map.effective_date
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
                                                             AND tcg.work_start_date >= sickRule.effective_date
                                                             AND sickRule.city = COALESCE(map.city, '')
-      WHERE      tcg.is_deleted = 0
-                 AND tch.is_deleted = 0
-                 AND sheet.is_deleted = 0
-                 AND ig.is_deleted = 0
-                 AND loc.is_deleted = 0
-                 AND pt.is_deleted = 0
-                 --AND ig.is_sent_to_accounting = 1
-                 AND pt.is_sicktime_accrual = 1
+      WHERE      pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
-                 AND (
-			  --(@P_Invoice_Group_Id IS NULL AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
-     --                  OR 
-				   IG.invoice_group_id = @P_Invoice_Group_Id)
                  AND tch.timecard_type_id != 5
                  AND YEAR(tcg.work_start_date) = 2017
                  AND loc.state IN (SELECT DISTINCT
@@ -113,42 +144,37 @@ AS
                  sheet.pay_date,
                  tch.timecard_type_id,
                  1 AS is_worked_hours
-      FROM       Capspay.Tc_Timecard_Gross tcg WITH (Nolock)
-      INNER JOIN Capspay.Tc_Timecard_Header tch WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+      FROM       @paysheet sheet
+      INNER JOIN Capspay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
+                                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                  AND tcg.is_deleted = 0
+                                                                  AND YEAR(tcg.work_start_date) = 2017
       INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN Capspay.Cl_Project cpl ON cpl.project_id = pb.project_id
                                            AND cpl.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet sheet WITH (Nolock) ON sheet.pay_sheet_id = tch.pay_sheet_id
-      INNER JOIN Capspay.Pr_Invoice_Group ig WITH (Nolock) ON ig.invoice_group_id = sheet.invoice_group_id
       INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
                                                     AND epe.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.project_id = epe.project_id
-                                                                  AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
-      INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
-      INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
-      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
-      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH (Nolock) ON map.state = loc.state
-                                                                              AND loc.zip BETWEEN map.zip_from AND map.zip_to
-                                                                              AND tcg.work_start_date >= map.effective_date
+      INNER JOIN Capspay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = epe.project_id
+                                                                    AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+                                                                    AND loc.is_deleted = 0
+      INNER JOIN Capspay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
+                                                           AND pt.is_deleted = 0
+      INNER JOIN Capspay.Em_Occupation eo WITH ( NOLOCK ) ON eo.occupation_id = tch.occupation_id
+                                                             AND eo.is_deleted = 0
+      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
+                                                                       AND hso.is_deleted = 0
+      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+                                                                                AND loc.zip BETWEEN map.zip_from AND map.zip_to
+                                                                                AND tcg.work_start_date >= map.effective_date
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
                                                             AND tcg.work_start_date >= sickRule.effective_date
                                                             AND sickRule.city = COALESCE(map.city, '')
-      WHERE      tcg.is_deleted = 0
-                 AND tch.is_deleted = 0
-                 AND sheet.is_deleted = 0
-                 AND ig.is_deleted = 0
-                 AND loc.is_deleted = 0
-                 AND pt.is_deleted = 0
-                 --AND ig.is_sent_to_accounting = 1
-                 AND tch.timecard_type_id = 5
+      WHERE      tch.timecard_type_id = 5
                  AND pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
-                 AND (
-			  --(@P_Invoice_Group_Id IS NULL AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
-     --                  OR 
-				   IG.invoice_group_id = @P_Invoice_Group_Id)
                  AND YEAR(tcg.work_start_date) = 2017
                  AND loc.state IN (SELECT DISTINCT
                                           state
@@ -171,13 +197,13 @@ AS
                  tcg.actual_work_hours,
                  CASE
                    WHEN hso.description NOT LIKE '%EXEMPT%'
-                        AND ig.eor_id = 1 THEN
+                        AND sheet.eor_id = 1 THEN
                      tcg.g_hours
                    WHEN ((tcg.g_hours = 1
                            OR tcg.g_hours = -1
                            OR tcg.g_hours = 0.50
                            OR tcg.g_hours = -0.50)
-                         AND (ig.eor_id = 3
+                         AND (sheet.eor_id = 3
                                OR hso.description LIKE '%EXEMPT%')) THEN
                      tcg.g_hours * 8 * (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
                                         + 1)
@@ -193,40 +219,35 @@ AS
                  sheet.pay_date,
                  tch.timecard_type_id,
                  0 AS is_worked_hours
-      FROM       Capspay.Tc_Timecard_Gross tcg WITH (Nolock)
-      INNER JOIN Capspay.Tc_Timecard_Header tch WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+      FROM       @paysheet sheet
+      INNER JOIN Capspay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
+                                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                  AND tcg.is_deleted = 0
       INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN Capspay.Cl_Project cpl ON cpl.project_id = pb.project_id
                                            AND cpl.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet sheet WITH (Nolock) ON sheet.pay_sheet_id = tch.pay_sheet_id
-      INNER JOIN Capspay.Pr_Invoice_Group ig WITH (Nolock) ON ig.invoice_group_id = sheet.invoice_group_id
       INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
                                                     AND epe.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project_Location loc WITH (Nolock) ON loc.project_id = epe.project_id
-                                                                  AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
-      INNER JOIN Capspay.Pr_Pay_Type pt WITH (Nolock) ON pt.pay_type_id = tcg.pay_type_id
-      INNER JOIN Capspay.Em_Occupation eo WITH (Nolock) ON eo.occupation_id = tch.occupation_id
-      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH (Nolock) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
-      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH (Nolock) ON map.state = loc.state
-                                                                              AND loc.zip BETWEEN map.zip_from AND map.zip_to
-                                                                              AND tcg.work_start_date >= map.effective_date
+      INNER JOIN Capspay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = epe.project_id
+                                                                    AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+                                                                    AND loc.is_deleted = 0
+      INNER JOIN Capspay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
+                                                           AND pt.is_deleted = 0
+      INNER JOIN Capspay.Em_Occupation eo WITH ( NOLOCK ) ON eo.occupation_id = tch.occupation_id
+                                                             AND eo.is_deleted = 0
+      INNER JOIN Capspay.Hg_Schedule_Occupation hso WITH ( NOLOCK ) ON hso.schedule_occupation_id = COALESCE(tcg.schedule_occupation_id, eo.schedule_occupation_id)
+                                                                       AND hso.is_deleted = 0
+      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
+                                                                                AND loc.zip BETWEEN map.zip_from AND map.zip_to
+                                                                                AND tcg.work_start_date >= map.effective_date
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
                                                             AND tcg.work_start_date >= sickRule.effective_date
                                                             AND sickRule.city = COALESCE(map.city, '')
-      WHERE      tcg.is_deleted = 0
-                 AND tch.is_deleted = 0
-                 AND sheet.is_deleted = 0
-                 AND ig.is_deleted = 0
-                 AND loc.is_deleted = 0
-                 AND pt.is_deleted = 0
-                 --AND ig.is_sent_to_accounting = 1
+      WHERE      pt.pay_type IN ('SICK', '91', '432', '328', '004')
                  AND cpl.is_sick_time_accrual = 1
-                 AND (
-			  --(@P_Invoice_Group_Id IS NULL AND sheet.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd'))
-     --                  OR 
-				   IG.invoice_group_id = @P_Invoice_Group_Id)
                  AND YEAR(tcg.work_start_date) = 2017
                  AND loc.state IN (SELECT DISTINCT
                                           state
@@ -240,9 +261,8 @@ AS
       WHERE  work_state = 'CA'
              AND client_id = 10057;
 
-      --- SELECT SUM(worked_hours) FROM #zz_hourly_cards_list
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
-        DROP TABLE #zz_hourly_cards_list_final
+        DROP TABLE #zz_hourly_cards_list_final;
 
       SELECT     client_id,
                  eor_employee_id,
@@ -277,7 +297,7 @@ AS
         t1.city;
 
       IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
-        DROP TABLE #employee_work_days
+        DROP TABLE #employee_work_days;
 
       SELECT     ig.client_id AS client_id,
                  sheet.eor_employee_id AS eor_employee_id,
@@ -286,23 +306,23 @@ AS
                  tcg.work_state,
                  tcg.work_start_date,
                  tcg.work_end_date,
-                 DATEDIFF(Day, tcg.work_start_date, tcg.work_end_date)
+                 DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
                  + 1 AS numberOfWorkDays
       INTO       #employee_work_days
-      FROM       Capspay.Ps_Pay_Sheet sheet WITH (Nolock)
+      FROM       Capspay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
       INNER JOIN #zz_hourly_cards_list_final t1 ON t1.eor_employee_id = sheet.eor_employee_id
-      INNER JOIN Capspay.Pr_Invoice_Group ig WITH (Nolock) ON ig.invoice_group_id = sheet.invoice_group_id
+      INNER JOIN Capspay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
       INNER JOIN (SELECT DISTINCT
                          client_id,
                          work_state
                   FROM   #zz_hourly_cards_list_final) tf1 ON tf1.client_id = ig.client_id
-      INNER JOIN Capspay.Tc_Timecard_Header tch WITH (Nolock) ON tch.pay_sheet_id = sheet.pay_sheet_id
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg WITH (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN Capspay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
+      INNER JOIN Capspay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
       WHERE      sheet.is_deleted = 0
                  AND ig.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND tcg.is_deleted = 0
-                 --AND ig.is_sent_to_accounting = 1
+                 AND ig.is_sent_to_accounting = 1
                  AND sheet.pay_date >= '2014-01-01'
                  AND tcg.work_start_date >= '2014-01-01'
       GROUP      BY
@@ -314,22 +334,22 @@ AS
         tcg.work_end_date,
         tcg.work_state;
 
-      INSERT INTO Capspay.Sick_Time_Accrual_Caps_Weekly_Data
-                  (client_id,
-                   eor_employee_id,
-                   work_state,
-                   city,
-                   worked_hours,
-                   sick_time_applied_hours,
-                   last_worked_date,
-                   hire_date,
-                   rehire_date,
-                   last_paid_date,
-                   client_employee_count,
-                   employee_work_days,
-                   last_run_date,
-                   is_processed,
-			    First_Worked_Date)
+      --INSERT INTO Capspay.Sick_Time_Accrual_Caps_Weekly_Data
+      --            (client_id,
+      --             eor_employee_id,
+      --             work_state,
+      --             city,
+      --             worked_hours,
+      --             sick_time_applied_hours,
+      --             last_worked_date,
+      --             hire_date,
+      --             rehire_date,
+      --             last_paid_date,
+      --             client_employee_count,
+      --             employee_work_days,
+      --             last_run_date,
+      --             is_processed,
+      --             first_worked_date)
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
@@ -342,15 +362,15 @@ AS
                  t1.pay_date,
                  t2.number_of_employees,
                  COALESCE(t3.numberofworkdays, 0) AS numberOfWorkDays,
-                 format(GETDATE(), 'yyyy-MM-dd'),
+                 FORMAT(GETDATE(), 'yyyy-MM-dd'),
                  0 AS is_processed,
-			  t1.work_start_date
+                 t1.work_start_date
       FROM       #zz_hourly_cards_list_final t1
-      INNER JOIN Capspay.Eo_Eor_Employee ee WITH (Nolock) ON ee.eor_employee_id = t1.eor_employee_id
+      INNER JOIN Capspay.Eo_Eor_Employee ee WITH ( NOLOCK ) ON ee.eor_employee_id = t1.eor_employee_id
       INNER JOIN (SELECT     ig.client_id AS client_id,
                              COUNT(DISTINCT sheet.eor_employee_id) number_of_employees
                   FROM       Capspay.Ps_Pay_Sheet sheet
-                  INNER JOIN Capspay.Pr_Invoice_Group ig WITH (Nolock) ON ig.invoice_group_id = sheet.invoice_group_id
+                  INNER JOIN Capspay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
                   WHERE      sheet.is_deleted = 0
                              AND ig.is_deleted = 0
                              AND sheet.pay_date >= '2014-01-01'
@@ -368,6 +388,6 @@ AS
                                      AND t3.eor_employee_id = t1.eor_employee_id
                                      AND t1.work_state = t3.work_state
       WHERE      ee.is_deleted = 0;
-  END
+  END;
 
 GO 
