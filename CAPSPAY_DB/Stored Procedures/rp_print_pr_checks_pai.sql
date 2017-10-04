@@ -2889,11 +2889,40 @@ SET    check_stub_notes = concat(CASE
                                                       END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
                                     ELSE
                                       CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))
-                                  END);
+                                  END)
+      WHERE  ISNULL(split_payments_flag, 0) = 0;
 
+      UPDATE T
+      SET    T.check_page = tp.check_page,
+             T.check_pages_total = tp.check_pages_total
+      FROM   #tworking t
+             JOIN (SELECT idtable,
+                          ROW_NUMBER()
+                            OVER (
+                              PARTITION BY idclient, eor_employee_id, pay_sheet_id
+                              ORDER BY ps_payment_id ) AS check_page,
+                          (CASE
+                             WHEN (CEILING(ROUND(((CASE
+                                                     WHEN @P_Is_Features_Checks = 1 THEN
+                                                       @V_Earnings_Rows_Per_Page
+                                                     ELSE
+                                                       earnings_rows
+                                                   END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) THEN
+                               CEILING(ROUND(((CASE
+                                                 WHEN @P_Is_Features_Checks = 1 THEN
+                                                   @V_Earnings_Rows_Per_Page
+                                                 ELSE
+                                                   earnings_rows
+                                               END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
+                             ELSE
+                               CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))
+                           END) AS check_pages_total
+                   FROM   #tworking
+                   WHERE  ISNULL(split_payments_flag, 0) = 1) AS tp ON tp.idtable = t.idtable
+      WHERE  ISNULL(split_payments_flag, 0) = 1;
       -- Generate extra check pages
       SET @V_Max_Counter = (SELECT MAX(check_pages_total)
-                            FROM   #tworking);
+                            FROM   #tworking WHERE  split_payments_flag = 0);
       SET @V_Counter = 2;
 
       SELECT *
