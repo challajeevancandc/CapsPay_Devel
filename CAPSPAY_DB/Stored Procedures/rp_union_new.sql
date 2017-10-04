@@ -698,7 +698,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-							  AND (Tcg.Is_vacationable = 0 OR ISNULL(tcg.Pay_Type_Code, '') != 'FR-VAC')AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
+							  AND (Tcg.Is_vacationable = 0 OR tcg.Pay_Type_Code = 'FR-VAC')AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1248,7 +1248,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-				              AND (Tcg.Is_vacationable = 0 OR ISNULL(tcg.Pay_Type_Code, '') != 'FR-VAC') 
+				              AND (Tcg.Is_vacationable = 0 OR tcg.Pay_Type_Code = 'FR-VAC') 
 							  AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
