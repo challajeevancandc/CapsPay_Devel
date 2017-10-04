@@ -22,6 +22,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	rateUnits : '',
 	isNegativeTimeCard : false,
 	isOverride : false,
+	isForeignTitle : null,
+	isForeignLocation : null,
 
 	renderColor : function() {
 		var me = this;
@@ -1248,19 +1250,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('payTypeTxtField').focus();
 			return false;
 		}
-		var employeeTypeField = me.lookupReference('employeeTypeField').getValue();
-		if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
-			var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
-			if (me.lookupReference('workLocationCombo').getSelectedRecord().get('country') != 'US') {
-				Helper.showMessage("Error", 'NRA Employees with Foreign Location is not allowed');
-				me.lookupReference('workLocationCombo').focus();
-				return false;
-			} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
-				Helper.showMessage("Error", 'NRA Employees with Foreign Title is not allowed');
-				me.lookupReference('jobTitleCombo').focus();
-				return false;
-			}
-		}
+		
 		if (trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
 			return me.checkRequiredTrackingKey(trackingKeyRecord.tk1Name, me.lookupReference('tk1Name'));
 		}
@@ -1290,6 +1280,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		if (trackingKeyRecord.tk10Req != null && trackingKeyRecord.tk10Req == 1 && Ext.isEmpty(me.lookupReference('tk10Name').getValue())) {
 			return me.checkRequiredTrackingKey(trackingKeyRecord.tk10Name, me.lookupReference('tk10Name'));
+		}
+		var employeeTypeField = me.lookupReference('employeeTypeField').getValue();
+		if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
+			var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
+			if (me.lookupReference('workLocationCombo').getSelectedRecord().get('country') != 'US') {
+				Helper.showMessage("Warning", 'NRA Employees with Foreign Location is not allowed');
+				me.lookupReference('workLocationCombo').focus();
+			} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
+				Helper.showMessage("Warning", 'NRA Employees with Foreign Title is not allowed');
+				me.lookupReference('jobTitleCombo').focus();
+			}
 		}
 		return true;
 	},
@@ -1367,7 +1368,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('expenseLocationField').setValue('');
 	},
 	setDefaultValues : function(isUpdateClick, isSaveAsNewClick) {
-		Helper.showProgressWin('Loading...', 'Please wait...');
+//		Helper.showProgressWin('Loading...', 'Please wait...');
 		// write code here to populate the default values
 		var me = this;
 		if (me.isOpen()) {
@@ -1386,7 +1387,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			}
 		}
 		me.createDynamicTabIndexes(true); // setDefaultValues
-		Ext.MessageBox.hide();
+//		Ext.MessageBox.hide();
 	},
 	onSaveHourCardBtnClick : function() {
 		var me = this;
@@ -1453,11 +1454,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
 					
 					if (hourcardGross.workCountry != 'US') {
-						Helper.showMessage("Error", 'NRA Employees with Foreign Location is not allowed');
-						return false;
-					} else if ((hourcardGross.occupationDescription != null && hourcardGross.occupationDescription.indexOf("FOREIGN") != -1)) {
-						Helper.showMessage("Error", 'NRA Employees with Foreign Title is not allowed');
-						return false;
+						me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
+					}
+					if ((hourcardGross.occupationDescription != null && hourcardGross.occupationDescription.indexOf("FOREIGN") != -1)) {
+						me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
 					}
 				}
 			}
@@ -1515,6 +1515,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
 						if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
 							errorList.push(hourcardDetail.message);
+							if (me.isForeignLocation != null) {
+								errorList.push(me.isForeignLocation);
+								me.isForeignLocation = null;
+							}
+							if (me.isForeignTitle != null) {
+								errorList.push(me.isForeignTitle);
+								me.isForeignTitle = null;
+							}
+							me.showErrors(errorList);
+						} else if (me.keepHourcardGrossList == true) {
+							if (me.isForeignLocation != null) {
+								errorList.push(me.isForeignLocation);
+								me.isForeignLocation = null;
+							}
+							if (me.isForeignTitle != null) {
+								errorList.push(me.isForeignTitle);
+								me.isForeignTitle = null;
+							}
 							me.showErrors(errorList);
 						}
 						if (hourcardDetail.fringeStatus == 'fringeError') {
