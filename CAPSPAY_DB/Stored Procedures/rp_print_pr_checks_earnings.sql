@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 
 GO
 
-ALTER PROCEDURE [CapsPay].[rp_print_pr_checks_earnings] @P_Pay_Sheet_Id              BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_earnings] @P_Pay_Sheet_Id              BIGINT,
                                                          @P_Is_Separate_Expense_Check BIT,
                                                          @P_Void_Status               INT,
                                                          @P_Return_Rows               BIGINT,
@@ -294,7 +294,7 @@ AS
                  Tcg.Work_end_date,
                  Tcg.Union_id AS Union_number,
                  Loc.Loc_code AS Work_state,
-				 Loc.City AS City,
+				 szip.City AS City,
                  CONCAT(RTRIM(Tcg.Occ_desc), '-', Pt.Description) AS Earnings_description,
                  '' AS Tk1_name,
                  '' AS Tk1_val,
@@ -325,7 +325,9 @@ AS
                                            AND Pt.Is_deleted = 0
       LEFT JOIN  Capspay.Su_tracking_key_set tk_set ON Tk_set.Tracking_key_set_id = Cl.Tracking_key_set_id
                                                        AND Tk_set.Is_deleted = 0
-      LEFT JOIN  Capspay.Su_location loc ON Tcg.Location_id = Loc.Location_id
+      LEFT JOIN  Capspay.Su_location loc ON Tcg.Location_id = Loc.Location_id AND loc.Is_Deleted=0
+	  LEFT JOIN CapsPay.Cl_Project_Location ploc ON ploc.Project_Id=ig.Project_Id AND ploc.Location_Id = loc.Location_Id AND ploc.Is_Deleted=0
+	  LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping szip ON szip.State = ploc.State AND ploc.Zip BETWEEN szip.zip_from AND szip.zip_to
       LEFT JOIN  Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id = Tcg.Timecard_header_id
       WHERE      (@P_Pay_Sheet_Id = Tcg.Pay_sheet_id)
                  AND (@P_Void_Status IS NULL
@@ -337,7 +339,6 @@ AS
                        OR (@P_Is_Separate_Expense_Check = 0
                            AND NOT (Tcg.Is_expense = 1
                                     AND Tcg.Is_taxable = 0)))
-UPDATE #tworking SET City='LOS ANGELES' WHERE Work_state='CA-LAC'
       IF EXISTS(SELECT 1
                 FROM   #tworking
                 WHERE  Client_check_stub_detail = 'dailycc')
@@ -397,13 +398,13 @@ UPDATE #tworking SET City='LOS ANGELES' WHERE Work_state='CA-LAC'
              Hours = IIF(Work_state = 'CA'
                          AND Hours > 48, 48, Hours);
     
-		DELETE #taccrual
-		WHERE  City != ( SELECT T.Tcity FROM ((SELECT MAX(Hours) AS Hours,City AS Tcity
-						 FROM   #taccrual
-						 WHERE  Work_state IS NOT NULL AND City NOT IN (SELECT DISTINCT City FROM #tworking WHERE City IS NOT NULL)
-						 GROUP  BY
-						  Work_state,
-						  City))t)
+		--DELETE #taccrual
+		--WHERE  City != ( SELECT T.Tcity FROM ((SELECT MAX(Hours) AS Hours,City AS Tcity
+		--				 FROM   #taccrual
+		--				 WHERE  Work_state IS NOT NULL AND City NOT IN (SELECT DISTINCT City FROM #tworking WHERE City IS NOT NULL)
+		--				 GROUP  BY
+		--				  Work_state,
+		--				  City))t)
 
 
       IF EXISTS(SELECT 1
@@ -450,6 +451,10 @@ UPDATE #tworking SET City='LOS ANGELES' WHERE Work_state='CA-LAC'
                                       AND A1.Row_num = A2.Row_num - 1
       LEFT OUTER JOIN #taccrual a3 ON A1.Table_id = A3.Table_id - 2
                                       AND A1.Row_num = A3.Row_num - 2
+	  LEFT OUTER JOIN #taccrual a4 ON A1.Table_id = A4.Table_id - 3
+                                      AND A1.Row_num = A4.Row_num - 3
+	  LEFT OUTER JOIN #taccrual a5 ON A1.Table_id = A5.Table_id - 4
+                                      AND A1.Row_num = A5.Row_num - 4
       WHERE           A1.Row_num = 1;
 
       SET @V_Check_Page = CASE
@@ -468,13 +473,13 @@ UPDATE #tworking SET City='LOS ANGELES' WHERE Work_state='CA-LAC'
       SET @V_Offset = (@V_Check_Page - 1) * @V_Return_Rows;
 
    	UPDATE #tworking
-   	SET    Work_state1 = (SELECT Work_state1
+   	SET    Work_state1 = (SELECT TOP 1 Work_state1
    						  FROM   #tworking
    						  WHERE  Work_state1 IS NOT NULL),
-   		   Work_state2 = (SELECT Work_state2
+   		   Work_state2 = (SELECT TOP 1 Work_state2
    						  FROM   #tworking
    						  WHERE  Work_state2 IS NOT NULL),
-   		   Work_state3 = (SELECT Work_state3
+   		   Work_state3 = (SELECT TOP 1 Work_state3
    						  FROM   #tworking
    						  WHERE  Work_state3 IS NOT NULL)
    	WHERE  Pay_date IS NOT NULL
