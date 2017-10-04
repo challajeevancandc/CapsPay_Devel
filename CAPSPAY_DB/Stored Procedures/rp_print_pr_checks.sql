@@ -17,7 +17,8 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                 @P_Order_By              VARCHAR(50),
                                                 @P_Show_Dd_Details       BIT,
                                                 @P_Is_Check_Stub         BIT = 0,
-                                                @P_Is_Features_Checks    SMALLINT = 0
+                                                @P_Is_Features_Checks    SMALLINT = 0,
+											    @P_Is_Bmp                BIT = 0 
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -2177,7 +2178,7 @@ AS
                                    WHERE  t2.pay_sheet_id = ISNULL(t1.pay_sheet_reprint_id, t1.pay_sheet_id)
                                           AND t2.payment_type = 'D'
                                           AND t2.void_status = 0
-                                   FOR XML PATH(''), TYPE).Value('.', 'VARCHAR(MAX)'), 1, 0, '') AS split
+                                   FOR XML PATH(''), TYPE).value('.', 'VARCHAR(MAX)'), 1, 0, '') AS split
                      FROM   #tworkingclone2 t1
                      WHERE  t1.payment_type = 'D'
                             AND void_status = 0
@@ -2896,9 +2897,11 @@ AS
       WHERE  ISNULL(split_payments_flag, 0) = 1;
 
       -- Generate extra check pages
-      SET @V_Max_Counter = (SELECT MAX(check_pages_total)
+      SET @V_Max_Counter = IIF(@P_Is_Bmp = 0, (SELECT MAX(check_pages_total)
                             FROM   #tworking
-                            WHERE  split_payments_flag = 0);
+                            WHERE  split_payments_flag = 0),(SELECT MAX(check_pages_total)
+                            FROM   #tworking));
+	  
       SET @V_Counter = 2;
 
       SELECT *
