@@ -13,6 +13,8 @@ GO
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Id BIGINT
 AS
+    SET NOCOUNT ON
+
   BEGIN
       DECLARE @V_Database_Name VARCHAR(100);
 
@@ -49,7 +51,7 @@ AS
                 COALESCE(t2.prev_year_sick_time_available, 0) AS prevYearSickTimeAvailable,
                 COALESCE(t2.partial_hours, 0) AS partialHours,
                 COALESCE(t4.max_accrual_per_year, t3.max_accrual_per_year, 0) AS clientmax_accrual_per_year,
-                row_number()
+                ROW_NUMBER()
                   OVER (
                     ORDER BY t1.eor_employee_id, t1.client_id) AS rowNumber
       INTO      #tmp_emp_weekly_work_details
@@ -74,15 +76,13 @@ AS
       ORDER     BY
         t1.eor_employee_id;
 
-      SET @V_Count = (SELECT MAX(rownumber)
+      SET @V_Count = (SELECT COUNT(DISTINCT eoremployeeid)
                       FROM   #tmp_emp_weekly_work_details)
 
       -- Iterate each employee and Apply Sick time Rules
       WHILE (@V_Count > 0)
         BEGIN
-            SELECT @V_Count
-
-            SET @V_Days = (SELECT 0
+            SET @V_Days = (SELECT COUNT(*)
                            FROM   #tmp_emp_weekly_work_details)
 
             SELECT FLOOR(((empDetail.workedhours
@@ -99,7 +99,7 @@ AS
                    empDetail.eoremployeeid,
                    empDetail.workedhours
                    + empDetail.partialhours AS workedHours,
-			    empDetail.clientId
+                   empDetail.clientid
             INTO   #tmp_variables
             FROM   CapsPay.Sick_Time_Accrual_Rule sick
             JOIN   #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
@@ -111,7 +111,7 @@ AS
                    AND sick.effective_date <= GETDATE();
 
             -- Carry On Rehire flag should cause the system to look at the Rehired Months field. 
-		  -- IF the employee does not work for that client again within the Rehired Days period, all sick time balances should be reset to 0 -- Rehire days 
+            -- IF the employee does not work for that client again within the Rehired Days period, all sick time balances should be reset to 0 -- Rehire days 
             DECLARE @V_Available_Hours BIT = 0
 
             SET @V_Available_Hours = (SELECT CASE
@@ -129,10 +129,11 @@ AS
                                       JOIN   CapsPay.Eo_Eor_Employee_Client_Rehire rhire ON rhire.client_id = wrkDtls.clientid
                                                                                             AND rhire.eor_employee_id = wrkDtls.eoremployeeid
                                                                                             AND rhire.is_deleted = 0
-                                      WHERE  format(DATEADD(DAY, sickRule.rehired_days, rhire.rehire_date), 'yyyy-MM-dd') <= wrkDtls.firstworkeddate
+                                      WHERE  FORMAT(DATEADD(DAY, sickRule.rehired_days, rhire.rehire_date), 'yyyy-MM-dd') <= wrkDtls.firstworkeddate
                                              AND sickRule.is_carry_on_rehire = 1)
 
-            SELECT    sick.rule_id,
+            SELECT    DISTINCT
+                      sick.rule_id,
                       sick.city,
                       empDetail.totalsicktimeavailable
                       + empDetail.prevyearsicktimeavailable AS currentTotal,--Check for maximum accruals per year
@@ -319,7 +320,7 @@ AS
                    partial_hours,
                    rule_id
             FROM   CapsPay.Sick_Time_Accrual_Processed_Data
-            WHERE  last_run_date = format(GETDATE(), 'yyyy-MM-dd')
+            WHERE  last_run_date = FORMAT(GETDATE(), 'yyyy-MM-dd')
                    AND is_deleted = 0
         END
   END; 

@@ -13,6 +13,8 @@ GO
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Id BIGINT
 AS
+    SET NOCOUNT ON
+
   BEGIN
       IF ISNULL(@P_Invoice_Group_Id, 0) = 0
         SET @P_Invoice_Group_Id = NULL
@@ -307,7 +309,8 @@ AS
                  tcg.work_start_date,
                  tcg.work_end_date,
                  DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
-                 + 1 AS numberOfWorkDays
+                 + 1 AS numberOfWorkDays,
+                 zip.city AS city
       INTO       #employee_work_days
       FROM       Capspay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
       INNER JOIN #zz_hourly_cards_list_final t1 ON t1.eor_employee_id = sheet.eor_employee_id
@@ -318,6 +321,10 @@ AS
                   FROM   #zz_hourly_cards_list_final) tf1 ON tf1.client_id = ig.client_id
       INNER JOIN Capspay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN Capspay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+                                                                    AND loc.is_deleted = 0
+      LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
+                                                                AND loc.zip BETWEEN zip.zip_from AND zip.zip_to
       WHERE      sheet.is_deleted = 0
                  AND ig.is_deleted = 0
                  AND tch.is_deleted = 0
@@ -332,25 +339,27 @@ AS
         tch.timecard_header_id,
         tcg.work_start_date,
         tcg.work_end_date,
-        tcg.work_state;
+        tcg.work_state,
+        zip.city;
 
-      --INSERT INTO Capspay.Sick_Time_Accrual_Caps_Weekly_Data
-      --            (client_id,
-      --             eor_employee_id,
-      --             work_state,
-      --             city,
-      --             worked_hours,
-      --             sick_time_applied_hours,
-      --             last_worked_date,
-      --             hire_date,
-      --             rehire_date,
-      --             last_paid_date,
-      --             client_employee_count,
-      --             employee_work_days,
-      --             last_run_date,
-      --             is_processed,
-      --             first_worked_date)
-      SELECT     t1.client_id,
+      INSERT INTO Capspay.Sick_Time_Accrual_Caps_Weekly_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   worked_hours,
+                   sick_time_applied_hours,
+                   last_worked_date,
+                   hire_date,
+                   rehire_date,
+                   last_paid_date,
+                   client_employee_count,
+                   employee_work_days,
+                   last_run_date,
+                   is_processed,
+                   first_worked_date)
+      SELECT     DISTINCT
+                 t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
                  t1.city,
@@ -384,9 +393,10 @@ AS
                   GROUP  BY
                    client_id,
                    eor_employee_id,
-                   work_state) t3 ON t3.client_id = t1.client_id
-                                     AND t3.eor_employee_id = t1.eor_employee_id
-                                     AND t1.work_state = t3.work_state
+                   work_state,
+                   city) t3 ON t3.client_id = t1.client_id
+                               AND t3.eor_employee_id = t1.eor_employee_id
+                               AND t1.work_state = t3.work_state
       WHERE      ee.is_deleted = 0;
   END;
 
