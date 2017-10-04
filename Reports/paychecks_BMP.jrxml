@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.996500000000009"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="993"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -39,8 +39,8 @@
 		<parameterDescription><![CDATA[Social Security]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckNumber_from" class="java.lang.Long" isForPrompting="false"/>
-	<parameter name="pCheckNumber_to" class="java.lang.Long" isForPrompting="false"/>
+	<parameter name="pCheckNumber_from" class="java.lang.Long"/>
+	<parameter name="pCheckNumber_to" class="java.lang.Long"/>
 	<parameter name="pCheckDate_from" class="java.lang.String"/>
 	<parameter name="pCheckDate_to" class="java.lang.String"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
@@ -61,7 +61,7 @@
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, 1, 0, 1]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, 1, 0, 1, 1]]>
 	</queryString>
 	<field name="idinvoice_group" class="java.lang.Long"/>
 	<field name="finalized_date" class="java.sql.Timestamp"/>
