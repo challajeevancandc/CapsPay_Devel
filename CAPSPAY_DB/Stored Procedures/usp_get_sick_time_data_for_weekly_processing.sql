@@ -388,7 +388,8 @@ AS
       LEFT JOIN  (SELECT client_id,
                          eor_employee_id,
                          SUM(numberofworkdays) AS numberOfWorkDays,
-                         work_state
+                         work_state,
+                         city
                   FROM   #employee_work_days
                   GROUP  BY
                    client_id,
@@ -397,6 +398,7 @@ AS
                    city) t3 ON t3.client_id = t1.client_id
                                AND t3.eor_employee_id = t1.eor_employee_id
                                AND t1.work_state = t3.work_state
+                               AND t1.city = t3.city
       WHERE      ee.is_deleted = 0;
   END;
 
