@@ -1,8 +1,3 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-
 CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
@@ -89,8 +84,6 @@ AS
                                                                     AND inv.is_deleted = 0
                           INNER JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                                          AND ig.is_deleted = 0
-						  INNER OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                                     AND ps.is_deleted = 0																		 
                           INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = ISNULL(tcg.occupation_id, tch.occupation_id)
                                                                        AND occ.is_deleted = 0
                           INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
@@ -104,7 +97,9 @@ AS
                           INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
                                                                        AND un.is_deleted = 0
                           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
-                                                                                  AND tch_tk.is_deleted = 0                          
+                                                                                  AND tch_tk.is_deleted = 0
+                          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                                     AND ps.is_deleted = 0
                           WHERE           tch.is_deleted = 0
                                           AND ig.invoice_group_id = @P_Invoice_Group_Id
                           --Expenses
@@ -162,11 +157,11 @@ AS
                                                                                    AND exp_def.is_deleted = 0
                           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                   AND tch_tk.is_deleted = 0
-                          INNER OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                      AND ps.is_deleted = 0
                           WHERE           tch.is_deleted = 0
                                           AND ig.invoice_group_id = @P_Invoice_Group_Id
-                                          AND tch.timecard_type_id != 5
+                                          AND ISNULL(tch.timecard_type_id, 0) != 5
                            --Other Pay
                            UNION ALL
                            SELECT          tch.timecard_header_id,
@@ -222,11 +217,11 @@ AS
                                                                                             AND other_pay_def.is_deleted = 0
                            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                    AND tch_tk.is_deleted = 0
-                           INNER OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                       AND ps.is_deleted = 0
                            WHERE           tch.is_deleted = 0
                                            AND ig.invoice_group_id = @P_Invoice_Group_Id
-                                           AND tch.timecard_type_id != 5) AS a
+                                           AND ISNULL(tch.timecard_type_id, 0) != 5) AS a
           LEFT OUTER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_gross_id = a.timecard_gross_id
 
           CREATE CLUSTERED INDEX Pk_#tmp_gross_lines
@@ -956,7 +951,7 @@ AS
                                                             AND ing2.invoice_group_id != @P_Invoice_Group_Id
                                                             AND ps2.is_deleted = 0
                                                             AND ing2.is_deleted = 0
-                                                            AND ing2.status = 'Running') psdup ON psdup.Eor_Id = ig.Eor_Id AND psdup.client_id = ig.client_id
+                                                            AND ing2.status = 'Running') psdup ON psdup.Eor_Id = ig.Eor_Id --AND psdup.client_id = ig.client_id
                                                                                                   AND psdup.eor_id = @V_Ig_Eor
                                                                                                   AND psdup.eor_employee_id = ps.eor_employee_id
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
@@ -1012,7 +1007,7 @@ AS
                                                              AND ps2.is_deleted = 0
                                                              AND ing2.is_deleted = 0
                                                              AND ing2.is_finalized = 1
-                                                             AND ing2.is_checks_printed = 0) psdup ON psdup.Eor_Id = ig.Eor_Id AND psdup.client_id = ig.client_id
+                                                             AND ing2.is_checks_printed = 0) psdup ON psdup.Eor_Id = ig.Eor_Id --AND psdup.client_id = ig.client_id
                                                                                                       AND psdup.eor_id = @V_Ig_Eor
                                                                                                       AND psdup.eor_employee_id = ps.eor_employee_id
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
