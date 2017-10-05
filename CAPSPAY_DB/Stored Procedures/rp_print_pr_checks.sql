@@ -2899,7 +2899,7 @@ AS
       -- Generate extra check pages
       SET @V_Max_Counter = IIF(@P_Is_Bmp = 0, (SELECT MAX(check_pages_total)
                             FROM   #tworking
-                            WHERE  split_payments_flag = 0),(SELECT MAX(check_pages_total)
+                            WHERE  ISNULL(split_payments_flag, 0) = 0),(SELECT MAX(check_pages_total)
                             FROM   #tworking));
 	  
       SET @V_Counter = 2;

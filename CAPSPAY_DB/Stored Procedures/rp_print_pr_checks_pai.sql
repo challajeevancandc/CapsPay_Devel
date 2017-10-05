@@ -2922,7 +2922,7 @@ SET    check_stub_notes = concat(CASE
       WHERE  ISNULL(split_payments_flag, 0) = 1;
       -- Generate extra check pages
       SET @V_Max_Counter = (SELECT MAX(check_pages_total)
-                            FROM   #tworking WHERE  split_payments_flag = 0);
+                            FROM   #tworking WHERE  ISNULL(split_payments_flag, 0) = 0);
       SET @V_Counter = 2;
 
       SELECT *
