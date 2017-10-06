@@ -5352,7 +5352,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if (responseObj.isRequiredHireLocation == 1) {
 							me.lookupReference('hireLocationCombo').show();
 						}
-					} else if (responseObj.messageList.length == 0) {
+					} else if (me.isForeignLocation != null || me.isForeignTitle != null) {
 						if (me.isForeignLocation != null) {
 							errorList.push(me.isForeignLocation);
 							me.isForeignLocation = null;
