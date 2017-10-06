@@ -26,6 +26,7 @@ AS
       --SELECT @V_Database_Name
       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
         @P_Invoice_Group_Id
+
       DECLARE @V_Count INT;
       DECLARE @V_Days INT;
       DECLARE @V_Row_Count INT = 0
@@ -42,7 +43,12 @@ AS
                     t1.city
                 END AS city,
                 t1.worked_hours AS workedHours,
-                t1.sick_time_applied_hours AS sickTimeAppliedHours,
+                CASE
+                  WHEN ISNULL(t2.city, '') = '' THEN
+                    0
+                  ELSE
+                    t1.sick_time_applied_hours
+                END AS sickTimeAppliedHours,
                 t1.last_worked_date AS lastWorkedDate,
                 t1.first_worked_date AS firstWorkedDate,
                 t1.last_paid_date AS lastPaidDate,
@@ -58,7 +64,7 @@ AS
                 COALESCE(t2.prev_year_sick_time_available, 0) AS prevYearSickTimeAvailable,
                 COALESCE(t2.partial_hours, 0) AS partialHours,
                 COALESCE(t4.max_accrual_per_year, t3.max_accrual_per_year, 0) AS clientmax_accrual_per_year,
-                row_number()
+                ROW_NUMBER()
                   OVER (
                     ORDER BY t1.eor_employee_id, t1.client_id) AS rowNumber
       INTO      #tmp_emp_weekly_work_details
@@ -153,7 +159,7 @@ AS
                            AND sick.is_deleted = 0
                            AND sick.is_active = 1
                            AND empDetail.employeeaccrualid IS NULL
-                           AND isnull(empDetail.city, '') != ''
+                           AND ISNULL(empDetail.city, '') != ''
                            AND sick.effective_date <= GETDATE()) AS sickData;
 
             SELECT SUM(calculated_sick_time) AS calculated_sick_time,
@@ -194,7 +200,7 @@ AS
                                       JOIN   CapsPay.Eo_Eor_Employee_Client_Rehire rhire ON rhire.client_id = wrkDtls.clientid
                                                                                             AND rhire.eor_employee_id = wrkDtls.eoremployeeid
                                                                                             AND rhire.is_deleted = 0
-                                      WHERE  format(DATEADD(DAY, sickRule.rehired_days, rhire.rehire_date), 'yyyy-MM-dd') <= wrkDtls.firstworkeddate
+                                      WHERE  FORMAT(DATEADD(DAY, sickRule.rehired_days, rhire.rehire_date), 'yyyy-MM-dd') <= wrkDtls.firstworkeddate
                                              AND sickRule.is_carry_on_rehire = 1)
 
             SELECT DISTINCT
@@ -366,7 +372,7 @@ AS
                                                     AND tmp.rule_id = sick.rule_id
                     WHERE     empDetail.workstate = sick.state
                               AND sick.city = ''
-                              AND isnull(empDetail.city, '') != ''
+                              AND ISNULL(empDetail.city, '') != ''
                               AND sick.is_deleted = 0
                               AND empDetail.employeeaccrualid IS NULL
                               AND sick.is_active = 1
@@ -379,7 +385,7 @@ AS
                    SUM(totalworkedhours) AS totalWorkedHours,
                    SUM(workedhours) AS workedHours,
                    SUM(partialhours) AS partialHours,
-                   SUM(totalsicktimeavailable) AS totalSickTimeAvailable,
+                   MAX(totalsicktimeavailable) AS totalSickTimeAvailable,
                    iseligible,
                    eoremployeeid,
                    employeeaccrualid,
@@ -515,7 +521,7 @@ AS
                    partial_hours,
                    rule_id
             FROM   CapsPay.Sick_Time_Accrual_Processed_Data
-            WHERE  last_run_date = format(GETDATE(), 'yyyy-MM-dd')
+            WHERE  last_run_date = FORMAT(GETDATE(), 'yyyy-MM-dd')
                    AND is_deleted = 0
         END
   END; 
