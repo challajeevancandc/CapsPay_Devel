@@ -3941,7 +3941,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
 			me.lookupReference('rateUnitCombo').setValue(me.crewTimecardData.rateUnit);
 			me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
-			if (me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
+			if (me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0 && me.crewTimecardData.isScaleOT == 1) {
 				me.lookupReference('scaleOTRateField').setValue(me.crewTimecardData.hourlyOTRate);
 				me.lookupReference('scaleOTRateDspField').setValue(me.crewTimecardData.hourlyOTRate);
 				me.lookupReference('scaleOTRateField').show();
