@@ -281,7 +281,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						}
 						me.errorList = errorList;
 						me.showErrors(errorList);
-					} else if (responseObj.messageList.length == 0) {
+					} else if (me.isForeignLocation != null || me.isForeignTitle != null) {
 						if (me.isForeignLocation != null) {
 							errorList.push(me.isForeignLocation);
 							me.isForeignLocation = null;
