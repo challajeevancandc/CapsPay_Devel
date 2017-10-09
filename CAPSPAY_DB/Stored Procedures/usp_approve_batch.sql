@@ -717,7 +717,8 @@ AS
                                          AND sc.effective_date = (SELECT MAX(scalert.effective_date)
                                                                   FROM   Capspay.Hg_Scale_Rate scalert
                                                                   JOIN   Capspay.Em_Occupation occ1 ON occ1.schedule_occupation_id = scalert.schedule_occupation_id
-                                                                                                       AND occ.occupation_id = occ1.occupation_id)
+                                                                                                       AND occ.occupation_id = occ1.occupation_id
+																				   AND tcd.g_date>=scalert.effective_date )
                                          AND isnull(sc.hourly_scale_rate, 0) > COALESCE(tcd.hourly_pay_rate, tcg.hourly_pay_rate, tch.hourly_pay_rate, 0)
                                          AND (isnull(proj.is_allow_pay_below_scale, 0) = 0
                                                OR isnull(pe.is_allow_pay_below_scale, 0) = 0)
@@ -755,7 +756,8 @@ AS
                                         AND sc.effective_date = (SELECT MAX(scalert.effective_date)
                                                                  FROM   Capspay.Hg_Scale_Rate scalert
                                                                  JOIN   Capspay.Em_Occupation occ1 ON occ1.schedule_occupation_id = scalert.schedule_occupation_id
-                                                                                                      AND occ.occupation_id = occ1.occupation_id)
+                                                                                                      AND occ.occupation_id = occ1.occupation_id
+																				  AND tcd.g_date>=scalert.effective_date)
                                         AND isnull(sc.hourly_scale_ot_rate, 0) > COALESCE(tcd.hourly_ot_rate, tcg.hourly_ot_rate, tch.hourly_ot_rate, 0)
                                         AND (isnull(proj.is_allow_pay_below_scale, 0) = 0
                                                OR isnull(pe.is_allow_pay_below_scale, 0) = 0)
