@@ -575,6 +575,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
 						expenseDefinitionDto.setExpenseDate(timecardHeaderDto.getStartOfWeek());
 						expenseDefinitionDto.setLocationId(oneDaySagHeaderDto.getLocationId());
+						expenseDefinitionDto.setProjectLocationId(oneDaySagHeaderDto.getProjectLocationId());
 						expenseDefinitionDto.setTk1Allow(1);
 						expenseDefinitionDto.setTk2Allow(1);
 						expenseDefinitionDto.setTk3Allow(1);
