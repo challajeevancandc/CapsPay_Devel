@@ -183,6 +183,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.lookupReference('locationCombo').setValue(projectLocationId);
 			}
 		}
+		if (me.isOneDaySag == 1) {
+			me.lookupReference('locationCombo').setValue(me.crewTimecardController.sagTimecardData.projectLocationId);
+		}
 		// set default expense date
 		me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
 

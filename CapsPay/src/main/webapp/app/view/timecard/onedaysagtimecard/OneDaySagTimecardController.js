@@ -357,35 +357,20 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	 * returns true if the passed status is 'Open'
 	 */
 
-	isOpen : function() {
-		var me = this;
-		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var batchInformation = null;
-		if (headerBatchCombo != undefined) {
-			batchInformation = headerBatchCombo.getSelectedRecord();
-		}
-		if ((Permission.isUserAuthorized("PcWorkBatch", null) ? "1" : "0") == "0") {
-			return false;
-		}
-
-		var isOpen = false;
-		var status = "";
-		var isNegativeAdjustment = false;
-		var isEtcBatch = false;
-		if (me.sagTimecardData != null) {
-			status = batchInformation.get('batchStatus');
-			isNegativeAdjustment = me.sagTimecardData.isNegativeAdjustment;
-			isEtcBatch = batchInformation.get('isEtcBatch') == 1 ? true : false;
-		} else {
-			status = me.sagTimecardData.batchStatus;
-			// If the pay amount for the hourcard gross is negative
-			isNegativeAdjustment = me.sagTimecardData.isNegativeAdjustment == 1 ? true : false;
-		}
-
-		if ((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && ((isEtcBatch == false && status.toLowerCase() == 'submitted') || status.toLowerCase() == 'inreview'))) && (!isNegativeAdjustment)) {
-			isOpen = true;
-		}
-		return isOpen;
+	isOpen : function() {		
+		var me = this, 
+		batchInformation = Helper.getCurrentBatchData(), 
+		batchType = batchInformation.batchType, 
+		batchStatus = batchInformation.batchStatus, 
+		batchType = batchInformation.batchType;
+		if (me.sagTimecardData.isNegativeAdjustment == 0 
+				&& batchType != "Reissue-Checks"
+				&& (batchStatus.toLowerCase() == 'open' 
+						|| (!Helper.isClientUser() 
+								&& (batchStatus.toLowerCase() == 'submitted' || batchStatus.toLowerCase() == 'inreview')))) {
+			return true;
+		}		
+		return false;
 	},
 
 	onLookUpBtnClick : function(btn) {
