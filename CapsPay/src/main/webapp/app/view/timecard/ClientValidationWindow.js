@@ -8,7 +8,6 @@ Ext.define('CapsPay.view.timecard.ClientValidationWindow', {
 	extend : 'Ext.window.Window',
 	requires : ['Ext.window.Window'],
 	modal : true,
-	floating: true,
 	autoShow : true,
 	width : 600,
 	height : 500,
@@ -21,11 +20,11 @@ Ext.define('CapsPay.view.timecard.ClientValidationWindow', {
 	initComponent : function() {
 		var me = this;
 		me.callParent(arguments);
-		/*me.mon(Ext.getBody(), 'click', function(el, e) {
+		me.mon(Ext.getBody(), 'click', function(el, e) {
 			me.close(me.closeAction);
 		}, me, {
 			delegate : '.x-mask'
-		});*/
+		});
 	},
 	items : [{
 		xtype : 'customtextarea',
