@@ -723,7 +723,7 @@ AS
                                              AND ISNULL(sc.hourly_scale_rate, 0) > (CASE
                                                                                       WHEN tch.timecard_type_id = 1 THEN
                                                                                         COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
-                                                                                        IIF(tcg.hourly_scale_rate = 0, NULL, tcg.hourly_scale_rate),
+                                                                                        IIF(tcg.hourly_pay_rate = 0, tcg.G_Calc_Pay_Rate, tcg.hourly_pay_rate),
                                                                                         IIF(tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)
                                                                                       ELSE
                                                                                         COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
