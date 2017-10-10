@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.timecard.ClientValidationWindow', {
 	extend : 'Ext.window.Window',
 	requires : ['Ext.window.Window'],
 	modal : true,
+	floating: true,
 	autoShow : true,
 	width : 600,
 	height : 500,
