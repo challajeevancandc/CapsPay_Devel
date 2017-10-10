@@ -26,6 +26,12 @@ AS
       IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
         DROP TABLE #taccrual
 
+      IF OBJECT_ID('tempdb..#tAccrual2') IS NOT NULL
+        DROP TABLE #taccrual2
+
+      IF OBJECT_ID('tempdb..#tAccrual3') IS NOT NULL
+        DROP TABLE #taccrual3
+
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
@@ -246,7 +252,14 @@ AS
            Hours               DECIMAL(8, 2),
            Row_num             INT
         )
-
+      CREATE TABLE #taccrual2
+        (
+           Employee_accrual_id BIGINT,
+           Work_state          VARCHAR(50),
+           City                VARCHAR(100),
+           Hours               DECIMAL(8, 2),
+           Rule_id             INT
+        )
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
       IF @P_Pay_Sheet_Id IS NULL
@@ -361,16 +374,18 @@ AS
                                                                             AND Cost_group_detail.Is_deleted = 0
 
 
-       INSERT INTO #taccrual
+       INSERT INTO #taccrual2
                   (Employee_accrual_id,
                    Work_state,
                    City,
-                   Hours)
-      SELECT     Stapd.Employee_accrual_id,
+                   Hours,Rule_id)
+      SELECT     MAX(Stapd.Employee_accrual_id) AS Employee_accrual_id,
                  Stapd.Work_state,
                  Stapd.City,
-                 Stapd.Prev_year_sick_time_available + Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
+                 SUM(Stapd.Prev_year_sick_time_available + Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken) AS Hours,
+				 stapd.rule_id
       FROM       Capspay.Sick_time_accrual_processed_data stapd
+	  
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
                              Work_state,
@@ -383,6 +398,7 @@ AS
                                                             AND Ig.Client_id = Stapd.Client_id
                   WHERE      Sheet.Is_deleted = 0
                              AND Ig.Is_deleted = 0
+							 AND stapd.Is_Deleted = 0
                              AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
 							 AND Sickrule.Is_show_on_check_stub = 1
 							 AND Stapd.Work_state IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
@@ -391,20 +407,76 @@ AS
                    Sheet.Eor_employee_id,
                    Ig.Client_id,
 				   Work_state,
-                   Stapd.City) t1 ON T1.Employee_accrual_id = Stapd.Employee_accrual_id AND Stapd.Is_eligible = 1;
+                   Stapd.City,
+				   stapd.Last_Worked_Date,stapd.rule_id) t1 ON T1.Employee_accrual_id = Stapd.Employee_accrual_id AND Stapd.Is_eligible = 1
+				   GROUP BY stapd.Work_State,stapd.City,stapd.rule_id
+		SELECT t1.hours AS hours,
+			   t1.employee_accrual_id AS Employee_accrual_id,
+			   t1.work_state,
+			   t1.city
+		INTO   #taccrual3
+		FROM   #taccrual2 t1
+		JOIN   (SELECT MAX(hours) AS hours,
+					   work_state
+				FROM   #taccrual2
+				WHERE  work_state IS NOT NULL
+				GROUP  BY
+				 work_state) AS a ON a.hours = t1.hours
+									 AND a.work_state = t1.work_state
+		WHERE  t1.work_state IS NOT NULL 
+
+		DELETE #taccrual2
+		WHERE  employee_accrual_id NOT IN(SELECT t.employee_accrual_id
+										  FROM   (SELECT t1.hours AS hours,
+														 t1.employee_accrual_id AS Employee_accrual_id,
+														 t1.work_state
+												  FROM   #taccrual2 t1
+												  JOIN   (SELECT MAX(hours) AS hours,
+																 work_state
+														  FROM   #taccrual2
+														  WHERE  work_state IS NOT NULL
+														  GROUP  BY
+														   work_state) AS a ON a.hours = t1.hours
+																			   AND a.work_state = t1.work_state
+												  WHERE  t1.work_state IS NOT NULL
+												 --GROUP BY t1.Work_state
+												 )t
+										  WHERE  t.employee_accrual_id NOT IN (SELECT     t1.employee_accrual_id
+																			   FROM       #taccrual2 t1
+																			   INNER JOIN (SELECT work_state
+																						   FROM   #taccrual3
+																						   GROUP  BY
+																							work_state
+																						   HAVING
+																							COUNT(employee_accrual_id) = 2) AS t2 ON isnull(t2.work_state, '') = t1.work_state
+																																	 AND t1.city = ''
+																			   UNION ALL
+																			   SELECT     t1.employee_accrual_id
+																			   FROM       #taccrual2 t1
+																			   INNER JOIN (SELECT work_state
+																						   FROM   #taccrual3
+																						   GROUP  BY
+																							work_state
+																						   HAVING
+																							COUNT(employee_accrual_id) = 3) AS t2 ON isnull(t2.work_state, '') = t1.work_state
+																																	 AND t1.city != '')) 
+	
+	INSERT INTO #taccrual
+				(employee_accrual_id,
+				 work_state,
+				 city,
+				 hours)
+	SELECT employee_accrual_id,
+		   work_state,
+		   city,
+		   hours
+	FROM   #taccrual2 ORDER BY work_state
+		  
 
       UPDATE #taccrual
       SET    Row_num = IIF((Table_id % 3) != 0, Table_id % 3, 3),
              Hours = IIF(Work_state = 'CA'
                          AND Hours > 48, 48, Hours);
-    
-		--DELETE #taccrual
-		--WHERE  City != ( SELECT T.Tcity FROM ((SELECT MAX(Hours) AS Hours,City AS Tcity
-		--				 FROM   #taccrual
-		--				 WHERE  Work_state IS NOT NULL AND City NOT IN (SELECT DISTINCT City FROM #tworking WHERE City IS NOT NULL)
-		--				 GROUP  BY
-		--				  Work_state,
-		--				  City))t)
 
 
       IF EXISTS(SELECT 1
