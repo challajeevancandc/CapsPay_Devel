@@ -21,11 +21,11 @@ Ext.define('CapsPay.view.timecard.ClientValidationWindow', {
 	initComponent : function() {
 		var me = this;
 		me.callParent(arguments);
-		me.mon(Ext.getBody(), 'click', function(el, e) {
+		/*me.mon(Ext.getBody(), 'click', function(el, e) {
 			me.close(me.closeAction);
 		}, me, {
 			delegate : '.x-mask'
-		});
+		});*/
 	},
 	items : [{
 		xtype : 'customtextarea',
