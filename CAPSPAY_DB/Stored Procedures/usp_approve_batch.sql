@@ -720,9 +720,22 @@ AS
                                                                                                      AND occ.occupation_id = occ1.occupation_id
                                                                                                      AND tcd.g_date >= scalert.effective_date)
                                        AND ((ISNULL(tcd.g_work_zone, '') != 'Distant'
-                                             AND ISNULL(sc.hourly_scale_rate, 0) > COALESCE(tcd.hourly_pay_rate, tcg.hourly_pay_rate, tch.hourly_pay_rate, 0))
+                                             AND ISNULL(sc.hourly_scale_rate, 0) > (CASE
+                                                                                      WHEN tch.timecard_type_id = 1 THEN
+                                                                                        COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
+                                                                                        IIF(tcg.hourly_scale_rate = 0, NULL, tcg.hourly_scale_rate),
+                                                                                        IIF(tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)
+                                                                                      ELSE
+                                                                                        COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
+                                                                                        IIF(tcg.hourly_pay_rate = 0, NULL, tcg.hourly_pay_rate),
+                                                                                        IIF(tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)
+                                                                                    END)
+                                            
+                                            )
                                              OR (ISNULL(tcd.g_work_zone, '') = 'Distant'
-                                                 AND ISNULL(sc.distant_hourly_scale_rate, 0) > COALESCE(tcd.hourly_pay_rate, tcg.hourly_pay_rate, tch.hourly_pay_rate, 0)))
+                                                 AND ISNULL(sc.distant_hourly_scale_rate, 0) > COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
+                                                                                               IIF(tcg.hourly_pay_rate = 0, tcg.hourly_scale_rate, tcg.hourly_pay_rate), IIF(
+                                                                                               tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)))
                                        AND (ISNULL(proj.is_allow_pay_below_scale, 0) = 0
                                              OR ISNULL(pe.is_allow_pay_below_scale, 0) = 0)
                                        AND ISNULL(tch.total_gross, 0) >= 0
@@ -762,7 +775,9 @@ AS
                                                                                                      AND occ.occupation_id = occ1.occupation_id
                                                                                                      AND tcd.g_date >= scalert.effective_date)
                                        AND ((ISNULL(tcd.g_work_zone, '') != 'Distant'
-                                             AND ISNULL(sc.hourly_scale_ot_rate, 0) > COALESCE(tcd.hourly_ot_rate, tcg.hourly_ot_rate, tch.hourly_ot_rate, 0))
+                                             AND ISNULL(sc.hourly_scale_ot_rate, 0) > COALESCE(IIF(tcd.hourly_ot_rate = 0, NULL, tcd.hourly_ot_rate),
+                                                                                      IIF(tcg.hourly_ot_rate = 0, NULL, tcg.hourly_ot_rate),
+                                                                                      IIF(tch.hourly_ot_rate = 0, NULL, tch.hourly_ot_rate), 0))
                                              OR (ISNULL(tcd.g_work_zone, '') = 'Distant'
                                                  AND ISNULL(sc.distant_hourly_scale_ot_rate, 0) > COALESCE(tcd.hourly_ot_rate, tcg.hourly_ot_rate, tch.hourly_ot_rate, 0)))
                                        AND (ISNULL(proj.is_allow_pay_below_scale, 0) = 0
