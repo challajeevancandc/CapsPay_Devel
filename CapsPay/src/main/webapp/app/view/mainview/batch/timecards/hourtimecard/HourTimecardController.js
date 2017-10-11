@@ -1282,14 +1282,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return me.checkRequiredTrackingKey(trackingKeyRecord.tk10Name, me.lookupReference('tk10Name'));
 		}
 		var employeeTypeField = me.lookupReference('employeeTypeField').getValue();
+		var msg = '';
 		if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
 			var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 			if (me.lookupReference('workLocationCombo').getSelectedRecord().get('country') != 'US') {
-				Helper.showMessage("Warning", 'NRA Employees with Foreign Location is not allowed');
+				msg = 'NRA Employees with Foreign Location is not allowed.';
 				me.lookupReference('workLocationCombo').focus();
-			} else if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
-				Helper.showMessage("Warning", 'NRA Employees with Foreign Title is not allowed');
+			} 
+			if ((jobDescription != null && jobDescription.indexOf("FOREIGN") != -1)) {
+				msg = 'NRA Employees with Foreign Title is not allowed. <br/>' + msg;
 				me.lookupReference('jobTitleCombo').focus();
+			}
+			if (!Ext.isEmpty(msg)) {
+				Helper.showMessage("Warning", msg);
 			}
 		}
 		return true;
@@ -1523,17 +1528,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								errorList.push(me.isForeignTitle);
 								me.isForeignTitle = null;
 							}
-							me.showErrors(errorList);
-						} else if (me.keepHourcardGrossList == true) {
-							if (me.isForeignLocation != null) {
-								errorList.push(me.isForeignLocation);
-								me.isForeignLocation = null;
+							me.showErrors(errorList, false);
+						} else if (me.keepHourcardGrossList == true && Helper.getEorId() == 1) {
+							if (me.isForeignLocation != null || me.isForeignTitle != null) {
+								if (me.isForeignLocation != null) {
+									errorList.push(me.isForeignLocation);
+									me.isForeignLocation = null;
+								}
+								if (me.isForeignTitle != null) {
+									errorList.push(me.isForeignTitle);
+									me.isForeignTitle = null;
+								}
+								me.showErrors(errorList, true);
 							}
-							if (me.isForeignTitle != null) {
-								errorList.push(me.isForeignTitle);
-								me.isForeignTitle = null;
-							}
-							me.showErrors(errorList);
 						}
 						if (hourcardDetail.fringeStatus == 'fringeError') {
 							Ext.MessageBox.hide();
@@ -1574,10 +1581,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	},
 
-	showErrors : function(errorList) {
+	showErrors : function(errorList, isWarning) {
 		var errorWindow = Ext.create('CapsPay.view.timecard.ClientValidationWindow');
 		var errorTextAreaField = Ext.ComponentQuery.query('#clientValidationWindowId', errorWindow)[0];
-		errorWindow.setTitle('Error');
+		if (isWarning) {
+			errorWindow.setTitle('Warning');
+		} else {
+			errorWindow.setTitle('Error');
+		}		
 		var errorText = "";
 		for (var i = 0; i < errorList.length; i++ ) {
 			if (i == 0) {
