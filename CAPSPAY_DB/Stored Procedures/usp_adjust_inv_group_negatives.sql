@@ -986,7 +986,7 @@ AS
           RIGHT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
                                                                    AND tcha.is_pension_adjustment = 0
-          --AND tcha.adjustment_type != 'CREDIT_DEBIT'
+          AND tcha.adjustment_type != 'CREDIT_DEBIT'
           WHERE      pd.is_deleted = 0
                      AND ps.is_force_garnishments_refund = 0
                      AND pd.eor_employee_garnishment_id IS NOT NULL
