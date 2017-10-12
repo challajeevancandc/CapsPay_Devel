@@ -497,7 +497,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								}
 								// Support
 								// Iterate calculated garnishment and reassign garnishment amount
-								for (GtnPsDeductionDto employeeGarnishment : employeeGarnishments) { 
+								/*for (GtnPsDeductionDto employeeGarnishment : employeeGarnishments) { 
 									if (employeeGarnishment.getGarnishmentTypeId() == prevGarnishmentTypeId											
 											&& eorEmployeeId.equals(employeeGarnishment.getEorEmployeeId())
 											&& employeeGarnishment.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0) {
@@ -515,7 +515,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 											break;
 										}
 									}
-								}
+								}*/
 							} else if (prevGarnishmentTypeId == 4 && totalRemainingStateGarnishment.compareTo(BigDecimal.ZERO) > 0) {
 								// State
 							} else if (prevGarnishmentTypeId == 3 && totalRemainingOtherGarnishment.compareTo(BigDecimal.ZERO) > 0) {
