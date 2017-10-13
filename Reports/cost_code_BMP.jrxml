@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="3.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="480"/>
+	<property name="ireport.y" value="240"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1923,7 +1923,7 @@ Rate
 					<textFieldExpression><![CDATA[$V{Group3_Eff_Rate_Numerator}/$V{Group3_Eff_Rate_Denominator}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="36a63ddd-0af9-4576-a4dd-593d69c0330a" x="23" y="5" width="206" height="10"/>
+					<reportElement uuid="36a63ddd-0af9-4576-a4dd-593d69c0330a" x="23" y="5" width="206" height="20"/>
 					<textElement>
 						<font fontName="Arial" size="6"/>
 					</textElement>
@@ -2134,7 +2134,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "\n" +
 				</textElement>
 				<textFieldExpression><![CDATA[$F{phw}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+			<textField isBlankWhenNull="true">
 				<reportElement uuid="94e2d86c-8d0d-49a2-b2bb-3d257fd1ce2b" x="29" y="0" width="100" height="18"/>
 				<textElement>
 					<font fontName="Arial" size="6"/>
