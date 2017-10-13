@@ -309,6 +309,10 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 												garnishmentAmount = subNetAmount.subtract(garnishmentDto.getAmountDue());
 												garnishmentAmount = garnishmentAmount.add(decimalAmount);
 												decimalAmount = BigDecimal.ZERO;
+												
+												if (garnishmentAmount.add(garnishmentDto.getYtdGarnishmentAmount()).compareTo(garnishmentDto.getFinalAmount()) > 0) {
+													garnishmentAmount = garnishmentDto.getFinalAmount().subtract(garnishmentDto.getYtdGarnishmentAmount());
+												}
 											}
 										}
 										
