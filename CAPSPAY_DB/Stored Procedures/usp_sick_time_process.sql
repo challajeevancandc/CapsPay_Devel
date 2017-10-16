@@ -11,7 +11,8 @@ GO
 -- Create date: 18/09/2017
 -- Description:	Calculates Sick time hours.
 -- =============================================
-CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX)
+CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
+                                                   @P_Rerun_Week        DATE
 AS
     SET NOCOUNT ON
 
@@ -23,13 +24,15 @@ AS
 
       SET @V_Database_Name = (SELECT DB_NAME())
 
-      --SELECT @V_Database_Name
+      -- Load weekly data
       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
-        @P_Invoice_Group_Ids
+        @P_Invoice_Group_Ids,
+        @P_Rerun_Week
 
       DECLARE @V_Count INT;
       DECLARE @V_Days INT;
       DECLARE @V_Row_Count INT = 0
+      DECLARE @V_Week_number INT = 0
 
       -- Get Employee Weekly Work Details
       SELECT    DISTINCT
@@ -67,6 +70,7 @@ AS
                 COALESCE(t2.prev_year_sick_time_available, 0) AS prevYearSickTimeAvailable,
                 COALESCE(t2.partial_hours, 0) AS partialHours,
                 COALESCE(t4.max_accrual_per_year, t3.max_accrual_per_year, 0) AS clientmax_accrual_per_year,
+                t1.processed_week_number AS Processed_Week_Number,
                 ROW_NUMBER()
                   OVER (
                     ORDER BY t1.eor_employee_id, t1.client_id) AS rowNumber
@@ -93,6 +97,8 @@ AS
       ORDER     BY
         t1.eor_employee_id;
 
+      SET @V_Week_number = (SELECT MIN(processed_week_number)
+                            FROM   #tmp_emp_weekly_work_details)
       SET @V_Count = (SELECT COUNT(DISTINCT eoremployeeid)
                       FROM   #tmp_emp_weekly_work_details)
 
@@ -418,7 +424,8 @@ AS
                    last_run_date = GETDATE(),
                    is_eligible = calcData.iseligible,
                    partial_hours = calcData.partialhours,
-                   rule_id = calcData.rule_id
+                   rule_id = calcData.rule_id,
+                   Processed_Week_Number = @V_Week_number
             FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
                    JOIN #tmp_emp_sick_rule calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                                        AND calcData.employeeaccrualid IS NOT NULL
@@ -442,7 +449,8 @@ AS
                          is_eligible,
                          prev_year_sick_time_available,
                          partial_hours,
-                         rule_id)
+                         rule_id,
+                         processed_week_number)
             SELECT clientid,
                    eoremployeeid,
                    workstate,
@@ -458,7 +466,8 @@ AS
                    iseligible,
                    prevyearsicktimeavailable,
                    partialhours,
-                   rule_id
+                   rule_id,
+                   @V_Week_number
             FROM   #tmp_emp_sick_rule sickRule
             WHERE  sickRule.employeeaccrualid IS NULL
 
@@ -504,7 +513,8 @@ AS
                          is_eligible,
                          prev_year_sick_time_available,
                          partial_hours,
-                         rule_id)
+                         rule_id,
+                         processed_week_number)
             SELECT client_id,
                    eor_employee_id,
                    work_state,
@@ -520,7 +530,8 @@ AS
                    is_eligible,
                    prev_year_sick_time_available,
                    partial_hours,
-                   rule_id
+                   rule_id,
+                   @V_Week_number
             FROM   CapsPay.Sick_Time_Accrual_Processed_Data
             WHERE  last_run_date = FORMAT(GETDATE(), 'yyyy-MM-dd')
                    AND is_deleted = 0
