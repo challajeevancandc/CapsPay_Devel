@@ -11,7 +11,7 @@ GO
 -- Create date: 18/09/2017
 -- Description:	Calculates Sick time hours.
 -- =============================================
-CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX)
 AS
     SET NOCOUNT ON
 
@@ -25,7 +25,7 @@ AS
 
       --SELECT @V_Database_Name
       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
-        @P_Invoice_Group_Id
+        @P_Invoice_Group_Ids
 
       DECLARE @V_Count INT;
       DECLARE @V_Days INT;
@@ -44,7 +44,10 @@ AS
                 END AS city,
                 t1.worked_hours AS workedHours,
                 CASE
-                  WHEN ISNULL(t2.city, '') = '' THEN
+                  WHEN (ISNULL(t1.city, '') = ''
+                        AND ISNULL(t1.sick_time_applied_hours, 0) != 0) THEN
+                    t1.sick_time_applied_hours
+                  WHEN (ISNULL(t2.city, '') = '') THEN
                     0
                   ELSE
                     t1.sick_time_applied_hours
@@ -99,31 +102,30 @@ AS
             SET @V_Days = (SELECT COUNT(*)
                            FROM   #tmp_emp_weekly_work_details)
 
-            SELECT DISTINCT
-                   calculated_sick_time,
-                   current_total,
+            SELECT workedhours,
+                   partialhours,
+                   accrual_rate,
+                   accrual_min_hours,
+                   totalsicktimeavailable,
+                   prevyearsicktimeavailable,
+                   clientmax_accrual_per_year,
                    max_accrual_per_year,
                    rule_id,
                    eoremployeeid,
-                   workedhours,
                    clientid,
                    workstate,
                    city
             INTO   #tmp_sick_time_details
-            FROM   (SELECT FLOOR(((empDetail.workedhours
-                                   + empDetail.partialhours) * sick.accrual_rate) / sick.accrual_min_hours) AS Calculated_Sick_Time,
-                           empDetail.totalsicktimeavailable
-                           + empDetail.prevyearsicktimeavailable AS Current_Total,
-                           CASE
-                             WHEN empDetail.clientmax_accrual_per_year > 0 THEN
-                               empDetail.clientmax_accrual_per_year
-                             ELSE
-                               sick.max_accrual_per_year
-                           END AS max_accrual_per_year,
+            FROM   (SELECT empDetail.workedhours,
+                           empDetail.partialhours,
+                           sick.accrual_rate,
+                           sick.accrual_min_hours,
+                           empDetail.totalsicktimeavailable,
+                           empDetail.prevyearsicktimeavailable,
+                           empDetail.clientmax_accrual_per_year,
+                           sick.max_accrual_per_year,
                            sick.rule_id,
                            empDetail.eoremployeeid,
-                           empDetail.workedhours
-                           + empDetail.partialhours AS workedHours,
                            empDetail.clientid,
                            empDetail.workstate,
                            sick.city
@@ -135,20 +137,16 @@ AS
                            AND sick.is_active = 1
                            AND sick.effective_date <= GETDATE()
                     UNION ALL
-                    SELECT FLOOR(((empDetail.workedhours
-                                   + empDetail.partialhours) * sick.accrual_rate) / sick.accrual_min_hours) AS Calculated_Sick_Time,
-                           empDetail.totalsicktimeavailable
-                           + empDetail.prevyearsicktimeavailable AS Current_Total,
-                           CASE
-                             WHEN empDetail.clientmax_accrual_per_year > 0 THEN
-                               empDetail.clientmax_accrual_per_year
-                             ELSE
-                               sick.max_accrual_per_year
-                           END AS max_accrual_per_year,
+                    SELECT empDetail.workedhours,
+                           empDetail.partialhours,
+                           sick.accrual_rate,
+                           sick.accrual_min_hours,
+                           empDetail.totalsicktimeavailable,
+                           empDetail.prevyearsicktimeavailable,
+                           empDetail.clientmax_accrual_per_year,
+                           sick.max_accrual_per_year,
                            sick.rule_id,
                            empDetail.eoremployeeid,
-                           empDetail.workedhours
-                           + empDetail.partialhours AS workedHours,
                            empDetail.clientid,
                            empDetail.workstate,
                            sick.city
@@ -162,24 +160,26 @@ AS
                            AND ISNULL(empDetail.city, '') != ''
                            AND sick.effective_date <= GETDATE()) AS sickData;
 
-            SELECT SUM(calculated_sick_time) AS calculated_sick_time,
-                   SUM(current_total) AS Current_Total,
-                   max_accrual_per_year,
-                   rule_id,
-                   eoremployeeid,
-                   SUM(workedhours) AS workedHours,
-                   clientid,
-                   workstate,
-                   city
+            SELECT (FLOOR(((SUM(t1.workedhours) + SUM(t1.partialhours)) * MAX(t1.accrual_rate)) / MAX(t1.accrual_min_hours))) AS Calculated_Sick_Time,
+                   MAX(t1.totalsicktimeavailable)
+                   + MAX(t1.prevyearsicktimeavailable) AS Current_Total,
+                   IIF(t1.clientmax_accrual_per_year > 0, t1.clientmax_accrual_per_year, t1.max_accrual_per_year) AS max_accrual_per_year,
+                   t1.rule_id,
+                   t1.eoremployeeid,
+                   SUM(t1.workedhours) AS workedhours,
+                   t1.clientid,
+                   t1.workstate,
+                   t1.city
             INTO   #tmp_variables
-            FROM   #tmp_sick_time_details
+            FROM   #tmp_sick_time_details t1
             GROUP  BY
-              eoremployeeid,
-              clientid,
-              rule_id,
-              workstate,
-              city,
-              max_accrual_per_year
+              t1.eoremployeeid,
+              t1.clientid,
+              t1.clientmax_accrual_per_year,
+              t1.rule_id,
+              t1.max_accrual_per_year,
+              t1.workstate,
+              t1.city
 
             -- Carry On Rehire flag should cause the system to look at the Rehired Months field. 
             -- IF the employee does not work for that client again within the Rehired Days period, all sick time balances should be reset to 0 -- Rehire days 
@@ -385,7 +385,7 @@ AS
                    SUM(totalsicktimetaken) AS totalSickTimeTaken,
                    SUM(totalworkedhours) AS totalWorkedHours,
                    SUM(workedhours) AS workedHours,
-                   SUM(partialhours) AS partialHours,
+                   MAX(partialhours) AS partialHours,
                    MAX(totalsicktimeavailable) AS totalSickTimeAvailable,
                    iseligible,
                    eoremployeeid,
