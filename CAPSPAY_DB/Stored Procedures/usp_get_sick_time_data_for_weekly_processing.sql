@@ -11,13 +11,26 @@ GO
 -- Create date: 06/07/2015
 -- Description:	Fetches sick time accrual weekly data for all clients.
 -- =============================================
-CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX)
 AS
     SET NOCOUNT ON
 
   BEGIN
-      IF ISNULL(@P_Invoice_Group_Id, 0) = 0
-        SET @P_Invoice_Group_Id = NULL
+
+      IF ISNULL(@P_Invoice_Group_Ids, '') = ''
+        SET @P_Invoice_Group_Ids = NULL
+
+	   DECLARE @Sql NVARCHAR(Max);
+	    CREATE TABLE #tmp_invg_id
+        (
+           invoice_group_id BIGINT
+        )
+
+      SET @Sql='INSERT INTO #tmp_invg_id Select '
+               + REPLACE(@P_Invoice_Group_Ids, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
 
       DECLARE @paysheet TABLE
         (
@@ -37,7 +50,7 @@ AS
       FROM       CapsPay.Ps_Pay_Sheet ps
       INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                   AND invg.is_deleted = 0
-      WHERE      (@P_Invoice_Group_Id IS NULL
+      WHERE      (@P_Invoice_Group_Ids IS NULL
                   AND ps.pay_date BETWEEN FORMAT(GETDATE() - 7, 'yyyy-MM-dd') AND FORMAT(GETDATE(), 'yyyy-MM-dd'))
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
@@ -50,7 +63,7 @@ AS
       FROM       CapsPay.Ps_Pay_Sheet ps
       INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                   AND invg.is_deleted = 0
-      WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+      WHERE      ps.invoice_group_id IN (SELECT * FROM #tmp_invg_id) 
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1;
 
