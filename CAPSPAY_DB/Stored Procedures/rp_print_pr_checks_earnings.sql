@@ -44,6 +44,7 @@ AS
                              Tch.Batch_id,
                              Tcg.Pay_type_id,
                              Loc.Location_id,
+							 proj_loc.Project_Location_Id,
                              Tch.Timecard_header_id,
                              Tcg.Is_expense,
                              Tcg.Is_taxable,
@@ -84,6 +85,7 @@ AS
                              Tch.Batch_id,
                              Tcg.Pay_type_id,
                              Loc.Location_id,
+							 proj_loc.Project_Location_Id,
                              Tch.Timecard_header_id,
                              Tcg.Is_expense,
                              Tcg.Is_taxable,
@@ -123,6 +125,7 @@ AS
                              Tch.Batch_id,
                              Tce.Pay_type_id,
                              Loc.Location_id,
+							 proj_loc.Project_Location_Id,
                              Tch.Timecard_header_id,
                              Tce.Is_expense,
                              Tce.Is_taxable,
@@ -161,6 +164,7 @@ AS
                               Tch.Batch_id,
                               Tco.Pay_type_id,
                               Loc.Location_id,
+							  proj_loc.Project_Location_Id,
                               Tch.Timecard_header_id,
                               Tco.Is_expense,
                               Tco.Is_taxable,
@@ -339,7 +343,7 @@ AS
       LEFT JOIN  Capspay.Su_tracking_key_set tk_set ON Tk_set.Tracking_key_set_id = Cl.Tracking_key_set_id
                                                        AND Tk_set.Is_deleted = 0
       LEFT JOIN  Capspay.Su_location loc ON Tcg.Location_id = Loc.Location_id AND loc.Is_Deleted=0
-	  LEFT JOIN CapsPay.Cl_Project_Location ploc ON ploc.Project_Id=ig.Project_Id AND ploc.Location_Id = loc.Location_Id AND ploc.Is_Deleted=0
+	  INNER JOIN CapsPay.Cl_Project_Location ploc ON ploc.Project_Id=ig.Project_Id AND ploc.Project_Location_Id = tcg.Project_Location_Id AND ploc.Is_Deleted=0
 	  LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping szip ON szip.State = ploc.State AND ploc.Zip BETWEEN szip.zip_from AND szip.zip_to
       LEFT JOIN  Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id = Tcg.Timecard_header_id
       WHERE      (@P_Pay_Sheet_Id = Tcg.Pay_sheet_id)
