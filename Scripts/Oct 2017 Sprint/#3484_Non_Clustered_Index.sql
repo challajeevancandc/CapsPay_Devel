@@ -6,6 +6,6 @@ Work_End_Date, Work_Start_Date, Work_State, Pay_Type_Code, Actual_Work_Hours, Si
 
 CREATE NONCLUSTERED INDEX IX_Ps_Pay_Sheet_Is_Deleted_Pay_Date
   ON [CapsPay].[Ps_Pay_Sheet] ([is_deleted], [pay_date])
-  INCLUDE ([Pay_Sheet_Id], [Invoice_Group_Id], [Eor_Employee_Id]) WITH DROP_EXISTING
+  INCLUDE ([Pay_Sheet_Id], [Invoice_Group_Id], [Eor_Employee_Id])
 
 GO 
