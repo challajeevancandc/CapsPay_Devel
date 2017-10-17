@@ -156,7 +156,6 @@ AS
                                                          AND invg.is_deleted = 0
             WHERE  ps.pay_date >= weekData.last_paid_date
                    AND weekData.is_deleted = 0
-                   AND weekData.is_processed = 1
 
             UPDATE weekData
             SET    weekData.Is_Deleted = 1
@@ -167,7 +166,6 @@ AS
                                                          AND invg.is_deleted = 0
             WHERE  ps.pay_date >= weekData.last_paid_date
                    AND weekData.is_deleted = 0
-                   AND weekData.is_processed = 1
         END
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
@@ -506,20 +504,20 @@ AS
                              AND sheet.pay_date >= '2014-01-01'
                   GROUP      BY
                    ig.client_id) t2 ON t2.client_id = t1.client_id
-      LEFT JOIN  (SELECT t3.client_id,
+      LEFT JOIN  (SELECT client_id,
                          eor_employee_id,
                          SUM(numberofworkdays) AS numberOfWorkDays,
-                         t3.Work_State,
-                         t3.city
+                         Work_State,
+                         city
                   FROM   #employee_work_days
                   GROUP  BY
-                   t3.client_id,
+                   client_id,
                    eor_employee_id,
-                   t3.Work_State,
-                   t3.city) t3 ON t3.client_id = t1.client_id
+                   Work_State,
+                   city) t3 ON t3.client_id = t1.client_id
                                   AND t3.eor_employee_id = t1.eor_employee_id
                                   AND t1.work_state = t3.work_state
-                                  AND t1.city = t3.city
+                                  AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
       WHERE      ee.is_deleted = 0;
   END;
 
