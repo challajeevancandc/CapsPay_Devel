@@ -359,26 +359,32 @@ AS
         workenddate,
         workstate
 
-      SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
-      SET @Sql = 'Insert Into #tmp_result Select ssn,
-		MIN(workstartdate) as workstartdate,
-		MAX(workenddate) as workenddate,
-		COUNT(distinct workstartdate) as workdays,
-		workstate,SUM(payunits) AS payUnits,
-		SUM(grossamount) AS grossAmount,
-		SUM(taxablegross) AS taxableGross,
-		SUM(nontaxablegross) AS nonTaxableGross,
-		MAX(checkNumbersAssigned) AS checkNumbersAssigned ,
-		MAX(isAdjustment) AS isAdjustment,
-		NULL as offsetRecordsCount, 
-		''01-details'' as detail_type
-		 From #tmp_pre_result GROUP  BY ssn, 
-startofweek,endofweek,workstate ORDER BY '
-                 + @P_Order_By + ' OFFSET '
-                 + CONVERT(VARCHAR, @P_Pageoffset)
-                 + ' ROWS FETCH NEXT '
-                 + CONVERT(VARCHAR, @P_Pagelimit)
-                 + ' ROWS ONLY'
+    SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
+	SET @Sql = iif(@P_Consolidated_By = 1, 'Insert Into #tmp_result Select ssn,workstartdate,workenddate,Count(distinct workstartdate) as workdays,workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,max(checkNumbersAssigned),max(isAdjustment),null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, workstartdate,workenddate,workstate ORDER BY '
+								+ @P_Order_By + ' OFFSET '
+								+ CONVERT(VARCHAR, @P_Pageoffset)
+								+ ' ROWS FETCH NEXT '
+								+ CONVERT(VARCHAR, @P_Pagelimit)
+								+ ' ROWS ONLY', 'Insert Into #tmp_result Select ssn,
+			MIN(workstartdate) as workstartdate,
+			MAX(workenddate) as workenddate,
+			COUNT(distinct workstartdate) as workdays,
+			workstate,SUM(payunits) AS payUnits,
+			SUM(grossamount) AS grossAmount,
+			SUM(taxablegross) AS taxableGross,
+			SUM(nontaxablegross) AS nonTaxableGross,
+			MAX(checkNumbersAssigned) AS checkNumbersAssigned ,
+			MAX(isAdjustment) AS isAdjustment,
+			NULL as offsetRecordsCount, 
+			''01-details'' as detail_type
+			 From #tmp_pre_result GROUP  BY ssn, 
+	startofweek,endofweek,workstate ORDER BY '
+												+ @P_Order_By + ' OFFSET '
+												+ CONVERT(VARCHAR, @P_Pageoffset)
+												+ ' ROWS FETCH NEXT '
+												+ CONVERT(VARCHAR, @P_Pagelimit)
+												+ ' ROWS ONLY') 
+
 
       PRINT @Sql
 
