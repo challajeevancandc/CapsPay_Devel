@@ -25,6 +25,7 @@ AS
       DECLARE @V_Ded_Rows INT
       DECLARE @V_P_Iduser INT
       DECLARE @V_Tot_Rows INT
+	  DECLARE @V_Is_Finalized BIT
 
       BEGIN Try
           IF @P_Invoice_Group_Id = 0
@@ -39,10 +40,18 @@ AS
           SET @V_Error_Message = ''
           SET @V_Ig_Status = ''
 
-          SELECT @V_Ig_Status = ig.status
+          SELECT @V_Ig_Status = ig.status,
+				@V_Is_Finalized = ig.Is_Finalized
           FROM   Capspay.Pr_Invoice_Group ig
           WHERE  ig.invoice_group_id = @P_Invoice_Group_Id
 
+		  IF @V_Is_Finalized = 1
+            BEGIN
+                SET @P_Row_Count_Op = -2
+				SET @V_Error_Message = 'Already finalized, Cannot unconsolidate.  Status = '
+                                       + @V_Ig_Status
+                RETURN
+            END
           IF @V_Ig_Status NOT IN('Processed', 'Open', 'Errored')
             BEGIN
                 SET @P_Row_Count_Op = -1

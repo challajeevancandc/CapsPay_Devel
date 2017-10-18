@@ -46,7 +46,15 @@ AS
               WHERE  batch_id = @P_Batch_Id
                      AND is_deleted = 0
                      AND batch_status NOT IN ('Open', 'Submitted')) AS a 
-      
+      IF EXISTS(SELECT 1
+                FROM   @V_Error_Msg
+                WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg
+
+            RETURN;
+        END;
 
       -- Ticket# 1373  Updating tcg with batch's CPJN# if tcg has no CPJN#
       UPDATE tcg
