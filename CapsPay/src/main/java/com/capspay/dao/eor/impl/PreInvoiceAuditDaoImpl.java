@@ -278,6 +278,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		
 	}
 
+	@Override
+	public PreInvoiceAuditDto checkFinalizedOrNot(Long invoiceGroupId) {
+		logger.info("PreInvoiceAuditDaoImpl -> checkFinalizedOrNot");
+		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkFinalizedOrNot", invoiceGroupId);		
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

@@ -46,6 +46,13 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		String nonExecutiveInvoiceGrp = EMPTY_STRING;
 		try {
 			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
+				Integer isSent = invoiceDao.checkSentToGLOrNot(invoice.getInvoiceGroupId());
+				if (isSent == 1) {
+					return -1;
+				}
+			}
+			
+			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
 				if (invoice.getIsExecutivePay() == 1) {
 					if (StringUtils.isBlank(executiveInvoiceGrp)) {
 						executiveInvoiceGrp = EMPTY_STRING + invoice.getInvoiceGroupId();
@@ -60,6 +67,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 					}
 				}
 			}
+			
 			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());
 		} catch (Exception e) {
 			e.printStackTrace();

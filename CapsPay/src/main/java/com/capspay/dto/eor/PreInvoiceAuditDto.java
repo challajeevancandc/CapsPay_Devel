@@ -48,6 +48,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private int isSentToAccounting;
 	private int isOnHold;
 	private int isExecutivePay;
+	private int isFinalized;
 	private String batchType;
 	private String status;
 	private Integer reportAuditId;
@@ -357,6 +358,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setIsExecutivePay(int isExecutivePay) {
 		this.isExecutivePay = isExecutivePay;
+	}
+
+	public int getIsFinalized() {
+		return isFinalized;
+	}
+
+	public void setIsFinalized(int isFinalized) {
+		this.isFinalized = isFinalized;
 	}
 
 	public String getBatchType() {

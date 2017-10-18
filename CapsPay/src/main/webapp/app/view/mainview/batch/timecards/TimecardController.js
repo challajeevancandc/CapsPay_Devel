@@ -746,6 +746,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var msg = '';
 					if (result.status == "Errored") {
 						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId + '.<br/>' + '<br/>' + " GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
+					} else if (result.status == "Invoiced") {
+						msg = "Batch(es) " + batchId + " is already Pre-Invoiced";
 					} else {
 						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
 					}
@@ -906,10 +908,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var errorList = [];
 					me.errorList = null;
 					var result = Ext.decode(response.responseText);
-					if (result != null && result.length == 1 && result[0].startsWith("isNegativeSickTime")) {
+					if (result != null && result.length == 1 && (result[0].startsWith("isNegativeSickTime") || result[0].startsWith("isApproved"))) {
+						var msg = '';
+						if (result[0].startsWith("isNegativeSickTime")) {
+							msg = result[0].replace("isNegativeSickTime - ", "");
+						} else if (result[0].startsWith("isApproved")) {
+							msg = result[0].replace("isApproved - ", "");
+						}
 						Ext.Msg.show({
 							title : 'Warning',
-							msg : result[0].replace("isNegativeSickTime - ", ""),
+							msg : msg,
 							buttons : Ext.Msg.OK,
 							icon : Ext.MessageBox.WARNING,
 							fn : function(btn) {
@@ -1096,7 +1104,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
-					if (result.errorMessage != null) {
+					if (result.errorMessage == "Approved") {
+						Ext.Msg.show({
+							title : 'Warning',
+							msg : 'Batch is already Approved',
+							buttons : Ext.Msg.OK,
+							icon : Ext.MessageBox.WARNING,
+							fn : function(btn) {
+								if (btn === 'ok' || btn === 'cancel') {
+									me.enableOrDisableAllButtons(false);
+									me.updateBatchHeader();
+									me.setButtonsDisabled();
+								}
+							}
+						});
+					} else if (result.errorMessage != null) {
 						me.enableOrDisableAllButtons(false);
 						Helper.showMessage('Error', result.errorMessage, null, Ext.MessageBox.ALERT);
 					} else {

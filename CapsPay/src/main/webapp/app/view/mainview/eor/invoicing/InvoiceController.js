@@ -516,20 +516,37 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			jsonData : unfinalizeInvoiceList,
 			success : function(response) {
 				try {
-					me.onRefreshBtnClick();
-					// preInvoice will Refresh
-					var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
-					if (preInvoiceView != undefined) {
-						var preInvoiceController = preInvoiceView.getController();
-						preInvoiceController.onRefreshBtnClick();
-					}
-					// timeCard will Refresh
-					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-					if (timecardView != undefined) {
-						var timecardController = timecardView.getController();
-						timecardController.getTimecardList();
-						Ext.MessageBox.hide();
-						timecardController.setButtonsDisabled();
+					var result = Ext.decode(response.responseText);
+					if (result == -1) {
+						Ext.Msg.show({
+							title : 'Warning',
+							msg : 'Cannot be Unfinalized, Some Invoices were already SENT TO GL',
+							buttons : Ext.Msg.OK,
+							icon : null,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									me.onRefreshBtnClick();
+								} else {
+									return;
+								}
+							}
+						});
+					} else {
+						me.onRefreshBtnClick();
+						// preInvoice will Refresh
+						var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
+						if (preInvoiceView != undefined) {
+							var preInvoiceController = preInvoiceView.getController();
+							preInvoiceController.onRefreshBtnClick();
+						}
+						// timeCard will Refresh
+						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+						if (timecardView != undefined) {
+							var timecardController = timecardView.getController();
+							timecardController.getTimecardList();
+							Ext.MessageBox.hide();
+							timecardController.setButtonsDisabled();
+						}
 					}
 				} catch (ex) {
 					// Hide the progress bar upon
