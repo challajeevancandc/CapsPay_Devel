@@ -84,13 +84,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	public PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process) throws Exception {
 		logger.info("PreInvoiceAuditServiceImpl -> unconsolidateInvoiceGroup");
 		PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
-		try {
-			preInvoiceAuditDto = preInvoiceAuditDao.checkFinalizedOrNot(invoiceGroupId);
-			if (preInvoiceAuditDto.getIsFinalized() == 1) {
-				preInvoiceAuditDto.setStatus("Finalized");
-			} else {
-				this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
-			}			
+		try {	
+			int isFinalized;
+			isFinalized = this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
+			preInvoiceAuditDto.setIsFinalized(isFinalized);
 			return preInvoiceAuditDto;
 		} catch (Exception e) {
 			e.printStackTrace();
