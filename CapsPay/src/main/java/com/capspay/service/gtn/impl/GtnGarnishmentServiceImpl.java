@@ -281,200 +281,197 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							}
 						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 							// It is calculated based on work period
+							List<GtnGarnishmentWorkPeriod> garnishmentWorkPeriodList = gtnCalculationService .getGarnishmentWorkPeriodList(invoiceGroupId, garnishmentDto.getEorEmployeeId(), garnishmentDto.getEorEmployeeGarnishmentId());
 							
-							List<GtnGarnishmentWorkPeriod> garnishmentWorkPeriodList = gtnCalculationService.getGarnishmentWorkPeriodList(invoiceGroupId, garnishmentDto.getEorEmployeeId(), garnishmentDto.getEorEmployeeGarnishmentId());
+
+							BigDecimal subNetAmount = netAmount.divide(new BigDecimal(garnishmentWorkPeriodList.size()), RoundingMode.HALF_UP);
 							
-							if (!garnishmentWorkPeriodList.isEmpty()) {
+							BigDecimal decimalAmount = netAmount.subtract(subNetAmount.multiply(new BigDecimal(garnishmentWorkPeriodList.size())));
+							
+							for (GtnGarnishmentWorkPeriod gtnGarnishmentWorkPeriod : garnishmentWorkPeriodList) {
+								BigDecimal garnishmentAmount = BigDecimal.ZERO;
+								BigDecimal creditAmount = BigDecimal.ZERO;
 								
-								BigDecimal subNetAmount = netAmount.divide(new BigDecimal(garnishmentWorkPeriodList.size()), RoundingMode.HALF_UP);
-								
-								BigDecimal decimalAmount = netAmount.subtract(subNetAmount.multiply(new BigDecimal(garnishmentWorkPeriodList.size())));
-								
-								for (GtnGarnishmentWorkPeriod gtnGarnishmentWorkPeriod : garnishmentWorkPeriodList) {
-									BigDecimal garnishmentAmount = BigDecimal.ZERO;
-									BigDecimal creditAmount = BigDecimal.ZERO;
+								if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 									
-									if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-										
-										// Already paid for this period. Take full amount.
-										if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
-											garnishmentAmount = subNetAmount;
-										} else {
-											// If subnet is less than the due amount. apply garnishment on net amount
-											// handled specially for monthly garnishment
-											if ("M".equalsIgnoreCase(garnishmentDto.getPayFrequency()) && subNetAmount.compareTo(garnishmentDto.getAmountDue()) < 0) {
-												garnishmentAmount = netAmount.subtract(garnishmentDto.getAmountDue());
-											} else {
-												// get garnishment amount based on his net amount and period net amount
-												garnishmentAmount = subNetAmount.subtract(garnishmentDto.getAmountDue());
-												garnishmentAmount = garnishmentAmount.add(decimalAmount);
-												decimalAmount = BigDecimal.ZERO;
-												
-												if (garnishmentAmount.add(garnishmentDto.getYtdGarnishmentAmount()).compareTo(garnishmentDto.getFinalAmount()) > 0) {
-													garnishmentAmount = garnishmentDto.getFinalAmount().subtract(garnishmentDto.getYtdGarnishmentAmount());
-												}
-											}
-										}
-										
+									// Already paid for this period. Take full amount.
+									if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
+										garnishmentAmount = subNetAmount;
 									} else {
-										// Support
-										// Find garnishment amount for this period
-										garnishmentAmount = garnishmentDto.getDisposibleIncome()
-												.multiply(garnishmentDto.getCcpaMax()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
-												.setScale(2, RoundingMode.HALF_UP);
-										
-										totalMaxSupportGarnishment = garnishmentDto.getDisposibleIncome()
-												.multiply(garnishmentDto.getMaximumGarnishmentPercent()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
-												.setScale(2, RoundingMode.HALF_UP);
-										
-										BigDecimal garnishmentMaxAmount = garnishmentAmount;
-										
-										if (garnishmentAmount.compareTo(garnishmentDto.getPayPeriodAmount()) > 0) {
-											garnishmentAmount = garnishmentDto.getPayPeriodAmount();
-										}
-										
-										// check for period max amount
-										 if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
-											 // if already paid for this period - dont deduct garnishment
-											 if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(garnishmentDto.getPayPeriodAmount()) >= 0) {
-												 garnishmentAmount = BigDecimal.ZERO;	 
-											 } else if ((gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount)).compareTo(garnishmentDto.getPayPeriodAmount()) > 0) {
-												 garnishmentAmount = garnishmentDto.getPayPeriodAmount().subtract(gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount());
-											 }
-										 }
-										 
-										 if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
-											 if (totalSupportGarnishment.compareTo(garnishmentMaxAmount) > 0 || totalGarnishment.compareTo(garnishmentMaxAmount) > 0) {
-													// Already maxed out garnishment
-													garnishmentAmount = BigDecimal.ZERO;
-											} else if (totalSupportGarnishment.add(garnishmentAmount).compareTo(garnishmentMaxAmount) > 0) {
-												// partial garnishment
-												garnishmentAmount = garnishmentMaxAmount.subtract(totalSupportGarnishment);
+										// If subnet is less than the due amount. apply garnishment on net amount
+										// handled specially for monthly garnishment
+										if ("M".equalsIgnoreCase(garnishmentDto.getPayFrequency()) && subNetAmount.compareTo(garnishmentDto.getAmountDue()) < 0) {
+											garnishmentAmount = netAmount.subtract(garnishmentDto.getAmountDue());
+										} else {
+											// get garnishment amount based on his net amount and period net amount
+											garnishmentAmount = subNetAmount.subtract(garnishmentDto.getAmountDue());
+											garnishmentAmount = garnishmentAmount.add(decimalAmount);
+											decimalAmount = BigDecimal.ZERO;
+											
+											if (garnishmentAmount.add(garnishmentDto.getYtdGarnishmentAmount()).compareTo(garnishmentDto.getFinalAmount()) > 0) {
+												garnishmentAmount = garnishmentDto.getFinalAmount().subtract(garnishmentDto.getYtdGarnishmentAmount());
 											}
-											 
-											totalSupportGarnishment = totalSupportGarnishment.add(garnishmentAmount);
+										}
+									}
+									
+								} else {
+									// Support
+									// Find garnishment amount for this period
+									garnishmentAmount = garnishmentDto.getDisposibleIncome()
+											.multiply(garnishmentDto.getCcpaMax()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
+											.setScale(2, RoundingMode.HALF_UP);
+									
+									totalMaxSupportGarnishment = garnishmentDto.getDisposibleIncome()
+											.multiply(garnishmentDto.getMaximumGarnishmentPercent()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
+											.setScale(2, RoundingMode.HALF_UP);
+									
+									BigDecimal garnishmentMaxAmount = garnishmentAmount;
+									
+									if (garnishmentAmount.compareTo(garnishmentDto.getPayPeriodAmount()) > 0) {
+										garnishmentAmount = garnishmentDto.getPayPeriodAmount();
+									}
+									
+									// check for period max amount
+									 if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
+										 // if already paid for this period - dont deduct garnishment
+										 if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(garnishmentDto.getPayPeriodAmount()) >= 0) {
+											 garnishmentAmount = BigDecimal.ZERO;	 
+										 } else if ((gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount)).compareTo(garnishmentDto.getPayPeriodAmount()) > 0) {
+											 garnishmentAmount = garnishmentDto.getPayPeriodAmount().subtract(gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount());
 										 }
+									 }
+									 
+									 if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
+										 if (totalSupportGarnishment.compareTo(garnishmentMaxAmount) > 0 || totalGarnishment.compareTo(garnishmentMaxAmount) > 0) {
+												// Already maxed out garnishment
+												garnishmentAmount = BigDecimal.ZERO;
+										} else if (totalSupportGarnishment.add(garnishmentAmount).compareTo(garnishmentMaxAmount) > 0) {
+											// partial garnishment
+											garnishmentAmount = garnishmentMaxAmount.subtract(totalSupportGarnishment);
+										}
 										 
-										 if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0 
-												 && gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount).compareTo(garnishmentDto.getPayPeriodAmount()) < 0) { 
-											 garnishmentDto.setRemainingGarnishmentAmount(garnishmentDto.getPayPeriodAmount().subtract(gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount)));
-											 totalRemainingSupportGarnishment = totalRemainingSupportGarnishment.add(garnishmentDto.getRemainingGarnishmentAmount());
-										 }
+										totalSupportGarnishment = totalSupportGarnishment.add(garnishmentAmount);
+									 }
+									 
+									 if (garnishmentDto.getPayPeriodAmount().compareTo(BigDecimal.ZERO) > 0 
+											 && gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount).compareTo(garnishmentDto.getPayPeriodAmount()) < 0) { 
+										 garnishmentDto.setRemainingGarnishmentAmount(garnishmentDto.getPayPeriodAmount().subtract(gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().add(garnishmentAmount)));
+										 totalRemainingSupportGarnishment = totalRemainingSupportGarnishment.add(garnishmentDto.getRemainingGarnishmentAmount());
+									 }
+								}
+
+								// Check for any garnishment credit
+								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && totalCreditAmount.compareTo(BigDecimal.ZERO) > 0) {
+									
+									if (totalCreditAmount.compareTo(garnishmentAmount) >= 0) {
+										// If more credit amount, take full garnishment.
+										creditAmount = garnishmentAmount;
+										garnishmentAmount = BigDecimal.ZERO;
+									} else {
+										// if garnishment amount is more than credit amount, take full credit amount
+										creditAmount = totalCreditAmount;
+										garnishmentAmount = garnishmentAmount.subtract(totalCreditAmount);
 									}
 
-									// Check for any garnishment credit
-									if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && totalCreditAmount.compareTo(BigDecimal.ZERO) > 0) {
-										
-										if (totalCreditAmount.compareTo(garnishmentAmount) >= 0) {
-											// If more credit amount, take full garnishment.
-											creditAmount = garnishmentAmount;
-											garnishmentAmount = BigDecimal.ZERO;
-										} else {
-											// if garnishment amount is more than credit amount, take full credit amount
-											creditAmount = totalCreditAmount;
-											garnishmentAmount = garnishmentAmount.subtract(totalCreditAmount);
-										}
-
-										// update credit amount
-										totalCreditAmount = totalCreditAmount.subtract(creditAmount);
-										garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
-												
-										GtnGarnishmentCreditDto garnishmentCreditDto = new GtnGarnishmentCreditDto();
-										garnishmentCreditDto.setTimecardDeductionId(null);
-										garnishmentCreditDto.setAmount(creditAmount.negate());
-										garnishmentCreditDto.setInvoiceGroupId(invoiceGroupId);
-										garnishmentCreditDto.setIsDeleted(0);
-										garnishmentCreditDto.setUpdateCount(0);
-										garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
-										garnishmentCreditDto.setUpdatedOn(DateUtil.getFullDate());
-										garnishmentCreditDto.setUpdatedBy(updateUser);
-										garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
-										garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
-										garnishmentCreditDto.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
-										garnishmentCreditDto.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
-										employeeGarnishmentCredits.add(garnishmentCreditDto);
-									} else if (garnishmentAmount.compareTo(BigDecimal.ZERO) == 0 && totalCreditAmount.compareTo(BigDecimal.ZERO) > 0) {
-										// Only During adjustments with check cashed. Get all recoup deduction
-										List<GtnGarnishmentRecoupDto> deductionList = gtnCalculationService.getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(garnishmentDto.getPaySheetId(), gtnGarnishmentWorkPeriod.getWorkPeriod());
-										if (deductionList != null && !deductionList.isEmpty()) {
-											for (GtnGarnishmentRecoupDto deductionDto : deductionList) {
-												creditAmount = BigDecimal.ZERO;
-												
-												BigDecimal actaulGarnishmentAmount = deductionDto.getNetAmount().subtract(garnishmentDto.getAmountDue());
-												
-												if (totalCreditAmount.compareTo(deductionDto.getRecoupAmount().abs()) >= 0) {
-													// If more credit amount, take full offseting deduction.
-													creditAmount = deductionDto.getRecoupAmount().abs();
-													deductionDto.setRecoupAmount(BigDecimal.ZERO);
-												} else {
-													// if offseting deduction amount is more than credit amount, take full credit amount
-													creditAmount = totalCreditAmount;
-													deductionDto.setRecoupAmount(deductionDto.getRecoupAmount().subtract(totalCreditAmount));
-												}
-												
-												// check cached. remove period garnishment amount
-												if (creditAmount.compareTo(garnishmentDto.getAmountDue()) >= 0) {
-													creditAmount = actaulGarnishmentAmount;
-												}
-												
-												// update credit amount
-												totalCreditAmount = totalCreditAmount.subtract(creditAmount);
-												garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
-												
-												GtnGarnishmentCreditDto garnishmentCreditDto = new GtnGarnishmentCreditDto();
-												garnishmentCreditDto.setTimecardDeductionId(null);
-												garnishmentCreditDto.setAmount(creditAmount.negate());
-												garnishmentCreditDto.setInvoiceGroupId(invoiceGroupId);
-												garnishmentCreditDto.setIsDeleted(0);
-												garnishmentCreditDto.setUpdateCount(0);
-												garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
-												garnishmentCreditDto.setUpdatedOn(DateUtil.getFullDate());
-												garnishmentCreditDto.setUpdatedBy(updateUser);
-												garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
-												garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
-												garnishmentCreditDto.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
-												garnishmentCreditDto.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
-												employeeGarnishmentCredits.add(garnishmentCreditDto);
+									// update credit amount
+									totalCreditAmount = totalCreditAmount.subtract(creditAmount);
+									garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
+											
+									GtnGarnishmentCreditDto garnishmentCreditDto = new GtnGarnishmentCreditDto();
+									garnishmentCreditDto.setTimecardDeductionId(null);
+									garnishmentCreditDto.setAmount(creditAmount.negate());
+									garnishmentCreditDto.setInvoiceGroupId(invoiceGroupId);
+									garnishmentCreditDto.setIsDeleted(0);
+									garnishmentCreditDto.setUpdateCount(0);
+									garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+									garnishmentCreditDto.setUpdatedOn(DateUtil.getFullDate());
+									garnishmentCreditDto.setUpdatedBy(updateUser);
+									garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
+									garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
+									garnishmentCreditDto.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
+									garnishmentCreditDto.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
+									employeeGarnishmentCredits.add(garnishmentCreditDto);
+								} else if (garnishmentAmount.compareTo(BigDecimal.ZERO) == 0 && totalCreditAmount.compareTo(BigDecimal.ZERO) > 0) {
+									// Only During adjustments with check cashed. Get all recoup deduction
+									List<GtnGarnishmentRecoupDto> deductionList = gtnCalculationService.getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(garnishmentDto.getPaySheetId(), gtnGarnishmentWorkPeriod.getWorkPeriod());
+									if (deductionList != null && !deductionList.isEmpty()) {
+										for (GtnGarnishmentRecoupDto deductionDto : deductionList) {
+											creditAmount = BigDecimal.ZERO;
+											
+											BigDecimal actaulGarnishmentAmount = deductionDto.getNetAmount().subtract(garnishmentDto.getAmountDue());
+											
+											if (totalCreditAmount.compareTo(deductionDto.getRecoupAmount().abs()) >= 0) {
+												// If more credit amount, take full offseting deduction.
+												creditAmount = deductionDto.getRecoupAmount().abs();
+												deductionDto.setRecoupAmount(BigDecimal.ZERO);
+											} else {
+												// if offseting deduction amount is more than credit amount, take full credit amount
+												creditAmount = totalCreditAmount;
+												deductionDto.setRecoupAmount(deductionDto.getRecoupAmount().subtract(totalCreditAmount));
 											}
 											
-											// save deductions amount
-											gtnService.updateOffsettingDeductions(deductionList);
+											// check cached. remove period garnishment amount
+											if (creditAmount.compareTo(garnishmentDto.getAmountDue()) >= 0) {
+												creditAmount = actaulGarnishmentAmount;
+											}
+											
+											// update credit amount
+											totalCreditAmount = totalCreditAmount.subtract(creditAmount);
+											garnishmentDto.setGarnishmentCreditAmount(garnishmentDto.getGarnishmentCreditAmount().subtract(creditAmount));
+											
+											GtnGarnishmentCreditDto garnishmentCreditDto = new GtnGarnishmentCreditDto();
+											garnishmentCreditDto.setTimecardDeductionId(null);
+											garnishmentCreditDto.setAmount(creditAmount.negate());
+											garnishmentCreditDto.setInvoiceGroupId(invoiceGroupId);
+											garnishmentCreditDto.setIsDeleted(0);
+											garnishmentCreditDto.setUpdateCount(0);
+											garnishmentCreditDto.setCreatedOn(DateUtil.getFullDate());
+											garnishmentCreditDto.setUpdatedOn(DateUtil.getFullDate());
+											garnishmentCreditDto.setUpdatedBy(updateUser);
+											garnishmentCreditDto.setPaySheetId(garnishmentDto.getPaySheetId());
+											garnishmentCreditDto.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
+											garnishmentCreditDto.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
+											garnishmentCreditDto.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
+											employeeGarnishmentCredits.add(garnishmentCreditDto);
 										}
 										
-									}
-
-
-									// Proceed only if it has garnishment amount
-									if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
-										netAmount = netAmount.subtract(garnishmentAmount);
-										totalGarnishment = totalGarnishment.add(garnishmentAmount);
-										// update amount due
-										GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
-										employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
-										employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
-										employeeGarnishment.setCalcBy("FLAT");
-										employeeGarnishment.setDeductionAmount(garnishmentAmount);
-										employeeGarnishment.setEorEmployeeMtfId(null);
-										employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
-										employeeGarnishment.setIsNotTaken(0);
-										employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
-										employeeGarnishment.setUpdatedBy(updateUser);
-										employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
-										employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
-										employeeGarnishment.setWorkPeriod(gtnGarnishmentWorkPeriod.getWorkPeriod());
-										
-										employeeGarnishment.setRemainingAmount(garnishmentDto.getRemainingGarnishmentAmount());
-										employeeGarnishment.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
-										employeeGarnishment.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
-										
-										employeeGarnishments.add(employeeGarnishment);
-									}
-									
-									if (creditAmount.compareTo(BigDecimal.ZERO) > 0 && netAmount.compareTo(BigDecimal.ZERO) > 0) {
-										netAmount = netAmount.subtract(creditAmount);
+										// save deductions amount
+										gtnService.updateOffsettingDeductions(deductionList);
 									}
 								}
-							}					}
+
+								// Proceed only if it has garnishment amount
+								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
+									netAmount = netAmount.subtract(garnishmentAmount);
+									totalGarnishment = totalGarnishment.add(garnishmentAmount);
+									// update amount due
+									GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
+									employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
+									employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
+									employeeGarnishment.setCalcBy("FLAT");
+									employeeGarnishment.setDeductionAmount(garnishmentAmount);
+									employeeGarnishment.setEorEmployeeMtfId(null);
+									employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
+									employeeGarnishment.setIsNotTaken(0);
+									employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
+									employeeGarnishment.setUpdatedBy(updateUser);
+									employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
+									employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
+									employeeGarnishment.setWorkPeriod(gtnGarnishmentWorkPeriod.getWorkPeriod());
+									
+									employeeGarnishment.setRemainingAmount(garnishmentDto.getRemainingGarnishmentAmount());
+									employeeGarnishment.setGarnishmentTypeId(garnishmentDto.getGarnishmentTypeId());
+									employeeGarnishment.setEorEmployeeId(garnishmentDto.getEorEmployeeId());
+									
+									employeeGarnishments.add(employeeGarnishment);
+								}
+								
+								if (creditAmount.compareTo(BigDecimal.ZERO) > 0 && netAmount.compareTo(BigDecimal.ZERO) > 0) {
+									netAmount = netAmount.subtract(creditAmount);
+								}
+							}
+						
+						}
 					
 						if (iterator.hasNext()) {
 							garnishmentDto = iterator.next();
