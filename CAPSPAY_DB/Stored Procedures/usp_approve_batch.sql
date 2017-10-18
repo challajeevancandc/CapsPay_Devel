@@ -37,6 +37,17 @@ AS
       IF OBJECT_ID('tempdb..#tmp_sick_data') IS NOT NULL
         DROP TABLE #tmp_sick_data
 
+	  -- To check Batch is in Open or not
+	  INSERT INTO @V_Error_Msg
+      SELECT error_msg,
+             0
+      FROM   (SELECT 'isApproved - Batch is already Approved' AS Error_msg
+              FROM   Capspay.Pa_Batch
+              WHERE  batch_id = @P_Batch_Id
+                     AND is_deleted = 0
+                     AND batch_status NOT IN ('Open', 'Submitted')) AS a 
+      
+
       -- Ticket# 1373  Updating tcg with batch's CPJN# if tcg has no CPJN#
       UPDATE tcg
       SET    Client_Prod_Job_Num_Id = pb.client_prod_job_num_id

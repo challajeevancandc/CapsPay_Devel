@@ -339,36 +339,55 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				params : paramsObject,
 				success : function(response) {
 					try {
-//						var result = Ext.decode(response.responseText);
-						var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data.invoiceGroupId;
-						var msg = "Invoice Group " + invoiceGroupId + " has been unconsolidated";
-						Ext.Msg.show({
-							title : 'Info',
-							msg : msg,
-							buttons : Ext.Msg.OK,
-							icon : null,
-							fn : function(btn) {
-								if (btn === 'ok') {
-									me.onRefreshBtnClick();
-									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-
-									if (timecardView != undefined) {
-										var timecardController = timecardView.getController();
-										timecardController.getTimecardList();
-										Ext.MessageBox.hide();
-										timecardController.setButtonsDisabled();
+						var result = Ext.decode(response.responseText);
+						var batchId = Helper.getBatchId();
+						if (result.status == "Finalized") {
+							msg = "Batch " + batchId + " is already Finalized, Cannot be Unconsolidate";
+							Ext.Msg.show({
+								title : 'Warning',
+								msg : msg,
+								buttons : Ext.Msg.OK,
+								icon : null,
+								fn : function(btn) {
+									if (btn === 'ok') {
+										me.onRefreshBtnClick();
+										me.finalizePreInvoiceComplete();
+									} else {
+										return;
 									}
-									var batchesView = Ext.ComponentQuery.query('project-batches')[0];
-									if (batchesView != undefined) {
-										var batchesController = batchesView.getController();
-										Ext.MessageBox.hide();
-										batchesController.refreshGrid();
-									}
-								} else {
-									return;
 								}
-							}
-						});
+							});
+						} else {
+							var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data.invoiceGroupId;
+							var msg = "Invoice Group " + invoiceGroupId + " has been unconsolidated";
+							Ext.Msg.show({
+								title : 'Info',
+								msg : msg,
+								buttons : Ext.Msg.OK,
+								icon : null,
+								fn : function(btn) {
+									if (btn === 'ok') {
+										me.onRefreshBtnClick();
+										var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+	
+										if (timecardView != undefined) {
+											var timecardController = timecardView.getController();
+											timecardController.getTimecardList();
+											Ext.MessageBox.hide();
+											timecardController.setButtonsDisabled();
+										}
+										var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+										if (batchesView != undefined) {
+											var batchesController = batchesView.getController();
+											Ext.MessageBox.hide();
+											batchesController.refreshGrid();
+										}
+									} else {
+										return;
+									}
+								}
+							});
+						}
 
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
@@ -438,10 +457,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				success : function(response) {
 					try {
 						var result = Ext.decode(response.responseText);
+						var batchId = Helper.getBatchId();
 						if (result) {
 							var status = result.status.toUpperCase();
 							preInvoiceStore.set("invoiceGroupStatus", status);
 							preInvoiceStore.commit();
+							var msg = '';
 							if (result.status == "Errored") {
 								msg = " GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
 								Ext.Msg.show({
@@ -458,6 +479,26 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 												Ext.MessageBox.hide();
 												batchesController.refreshGrid();
 											}
+										} else {
+											return;
+										}
+									}
+								});
+							} else if (result.status == "Finalized" || result.status == "Unconsolidate") {
+								if (result.status == "Finalized") {
+									msg = "Batch " + batchId + " is already Finalized, Cannot be Re-Run Invoicing";
+								} else if (result.status == "Unconsolidate") {
+									msg = "Batch " + batchId + " is not in Pre-Invoice state, Cannot be Re-Run Invoicing";
+								}
+								Ext.Msg.show({
+									title : 'Warning',
+									msg : msg,
+									buttons : Ext.Msg.OK,
+									icon : null,
+									fn : function(btn) {
+										if (btn === 'ok') {
+											me.onRefreshBtnClick();
+											me.finalizePreInvoiceComplete();
 										} else {
 											return;
 										}
@@ -794,6 +835,28 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId + '.<br/>' + '<br/>' + " GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
 						Ext.Msg.show({
 							title : 'Info',
+							msg : msg,
+							buttons : Ext.Msg.OK,
+							icon : null,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									me.onRefreshBtnClick();
+									me.finalizePreInvoiceComplete();
+								} else {
+									return;
+								}
+							}
+						});
+					} else if (result.status == "Finalized" || result.status == "Unconsolidate" || result.status == "Running") {
+						if (result.status == "Finalized") {
+							msg = "Batch " + batchId + " is already Finalized with Invoice Group " + result.invoiceGroupId;
+						} else if (result.status == "Unconsolidate") {
+							msg = "Batch " + batchId + " is not in Pre-Invoice state, Cannot be Finalize";
+						} else {
+							msg = "Batch " + batchId + " is in Running state, Cannot be Finalize";
+						}
+						Ext.Msg.show({
+							title : 'Warning',
 							msg : msg,
 							buttons : Ext.Msg.OK,
 							icon : null,

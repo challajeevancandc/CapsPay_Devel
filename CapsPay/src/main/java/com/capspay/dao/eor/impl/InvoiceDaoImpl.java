@@ -199,5 +199,11 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		
 		return postGtnDto;
 	}
+	
+	@Override
+	public Integer checkSentToGLOrNot(Long invoiceGroupId) {
+		logger.info("InvoiceDaoImpl -> checkSentToGLOrNot");
+		return sessionTemplate.selectOne("invoiceSqlMap.checkSentToGLOrNot", invoiceGroupId);
+	}
 
 }

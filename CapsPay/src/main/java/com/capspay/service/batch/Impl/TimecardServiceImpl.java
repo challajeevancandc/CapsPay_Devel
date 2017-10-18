@@ -206,7 +206,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			
 			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
 				// Fee only batches approval
-				timecardDao.approveBatch(batchId, updateUser);
+				if (batch.getBatchStatus().equalsIgnoreCase("Open") || batch.getBatchStatus().equalsIgnoreCase("Submitted")) {
+					timecardDao.approveBatch(batchId, updateUser);
+				} else if (batch.getBatchStatus().equalsIgnoreCase("Approved")) {
+					timecardDto.setErrorMessage("Approved");
+				}
 			} else if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
 				// Submit to CAPS (Received by CAPS)
 				timecardDao.submitBatch(batchId, updateUser);

@@ -130,4 +130,11 @@
 		EXEC Capspay.usp_recoup_deduction #{invoiceGroupId}, #{updateUser};
 	</update>
 	
+	<select id="checkFinalizedOrNot" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
+		SELECT ing.is_finalized AS isFinalized,
+		       ing.status AS status
+		FROM   Capspay.Pr_Invoice_Group ing
+		WHERE  ing.invoice_group_id = #{invoiceGroupId}
+		       AND ing.is_deleted = 0 
+	</select>
 </mapper>
