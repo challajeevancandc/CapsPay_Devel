@@ -298,6 +298,7 @@ AS
                     JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
                     LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
                                                                                 AND empDetail.eoremployeeid = pData.eor_employee_id
+                                                                                AND empDetail.clientid = pData.client_id
                     JOIN      #tmp_variables tmp ON tmp.eoremployeeid = empDetail.eoremployeeid
                                                     AND tmp.rule_id = sick.rule_id
                     WHERE     (empDetail.workstate = sick.state
@@ -375,6 +376,7 @@ AS
                     JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
                     LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
                                                                                 AND empDetail.eoremployeeid = pData.eor_employee_id
+                                                                                AND empDetail.clientid = pData.client_id
                     JOIN      #tmp_variables tmp ON tmp.eoremployeeid = empDetail.eoremployeeid
                                                     AND tmp.rule_id = sick.rule_id
                     WHERE     empDetail.workstate = sick.state
