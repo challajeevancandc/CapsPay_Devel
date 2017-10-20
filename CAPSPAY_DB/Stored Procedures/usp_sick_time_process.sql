@@ -12,7 +12,7 @@ GO
 -- Description:	Calculates Sick time hours.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                  @P_Rerun_Week        DATE
+                                                   @P_Rerun_Week        DATE
 AS
     SET NOCOUNT ON
 
@@ -92,7 +92,8 @@ AS
                                                                                        WHERE  t4.client_id = t2.client_id
                                                                                               AND t4.eor_employee_id = t2.eor_employee_id
                                                                                               AND t4.work_state = t2.work_state
-                                                                                              AND COALESCE(t4.city, '') = COALESCE(t2.city, ''))
+                                                                                              AND COALESCE(t4.city, '') = COALESCE(t2.city, '')
+                                                                                              AND t4.is_deleted = 0)
       WHERE     t1.is_processed = 0
                 AND t1.is_deleted = 0
       ORDER     BY
@@ -300,8 +301,10 @@ AS
                     LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
                                                                                 AND empDetail.eoremployeeid = pData.eor_employee_id
                                                                                 AND empDetail.clientid = pData.client_id
+                                                                                AND pData.is_deleted = 0
                     JOIN      #tmp_variables tmp ON tmp.eoremployeeid = empDetail.eoremployeeid
                                                     AND tmp.rule_id = sick.rule_id
+                                                    AND tmp.clientid = empDetail.clientid
                     WHERE     (empDetail.workstate = sick.state
                                AND (empDetail.city = sick.city))
                               AND sick.is_deleted = 0
@@ -378,8 +381,10 @@ AS
                     LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
                                                                                 AND empDetail.eoremployeeid = pData.eor_employee_id
                                                                                 AND empDetail.clientid = pData.client_id
+                                                                                AND pData.is_deleted = 0
                     JOIN      #tmp_variables tmp ON tmp.eoremployeeid = empDetail.eoremployeeid
                                                     AND tmp.rule_id = sick.rule_id
+                                                    AND tmp.clientid = empDetail.clientid
                     WHERE     empDetail.workstate = sick.state
                               AND sick.city = ''
                               AND ISNULL(empDetail.city, '') != ''
@@ -432,6 +437,7 @@ AS
             FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
                    JOIN #tmp_emp_sick_rule calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                                        AND calcData.employeeaccrualid IS NOT NULL
+            WHERE  procData.is_deleted = 0
 
             SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT
 
