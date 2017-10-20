@@ -12,7 +12,7 @@ GO
 -- Description:	Calculates Sick time hours.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Week        DATE
+                                                  @P_Rerun_Week        DATE
 AS
     SET NOCOUNT ON
 
@@ -61,7 +61,8 @@ AS
                 t1.hire_date AS hireDate,
                 t1.rehire_date AS rehireDate,
                 t1.client_employee_count AS clientEmployeeCount,
-                t1.employee_work_days AS employeeWorkDays,
+                (t1.employee_work_days
+                 + ISNULL(t2.num_worked_days, 0)) AS employeeWorkDays,
                 t2.employee_accrual_id employeeAccrualId,
                 t2.last_worked_date AS previousWorkedDate,
                 COALESCE(t2.total_worked_hours, 0) AS totalWorkedHours,
@@ -517,7 +518,8 @@ AS
                          partial_hours,
                          rule_id,
                          processed_week_number)
-            SELECT client_id,
+            SELECT DISTINCT
+                   client_id,
                    eor_employee_id,
                    work_state,
                    city,
