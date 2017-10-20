@@ -660,7 +660,6 @@ AS
                              City,
                              MAX(Stapd.Employee_Accrual_Id) AS Employee_Accrual_Id
                   FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
-				  INNER JOIN Capspay.Sick_time_accrual_rule sickrule ON Sickrule.Rule_id = Stapd.Rule_id AND sickrule.Is_Deleted = 0
                   INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
                   INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
                                                             AND Ig.Client_id = Stapd.Client_id
