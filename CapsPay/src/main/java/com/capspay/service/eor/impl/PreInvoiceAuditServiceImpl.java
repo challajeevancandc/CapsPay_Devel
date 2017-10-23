@@ -177,9 +177,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
-		} else {
-			result.setStatus(INVOICED);
+		} else if (batchInfo.getBatchStatus().equalsIgnoreCase(INVOICED)) {
 			result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
+			if (batchInfo.getProcessStatus().equalsIgnoreCase(RUNNING)) {
+				result.setStatus(RUNNING);
+			} else {
+				result.setStatus(INVOICED);
+			}
+		} else {
+			result.setStatus("Open");
 		}
 		return result;
 	}

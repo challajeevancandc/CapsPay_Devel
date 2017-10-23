@@ -748,6 +748,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId + '.<br/>' + '<br/>' + " GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
 					} else if (result.status == "Invoiced") {
 						msg = "Batch(es) " + batchId + " is already Pre-Invoiced";
+					} else if (result.status == "Running") {
+						msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
+					} else if (result.status == "Open") {
+						msg = "Batch(es) " + batchId + " is not Approved";
 					} else {
 						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
 					}
