@@ -107,6 +107,7 @@ AS
       -- Iterate each employee and Apply Sick time Rules
       WHILE (@V_Count > 0)
         BEGIN
+            SET @V_Count = @V_Count - 1
             SET @V_Days = (SELECT COUNT(*)
                            FROM   #tmp_emp_weekly_work_details)
 
@@ -493,8 +494,6 @@ AS
 
             IF OBJECT_ID('tempdb..#tmp_sick_details') IS NOT NULL
               DROP TABLE #tmp_sick_details
-
-            SET @V_Count = @V_Count - 1
         END
 
       IF @V_Row_Count > 0
