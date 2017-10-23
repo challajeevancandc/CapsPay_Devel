@@ -48,7 +48,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
 				Integer isSent = invoiceDao.checkSentToGLOrNot(invoice.getInvoiceGroupId());
 				if (isSent == 1) {
-					return -1;
+					return -2;
 				}
 			}
 			

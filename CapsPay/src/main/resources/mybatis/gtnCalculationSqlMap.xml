@@ -13,6 +13,7 @@
 		        pb.batch_status AS batchStatus,
 		        pb.due_date AS dueDate,
 		        ig.pay_date AS payDate,
+		        ig.status AS processStatus,
 		        pb.office_id AS officeId,
 		        pb.invoice_office_id AS invoiceOfficeId,
 		        cl.eor_id AS eorId,

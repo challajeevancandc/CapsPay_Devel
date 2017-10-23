@@ -43,6 +43,8 @@ public class GtnBatchInfoDto implements Serializable {
 	
 	private int isNetReturned;
 	
+	private String processStatus;
+	
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -169,6 +171,14 @@ public class GtnBatchInfoDto implements Serializable {
 
 	public void setIsNetReturned(int isNetReturned) {
 		this.isNetReturned = isNetReturned;
+	}
+
+	public String getProcessStatus() {
+		return processStatus;
+	}
+
+	public void setProcessStatus(String processStatus) {
+		this.processStatus = processStatus;
 	}
 
 }

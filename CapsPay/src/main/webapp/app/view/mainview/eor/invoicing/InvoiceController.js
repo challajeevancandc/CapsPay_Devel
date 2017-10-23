@@ -517,10 +517,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
-					if (result == -1) {
+					if (result < 0) {
+						var msg = '';
+						if (result == -2) {
+							msg = 'Cannot be Unfinalized, Some Invoices were already SENT TO GL';
+						} else {
+							msg = 'Cannot be Unfinalized, Some Invoices were already Unfinalized';
+						}						
 						Ext.Msg.show({
 							title : 'Warning',
-							msg : 'Cannot be Unfinalized, Some Invoices were already SENT TO GL',
+							msg : msg,
 							buttons : Ext.Msg.OK,
 							icon : null,
 							fn : function(btn) {
