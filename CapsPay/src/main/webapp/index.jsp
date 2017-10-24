@@ -12,12 +12,10 @@
 	String serverEnvironment = resource.getString("serverEnvironment");
 	String buildNumber = resource.getString("buildNumber");
 
-	/* if (serverEnvironment.startsWith("$")) {
-		serverEnvironment = "123";
-	} */
+	if (serverEnvironment.startsWith("$")) {
+		serverEnvironment = "LOCAL";
+	}
 
-	serverEnvironment = "W2";
-	
 	if (buildNumber.startsWith("$")) {
 		buildNumber = "0";
 	}
