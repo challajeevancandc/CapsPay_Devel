@@ -87,10 +87,10 @@ AS
             WHERE  processed_week_number = DATEPART(wk, @P_Rerun_Week)
                    AND is_deleted = 0
 
-            UPDATE CapsPay.Sick_Time_Accrual_Processed_History_Data
-            SET    is_deleted = 1
-            WHERE  processed_week_number = DATEPART(wk, @P_Rerun_Week)
-                   AND is_deleted = 0
+            --UPDATE CapsPay.Sick_Time_Accrual_Processed_History_Data
+            --SET    is_deleted = 1
+            --WHERE  processed_week_number = DATEPART(wk, @P_Rerun_Week)
+            --       AND is_deleted = 0
 
             INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
                         (client_id,
@@ -157,15 +157,15 @@ AS
             WHERE  ps.pay_date >= weekData.last_paid_date
                    AND weekData.is_deleted = 0
 
-            UPDATE weekData
-            SET    weekData.Is_Deleted = 1
-            FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data weekData
-                   JOIN @paysheet ps ON ps.eor_employee_id = weekData.eor_employee_id
-                   JOIN CapsPay.Pr_Invoice_Group invg ON invg.client_id = weekData.client_id
-                                                         AND invg.invoice_group_id = ps.invoice_group_id
-                                                         AND invg.is_deleted = 0
-            WHERE  ps.pay_date >= weekData.last_paid_date
-                   AND weekData.is_deleted = 0
+            --UPDATE weekData
+            --SET    weekData.Is_Deleted = 1
+            --FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data weekData
+            --       JOIN @paysheet ps ON ps.eor_employee_id = weekData.eor_employee_id
+            --       JOIN CapsPay.Pr_Invoice_Group invg ON invg.client_id = weekData.client_id
+            --                                             AND invg.invoice_group_id = ps.invoice_group_id
+            --                                             AND invg.is_deleted = 0
+            --WHERE  ps.pay_date >= weekData.last_paid_date
+            --       AND weekData.is_deleted = 0
         END
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
