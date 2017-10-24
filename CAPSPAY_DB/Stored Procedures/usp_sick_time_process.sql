@@ -271,6 +271,9 @@ AS
                                   0
                                 WHEN @V_Available_Hours = 1 THEN
                                   tmp.calculated_sick_time
+                                WHEN sick.max_accrual_per_year < (empDetail.totalsicktimeavailable
+                                                                  + tmp.calculated_sick_time) THEN
+                                  sick.max_accrual_per_year
                                 ELSE
                                   empDetail.totalsicktimeavailable
                                   + tmp.calculated_sick_time
@@ -352,6 +355,9 @@ AS
                                   0
                                 WHEN @V_Available_Hours = 1 THEN
                                   tmp.calculated_sick_time
+                                WHEN sick.max_accrual_per_year < (empDetail.totalsicktimeavailable
+                                                                  + tmp.calculated_sick_time) THEN
+                                  sick.max_accrual_per_year
                                 ELSE
                                   empDetail.totalsicktimeavailable
                                   + tmp.calculated_sick_time
