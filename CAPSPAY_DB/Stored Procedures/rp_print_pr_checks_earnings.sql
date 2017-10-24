@@ -394,7 +394,8 @@ AS
                              Ig.Client_id,
                              Work_state,
                              Stapd.City,
-                             MAX(Stapd.Employee_accrual_id) AS Employee_accrual_id
+                             MAX(Stapd.Employee_accrual_id) AS Employee_accrual_id,
+							 stapd.Last_Paid_Date
                   FROM       Capspay.Sick_time_accrual_processed_data stapd
 				  INNER JOIN Capspay.Sick_time_accrual_rule sickrule ON Sickrule.Rule_id = Stapd.Rule_id AND sickrule.Is_Deleted = 0
                   INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
@@ -404,6 +405,7 @@ AS
                              AND Ig.Is_deleted = 0
 							 AND stapd.Is_Deleted = 0
                              AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
+							 AND sheet.Pay_Date = stapd.Last_Paid_Date
 							 AND Sickrule.Is_show_on_check_stub = 1
 							 AND Stapd.Work_state IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
 							 AND (Stapd.City IN (SELECT DISTINCT City FROM #tworking ) OR Stapd.City ='')
@@ -412,7 +414,7 @@ AS
                    Ig.Client_id,
 				   Work_state,
                    Stapd.City,
-				   stapd.Last_Worked_Date,stapd.rule_id) t1 ON T1.Employee_accrual_id = Stapd.Employee_accrual_id AND Stapd.Is_eligible = 1
+				   stapd.Last_Worked_Date,stapd.rule_id,stapd.Last_Paid_Date) t1 ON T1.Employee_accrual_id = Stapd.Employee_accrual_id AND Stapd.Is_eligible = 1
 				   GROUP BY stapd.Work_State,stapd.City,stapd.rule_id
 		SELECT t1.hours AS hours,
 			   t1.employee_accrual_id AS Employee_accrual_id,
