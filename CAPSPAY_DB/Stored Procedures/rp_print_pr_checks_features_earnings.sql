@@ -649,29 +649,31 @@ AS
                    Work_state,
                    City,
                    Hours)
-      SELECT     Stapd.Employee_Accrual_Id,
+      SELECT     Stapd.Processeed_History_Id,
                  Stapd.Work_state,
                  Stapd.City,
                  Stapd.prev_year_sick_time_available + Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken AS Hours
-      FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
+      FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
                              Work_state,
                              City,
-                             MAX(Stapd.Employee_Accrual_Id) AS Employee_Accrual_Id
-                  FROM       Capspay.Sick_Time_Accrual_Processed_Data stapd
+                             MAX(Stapd.Processeed_History_Id) AS Employee_Accrual_Id,
+							 stapd.Last_Paid_Date
+                  FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
                   INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
                   INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
                                                             AND Ig.Client_id = Stapd.Client_id
                   WHERE      Sheet.Is_deleted = 0
                              AND Ig.Is_deleted = 0
-                             AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id                             
+                             AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
+							 AND sheet.Pay_Date = stapd.Last_Paid_Date                             
 							 AND stapd.Work_State IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
                   GROUP      BY
                    Sheet.Eor_employee_id,
                    Ig.Client_id,
 				   Work_state,
-                   City) t1 ON t1.Employee_Accrual_Id = Stapd.Employee_Accrual_Id AND Stapd.Is_eligible = 1;
+                   City,stapd.Last_Paid_Date) t1 ON t1.Employee_Accrual_Id = Stapd.Processeed_History_Id AND Stapd.Is_eligible = 1;
 		UPDATE #taccrual
 		SET    row_num = iif((idtable % 3) != 0, idtable % 3, 3),
 			   hours = iif(work_state = 'CA'
