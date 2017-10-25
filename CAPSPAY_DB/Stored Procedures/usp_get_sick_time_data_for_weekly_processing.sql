@@ -91,7 +91,6 @@ AS
             --SET    is_deleted = 1
             --WHERE  processed_week_number = DATEPART(wk, @P_Rerun_Week)
             --       AND is_deleted = 0
-
             INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
                         (client_id,
                          eor_employee_id,
@@ -156,16 +155,15 @@ AS
                                                          AND invg.is_deleted = 0
             WHERE  ps.pay_date >= weekData.last_paid_date
                    AND weekData.is_deleted = 0
-
-            --UPDATE weekData
-            --SET    weekData.Is_Deleted = 1
-            --FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data weekData
-            --       JOIN @paysheet ps ON ps.eor_employee_id = weekData.eor_employee_id
-            --       JOIN CapsPay.Pr_Invoice_Group invg ON invg.client_id = weekData.client_id
-            --                                             AND invg.invoice_group_id = ps.invoice_group_id
-            --                                             AND invg.is_deleted = 0
-            --WHERE  ps.pay_date >= weekData.last_paid_date
-            --       AND weekData.is_deleted = 0
+        --UPDATE weekData
+        --SET    weekData.Is_Deleted = 1
+        --FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data weekData
+        --       JOIN @paysheet ps ON ps.eor_employee_id = weekData.eor_employee_id
+        --       JOIN CapsPay.Pr_Invoice_Group invg ON invg.client_id = weekData.client_id
+        --                                             AND invg.invoice_group_id = ps.invoice_group_id
+        --                                             AND invg.is_deleted = 0
+        --WHERE  ps.pay_date >= weekData.last_paid_date
+        --       AND weekData.is_deleted = 0
         END
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
@@ -427,6 +425,7 @@ AS
                  zip.city AS city
       INTO       #employee_work_days
       FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
+      INNER JOIN @paysheet ps ON ps.pay_sheet_id = sheet.pay_sheet_id
       INNER JOIN #zz_hourly_cards_list_final t1 ON t1.eor_employee_id = sheet.eor_employee_id
       INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
       INNER JOIN (SELECT DISTINCT
@@ -507,17 +506,17 @@ AS
       LEFT JOIN  (SELECT client_id,
                          eor_employee_id,
                          SUM(numberofworkdays) AS numberOfWorkDays,
-                         Work_State,
+                         work_state,
                          city
                   FROM   #employee_work_days
                   GROUP  BY
                    client_id,
                    eor_employee_id,
-                   Work_State,
+                   work_state,
                    city) t3 ON t3.client_id = t1.client_id
-                                  AND t3.eor_employee_id = t1.eor_employee_id
-                                  AND t1.work_state = t3.work_state
-                                  AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
+                               AND t3.eor_employee_id = t1.eor_employee_id
+                               AND t1.work_state = t3.work_state
+                               AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
       WHERE      ee.is_deleted = 0;
   END;
 

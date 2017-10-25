@@ -281,7 +281,7 @@ AS
                               CASE
                                 WHEN empDetail.employeeworkdays >= sick.employee_min_work_days
                                      AND empDetail.employeeworkdays >= sick.wait_period_days
-                                     AND empDetail.workedhours >= sick.employee_min_work_hours
+                                     AND (empDetail.workedhours + empDetail.totalWorkedHours) >= sick.employee_min_work_hours
                                      AND (tmp.max_accrual_per_year - empDetail.prevyearsicktimeavailable) > 0 THEN
                                   1
                                 ELSE
@@ -364,7 +364,7 @@ AS
                               END AS totalSickTimeAvailable,
                               CASE
                                 WHEN empDetail.employeeworkdays >= sick.employee_min_work_days
-                                     AND empDetail.workedhours >= sick.employee_min_work_hours
+                                     AND (empDetail.workedhours + empDetail.totalWorkedHours) >= sick.employee_min_work_hours
                                      AND (tmp.max_accrual_per_year - empDetail.prevyearsicktimeavailable) > 0 THEN
                                   1
                                 ELSE
