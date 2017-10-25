@@ -383,20 +383,20 @@ AS
                    Work_state,
                    City,
                    Hours,Rule_id)
-      SELECT     MAX(Stapd.Employee_accrual_id) AS Employee_accrual_id,
+      SELECT     MAX(Stapd.Processeed_History_Id) AS Employee_accrual_id,
                  Stapd.Work_state,
                  Stapd.City,
                  SUM(Stapd.Prev_year_sick_time_available + Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken) AS Hours,
 				 stapd.rule_id
-      FROM       Capspay.Sick_time_accrual_processed_data stapd
+      FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
 	  
       INNER JOIN (SELECT     Sheet.Eor_employee_id,
                              Ig.Client_id,
                              Work_state,
                              Stapd.City,
-                             MAX(Stapd.Employee_accrual_id) AS Employee_accrual_id,
+                             MAX(Stapd.Processeed_History_Id) AS Employee_accrual_id,
 							 stapd.Last_Paid_Date
-                  FROM       Capspay.Sick_time_accrual_processed_data stapd
+                  FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
 				  INNER JOIN Capspay.Sick_time_accrual_rule sickrule ON Sickrule.Rule_id = Stapd.Rule_id AND sickrule.Is_Deleted = 0
                   INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
                   INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
@@ -414,7 +414,7 @@ AS
                    Ig.Client_id,
 				   Work_state,
                    Stapd.City,
-				   stapd.Last_Worked_Date,stapd.rule_id,stapd.Last_Paid_Date) t1 ON T1.Employee_accrual_id = Stapd.Employee_accrual_id AND Stapd.Is_eligible = 1
+				   stapd.Last_Worked_Date,stapd.rule_id,stapd.Last_Paid_Date) t1 ON T1.Employee_accrual_id = Stapd.Processeed_History_Id AND Stapd.Is_eligible = 1
 				   GROUP BY stapd.Work_State,stapd.City,stapd.rule_id
 		SELECT t1.hours AS hours,
 			   t1.employee_accrual_id AS Employee_accrual_id,
