@@ -94,7 +94,7 @@ AS
                      AND ISNULL(tcha.is_negative_adjustment, 0) = 1
                      AND Inv.invoice_group_id = @P_Invoice_Group_Id
 
-          SELECT     tch.timecard_header_id,
+          SELECT     DISTINCT tch.timecard_header_id,
                      CASE
                        WHEN ntc.adjustment_type = 'CREDIT_DEBIT' THEN
                          ntc.timecard_header_adjusted_from_id
@@ -114,9 +114,9 @@ AS
           INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                AND inv.is_deleted = 0
           LEFT JOIN  #tmp_neg_timecards ntc ON ntc.batch_id = tch.batch_id
+		  AND ntc.Timecard_Header_Adjusted_From_Id = tch.Timecard_Header_Adjusted_From_Id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
-                                                                   AND tcha.is_pension_adjustment = 1
           WHERE      tch.is_deleted = 0
                      AND pb.is_deleted = 0
                      AND ISNULL(tcha.is_negative_adjustment, 0) = 0
@@ -985,8 +985,7 @@ AS
                                                        AND tch.is_deleted = 0
           RIGHT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
-                                                                   AND tcha.is_pension_adjustment = 0
-          AND tcha.adjustment_type != 'CREDIT_DEBIT'
+                                                                   AND tcha.adjustment_type != 'CREDIT_DEBIT'
           WHERE      pd.is_deleted = 0
                      AND ps.is_force_garnishments_refund = 0
                      AND pd.eor_employee_garnishment_id IS NOT NULL
