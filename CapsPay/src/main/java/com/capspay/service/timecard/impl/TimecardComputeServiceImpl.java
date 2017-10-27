@@ -201,7 +201,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
 				
-				sickTimeHours = new BigDecimal(1);
+				sickTimeHours = new BigDecimal(8);
 				
 			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
 				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
