@@ -870,7 +870,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if ((jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0) || Helper.getEorId() == '3') {
 			if (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) > 0 && parseFloat(payUnitsField.getValue()) == 1.00) {
 				return 8 * (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) + 1);
-			} else if (parseFloat(payUnitsField.getValue()) < 1.00) {
+			} else if (parseFloat(payUnitsField.getValue()) <= 1.00) {
 				return parseFloat(payUnitsField.getValue()) * 8;
 			} else {
 				return parseFloat(payUnitsField.getValue());
