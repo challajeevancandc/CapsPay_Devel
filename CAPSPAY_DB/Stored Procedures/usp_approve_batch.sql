@@ -45,7 +45,7 @@ AS
               FROM   Capspay.Pa_Batch
               WHERE  batch_id = @P_Batch_Id
                      AND is_deleted = 0
-                     AND batch_status NOT IN ('Open', 'Submitted')) AS a 
+                     AND batch_status NOT IN ('Open', 'Submitted', 'InReview')) AS a 
       IF EXISTS(SELECT 1
                 FROM   @V_Error_Msg
                 WHERE  iswarning = 0)
