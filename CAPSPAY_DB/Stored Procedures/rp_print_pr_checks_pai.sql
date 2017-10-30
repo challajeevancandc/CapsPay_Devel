@@ -1395,35 +1395,64 @@ AS
       WHERE      ig.is_deleted = 0
                  AND ps.is_deleted = 0;
 
-      INSERT #ytd_ded
-      SELECT     ps.pay_sheet_id,
-                 ps.finalized_date,
-                 SUM(tc_ded.amount) AS deduction_amount
-      FROM       Capspay.Ps_Pay_Sheet tc_ded_ps
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tc_ded_ps.pay_sheet_id = tch.pay_sheet_id
-                                                   AND tch.is_deleted = 0
-                                                   AND tc_ded_ps.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
-                                                               AND tcha.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tch.timecard_header_id = tc_ded.timecard_header_id
-                                                         AND tc_ded.is_deleted = 0
-                                                         AND tc_ded.is_not_taken = 0
-      INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = tc_ded_ps.invoice_group_id
-                                                AND ig.is_deleted = 0
-                                                AND ig.is_finalized = 1
-									   AND ig.Is_Checks_Printed = 1
-      INNER JOIN #tmp_emp_paysheet_ded ps ON ps.eor_employee_id = tc_ded_ps.eor_employee_id
-                                             AND ps.pay_date >= tc_ded_ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
-                                             AND ps.finalized_date >= ig.finalized_date
-                                             AND ps.finalized_year = YEAR(ig.finalized_date)
-      INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
-                                                       AND ded_type.is_deleted = 0
-      WHERE      ps.pay_sheet_id <> tc_ded_ps.pay_sheet_id
-                  OR (ps.pay_sheet_id = tc_ded_ps.pay_sheet_id
-                      AND tcha.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
-      GROUP      BY
-        ps.pay_sheet_id,
-        ps.finalized_date;
+		INSERT #ytd_ded
+		SELECT pay_sheet_id,
+			   finalized_date,
+			   SUM(deduction_amount) AS deduction_amount
+		FROM   (SELECT     ps.pay_sheet_id,
+						   ps.finalized_date,
+						   tc_ded.amount AS deduction_amount
+				FROM       Capspay.Ps_Pay_Sheet tc_ded_ps
+				INNER JOIN Capspay.Tc_Timecard_Header tch ON tc_ded_ps.pay_sheet_id = tch.pay_sheet_id
+															 AND tch.is_deleted = 0
+															 AND tc_ded_ps.is_deleted = 0
+				LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
+																		 AND tcha.is_deleted = 0
+				INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tch.timecard_header_id = tc_ded.timecard_header_id
+																   AND tc_ded.is_deleted = 0
+																   AND tc_ded.is_not_taken = 0
+				INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = tc_ded_ps.invoice_group_id
+														  AND ig.is_deleted = 0
+														  AND ig.is_finalized = 1
+														  AND ig.is_checks_printed = 1
+				INNER JOIN #tmp_emp_paysheet_ded ps ON ps.eor_employee_id = tc_ded_ps.eor_employee_id
+													   AND ps.pay_date >= tc_ded_ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
+													   AND ps.finalized_date >= ig.finalized_date
+													   AND ps.finalized_year = YEAR(ig.finalized_date)
+				INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
+																 AND ded_type.is_deleted = 0
+				WHERE      ps.pay_sheet_id <> tc_ded_ps.pay_sheet_id
+							OR (ps.pay_sheet_id = tc_ded_ps.pay_sheet_id
+								AND tcha.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
+				UNION ALL
+				SELECT     DISTINCT
+						   tchadjusted.pay_sheet_id,
+						   ig.finalized_date,
+						   ps.net_amount
+				FROM       Capspay.Ps_Pay_Sheet ps
+				INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+															 AND tch.is_deleted = 0
+				INNER JOIN Capspay.Tc_Timecard_Header tchadjusted ON tchadjusted.timecard_header_adjusted_from_id = tch.timecard_header_id
+																	 AND tchadjusted.is_deleted = 0
+				JOIN       #cur_ded ON #cur_Ded.pay_sheet_id = tchadjusted.pay_sheet_id
+				JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tchadjusted.timecard_header_id
+																		 AND tcha.is_deleted = 0
+																		 AND tcha.is_negative_adjustment = 1
+				JOIN       Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tchadjusted.timecard_header_id
+																   AND tc_ded.is_deleted = 0
+				JOIN       Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
+																 AND ded_type.is_deleted = 0
+				JOIN       Capspay.Ps_Pay_Sheet psadjusted ON psadjusted.pay_sheet_id = tchadjusted.pay_sheet_id
+															  AND psadjusted.is_deleted = 0
+				JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = psadjusted.invoice_group_id
+														  AND ig.is_deleted = 0
+				WHERE      tc_ded.is_one_time_deduction = 1
+						   AND ded_type.deduction_type = 'OSET') AS a
+		GROUP  BY
+		  a.pay_sheet_id,
+		  a.finalized_date; 
+
+
 
       --	garn/mtf
       INSERT #ytd_garn
