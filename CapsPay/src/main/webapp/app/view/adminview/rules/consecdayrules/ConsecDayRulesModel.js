@@ -75,6 +75,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesModel', {
 			}, {
 				"pensionCode" : "FLAT",
 				"pensionCodeDesc" : "FLAT  - Entered Hours"
+			}, {
+				"pensionCode" : "GROSS",
+				"pensionCodeDesc" : "GROSS  - Guaranteed Gross"
 			}
 			// ...
 			]
