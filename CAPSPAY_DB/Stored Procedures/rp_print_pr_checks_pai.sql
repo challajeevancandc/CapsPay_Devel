@@ -29,7 +29,7 @@ AS
 
   BEGIN
       DECLARE @V_Is_Prod INT= 1;
-      DECLARE @V_Earnings_Rows_Per_Page INT= 20;
+      DECLARE @V_Earnings_Rows_Per_Page INT= 24;
       DECLARE @V_Deduction_Rows_Per_Page INT= 20;
       DECLARE @V_Max_Counter INT;
       DECLARE @V_Counter INT;
@@ -2630,39 +2630,17 @@ AS
 
       -- Modified to display all the deductions on the check.	
       IF (ISNULL(@P_Display_Deductions, 1) = 1)
-		UPDATE #tworking
-		SET    deduction_rows = (SELECT COUNT(pay_sheet_id)
-								 FROM   (SELECT     Ps.pay_sheet_id,
-													Tax.tax_type_id,
-													Ig.finalized_date,
-													SUM(Tax.amount) AS Tax_amount
-										 FROM       Capspay.Ps_Eor_Tax tax
-										 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tax.timecard_header_id
-																					  AND Tch.is_deleted = 0
-										 INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.pay_sheet_id = Tch.pay_sheet_id
-																				  AND Sheet.is_deleted = 0
-										 INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON Sheet.invoice_group_id = Sheet_ig.invoice_group_id
-																						 AND Sheet_ig.is_deleted = 0
-										 INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.eor_employee_id = Sheet.eor_employee_id
-																			   -- 			AND ps.pay_date >= sheet.pay_date  -- Need to deal with the year end checks that are cut at year end for the following calender year
-																			   AND Ps.is_deleted = 0
-										 INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
-																				   AND Ig.is_deleted = 0
-										 WHERE      (#tworking.pay_sheet_id = Ps.pay_sheet_id)
-													AND Tax.is_deleted = 0
-													AND Tax.is_employee_tax = 1
-													AND ((Ps.pay_sheet_id <> Sheet.pay_sheet_id
-														  AND Sheet_ig.is_finalized = 1
-														  AND Ig.finalized_date >= Sheet_ig.finalized_date
-														  AND YEAR(Ig.finalized_date) = YEAR(Sheet_ig.finalized_date)
-														  AND Ps.pay_date >= Sheet.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
-														 )
-														  OR (Ps.pay_sheet_id = Sheet.pay_sheet_id)
-															 AND isnull(ps.pay_sheet_reprint_id, 0) <> isnull(sheet.pay_sheet_id, 0)) AND tax.Amount != 0.00
-										 GROUP      BY
-										  Ps.pay_sheet_id,
-										  Tax.tax_type_id,
-										  Ig.finalized_date)tax); 
+        UPDATE #tworking
+        SET    deduction_rows = (SELECT     COUNT(DISTINCT tax.tax_type_id)
+                                 FROM       Capspay.Ps_Eor_Tax tax
+                                 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
+                                                                              AND tch.is_deleted = 0
+                                 INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
+                                 WHERE      tax.is_employee_tax = 1
+                                            AND sheet.eor_employee_id = #tworking.eor_employee_id
+                                            AND YEAR(#tworking.check_date) = YEAR(sheet.pay_date)
+                                            AND tax.is_deleted = 0
+                                            AND sheet.is_deleted = 0);
       ELSE
         UPDATE #tworking
         SET    deduction_rows = (SELECT COUNT(*)
@@ -2897,7 +2875,7 @@ SET    check_stub_notes = concat(CASE
                 OR note_holiday_paid != 'None';
 
       -- Update check pages
-      SET @V_Earnings_Rows_Per_Page = 20;
+      SET @V_Earnings_Rows_Per_Page = 24;
       SET @V_Deduction_Rows_Per_Page = 20;
 
       UPDATE #tworking
@@ -2918,40 +2896,11 @@ SET    check_stub_notes = concat(CASE
                                                       END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
                                     ELSE
                                       CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))
-                                  END)
-      WHERE  ISNULL(split_payments_flag, 0) = 0;
+                                  END);
 
-      UPDATE T
-      SET    T.check_page = tp.check_page,
-             T.check_pages_total = tp.check_pages_total
-      FROM   #tworking t
-             JOIN (SELECT idtable,
-                          ROW_NUMBER()
-                            OVER (
-                              PARTITION BY idclient, eor_employee_id, pay_sheet_id
-                              ORDER BY ps_payment_id ) AS check_page,
-                          (CASE
-                             WHEN (CEILING(ROUND(((CASE
-                                                     WHEN @P_Is_Features_Checks = 1 THEN
-                                                       @V_Earnings_Rows_Per_Page
-                                                     ELSE
-                                                       earnings_rows
-                                                   END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) THEN
-                               CEILING(ROUND(((CASE
-                                                 WHEN @P_Is_Features_Checks = 1 THEN
-                                                   @V_Earnings_Rows_Per_Page
-                                                 ELSE
-                                                   earnings_rows
-                                               END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
-                             ELSE
-                               CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))
-                           END) AS check_pages_total
-                   FROM   #tworking
-                   WHERE  ISNULL(split_payments_flag, 0) = 1) AS tp ON tp.idtable = t.idtable
-      WHERE  ISNULL(split_payments_flag, 0) = 1;
       -- Generate extra check pages
       SET @V_Max_Counter = (SELECT MAX(check_pages_total)
-                            FROM   #tworking WHERE  ISNULL(split_payments_flag, 0) = 0);
+                            FROM   #tworking);
       SET @V_Counter = 2;
 
       SELECT *
@@ -3390,7 +3339,7 @@ SET    check_stub_notes = concat(CASE
              check_amount,
              check_amount_words,
              direct_deposit_amount,
-             REPLACE(REPLACE(IIF(RIGHT(check_stub_notes,4)='<br>',SUBSTRING(check_stub_notes,1,LEN(check_stub_notes)-4),check_stub_notes), '&lt;', '<'), '&gt;', '>') AS check_stub_notes,
+             REPLACE(REPLACE(check_stub_notes, '&lt;', '<'), '&gt;', '>') AS check_stub_notes,
              print_check_date,
              print_check_amount,
              current_federal_taxable_wages,
