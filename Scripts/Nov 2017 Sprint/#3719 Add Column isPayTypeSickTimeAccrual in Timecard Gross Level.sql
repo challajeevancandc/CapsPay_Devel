@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Tc_Timecard_Gross ADD Is_Pay_Type_Sick_Time_Accrual BIT DEFAULT 0 NOT NULL;

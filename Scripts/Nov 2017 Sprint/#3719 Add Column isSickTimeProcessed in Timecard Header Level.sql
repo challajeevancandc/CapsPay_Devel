@@ -1,0 +1,1 @@
+ALTER TABLE CapsPay.Tc_Timecard_Header ADD Is_Sick_Time_Processed BIT DEFAULT 0 NOT NULL;
