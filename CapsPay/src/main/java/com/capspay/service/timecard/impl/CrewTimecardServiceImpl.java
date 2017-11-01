@@ -433,6 +433,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardIoService.saveTimecard(crewTimecardDto, isExempt, crewTimeCardHtgDetails.getIsShowDailyRate() == 1, crewTimeCardHtgDetails.getIsPaidFullWeek() == 1);
 			// update pay codes from payment type mapping setup
 			timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+			// update sick time hours for previous tc, if 1 pay unit on same date
+			timecardIoService.updateSickTimeHours(crewTimecardDto.getTimecardHeaderId());
 			int dayRange = 6;
 			
 			if (StringUtils.isBlank(crewTimecardDto.getTimecardType())  || crewTimecardDto.getTimecardType().startsWith("1D")) {

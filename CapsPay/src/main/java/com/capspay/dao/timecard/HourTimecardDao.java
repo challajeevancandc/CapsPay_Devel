@@ -72,5 +72,7 @@ public interface HourTimecardDao {
 	void saveOrUpdateTimecardNotes(Note note);
 
 	void updatePayCodesForFringes(Long timecardHeaderId, Long batchId);
+	
+	public void updateSickTimeHours(Long timecardHeaderId);
 }
  
