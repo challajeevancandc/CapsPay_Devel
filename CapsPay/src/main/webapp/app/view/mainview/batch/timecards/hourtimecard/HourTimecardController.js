@@ -1229,6 +1229,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
 		var regExp = /^(0[1-9]|1[012])[- \/\.](0[1-9]|[12][0-9]|3[01])[- \/\.](19|20)\d\d+$/;
+		var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 		if (Ext.isEmpty(me.lookupReference('workStartDateField')) || me.lookupReference('workStartDateField').getRawValue().length != 10 || !regExp.test(me.lookupReference('workStartDateField').getRawValue())) {
 			Helper.showMessage("Error", "Work Start Date must be Valid!", null, Ext.MessageBox.ERROR);
 			me.lookupReference('workStartDateField').focus();
@@ -1247,6 +1248,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (me.lookupReference('payTypeIdTxtField').getValue() == null || me.lookupReference('payTypeIdTxtField').getValue() < 1) {
 			Helper.showMessage("Error", "Pay Type must be a valid pay type!", null, Ext.MessageBox.ERROR);
 			me.lookupReference('payTypeTxtField').focus();
+			return false;
+		}
+		if (jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && me.lookupReference('payUnitsField').getValue() > 8) {
+			Helper.showMessage("Error", "Pay Units cannot be greater than 8", null, Ext.MessageBox.ERROR);
+			me.lookupReference('payUnitsField').focus();
 			return false;
 		}
 		
