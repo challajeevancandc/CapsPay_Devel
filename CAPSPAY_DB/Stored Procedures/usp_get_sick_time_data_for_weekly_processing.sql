@@ -23,6 +23,9 @@ AS
       IF ISNULL(@P_Invoice_Group_Ids, '') = ''
         SET @P_Invoice_Group_Ids = NULL
 
+      IF ISNULL(@P_Rerun_Week, '') = ''
+        SET @P_Rerun_Week = NULL
+
       DECLARE @Sql NVARCHAR(MAX);
       DECLARE @V_Week_number INT;
 
@@ -72,6 +75,15 @@ AS
                                          FROM   #tmp_invg_id)
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1;
+
+      INSERT INTO #tmp_tch_id
+      SELECT DISTINCT
+             tch.timecard_header_id
+      FROM   CapsPay.Tc_Timecard_Header tch
+      JOIN   @paysheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                             AND ps.eor_employee_id = tch.eor_employee_id
+      WHERE  tch.is_deleted = 0
+             AND tch.is_sick_time_processed = 0
 
       IF @P_Rerun_Week IS NOT NULL
          AND ISNULL(@P_Invoice_Group_Ids, '') = ''
@@ -204,6 +216,7 @@ AS
       FROM       @paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
+                                                                   AND tch.is_sick_time_processed = 0
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -261,6 +274,7 @@ AS
       FROM       @paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
+                                                                   AND tch.is_sick_time_processed = 0
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
                                                                   AND YEAR(tcg.work_start_date) = 2017
@@ -336,6 +350,7 @@ AS
       FROM       @paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
+                                                                   AND tch.is_sick_time_processed = 0
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -433,9 +448,13 @@ AS
                          work_state
                   FROM   #zz_hourly_cards_list_final) tf1 ON tf1.client_id = ig.client_id
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
+                                                                   AND tch.is_sick_time_processed = 0
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0
+      INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
+                                                            AND sickRule.is_deleted = 0
+                                                            AND tcg.work_start_date >= sickRule.effective_date
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
                                                                 AND loc.zip BETWEEN zip.zip_from AND zip.zip_to
       WHERE      sheet.is_deleted = 0
