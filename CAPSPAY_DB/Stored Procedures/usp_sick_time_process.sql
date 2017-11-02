@@ -24,6 +24,11 @@ AS
 
       SET @V_Database_Name = (SELECT DB_NAME());
 
+      CREATE TABLE #tmp_tch_id
+        (
+           timecard_header_id BIGINT
+        )
+
       -- Load weekly data
       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
         @P_Invoice_Group_Ids,
@@ -126,8 +131,7 @@ AS
                    city
             INTO   #tmp_sick_time_details
             FROM   (SELECT empDetail.totalworkedhours
-                           + empDetail.workedhours
-                           + empDetail.partialhours AS workedhours,
+                           + empDetail.workedhours AS workedhours,
                            empDetail.partialhours,
                            sick.accrual_rate,
                            sick.accrual_min_hours,
@@ -149,8 +153,7 @@ AS
                            AND sick.effective_date <= GETDATE()
                     UNION ALL
                     SELECT empDetail.totalworkedhours
-                           + empDetail.workedhours
-                           + empDetail.partialhours AS workedhours,
+                           + empDetail.workedhours AS workedhours,
                            empDetail.partialhours,
                            sick.accrual_rate,
                            sick.accrual_min_hours,
@@ -262,14 +265,14 @@ AS
                                                                   + tmp.calculated_sick_time) THEN
                                   sick.max_accrual_per_year
                                 ELSE
-                                  empDetail.totalsicktimeavailable
-                                  + tmp.calculated_sick_time
+                                  tmp.calculated_sick_time
                               END AS totalSickTimeAvailable,
                               CASE
                                 WHEN ((sick.is_carry_on_rehire = 1
                                        AND DATEDIFF(DAY, pData.last_worked_date, empDetail.firstworkeddate) > sick.rehired_days)
                                       AND ((empDetail.employeeworkdays - pData.num_worked_days) < sick.employee_min_work_days)
-                                       OR (empDetail.workedhours < sick.employee_min_work_hours)) THEN
+                                       OR ((empDetail.workedhours
+                                            + empDetail.totalworkedhours) < sick.employee_min_work_hours)) THEN
                                   0
                                 WHEN empDetail.employeeworkdays >= sick.employee_min_work_days
                                      AND empDetail.employeeworkdays >= sick.wait_period_days
@@ -358,14 +361,14 @@ AS
                                                                   + tmp.calculated_sick_time) THEN
                                   sick.max_accrual_per_year
                                 ELSE
-                                  empDetail.totalsicktimeavailable
-                                  + tmp.calculated_sick_time
+                                  tmp.calculated_sick_time
                               END AS totalSickTimeAvailable,
                               CASE
                                 WHEN ((sick.is_carry_on_rehire = 1
                                        AND DATEDIFF(DAY, pData.last_worked_date, empDetail.firstworkeddate) > sick.rehired_days)
                                       AND ((empDetail.employeeworkdays - pData.num_worked_days) < sick.employee_min_work_days)
-                                       OR (empDetail.workedhours < sick.employee_min_work_hours)) THEN
+                                       OR ((empDetail.totalworkedhours
+                                            + empDetail.workedhours) < sick.employee_min_work_hours)) THEN
                                   0
                                 WHEN empDetail.employeeworkdays >= sick.employee_min_work_days
                                      AND empDetail.employeeworkdays >= sick.wait_period_days
@@ -516,6 +519,13 @@ AS
             SET    is_processed = 1
             WHERE  is_processed = 0
                    AND is_deleted = 0;
+
+            -- Make TC as processed
+            UPDATE tch
+            SET    tch.Is_Sick_Time_Processed = 1
+            FROM   CapsPay.Tc_Timecard_Header tch
+                   JOIN #tmp_tch_id ptc ON ptc.timecard_header_id = tch.timecard_header_id
+            WHERE  tch.is_deleted = 0
 
             -- Maintain history
             INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
