@@ -16,6 +16,12 @@ AS
 
           SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
 
+		IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+		  DROP TABLE #tmp_results;
+
+		IF Object_id('tempdb..#tmp_results1') IS NOT NULL
+          DROP TABLE #tmp_results1;
+
           CREATE TABLE #tmp_results
             (
                totals         VARCHAR(10),
@@ -184,12 +190,22 @@ AS
                  SUM(dedlimit) AS deductionLimit,
                  SUM(maxcheckdeduct) AS maximumCheckDeduction,
                  vendorno AS vendorNumber
+		  INTO #tmp_results1
           FROM   #tmp_results
           GROUP  BY
             Grouping Sets((eoremployeeid, deductioncode, shortdesc, dedtype, vendorno), (totals))
           ORDER  BY
             eoremployeeid,
             deductioncode
+		UPDATE #tmp_results1
+		SET    amount = amount - isnull((SELECT dedamount
+										 FROM   #tmp_results
+										 WHERE  deductioncode = 'OSET'), 0.00)
+		WHERE  #tmp_Results1.eoremployeeid IS NULL
+
+		SELECT *
+		FROM   #tmp_results1 
+
       END Try
 
       BEGIN Catch
