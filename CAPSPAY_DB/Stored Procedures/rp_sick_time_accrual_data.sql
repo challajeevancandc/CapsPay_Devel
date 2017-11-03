@@ -51,11 +51,11 @@ AS
                  s_data.eor_employee_id,
                  s_data.work_state,
                  s_data.city,
-                 SUM(s_data.total_worked_hours + s_data.partial_hours) AS total_worked_hours,
+                 SUM(s_data.total_worked_hours) AS total_worked_hours,
                  SUM(s_data.num_worked_days) AS total_worked_days,
-                 SUM(s_data.total_sick_time_availble) AS  total_sick_time_availble,
+                 SUM(s_data.total_sick_time_availble) AS total_sick_time_availble,
                  SUM(s_data.total_sick_time_taken) total_sick_time_taken,
-				 SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
+                 SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
                  s_data.is_eligible
       INTO       #tmp_employee_sick_time_data
       FROM       Capspay.Sick_Time_Accrual_Processed_Data s_data
@@ -65,6 +65,7 @@ AS
       INNER JOIN Capspay.Cl_Client cl ON cl.client_id = s_data.client_id
       WHERE      emp.is_deleted = 0
                  AND cl.is_deleted = 0
+                 AND s_data.is_deleted = 0
                  -- AND s_data.client_id = 9243
                  AND emp.eor_id = @P_Eor_Id
                  AND (@P_Client_Ids IS NULL
@@ -89,8 +90,8 @@ AS
                  tmp_sdata.work_state AS workState,
                  tmp_sdata.city AS city,
                  tmp_sdata.total_worked_hours AS workedHours,
-				 tmp_sdata.total_sick_time_availble AS totalHoursAccrued,
-				 (tmp_sdata.total_sick_time_availble+tmp_sdata.prev_year_sick_time_available)-tmp_sdata.total_sick_time_taken AS totalSickTimeAvailable,
+                 tmp_sdata.total_sick_time_availble AS totalHoursAccrued,
+                 (tmp_sdata.total_sick_time_availble + tmp_sdata.prev_year_sick_time_available) - tmp_sdata.total_sick_time_taken AS totalSickTimeAvailable,
                  tmp_sdata.total_sick_time_taken AS totalSickTimeTaken,
                  tmp_sdata.prev_year_sick_time_available AS remainingSickTime,
                  emp_master.last_name AS lastName,
