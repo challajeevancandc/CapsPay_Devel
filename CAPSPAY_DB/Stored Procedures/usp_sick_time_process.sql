@@ -311,6 +311,7 @@ AS
                               AND sick.is_deleted = 0
                               AND sick.is_active = 1
                               AND sick.effective_date <= GETDATE()
+                              AND ISNULL(sick.city, '') != ''
                     UNION ALL
                     SELECT    DISTINCT
                               sick.rule_id,
