@@ -807,6 +807,11 @@ AS
            hours3               DECIMAL(8, 2)
         );
 
+		DELETE #tworkingcons
+		WHERE  is_accrual = 1
+			   AND pay_date IS NULL
+			   AND work_state1 IS NULL 
+
       INSERT INTO #tresults
       SELECT work_start_date AS Work_start_date,
              work_end_date AS Work_end_date,
