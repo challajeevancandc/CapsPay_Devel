@@ -12,7 +12,8 @@ GO
 -- Description:	Calculates Sick time hours.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Week        VARCHAR(200)
+                                                   @P_Rerun_Start_Date  VARCHAR(100),
+                                                   @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -39,7 +40,8 @@ AS
           -- Load weekly data
           EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
             @P_Invoice_Group_Ids,
-            @P_Rerun_Week;
+            @P_Rerun_Start_Date,
+            @P_Rerun_End_Date;
 
           DECLARE @V_Count INT;
           DECLARE @V_Days INT;

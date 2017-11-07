@@ -12,7 +12,8 @@ GO
 -- Description:	Fetches sick time accrual weekly data for all clients.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                         @P_Rerun_Week        VARCHAR(200)
+                                                                          @P_Rerun_Start_Date  VARCHAR(100),
+                                                                          @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON
 
@@ -29,16 +30,29 @@ AS
       IF ISNULL(@P_Invoice_Group_Ids, '0') = '0'
         SET @P_Invoice_Group_Ids = NULL
 
-      IF ISNULL(@P_Rerun_Week, '0') = '0'
-        SET @P_Rerun_Week = NULL
-
       DECLARE @Sql NVARCHAR(MAX);
       DECLARE @V_Week_number INT;
-      DECLARE @P_Rerun_Date DATE
+      DECLARE @P_Start_Date DATETIME
+      DECLARE @P_End_Date DATETIME
+      DECLARE @P_Last_Run_Date DATETIME
 
-      IF @P_Rerun_Week IS NOT NULL
-         AND @P_Rerun_Week != '0'
-        SET @P_Rerun_Date = CONVERT(DATE, @P_Rerun_Week);
+      SET @P_Last_Run_Date = (SELECT MAX(last_run_date)
+                              FROM   CapsPay.Sick_Time_Accrual_Processed_Data
+                              WHERE  is_deleted = 0)
+
+      IF @P_Rerun_Start_Date IS NOT NULL
+         AND @P_Rerun_Start_Date != '0'
+        SET @P_Start_Date = CONVERT(DATE, @P_Rerun_Start_Date);
+
+      IF @P_Rerun_End_Date IS NOT NULL
+         AND @P_Rerun_End_Date != '0'
+        SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
+
+      IF (@P_Invoice_Group_Ids IS NULL
+          AND @P_Start_Date IS NOT NULL
+          AND @P_End_Date IS NULL)
+          OR (FORMAT(@P_End_Date, 'yyyy-MM-dd') < FORMAT(@P_Last_Run_Date, 'yyyy-MM-dd'))
+        RETURN
 
       CREATE TABLE #tmp_invg_id
         (
@@ -72,7 +86,10 @@ AS
       INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                   AND invg.is_deleted = 0
       WHERE      (@P_Invoice_Group_Ids IS NULL
-                  AND ps.pay_date BETWEEN FORMAT(GETDATE() - 7, 'yyyy-MM-dd') AND FORMAT(GETDATE(), 'yyyy-MM-dd'))
+                  AND ((@P_Start_Date IS NULL
+                        AND (ps.pay_date BETWEEN FORMAT(GETDATE() - 7, 'yyyy-MM-dd') AND FORMAT(GETDATE(), 'yyyy-MM-dd')))
+                        OR (@P_Start_Date IS NOT NULL
+                            AND (ps.pay_date BETWEEN FORMAT(@P_Start_Date, 'yyyy-MM-dd') AND FORMAT(@P_End_Date, 'yyyy-MM-dd')))))
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
       UNION ALL
@@ -100,10 +117,12 @@ AS
                              AND ps.eor_employee_id = tch.eor_employee_id
       WHERE  tch.is_deleted = 0
 
-      IF @P_Invoice_Group_Ids IS NOT NULL
-         AND EXISTS (SELECT *
-                     FROM   #tmp_tch_id
-                     WHERE  is_sick_time_processed = 1)
+      IF (@P_Invoice_Group_Ids IS NOT NULL
+          AND EXISTS (SELECT *
+                      FROM   #tmp_tch_id
+                      WHERE  is_sick_time_processed = 1))
+          OR (@P_Start_Date IS NOT NULL
+              AND @P_Invoice_Group_Ids IS NULL)
         BEGIN
             DECLARE @V_Row_Count INT = 0
 
@@ -150,12 +169,35 @@ AS
                                                 AND pdata.rule_id = hdata.rule_id
                                                 AND pdata.work_state = hdata.work_state
                                                 AND ISNULL(pdata.city, '') = ISNULL(hdata.city, '')
+            WHERE  hdata.is_deleted = 0
             GROUP  BY
               hdata.eor_employee_id,
               hdata.client_id,
               hdata.rule_id,
               hdata.work_state,
               hdata.city
+
+            IF NOT EXISTS (SELECT *
+                           FROM   #tmp_history_data)
+              BEGIN
+                  UPDATE hdata
+                  SET    hdata.Is_Deleted = 1
+                  FROM   #tmp_processed_data tmpdata
+                         JOIN CapsPay.Sick_Time_Accrual_Processed_Data pdata ON pdata.employee_accrual_id = tmpdata.employee_accrual_id
+                                                                                AND pdata.is_deleted = 0
+                         JOIN CapsPay.Sick_Time_Accrual_Processed_History_Data hdata ON pdata.eor_employee_id = hdata.eor_employee_id
+                                                                                        AND hdata.last_paid_date = pdata.last_paid_date
+                                                                                        AND pdata.client_id = hdata.client_id
+                                                                                        AND pdata.rule_id = hdata.rule_id
+                                                                                        AND pdata.work_state = hdata.work_state
+                                                                                        AND pdata.total_worked_hours = hdata.total_worked_hours
+                                                                                        AND hdata.total_sick_time_availble = pdata.total_sick_time_availble
+                                                                                        AND hdata.total_sick_time_taken = pdata.total_sick_time_taken
+                                                                                        AND hdata.last_run_date = pdata.last_run_date
+                                                                                        AND hdata.processed_week_number = pdata.processed_week_number
+                                                                                        AND ISNULL(pdata.city, '') = ISNULL(hdata.city, '')
+                  WHERE  hdata.is_deleted = 0
+              END
 
             UPDATE pdata
             SET    pdata.Total_Worked_Hours = ISNULL(hdata.total_worked_hours, 0),
@@ -189,104 +231,23 @@ AS
                   WHERE  tmp.is_sick_time_processed = 1
                          AND tch.is_deleted = 0
 
-                  UPDATE pdata
+                  UPDATE hdata
                   SET    Is_Deleted = 1
-                  FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data pdata
-                         JOIN #tmp_history_data tmp ON tmp.processeed_history_id = pdata.processeed_history_id
+                  FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data hdata
+                         JOIN #tmp_history_data tmp ON tmp.processeed_history_id = hdata.processeed_history_id
+                  WHERE  hdata.is_deleted = 0
+
+                  UPDATE wdata
+                  SET    wdata.Is_Deleted = 1
+                  FROM   CapsPay.Sick_Time_Accrual_Processed_Data sdata
+                         JOIN #tmp_processed_data pdata ON pdata.employee_accrual_id = sdata.employee_accrual_id
+                         JOIN CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata ON sdata.eor_employee_id = wdata.eor_employee_id
+                                                                                  AND sdata.last_paid_date = wdata.last_paid_date
+                                                                                  AND sdata.client_id = wdata.client_id
+                                                                                  AND sdata.work_state = wdata.work_state
+                                                                                  AND sdata.city = wdata.city
+                                                                                  AND wdata.last_run_date = sdata.last_run_date
               END
-        END
-
-      IF @P_Rerun_Date IS NOT NULL
-         AND ISNULL(@P_Invoice_Group_Ids, '') = ''
-        BEGIN
-            UPDATE CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
-            SET    is_deleted = 1
-            WHERE  processed_week_number = DATEPART(wk, @P_Rerun_Week)
-                   AND is_processed = 1
-                   AND is_deleted = 0
-
-            UPDATE CapsPay.Sick_Time_Accrual_Processed_Data
-            SET    is_deleted = 1
-            WHERE  processed_week_number = DATEPART(wk, @P_Rerun_Week)
-                   AND is_deleted = 0
-
-            --UPDATE CapsPay.Sick_Time_Accrual_Processed_History_Data
-            --SET    is_deleted = 1
-            --WHERE  processed_week_number = DATEPART(wk, @P_Rerun_Week)
-            --       AND is_deleted = 0
-            INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
-                        (client_id,
-                         eor_employee_id,
-                         work_state,
-                         city,
-                         total_worked_hours,
-                         total_sick_time_availble,
-                         total_sick_time_taken,
-                         last_worked_date,
-                         last_paid_date,
-                         rehire_date,
-                         last_run_date,
-                         num_worked_days,
-                         is_eligible,
-                         prev_year_sick_time_available,
-                         partial_hours,
-                         rule_id,
-                         is_deleted,
-                         processed_week_number)
-            SELECT client_id,
-                   eor_employee_id,
-                   work_state,
-                   city,
-                   total_worked_hours,
-                   total_sick_time_availble,
-                   total_sick_time_taken,
-                   last_worked_date,
-                   last_paid_date,
-                   rehire_date,
-                   last_run_date,
-                   num_worked_days,
-                   is_eligible,
-                   prev_year_sick_time_available,
-                   partial_hours,
-                   rule_id,
-                   is_deleted,
-                   processed_week_number
-            FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data
-            WHERE  processed_week_number = DATEPART(wk, @P_Rerun_Week) - 1
-                   AND is_deleted = 0
-        END
-      ELSE IF ISNULL(@P_Invoice_Group_Ids, '') != ''
-         AND @P_Rerun_Week IS NOT NULL
-        BEGIN
-            UPDATE weekData
-            SET    weekData.Is_Deleted = 1
-            FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data weekData
-                   JOIN @paysheet ps ON ps.eor_employee_id = weekData.eor_employee_id
-                   JOIN CapsPay.Pr_Invoice_Group invg ON invg.client_id = weekData.client_id
-                                                         AND invg.invoice_group_id = ps.invoice_group_id
-                                                         AND invg.is_deleted = 0
-            WHERE  ps.pay_date >= weekData.last_paid_date
-                   AND weekData.is_deleted = 0
-                   AND weekData.is_processed = 1
-
-            UPDATE weekData
-            SET    weekData.Is_Deleted = 1
-            FROM   CapsPay.Sick_Time_Accrual_Processed_Data weekData
-                   JOIN @paysheet ps ON ps.eor_employee_id = weekData.eor_employee_id
-                   JOIN CapsPay.Pr_Invoice_Group invg ON invg.client_id = weekData.client_id
-                                                         AND invg.invoice_group_id = ps.invoice_group_id
-                                                         AND invg.is_deleted = 0
-            WHERE  ps.pay_date >= weekData.last_paid_date
-                   AND weekData.is_deleted = 0
-        --UPDATE weekData
-        --SET    weekData.Is_Deleted = 1
-        --FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data weekData
-        --       JOIN @paysheet ps ON ps.eor_employee_id = weekData.eor_employee_id
-        --       JOIN CapsPay.Pr_Invoice_Group invg ON invg.client_id = weekData.client_id
-        --                                             AND invg.invoice_group_id = ps.invoice_group_id
-        --                                             AND invg.is_deleted = 0
-        --WHERE  ps.pay_date >= weekData.last_paid_date
-        --       AND weekData.is_deleted = 0
         END
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
