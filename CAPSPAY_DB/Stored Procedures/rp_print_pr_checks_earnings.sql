@@ -404,6 +404,7 @@ AS
 							 AND Sickrule.Is_show_on_check_stub = 1
 							 AND Stapd.Work_state IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
 							 AND (Stapd.City IN (SELECT DISTINCT City FROM #tworking ) OR Stapd.City ='')
+							 AND stapd.Work_State NOT IN ('OR','NY')
                   GROUP      BY
                    Sheet.Eor_employee_id,
                    Ig.Client_id,
@@ -545,27 +546,6 @@ AS
                                @P_Return_Rows
                            END
       SET @V_Offset = (@V_Check_Page - 1) * @V_Return_Rows;
-
-   	UPDATE #tworking
-   	SET    Work_state1 = (SELECT TOP 1 Work_state1
-   						  FROM   #tworking
-   						  WHERE  Work_state1 IS NOT NULL),
-   		   Work_state2 = (SELECT TOP 1 Work_state2
-   						  FROM   #tworking
-   						  WHERE  Work_state2 IS NOT NULL),
-   		   Work_state3 = (SELECT TOP 1 Work_state3
-   						  FROM   #tworking
-   						  WHERE  Work_state3 IS NOT NULL)
-   	WHERE  Pay_date IS NOT NULL
-   
-   	UPDATE #tworking
-   	SET    Work_state1 = NULL
-   	WHERE  Work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
-   							   'Chicago', 'CT', 'MA', 'MN',
-   							   'St', 'Paul', 'MN', 'OR',
-   							   'Seattle', 'WA')
-   
-
       SELECT Work_start_date,
              Work_end_date,
              Union_number,
