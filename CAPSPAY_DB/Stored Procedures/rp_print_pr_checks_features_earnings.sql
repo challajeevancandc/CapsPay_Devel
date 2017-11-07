@@ -640,13 +640,12 @@ AS
                              AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
                              AND stapd.last_paid_date <= sheet.pay_date
                              AND Sickrule.is_show_on_check_stub = 1
-                             AND Stapd.work_state IN (SELECT DISTINCT
-                                                             SUBSTRING(work_state, 0, 3)
+                             AND Stapd.work_state IN (SELECT DISTINCT SUBSTRING(work_state, 0, 3)
                                                       FROM   #tworking)
-                             AND (Stapd.city IN (SELECT DISTINCT
-                                                        city
-                                                 FROM   #tworking)
+                             AND (Stapd.city IN (SELECT DISTINCT city
+                                                 FROM #tworking)
                                    OR Stapd.city = '')
+							 AND stapd.Work_State NOT IN ('OR','NY')
                   GROUP      BY
                    Sheet.eor_employee_id,
                    Ig.client_id,
@@ -807,25 +806,6 @@ AS
            city3                VARCHAR(100),
            hours3               DECIMAL(8, 2)
         );
-
-      UPDATE #tworkingcons
-      SET    work_state1 = (SELECT work_state1
-                            FROM   #tworkingcons
-                            WHERE  work_state1 IS NOT NULL),
-             work_state2 = (SELECT work_state2
-                            FROM   #tworkingcons
-                            WHERE  work_state2 IS NOT NULL),
-             work_state3 = (SELECT work_state3
-                            FROM   #tworkingcons
-                            WHERE  work_state3 IS NOT NULL)
-      WHERE  pay_date IS NOT NULL
-
-      UPDATE #tworkingcons
-      SET    work_state1 = NULL
-      WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
-                                 'Chicago', 'CT', 'MA', 'MN',
-                                 'St', 'Paul', 'MN', 'OR',
-                                 'Seattle', 'WA')
 
       INSERT INTO #tresults
       SELECT work_start_date AS Work_start_date,
