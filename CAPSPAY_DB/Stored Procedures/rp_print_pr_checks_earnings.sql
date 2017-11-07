@@ -546,6 +546,11 @@ AS
                                @P_Return_Rows
                            END
       SET @V_Offset = (@V_Check_Page - 1) * @V_Return_Rows;
+	  
+		DELETE #tworking
+		WHERE  is_accrual = 1
+			   AND pay_date IS NULL
+			   AND Work_state1 IS NULL 
       SELECT Work_start_date,
              Work_end_date,
              Union_number,
