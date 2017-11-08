@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="6075d2a5-cc18-433f-ad7a-37998570571d">
 	<property name="ireport.zoom" value="2.1435888100000016"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="116"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -200,7 +200,7 @@
 			</textField>
 		</band>
 		<band height="15" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null && $F{work_state1} != null]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="98dbfafb-19b3-44a2-9be1-cb13fd1da5eb" x="0" y="5" width="569" height="10"/>
 				<textElement>
@@ -210,7 +210,19 @@
 			</textField>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && ($F{work_state1}.equals("AZ")
+|| $F{work_state1}.equals("CA")
+|| $F{work_state1}.equals("CA-LAC")
+|| $F{work_state1}.equals("CA-SF")
+|| $F{work_state1}.equals("MA")
+|| $F{work_state1}.equals("MN")
+|| $F{work_state1}.equals("ST")
+|| $F{work_state1}.equals("Paul")
+|| $F{work_state1}.equals("MN")
+|| $F{work_state1}.equals("OR")
+|| $F{work_state1}.equals("Seattle")
+|| $F{work_state1}.equals("WA")
+|| $F{work_state1}.equals("IL CHICAGO"))]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="8a90eccc-2ac6-446d-b260-52ef78b9f219" x="0" y="1" width="73" height="9"/>
 				<textElement>
