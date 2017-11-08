@@ -773,12 +773,12 @@ AS
    						  WHERE  work_state3 IS NOT NULL)
    	WHERE  pay_date IS NOT NULL
    
-   	UPDATE #tworkingcons
-   	SET    work_state1 = NULL
-   	WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
-   							   'Chicago', 'CT', 'MA', 'MN',
-   							   'St', 'Paul', 'MN', 
-   							   'Seattle', 'WA') 
+	UPDATE #tworkingcons
+	SET    work_state1 = NULL
+	WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
+							   'Chicago', 'CT', 'MA', 'MN',
+							   'St', 'Paul', 'MN', 'Seattle', 'WA') 
+ 
         INSERT INTO #tresults
                     SELECT   work_start_date AS Work_start_date ,
                              work_end_date AS Work_end_date ,
