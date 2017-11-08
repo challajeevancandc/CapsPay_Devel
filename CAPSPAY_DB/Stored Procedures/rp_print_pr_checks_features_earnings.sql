@@ -667,6 +667,7 @@ AS
                              AND Ig.Is_deleted = 0
                              AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id                             
 							 AND stapd.Work_State IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
+							 AND stapd.Work_State NOT IN ('OR','NY')
                   GROUP      BY
                    Sheet.Eor_employee_id,
                    Ig.Client_id,
@@ -772,12 +773,12 @@ AS
    						  WHERE  work_state3 IS NOT NULL)
    	WHERE  pay_date IS NOT NULL
    
-   	UPDATE #tworkingcons
-   	SET    work_state1 = NULL
-   	WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
-   							   'Chicago', 'CT', 'MA', 'MN',
-   							   'St', 'Paul', 'MN', 'OR',
-   							   'Seattle', 'WA') 
+	UPDATE #tworkingcons
+	SET    work_state1 = NULL
+	WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
+							   'Chicago', 'CT', 'MA', 'MN',
+							   'St', 'Paul', 'MN', 'Seattle', 'WA') 
+
         INSERT INTO #tresults
                     SELECT   work_start_date AS Work_start_date ,
                              work_end_date AS Work_end_date ,
