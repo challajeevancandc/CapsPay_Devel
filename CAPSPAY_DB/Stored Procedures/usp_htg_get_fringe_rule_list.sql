@@ -87,7 +87,7 @@ AS
                         tcg.g_calc_pay_rate AS calc_rate,
                         tcg.g_mult AS multiplier,
                         tcg.g_hours AS pay_units,
-                        tcg.g_gross AS pay_amount,
+                        CASE WHEN TCG.Pay_Type_Code='Idle' THEN TCG.G_Pension_Hours ELSE tcg.g_gross END AS pay_amount,
                         tcg.actual_work_hours,
                         tcg.g_pension_hours AS pension_hours,
                         tcg.hourly_scale_rate,
@@ -759,7 +759,7 @@ AS
                  Tcg.pensionhours AS pensionHours,
                  Tcg.guaranteehours AS guaranteeHours,
                  Tcg.actualworkhours AS actualWorkHours,
-                 Tcg.fringeableamount AS fringeableAmount,
+                 IIF((Tcg.Work_status = 'IDLE PEN ONLY' AND Tcg.Is_holiday = 1 AND Fl.Is_bill_to_client = 1), 0.00 ,Tcg.Fringeableamount) AS Fringeableamount,  
                  Tcg.nonfringeableamount AS nonFringeableAmount,
                  COALESCE(Fl.is_include_np, 0) AS includeNp,
                  CASE
@@ -876,6 +876,7 @@ AS
                     OR ( ( Tcg.is_holiday = 0 )
                          AND ( Tcg.is_vacation = 0 )
                          AND ( Fl.is_incl_gross = 1 ) ) )
+
                  AND Frd.amount != 0
                  AND Frd.fr_fringe_line_detail_id = (SELECT TOP(1) Uc.fr_fringe_line_detail_id
                                                      FROM   Capspay.Fr_Fringe_Line_Detail uc
@@ -914,7 +915,7 @@ AS
                  INNER JOIN #tmp_client_fringe_mapping frm ON Frm.pay_type_code = T.fringepaytypecode
                                                               AND t.fringecode = frm.fringe_code
           WHERE  Replace(T.tk1value, '-', '') BETWEEN Frm.tk1_from AND Frm.tk1_to
-
+		
           SELECT *
           FROM   #tmp_fringe_results
       END Try
