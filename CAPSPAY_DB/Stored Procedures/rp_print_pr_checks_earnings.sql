@@ -382,7 +382,7 @@ AS
                              AND stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
                                                       FROM   #tworking)
-							AND stapd.Work_State NOT IN ('OR','NY')
+							 AND stapd.work_state NOT IN ('OR','NY')
                   GROUP      BY
                    Sheet.eor_employee_id,
                    Ig.client_id,
@@ -468,12 +468,12 @@ AS
                             WHERE  work_state3 IS NOT NULL)
       WHERE  pay_date IS NOT NULL
 
-      UPDATE #tworking
-      SET    work_state1 = NULL
-      WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
-                                 'Chicago', 'CT', 'MA', 'MN',
-                                 'St', 'Paul', 'MN', 
-                                 'Seattle', 'WA')
+		UPDATE #tworking
+		SET    work_state1 = NULL
+		WHERE  work_state1 NOT IN ('AZ', 'CA', 'CA-LAC', 'CA-SF',
+								   'Chicago', 'CT', 'MA', 'MN',
+								   'St', 'Paul', 'MN', 'Seattle', 'WA') 
+
 
       SELECT work_start_date,
              work_end_date,
