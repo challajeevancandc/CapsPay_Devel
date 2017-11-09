@@ -59,7 +59,6 @@
 || $F{work_state}.equals("ST")
 || $F{work_state}.equals("Paul")
 || $F{work_state}.equals("MN")
-|| $F{work_state}.equals("OR")
 || $F{work_state}.equals("Seattle")
 || $F{work_state}.equals("WA")
 || $F{work_state}.equals("IL CHICAGO") )? 1 : 0]]></variableExpression>
