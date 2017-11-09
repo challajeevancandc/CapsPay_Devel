@@ -76,7 +76,8 @@ AS
         );
 
       INSERT INTO @paysheet
-      SELECT     ps.pay_sheet_id,
+      SELECT     DISTINCT
+                 ps.pay_sheet_id,
                  ps.eor_employee_id,
                  ps.pay_date,
                  ps.invoice_group_id,
@@ -93,7 +94,8 @@ AS
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
       UNION ALL
-      SELECT     ps.pay_sheet_id,
+      SELECT     DISTINCT
+                 ps.pay_sheet_id,
                  ps.eor_employee_id,
                  ps.pay_date,
                  ps.invoice_group_id,
@@ -132,7 +134,8 @@ AS
                    JOIN #tmp_tch_id tch ON ps.invoice_group_id = tch.invoice_group_id
                                            AND tch.is_sick_time_processed = 1
 
-            SELECT ps.eor_employee_id,
+            SELECT DISTINCT
+                   ps.eor_employee_id,
                    invg.client_id,
                    pdata.rule_id,
                    pdata.work_state,
@@ -155,7 +158,8 @@ AS
                                                                      AND pdata.work_state = tcg.work_state
                                                                      AND pdata.last_paid_date = ps.pay_date
 
-            SELECT MAX(hdata.processeed_history_id) AS Processeed_History_Id,
+            SELECT DISTINCT
+                   MAX(hdata.processeed_history_id) AS Processeed_History_Id,
                    hdata.eor_employee_id,
                    hdata.client_id,
                    hdata.rule_id,
@@ -209,7 +213,13 @@ AS
                    pdata.Num_Worked_Days = ISNULL(hdata.num_worked_days, 0),
                    pdata.Is_Eligible = ISNULL(hdata.is_eligible, 0),
                    pdata.prev_year_sick_time_available = ISNULL(hdata.prev_year_sick_time_available, 0),
-                   pdata.partial_hours = ISNULL(hdata.partial_hours, 0)
+                   pdata.partial_hours = ISNULL(hdata.partial_hours, 0),
+                   is_deleted = (CASE
+                                   WHEN hdata.processeed_history_id IS NULL THEN
+                                     1
+                                   ELSE
+                                     0
+                                 END)
             FROM   CapsPay.Sick_Time_Accrual_Processed_Data pdata
                    JOIN #tmp_processed_data tpdata ON tpdata.employee_accrual_id = pdata.employee_accrual_id
                    LEFT JOIN #tmp_history_data thdata ON thdata.eor_employee_id = tpdata.eor_employee_id
@@ -243,6 +253,7 @@ AS
                          JOIN #tmp_processed_data pdata ON pdata.employee_accrual_id = sdata.employee_accrual_id
                          JOIN CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata ON sdata.eor_employee_id = wdata.eor_employee_id
                                                                                   AND sdata.last_paid_date = wdata.last_paid_date
+                                                                                  --AND (sdata.last_paid_date = wdata.last_paid_date OR (sdata.last_paid_date IS NULL AND sdata.Is_Deleted = 1)) 
                                                                                   AND sdata.client_id = wdata.client_id
                                                                                   AND sdata.work_state = wdata.work_state
                                                                                   AND sdata.city = wdata.city
