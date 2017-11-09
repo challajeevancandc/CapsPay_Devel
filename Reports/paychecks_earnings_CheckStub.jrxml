@@ -11,7 +11,7 @@
 	<parameter name="pCheckType" class="java.lang.String"/>
 	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 24, $P{pcheck_page}]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 20, $P{pcheck_page}]]>
 	</queryString>
 	<field name="work_start_date" class="java.util.Date"/>
 	<field name="work_end_date" class="java.util.Date"/>
@@ -280,10 +280,10 @@
 		</band>
 	</detail>
 	<columnFooter>
-		<band height="31" splitType="Stretch">
+		<band height="17" splitType="Stretch">
 			<printWhenExpression><![CDATA[$V{sick_count} == 0]]></printWhenExpression>
 			<textField>
-				<reportElement uuid="158000f8-4157-4214-b60f-2e8f56432a75" x="1" y="21" width="569" height="10"/>
+				<reportElement uuid="158000f8-4157-4214-b60f-2e8f56432a75" x="1" y="7" width="569" height="10"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
