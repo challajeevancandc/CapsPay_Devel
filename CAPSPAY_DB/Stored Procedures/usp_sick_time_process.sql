@@ -184,7 +184,12 @@ AS
                                AND ISNULL(empDetail.city, '') != ''
                                AND sick.effective_date <= GETDATE()) AS sickData;
 
-                SELECT (FLOOR((SUM(t1.workedhours) * MAX(t1.accrual_rate)) / MAX(t1.accrual_min_hours))) AS Calculated_Sick_Time,
+                SELECT CASE
+                         WHEN SUM(t1.workedhours) > MAX(t1.accrual_min_hours) THEN
+                           (FLOOR((SUM(t1.workedhours) * MAX(t1.accrual_rate)) / MAX(t1.accrual_min_hours)))
+                         ELSE
+                           0
+                       END AS Calculated_Sick_Time,
                        MAX(t1.totalsicktimeavailable)
                        + MAX(t1.prevyearsicktimeavailable) AS Current_Total,
                        IIF(t1.clientmax_accrual_per_year > 0, t1.clientmax_accrual_per_year, t1.max_accrual_per_year) AS max_accrual_per_year,
@@ -341,9 +346,9 @@ AS
                        aggr.prevyearsicktimeavailable,
                        CASE
                          WHEN aggr.totalworkedhours
-                              + aggr.prevyearsicktimeavailable <= rle.employee_min_work_hours -- min work hours
-                               OR aggr.employeeworkdays <= rle.employee_min_work_days -- min work Days
-                               OR DATEDIFF(DAY, firstworkeddate, GETDATE()) <= rle.wait_period_days --Wait period
+                              + aggr.prevyearsicktimeavailable < rle.employee_min_work_hours -- min work hours
+                               OR aggr.employeeworkdays < rle.employee_min_work_days -- min work Days
+                               OR DATEDIFF(DAY, firstworkeddate, GETDATE()) < rle.wait_period_days --Wait period
                                OR ((rle.is_carry_on_rehire = 1)
                                    AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN -- Rehire days
                            0
