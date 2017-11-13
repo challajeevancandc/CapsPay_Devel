@@ -185,7 +185,7 @@ AS
                                AND sick.effective_date <= GETDATE()) AS sickData;
 
                 SELECT CASE
-                         WHEN SUM(t1.workedhours) > MAX(t1.accrual_min_hours) THEN
+                         WHEN SUM(t1.workedhours) >= MAX(t1.accrual_min_hours) THEN
                            (FLOOR((SUM(t1.workedhours) * MAX(t1.accrual_rate)) / MAX(t1.accrual_min_hours)))
                          ELSE
                            0

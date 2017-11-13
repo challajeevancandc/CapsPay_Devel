@@ -28,6 +28,7 @@ AS
         DROP TABLE #tmp_history_data;
 
       IF ISNULL(@P_Invoice_Group_Ids, '0') = '0'
+          OR @P_Invoice_Group_Ids = ''
         SET @P_Invoice_Group_Ids = NULL
 
       DECLARE @Sql NVARCHAR(MAX);
@@ -42,10 +43,12 @@ AS
 
       IF @P_Rerun_Start_Date IS NOT NULL
          AND @P_Rerun_Start_Date != '0'
+         AND @P_Rerun_Start_Date != ''
         SET @P_Start_Date = CONVERT(DATE, @P_Rerun_Start_Date);
 
       IF @P_Rerun_End_Date IS NOT NULL
          AND @P_Rerun_End_Date != '0'
+         AND @P_Rerun_End_Date != ''
         SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
       IF (@P_Invoice_Group_Ids IS NULL
