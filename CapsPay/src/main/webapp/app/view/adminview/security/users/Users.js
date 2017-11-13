@@ -17,7 +17,6 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 	gridReference : 'usersGrid',
 	formReference : 'usersForm',
 	// End
-
 	layout : {
 		type : 'border',
 		align : 'stretch',
@@ -26,8 +25,7 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 	items : [{
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		// this model name property is used to add column level filter based
-		// upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.security.User',
 		tbar : [{
 			xtype : 'checkbox',
@@ -124,32 +122,35 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			text : 'OfficeId',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'officeId',
-			filterField : true
+			dataIndex : 'officeId'
 		}, {
 			text : 'ClientId',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'clientId',
-			filterField : true
+			dataIndex : 'clientId'
 		}, {
 			text : 'Is Active',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isActive',
-			filterField : true
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
 		}, {
 			text : 'Is Client Coordinator',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'isClientCoordinator',
-			filterField : true
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
 		}, {
 			text : 'Enforce Password',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'isEnforcePasswordExpiry',
-			filterField : true
+			dataIndex : 'isEnforcePasswordExpiry'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
@@ -166,9 +167,7 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			hidden : true,
 			dataIndex : 'updateDatetime',
 			flex : 1
-		}
-
-		],
+		}],
 		region : 'center',
 		bind : {
 			store : '{userList}'
@@ -238,10 +237,8 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 				store : '{assignedRoleListBasedUponUser}'
 			}
 		}]
-	}
-	],
+	}],
 	listeners : {
 		afterrender : 'clientRenderer'
 	}
-
 });
