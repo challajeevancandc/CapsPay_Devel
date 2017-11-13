@@ -248,6 +248,18 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					filterParams.append(" AND userId LIKE '%" + filter.getValue() + "%'");
 				} else if ("lastName".equals(filter.getProperty())) {
 					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
+				} else if ("firstName".equals(filter.getProperty())) {
+					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
+				} else if ("email".equals(filter.getProperty())) {
+					filterParams.append(" AND email LIKE '%" + filter.getValue() + "%'");
+				} else if ("clientName".equals(filter.getProperty())) {
+					filterParams.append(" AND clientName LIKE '%" + filter.getValue() + "%'");
+				} else if ("projectName".equals(filter.getProperty())) {
+					filterParams.append(" AND projectName LIKE '%" + filter.getValue() + "%'");
+				} else if ("isActive".equals(filter.getProperty())) {
+					filterParams.append(" AND isActive LIKE '%" + filter.getValue() + "%'");
+				} else if ("isClientCoordinator".equals(filter.getProperty())) {
+					filterParams.append(" AND isClientCoordinator LIKE '%" + filter.getValue() + "%'");
 				}
 			}
 		} else {
