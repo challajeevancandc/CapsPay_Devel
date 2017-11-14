@@ -267,6 +267,7 @@ AS
            work_site_employer_address    VARCHAR(255),
            productioncompany             VARCHAR(150),
            controlling_employer_address  VARCHAR(255),
+		   is_lastpage                   BIT
         );
 
       CREATE INDEX Idx_tworking_pay_sheet_id
@@ -3116,6 +3117,7 @@ AS
             SET @V_Counter = @V_Counter + 1;
         END;
 
+
       -- Build MICR Line
       UPDATE #tworking
       SET    micr_line = CONCAT(RIGHT(REPLICATE(' ', 18)
@@ -3238,6 +3240,17 @@ AS
                             idtable
                            HAVING
                             MIN(IIF(empPayment.is_paperless_check_stub = 1, 1, 0)) <> 0) t1 ON #tworking.idtable = t1.idtable;
+		UPDATE #tworking
+		SET    is_lastpage = 1
+		FROM   #tworking
+			   JOIN (SELECT MAX(check_page) AS check_page,
+							pay_sheet_id,
+							MAX(ps_payment_id) AS ps_payment_id
+					 FROM   #tworking
+					 GROUP  BY
+					  pay_sheet_id)s ON s.pay_sheet_id = #tworking.pay_sheet_id
+										AND s.check_page = #tworking.check_page
+										AND s.ps_payment_id = #tworking.ps_payment_id 
 
       -- Return final recordset
       SELECT invoice_group_id AS idinvoice_group,
@@ -3372,7 +3385,8 @@ AS
              billing_client_name,
              work_site_employer_address,
              productioncompany,
-             controlling_employer_address
+             controlling_employer_address,
+			 is_lastpage
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
       ORDER  BY
