@@ -48,7 +48,7 @@ public interface TimecardDao {
 	
 	SagTypeDto checkHavingSagTimecards(Long targetBatchId, Long sourceBatchId);
 	
-	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, Integer updateUser);
+	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser);
 	
 	List<LookupEmployeeData> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, Integer projectId, int isVenue);
 	

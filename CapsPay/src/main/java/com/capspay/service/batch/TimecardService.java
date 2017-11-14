@@ -34,7 +34,7 @@ public interface TimecardService {
 	
 	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception;
 	
-	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, Integer updateUser) throws Exception;
+	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception;
 	
 	List<LookupEmployeeData> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, Integer projectId, int isVenue) throws Exception;
 	

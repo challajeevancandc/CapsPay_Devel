@@ -322,10 +322,10 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/changeLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, Integer updateUser) throws Exception {
+	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> changeLocation");
 		try {
-			timecardService.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, updateUser);
+			timecardService.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

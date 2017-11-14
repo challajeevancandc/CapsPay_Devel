@@ -550,9 +550,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, Integer updateUser) throws Exception {
+	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> changeLocation");
-		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, updateUser);
+		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
 	}
 
 	@Override
