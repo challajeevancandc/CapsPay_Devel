@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var targetLocationId = me.lookupReference('targetLocationCombo').getValue();
 		var targetProjectLocationId = null;
+		var targetWorkState = null;
 
 		if (targetLocationId == null) {
 			Helper.showMessage("Error", 'You must select a project location to set on the cards', btn, Ext.MessageBox.ALERT);
@@ -24,11 +25,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
 			return;
 		} else {
 			targetProjectLocationId = me.lookupReference('targetLocationCombo').getSelectedRecord().get('projectLocationId');
+			targetWorkState = me.lookupReference('targetLocationCombo').getSelectedRecord().get('locationState');
 		}
 		var paramsObject = {
 			timecardHeaderIds : me.timecardHeaderIds,
 			targetLocationId : targetLocationId,
 			targetProjectLocationId : targetProjectLocationId,
+			targetWorkState : targetWorkState,
 			updateUser : Helper.getLoginUserId()
 		};
 		me.sendAjaxRequestForEorEmployeeMatch('timecardController/changeLocation', paramsObject);
