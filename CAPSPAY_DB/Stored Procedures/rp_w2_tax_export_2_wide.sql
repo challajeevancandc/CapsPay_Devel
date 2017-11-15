@@ -19,7 +19,7 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-	  /*
+/*
 
 DECLARE @RC int
 DECLARE @P_Eor_Id varchar(50) = '1'
@@ -62,7 +62,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 		IF @P_Year IS NOT NULL
 		BEGIN
 			SET @pPayDate_From = CONCAT(@P_Year,'-', '01', '-', '01 00:00:00');
-			SET @pPayDate_To = CONCAT(@P_Year,'-', '09', '-', '30 23:59:59')
+			SET @pPayDate_To = CONCAT(@P_Year,'-', '12', '-', '31 23:59:59')
 		END
 
       DECLARE
@@ -348,24 +348,24 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
-			  and emp_master.ssn in ('007680473', '499806448', '556450710', '416135856',
-'605404677',
-'056605324',
-'057618662',
-'595423193',
-'291445708',
-'364622069',
-'239089522',
-'541061378',
-'594625012',
-'412451394',
-'564510697',
-'823600892',
-'002727555',
-'091680643',
-'123769779',
-'002683713',
-'119903613')
+--			  and emp_master.ssn in ('007680473', '499806448', '556450710', '416135856',
+--'605404677',
+--'056605324',
+--'057618662',
+--'595423193',
+--'291445708',
+--'364622069',
+--'239089522',
+--'541061378',
+--'594625012',
+--'412451394',
+--'564510697',
+--'823600892',
+--'002727555',
+--'091680643',
+--'123769779',
+--'002683713',
+--'119903613')
 
 				 GROUP      BY
         ig.eor_id,
