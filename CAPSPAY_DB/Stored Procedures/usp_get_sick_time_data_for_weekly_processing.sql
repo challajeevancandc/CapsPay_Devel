@@ -279,8 +279,25 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
-                   WHEN tch.rate_units = 'H'
-                         OR hso.description NOT LIKE '%EXEMPT%' THEN
+                   WHEN tcg.work_start_date >= sickRule.effective_date
+                        AND (tch.rate_units = 'H'
+                              OR hso.description NOT LIKE '%EXEMPT%') THEN
+                     tcg.g_hours
+                   WHEN tcg.work_start_date >= sickRule.effective_date
+                        AND (tch.rate_units = 'D'
+                              OR tch.rate_units = 'W')
+                        AND (tcg.g_hours = 1
+                              OR tcg.g_hours = -1)
+                        AND hso.description LIKE '%EXEMPT%' THEN
+                     tcg.g_hours * 8
+                   WHEN tcg.work_start_date >= sickRule.effective_date THEN
+                     tcg.g_hours
+                   ELSE
+                     0
+                 END AS worked_hours,
+                 CASE
+                   WHEN (tch.rate_units = 'H'
+                          OR hso.description NOT LIKE '%EXEMPT%') THEN
                      tcg.g_hours
                    WHEN (tch.rate_units = 'D'
                           OR tch.rate_units = 'W')
@@ -290,7 +307,7 @@ AS
                      tcg.g_hours * 8
                    ELSE
                      tcg.g_hours
-                 END AS worked_hours,
+                 END AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
                  loc.zip,
@@ -324,7 +341,6 @@ AS
                                                                                 AND tcg.work_start_date >= map.effective_date
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
-                                                            AND tcg.work_start_date >= sickRule.effective_date
                                                             AND sickRule.city = COALESCE(map.city, '')
       WHERE      pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
@@ -349,7 +365,13 @@ AS
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
-                 COALESCE(tcg.sick_time_hours, 0) worked_hours,
+                 CASE
+                   WHEN tcg.work_start_date >= sickRule.effective_date THEN
+                     COALESCE(tcg.sick_time_hours, 0)
+                   ELSE
+                     0
+                 END AS worked_hours,
+                 COALESCE(tcg.sick_time_hours, 0) AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
                  loc.zip,
@@ -384,7 +406,6 @@ AS
                                                                                 AND tcg.work_start_date >= map.effective_date
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
-                                                            AND tcg.work_start_date >= sickRule.effective_date
                                                             AND sickRule.city = COALESCE(map.city, '')
       WHERE      tch.timecard_type_id = 5
                  AND pt.is_sicktime_accrual = 1
@@ -410,6 +431,28 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
+                   WHEN tcg.work_start_date >= sickRule.effective_date
+                        AND hso.description NOT LIKE '%EXEMPT%'
+                        AND sheet.eor_id = 1 THEN
+                     tcg.g_hours
+                   WHEN tcg.work_start_date >= sickRule.effective_date
+                        AND ((tcg.g_hours = 1
+                               OR tcg.g_hours = -1
+                               OR tcg.g_hours = 0.50
+                               OR tcg.g_hours = -0.50)
+                             AND (sheet.eor_id = 3
+                                   OR hso.description LIKE '%EXEMPT%')) THEN
+                     tcg.g_hours * 8 * (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
+                                        + 1)
+                   WHEN tcg.work_start_date >= sickRule.effective_date
+                        AND hso.description LIKE '%EXEMPT%' THEN
+                     tcg.g_hours * 8
+                   WHEN tcg.work_start_date >= sickRule.effective_date THEN
+                     tcg.g_hours
+                   ELSE
+                     0
+                 END AS worked_hours,
+                 CASE
                    WHEN hso.description NOT LIKE '%EXEMPT%'
                         AND sheet.eor_id = 1 THEN
                      tcg.g_hours
@@ -425,7 +468,7 @@ AS
                      tcg.g_hours * 8
                    ELSE
                      tcg.g_hours
-                 END AS worked_hours,
+                 END AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
                  loc.zip,
@@ -459,7 +502,6 @@ AS
                                                                                 AND tcg.work_start_date >= map.effective_date
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
-                                                            AND tcg.work_start_date >= sickRule.effective_date
                                                             AND sickRule.city = COALESCE(map.city, '')
       WHERE      pt.pay_type IN ('SICK', '91', '432', '328', '004')
                  AND cpl.is_sick_time_accrual = 1
@@ -485,6 +527,12 @@ AS
                  MAX(t1.work_end_date) AS work_end_date,
                  SUM(CASE
                        WHEN t1.is_worked_hours = 1 THEN
+                         t1.total_worked_hours
+                       ELSE
+                         0
+                     END) AS total_worked_hours,
+                 SUM(CASE
+                       WHEN t1.is_worked_hours = 1 THEN
                          t1.worked_hours
                        ELSE
                          0
@@ -504,7 +552,7 @@ AS
                                                       AND t1.work_state = t2.state
                                                       AND t2.is_deleted = 0
                                                       AND t2.is_active = 1
-      WHERE      t1.work_start_date >= t2.effective_date
+      --  WHERE      t1.work_start_date >= t2.effective_date
       GROUP      BY
         t1.client_id,
         t1.eor_employee_id,
@@ -540,7 +588,6 @@ AS
                                                                     AND loc.is_deleted = 0
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
-                                                            AND tcg.work_start_date >= sickRule.effective_date
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
                                                                 AND loc.zip BETWEEN zip.zip_from AND zip.zip_to
       WHERE      sheet.is_deleted = 0
@@ -579,7 +626,8 @@ AS
                    last_run_date,
                    is_processed,
                    first_worked_date,
-                   processed_week_number)
+                   processed_week_number,
+                   total_worked_hours)
       SELECT     DISTINCT
                  t1.client_id,
                  t1.eor_employee_id,
@@ -596,7 +644,8 @@ AS
                  FORMAT(GETDATE(), 'yyyy-MM-dd'),
                  0 AS is_processed,
                  t1.work_start_date,
-                 @V_Week_number AS Processed_Week_Number
+                 @V_Week_number AS Processed_Week_Number,
+                 t1.total_worked_hours
       FROM       #zz_hourly_cards_list_final t1
       INNER JOIN CapsPay.Eo_Eor_Employee ee WITH ( NOLOCK ) ON ee.eor_employee_id = t1.eor_employee_id
       INNER JOIN (SELECT     ig.client_id AS client_id,
