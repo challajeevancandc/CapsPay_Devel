@@ -20,21 +20,6 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	  /*
-	  SELECT w2_year from w2_static_data where w2_year = 2016;
-
-	              FROM   [dbo].[W2_Static_Data] w where w2_year = 2016;            FROM   [dbo].[W2_Static_Data] w
-            JOIN   #tmpkeys2 ON w.ideor_employee = #tmpkeys2.ideor_employee
-                                AND w.w2_year = @P_Year
-
-            JOIN   #tmpkeys2 ON w.ideor_employee = #tmpkeys2.ideor_employee
-                                AND w.w2_year = @P_Year
-
-
-548-62-1040 -- PAI multi-state (18 states), high wage earner with box 12 401k, NY wages, non-tax states of FL, TN
-012-52-2961 -- pai foreign wages, multi-state (8 states) and wages in non-tax states of AZ, NV, SD, TX; foreign wages add to home state of CA
-265-73-5396 -- caps all florida non-tax wages, no state income taxes
-016-60-3849
-
 
 DECLARE @RC int
 DECLARE @P_Eor_Id varchar(50) = '1'
@@ -50,7 +35,7 @@ DECLARE @P_Year char(4) = '2016'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
 DECLARE @P_Is_Reissued varchar(10) = '1'
-DECLARE @P_Is_Static varchar(10) = '1'
+DECLARE @P_Is_Static varchar(10) = '0'
 DECLARE @P_W2_Type varchar(10) = '0'
 
 EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide] 
@@ -68,8 +53,8 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 
 	  */
       DECLARE
-        @Ppaydate_From DATETIME = '2016-01-01 00:00:00',
-        @Ppaydate_To   DATETIME = '2016-12-31 23:59:59';
+        @Ppaydate_From DATETIME = '2017-01-01 00:00:00',
+        @Ppaydate_To   DATETIME = '2017-12-31 23:59:59';
 
 		IF @P_Year IS NULL
 			SET @P_Year = CONVERT(CHAR(4), YEAR(GETDATE()) - 1)
@@ -77,7 +62,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 		IF @P_Year IS NOT NULL
 		BEGIN
 			SET @pPayDate_From = CONCAT(@P_Year,'-', '01', '-', '01 00:00:00');
-			SET @pPayDate_To = CONCAT(@P_Year,'-', '12', '-', '31 23:59:59')
+			SET @pPayDate_To = CONCAT(@P_Year,'-', '09', '-', '30 23:59:59')
 		END
 
       DECLARE
@@ -348,7 +333,10 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
       WHERE      ig.eor_id = @P_Eor_Id
                  AND ig.is_finalized = 1
                  AND ig.is_sent_to_accounting = 1
-                 AND YEAR(ps.pay_date) = @P_Year
+                 -- AND YEAR(ps.pay_date) = @P_Year
+				 AND ps.pay_date between @Ppaydate_From AND @Ppaydate_To
+				 AND ps.is_deleted = 0
+				 AND ig.is_deleted = 0
                  AND ig.eor_id = @P_Eor_Id
                  AND et.employee_type NOT LIKE '%CORP%'
                  AND ((@P_Ssn_From IS NULL
@@ -360,6 +348,25 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
+			  and emp_master.ssn in ('007680473', '499806448', '556450710', '416135856',
+'605404677',
+'056605324',
+'057618662',
+'595423193',
+'291445708',
+'364622069',
+'239089522',
+'541061378',
+'594625012',
+'412451394',
+'564510697',
+'823600892',
+'002727555',
+'091680643',
+'123769779',
+'002683713',
+'119903613')
+
 				 GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
@@ -896,7 +903,7 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
 						AND tax.is_deleted = 0
 				JOIN #tmp_la_sit ON #tmp_la_sit.tax_type_id = tax.tax_type_id
 					AND tax.amount = 0
-					AND YEAR(ps.pay_date) = 2016;
+					AND ps.pay_date BETWEEN @pPayDate_From AND @pPayDate_TO;
 
 select 
 coalesce(ded.deduction_ssn, ssn) as deduction_ssn, 
@@ -923,7 +930,7 @@ capspay.tc_timecard_header tch (NOLOCK)
 on ps.pay_sheet_id = tch.pay_sheet_id
 and ps.is_deleted = 0
 and tch.is_deleted = 0
-and ps.pay_date between '2016-01-01' and '2016-12-31'
+and ps.pay_date between @pPayDate_From and @pPayDate_To
 JOIN capspay.pa_batch ba (NOLOCK)
 	ON ba.batch_id = tch.batch_id
 		AND ba.is_deleted = 0
@@ -949,7 +956,7 @@ capspay.tc_timecard_header tch (NOLOCK)
 on ps.pay_sheet_id = tch.pay_sheet_id
 and ps.is_deleted = 0
 and tch.is_deleted = 0
-and ps.pay_date between '2016-01-01' and '2016-12-31'
+and ps.pay_date between @pPayDate_From and @pPayDate_To
 JOIN capspay.pa_batch ba (NOLOCK)
 	ON ba.batch_id = tch.batch_id
 		AND ba.is_deleted = 0
@@ -979,7 +986,7 @@ capspay.tc_timecard_header tch (NOLOCK)
 on ps.pay_sheet_id = tch.pay_sheet_id
 and ps.is_deleted = 0
 and tch.is_deleted = 0
-and ps.pay_date between '2016-01-01' and '2016-12-31'
+and ps.pay_date between @pPayDate_From and @pPayDate_To
 JOIN capspay.pa_batch ba (NOLOCK)
 	ON ba.batch_id = tch.batch_id
 		AND ba.is_deleted = 0
@@ -1013,7 +1020,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 					on loc.Location_Id = tcg.Location_Id
 					and loc.is_deleted = 0
 					and loc.Loc_State = 'LA'
-					AND YEAR(ps.pay_date) = 2016;
+					AND ps.pay_date BETWEEN @pPayDate_From AND @pPayDate_To;
 
 
 
@@ -1804,7 +1811,8 @@ join capspay.pr_tax_type tt (NOLOCK)
                     FROM   dbo.W2_External_Reporting_Item
                     WHERE  amount IS NOT NULL
                            AND ISNUMERIC(w2_code) = 0
-                           AND CONVERT(CHAR(4), YEAR(pay_date)) = @P_Year
+                           -- AND CONVERT(CHAR(4), YEAR(pay_date)) = @P_Year
+						   AND pay_date BETWEEN @Ppaydate_From AND @Ppaydate_To
                     GROUP  BY
                       ideor_employee,
                       ssn,
