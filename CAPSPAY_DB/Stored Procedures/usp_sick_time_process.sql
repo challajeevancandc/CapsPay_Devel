@@ -181,7 +181,7 @@ AS
 
                 SELECT CASE
                          WHEN SUM(t1.workedhours) >= MAX(t1.accrual_min_hours) THEN
-                           FLOOR(SUM(t1.workedhours) / MAX(t1.accrual_min_hours)) * MAX(t1.accrual_rate)
+                           (SUM(t1.workedhours) / MAX(t1.accrual_min_hours)) * MAX(t1.accrual_rate)
                          ELSE
                            0
                        END AS Calculated_Sick_Time,
