@@ -431,44 +431,12 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
-                   WHEN tcg.work_start_date >= sickRule.effective_date
-                        AND hso.description NOT LIKE '%EXEMPT%'
-                        AND sheet.eor_id = 1 THEN
-                     tcg.g_hours
-                   WHEN tcg.work_start_date >= sickRule.effective_date
-                        AND ((tcg.g_hours = 1
-                               OR tcg.g_hours = -1
-                               OR tcg.g_hours = 0.50
-                               OR tcg.g_hours = -0.50)
-                             AND (sheet.eor_id = 3
-                                   OR hso.description LIKE '%EXEMPT%')) THEN
-                     tcg.g_hours * 8 * (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
-                                        + 1)
-                   WHEN tcg.work_start_date >= sickRule.effective_date
-                        AND hso.description LIKE '%EXEMPT%' THEN
-                     tcg.g_hours * 8
                    WHEN tcg.work_start_date >= sickRule.effective_date THEN
                      tcg.g_hours
                    ELSE
                      0
                  END AS worked_hours,
-                 CASE
-                   WHEN hso.description NOT LIKE '%EXEMPT%'
-                        AND sheet.eor_id = 1 THEN
-                     tcg.g_hours
-                   WHEN ((tcg.g_hours = 1
-                           OR tcg.g_hours = -1
-                           OR tcg.g_hours = 0.50
-                           OR tcg.g_hours = -0.50)
-                         AND (sheet.eor_id = 3
-                               OR hso.description LIKE '%EXEMPT%')) THEN
-                     tcg.g_hours * 8 * (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
-                                        + 1)
-                   WHEN hso.description LIKE '%EXEMPT%' THEN
-                     tcg.g_hours * 8
-                   ELSE
-                     tcg.g_hours
-                 END AS total_worked_hours,
+                 tcg.g_hours AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
                  loc.zip,
