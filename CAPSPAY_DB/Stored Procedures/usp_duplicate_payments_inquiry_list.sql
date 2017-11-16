@@ -1,7 +1,3 @@
-USE [Caps_Pay_Payroll_Dev_Redesign];
-GO
-
-/****** Object:  StoredProcedure [CapsPay].[usp_duplicate_payments_inquiry_list]    Script Date: 11/5/2017 6:34:25 PM ******/
 SET ANSI_NULLS ON;
 GO
 
