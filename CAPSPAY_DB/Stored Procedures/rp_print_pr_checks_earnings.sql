@@ -404,7 +404,7 @@ AS
                              AND Ig.Is_deleted = 0
 							 AND stapd.Is_Deleted = 0
                              AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
-							 AND stapd.Last_Paid_Date <= sheet.Pay_Date
+							 AND stapd.Last_Paid_Date < sheet.Pay_Date
 							 AND Sickrule.Is_show_on_check_stub = 1
 							 AND Stapd.Work_state IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
 							 AND (Stapd.City IN (SELECT DISTINCT City FROM #tworking ) OR Stapd.City ='')
@@ -481,9 +481,7 @@ AS
 		  
 
       UPDATE #taccrual
-      SET    Row_num = IIF((Table_id % 3) != 0, Table_id % 3, 3),
-             Hours = IIF(Work_state = 'CA'
-                         AND Hours > 48, 48, Hours);
+      SET    Row_num = IIF((Table_id % 3) != 0, Table_id % 3, 3)
 
 
       IF EXISTS(SELECT 1
