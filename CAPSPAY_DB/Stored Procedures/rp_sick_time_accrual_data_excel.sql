@@ -7,7 +7,7 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_excel] @P_Client_Ids      
                                                              @P_User_Id           INT,-- USER ID 
                                                              @P_Eor_Id            SMALLINT-- peor
 AS
-  BEGIN
+BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -52,7 +52,8 @@ AS
                  SUM(s_data.total_sick_time_availble) AS total_sick_time_availble,
                  SUM(s_data.total_sick_time_taken) total_sick_time_taken,
                  SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
-                 s_data.is_eligible
+                 s_data.is_eligible,
+				 s_data.rule_id
       INTO       #tmp_employee_sick_time_data
       FROM       Capspay.Sick_Time_Accrual_Processed_Data s_data
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
@@ -77,7 +78,8 @@ AS
         s_data.eor_employee_id,
         s_data.work_state,
         s_data.city,
-        s_data.is_eligible
+        s_data.is_eligible,
+		s_data.rule_id
 
       CREATE TABLE #tresult
         (
@@ -124,7 +126,10 @@ AS
                  s_data.city AS city,
                  s_data.total_worked_hours AS workedHours,
                  s_data.total_sick_time_availble AS totalHoursAccrued,
-                 (s_data.total_sick_time_availble + s_data.prev_year_sick_time_available) - s_data.total_sick_time_taken AS totalSickTimeAvailable,
+				 iif(((s_data.prev_year_sick_time_available
+						  + s_data.total_sick_time_availble) > isnull(sick.Available_balance_cap, 0.00)
+						 AND sick.Available_balance_cap != 0), sick.Available_balance_cap - s_data.total_sick_time_taken, s_data.prev_year_sick_time_available
+																														 + s_data.total_sick_time_availble - s_data.total_sick_time_taken) AS totalSickTimeAvailable,
                  s_data.total_sick_time_taken AS totalSickTimeTaken,
                  s_data.prev_year_sick_time_available AS remainingSickTime,
                  emp_master.last_name AS lastName,
@@ -138,6 +143,7 @@ AS
                      'N'
                  END AS isEligible
       FROM       #tmp_employee_sick_time_data s_data
+	  INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick ON sick.Rule_Id = s_data.rule_id AND sick.Is_Deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
                                                               AND emp_master.is_deleted = 0
