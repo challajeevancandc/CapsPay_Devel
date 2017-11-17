@@ -639,7 +639,7 @@ AS
                              AND Ig.is_deleted = 0
                              AND stapd.is_deleted = 0
                              AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
-                             AND stapd.last_paid_date <= sheet.pay_date
+                             AND stapd.last_paid_date < sheet.pay_date
                              AND Sickrule.is_show_on_check_stub = 1
                              AND Stapd.work_state IN (SELECT DISTINCT SUBSTRING(work_state, 0, 3)
                                                       FROM   #tworking)
@@ -730,8 +730,7 @@ AS
 
       UPDATE #taccrual
       SET    row_num = IIF((idtable % 3) != 0, idtable % 3, 3),
-             hours = IIF(work_state = 'CA'
-                         AND hours > 48, 48, hours);
+  
 
       IF EXISTS (SELECT 1
                  FROM   #taccrual)
