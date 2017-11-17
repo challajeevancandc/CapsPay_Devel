@@ -431,12 +431,42 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
+                   WHEN ((hso.description LIKE '%EXEMPT%'
+                          AND hso.description NOT LIKE '%NON EXEMPT%')
+                          OR sheet.eor_id = 3)
+                        AND tcg.work_start_date >= sickRule.effective_date THEN
+                     (CASE
+                        WHEN DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date) > 0
+                             AND tcg.g_hours = 1 THEN
+                          tcg.g_hours * 8 * (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
+                                             + 1)
+                        WHEN tcg.g_hours <= 1 THEN
+                          tcg.g_hours * 8
+                        ELSE
+                          tcg.g_hours
+                      END)
                    WHEN tcg.work_start_date >= sickRule.effective_date THEN
                      tcg.g_hours
                    ELSE
                      0
                  END AS worked_hours,
-                 tcg.g_hours AS total_worked_hours,
+                 CASE
+                   WHEN ((hso.description LIKE '%EXEMPT%'
+                          AND hso.description NOT LIKE '%NON EXEMPT%')
+                          OR sheet.eor_id = 3) THEN
+                     (CASE
+                        WHEN DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date) > 0
+                             AND tcg.g_hours = 1 THEN
+                          tcg.g_hours * 8 * (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
+                                             + 1)
+                        WHEN tcg.g_hours <= 1 THEN
+                          tcg.g_hours * 8
+                        ELSE
+                          tcg.g_hours
+                      END)
+                   ELSE
+                     tcg.g_hours
+                 END AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
                  loc.zip,
