@@ -229,13 +229,8 @@ AS
                                   sick.city,
                                   empDetail.totalsicktimeavailable
                                   + empDetail.prevyearsicktimeavailable AS currentTotal,--Check for maximum accruals per year
-                                  CASE
-                                    WHEN empDetail.city = sick.city THEN
-                                      empDetail.totalsicktimetaken
-                                      + empDetail.sicktimeappliedhours
-                                    ELSE
-                                      0
-                                  END AS totalSickTimeTaken,
+                                  (empDetail.totalsicktimetaken
+                                   + empDetail.sicktimeappliedhours) AS totalSickTimeTaken,
                                   empDetail.workedhours AS workedHours,
                                   empDetail.eoremployeeid,
                                   pData.employee_accrual_id AS employeeaccrualid,
@@ -267,13 +262,8 @@ AS
                                   sick.city,
                                   empDetail.totalsicktimeavailable
                                   + empDetail.prevyearsicktimeavailable AS currentTotal,--Check for maximum accruals per year
-                                  CASE
-                                    WHEN empDetail.city = sick.city THEN
-                                      empDetail.totalsicktimetaken
-                                      + empDetail.sicktimeappliedhours
-                                    ELSE
-                                      0
-                                  END AS totalSickTimeTaken,
+                                  (empDetail.totalsicktimetaken
+                                   + empDetail.sicktimeappliedhours) AS totalSickTimeTaken,
                                   empDetail.workedhours AS workedHours,
                                   empDetail.eoremployeeid,
                                   pData.employee_accrual_id AS employeeaccrualid,
