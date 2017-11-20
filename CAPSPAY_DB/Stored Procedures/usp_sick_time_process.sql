@@ -290,8 +290,6 @@ AS
                                   AND sick.is_active = 1
                                   AND sick.effective_date <= GETDATE()) AS sickdata1;
 
-                --SELECT *
-                --FROM   #tmp_sick_details
                 SELECT sick.eoremployeeid,
                        sick.clientid,
                        sick.rule_id,
@@ -331,6 +329,9 @@ AS
                        aggr.city,
                        totalworkedhours,
                        CASE
+                         WHEN (rle.is_carry_on_rehire = 1
+                               AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN
+                           aggr.calculated_sick_time
                          WHEN aggr.calculated_sick_time
                               + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
                            aggr.max_accrual_per_year
