@@ -414,7 +414,7 @@ AS
                    Ig.Client_id,
 				   Work_state,
                    Stapd.City,
-				   stapd.Last_Worked_Date,stapd.rule_id,stapd.Last_Paid_Date) t1 ON T1.Employee_accrual_id = Stapd.Processeed_History_Id AND Stapd.Is_eligible = 1
+                   stapd.rule_id,stapd.Last_Paid_Date) t1 ON T1.Employee_accrual_id = Stapd.Processeed_History_Id AND Stapd.Is_eligible = 1
 				   INNER JOIN  Capspay.Sick_time_accrual_rule sick ON sick.Rule_id = Stapd.Rule_id AND ISNULL(sick.City,'') = ISNULL(Stapd.City ,'') AND sick.Is_deleted =0
 				   GROUP BY stapd.Work_State,stapd.City,stapd.rule_id
 		SELECT t1.hours AS hours,
