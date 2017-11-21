@@ -567,8 +567,14 @@ AS
                  tcg.work_state,
                  tcg.work_start_date,
                  tcg.work_end_date,
-                 DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
-                 + 1 AS numberOfWorkDays,
+                 CASE
+                   WHEN ISNULL(MAX(tcha.timecard_header_adjustment_id), 0) != 0 THEN
+                     (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
+                      + 1) * -1
+                   ELSE
+                     DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
+                     + 1
+                 END AS numberOfWorkDays,
                  zip.city AS city
       INTO       #employee_work_days
       FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
@@ -581,6 +587,9 @@ AS
                   FROM   #zz_hourly_cards_list_final) tf1 ON tf1.client_id = ig.client_id
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                                    AND tch.is_sick_time_processed = 0
+      LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                               AND tcha.is_deleted = 0
+                                                               AND tcha.is_negative_adjustment = 1
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0

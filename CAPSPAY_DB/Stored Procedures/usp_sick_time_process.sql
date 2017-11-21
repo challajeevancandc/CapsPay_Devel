@@ -12,8 +12,8 @@ GO
 -- Description:	Calculates Sick time hours.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Start_Date  VARCHAR(100),
-                                                   @P_Rerun_End_Date    VARCHAR(100)
+                                                  @P_Rerun_Start_Date  VARCHAR(100),
+                                                  @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -254,8 +254,8 @@ AS
                                   AND sick.is_deleted = 0
                                   AND sick.is_active = 1
                                   AND sick.effective_date <= GETDATE()
-                                  AND (sick.city IS NULL
-                                        OR sick.city = '')
+                        --AND (sick.city IS NULL
+                        --      OR sick.city = '')
                         UNION ALL
                         SELECT    DISTINCT
                                   sick.rule_id,
@@ -370,7 +370,8 @@ AS
 
                 -- Update Existing Processed Data 
                 UPDATE procData
-                SET    total_worked_hours = calcData.totalworkedhours,
+                SET    total_worked_hours = procData.total_worked_hours
+                                            + calcData.totalworkedhours,
                        total_sick_time_availble = calcData.totalsicktimeavailable,
                        total_sick_time_taken = calcData.totalsicktimetaken,
                        last_worked_date = calcData.lastworkeddate,
