@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.parentViewController.getEmployeeCheckList();
 			} else if (me.parentViewController.type == 'inquiry-employee-viewctrl') { // Employee - Inquiry
 				me.setDefaultValues(selectedRecord);
-				me.parentViewController.getEmployeeDetails();
+				/*me.parentViewController.getEmployeeDetails();*/
 				me.parentViewController.getClientList(eorEmployeeId);
 			} else if (me.parentViewController.type == 'inquiry-payrollhistory-viewctrl') { // Payroll History - Inquiry
 				me.setDefaultValues(selectedRecord);

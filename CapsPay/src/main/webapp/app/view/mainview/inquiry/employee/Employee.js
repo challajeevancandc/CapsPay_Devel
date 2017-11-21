@@ -7,13 +7,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 	extend : 'Ext.container.Container',
 	xtype : 'inquiry-employee',
 	title : 'Employee',
-	requires : ['Ext.container.Container', 'CapsPay.view.mainview.inquiry.employee.EmployeeModel', 'CapsPay.view.mainview.inquiry.employee.EmployeeController', 'CapsPay.view.common.CustomForm'],
+	requires : [ 'Ext.container.Container',	'CapsPay.view.mainview.inquiry.employee.EmployeeModel',	'CapsPay.view.mainview.inquiry.employee.EmployeeController', 'CapsPay.view.common.CustomForm' ],
 	controller : 'inquiry-employee-viewctrl',
 	viewModel : {
 		type : 'inquiry-employee-viewmodel'
 	},
-	// added property to get the grid object and form
-	// dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'employeeGrid',
 	formReference : 'employeeForm',
 	// End
@@ -30,10 +29,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		fieldDefaults : {
 			labelSeparator : ''
 		},
-		items : [/*
-					 * { xtype : 'form', reference : 'employeeForm', items : [
-					 */
-		// ////////////////////////////First column starts here //////////////////////////////////////////
+		items : [
+		/*First column starts here*/
 		{
 			columnWidth : 0.50,
 			xtype : 'container',
@@ -202,7 +199,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				fieldLabel : 'Payment Status',
 				name : 'paymentStatus',
 				layout : 'hbox',
-				items : [{
+				items : [ {
 					boxLabel : 'Both',
 					name : 'paymentStatus',
 					inputValue : 'Both',
@@ -220,10 +217,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					margin : '0 0 0 10',
 					reference : 'unPaidPaymentRadioBtn',
 					inputValue : 'Unpaid'
-				}]
-			}]
+				} ]
+			} ]
 		},
-		// ////////////////////////////Second column starts here //////////////////////////////////////////
+		/*Second column starts here*/
 		{
 			columnWidth : 0.60,
 			xtype : 'container',
@@ -295,16 +292,16 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			}, {
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
-				items : [{
+				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Check #',
 					maxWidth : 250,
 					labelWidth : 120,
 					reference : 'checkNum',
-					name : 'checkNumber',
-					listeners : {
+					name : 'checkNumber'/*,
+					listeners : { 
 						specialkey : 'onEnterKeyPressedCheck'
-					}
+					}*/
 				}, {
 					xtype : 'combo',
 					fieldLabel : 'Consolidated By',
@@ -416,16 +413,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					name : 'checkDateTo'
 				}]
 			}]
-
 		}]
 	}, {
 		xtype : 'customgrid',
 		region : 'center',
 		viewConfig : {
-
 			// based upon adjustment change the row color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
-
 				if (record.get('isAdjustment') === 1) {
 					if (record.get('isCheckNumbersAssigned') === 1) {
 						return 'bw-grid-adjustment-cp';
@@ -468,7 +462,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				click : 'onCSVBtnClick'
 			}
 		}],
-
 		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'bottom',
