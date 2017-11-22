@@ -12,8 +12,8 @@ GO
 -- Description:	Calculates Sick time hours.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Start_Date  VARCHAR(100),
-                                                   @P_Rerun_End_Date    VARCHAR(100)
+                                                  @P_Rerun_Start_Date  VARCHAR(100),
+                                                  @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -41,8 +41,6 @@ AS
             @P_Rerun_Start_Date,
             @P_Rerun_End_Date;
 
-          DECLARE @V_Count INT;
-          DECLARE @V_Days INT;
           DECLARE @V_Row_Count INT = 0;
           DECLARE @V_Week_number INT = 0;
 
@@ -77,6 +75,7 @@ AS
                     COALESCE(t2.partial_hours, 0) AS partialHours,
                     COALESCE(t4.max_accrual_per_year, t3.max_accrual_per_year, 0) AS clientmax_accrual_per_year,
                     t1.processed_week_number AS Processed_Week_Number,
+                    t1.employee_work_days AS currentWorkDays,
                     ROW_NUMBER()
                       OVER (
                         ORDER BY t1.eor_employee_id, t1.client_id ) AS rowNumber
@@ -106,14 +105,6 @@ AS
 
           SET @V_Week_number = (SELECT MIN(processed_week_number)
                                 FROM   #tmp_emp_weekly_work_details);
-          SET @V_Count = (SELECT COUNT(DISTINCT eoremployeeid)
-                          FROM   #tmp_emp_weekly_work_details);
-          -- Iterate each employee and Apply Sick time Rules
-          --WHILE (@V_Count > 0)
-          --  BEGIN
-          SET @V_Count = @V_Count - 1;
-          SET @V_Days = (SELECT COUNT(*)
-                         FROM   #tmp_emp_weekly_work_details);
 
           SELECT workedhours,
                  partialhours,
@@ -128,7 +119,8 @@ AS
                  clientid,
                  workstate,
                  city,
-                 emptotalworkedhrs
+                 emptotalworkedhrs,
+                 currentworkdays
           INTO   #tmp_sick_time_details
           FROM   (SELECT empDetail.totalworkedhours
                          + empDetail.workedhours AS workedhours,
@@ -144,7 +136,8 @@ AS
                          empDetail.clientid,
                          empDetail.workstate,
                          sick.city,
-                         empDetail.emptotalworkedhrs AS empTotalWorkedHrs
+                         empDetail.emptotalworkedhrs AS empTotalWorkedHrs,
+                         empDetail.currentworkdays AS currentWorkDays
                   FROM   CapsPay.Sick_Time_Accrual_Rule sick
                   JOIN   #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
                   WHERE  empDetail.workstate = sick.state
@@ -167,7 +160,8 @@ AS
                          empDetail.clientid,
                          empDetail.workstate,
                          sick.city,
-                         empDetail.emptotalworkedhrs AS empTotalWorkedHrs
+                         empDetail.emptotalworkedhrs AS empTotalWorkedHrs,
+                         empDetail.currentworkdays AS currentWorkDays
                   FROM   CapsPay.Sick_Time_Accrual_Rule sick
                   JOIN   #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
                   WHERE  empDetail.workstate = sick.state
@@ -193,7 +187,8 @@ AS
                  t1.clientid,
                  t1.workstate,
                  t1.city,
-                 SUM(t1.emptotalworkedhrs) AS empTotalWorkedHrs
+                 SUM(t1.emptotalworkedhrs) AS empTotalWorkedHrs,
+                 MAX(t1.currentworkdays) AS currentWorkDays
           INTO   #tmp_variables
           FROM   #tmp_sick_time_details t1
           GROUP  BY
@@ -221,7 +216,8 @@ AS
                  clientid,
                  firstworkeddate,
                  prevworkeddate,
-                 emptotalworkedhrs
+                 emptotalworkedhrs,
+                 currentsicktimetaken
           INTO   #tmp_sick_details
           FROM   (SELECT    DISTINCT
                             sick.rule_id,
@@ -241,7 +237,8 @@ AS
                             empDetail.prevyearsicktimeavailable,
                             empDetail.clientid,
                             empDetail.firstworkeddate AS firstWorkedDate,
-                            empDetail.emptotalworkedhrs AS empTotalWorkedHrs
+                            empDetail.emptotalworkedhrs AS empTotalWorkedHrs,
+                            empDetail.sicktimeappliedhours AS currentSickTimeTaken
                   FROM      CapsPay.Sick_Time_Accrual_Rule sick
                   JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
                   LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
@@ -253,8 +250,6 @@ AS
                             AND sick.is_deleted = 0
                             AND sick.is_active = 1
                             AND sick.effective_date <= GETDATE()
-                  --AND (sick.city IS NULL
-                  --      OR sick.city = '')
                   UNION ALL
                   SELECT    DISTINCT
                             sick.rule_id,
@@ -274,7 +269,8 @@ AS
                             empDetail.prevyearsicktimeavailable,
                             empDetail.clientid,
                             empDetail.firstworkeddate AS firstWorkedDate,
-                            empDetail.emptotalworkedhrs AS empTotalWorkedHrs
+                            empDetail.emptotalworkedhrs AS empTotalWorkedHrs,
+                            empDetail.sicktimeappliedhours AS currentSickTimeTaken
                   FROM      CapsPay.Sick_Time_Accrual_Rule sick
                   JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
                                                                       AND (empDetail.city = sick.city
@@ -307,7 +303,9 @@ AS
                  MAX(ISNULL(sick.prevyearsicktimeavailable, 0)) AS prevyearsicktimeavailable,
                  MIN(sick.firstworkeddate) AS firstWorkedDate,
                  MIN(sick.prevworkeddate) AS prevWorkedDate,
-                 SUM(sick.emptotalworkedhrs) AS empTotalWorkedHrs
+                 SUM(sick.emptotalworkedhrs) AS empTotalWorkedHrs,
+                 MAX(tmp.currentworkdays) AS currentWorkDays,
+                 MAX(sick.currentsicktimetaken) AS currentSickTimeTaken
           INTO   #tmp_aagrt
           FROM   #tmp_sick_details sick
           JOIN   #tmp_variables tmp ON tmp.eoremployeeid = sick.eoremployeeid
@@ -326,21 +324,39 @@ AS
                  aggr.rule_id,
                  workstate,
                  aggr.city,
-                 totalworkedhours,
                  CASE
                    WHEN (rle.is_carry_on_rehire = 1
                          AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN
-                     aggr.calculated_sick_time
+                     aggr.emptotalworkedhrs
+                   ELSE
+                     totalworkedhours
+                 END AS totalworkedhours,
+                 CASE
+                   WHEN (rle.is_carry_on_rehire = 1
+                         AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN
+                     IIF(aggr.emptotalworkedhrs >= accrual_min_hours, (aggr.emptotalworkedhrs / accrual_min_hours) * accrual_rate, 0)
                    WHEN aggr.calculated_sick_time
                         + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
                      aggr.max_accrual_per_year
                    ELSE
                      aggr.calculated_sick_time
                  END AS totalsicktimeavailable,
-                 employeeworkdays,
+                 CASE
+                   WHEN (rle.is_carry_on_rehire = 1
+                         AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN
+                     currentworkdays
+                   ELSE
+                     employeeworkdays
+                 END AS employeeworkdays,
                  lastworkeddate,
                  lastpaiddate,
-                 totalsicktimetaken,
+                 CASE
+                   WHEN (rle.is_carry_on_rehire = 1
+                         AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN
+                     currentsicktimetaken
+                   ELSE
+                     totalsicktimetaken
+                 END AS totalsicktimetaken,
                  rle.max_accrual_per_year,
                  currenttotal,
                  CASE
@@ -361,7 +377,14 @@ AS
                    ELSE
                      1
                  END AS isEligible,
-                 aggr.totalworkedhours % rle.accrual_min_hours AS partialHours
+                 aggr.totalworkedhours % rle.accrual_min_hours AS partialHours,
+                 CASE
+                   WHEN (rle.is_carry_on_rehire = 1
+                         AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN
+                     1
+                   ELSE
+                     0
+                 END AS isRehire
           INTO   #tmp_final_data
           FROM   #tmp_aagrt aggr
           JOIN   CapsPay.Sick_Time_Accrual_Rule rle ON rle.rule_id = aggr.rule_id
@@ -369,8 +392,8 @@ AS
 
           -- Update Existing Processed Data 
           UPDATE procData
-          SET    total_worked_hours = procData.total_worked_hours
-                                      + calcData.totalworkedhours,
+          SET    total_worked_hours = IIF(calcData.isrehire = 1, calcData.totalworkedhours, procData.total_worked_hours
+                                                                                            + calcData.totalworkedhours),
                  total_sick_time_availble = calcData.totalsicktimeavailable,
                  total_sick_time_taken = calcData.totalsicktimetaken,
                  last_worked_date = calcData.lastworkeddate,
@@ -450,7 +473,6 @@ AS
           IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
             DROP TABLE #tmp_final_data;
 
-          --END;
           IF @V_Row_Count > 0
             BEGIN
                 -- Make Weekly data as processed
