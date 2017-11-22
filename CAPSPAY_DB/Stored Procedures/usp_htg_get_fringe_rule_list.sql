@@ -81,7 +81,7 @@ AS
                         tcg.g_calc_pay_rate AS calc_rate,
                         tcg.g_mult AS multiplier,
                         tcg.g_hours AS pay_units,
-                        CASE WHEN TCG.Work_Status='IDLE PEN ONLY' THEN tch.Pay_Rate ELSE tcg.g_gross END AS pay_amount,
+                        CASE WHEN TCG.Pay_Type_Code='Idle' THEN tch.Pay_Rate ELSE tcg.g_gross END AS pay_amount,
                         tcg.actual_work_hours,
                         tcg.g_pension_hours AS pension_hours,
                         tcg.hourly_scale_rate,
