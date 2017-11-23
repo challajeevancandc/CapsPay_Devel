@@ -781,6 +781,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 											me.lookupReference('headerProjectComboDspField').show();
 											me.lookupReference('headerProjectComboDspField').setValue(me.lookupReference('headerProjectCombo').getRawValue());
 										}
+									} else if (Helper.isProjectUser()) {
+										me.lookupReference('headerProjectCombo').hide();
+										me.lookupReference('headerProjectComboDspField').show();
 									}
 									// load batch list related to project
 									if (localStorage.getItem('batchId') != '0') {
