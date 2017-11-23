@@ -1,0 +1,2 @@
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Eor_Employee_Id_Is_Deleted] ON CapsPay.[Ps_Pay_Sheet] (  Eor_Employee_Id ASC  , Is_Deleted ASC  )   INCLUDE ( Invoice_Group_Id , Net_Amount , Pay_Date , Pay_Period_Bw , Pay_Period_M , Pay_Period_Sa , Pay_Period_Sm , Pay_Period_W , Pay_Sheet_Id , Pay_Year , Pay_Year_Month,Agent_Id,Check_Number )  With Drop_Existing 
+GO
