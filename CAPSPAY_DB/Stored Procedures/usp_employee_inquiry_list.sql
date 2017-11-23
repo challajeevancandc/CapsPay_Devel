@@ -51,6 +51,9 @@ AS
       CREATE INDEX Ix_#tmp_proj_emp
         ON #tmp_proj_emp(project_employee_id, eor_employee_id)
 
+      CREATE INDEX Ix_#tmp_proj_emp_proj
+        ON #tmp_proj_emp(project_employee_id) INCLUDE(Eor_Employee_Id)
+
       SELECT ssn AS ssn,
              emp_name AS employeeName,
              proj_name AS projectName,
@@ -120,12 +123,13 @@ AS
               INNER JOIN      #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
               INNER JOIN      Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                              AND Tcd.is_deleted = 0
-              INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_day_id = Tcd.timecard_day_id
+              INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_day_id = Tcd.timecard_day_id 
+															   AND Tcg.Project_Employee_Id = proj_emp.Project_Employee_Id 
+															   AND Tcg.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = proj_emp.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                                      AND emp_m.is_deleted = 0
-                                                                      AND Tcg.is_deleted = 0
+                                                                      AND emp_m.is_deleted = 0                                                                      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id
                                                      AND Pb.is_deleted = 0
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id
@@ -134,7 +138,8 @@ AS
                                                       AND Cl.is_deleted = 0
               INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = COALESCE(tcg.location_id, Tcd.location_id, tch.location_id)
                                                          AND Loc.is_deleted = 0
-              INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, tch.occupation_id)
+              INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, tch.occupation_id) 
+														   AND Occ.Project_Employee_Id = proj_emp.Project_Employee_Id
                                                           -- AND Occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                           AND Sched_occ.is_deleted = 0
@@ -223,12 +228,13 @@ AS
                               NULL AS timecard_day_id
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
-              INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = tch.timecard_header_id
+              INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = tch.timecard_header_id 
+															   AND Tcg.Project_Employee_Id = proj_emp.Project_Employee_Id 
+															   AND Tcg.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = proj_emp.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                                      AND emp_m.is_deleted = 0
-                                                                      AND Tcg.is_deleted = 0
+                                                                      AND emp_m.is_deleted = 0                                                                      
               INNER JOIN      Capspay.Pa_Batch Pb ON Pb.batch_id = Tch.batch_id
                                                      AND Pb.is_deleted = 0
               INNER JOIN      Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id
@@ -237,7 +243,8 @@ AS
                                                       AND Cl.is_deleted = 0
               INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = isnull(tcg.location_id, tch.location_id)
                                                          AND Loc.is_deleted = 0
-              INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
+              INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id) 
+														   AND Occ.Project_Employee_Id = proj_emp.Project_Employee_Id
                                                           -- AND Occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                           AND Sched_occ.is_deleted = 0
