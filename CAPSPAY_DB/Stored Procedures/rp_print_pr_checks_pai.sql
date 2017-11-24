@@ -29,7 +29,7 @@ AS
 
   BEGIN
       DECLARE @V_Is_Prod INT= 1;
-      DECLARE @V_Earnings_Rows_Per_Page INT= 24;
+      DECLARE @V_Earnings_Rows_Per_Page INT= 20;
       DECLARE @V_Deduction_Rows_Per_Page INT= 20;
       DECLARE @V_Max_Counter INT;
       DECLARE @V_Counter INT;
@@ -272,6 +272,7 @@ AS
            work_site_employer_address    VARCHAR(255),
            productioncompany             VARCHAR(150),
            controlling_employer_address  VARCHAR(255),
+		   is_lastpage                   BIT
         );
 
       CREATE INDEX Idx_tworking_pay_sheet_id
@@ -2875,7 +2876,7 @@ SET    check_stub_notes = concat(CASE
                 OR note_holiday_paid != 'None';
 
       -- Update check pages
-      SET @V_Earnings_Rows_Per_Page = 24;
+      SET @V_Earnings_Rows_Per_Page = 20;
       SET @V_Deduction_Rows_Per_Page = 20;
 
       UPDATE #tworking
@@ -3266,7 +3267,17 @@ SET    check_stub_notes = concat(CASE
                             idtable
                            HAVING
                             MIN(IIF(empPayment.is_paperless_check_stub = 1, 1, 0)) <> 0) t1 ON #tworking.idtable = t1.idtable;
-
+ 		UPDATE #tworking
+		SET    is_lastpage = 1
+		FROM   #tworking
+			   JOIN (SELECT MAX(check_page) AS check_page,
+							pay_sheet_id,
+							MAX(ps_payment_id) AS ps_payment_id
+					 FROM   #tworking
+					 GROUP  BY
+					  pay_sheet_id)s ON s.pay_sheet_id = #tworking.pay_sheet_id
+										AND s.check_page = #tworking.check_page
+										AND s.ps_payment_id = #tworking.ps_payment_id 
       -- Return final recordset
       SELECT invoice_group_id AS idinvoice_group,
              finalized_date,
@@ -3400,7 +3411,8 @@ SET    check_stub_notes = concat(CASE
              billing_client_name,
              work_site_employer_address,
              productioncompany,
-             controlling_employer_address
+             controlling_employer_address,
+			 is_lastpage
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
       ORDER  BY
