@@ -24,7 +24,7 @@ AS
 
   BEGIN
       DECLARE @V_Is_Prod INT= 1;
-      DECLARE @V_Earnings_Rows_Per_Page INT= 24;
+      DECLARE @V_Earnings_Rows_Per_Page INT= 20;
       DECLARE @V_Deduction_Rows_Per_Page INT= 20;
       DECLARE @V_Max_Counter INT;
       DECLARE @V_Counter INT;
@@ -2848,7 +2848,7 @@ AS
                 OR note_holiday_paid != 'None';
 
       -- Update check pages
-      SET @V_Earnings_Rows_Per_Page = 24;
+      SET @V_Earnings_Rows_Per_Page = 20;
       SET @V_Deduction_Rows_Per_Page = 20;
 
       UPDATE #tworking
@@ -3324,7 +3324,7 @@ AS
              check_amount,
              check_amount_words,
              direct_deposit_amount,
-             REPLACE(REPLACE(check_stub_notes, '&lt;', '<'), '&gt;', '>') AS check_stub_notes,
+             REPLACE(REPLACE(IIF(RIGHT(check_stub_notes,4)='<br>',SUBSTRING(check_stub_notes,1,LEN(check_stub_notes)-4),check_stub_notes), '&lt;', '<'), '&gt;', '>') AS check_stub_notes,
              print_check_date,
              print_check_amount,
              current_federal_taxable_wages,
