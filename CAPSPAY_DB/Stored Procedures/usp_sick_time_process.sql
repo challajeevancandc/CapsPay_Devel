@@ -12,8 +12,8 @@ GO
 -- Description:	Calculates Sick time hours.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                  @P_Rerun_Start_Date  VARCHAR(100),
-                                                  @P_Rerun_End_Date    VARCHAR(100)
+                                                   @P_Rerun_Start_Date  VARCHAR(100),
+                                                   @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -34,6 +34,10 @@ AS
                invoice_group_id       BIGINT,
                is_sick_time_processed BIT
             )
+
+          DECLARE @V_Day_Number INT = 0;
+
+          SET @V_Day_Number = DATEPART(DAYOFYEAR, GETDATE())
 
           -- Load weekly data
           EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
@@ -535,6 +539,70 @@ AS
                 WHERE  tmp_id = 1
                        AND is_deleted = 0
             END;
+
+          ---- Year End Process
+          --IF @V_Day_Number = 1
+          --  BEGIN
+          --      UPDATE CapsPay.Sick_Time_Accrual_Processed_Data
+          --      SET    last_run_date = GETDATE(),
+          --             last_worked_date = GETDATE() - 1,
+          --             prev_year_sick_time_available = IIF(t2.is_balance_carry_over = 1
+          --                                                 AND t2.balance_carry_over_cap > 0, (CASE
+          --                                                                                       WHEN (t1.total_sick_time_availble
+          --                                                                                             + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.max_accrual_per_year THEN
+          --                                                                                         IIF(t2.max_accrual_per_year >= t2.balance_carry_over_cap, t2.balance_carry_over_cap,
+          --                                                                                         t2.max_accrual_per_year)
+          --                                                                                       WHEN (t1.total_sick_time_availble
+          --                                                                                             + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.balance_carry_over_cap THEN
+          --                                                                                         t2.balance_carry_over_cap
+          --                                                                                       ELSE
+          --                                                                                         (t1.total_sick_time_availble
+          --                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken)
+          --                                                                                     END), 0),
+          --             total_worked_hours = 0,
+          --             total_sick_time_availble = 0,
+          --             total_sick_time_taken = 0
+          --      FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
+          --             INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.rule_id
+          --                                                             AND YEAR(t1.last_run_date) = YEAR(GETDATE())
+          --                                                             AND t1.last_run_date != CONVERT(DATE, GETDATE(), 110);
+
+          --      INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
+          --                  (client_id,
+          --                   eor_employee_id,
+          --                   work_state,
+          --                   city,
+          --                   total_worked_hours,
+          --                   total_sick_time_availble,
+          --                   total_sick_time_taken,
+          --                   last_worked_date,
+          --                   last_paid_date,
+          --                   rehire_date,
+          --                   last_run_date,
+          --                   num_worked_days,
+          --                   is_eligible,
+          --                   prev_year_sick_time_available,
+          --                   partial_hours,
+          --                   rule_id)
+          --      SELECT client_id,
+          --             eor_employee_id,
+          --             work_state,
+          --             city,
+          --             total_worked_hours,
+          --             total_sick_time_availble,
+          --             total_sick_time_taken,
+          --             last_worked_date,
+          --             last_paid_date,
+          --             rehire_date,
+          --             last_run_date,
+          --             num_worked_days,
+          --             is_eligible,
+          --             prev_year_sick_time_available,
+          --             partial_hours,
+          --             rule_id
+          --      FROM   CapsPay.Sick_Time_Accrual_Processed_Data
+          --      WHERE  last_run_date = CONVERT(DATE, GETDATE(), 110)
+          --  END
 
           COMMIT;
       END TRY
