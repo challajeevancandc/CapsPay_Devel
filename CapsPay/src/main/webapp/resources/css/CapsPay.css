@@ -1008,3 +1008,7 @@ input[role=combobox] + div.saki-gms-clear {
 .x-title-icon-wrap {
 	line-height: inherit !important;
 }
+
+.x-viewport, .x-viewport>.x-body {
+	position: fixed !important;
+}
