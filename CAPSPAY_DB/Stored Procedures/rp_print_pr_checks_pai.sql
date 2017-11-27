@@ -3256,6 +3256,7 @@ AS
                                           WHERE  pay_sheet_id = tc.pay_sheet_id
                                                  AND tc.void_status <> '1'
                                                  AND tc.payment_type = 'D'
+												 AND tc.split_payments_flag!=1
                                           GROUP  BY
                                            tc.pay_sheet_id);
         END;
@@ -3272,7 +3273,8 @@ AS
                                    WHERE  #tworkingclone4.payment_type <> 'D'
                                           AND #tworkingclone4.pay_sheet_id = #tworking.pay_sheet_id
                                           AND #tworkingclone4.ps_payment_id <> #tworking.ps_payment_id
-                                          AND #tworkingclone4.void_status <> '1'));
+                                          AND #tworkingclone4.void_status <> '1'
+										  AND #tworkingclone4.split_payments_flag!=1));
         END;
 
       /*  10/09/2014 - Ticket #3221 - Wrong CORP address printed on check stub */
