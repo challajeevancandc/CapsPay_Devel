@@ -381,9 +381,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		var me = this;
 		var clientCombo = me.lookupReference('clientCmb');
 		if (clientCombo.getRawValue() == "") {
-			me.getStore('projectComboList').removeAll();
-			me.getStore('batchComboList').removeAll();
-			me.getStore('unionComboList').removeAll();
+			me.clearStoreData(true, true, true);
 		}
 	},
 
@@ -405,6 +403,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 
 	onProjectSelect : function() {
 		var me = this;
+		me.clearStoreData(false, true, true);
 		var employeeBatchListStore = me.getStore('batchComboList');
 		var currentForm = me.lookupReference('employeeSearchForm').getValues();
 		if (currentForm.projectId != null && currentForm.projectId != "") {
@@ -415,6 +414,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			});
 			employeeBatchListStore.load();
 			me.getUnionLocalComboList();
+		}
+	},
+	
+	onProjectBlur : function() {
+		var me = this;
+		var projectCombo = me.lookupReference('projectCmb');
+		if (projectCombo.getRawValue() == "") {
+			me.clearStoreData(false, true, true);
 		}
 	},
 
