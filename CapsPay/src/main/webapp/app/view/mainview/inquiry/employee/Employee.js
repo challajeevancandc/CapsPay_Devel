@@ -150,7 +150,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					store : '{projectComboList}'
 				},
 				listeners : {
-					select : 'onProjectSelect'
+					select : 'onProjectSelect',
+					blur : 'onProjectBlur'
 				}
 			}, {
 				xtype : 'combo',
@@ -283,6 +284,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				labelWidth : 120,
 				name : 'batchId',
 				reference : 'batchCmb',
+				queryMode : 'local',
 				bind : {
 					store : '{batchComboList}'
 				},
