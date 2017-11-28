@@ -39,7 +39,7 @@ AS
                              Tch.Batch_id,
                              Tcg.Pay_type_id,
                              Loc.Location_id,
-							 proj_loc.Project_Location_Id,
+							 Proj_loc.Project_location_id,
                              Tch.Timecard_header_id,
                              Tcg.Is_expense,
                              Tcg.Is_taxable,
@@ -80,7 +80,7 @@ AS
                              Tch.Batch_id,
                              Tcg.Pay_type_id,
                              Loc.Location_id,
-							 proj_loc.Project_Location_Id,
+							 Proj_loc.Project_location_id,
                              Tch.Timecard_header_id,
                              Tcg.Is_expense,
                              Tcg.Is_taxable,
@@ -120,7 +120,7 @@ AS
                              Tch.Batch_id,
                              Tce.Pay_type_id,
                              Loc.Location_id,
-							 proj_loc.Project_Location_Id,
+							 Proj_loc.Project_location_id,
                              Tch.Timecard_header_id,
                              Tce.Is_expense,
                              Tce.Is_taxable,
@@ -159,7 +159,7 @@ AS
                               Tch.Batch_id,
                               Tco.Pay_type_id,
                               Loc.Location_id,
-							  proj_loc.Project_Location_Id,
+							  Proj_loc.Project_location_id,
                               Tch.Timecard_header_id,
                               Tco.Is_expense,
                               Tco.Is_taxable,
@@ -306,7 +306,7 @@ AS
                  Tcg.Work_end_date,
                  Tcg.Union_id AS Union_number,
                  Loc.Loc_code AS Work_state,
-				 szip.City AS City,
+				 Szip.City AS City,
                  CONCAT(RTRIM(Tcg.Occ_desc), '-', Pt.Description) AS Earnings_description,
                  '' AS Tk1_name,
                  '' AS Tk1_val,
@@ -337,9 +337,9 @@ AS
                                            AND Pt.Is_deleted = 0
       LEFT JOIN  Capspay.Su_tracking_key_set tk_set ON Tk_set.Tracking_key_set_id = Cl.Tracking_key_set_id
                                                        AND Tk_set.Is_deleted = 0
-      LEFT JOIN  Capspay.Su_location loc ON Tcg.Location_id = Loc.Location_id AND loc.Is_Deleted=0
-	  INNER JOIN CapsPay.Cl_Project_Location ploc ON ploc.Project_Id=ig.Project_Id AND ploc.Project_Location_Id = tcg.Project_Location_Id AND ploc.Is_Deleted=0
-	  LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping szip ON szip.State = ploc.State AND ploc.Zip BETWEEN szip.zip_from AND szip.zip_to
+      LEFT JOIN  Capspay.Su_location loc ON Tcg.Location_id = Loc.Location_id AND Loc.Is_deleted=0
+	  INNER JOIN Capspay.Cl_project_location ploc ON Ploc.Project_id=Ig.Project_id AND Ploc.Project_location_id = Tcg.Project_location_id AND Ploc.Is_deleted=0
+	  LEFT JOIN Capspay.Sick_time_city_zip_code_mapping szip ON Szip.State = Ploc.State AND Ploc.Zip BETWEEN Szip.Zip_from AND Szip.Zip_to
       LEFT JOIN  Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id = Tcg.Timecard_header_id
       WHERE      (@P_Pay_Sheet_Id = Tcg.Pay_sheet_id)
                  AND (@P_Void_Status IS NULL
@@ -373,111 +373,123 @@ AS
                                                                             AND Cost_group_detail.Is_deleted = 0
 
 
-       INSERT INTO #taccrual2
-                  (Employee_accrual_id,
-                   Work_state,
-                   City,
-                   Hours,Rule_id)
-		SELECT MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
-			   Stapd.work_state,
-			   Stapd.city,
-			   SUM((iif(((Stapd.prev_year_sick_time_available
-						  + Stapd.total_sick_time_availble) > isnull(sick.Available_balance_cap, 0.00)
-						 AND sick.Available_balance_cap != 0), sick.Available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-																														 + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
-			   stapd.rule_id
-		FROM   Capspay.Sick_Time_Accrual_Processed_History_Data stapd 
+INSERT INTO #taccrual2
+            (Employee_accrual_id,
+             Work_state,
+             City,
+             Hours,
+             Rule_id)
+SELECT     MAX(Stapd.Processeed_history_id) AS Employee_accrual_id,
+           Stapd.Work_state,
+           Stapd.City,
+           SUM((IIF(((Stapd.Prev_year_sick_time_available
+                      + Stapd.Total_sick_time_availble) > ISNULL(Sick.Available_balance_cap, 0.00)
+                     AND Sick.Available_balance_cap != 0), Sick.Available_balance_cap - Stapd.Total_sick_time_taken, Stapd.Prev_year_sick_time_available
+                                                                                                                     + Stapd.Total_sick_time_availble - Stapd.Total_sick_time_taken))) AS Hours,
+           Stapd.Rule_id
+FROM       Capspay.Sick_time_accrual_processed_history_data stapd
+INNER JOIN (SELECT     Sheet.Eor_employee_id,
+                       Ig.Client_id,
+                       Work_state,
+                       Stapd.City,
+                       MAX(Stapd.Processeed_history_id) AS Employee_accrual_id,
+                       MAX(Stapd.Last_paid_date) AS Last_paid_date
+            FROM       Capspay.Sick_time_accrual_processed_history_data stapd
+            INNER JOIN Capspay.Sick_time_accrual_rule sickrule ON Sickrule.Rule_id = Stapd.Rule_id
+                                                                  AND Sickrule.Is_deleted = 0
+            INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
+            INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                      AND Ig.Client_id = Stapd.Client_id
+            WHERE      Sheet.Is_deleted = 0
+                       AND Ig.Is_deleted = 0
+                       AND Stapd.Is_deleted = 0
+                       AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
+                       AND Stapd.Last_paid_date < Sheet.Pay_date
+                       AND Sickrule.Is_show_on_check_stub = 1
+                       AND Stapd.Work_state IN (SELECT DISTINCT
+                                                       SUBSTRING(Work_state, 0, 3)
+                                                FROM   #tworking)
+                       AND (Stapd.City IN (SELECT DISTINCT
+                                                  City
+                                           FROM   #tworking)
+                             OR Stapd.City = '')
+                       AND Stapd.Work_state NOT IN ('OR', 'NY')
+            GROUP      BY
+             Sheet.Eor_employee_id,
+             Ig.Client_id,
+             Work_state,
+             Stapd.City,
+             Stapd.Rule_id) t1 ON T1.Employee_accrual_id = Stapd.Processeed_history_id
+                                         AND Stapd.Is_eligible = 1
+INNER JOIN Capspay.Sick_time_accrual_rule sick ON Sick.Rule_id = Stapd.Rule_id
+                                                  AND ISNULL(Sick.City, '') = ISNULL(Stapd.City, '')
+                                                  AND Sick.Is_deleted = 0
+GROUP      BY
+  Stapd.Work_state,
+  Stapd.City,
+  Stapd.Rule_id
 
-	  
-      INNER JOIN (SELECT     Sheet.Eor_employee_id,
-                             Ig.Client_id,
-                             Work_state,
-                             Stapd.City,
-                             MAX(Stapd.Processeed_History_Id) AS Employee_accrual_id,
-							 stapd.Last_Paid_Date
-                  FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
-				  INNER JOIN Capspay.Sick_time_accrual_rule sickrule ON Sickrule.Rule_id = Stapd.Rule_id AND sickrule.Is_Deleted = 0
-                  INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
-                  INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
-                                                            AND Ig.Client_id = Stapd.Client_id
-                  WHERE      Sheet.Is_deleted = 0
-                             AND Ig.Is_deleted = 0
-							 AND stapd.Is_Deleted = 0
-                             AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
-							 AND stapd.Last_Paid_Date < sheet.Pay_Date
-							 AND Sickrule.Is_show_on_check_stub = 1
-							 AND Stapd.Work_state IN (SELECT DISTINCT SUBSTRING(Work_state, 0, 3) FROM #tworking)
-							 AND (Stapd.City IN (SELECT DISTINCT City FROM #tworking ) OR Stapd.City ='')
-							 AND stapd.Work_State NOT IN ('OR','NY')
-                  GROUP      BY
-                   Sheet.Eor_employee_id,
-                   Ig.Client_id,
-				   Work_state,
-                   Stapd.City,
-                   stapd.rule_id,stapd.Last_Paid_Date) t1 ON T1.Employee_accrual_id = Stapd.Processeed_History_Id AND Stapd.Is_eligible = 1
-				   INNER JOIN  Capspay.Sick_time_accrual_rule sick ON sick.Rule_id = Stapd.Rule_id AND ISNULL(sick.City,'') = ISNULL(Stapd.City ,'') AND sick.Is_deleted =0
-				   GROUP BY stapd.Work_State,stapd.City,stapd.rule_id
-		SELECT t1.hours AS hours,
-			   t1.employee_accrual_id AS Employee_accrual_id,
-			   t1.work_state,
-			   t1.city
+		SELECT T1.Hours AS Hours,
+			   T1.Employee_accrual_id AS Employee_accrual_id,
+			   T1.Work_state,
+			   T1.City
 		INTO   #taccrual3
 		FROM   #taccrual2 t1
-		JOIN   (SELECT MAX(hours) AS hours,
-					   work_state
+		JOIN   (SELECT MAX(Hours) AS Hours,
+					   Work_state
 				FROM   #taccrual2
-				WHERE  work_state IS NOT NULL
+				WHERE  Work_state IS NOT NULL
 				GROUP  BY
-				 work_state) AS a ON a.hours = t1.hours
-									 AND a.work_state = t1.work_state
-		WHERE  t1.work_state IS NOT NULL 
+				 Work_state) AS A ON A.Hours = T1.Hours
+									 AND A.Work_state = T1.Work_state
+		WHERE  T1.Work_state IS NOT NULL
 
 		DELETE #taccrual2
-		WHERE  employee_accrual_id NOT IN(SELECT t.employee_accrual_id
-										  FROM   (SELECT t1.hours AS hours,
-														 t1.employee_accrual_id AS Employee_accrual_id,
-														 t1.work_state
+		WHERE  Employee_accrual_id NOT IN(SELECT T.Employee_accrual_id
+										  FROM   (SELECT T1.Hours AS Hours,
+														 T1.Employee_accrual_id AS Employee_accrual_id,
+														 T1.Work_state
 												  FROM   #taccrual2 t1
-												  JOIN   (SELECT MAX(hours) AS hours,
-																 work_state
+												  JOIN   (SELECT MAX(Hours) AS Hours,
+																 Work_state
 														  FROM   #taccrual2
-														  WHERE  work_state IS NOT NULL
+														  WHERE  Work_state IS NOT NULL
 														  GROUP  BY
-														   work_state) AS a ON a.hours = t1.hours
-																			   AND a.work_state = t1.work_state
-												  WHERE  t1.work_state IS NOT NULL
+														   Work_state) AS A ON A.Hours = T1.Hours
+																			   AND A.Work_state = T1.Work_state
+												  WHERE  T1.Work_state IS NOT NULL
 												 --GROUP BY t1.Work_state
 												 )t
-										  WHERE  t.employee_accrual_id NOT IN (SELECT     t1.employee_accrual_id
+										  WHERE  T.Employee_accrual_id NOT IN (SELECT     T1.Employee_accrual_id
 																			   FROM       #taccrual2 t1
-																			   INNER JOIN (SELECT work_state
+																			   INNER JOIN (SELECT Work_state
 																						   FROM   #taccrual3
 																						   GROUP  BY
-																							work_state
+																							Work_state
 																						   HAVING
-																							COUNT(employee_accrual_id) = 2) AS t2 ON isnull(t2.work_state, '') = t1.work_state
-																																	 AND t1.city = ''
+																							COUNT(Employee_accrual_id) = 2) AS T2 ON ISNULL(T2.Work_state, '') = T1.Work_state
+																																	 AND T1.City = ''
 																			   UNION ALL
-																			   SELECT     t1.employee_accrual_id
+																			   SELECT     T1.Employee_accrual_id
 																			   FROM       #taccrual2 t1
-																			   INNER JOIN (SELECT work_state
+																			   INNER JOIN (SELECT Work_state
 																						   FROM   #taccrual3
 																						   GROUP  BY
-																							work_state
+																							Work_state
 																						   HAVING
-																							COUNT(employee_accrual_id) = 3) AS t2 ON isnull(t2.work_state, '') = t1.work_state
-																																	 AND t1.city != '')) 
+																							COUNT(Employee_accrual_id) = 3) AS T2 ON ISNULL(T2.Work_state, '') = T1.Work_state
+																																	 AND T1.City != ''))
 	
 	INSERT INTO #taccrual
-				(employee_accrual_id,
-				 work_state,
-				 city,
-				 hours)
-	SELECT employee_accrual_id,
-		   work_state,
-		   city,
-		   hours
-	FROM   #taccrual2 ORDER BY work_state
+				(Employee_accrual_id,
+				 Work_state,
+				 City,
+				 Hours)
+	SELECT Employee_accrual_id,
+		   Work_state,
+		   City,
+		   Hours
+	FROM   #taccrual2 ORDER BY Work_state
 		  
 
       UPDATE #taccrual
