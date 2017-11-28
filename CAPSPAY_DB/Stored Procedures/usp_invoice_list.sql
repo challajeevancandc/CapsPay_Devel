@@ -397,8 +397,8 @@ AS
 				    INNER JOIN Capspay.Cl_Project cp ON cp.Project_Id = invg.Project_Id
 									   AND cp.is_deleted = 0
 				    WHERE   invg.is_deleted = 0
-					   AND (cp.credit_terms = 'COD ACH' OR 
-						  (COALESCE(cp.Credit_Terms, '') = '' AND cl.credit_terms IN ('COD ACH','COD CK', 'COD EFT')))
+					   AND (cp.credit_terms IN ('COD ACH','COD CK', 'COD EFT') OR 
+						  cl.credit_terms IN ('COD ACH','COD CK', 'COD EFT'))
 				) client_ach ON client_ach.clientId = ig.Client_Id AND ig.Project_Id = client_ach.projectId
 
                     INNER JOIN Capspay.Ax_office ofc ON Ofc.Office_id = ISNULL(Ig.Invoice_office_id,
