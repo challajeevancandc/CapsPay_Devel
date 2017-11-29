@@ -19,6 +19,17 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
+      INSERT INTO CapsPay.Sick_Params_Temp
+                  (invoice_groups,
+                   rerun_start_date,
+                   rerun_end_date,
+                   run_on)
+      VALUES      ( @P_Invoice_Group_Ids,-- Invoice_Groups - nvarchar(max)
+                    @P_Rerun_Start_Date,-- Rerun_Start_Date - nvarchar(100)
+                    @P_Rerun_End_Date,-- Rerun_End_Date - nvarchar(100)
+                    GETDATE() -- Run_On - datetime
+      )
+
       BEGIN TRANSACTION
 
       BEGIN TRY
@@ -221,7 +232,8 @@ AS
                  firstworkeddate,
                  prevworkeddate,
                  emptotalworkedhrs,
-                 currentsicktimetaken
+                 currentsicktimetaken,
+                 prevhours
           INTO   #tmp_sick_details
           FROM   (SELECT    DISTINCT
                             sick.rule_id,
@@ -242,6 +254,7 @@ AS
                             empDetail.clientid,
                             empDetail.firstworkeddate AS firstWorkedDate,
                             empDetail.emptotalworkedhrs AS empTotalWorkedHrs,
+                            empDetail.totalworkedhours AS prevHours,
                             empDetail.sicktimeappliedhours AS currentSickTimeTaken
                   FROM      CapsPay.Sick_Time_Accrual_Rule sick
                   JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
@@ -274,6 +287,7 @@ AS
                             empDetail.clientid,
                             empDetail.firstworkeddate AS firstWorkedDate,
                             empDetail.emptotalworkedhrs AS empTotalWorkedHrs,
+                            empDetail.totalworkedhours AS prevHours,
                             empDetail.sicktimeappliedhours AS currentSickTimeTaken
                   FROM      CapsPay.Sick_Time_Accrual_Rule sick
                   JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
@@ -309,7 +323,8 @@ AS
                  MIN(sick.prevworkeddate) AS prevWorkedDate,
                  SUM(sick.emptotalworkedhrs) AS empTotalWorkedHrs,
                  MAX(tmp.currentworkdays) AS currentWorkDays,
-                 MAX(sick.currentsicktimetaken) AS currentSickTimeTaken
+                 MAX(sick.currentsicktimetaken) AS currentSickTimeTaken,
+                 MAX(sick.prevhours) AS prevHours
           INTO   #tmp_aagrt
           FROM   #tmp_sick_details sick
           JOIN   #tmp_variables tmp ON tmp.eoremployeeid = sick.eoremployeeid
@@ -371,8 +386,7 @@ AS
                      aggr.prevyearsicktimeavailable
                  END AS prevyearsicktimeavailable,
                  CASE
-                   WHEN aggr.emptotalworkedhrs
-                        + aggr.prevyearsicktimeavailable < rle.employee_min_work_hours -- min work hours
+                   WHEN totalworkedhours + prevhours < rle.employee_min_work_hours -- min work hours
                          OR aggr.employeeworkdays < rle.employee_min_work_days -- min work Days
                          OR DATEDIFF(DAY, firstworkeddate, GETDATE()) < rle.wait_period_days --Wait period
                          OR ((rle.is_carry_on_rehire = 1)
@@ -566,7 +580,6 @@ AS
           --             INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.rule_id
           --                                                             AND YEAR(t1.last_run_date) = YEAR(GETDATE())
           --                                                             AND t1.last_run_date != CONVERT(DATE, GETDATE(), 110);
-
           --      INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
           --                  (client_id,
           --                   eor_employee_id,
@@ -603,7 +616,6 @@ AS
           --      FROM   CapsPay.Sick_Time_Accrual_Processed_Data
           --      WHERE  last_run_date = CONVERT(DATE, GETDATE(), 110)
           --  END
-
           COMMIT;
       END TRY
 
