@@ -313,7 +313,7 @@ AS
                  SUM(sick.employeeworkdays) AS employeeWorkDays,
                  MAX(sick.lastworkeddate) AS lastWorkedDate,
                  MAX(sick.lastpaiddate) AS lastPaidDate,
-                 SUM(sick.totalsicktimetaken) AS totalSickTimeTaken,
+                 MAX(sick.totalsicktimetaken) AS totalSickTimeTaken,
                  MAX(tmp.calculated_sick_time) AS Calculated_Sick_Time,
                  MAX(tmp.max_accrual_per_year) AS max_accrual_per_year,
                  MAX(tmp.current_total) AS currentTotal,
