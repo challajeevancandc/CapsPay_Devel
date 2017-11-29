@@ -544,6 +544,69 @@ AS
       WHERE  work_state = 'CA'
              AND client_id = 10057;
 
+      IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
+        DROP TABLE #tmp_final_data
+
+      SELECT timecard_header_id,
+             batch_id,
+             client_id,
+             project_id,
+             union_local_id,
+             eor_employee_id,
+             work_start_date,
+             work_end_date,
+             ISNULL(LAG(work_end_date)
+                      OVER(
+                        PARTITION BY eor_employee_id
+                        ORDER BY work_end_date), work_start_date) AS prev_work_end_date,
+             DATEDIFF(DAY, ISNULL(LAG(work_end_date)
+                                    OVER(
+                                      PARTITION BY eor_employee_id
+                                      ORDER BY work_end_date), work_start_date), work_start_date) AS daysgap,
+             ROW_NUMBER()
+               OVER(
+                 PARTITION BY eor_employee_id
+                 ORDER BY work_end_date) AS rownum,
+             schedule_occupation_id,
+             pay_type_code,
+             actual_work_hours,
+             worked_hours,
+             total_worked_hours,
+             location_id,
+             t.city,
+             t.zip,
+             work_state,
+             pay_date,
+             timecard_type_id,
+             is_worked_hours,
+             sa.rehired_days,
+             0 AS is_delete
+      INTO   #tmp_final_data
+      FROM   #zz_hourly_cards_list t
+      JOIN   CapsPay.Sick_Time_Accrual_Rule sa ON t.work_state = sa.state
+                                                  AND sa.city = t.city
+
+      IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
+        DROP TABLE #empmaxrecord
+
+      SELECT mr.eor_employee_id,
+             t.rownum
+      INTO   #empmaxrecord
+      FROM   #tmp_final_data t
+      JOIN   (SELECT eor_employee_id,
+                     MAX(rownum) AS maxrownum
+              FROM   #tmp_final_data
+              GROUP  BY
+               eor_employee_id) AS mr ON mr.eor_employee_id = t.eor_employee_id
+                                         AND t.rownum = mr.maxrownum
+      WHERE  t.daysgap >= t.rehired_days
+
+      UPDATE T
+      SET    t.is_delete = 1
+      FROM   #tmp_final_data t
+             INNER JOIN #empmaxrecord e ON t.eor_employee_id = e.eor_employee_id
+      WHERE  T.rownum < e.rownum
+
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list_final;
 
@@ -573,12 +636,12 @@ AS
                  t1.city,
                  MAX(t1.pay_date) AS pay_date
       INTO       #zz_hourly_cards_list_final
-      FROM       #zz_hourly_cards_list t1
+      FROM       #tmp_final_data t1
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON COALESCE(t2.city, '') = COALESCE(t1.city, '')
                                                       AND t1.work_state = t2.state
                                                       AND t2.is_deleted = 0
                                                       AND t2.is_active = 1
-      --  WHERE      t1.work_start_date >= t2.effective_date
+      WHERE      t1.is_delete = 0
       GROUP      BY
         t1.client_id,
         t1.eor_employee_id,
