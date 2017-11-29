@@ -27,6 +27,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_history_data') IS NOT NULL
         DROP TABLE #tmp_history_data;
 
+      IF OBJECT_ID('tempdb..#tmp_old_data') IS NOT NULL
+        DROP TABLE #tmp_old_data;
+
       IF ISNULL(@P_Invoice_Group_Ids, '0') = '0'
           OR @P_Invoice_Group_Ids = ''
         SET @P_Invoice_Group_Ids = NULL
@@ -130,6 +133,7 @@ AS
               AND @P_Invoice_Group_Ids IS NULL)
         BEGIN
             DECLARE @V_Row_Count INT = 0
+            DECLARE @V_Hist_Count INT = 0
 
             UPDATE Ps
             SET    is_sick_time_processed = 1
@@ -162,16 +166,20 @@ AS
                                                                      AND pdata.last_paid_date = ps.pay_date
 
             SELECT DISTINCT
-                   MAX(hdata.processeed_history_id) AS Processeed_History_Id,
+                   hdata.processeed_history_id,
                    hdata.eor_employee_id,
                    hdata.client_id,
                    hdata.rule_id,
                    hdata.work_state,
-                   hdata.city
-            INTO   #tmp_history_data
+                   hdata.city,
+                   ROW_NUMBER()
+                     OVER(
+                       PARTITION BY hdata.eor_employee_id, hdata.client_id, hdata.rule_id, hdata.work_state, hdata.city
+                       ORDER BY processeed_history_id DESC) AS rowNumber
+            INTO   #tmp_old_data
             FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data hdata
             JOIN   #tmp_processed_data pdata ON pdata.eor_employee_id = hdata.eor_employee_id
-                                                AND hdata.last_paid_date < pdata.last_paid_date
+                                                AND hdata.last_paid_date <= pdata.last_paid_date
                                                 AND pdata.client_id = hdata.client_id
                                                 AND pdata.rule_id = hdata.rule_id
                                                 AND pdata.work_state = hdata.work_state
@@ -182,7 +190,25 @@ AS
               hdata.client_id,
               hdata.rule_id,
               hdata.work_state,
-              hdata.city
+              hdata.city,
+              hdata.processeed_history_id
+
+            SET @V_Hist_Count = (SELECT COUNT(*)
+                                 FROM   #tmp_old_data)
+
+            SELECT *
+            INTO   #tmp_history_data
+            FROM   #tmp_old_data
+            WHERE  1 = (CASE
+                          WHEN @V_Hist_Count > 1
+                               AND rownumber = 2 THEN
+                            1
+                          --WHEN @V_Hist_Count = 1
+                          --     AND rownumber = 1 THEN
+                          --  1
+                          ELSE
+                            0
+                        END)
 
             IF NOT EXISTS (SELECT *
                            FROM   #tmp_history_data)
@@ -247,8 +273,10 @@ AS
                   UPDATE hdata
                   SET    Is_Deleted = 1
                   FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data hdata
-                         JOIN #tmp_history_data tmp ON tmp.processeed_history_id = hdata.processeed_history_id
+                         JOIN #tmp_old_data hdt ON hdt.processeed_history_id = hdata.processeed_history_id
+                         INNER JOIN #tmp_history_data tmp ON tmp.eor_employee_id = hdata.eor_employee_id
                   WHERE  hdata.is_deleted = 0
+                         AND ISNULL(hdt.rownumber, 0) = 1
 
                   UPDATE wdata
                   SET    wdata.Is_Deleted = 1
@@ -650,7 +678,7 @@ AS
                  COALESCE(t3.numberofworkdays, 0) AS numberOfWorkDays,
                  FORMAT(GETDATE(), 'yyyy-MM-dd'),
                  0 AS is_processed,
-                 t1.work_start_date,
+                 ISNULL(prev.work_start_date, t1.work_start_date) AS first_worked_date,
                  @V_Week_number AS Processed_Week_Number,
                  t1.total_worked_hours
       FROM       #zz_hourly_cards_list_final t1
@@ -664,6 +692,25 @@ AS
                              AND sheet.pay_date >= '2014-01-01'
                   GROUP      BY
                    ig.client_id) t2 ON t2.client_id = t1.client_id
+      LEFT JOIN  (SELECT MIN(wdata.first_worked_date) AS work_start_date,
+                         wdata.eor_employee_id,
+                         wdata.client_id,
+                         wdata.work_state,
+                         wdata.city
+                  FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
+                  JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
+                                                              AND wdata.client_id = fdata.client_id
+                                                              AND wdata.work_state = fdata.work_state
+                                                              AND wdata.city = fdata.city
+                                                              AND wdata.is_deleted = 0
+                  GROUP  BY
+                   wdata.eor_employee_id,
+                   wdata.client_id,
+                   wdata.work_state,
+                   wdata.city) AS prev ON prev.eor_employee_id = t1.eor_employee_id
+                                          AND prev.client_id = t1.client_id
+                                          AND prev.work_state = t1.work_state
+                                          AND prev.city = t1.city
       LEFT JOIN  (SELECT client_id,
                          eor_employee_id,
                          SUM(numberofworkdays) AS numberOfWorkDays,
