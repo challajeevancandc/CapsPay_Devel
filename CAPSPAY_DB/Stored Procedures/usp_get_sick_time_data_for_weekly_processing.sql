@@ -12,8 +12,8 @@ GO
 -- Description:	Fetches sick time accrual weekly data for all clients.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                          @P_Rerun_Start_Date  VARCHAR(100),
-                                                                          @P_Rerun_End_Date    VARCHAR(100)
+                                                                         @P_Rerun_Start_Date  VARCHAR(100),
+                                                                         @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON
 
@@ -580,6 +580,7 @@ AS
              timecard_type_id,
              is_worked_hours,
              sa.rehired_days,
+             sa.is_carry_on_rehire,
              0 AS is_delete
       INTO   #tmp_final_data
       FROM   #zz_hourly_cards_list t
@@ -600,6 +601,7 @@ AS
                eor_employee_id) AS mr ON mr.eor_employee_id = t.eor_employee_id
                                          AND t.rownum = mr.maxrownum
       WHERE  t.daysgap >= t.rehired_days
+             AND t.is_carry_on_rehire = 1
 
       UPDATE T
       SET    t.is_delete = 1
