@@ -394,7 +394,7 @@ AS
                              Work_state,
                              Stapd.City,
                              MAX(Stapd.Processeed_history_id) AS Employee_accrual_id,
-							 Stapd.Last_paid_date
+							 MAX(Stapd.Last_paid_date) AS Last_paid_date
                   FROM       Capspay.Sick_time_accrual_processed_history_data stapd
 				  INNER JOIN Capspay.Sick_time_accrual_rule sickrule ON Sickrule.Rule_id = Stapd.Rule_id AND Sickrule.Is_deleted = 0
                   INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Eor_employee_id = Stapd.Eor_employee_id
@@ -414,7 +414,7 @@ AS
                    Ig.Client_id,
 				   Work_state,
                    Stapd.City,
-                   Stapd.Rule_id,Stapd.Last_paid_date) t1 ON T1.Employee_accrual_id = Stapd.Processeed_history_id AND Stapd.Is_eligible = 1
+                   Stapd.Rule_id) t1 ON T1.Employee_accrual_id = Stapd.Processeed_history_id AND Stapd.Is_eligible = 1
 				   INNER JOIN  Capspay.Sick_time_accrual_rule sick ON Sick.Rule_id = Stapd.Rule_id AND isnull(Sick.City,'') = isnull(Stapd.City ,'') AND Sick.Is_deleted =0
 				   GROUP BY Stapd.Work_state,Stapd.City,Stapd.Rule_id
 		SELECT T1.Hours AS Hours,
@@ -462,22 +462,23 @@ AS
                                                                   JOIN   #taccrual2 c ON C.Work_state != B.Work_state
                                                                   WHERE  B.City != ''
                                                                          AND C.City = ''
-                                                                         AND B.Work_state != 'CA'
-                                                                  UNION ALL
-                                                                  SELECT DISTINCT
-                                                                         B.Work_state,
-                                                                         B.Hours AS Hours
-                                                                  FROM   #taccrual2 b
-                                                                  JOIN   #taccrual2 c ON C.Work_state != B.Work_state
-                                                                  WHERE  B.City = ''
-                                                                  UNION ALL
-                                                                  SELECT DISTINCT
-                                                                         B.Work_state,
-                                                                         B.Hours AS Hours
-                                                                  FROM   #taccrual2 b
-                                                                  JOIN   #taccrual2 c ON C.Work_state != B.Work_state
-                                                                  WHERE  B.City != ''
-                                                                         AND B.Work_state != 'CA') a) AS A ON A.Hours = T1.Hours
+                                                                  --       AND B.Work_state != 'CA'
+                                                                  --UNION ALL
+                                                                  --SELECT DISTINCT
+                                                                  --       B.Work_state,
+                                                                  --       B.Hours AS Hours
+                                                                  --FROM   #taccrual2 b
+                                                                  --JOIN   #taccrual2 c ON C.Work_state != B.Work_state
+                                                                  --WHERE  B.City = ''
+                                                                  --UNION ALL
+                                                                  --SELECT DISTINCT
+                                                                  --       B.Work_state,
+                                                                  --       B.Hours AS Hours
+                                                                  --FROM   #taccrual2 b
+                                                                  --JOIN   #taccrual2 c ON C.Work_state != B.Work_state
+                                                                  --WHERE  B.City != ''
+                                                                  --       AND B.Work_state != 'CA'
+																  ) a) AS A ON A.Hours = T1.Hours
 																			   AND A.Work_state = T1.Work_state
 												  WHERE  T1.Work_state IS NOT NULL
 												 )t
