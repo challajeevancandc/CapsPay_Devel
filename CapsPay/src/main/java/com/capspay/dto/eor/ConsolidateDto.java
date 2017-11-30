@@ -26,6 +26,7 @@ public class ConsolidateDto implements Serializable {
 	private String billingPoolName;
 	private String updateCount;
 	private String wageBasePerClient;
+	private Integer offsetRecordCount;
 
 	public String getBatchId() {
 		return batchId;
@@ -185,6 +186,14 @@ public class ConsolidateDto implements Serializable {
 
 	public void setWageBasePerClient(String wageBasePerClient) {
 		this.wageBasePerClient = wageBasePerClient;
+	}
+
+	public Integer getOffsetRecordCount() {
+		return offsetRecordCount;
+	}
+
+	public void setOffsetRecordCount(Integer offsetRecordCount) {
+		this.offsetRecordCount = offsetRecordCount;
 	}
 	
 }

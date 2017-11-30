@@ -17,9 +17,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateModel', {
 			pageSize : 100,// Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : false,
-			/*
-			 * sorters : [ { property : 'agentName', direction : 'asc' } ],
-			 */
+			sorters : [{
+				property : 'clientName',
+				direction : 'asc'
+			}],
 			proxy : {
 				type : 'ajax',
 				url : 'consolidateController/getConsolidatedBatchList',
@@ -27,7 +28,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateModel', {
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
 				sortParam : 'sortColumn',
-				directionParam : 'sortDirection',
+				directionParam : 'sortOrder',
 				actionMethods : {
 					read : 'GET'
 				},
