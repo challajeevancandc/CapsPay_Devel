@@ -184,7 +184,7 @@ AS
                               IIF(Tcha.timecard_header_id IS NOT NULL, 1, 0) AS IsAdjustment,
                               Tcd.timecard_day_id
               FROM            #temp_tch temptch
-              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = temptch.timecard_header_id
+              INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (INDEX(Ix_tc_timecard_header_is_deleted)) ON tch.timecard_header_id = temptch.timecard_header_id
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                              AND Tcd.is_deleted = 0
