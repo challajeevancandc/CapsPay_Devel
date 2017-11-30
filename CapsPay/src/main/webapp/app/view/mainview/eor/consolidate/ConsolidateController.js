@@ -14,8 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.model.eor.Consolidate'],
 
 	checkPreviledgeBeforeViewRender : function() {
-		// Write code here to enable /hide any button based upon
-		// priviledge
+		// Write code here to enable /hide any button based upon priviledge
 		var me = this;
 		if (!Permission.isUserAuthorized("Consolidate",null)) {
 			me.lookupReference('btnGenerateInvoice').hide();
@@ -133,14 +132,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 		me.lookupReference('clientParentCmb').clearValue();
 		me.lookupReference('toDate').reset();
 		me.lookupReference('fromDate').reset();
-		me.lookupReference('invoiceDate').setValue(new Date());
-		me.lookupReference('consolidateListGrid').getStore().clearFilter();
+		me.lookupReference('consolidateForm').reset();
 		me.getStore('consolidateBatchList').removeAll();
 		me.getStore('consolidateBatchList').currentPage = 1;
 		me.fetchConsolidateList();
 		me.lookupReference('btnGenerateInvoice').disable();
 		me.lookupReference('notes').disable();
-		me.lookupReference('clientBillingPoolCmb').getStore().load();
 	},
 
 	onGenerateInvoiceBtnClick : function(btn) {
@@ -159,7 +156,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 			}
 			// Add code here for generating invoice
 			if (me.lookupReference('consolidateForm').isValid()) {
-				// var numberOfBatches = me.lookupReference('consolidateListGrid').getSelection().length;
 				Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 				btn.disable();
 				me.lookupReference('consolidateBottomToolbar').disable();
@@ -246,12 +242,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 		return (status + notes);
 	},
 
-	/*
-	 * isOpen : function(status) { if (status != null && status != undefined && status.length > 0 && (status.toLowerCase().indexOf('open') != -1 || (!Helper .isClientUser() && (status .toLowerCase().indexOf('submitted') != -1 || status .toLowerCase().indexOf( "InReview".toLowerCase()) != -1)))) {
-	 * return true; }
-	 * 
-	 * return false; },
-	 */
 	fetchConsolidateList : function() {
 		var me = this;
 		var currentForm = me.lookupReference('panelConsolidateSearch').getValues();

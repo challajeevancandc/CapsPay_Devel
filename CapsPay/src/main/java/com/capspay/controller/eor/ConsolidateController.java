@@ -24,12 +24,16 @@ public class ConsolidateController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/consolidateController/getConsolidatedBatchList", method = RequestMethod.GET)
 	@ResponseBody
-	public ResponseList<List<ConsolidateDto>> getConsolidateList(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer startIndex, Integer pageSize) throws Exception {
+	public ResponseList<List<ConsolidateDto>> getConsolidateList(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize) throws Exception {
 		logger.info("ConsolidateController -> getConsolidateList");
-		List<ConsolidateDto> consolidateDtoList = consolidateService.getConsolidateList(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, startIndex, pageSize);
-		Integer totalRecords = this.consolidateService.getConsolidateListCount(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, startIndex, pageSize);
-		ResponseList<List<ConsolidateDto>> response = new ResponseList<List<ConsolidateDto>>(consolidateDtoList, totalRecords, true);
-		return response;
+		ConsolidateDto consolidateDto  = new ConsolidateDto();
+		Integer totalRecords = 0;
+		List<ConsolidateDto> consolidateDtoList = consolidateService.getConsolidateList(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, startIndex, sortColumn, sortOrder, pageSize);
+		consolidateDto = consolidateDtoList.get(consolidateDtoList.size() - 1);
+		consolidateDtoList.remove(consolidateDtoList.size() - 1);
+		totalRecords = consolidateDto.getOffsetRecordCount();
+		ResponseList<List<ConsolidateDto>> responseList = new ResponseList<List<ConsolidateDto>>(consolidateDtoList, totalRecords, true);
+		return responseList;
 	}
 	
 }

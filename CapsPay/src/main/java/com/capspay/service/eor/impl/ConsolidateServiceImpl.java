@@ -22,16 +22,10 @@ public class ConsolidateServiceImpl implements ConsolidateService {
 	ConsolidateDao consolidateDao;
 
 	@Override
-	public List<ConsolidateDto> getConsolidateList(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer pageOffset, Integer pageLimit) {
+	public List<ConsolidateDto> getConsolidateList(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer pageOffset, String sortColumn, String sortOrder, Integer pageLimit) {
 		logger.info("ConsolidateServiceImpl -> getConsolidateList");
-		List<ConsolidateDto> consolidateDtoList = consolidateDao.getConsolidateList(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, pageOffset, pageLimit);
+		List<ConsolidateDto> consolidateDtoList = consolidateDao.getConsolidateList(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, pageOffset, sortColumn, sortOrder, pageLimit);
 		return consolidateDtoList;
-	}
-
-	@Override
-	public Integer getConsolidateListCount(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer pageOffset, Integer pageLimit) {
-		logger.info("ConsolidateServiceImpl -> getConsolidateListCount");
-		return this.consolidateDao.getConsolidateListCount(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, pageOffset, pageLimit);
 	}
 	
 }

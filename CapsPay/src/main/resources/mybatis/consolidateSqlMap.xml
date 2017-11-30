@@ -6,13 +6,7 @@
 
     <select id="getConsolidateList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.ConsolidateDto">
     
-    EXEC capspay.usp_consolidate_batch_list  #{eorId}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{clientParentId}, #{billingPoolId}, #{userId}, #{batchDueDateFrom},#{batchDueDateTo}, #{pageOffset}, #{pageLimit};
-           
-    </select>
-    
-    <select id="getConsolidateListCount" parameterType="java.util.Map" resultType="java.lang.Integer">
-    
-    EXEC capspay.usp_consolidate_batch_list  #{eorId}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{clientParentId}, #{billingPoolId}, #{userId}, #{batchDueDateFrom},#{batchDueDateTo}, #{pageOffset}, #{pageLimit};
+    EXEC capspay.usp_consolidate_batch_list  #{eorId}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{clientParentId}, #{billingPoolId}, #{userId}, #{batchDueDateFrom},#{batchDueDateTo}, #{orderBy}, #{pageOffset}, #{pageLimit};
            
     </select>
     

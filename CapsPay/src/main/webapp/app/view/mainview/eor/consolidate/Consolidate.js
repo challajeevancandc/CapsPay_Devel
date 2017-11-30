@@ -44,7 +44,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					pack : 'start'
 				}
 			},
-
 			items : [{
 				columnWidth : .25,
 				maxWidth : 250,
@@ -161,14 +160,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					fieldLabel : 'From Due Date',
 					format : Helper.getDefaultDateFormat(), // 'm/d/Y'
 					name : 'fromDate',
-					/* value : new Date(), */
 					reference : 'fromDate'
 				}, {
 					xtype : 'datefield',
 					fieldLabel : 'To Due Date',
 					format : Helper.getDefaultDateFormat(),
 					name : 'toDate',
-					/* value : new Date(), */
 					reference : 'toDate'
 				}]
 			}, {
@@ -181,11 +178,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					xtype : 'button',
 					text : 'Search',
 					handler : 'onConsolidateSearchBtnClick'
-				}
-				/*
-				 * , { xtype : 'button', margin : '5 0 0 0', text : 'Clear Filter', iconCls : 'clearFilter-icon', iconAlign : 'left', scale : 'small', handler : 'onConsolidateClearFilterBtnClick' }
-				 */
-				]
+				}]
 			}]
 		}],
 		selType : 'checkboxmodel', // for checkbox selection model
@@ -268,11 +261,13 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			text : 'Timecards',
 			minWidth : 100,
 			hideable : false,
+			sortable: false,
 			dataIndex : 'noOfTimecards'
 		}, {
 			text : 'Notes',
 			minWidth : 100,
 			hidden : (Helper.isClientUser() == true) ? true : false,
+			sortable: false,
 			dataIndex : 'notes'
 		}, {
 			text : 'OfficeId',
@@ -320,13 +315,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 				reference : 'refreshBtn',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			}, {
-				xtype : 'button',
-				text : 'Clear Filter',
-				iconCls : 'clearFilter-icon',
-				disabled : true,
-				handler : 'onClearFilterBtnClick',
-				reference : 'clearFilterBtn'
 			}]
 		}],
 		region : 'south',
@@ -338,9 +326,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 		hideCollapseTool : true,
 		header : false,
 		reference : 'consolidateForm'
-	}
-
-	],
+	}],
 	listeners : {
 		beforerender : 'checkPreviledgeBeforeViewRender',
 		afterrender : 'populateDefaultValuesAfterViewRender'
