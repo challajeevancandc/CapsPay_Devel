@@ -94,7 +94,7 @@ AS
                     ROW_NUMBER()
                       OVER (
                         ORDER BY t1.eor_employee_id, t1.client_id ) AS rowNumber
-          INTO      #tmp_emp_weekly_work_details
+          INTO      #tmp_int_data
           FROM      CapsPay.Sick_Time_Accrual_Caps_Weekly_Data t1
           LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule t3 ON t1.client_id = t3.client_id
                                                                 AND t3.is_deleted = 0
@@ -119,7 +119,62 @@ AS
             t1.eor_employee_id;
 
           SET @V_Week_number = (SELECT MIN(processed_week_number)
-                                FROM   #tmp_emp_weekly_work_details);
+                                FROM   #tmp_int_data);
+
+          SELECT eoremployeeid,
+                 clientid,
+                 workstate,
+                 city,
+                 MAX(totalsicktimetaken) AS totalSickTimeTaken,
+                 SUM(workedhours) AS workedHours,
+                 SUM(emptotalworkedhrs) AS empTotalWorkedHrs,
+                 SUM(sicktimeappliedhours) AS sickTimeAppliedHours,
+                 MAX(employeeworkdays) AS employeeWorkDays,
+                 MAX(totalworkedhours) AS totalWorkedHours,
+                 MAX(totalsicktimeavailable) AS totalSickTimeAvailable,
+                 MAX(prevyearsicktimeavailable) AS prevYearSickTimeAvailable,
+                 SUM(currentworkdays) AS currentWorkDays,
+                 MAX(rownumber) AS rowNumber
+          INTO   #tmp_sick_data
+          FROM   #tmp_int_data
+          GROUP  BY
+            eoremployeeid,
+            clientid,
+            workstate,
+            city
+
+          SELECT t1.clientid,
+                 t1.eoremployeeid,
+                 t1.workstate,
+                 t1.city,
+                 t2.workedhours,
+                 t2.emptotalworkedhrs,
+                 t2.sicktimeappliedhours,
+                 t1.lastworkeddate,
+                 t1.firstworkeddate,
+                 t1.lastpaiddate,
+                 t1.hiredate,
+                 t1.rehiredate,
+                 t1.clientemployeecount,
+                 t2.employeeworkdays,
+                 t1.employeeaccrualid,
+                 t1.previousworkeddate,
+                 t2.totalworkedhours,
+                 t2.totalsicktimeavailable,
+                 t2.totalsicktimetaken,
+                 t2.prevyearsicktimeavailable,
+                 t1.partialhours,
+                 t1.clientmax_accrual_per_year,
+                 t1.processed_week_number,
+                 t2.currentworkdays,
+                 t1.rownumber
+          INTO   #tmp_emp_weekly_work_details
+          FROM   #tmp_int_data t1
+          JOIN   #tmp_sick_data t2 ON t2.rownumber = t1.rownumber
+                                      AND t2.eoremployeeid = t1.eoremployeeid
+                                      AND t2.clientid = t1.clientid
+                                      AND t2.workstate = t1.workstate
+                                      AND t2.city = t1.city
 
           SELECT workedhours,
                  partialhours,
@@ -313,7 +368,7 @@ AS
                  SUM(sick.employeeworkdays) AS employeeWorkDays,
                  MAX(sick.lastworkeddate) AS lastWorkedDate,
                  MAX(sick.lastpaiddate) AS lastPaidDate,
-                 MAX(sick.totalsicktimetaken) AS totalSickTimeTaken,
+                 SUM(sick.totalsicktimetaken) AS totalSickTimeTaken,
                  MAX(tmp.calculated_sick_time) AS Calculated_Sick_Time,
                  MAX(tmp.max_accrual_per_year) AS max_accrual_per_year,
                  MAX(tmp.current_total) AS currentTotal,
