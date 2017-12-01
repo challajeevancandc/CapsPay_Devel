@@ -15,23 +15,17 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	populateContractComboListForClient : function(cmb, rec, eOpts) {
 		var me = this;
 		me.loadContractCombo();
-		/*
-		 * var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0]; var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType'); var store = me.getStore('contractComboListForClient'); if (clientCmb.getValue()) {
-		 * store.getProxy().setExtraParams({ 'clientId' : clientCmb.getValue(), 'contractType' : contractType }); store.load(); }
-		 */
 		// set Tracking key
 		Helper.setTrackingKeys(me);
 	},
 
 	loadContractCombo : function() {
 		var me = this;
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
 		var store = me.getStore('contractComboListForClient');
-		if (clientCmb.getValue()) {
+		if (Helper.getClientId()) {
 			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'contractType' : contractType
+				'clientId' : Helper.getClientId(),
+				'contractType' : Helper.getClientType()
 			});
 			store.load();
 		}
@@ -195,7 +189,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 											Ext.MessageBox.hide();
 										}
 									});
-
 								} else {
 									// load form data
 									me.lookupReference('clientExpenseCostCodeForm').loadRecord(selectedRecord);
@@ -222,7 +215,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		var me = this;
 		me.loadExpenseCostCodeMappingList(true);
 		me.loadAllCombos();
-		// me.reloadGrid(me.lookupReference('clientExpenseCostCodeGrid'), me.lookupReference('clientExpenseCostCodeForm'));
 	},
 
 	loadAllCombos : function() {
@@ -312,7 +304,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						// me.showPageSpecificMessageBasedUponUpdateCount(record);
 						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
 							if (currentGrid.modelName != undefined) {
 								if (isGridListRefresh == null || !isGridListRefresh) {
@@ -337,7 +328,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -361,21 +351,12 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		return true;
 	},
 
-	// used this viewmodel initialization function to disable
-	// the save
-	// button when
-	// viewmodel is
-	// initializing
+	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-		// var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-
-		/*
-		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
-		 */
 	}
 });
