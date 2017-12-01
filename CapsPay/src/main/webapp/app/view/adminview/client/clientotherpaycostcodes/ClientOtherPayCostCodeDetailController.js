@@ -14,10 +14,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 
 	populateContractComboListForClient : function(cmb, rec, eOpts) {
 		var me = this;
-		/*
-		 * var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0]; var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType'); var store = me.getStore('contractComboListForClient'); if (clientCmb.getValue()) {
-		 * store.getProxy().setExtraParams({ 'clientId' : clientCmb.getValue(), 'contractType' : contractType }); store.load(); }
-		 */
 		me.loadContractCombo();
 		// set Tracking key
 		Helper.setTrackingKeys(me);
@@ -25,13 +21,11 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 
 	loadContractCombo : function() {
 		var me = this;
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
 		var store = me.getStore('contractComboListForClient');
-		if (clientCmb.getValue()) {
+		if (Helper.getClientId()) {
 			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'contractType' : contractType
+				'clientId' : Helper.getClientId(),
+				'contractType' : Helper.getClientType()
 			});
 			store.load();
 		}
@@ -191,7 +185,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 											Ext.MessageBox.hide();
 										}
 									});
-
 								} else {
 									// load form data
 									me.lookupReference('clientOtherPayCostCodeForm').loadRecord(selectedRecord);
@@ -218,7 +211,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		var me = this;
 		me.loadOtherCostCodeMappingList(true);
 		me.loadAllCombos();
-		// me.reloadGrid(me.lookupReference('clientOtherPayCostCodeGrid'), me.lookupReference('clientOtherPayCostCodeForm'));
 	},
 
 	loadAllCombos : function() {
@@ -333,7 +325,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -357,20 +348,12 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		return true;
 	},
 
-	// used this viewmodel initialization function to disable
-	// the save
-	// button when
-	// viewmodel is
-	// initializing
+	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-		// var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		/*
-		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
-		 */
 	}
 });

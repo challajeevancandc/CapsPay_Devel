@@ -86,9 +86,9 @@
 				AND t1.is_active = 1
 		        AND t2.is_deleted = 0
 		        AND t2.client_id = #{clientId}
-		        AND ( ct.contract_type = #{contractType}
+		        <!-- AND ( ct.contract_type = #{contractType}
 		              OR '' = #{contractType}
-		            )
+		            ) -->
 		UNION
 		SELECT  t1.contract_id AS contractId ,
 		        t1.contract_name AS contractName ,
@@ -107,9 +107,9 @@
 				AND t1.is_active = 1
 		        AND t2.is_deleted = 0
 		        AND t2.project_id = #{projectId}
-		        AND ( ct.contract_type = #{contractType}
+		        <!-- AND ( ct.contract_type = #{contractType}
 		              OR '' = #{contractType}
-		            )
+		            ) -->
 		ORDER BY contractName,
 		        contractType;
 	</select>

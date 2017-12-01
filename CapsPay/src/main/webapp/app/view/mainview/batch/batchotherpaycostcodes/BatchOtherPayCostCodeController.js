@@ -13,29 +13,18 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 	alias : 'controller.batch-batchotherPaycostcode-viewctrl',
 	populateContractComboListForClient : function(cmb, rec, eOpts) {
 		var me = this;
-		/*var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
-		var store = me.getStore('contractComboListForClient');
-		if (clientCmb.getValue()) {
-			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'contractType' : contractType
-			});
-			store.load();
-		}*/
 		me.loadContractCombo();
 		Helper.setTrackingKeys(me);
 	},
 
 	loadContractCombo : function() {
 		var me = this;
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
 		var store = me.getStore('contractComboListForClient');
-		if (clientCmb.getValue()) {
+		if (Helper.getClientId()) {
 			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'contractType' : contractType
+				'clientId' : Helper.getClientId(),
+				'contractType' : Helper.getClientType(),
+				'projectId' : Helper.getProjectId()
 			});
 			store.load();
 		}
@@ -192,7 +181,6 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 											Ext.MessageBox.hide();
 										}
 									});
-
 								} else {
 									// load form data
 									me.lookupReference('batchOtherPayCostCodeForm').loadRecord(selectedRecord);
@@ -219,7 +207,6 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 		var me = this;
 		me.loadOtherPayCostCodeMappingList(true);
 		me.loadAllCombos();
-		// this.reloadGrid(this.lookupReference('batchOtherPayCostCodeGrid'), this.lookupReference('batchOtherPayCostCodeForm'));
 	},
 
 	loadAllCombos : function() {
@@ -321,7 +308,6 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 		}
 		formFieldValues.deleted = 1;
 		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
-
 	},
 
 	// Common code to display the confirmation message before submision of form
@@ -342,7 +328,6 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 					return;
 				}
 			}
-
 		});
 	},
 
@@ -365,7 +350,6 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						// me.showPageSpecificMessageBasedUponUpdateCount(record);
 						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
 							if (currentGrid.modelName != undefined) {
 								if (isGridListRefresh == null || !isGridListRefresh) {
@@ -390,7 +374,6 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -411,18 +394,10 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 		}
 		return true;
 	},
-	// used this viewmodel initialization function to disable
-	// the save
-	// button when
-	// viewmodel is
-	// initializing
+	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		// var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
-		/*
-		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
-		 */
 	}
 });

@@ -14,21 +14,16 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 	populateContractComboListForClient : function(cmb, rec, eOpts) {
 		var me = this;
 		me.loadContractCombo();
-		/*
-		 * var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0]; var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType'); var store = me.getStore('contractComboListForClient'); if (clientCmb.getValue()) {
-		 * store.getProxy().setExtraParams({ 'clientId' : clientCmb.getValue(), 'contractType' : contractType }); store.load(); }
-		 */
 		Helper.setTrackingKeys(me);
 	},
 	loadContractCombo : function() {
 		var me = this;
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var contractType = clientCmb.getSelectedRecord().get('clientType');
 		var store = me.getStore('contractComboListForClient');
-		if (clientCmb.getValue()) {
+		if (Helper.getClientId()) {
 			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'contractType' : contractType
+				'clientId' : Helper.getClientId(),
+				'contractType' : Helper.getClientType(),
+				'projectId' : Helper.getProjectId()
 			});
 			store.load();
 		}
@@ -184,7 +179,6 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 											Ext.MessageBox.hide();
 										}
 									});
-
 								} else {
 									// load form data
 									me.lookupReference('batchExpenseCostCodeForm').loadRecord(selectedRecord);
@@ -211,7 +205,6 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		var me = this;
 		me.loadExpenseCostCodeMappingList(true);
 		me.loadAllCombos();
-		// this.reloadGrid(this.lookupReference('batchExpenseCostCodeGrid'), this.lookupReference('batchExpenseCostCodeForm'));
 	},
 
 	loadAllCombos : function() {
@@ -222,7 +215,6 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		me.getStore('hiringLocationComboList').load();
 		me.getStore('workZoneComboList').load();
 		me.getStore('expenseComboList').load();
-
 	},
 
 	// Deleting the form
@@ -314,7 +306,6 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		}
 		formFieldValues.deleted = 1;
 		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
-
 	},
 
 	// Common code to display the confirmation message before submision of form
@@ -335,7 +326,6 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 					return;
 				}
 			}
-
 		});
 	},
 
@@ -358,7 +348,6 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						// me.showPageSpecificMessageBasedUponUpdateCount(record);
 						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
 							if (currentGrid.modelName != undefined) {
 								if (isGridListRefresh == null || !isGridListRefresh) {
@@ -404,18 +393,10 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		}
 		return true;
 	},
-	// used this viewmodel initialization function to disable
-	// the save
-	// button when
-	// viewmodel is
-	// initializing
+	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		// var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
-		/*
-		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
-		 */
 	}
 });
