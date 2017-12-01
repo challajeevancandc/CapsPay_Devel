@@ -401,7 +401,7 @@ AS
                  CASE
                    WHEN (rle.is_carry_on_rehire = 1
                          AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN
-                     aggr.emptotalworkedhrs
+                     CAST(aggr.emptotalworkedhrs AS DECIMAL(10, 2))
                    ELSE
                      totalworkedhours
                  END AS totalworkedhours,
