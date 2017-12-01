@@ -599,7 +599,7 @@ AS
               FROM   #tmp_final_data
               GROUP  BY
                eor_employee_id) AS mr ON mr.eor_employee_id = t.eor_employee_id
-                                         AND t.rownum = mr.maxrownum
+                                         --AND t.rownum = mr.maxrownum
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
 
