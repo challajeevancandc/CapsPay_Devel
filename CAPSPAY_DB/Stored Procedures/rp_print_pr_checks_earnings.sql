@@ -402,7 +402,7 @@ AS
                                                             AND Ig.Client_id = Stapd.Client_id
                   WHERE      Sheet.Is_deleted = 0
                              AND Ig.Is_deleted = 0
-							 --AND Stapd.Is_deleted = 0
+							 AND Stapd.Is_deleted = 0
                              AND Sheet.Pay_sheet_id = @P_Pay_Sheet_Id
 							 AND Stapd.Last_paid_date < Sheet.Pay_date
 							 AND Sickrule.Is_show_on_check_stub = 1
