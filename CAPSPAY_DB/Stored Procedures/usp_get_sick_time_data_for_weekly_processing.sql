@@ -12,8 +12,8 @@ GO
 -- Description:	Fetches sick time accrual weekly data for all clients.
 -- =============================================
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                         @P_Rerun_Start_Date  VARCHAR(100),
-                                                                         @P_Rerun_End_Date    VARCHAR(100)
+                                                                          @P_Rerun_Start_Date  VARCHAR(100),
+                                                                          @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON
 
@@ -599,7 +599,7 @@ AS
               FROM   #tmp_final_data
               GROUP  BY
                eor_employee_id) AS mr ON mr.eor_employee_id = t.eor_employee_id
-                                         --AND t.rownum = mr.maxrownum
+      --AND t.rownum = mr.maxrownum
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
 
@@ -789,7 +789,9 @@ AS
                    city) t3 ON t3.client_id = t1.client_id
                                AND t3.eor_employee_id = t1.eor_employee_id
                                AND t1.work_state = t3.work_state
-                               AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
+                               AND (ISNULL(t1.city, '') = ISNULL(t3.city, '')
+                                     OR (ISNULL(t3.city, '') != ''
+                                         AND ISNULL(t1.city, '') = ''))
       WHERE      ee.is_deleted = 0;
   END;
 
