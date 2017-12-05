@@ -30,6 +30,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_old_data') IS NOT NULL
         DROP TABLE #tmp_old_data;
 
+      IF OBJECT_ID('tempdb..#tmp_final_weekly_data') IS NOT NULL
+        DROP TABLE #tmp_final_weekly_data;
+
       IF ISNULL(@P_Invoice_Group_Ids, '0') = '0'
           OR @P_Invoice_Group_Ids = ''
         SET @P_Invoice_Group_Ids = NULL
@@ -710,24 +713,6 @@ AS
       SET @V_Week_number = (SELECT DATEPART(wk, (SELECT MIN(pay_date)
                                                  FROM   #zz_hourly_cards_list_final)))
 
-      INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
-                  (client_id,
-                   eor_employee_id,
-                   work_state,
-                   city,
-                   worked_hours,
-                   sick_time_applied_hours,
-                   last_worked_date,
-                   hire_date,
-                   rehire_date,
-                   last_paid_date,
-                   client_employee_count,
-                   employee_work_days,
-                   last_run_date,
-                   is_processed,
-                   first_worked_date,
-                   processed_week_number,
-                   total_worked_hours)
       SELECT     DISTINCT
                  t1.client_id,
                  t1.eor_employee_id,
@@ -741,11 +726,11 @@ AS
                  t1.pay_date,
                  t2.number_of_employees,
                  COALESCE(t3.numberofworkdays, 0) AS numberOfWorkDays,
-                 FORMAT(GETDATE(), 'yyyy-MM-dd'),
+                 FORMAT(GETDATE(), 'yyyy-MM-dd') AS run_date,
                  0 AS is_processed,
                  ISNULL(prev.work_start_date, t1.work_start_date) AS first_worked_date,
-                 @V_Week_number AS Processed_Week_Number,
                  t1.total_worked_hours
+      INTO       #tmp_final_weekly_data
       FROM       #zz_hourly_cards_list_final t1
       INNER JOIN CapsPay.Eo_Eor_Employee ee WITH ( NOLOCK ) ON ee.eor_employee_id = t1.eor_employee_id
       INNER JOIN (SELECT     ig.client_id AS client_id,
@@ -776,23 +761,75 @@ AS
                                           AND prev.client_id = t1.client_id
                                           AND prev.work_state = t1.work_state
                                           AND prev.city = t1.city
-      LEFT JOIN  (SELECT client_id,
-                         eor_employee_id,
-                         SUM(numberofworkdays) AS numberOfWorkDays,
-                         work_state,
-                         city
-                  FROM   #employee_work_days
-                  GROUP  BY
-                   client_id,
+      LEFT JOIN  (SELECT     emp_days.client_id,
+                             emp_days.eor_employee_id,
+                             SUM(emp_days.numberofworkdays) AS numberOfWorkDays,
+                             emp_days.work_state,
+                             rle.city
+                  FROM       #employee_work_days emp_days
+                  INNER JOIN CapsPay.Sick_Time_Accrual_Rule rle ON emp_days.work_state = rle.state
+                                                                   AND ((ISNULL(emp_days.city, '') = ISNULL(rle.city, ''))
+                                                                         OR (ISNULL(rle.city, '') = ''
+                                                                             AND ISNULL(emp_days.city, '') != ''))
+                  GROUP      BY
+                   emp_days.client_id,
+                   emp_days.eor_employee_id,
+                   emp_days.work_state,
+                   rle.city) t3 ON t3.client_id = t1.client_id
+                                   AND t3.eor_employee_id = t1.eor_employee_id
+                                   AND t1.work_state = t3.work_state
+                                   AND (ISNULL(t1.city, '') = ISNULL(t3.city, ''))
+      WHERE      ee.is_deleted = 0;
+
+      INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
+                  (client_id,
                    eor_employee_id,
                    work_state,
-                   city) t3 ON t3.client_id = t1.client_id
-                               AND t3.eor_employee_id = t1.eor_employee_id
-                               AND t1.work_state = t3.work_state
-                               AND (ISNULL(t1.city, '') = ISNULL(t3.city, '')
-                                     OR (ISNULL(t3.city, '') != ''
-                                         AND ISNULL(t1.city, '') = ''))
-      WHERE      ee.is_deleted = 0;
+                   city,
+                   worked_hours,
+                   sick_time_applied_hours,
+                   last_worked_date,
+                   hire_date,
+                   rehire_date,
+                   last_paid_date,
+                   client_employee_count,
+                   employee_work_days,
+                   is_processed,
+                   last_run_date,
+                   is_deleted,
+                   first_worked_date,
+                   processed_week_number,
+                   total_worked_hours)
+      SELECT     DISTINCT
+                 t1.client_id,
+                 t1.eor_employee_id,
+                 t1.work_state,
+                 srle.city,
+                 SUM(t1.worked_hours) AS worked_hours,
+                 SUM(t1.sick_time_applied_hours) AS sick_time_applied_hours,
+                 MAX(t1.work_end_date) AS work_end_date,
+                 MAX(t1.eor_hire_date) AS eor_hire_date,
+                 NULL AS rehire_date,
+                 MAX(t1.pay_date) AS pay_date,
+                 MAX(t1.number_of_employees) AS number_of_employees,
+                 MAX(t1.numberofworkdays) AS numberofworkdays,
+                 MAX(t1.is_processed) AS is_processed,
+                 FORMAT(GETDATE(), 'yyyy-MM-dd') AS last_run_date,
+                 0,
+                 MAX(t1.first_worked_date) AS first_worked_date,
+                 @V_Week_number,
+                 SUM(t1.total_worked_hours) AS total_worked_hours
+      FROM       #tmp_final_weekly_data t1
+      INNER JOIN CapsPay.Sick_Time_Accrual_Rule srle ON t1.work_state = srle.state
+                                                        AND ((ISNULL(t1.city, '') = ISNULL(srle.city, ''))
+                                                              OR (ISNULL(srle.city, '') = ''
+                                                                  AND ISNULL(t1.city, '') != ''))
+                                                        AND srle.is_deleted = 0
+      GROUP      BY
+        t1.eor_employee_id,
+        t1.client_id,
+        t1.work_state,
+        srle.city
   END;
 
 GO 
