@@ -39,6 +39,12 @@ AS
           IF OBJECT_ID('tempdb..#tmp_tch_id') IS NOT NULL
             DROP TABLE #tmp_tch_id;
 
+          IF OBJECT_ID('tempdb..#tmp_int_data') IS NOT NULL
+            DROP TABLE #tmp_int_data;
+
+          IF OBJECT_ID('tempdb..#tmp_sick_data') IS NOT NULL
+            DROP TABLE #tmp_sick_data;
+
           CREATE TABLE #tmp_tch_id
             (
                timecard_header_id     BIGINT,
@@ -65,6 +71,9 @@ AS
                     t1.eor_employee_id AS eorEmployeeId,
                     t1.work_state AS workState,
                     CASE
+                      WHEN ISNULL(t2.city, '') = ''
+                           AND t1.city IS NOT NULL THEN
+                        t1.city
                       WHEN t2.city IS NOT NULL THEN
                         t2.city
                       ELSE
