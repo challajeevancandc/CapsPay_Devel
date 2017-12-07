@@ -19,7 +19,8 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
-      INSERT INTO CapsPay.Sick_Params_Temp
+      --Audit
+      INSERT INTO CapsPay.Sick_Time_Audit
                   (invoice_groups,
                    rerun_start_date,
                    rerun_end_date,
