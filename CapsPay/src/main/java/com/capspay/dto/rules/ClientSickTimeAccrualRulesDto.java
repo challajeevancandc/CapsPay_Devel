@@ -1,6 +1,7 @@
 package com.capspay.dto.rules;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class ClientSickTimeAccrualRulesDto implements Serializable {
@@ -11,7 +12,25 @@ public class ClientSickTimeAccrualRulesDto implements Serializable {
 	private Integer sickTimeAccrualRuleId;
 	private Integer clientId;
 	private String ruleName;
+	private String effectiveDate;
+	private Integer employeeMinimumWorkHours;
+	private Integer employeeMinimumWorkDays;
+	private Integer employeeMinimumWeeklyWorkHours;
+	private Integer minimumEmployeeCount;
+	private Integer maximumEmployeeCount;
+	private Integer accrualMinimumHours;
+	private BigDecimal accrualRate;
 	private Integer maximumAccrualPerYear;
+	private Integer isBalanceCarryOver;
+	private Integer isPayout;
+	private Integer isCarryOnRehire;
+	private Integer rehiredDays;
+	private Integer waitPeriodDays;
+	private Integer isActive;
+	private Integer isShowOnCheckStub;
+	private Integer balanceCarryOverCap;
+	private Integer availableBalanceCap;
+	private Integer frontLoadAllEmployees;
 	private Integer deleted = 0;
 	private Integer updateUser;
 	private String userId;
@@ -50,12 +69,156 @@ public class ClientSickTimeAccrualRulesDto implements Serializable {
 		this.ruleName = ruleName;
 	}
 
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public Integer getEmployeeMinimumWorkHours() {
+		return employeeMinimumWorkHours;
+	}
+
+	public void setEmployeeMinimumWorkHours(Integer employeeMinimumWorkHours) {
+		this.employeeMinimumWorkHours = employeeMinimumWorkHours;
+	}
+
+	public Integer getEmployeeMinimumWorkDays() {
+		return employeeMinimumWorkDays;
+	}
+
+	public void setEmployeeMinimumWorkDays(Integer employeeMinimumWorkDays) {
+		this.employeeMinimumWorkDays = employeeMinimumWorkDays;
+	}
+
+	public Integer getEmployeeMinimumWeeklyWorkHours() {
+		return employeeMinimumWeeklyWorkHours;
+	}
+
+	public void setEmployeeMinimumWeeklyWorkHours(Integer employeeMinimumWeeklyWorkHours) {
+		this.employeeMinimumWeeklyWorkHours = employeeMinimumWeeklyWorkHours;
+	}
+
+	public Integer getMinimumEmployeeCount() {
+		return minimumEmployeeCount;
+	}
+
+	public void setMinimumEmployeeCount(Integer minimumEmployeeCount) {
+		this.minimumEmployeeCount = minimumEmployeeCount;
+	}
+
+	public Integer getMaximumEmployeeCount() {
+		return maximumEmployeeCount;
+	}
+
+	public void setMaximumEmployeeCount(Integer maximumEmployeeCount) {
+		this.maximumEmployeeCount = maximumEmployeeCount;
+	}
+
+	public Integer getAccrualMinimumHours() {
+		return accrualMinimumHours;
+	}
+
+	public void setAccrualMinimumHours(Integer accrualMinimumHours) {
+		this.accrualMinimumHours = accrualMinimumHours;
+	}
+
+	public BigDecimal getAccrualRate() {
+		return accrualRate;
+	}
+
+	public void setAccrualRate(BigDecimal accrualRate) {
+		this.accrualRate = accrualRate;
+	}
+
 	public Integer getMaximumAccrualPerYear() {
 		return maximumAccrualPerYear;
 	}
 
 	public void setMaximumAccrualPerYear(Integer maximumAccrualPerYear) {
 		this.maximumAccrualPerYear = maximumAccrualPerYear;
+	}
+
+	public Integer getIsBalanceCarryOver() {
+		return isBalanceCarryOver;
+	}
+
+	public void setIsBalanceCarryOver(Integer isBalanceCarryOver) {
+		this.isBalanceCarryOver = isBalanceCarryOver;
+	}
+
+	public Integer getIsPayout() {
+		return isPayout;
+	}
+
+	public void setIsPayout(Integer isPayout) {
+		this.isPayout = isPayout;
+	}
+
+	public Integer getIsCarryOnRehire() {
+		return isCarryOnRehire;
+	}
+
+	public void setIsCarryOnRehire(Integer isCarryOnRehire) {
+		this.isCarryOnRehire = isCarryOnRehire;
+	}
+
+	public Integer getRehiredDays() {
+		return rehiredDays;
+	}
+
+	public void setRehiredDays(Integer rehiredDays) {
+		this.rehiredDays = rehiredDays;
+	}
+
+	public Integer getWaitPeriodDays() {
+		return waitPeriodDays;
+	}
+
+	public void setWaitPeriodDays(Integer waitPeriodDays) {
+		this.waitPeriodDays = waitPeriodDays;
+	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
+	}
+
+	public Integer getIsShowOnCheckStub() {
+		return isShowOnCheckStub;
+	}
+
+	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
+		this.isShowOnCheckStub = isShowOnCheckStub;
+	}
+
+	public Integer getBalanceCarryOverCap() {
+		return balanceCarryOverCap;
+	}
+
+	public void setBalanceCarryOverCap(Integer balanceCarryOverCap) {
+		this.balanceCarryOverCap = balanceCarryOverCap;
+	}
+
+	public Integer getAvailableBalanceCap() {
+		return availableBalanceCap;
+	}
+
+	public void setAvailableBalanceCap(Integer availableBalanceCap) {
+		this.availableBalanceCap = availableBalanceCap;
+	}
+
+	public Integer getFrontLoadAllEmployees() {
+		return frontLoadAllEmployees;
+	}
+
+	public void setFrontLoadAllEmployees(Integer frontLoadAllEmployees) {
+		this.frontLoadAllEmployees = frontLoadAllEmployees;
 	}
 
 	public Integer getDeleted() {
@@ -74,20 +237,20 @@ public class ClientSickTimeAccrualRulesDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
-	}
-
 	public String getUserId() {
 		return userId;
 	}
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Integer getUpdateCount() {

@@ -14,8 +14,7 @@ Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickT
 	viewModel : {
 		type : 'client-clientsicktimeaccrualrules-viewmodel'
 	},
-	// added property to get the grid object and form xtype
-	// dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'clientSickTimeAccrualRulesGrid',
 	formReference : 'clientSickTimeAccrualRulesForm',
 	// End
@@ -30,11 +29,10 @@ Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickT
 		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.client.ClientSickTimeAccrualRules',
 		reference : 'clientSickTimeAccrualRulesGrid',
-		// titleText : 'Sick Time Rule',
 		columns : [{
 			xtype : 'rownumberer',
 			resizable : true
-		},{
+		}, {
 			text : 'ClientSickTimeAccrualRule Id',
 			hidden : true,
 			minWidth : 100,
@@ -52,10 +50,78 @@ Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickT
 			flex : 1,
 			dataIndex : 'ruleName'
 		}, {
+			text : 'Active',
+			minWidth : 100,
+			dataIndex : 'isActive'
+		}, {
+			text : 'Effective Date',
+			minWidth : 200,
+			dataIndex : 'effectiveDate'
+		}, {
+			text : 'Min Work Hours',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'employeeMinimumWorkHours'
+		}, {
+			text : 'Min Work Days',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'employeeMinimumWorkDays'
+		}, {
+			text : 'Wait Period',
+			minWidth : 110,
+			hidden : true,
+			dataIndex : 'waitPeriodDays'
+		}, {
+			text : 'Min Employee Count',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'minimumEmployeeCount'
+		}, {
+			text : 'Max Employee Count',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'maximumEmployeeCount'
+		}, {
+			text : 'Accrual Rate',
+			minWidth : 110,
+			hidden : true,
+			dataIndex : 'accrualRate',
+			renderer : Ext.util.Format.numberRenderer('0.00')
+		}, {
+			text : 'Min Accrual Hours',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'accrualMinimumHours'
+		}, {
 			text : 'Max Accrual Per Year',
 			minWidth : 160,
-			flex : 1,
 			dataIndex : 'maximumAccrualPerYear'
+		}, {
+			text : 'Balance Carry Over',
+			minWidth : 160,
+			hidden : true,
+			dataIndex : 'isBalanceCarryOver'
+		}, {
+			text : 'Payout',
+			minWidth : 50,
+			hidden : true,
+			dataIndex : 'isPayout'
+		}, {
+			text : 'Carry On Rehire',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'isCarryOnRehire'
+		}, {
+			text : 'Rehire Days',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'rehiredDays'
+		}, {
+			text : 'Min Weekly Work Hours',
+			minWidth : 160,
+			hidden : true,
+			dataIndex : 'employeeMinimumWeeklyWorkHours'
 		}],
 		bind : {
 			store : '{clientSickTimeAccrualRulesList}'
