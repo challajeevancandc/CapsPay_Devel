@@ -16,4 +16,4 @@ Is_Active BIT DEFAULT 0,
 Is_Show_On_Check_Stub BIT DEFAULT 0,
 Balance_Carry_Over_Cap INT DEFAULT 0 NOT NULL,
 Available_Balance_Cap INT DEFAULT 0 NOT NULL,
-Front_Load_All_Employees INT DEFAULT 0 NOT NULL;
+Front_Load_All_Employees INT DEFAULT NULL;
