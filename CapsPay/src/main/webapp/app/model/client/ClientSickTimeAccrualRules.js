@@ -20,16 +20,70 @@ Ext.define('CapsPay.model.client.ClientSickTimeAccrualRules', {
 		name : 'ruleName',
 		type : 'string'
 	}, {
+		name : 'effectiveDate',
+		type : 'string'
+	}, {
+		name : 'employeeMinimumWorkHours',
+		type : 'int'
+	}, {
+		name : 'employeeMinimumWorkDays',
+		type : 'int'
+	}, {
+		name : 'employeeMinimumWeeklyWorkHours',
+		type : 'int'
+	}, {
+		name : 'minimumEmployeeCount',
+		type : 'int'
+	}, {
+		name : 'maximumEmployeeCount',
+		type : 'int'
+	}, {
+		name : 'accrualMinimumHours',
+		type : 'int'
+	}, {
+		name : 'accrualRate',
+		type : 'float'
+	}, {
 		name : 'maximumAccrualPerYear',
+		type : 'int'
+	}, {
+		name : 'isBalanceCarryOver',
+		type : 'int'
+	}, {
+		name : 'isPayout',
+		type : 'int'
+	}, {
+		name : 'isCarryOnRehire',
+		type : 'int'
+	}, {
+		name : 'rehiredDays',
+		type : 'int'
+	}, {
+		name : 'waitPeriodDays',
+		type : 'int'
+	}, {
+		name : 'isActive',
 		type : 'int'
 	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {
-		name : 'updateCount',
+		name : 'balanceCarryOverCap',
+		type : 'int'
+	}, {
+		name : 'availableBalanceCap',
+		type : 'int'
+	}, {
+		name : 'isShowOnCheckStub',
+		type : 'int'
+	}, {
+		name : 'frontLoadAllEmployees',
 		type : 'int'
 	}, {
 		name : 'updateUser',
+		type : 'int'
+	}, {
+		name : 'updateCount',
 		type : 'int'
 	}, {
 		name : 'userId',

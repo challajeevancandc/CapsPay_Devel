@@ -32,13 +32,28 @@ Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickT
 		formFieldValues.ruleName = me.lookupReference('sickTimeAccrualRuleName').getRawValue();
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
-		if (me.currentForm.isValid()) {
+		formFieldValues.balanceCarryOverCap = me.lookupReference('balanceCarryOverCapField').getValue();
+		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientSickTimeAccrualRuleId != null && formFieldValues.clientSickTimeAccrualRuleId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	
+	isValidContent : function() {
+		var me = this;
+		var gridListStore = me.lookupReference('clientSickTimeAccrualRulesGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		for (var i = 0; i < recordCount; i++ ) {
+			var record = gridListStore.data.items[i];
+			if ((me.lookupReference('sickTimeAccrualRuleName').getValue() == record.get('sickTimeAccrualRuleId')) && (me.lookupReference('clientSickTimeAccrualRuleId').getValue() != record.get('clientSickTimeAccrualRuleId'))) {
+				Helper.showMessage('Error', 'Sick Time cannot have duplicate.', null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		return true;
 	}
 
 });
