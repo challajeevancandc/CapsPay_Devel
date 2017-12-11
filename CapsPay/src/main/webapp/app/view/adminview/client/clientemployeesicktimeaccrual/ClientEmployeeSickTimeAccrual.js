@@ -65,6 +65,16 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			text : 'Max Accrual Per Year',
 			minWidth : 150,
 			dataIndex : 'maximumAccrualPerYear'
+		}, {
+			text : 'Available Balance Cap',
+			minWidth : 110,
+			hidden : true,
+			dataIndex : 'availableBalanceCap'
+		}, {
+			text : 'Front Load Hours',
+			minWidth : 110,
+			hidden : true,
+			dataIndex : 'frontLoadHours'
 		}],
 		bind : {
 			store : '{clientEmployeeSickTimeAccrualList}'

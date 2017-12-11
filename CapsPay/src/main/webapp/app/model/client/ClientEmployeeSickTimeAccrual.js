@@ -38,6 +38,12 @@ Ext.define('CapsPay.model.client.ClientEmployeeSickTimeAccrual', {
 		name : 'isApplySickTime',
 		type : 'int'
 	}, {
+		name : 'availableBalanceCap',
+		type : 'int'
+	}, {
+		name : 'frontLoadHours',
+		type : 'int'
+	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {

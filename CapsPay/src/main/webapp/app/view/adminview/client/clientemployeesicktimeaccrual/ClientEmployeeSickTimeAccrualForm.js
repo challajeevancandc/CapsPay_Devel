@@ -4,9 +4,9 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEmployeeSickTimeAccrualForm', {
+Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEmployeeSickTimeAccrualForm',	{
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : ['CapsPay.view.common.CustomForm'],
+	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'client-clientemployeesicktimeaccrualform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			fieldLabel : 'Employee Name',
 			fieldCls : 'displayfield-crew',
 			maxWidth : 500,
-			labelWidth : 90,
+			labelWidth : 120,
 			margin : '0 0 0 10',
 			reference : 'txtEmployeeName'
 		}, {
@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 		}]
 	}, {
 		xtype : 'container',
-		layout : 'vbox',
+		layout : 'hbox',
 		margin : '5 0 0 0',
 		items : [{
 			xtype : 'combo',
@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 				store : '{sickTimeAccrualRulesComboList}'
 			},
 			listConfig : {
-				minWidth : 150
+				minWidth : 200
 			},
 			allowBlank : false,
 			valueField : 'sickTimeAccrualRuleId',
@@ -116,6 +116,24 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			reference : 'sickTimeAccrualRuleName',
 			queryMode : 'local'
 		}, {
+			xtype : 'numberfield',
+			fieldLabel : 'Front Load Hours',
+			minValue : 0,
+			hideTrigger : true,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
+			allowDecimals : false,
+			maxWidth : 250,
+			labelWidth : 120,
+			maxLength : 4,
+			margin : '0 0 0 10',
+			name : 'frontLoadHours'
+		}]
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		margin : '5 0 0 0',
+		items : [{
 			xtype : 'customnumberfield',
 			fieldLabel : 'Max Accrual Per Year',
 			labelWidth : 120,
@@ -126,14 +144,25 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			decimalPrecision : 0,
 			name : 'maximumAccrualPerYear'
 		}, {
-			xtype : 'checkbox',
-			fieldLabel : 'Apply Sick Time',
+			xtype : 'customnumberfield',
+			fieldLabel : 'Available Balance Cap',
+			margin : '0 0 0 10',
+			minValue : 0,
+			decimalPrecision : 0,
+			maxWidth : 250,
 			labelWidth : 120,
-			checked : true,
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'isApplySickTime'
+			maxLength : 4,
+			name : 'availableBalanceCap'
 		}]
+	}, {
+		xtype : 'checkbox',
+		fieldLabel : 'Apply Sick Time',
+		margin : '5 0 0 0',
+		labelWidth : 120,
+		checked : true,
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'isApplySickTime'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

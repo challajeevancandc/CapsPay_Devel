@@ -19,6 +19,8 @@ public class ClientEmployeeSickTimeAccrualDto implements Serializable {
 	private String ruleName;
 	private Integer maximumAccrualPerYear;
 	private Integer isApplySickTime;
+	private Integer availableBalanceCap;
+	private Integer frontLoadHours;
 	private Integer deleted = 0;
 	private Integer updateUser;
 	private String userId;
@@ -119,6 +121,22 @@ public class ClientEmployeeSickTimeAccrualDto implements Serializable {
 
 	public void setIsApplySickTime(Integer isApplySickTime) {
 		this.isApplySickTime = isApplySickTime;
+	}
+
+	public Integer getAvailableBalanceCap() {
+		return availableBalanceCap;
+	}
+
+	public void setAvailableBalanceCap(Integer availableBalanceCap) {
+		this.availableBalanceCap = availableBalanceCap;
+	}
+
+	public Integer getFrontLoadHours() {
+		return frontLoadHours;
+	}
+
+	public void setFrontLoadHours(Integer frontLoadHours) {
+		this.frontLoadHours = frontLoadHours;
 	}
 
 	public Integer getDeleted() {

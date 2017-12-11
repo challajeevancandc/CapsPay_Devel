@@ -16,6 +16,8 @@
 		                st.rule_name AS ruleName,
 		                t1.max_accrual_per_year AS maximumAccrualPerYear,
 		                t1.is_apply_sick_time AS isApplySickTime,
+		                t1.front_load_hours AS frontLoadHours,
+		                t1.available_balance_cap AS availableBalanceCap,
 		                t1.updated_on AS updateDatetime,
 		                t1.updated_by AS updateUser,
 		                t1.update_count AS updateCount,
