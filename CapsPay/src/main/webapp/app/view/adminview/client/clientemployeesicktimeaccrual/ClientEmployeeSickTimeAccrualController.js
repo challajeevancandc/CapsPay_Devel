@@ -165,5 +165,4 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 		}
 		return true;
 	}
-
 });

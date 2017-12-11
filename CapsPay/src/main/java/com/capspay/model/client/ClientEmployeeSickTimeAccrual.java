@@ -43,6 +43,12 @@ public class ClientEmployeeSickTimeAccrual implements Serializable {
 
 	@Column(name = "Is_Apply_Sick_Time")
 	private Integer isApplySickTime;
+	
+	@Column(name = "Available_Balance_Cap")
+	private Integer availableBalanceCap;
+	
+	@Column(name = "Front_Load_Hours")
+	private Integer frontLoadHours;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -102,6 +108,22 @@ public class ClientEmployeeSickTimeAccrual implements Serializable {
 
 	public void setIsApplySickTime(Integer isApplySickTime) {
 		this.isApplySickTime = isApplySickTime;
+	}
+
+	public Integer getAvailableBalanceCap() {
+		return availableBalanceCap;
+	}
+
+	public void setAvailableBalanceCap(Integer availableBalanceCap) {
+		this.availableBalanceCap = availableBalanceCap;
+	}
+
+	public Integer getFrontLoadHours() {
+		return frontLoadHours;
+	}
+
+	public void setFrontLoadHours(Integer frontLoadHours) {
+		this.frontLoadHours = frontLoadHours;
 	}
 
 	public Integer getDeleted() {
