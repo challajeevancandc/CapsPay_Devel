@@ -80,7 +80,7 @@
 		        INNER JOIN CapsPay.Hg_Schedule t3 WITH (NOLOCK) ON t2.Schedule_Id = t3.Schedule_Id AND t3.Is_Deleted = 0
 		        INNER JOIN CapsPay.Hg_Union_Contract t4 WITH (NOLOCK) ON t4.Union_Contract_Id = t3.Union_Contract_Id AND t4.Is_Deleted = 0
 		        INNER JOIN CapsPay.Ax_Union_Local t5 WITH (NOLOCK) ON t5.Union_Local_Id = t4.Union_Local_Id  AND t5.Is_Deleted = 0
-		        INNER JOIN CapsPay.Ax_Union_Holiday t6 WITH (NOLOCK) ON t6.Union_Local_Id = t5.Union_Local_Id AND t6.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Holiday t6 WITH (NOLOCK) ON t6.Union_Local_Id = t5.Union_Local_Id AND t6.Is_Deleted = 0 AND t2.Contract_Id = t6.Contract_Id
 		        INNER JOIN CapsPay.Su_Holiday_Date t7 WITH (NOLOCK) ON t6.Holiday_Def_Id = t7.Holiday_Def_Id  AND t7.Is_Deleted = 0
 		        INNER JOIN CapsPay.Su_Holiday_Def t8 WITH (NOLOCK) ON t7.Holiday_Def_Id = t8.Holiday_Def_Id AND t8.Is_Deleted = 0
 		WHERE
