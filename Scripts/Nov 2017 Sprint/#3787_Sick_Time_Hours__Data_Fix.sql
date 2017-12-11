@@ -43,7 +43,7 @@ FROM   CapsPay.Pr_Invoice_Group ig
                                              AND ps.Is_Deleted = 0
 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
 	   
-WHERE  pt.Is_Sicktime_Accrual = 1
+WHERE  pt.Is_Sicktime_Accrual = 1 AND YEAR(ps.Pay_Date)=2017
        AND ig.Is_Sent_To_Accounting = 1;
 
 
@@ -68,3 +68,8 @@ UPDATE #tmp
 SET Sick_Time_Hours=G_Hours*8,IsCalculated=1
 FROM #tmp
 WHERE (IsExempt=1 OR Eor_Id=3) AND IsCalculated=0
+
+UPDATE tcg
+SET tcg.Sick_Time_Hours=#tmp.Sick_Time_Hours
+FROM CapsPay.Tc_Timecard_Gross tcg
+JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
