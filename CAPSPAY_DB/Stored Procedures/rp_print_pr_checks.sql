@@ -3577,11 +3577,11 @@ AS
 
 		DECLARE @I INT;
 
-		SET @I=1
+		SET @I=(SELECT pagediff
+				FROM   #tmpagecheck
+				WHERE  pagediff > 0)
 
-		WHILE (@I <= (SELECT COUNT(*)
-					  FROM   #tmpagecheck
-					  WHERE  pagediff > 0))
+		WHILE (@I > 0) 
 		  BEGIN
 			  INSERT INTO #tworking
 						  (idclient,
@@ -3841,8 +3841,7 @@ AS
 			  WHERE  check_page = (SELECT MAX(check_page)
 								   FROM   #tworking i
 								   WHERE  i.check_number = #tworking.check_number)
-
-			  SET @I = @I + 1;
+			  SET @I = @I - 1;
 		  END 
 
 
