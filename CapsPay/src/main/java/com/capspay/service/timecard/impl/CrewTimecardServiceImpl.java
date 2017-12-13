@@ -1373,10 +1373,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		params.put("contractId", contractIds.get(0));
 		for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
-			 if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
 				firstWorkDate = tcd.getGridDate();
 				break;
-				}
+			}
 
 		}
 		params.put("firstWorkDate", firstWorkDate);
@@ -1510,7 +1510,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (dayScheduleRate.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0 && StringUtils.isNotBlank(tcd.getOccupationCode()) && tcd.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0) {
 						tcd.setHourlyOtRate(dayScheduleRate.getHourlyScaleOtRate());
 					} else if (!StringUtils.isNotBlank(tcd.getOccupationCode()) && tcd.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0) {
-						tcd.setHourlyOtRate(tch.getHourlyOTRate());
+						tcd.setHourlyOtRate(dayScheduleRate.getHourlyScaleOtRate());
 					}
 					
 				}
