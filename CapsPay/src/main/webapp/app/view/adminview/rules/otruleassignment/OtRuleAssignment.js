@@ -19,8 +19,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 	items : [{
 		region : 'center',
 		xtype : 'customgrid',
-		// this model name property is used to add column level filter based
-		// upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.rules.OtRuleAssignment',
 		reference : 'otRuleAssignmentGrid',
 		autoScroll : true,
@@ -176,7 +175,5 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 		header : false,
 		permissionType : 'HgRuleAssignment',
 		reference : 'otRuleAssignmentForm'
-	}
-
-	]
+	}]
 });
