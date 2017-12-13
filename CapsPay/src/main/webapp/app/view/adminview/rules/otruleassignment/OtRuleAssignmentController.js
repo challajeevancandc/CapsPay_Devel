@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		me.clearComboStore(true, true, true, true);
 		var contractNameCmb = me.lookupReference('contractComboForOtRuleAssignment');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		var holidayStore = me.getStore('holidayComboList');
 		var oTRulestore = me.getStore('otRuleAssignmentList');
 
 		if (contractNameCmb.getValue()) {
@@ -29,6 +30,20 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 						var unionCombo = me.lookupReference('contractUnoinLocalCmb');
 						unionCombo.select(selectedRecord);
 						unionCombo.fireEvent('select', unionCombo, selectedRecord);
+					}
+				}
+			});
+			// To populate Holiday Combo based on contractID
+			holidayStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			holidayStore.load(function(records, operation, success) {
+				if (success) {
+					if (success && records.length > 0) {
+						// set Default value for Holiday combo
+						me.getStore('holidayComboList').insert(0, {
+							'holidayCode' : 'Any'
+						});
 					}
 				}
 			});
@@ -75,8 +90,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 
 		if (contractUnionCmb.getValue()) {
-			// To populate Contract Union Schedule List based on
-			// UnionLocalId
+			// To populate Contract Union Schedule List based on UnionLocalId
 			contractUnionScheduleStore.getProxy().setExtraParams({
 				'contractUnionId' : contractUnionCmb.getValue()
 			});
@@ -116,8 +130,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 
 		if (contractUnionScheduleCmb.getValue()) {
-			// To populate Contract Union Schedule Occupation
-			// List based on scheduleId
+			// To populate Contract Union Schedule Occupation List based on scheduleId
 			contractUnionScheduleOccStore.getProxy().setExtraParams({
 				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
 			});
@@ -142,8 +155,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		var dayTypeCmb = me.lookupReference('dayTypeCmb');
 		var contractType = me.lookupReference('txtContractType');
 		if (contractType) {
-			// To populate WORK zone List based on UnionLocalId
-			// and contractType
+			// To populate WORK zone List based on UnionLocalId and contractType
 			workStatusStore.getProxy().setExtraParams({
 				'contractType' : contractType.getValue(),
 				'workStatus' : dayTypeCmb.getValue()
@@ -180,7 +192,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 											Ext.MessageBox.hide();
 										}
 									});
-
 								} else {
 									// load form data
 									me.lookupReference('otRuleAssignmentForm').loadRecord(selectedRecord);
@@ -250,8 +261,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 			me.currentForm = me.lookupReference('otRuleAssignmentForm');
 			// load dependent combo and record in form
 			me.loadDependentComboStore(selectedRecord);
-			// calling this mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
+			// calling this mixin function to enable the toolbar buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
@@ -299,7 +309,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -354,8 +363,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		return true;
 	},
 
-	// used this viewmodel initialization function to disable the save
-	// button when viewmodel is initializing
+	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
@@ -363,9 +371,5 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		/*
-		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
-		 */
 	}
-
 });

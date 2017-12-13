@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 				url : 'otRuleAssignmentController/getOTRuleAssignmentList',
 				reader : {
 					type : 'json',
-					rootProperty : '' // 'AssignedOTRules'
+					rootProperty : ''
 				}
 			}
 		},
@@ -26,7 +26,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 					filterByParam : 'deleted',
 					orderByParam1 : 'contractName',
 					orderByParam2 : 'contractType'
-
 				},
 				reader : {
 					type : 'json',
@@ -37,7 +36,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -170,6 +168,19 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 				}
 			}
 		},
+		// Holiday combo list
+		holidayComboList : {
+			model : 'CapsPay.model.setup.UnionHoliday',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'unionHolidayController/getUnionHolidayList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for Day Number Combo list
 		dayOfWeekComboList : {
 			fields : ['dayOfWeek', 'dayOfWeekDescription'],
@@ -194,9 +205,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 			}, {
 				"dayOfWeek" : "7",
 				"dayOfWeekDescription" : "Saturday"
-			}
-			// ...
-			]
+			}]
 		}
 	/* declaration end */
 	}
