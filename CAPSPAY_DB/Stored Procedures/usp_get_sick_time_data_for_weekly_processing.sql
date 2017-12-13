@@ -227,7 +227,7 @@ AS
                                                                                         AND hdata.total_sick_time_availble = pdata.total_sick_time_availble
                                                                                         AND hdata.total_sick_time_taken = pdata.total_sick_time_taken
                                                                                         AND hdata.last_run_date = pdata.last_run_date
-                                                                                        AND hdata.processed_week_number = pdata.processed_week_number
+                                                                                        --AND hdata.processed_week_number = pdata.processed_week_number
                                                                                         AND isnull(pdata.city, '') = isnull(hdata.city, '')
                   WHERE  hdata.is_deleted = 0
               END

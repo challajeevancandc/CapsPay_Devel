@@ -329,6 +329,8 @@ AS
                    WHEN (rle.is_carry_on_rehire = 1
                          AND DATEDIFF(DAY, aggr.prevworkeddate, lastworkeddate) > rle.rehired_days) THEN
                      IIF(aggr.emptotalworkedhrs >= accrual_min_hours, (aggr.emptotalworkedhrs / accrual_min_hours) * accrual_rate, 0)
+                   WHEN aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+                     0
                    WHEN aggr.calculated_sick_time
                         + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
                      aggr.max_accrual_per_year
