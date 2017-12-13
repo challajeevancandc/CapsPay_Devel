@@ -1303,6 +1303,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) {
 		
     try {
+	    String firstWorkDate = null;
 		Contract contract = new Contract();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", tch.getProjectId());
@@ -1371,7 +1372,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setIsSucces(1);
 		
 		params.put("contractId", contractIds.get(0));
+		for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
+			 if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
+				firstWorkDate = tcd.getGridDate();
+				break;
+				}
 
+		}
+		params.put("firstWorkDate", firstWorkDate);
 		List<CrewTimeCardHtgDetails> contractInfoList = htgCalculationDao.getContractInformation(params);
 		
 		if (contractInfoList == null || contractInfoList.isEmpty()) {
