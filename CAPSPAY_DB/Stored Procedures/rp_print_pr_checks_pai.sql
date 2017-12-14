@@ -143,6 +143,8 @@ AS
 
 	  IF OBJECT_ID('tempdb..#tmpagecheck') IS NOT NULL
 		DROP TABLE #tmpagecheck; 
+			  IF OBJECT_ID('tempdb..#tmpagecheck1') IS NOT NULL
+		DROP TABLE #tmpagecheck1; 
 
       ----------------------------------------------------------------------------------------------------
       CREATE TABLE #tworking
@@ -3194,7 +3196,8 @@ AS
                    productioncompany,
                    controlling_employer_address
             FROM   #tworkingclone
-            WHERE  check_pages_total >= (SELECT MAX(check_page) FROM #tworking);
+            WHERE  check_pages_total >= @V_Counter
+                     AND ISNULL(split_payments_flag, 0) != 1;
 
             SET @V_Counter = @V_Counter + 1;
         END;
@@ -3338,19 +3341,159 @@ AS
 				GROUP  BY
 				 check_number) AS a
 		JOIN   #tworking t ON t.check_number = a.check_number
-		WHERE  t.split_payments_flag = 1 
+		WHERE  t.split_payments_flag = 1
 
+		SELECT *,
+			   row_number()
+				 OVER(
+				   ORDER BY check_number) AS rownum
+		INTO   #tmpagecheck1
+		FROM   #tmpagecheck
 
 		DECLARE @I INT;
+		DECLARE @J INT=1;
+		DECLARE @Numchecks INT
 
-		SET @I=(SELECT pagediff
-				FROM   #tmpagecheck
-				WHERE  pagediff > 0)
+		SELECT @Numchecks = COUNT(DISTINCT check_number)
+		FROM   #tmpagecheck1
 
-		WHILE (@I > 0) 
+		WHILE (@J <= @Numchecks)
 		  BEGIN
-			  INSERT INTO #tworking
-						  (idclient,
+			  SET @I=(SELECT pagediff
+					  FROM   #tmpagecheck1
+					  WHERE  pagediff > 0
+							 AND rownum = @J)
+
+			  WHILE (@I > 0)
+				BEGIN
+					INSERT INTO #tworking
+								(idclient,
+								 invoice_group_id,
+								 finalized_date,
+								 pay_sheet_id,
+								 ps_payment_id,
+								 pay_sheet_reprint_id,
+								 payment_number,
+								 void_status,
+								 separate_expense_check_flag,
+								 employer_name,
+								 employer_fed_id,
+								 employer_address1,
+								 employer_address2,
+								 employer_city,
+								 employer_state,
+								 employer_zip,
+								 office_phone,
+								 department,
+								 is_pay_to_agent,
+								 idagent,
+								 agent_name,
+								 agent_address1,
+								 agent_address2,
+								 agent_city,
+								 agent_state,
+								 agent_zip,
+								 eor_employee_id,
+								 employee_number,
+								 employee_last_name,
+								 employee_first_name,
+								 employee_middle_initial,
+								 employee_name,
+								 employee_address1,
+								 employee_address2,
+								 employee_city,
+								 employee_state,
+								 employee_zip,
+								 social_security,
+								 employee_type,
+								 employee_fed_id,
+								 employee_corp_name,
+								 employee_corp_address1,
+								 employee_corp_address2,
+								 employee_corp_city,
+								 employee_corp_state,
+								 employee_corp_zip,
+								 home_division,
+								 home_department,
+								 pay_period_start,
+								 pay_period_end,
+								 check_pay_period_override,
+								 bank_id,
+								 bank_name,
+								 bank_city,
+								 bank_state,
+								 bank_route,
+								 bank_fraction,
+								 bank_account,
+								 payment_type,
+								 check_date,
+								 check_number,
+								 check_amount,
+								 check_amount_words,
+								 direct_deposit_amount,
+								 check_stub_notes,
+								 print_check_date,
+								 print_check_amount,
+								 current_federal_taxable_wages,
+								 current_taxable,
+								 current_nontaxable,
+								 current_earnings,
+								 current_deductions,
+								 net_pay,
+								 ytd_taxable,
+								 ytd_nontaxable,
+								 ytd_earnings,
+								 ytd_deductions,
+								 ytd_net_pay,
+								 customer_name,
+								 job_number,
+								 batch_number,
+								 job_type,
+								 job_name,
+								 job_client,
+								 client_job_number,
+								 marital_status_fed,
+								 marital_status_state,
+								 rec_studio,
+								 work_state,
+								 residence_state,
+								 fed_allowance,
+								 fed_additional_wh,
+								 state_allowance,
+								 state_additional_wh,
+								 pay_frequency,
+								 recording_city,
+								 payment_memo_line,
+								 office_memo_line,
+								 production_company_memo,
+								 div_dept_memo,
+								 void_watermark_text,
+								 earnings_total_units,
+								 earnings_total_pen_units,
+								 earnings_total_amount,
+								 deduction_rows,
+								 earnings_rows,
+								 check_pages_total,
+								 check_page,
+								 split_payments_flag,
+								 direct_deposit_memo_amount,
+								 direct_deposit_split,
+								 note_vacation_paid,
+								 note_holiday_paid,
+								 micr_line,
+								 is_features,
+								 is_corp,
+								 employee_mail_address1,
+								 employee_mail_address2,
+								 employee_mail_city,
+								 employee_mail_state,
+								 employee_mail_zip,
+								 is_paperless,
+								 billing_client_name,
+								 work_site_employer_address,
+								 productioncompany,
+								 controlling_employer_address)
+					SELECT idclient,
 						   invoice_group_id,
 						   finalized_date,
 						   pay_sheet_id,
@@ -3368,7 +3511,7 @@ AS
 						   employer_zip,
 						   office_phone,
 						   department,
-						   is_pay_to_agent,
+						   COALESCE(is_pay_to_agent, 0),
 						   idagent,
 						   agent_name,
 						   agent_address1,
@@ -3410,7 +3553,7 @@ AS
 						   bank_account,
 						   payment_type,
 						   check_date,
-						   check_number,
+						   #tworking.check_number,
 						   check_amount,
 						   check_amount_words,
 						   direct_deposit_amount,
@@ -3457,7 +3600,7 @@ AS
 						   deduction_rows,
 						   earnings_rows,
 						   check_pages_total,
-						   check_page,
+						   check_page + 1,
 						   split_payments_flag,
 						   direct_deposit_memo_amount,
 						   direct_deposit_split,
@@ -3467,148 +3610,26 @@ AS
 						   is_features,
 						   is_corp,
 						   employee_mail_address1,
-						   employee_mail_address2,
+						   isnull(employee_mail_address2, ''),
 						   employee_mail_city,
 						   employee_mail_state,
 						   employee_mail_zip,
-						   is_paperless,
+						   isnull(is_paperless, 0),
 						   billing_client_name,
 						   work_site_employer_address,
 						   productioncompany,
-						   controlling_employer_address)
-			  SELECT idclient,
-					 invoice_group_id,
-					 finalized_date,
-					 pay_sheet_id,
-					 ps_payment_id,
-					 pay_sheet_reprint_id,
-					 payment_number,
-					 void_status,
-					 separate_expense_check_flag,
-					 employer_name,
-					 employer_fed_id,
-					 employer_address1,
-					 employer_address2,
-					 employer_city,
-					 employer_state,
-					 employer_zip,
-					 office_phone,
-					 department,
-					 COALESCE(is_pay_to_agent, 0),
-					 idagent,
-					 agent_name,
-					 agent_address1,
-					 agent_address2,
-					 agent_city,
-					 agent_state,
-					 agent_zip,
-					 eor_employee_id,
-					 employee_number,
-					 employee_last_name,
-					 employee_first_name,
-					 employee_middle_initial,
-					 employee_name,
-					 employee_address1,
-					 employee_address2,
-					 employee_city,
-					 employee_state,
-					 employee_zip,
-					 social_security,
-					 employee_type,
-					 employee_fed_id,
-					 employee_corp_name,
-					 employee_corp_address1,
-					 employee_corp_address2,
-					 employee_corp_city,
-					 employee_corp_state,
-					 employee_corp_zip,
-					 home_division,
-					 home_department,
-					 pay_period_start,
-					 pay_period_end,
-					 check_pay_period_override,
-					 bank_id,
-					 bank_name,
-					 bank_city,
-					 bank_state,
-					 bank_route,
-					 bank_fraction,
-					 bank_account,
-					 payment_type,
-					 check_date,
-					 #tworking.check_number,
-					 check_amount,
-					 check_amount_words,
-					 direct_deposit_amount,
-					 check_stub_notes,
-					 print_check_date,
-					 print_check_amount,
-					 current_federal_taxable_wages,
-					 current_taxable,
-					 current_nontaxable,
-					 current_earnings,
-					 current_deductions,
-					 net_pay,
-					 ytd_taxable,
-					 ytd_nontaxable,
-					 ytd_earnings,
-					 ytd_deductions,
-					 ytd_net_pay,
-					 customer_name,
-					 job_number,
-					 batch_number,
-					 job_type,
-					 job_name,
-					 job_client,
-					 client_job_number,
-					 marital_status_fed,
-					 marital_status_state,
-					 rec_studio,
-					 work_state,
-					 residence_state,
-					 fed_allowance,
-					 fed_additional_wh,
-					 state_allowance,
-					 state_additional_wh,
-					 pay_frequency,
-					 recording_city,
-					 payment_memo_line,
-					 office_memo_line,
-					 production_company_memo,
-					 div_dept_memo,
-					 void_watermark_text,
-					 earnings_total_units,
-					 earnings_total_pen_units,
-					 earnings_total_amount,
-					 deduction_rows,
-					 earnings_rows,
-					 check_pages_total,
-					 check_page + 1,
-					 split_payments_flag,
-					 direct_deposit_memo_amount,
-					 direct_deposit_split,
-					 note_vacation_paid,
-					 note_holiday_paid,
-					 micr_line,
-					 is_features,
-					 is_corp,
-					 employee_mail_address1,
-					 isnull(employee_mail_address2, ''),
-					 employee_mail_city,
-					 employee_mail_state,
-					 employee_mail_zip,
-					 isnull(is_paperless, 0),
-					 billing_client_name,
-					 work_site_employer_address,
-					 productioncompany,
-					 controlling_employer_address
-			  FROM   #tworking
-			  JOIN   #tmpagecheck t ON t.check_number = #tworking.check_number
-			  WHERE  check_page = (SELECT MAX(check_page)
-								   FROM   #tworking i
-								   WHERE  i.check_number = #tworking.check_number)
+						   controlling_employer_address
+					FROM   #tworking
+					JOIN   #tmpagecheck1 t ON t.check_number = #tworking.check_number
+											  AND t.rownum = @J
+					WHERE  check_page = (SELECT MAX(check_page)
+										 FROM   #tworking i
+										 WHERE  i.check_number = #tworking.check_number)
 
-			  SET @I = @I - 1;
+					SET @I = @I - 1;
+				END
+
+			  SET @J = @J + 1
 		  END 
 
 
