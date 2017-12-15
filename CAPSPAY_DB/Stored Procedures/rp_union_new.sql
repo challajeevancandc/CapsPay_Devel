@@ -1182,7 +1182,7 @@ AS
                               sched_occ.schedule_occupation_id,
                               sched_occ.description AS job_desc,
                               IIF(ISNULL(tcg.Pay_Type_Code, '') = 'FR-VAC', 0.00, ISNULL(tcg.G_Pension_Hours, tcg.G_Hours)) AS g_hours,
-                              IIF(tcg.Is_Pensionable = 1, tcg.g_gross, 0.00) AS g_gross,
+                              IIF(tcg.Is_Pensionable = 1, IIF(tcg.Pay_Type_Code = 'idle',tch.Pay_Rate, tcg.g_gross), 0.00) AS g_gross,
                               loc.fed_id,
                               loc.corp_name AS loan_out_corp_name,
                               tcg.work_start_date,
