@@ -1194,11 +1194,11 @@ AS
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule clsRule ON clsRule.sick_time_rule_id = sickRule.rule_id
                                                                   AND clsRule.client_id = t1.client_id
                                                                   AND clsRule.is_active = 1
-													 AND clsRule.Is_Deleted = 0
-      WHERE      (t1.number_of_employees <= ISNULL(clsRule.max_employee_count, sickRule.max_employee_count)
-                   OR ISNULL(clsRule.max_employee_count, sickRule.max_employee_count) = 0)
-                 AND (t1.number_of_employees >= ISNULL(clsRule.min_employees_count, sickRule.min_employees_count)
-                       OR ISNULL(clsRule.min_employees_count, sickRule.min_employees_count) = 0)
+                                                                  AND clsRule.is_deleted = 0
+      WHERE      (t1.number_of_employees <= COALESCE(clsRule.max_employee_count, sickRule.max_employee_count, 0)
+                   OR COALESCE(clsRule.max_employee_count, sickRule.max_employee_count, 0) = 0)
+                 AND (t1.number_of_employees >= COALESCE(clsRule.min_employees_count, sickRule.min_employees_count, 0)
+                       OR COALESCE(clsRule.min_employees_count, sickRule.min_employees_count, 0) = 0)
   END;
 =======
                                                             AND sickRule.is_deleted = 0
