@@ -55,7 +55,7 @@ AS
       IF (@P_Invoice_Group_Ids IS NULL
           AND @P_Start_Date IS NOT NULL
           AND @P_End_Date IS NULL)
-          OR (format(@P_End_Date, 'yyyy-MM-dd') < format(@P_Last_Run_Date, 'yyyy-MM-dd'))
+          OR (FORMAT(@P_End_Date, 'yyyy-MM-dd') < FORMAT(@P_Last_Run_Date, 'yyyy-MM-dd'))
         RETURN
 
       CREATE TABLE #tmp_invg_id
@@ -92,13 +92,13 @@ AS
                                                   AND invg.is_deleted = 0
       WHERE      (@P_Invoice_Group_Ids IS NULL
                   AND ((@P_Start_Date IS NULL
-                        AND (ps.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd')))
+                        AND (ps.pay_date BETWEEN FORMAT(GETDATE() - 7, 'yyyy-MM-dd') AND FORMAT(GETDATE(), 'yyyy-MM-dd')))
                         OR (@P_Start_Date IS NOT NULL
-                            AND (ps.pay_date BETWEEN format(@P_Start_Date, 'yyyy-MM-dd') AND format(@P_End_Date, 'yyyy-MM-dd')))))
+                            AND (ps.pay_date BETWEEN FORMAT(@P_Start_Date, 'yyyy-MM-dd') AND FORMAT(@P_End_Date, 'yyyy-MM-dd')))))
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
-			  --AND ps.Eor_Employee_Id = 1549315
-			  --AND invg.Client_Id = 6581
+      --AND ps.Eor_Employee_Id = 1549315
+      --AND invg.Client_Id = 6581
       UNION ALL
       SELECT     DISTINCT
                  ps.pay_sheet_id,
@@ -114,9 +114,9 @@ AS
                                          FROM   #tmp_invg_id)
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
-			  --AND ps.Eor_Employee_Id = 1549315
-			  --AND invg.Client_Id = 6581;
 
+      --AND ps.Eor_Employee_Id = 1549315
+      --AND invg.Client_Id = 6581;
       INSERT INTO #tmp_tch_id
       SELECT DISTINCT
              tch.timecard_header_id,
@@ -308,6 +308,7 @@ AS
                                                                                         AND hdata.total_sick_time_taken = pdata.total_sick_time_taken
                                                                                         AND hdata.last_run_date = pdata.last_run_date
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                                                         --AND hdata.processed_week_number = pdata.processed_week_number
                                                                                         AND ISNULL(pdata.city, '') = ISNULL(hdata.city, '')
 ||||||| parent of 2159ba0249... re #3711 Implemented Client Sick time Rule for Employee Count
@@ -316,6 +317,12 @@ AS
 =======
                                                                                         AND ISNULL(pdata.city, '') = ISNULL(hdata.city, '')
 >>>>>>> 2159ba0249... re #3711 Implemented Client Sick time Rule for Employee Count
+||||||| parent of 351ab0a1f8... re #3711 Implemented Client Sick time Rule for Employee Count
+                                                                                        AND hdata.processed_week_number = pdata.processed_week_number
+                                                                                        AND isnull(pdata.city, '') = isnull(hdata.city, '')
+=======
+                                                                                        AND ISNULL(pdata.city, '') = ISNULL(hdata.city, '')
+>>>>>>> 351ab0a1f8... re #3711 Implemented Client Sick time Rule for Employee Count
                   WHERE  hdata.is_deleted = 0
               END
       
@@ -374,10 +381,16 @@ AS
                                AND hdt.last_paid_date BETWEEN @P_Start_Date AND @P_End_Date)
                                OR (@P_Invoice_Group_Ids IS NOT NULL
 <<<<<<< HEAD
+<<<<<<< HEAD
                                    AND ISNULL(hdt.rownumber, 0) = 1))
       
 ||||||| parent of 2159ba0249... re #3711 Implemented Client Sick time Rule for Employee Count
                                    AND isnull(hdt.rownumber, 0) = 1))
+||||||| parent of 351ab0a1f8... re #3711 Implemented Client Sick time Rule for Employee Count
+                                   AND isnull(hdt.rownumber, 0) = 1))
+=======
+                                   AND ISNULL(hdt.rownumber, 0) = 1))
+>>>>>>> 351ab0a1f8... re #3711 Implemented Client Sick time Rule for Employee Count
 
 =======
                                    AND ISNULL(hdt.rownumber, 0) = 1))
@@ -822,15 +835,15 @@ AS
              eor_employee_id,
              work_start_date,
              work_end_date,
-             isnull(lag(work_end_date)
+             ISNULL(LAG(work_end_date)
                       OVER(
                         PARTITION BY eor_employee_id
                         ORDER BY work_end_date), work_start_date) AS prev_work_end_date,
-             DATEDIFF(DAY, isnull(lag(work_end_date)
+             DATEDIFF(DAY, ISNULL(LAG(work_end_date)
                                     OVER(
                                       PARTITION BY eor_employee_id
                                       ORDER BY work_end_date), work_start_date), work_start_date) AS daysgap,
-             row_number()
+             ROW_NUMBER()
                OVER(
                  PARTITION BY eor_employee_id
                  ORDER BY work_end_date) AS rownum,
@@ -1178,6 +1191,14 @@ AS
              AND Sw.city = ''
 ||||||| parent of 2159ba0249... re #3711 Implemented Client Sick time Rule for Employee Count
                                                             AND sickRule.is_deleted = 0
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule clsRule ON clsRule.sick_time_rule_id = sickRule.rule_id
+                                                                  AND clsRule.client_id = t1.client_id
+                                                                  AND clsRule.is_active = 1
+													 AND clsRule.Is_Deleted = 0
+      WHERE      (t1.number_of_employees <= ISNULL(clsRule.max_employee_count, sickRule.max_employee_count)
+                   OR ISNULL(clsRule.max_employee_count, sickRule.max_employee_count) = 0)
+                 AND (t1.number_of_employees >= ISNULL(clsRule.min_employees_count, sickRule.min_employees_count)
+                       OR ISNULL(clsRule.min_employees_count, sickRule.min_employees_count) = 0)
   END;
 =======
                                                             AND sickRule.is_deleted = 0
