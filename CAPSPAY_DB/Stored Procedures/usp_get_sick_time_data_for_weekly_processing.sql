@@ -102,6 +102,8 @@ AS
                             AND (ps.pay_date BETWEEN format(@P_Start_Date, 'yyyy-MM-dd') AND format(@P_End_Date, 'yyyy-MM-dd')))))
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
+			  --AND ps.Eor_Employee_Id = 1549315
+			  --AND invg.Client_Id = 6581
       UNION ALL
       SELECT     DISTINCT
                  ps.pay_sheet_id,
@@ -116,7 +118,9 @@ AS
       WHERE      ps.invoice_group_id IN (SELECT *
                                          FROM   #tmp_invg_id)
                  AND ps.is_deleted = 0
-                 AND invg.is_sent_to_accounting = 1;
+                 AND invg.is_sent_to_accounting = 1
+			  --AND ps.Eor_Employee_Id = 1549315
+			  --AND invg.Client_Id = 6581;
 
       INSERT INTO #tmp_tch_id
       SELECT DISTINCT
@@ -175,6 +179,7 @@ AS
                    hdata.rule_id,
                    hdata.work_state,
                    hdata.city,
+                   MAX(hdata.last_paid_date) AS last_paid_date,
                    row_number()
                      OVER(
                        PARTITION BY hdata.eor_employee_id, hdata.client_id, hdata.rule_id, hdata.work_state, hdata.city
@@ -202,13 +207,16 @@ AS
             SELECT *
             INTO   #tmp_history_data
             FROM   #tmp_old_data
-            WHERE  1 = (CASE
-                          WHEN @V_Hist_Count > 1
-                               AND rownumber = 2 THEN
-                            1
-                          ELSE
-                            0
-                        END)
+            WHERE  ((1 = (CASE
+                            WHEN @V_Hist_Count > 1
+                                 AND rownumber = 2 THEN
+                              1
+                            ELSE
+                              0
+                          END)
+                     AND @P_Invoice_Group_Ids IS NOT NULL)
+                     OR (@P_Invoice_Group_Ids IS NULL
+                         AND last_paid_date >= @P_Start_Date))
 
             IF NOT EXISTS (SELECT *
                            FROM   #tmp_history_data)
@@ -227,7 +235,7 @@ AS
                                                                                         AND hdata.total_sick_time_availble = pdata.total_sick_time_availble
                                                                                         AND hdata.total_sick_time_taken = pdata.total_sick_time_taken
                                                                                         AND hdata.last_run_date = pdata.last_run_date
-                                                                                        --AND hdata.processed_week_number = pdata.processed_week_number
+                                                                                        AND hdata.processed_week_number = pdata.processed_week_number
                                                                                         AND isnull(pdata.city, '') = isnull(hdata.city, '')
                   WHERE  hdata.is_deleted = 0
               END
@@ -258,6 +266,9 @@ AS
                                                          AND thdata.city = tpdata.city
                    LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_History_Data hdata ON hdata.processeed_history_id = thdata.processeed_history_id
                                                                                        AND hdata.is_deleted = 0
+                                                                                       AND ((@P_Invoice_Group_Ids IS NULL
+                                                                                             AND hdata.last_paid_date <= @P_Start_Date)
+                                                                                             OR @P_Invoice_Group_Ids IS NOT NULL)
 
             SET @V_Row_Count = @@ROWCOUNT
 
@@ -276,7 +287,10 @@ AS
                          JOIN #tmp_old_data hdt ON hdt.processeed_history_id = hdata.processeed_history_id
                          INNER JOIN #tmp_history_data tmp ON tmp.eor_employee_id = hdata.eor_employee_id
                   WHERE  hdata.is_deleted = 0
-                         AND isnull(hdt.rownumber, 0) = 1
+                         AND ((@P_Invoice_Group_Ids IS NULL
+                               AND hdt.last_paid_date BETWEEN @P_Start_Date AND @P_End_Date)
+                               OR (@P_Invoice_Group_Ids IS NOT NULL
+                                   AND isnull(hdt.rownumber, 0) = 1))
 
                   UPDATE wdata
                   SET    wdata.Is_Deleted = 1
