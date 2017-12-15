@@ -33,7 +33,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_weekly_final_data') IS NOT NULL
         DROP TABLE #tmp_weekly_final_data;
 
-      IF isnull(@P_Invoice_Group_Ids, '0') = '0'
+      IF ISNULL(@P_Invoice_Group_Ids, '0') = '0'
           OR @P_Invoice_Group_Ids = ''
         SET @P_Invoice_Group_Ids = NULL
 
@@ -60,7 +60,7 @@ AS
       IF (@P_Invoice_Group_Ids IS NULL
           AND @P_Start_Date IS NOT NULL
           AND @P_End_Date IS NULL)
-          OR (format(@P_End_Date, 'yyyy-MM-dd') < format(@P_Last_Run_Date, 'yyyy-MM-dd'))
+          OR (FORMAT(@P_End_Date, 'yyyy-MM-dd') < FORMAT(@P_Last_Run_Date, 'yyyy-MM-dd'))
         RETURN
 
       CREATE TABLE #tmp_invg_id
@@ -97,13 +97,13 @@ AS
                                                   AND invg.is_deleted = 0
       WHERE      (@P_Invoice_Group_Ids IS NULL
                   AND ((@P_Start_Date IS NULL
-                        AND (ps.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd')))
+                        AND (ps.pay_date BETWEEN FORMAT(GETDATE() - 7, 'yyyy-MM-dd') AND FORMAT(GETDATE(), 'yyyy-MM-dd')))
                         OR (@P_Start_Date IS NOT NULL
-                            AND (ps.pay_date BETWEEN format(@P_Start_Date, 'yyyy-MM-dd') AND format(@P_End_Date, 'yyyy-MM-dd')))))
+                            AND (ps.pay_date BETWEEN FORMAT(@P_Start_Date, 'yyyy-MM-dd') AND FORMAT(@P_End_Date, 'yyyy-MM-dd')))))
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
-			  --AND ps.Eor_Employee_Id = 1549315
-			  --AND invg.Client_Id = 6581
+      --AND ps.Eor_Employee_Id = 1549315
+      --AND invg.Client_Id = 6581
       UNION ALL
       SELECT     DISTINCT
                  ps.pay_sheet_id,
@@ -119,9 +119,9 @@ AS
                                          FROM   #tmp_invg_id)
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
-			  --AND ps.Eor_Employee_Id = 1549315
-			  --AND invg.Client_Id = 6581;
 
+      --AND ps.Eor_Employee_Id = 1549315
+      --AND invg.Client_Id = 6581;
       INSERT INTO #tmp_tch_id
       SELECT DISTINCT
              tch.timecard_header_id,
@@ -180,7 +180,7 @@ AS
                    hdata.work_state,
                    hdata.city,
                    MAX(hdata.last_paid_date) AS last_paid_date,
-                   row_number()
+                   ROW_NUMBER()
                      OVER(
                        PARTITION BY hdata.eor_employee_id, hdata.client_id, hdata.rule_id, hdata.work_state, hdata.city
                        ORDER BY processeed_history_id DESC) AS rowNumber
@@ -191,7 +191,7 @@ AS
                                                 AND pdata.client_id = hdata.client_id
                                                 AND pdata.rule_id = hdata.rule_id
                                                 AND pdata.work_state = hdata.work_state
-                                                AND isnull(pdata.city, '') = isnull(hdata.city, '')
+                                                AND ISNULL(pdata.city, '') = ISNULL(hdata.city, '')
             WHERE  hdata.is_deleted = 0
             GROUP  BY
               hdata.eor_employee_id,
@@ -235,22 +235,21 @@ AS
                                                                                         AND hdata.total_sick_time_availble = pdata.total_sick_time_availble
                                                                                         AND hdata.total_sick_time_taken = pdata.total_sick_time_taken
                                                                                         AND hdata.last_run_date = pdata.last_run_date
-                                                                                        AND hdata.processed_week_number = pdata.processed_week_number
-                                                                                        AND isnull(pdata.city, '') = isnull(hdata.city, '')
+                                                                                        AND ISNULL(pdata.city, '') = ISNULL(hdata.city, '')
                   WHERE  hdata.is_deleted = 0
               END
 
             UPDATE pdata
-            SET    pdata.Total_Worked_Hours = isnull(hdata.total_worked_hours, 0),
-                   pdata.Total_Sick_Time_Availble = isnull(hdata.total_sick_time_availble, 0),
-                   pdata.Total_Sick_Time_Taken = isnull(hdata.total_sick_time_taken, 0),
+            SET    pdata.Total_Worked_Hours = ISNULL(hdata.total_worked_hours, 0),
+                   pdata.Total_Sick_Time_Availble = ISNULL(hdata.total_sick_time_availble, 0),
+                   pdata.Total_Sick_Time_Taken = ISNULL(hdata.total_sick_time_taken, 0),
                    pdata.Last_Worked_Date = hdata.last_worked_date,
                    pdata.Last_Paid_Date = hdata.last_paid_date,
-                   pdata.Last_Run_Date = isnull(hdata.last_run_date, GETDATE()),
-                   pdata.Num_Worked_Days = isnull(hdata.num_worked_days, 0),
-                   pdata.Is_Eligible = isnull(hdata.is_eligible, 0),
-                   pdata.prev_year_sick_time_available = isnull(hdata.prev_year_sick_time_available, 0),
-                   pdata.partial_hours = isnull(hdata.partial_hours, 0),
+                   pdata.Last_Run_Date = ISNULL(hdata.last_run_date, GETDATE()),
+                   pdata.Num_Worked_Days = ISNULL(hdata.num_worked_days, 0),
+                   pdata.Is_Eligible = ISNULL(hdata.is_eligible, 0),
+                   pdata.prev_year_sick_time_available = ISNULL(hdata.prev_year_sick_time_available, 0),
+                   pdata.partial_hours = ISNULL(hdata.partial_hours, 0),
                    is_deleted = (CASE
                                    WHEN hdata.processeed_history_id IS NULL THEN
                                      1
@@ -290,7 +289,7 @@ AS
                          AND ((@P_Invoice_Group_Ids IS NULL
                                AND hdt.last_paid_date BETWEEN @P_Start_Date AND @P_End_Date)
                                OR (@P_Invoice_Group_Ids IS NOT NULL
-                                   AND isnull(hdt.rownumber, 0) = 1))
+                                   AND ISNULL(hdt.rownumber, 0) = 1))
 
                   UPDATE wdata
                   SET    wdata.Is_Deleted = 1
@@ -569,15 +568,15 @@ AS
              eor_employee_id,
              work_start_date,
              work_end_date,
-             isnull(lag(work_end_date)
+             ISNULL(LAG(work_end_date)
                       OVER(
                         PARTITION BY eor_employee_id
                         ORDER BY work_end_date), work_start_date) AS prev_work_end_date,
-             DATEDIFF(DAY, isnull(lag(work_end_date)
+             DATEDIFF(DAY, ISNULL(LAG(work_end_date)
                                     OVER(
                                       PARTITION BY eor_employee_id
                                       ORDER BY work_end_date), work_start_date), work_start_date) AS daysgap,
-             row_number()
+             ROW_NUMBER()
                OVER(
                  PARTITION BY eor_employee_id
                  ORDER BY work_end_date) AS rownum,
@@ -675,7 +674,7 @@ AS
                  tcg.work_start_date,
                  tcg.work_end_date,
                  CASE
-                   WHEN isnull(MAX(tcha.timecard_header_adjustment_id), 0) != 0 THEN
+                   WHEN ISNULL(MAX(tcha.timecard_header_adjustment_id), 0) != 0 THEN
                      (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
                       + 1) * -1
                    ELSE
@@ -704,7 +703,7 @@ AS
                                                             AND sickRule.is_deleted = 0
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
                                                                 AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
-                                                                      OR isnull(zip.city, '') = '')
+                                                                      OR ISNULL(zip.city, '') = '')
       WHERE      sheet.is_deleted = 0
                  AND ig.is_deleted = 0
                  AND tch.is_deleted = 0
@@ -737,7 +736,7 @@ AS
                  t1.pay_date,
                  t2.number_of_employees,
                  COALESCE(t3.numberofworkdays, 0) AS numberOfWorkDays,
-                 isnull(prev.work_start_date, t1.work_start_date) AS first_worked_date,
+                 ISNULL(prev.work_start_date, t1.work_start_date) AS first_worked_date,
                  @V_Week_number AS Processed_Week_Number,
                  t1.total_worked_hours
       INTO       #tmp_weekly_final_data
@@ -784,7 +783,7 @@ AS
                    city) t3 ON t3.client_id = t1.client_id
                                AND t3.eor_employee_id = t1.eor_employee_id
                                AND t1.work_state = t3.work_state
-                               AND isnull(t1.city, '') = isnull(t3.city, '')
+                               AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
       WHERE      ee.is_deleted = 0;
 
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
@@ -817,17 +816,25 @@ AS
                  t1.pay_date,
                  t1.number_of_employees,
                  t1.numberofworkdays,
-                 format(GETDATE(), 'yyyy-MM-dd') AS last_run_date,
+                 FORMAT(GETDATE(), 'yyyy-MM-dd') AS last_run_date,
                  0 AS is_processed,
                  t1.first_worked_date,
                  t1.processed_week_number,
                  t1.total_worked_hours
       FROM       #tmp_weekly_final_data t1
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = t1.work_state
-                                                            AND (isnull(sickRule.city, '') = isnull(t1.city, '')
-                                                                  OR isnull(sickRule.city, '') = '')
+                                                            AND (ISNULL(sickRule.city, '') = ISNULL(t1.city, '')
+                                                                  OR ISNULL(sickRule.city, '') = '')
                                                             AND sickRule.is_active = 1
                                                             AND sickRule.is_deleted = 0
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule clsRule ON clsRule.sick_time_rule_id = sickRule.rule_id
+                                                                  AND clsRule.client_id = t1.client_id
+                                                                  AND clsRule.is_active = 1
+													 AND clsRule.Is_Deleted = 0
+      WHERE      (t1.number_of_employees <= ISNULL(clsRule.max_employee_count, sickRule.max_employee_count)
+                   OR ISNULL(clsRule.max_employee_count, sickRule.max_employee_count) = 0)
+                 AND (t1.number_of_employees >= ISNULL(clsRule.min_employees_count, sickRule.min_employees_count)
+                       OR ISNULL(clsRule.min_employees_count, sickRule.min_employees_count) = 0)
   END;
 
 GO 
