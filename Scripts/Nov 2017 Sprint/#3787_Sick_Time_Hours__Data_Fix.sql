@@ -19,7 +19,8 @@ SELECT ig.Invoice_Group_Id ,
        tcg.Work_End_Date,
 	   ps.Eor_Employee_Id,emp.Eor_Id,
 	   0 AS IsCalculated,
-	   0 AS SickTimeHours
+	   0 AS SickTimeHours,
+	   pt.Is_Sicktime_Accrual
 INTO #tmp
 FROM   CapsPay.Pr_Invoice_Group ig
        INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
@@ -73,3 +74,30 @@ UPDATE tcg
 SET tcg.Sick_Time_Hours=#tmp.Sick_Time_Hours
 FROM CapsPay.Tc_Timecard_Gross tcg
 JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+
+UPDATE tcg
+SET tcg.Sick_Time_Hours=0
+FROM   CapsPay.Pr_Invoice_Group ig
+       INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+                                            AND inv.Is_Deleted = 0
+       INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+                                         AND pb.Is_Deleted = 0
+       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+                                                    AND tch.Is_Deleted = 0
+       INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                 AND tcd.Is_Deleted = 0
+       INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                   AND tcg.Is_Deleted = 0
+                                                   AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+       INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+                                            AND pt.Is_Deleted = 0
+       INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = ISNULL(
+                                                                                                           tcg.Schedule_Occupation_Id ,
+                                                                                                           tcd.Schedule_Occupation_Id
+                                                                                                       )
+       INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                                             AND ps.Is_Deleted = 0
+INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
+	   
+WHERE  pt.Is_Sicktime_Accrual = 0 AND YEAR(ps.Pay_Date)=2017
+       AND ig.Is_Sent_To_Accounting = 1 AND tcg.Sick_Time_Hours!=0
