@@ -474,6 +474,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date))
@@ -511,6 +512,11 @@ AS
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date))
 >>>>>>> fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+||||||| parent of 6d1cc0819a... re #3714 Changes for Client Employee Sick time
+                   WHEN tcg.work_start_date >= sickRule.effective_date
+=======
+                   WHEN tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)
+>>>>>>> 6d1cc0819a... re #3714 Changes for Client Employee Sick time
                         AND (tch.rate_units = 'D'
                               OR tch.rate_units = 'W')
                         AND (tcg.g_hours = 1
@@ -619,6 +625,7 @@ AS
                                                             AND sickRule.city = COALESCE(map.city, '')
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
                                                                 AND csRle.is_deleted = 0
 <<<<<<< HEAD
@@ -649,6 +656,12 @@ AS
                                                                 AND csRle.client_id = cpl.client_id
                                                                 AND csRle.is_active = 1
 >>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of 6d1cc0819a... re #3714 Changes for Client Employee Sick time
+=======
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
+                                                                AND csRle.is_deleted = 0
+                                                                AND csRle.client_id = cpl.client_id
+>>>>>>> 6d1cc0819a... re #3714 Changes for Client Employee Sick time
       WHERE      pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
                  AND tch.timecard_type_id != 5
@@ -680,6 +693,7 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -723,6 +737,11 @@ AS
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date)) THEN
 >>>>>>> fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+||||||| parent of 6d1cc0819a... re #3714 Changes for Client Employee Sick time
+                   WHEN tcg.work_start_date >= sickRule.effective_date THEN
+=======
+                   WHEN tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date) THEN
+>>>>>>> 6d1cc0819a... re #3714 Changes for Client Employee Sick time
                      COALESCE(tcg.sick_time_hours, 0)
                    ELSE
                      0
@@ -782,6 +801,7 @@ AS
                                                             AND sickRule.city = COALESCE(map.city, '')
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
                                                                 AND csRle.is_deleted = 0
                                                                 AND csRle.client_id = cpl.client_id
@@ -812,6 +832,12 @@ AS
                                                                 AND csRle.client_id = cpl.client_id
                                                                 AND csRle.is_active = 1
 >>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of 6d1cc0819a... re #3714 Changes for Client Employee Sick time
+=======
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
+                                                                AND csRle.is_deleted = 0
+                                                                AND csRle.client_id = cpl.client_id
+>>>>>>> 6d1cc0819a... re #3714 Changes for Client Employee Sick time
       WHERE      tch.timecard_type_id = 5
                  AND pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
