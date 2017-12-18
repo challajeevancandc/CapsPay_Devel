@@ -30,6 +30,8 @@
            t1.effective_date AS effectiveDate,
            t1.calc_on AS calculateOn,
            t1.calc_by AS calculateBy,
+           t1.is_head_tax AS isHeadTax,
+           t1.is_allow_eor_opt_out AS isAllowEOROptOut,
            t1.is_flat AS isFlat,
            t1.is_eor_tax AS isEorTax,
            t1.is_billing_tax AS isBillingTax,

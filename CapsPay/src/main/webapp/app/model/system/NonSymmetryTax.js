@@ -41,6 +41,12 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 		name : 'isAllEmployeeTypesExceptCorporation',
 		type : 'int'
 	}, {
+		name : 'isHeadTax',
+		type : 'int'
+	}, {
+		name : 'isAllowEOROptOut',
+		type : 'int'
+	}, {
 		name : 'employeeTypeId',
 		type : 'int'
 	}, {
@@ -51,9 +57,7 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 		type : 'string'
 	}, {
 		name : 'effectiveDate',
-		type : 'string'/*
-						 * , convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat()); }
-						 */
+		type : 'string'
 	}, {
 		name : 'calculateOn',
 		type : 'string'

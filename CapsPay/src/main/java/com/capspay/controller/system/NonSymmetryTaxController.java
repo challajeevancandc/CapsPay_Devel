@@ -39,7 +39,6 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 		List<NonSymmetryTaxDto> nonSymmetryTaxDtoList = new ArrayList<NonSymmetryTaxDto>();
 		try {
 			nonSymmetryTaxDtoList = this.nonSymmetryTaxService.getNonSymmetryTaxList();
-
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
