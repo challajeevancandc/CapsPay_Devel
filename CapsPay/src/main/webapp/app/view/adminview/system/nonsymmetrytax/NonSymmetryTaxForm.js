@@ -175,22 +175,55 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						}
 					}]
 				}, {
-					xtype : 'checkbox',
-					labelWidth : 150,
-					inputValue : 1,
-					uncheckedValue : 0,
-					margin : '5 0 0 0',
-					fieldLabel : 'Replace Other Local Tax',
-					name : 'isReplaceOtherLocalTax'
+					xtype : 'container',
+					margin : '5 0 5 0',
+					layout : {
+						type : 'hbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'checkbox',
+						labelWidth : 150,
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '5 0 0 0',
+						width : 240,
+						fieldLabel : 'Replace Other Local Tax',
+						name : 'isReplaceOtherLocalTax'
+					}, {
+						xtype : 'checkbox',
+						labelWidth : 150,
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '5 0 0 20',
+						fieldLabel : 'Head Tax',
+						name : 'isHeadTax'
+					}]
 				}, {
-					xtype : 'checkbox',
-					labelWidth : 150,
-					inputValue : 1,
-					uncheckedValue : 0,
-					margin : '5 0 0 0',
-					flex : 1,
-					fieldLabel : 'Is Client List Exempt',
-					name : 'isExcludeClient'
+					xtype : 'container',
+					margin : '5 0 5 0',
+					layout : {
+						type : 'hbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'checkbox',
+						labelWidth : 150,
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '5 0 0 0',
+						width : 240,
+						fieldLabel : 'Is Client List Exempt',
+						name : 'isExcludeClient'
+					}, {
+						xtype : 'checkbox',
+						labelWidth : 150,
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '5 0 0 20',
+						fieldLabel : 'Allow EOR Opt Out',
+						name : 'isAllowEOROptOut'
+					}]
 				}]
 			}]
 		}, {

@@ -40,6 +40,12 @@ public class NonSymmetryTax implements Serializable {
 	@Column(name = "Calc_By")
 	private String calculateBy;
 
+	@Column(name = "Is_Head_Tax")
+	private Integer isHeadTax;
+
+	@Column(name = "Is_Allow_EOR_Opt_Out")
+	private Integer isAllowEOROptOut;
+	
 	@Column(name = "Is_Flat")
 	private Integer isFlat;
 
@@ -193,6 +199,22 @@ public class NonSymmetryTax implements Serializable {
 
 	public void setCalculateBy(String calculateBy) {
 		this.calculateBy = calculateBy;
+	}
+
+	public Integer getIsHeadTax() {
+		return isHeadTax;
+	}
+
+	public void setIsHeadTax(Integer isHeadTax) {
+		this.isHeadTax = isHeadTax;
+	}
+
+	public Integer getIsAllowEOROptOut() {
+		return isAllowEOROptOut;
+	}
+
+	public void setIsAllowEOROptOut(Integer isAllowEOROptOut) {
+		this.isAllowEOROptOut = isAllowEOROptOut;
 	}
 
 	public Integer getIsFlat() {

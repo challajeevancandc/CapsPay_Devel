@@ -77,6 +77,18 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			width : 200,
 			filterField : true
 		}, {
+			text : 'Head Tax',
+			dataIndex : 'isHeadTax',
+			hidden : true,
+			width : 80,
+			filterField : true
+		}, {
+			text : 'Allow EOR Opt Out',
+			dataIndex : 'isAllowEOROptOut',
+			hidden : true,
+			width : 120,
+			filterField : true
+		}, {
 			text : 'Is Flat',
 			dataIndex : 'isFlat',
 			hidden : true,

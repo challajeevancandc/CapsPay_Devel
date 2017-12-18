@@ -19,6 +19,8 @@ public class NonSymmetryTaxDto implements Serializable {
 	private String effectiveDate;
 	private String calculateOn;
 	private String calculateBy;
+	private Integer isHeadTax;
+	private Integer isAllowEOROptOut;
 	private Integer isFlat;
 	private Integer isEorTax;
 	private Integer isBillingTax;
@@ -146,6 +148,22 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	public void setCalculateBy(String calculateBy) {
 		this.calculateBy = calculateBy;
+	}
+
+	public Integer getIsHeadTax() {
+		return isHeadTax;
+	}
+
+	public void setIsHeadTax(Integer isHeadTax) {
+		this.isHeadTax = isHeadTax;
+	}
+
+	public Integer getIsAllowEOROptOut() {
+		return isAllowEOROptOut;
+	}
+
+	public void setIsAllowEOROptOut(Integer isAllowEOROptOut) {
+		this.isAllowEOROptOut = isAllowEOROptOut;
 	}
 
 	public Integer getIsFlat() {
