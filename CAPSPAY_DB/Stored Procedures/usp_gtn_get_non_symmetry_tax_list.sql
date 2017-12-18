@@ -83,7 +83,9 @@ AS
                           ISNULL(st.state_num, '00') AS stateCode,
                           ISNULL(loc.geocode, '99-999-999999') AS geocode,
                           ISNULL(loc.city, '') AS city,
-                          ISNULL(loc.zip, '') AS zip
+                          ISNULL(loc.zip, '') AS zip,
+						  tax.Is_Head_Tax AS isHeadTax,
+						  tax.Is_Allow_EOR_Opt_Out AS isAllowEorOptOut
           FROM            Capspay.Pr_Tax_Non_Symmetry tax
           INNER JOIN      Capspay.Pr_Tax_Type tax_type ON tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_deleted = 0
