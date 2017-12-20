@@ -12,6 +12,15 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
+	onDeleteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('sickTimeAccrualRulesForm');
+		me.currentGrid = me.lookupReference('sickTimeAccrualRulesGrid');
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
+
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// getting value
@@ -21,26 +30,11 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		var formValues = sickTimeAccrualForm.getValues();
 		formValues.ruleName = copyRuleName;
 		formValues.sickTimeAccrualRuleId = null;
-		formValues.balanceCarryOverCap = me.lookupReference('balanceCarryOverCapField').getValue();
 		// code to copy record
 		if (me.lookupReference('sickTimeAccrualRulesForm').isValid()) {
 			me.showConfirmation('Confirm that you want to copy this row to "' + copyRuleName + '"?', 'Confirm', Helper.DUPLICATE_OPERATION, me.lookupReference('sickTimeAccrualRulesGrid'), sickTimeAccrualForm, formValues);
 		}
 
-	},
-	
-	// overriding save functionality
-	onSaveBtnClick : function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('sickTimeAccrualRulesForm');
-		me.currentGrid = me.lookupReference('sickTimeAccrualRulesGrid');
-		var formFieldValues = me.currentForm.getValues();
-		formFieldValues.balanceCarryOverCap = me.lookupReference('balanceCarryOverCapField').getValue();
-		if (formFieldValues.sickTimeAccrualRuleId != null && formFieldValues.sickTimeAccrualRuleId != '') { // update the record
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-		} else { // new record saving
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
-		}
 	}
 
 });

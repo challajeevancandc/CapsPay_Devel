@@ -2,7 +2,6 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 public class SickTimeAccrualRulesDto implements Serializable {
 
@@ -24,18 +23,12 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private Integer isBalanceCarryOver;
 	private Integer isPayout;
 	private Integer isCarryOnRehire;
-	private Integer rehiredDays;
+	private Integer rehiredMonths;
 	private Integer waitPeriodDays;
 	private Integer ruleOrder;
 	private Integer isActive;
 	private Integer deleted = 0;
 	private Integer updateUser;
-	private Integer isShowOnCheckStub;
-	private Integer balanceCarryOverCap;
-	private Integer availableBalanceCap;
-	private Date updateDatetime;
-	private Integer updateCount;
-	private String userId;
 
 	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
@@ -166,12 +159,12 @@ public class SickTimeAccrualRulesDto implements Serializable {
 		this.isCarryOnRehire = isCarryOnRehire;
 	}
 
-	public Integer getRehiredDays() {
-		return rehiredDays;
+	public Integer getRehiredMonths() {
+		return rehiredMonths;
 	}
 
-	public void setRehiredDays(Integer rehiredDays) {
-		this.rehiredDays = rehiredDays;
+	public void setRehiredMonths(Integer rehiredMonths) {
+		this.rehiredMonths = rehiredMonths;
 	}
 
 	public Integer getWaitPeriodDays() {
@@ -212,54 +205,6 @@ public class SickTimeAccrualRulesDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public Integer getIsShowOnCheckStub() {
-		return isShowOnCheckStub;
-	}
-
-	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
-		this.isShowOnCheckStub = isShowOnCheckStub;
-	}
-
-	public Integer getBalanceCarryOverCap() {
-		return balanceCarryOverCap;
-	}
-
-	public void setBalanceCarryOverCap(Integer balanceCarryOverCap) {
-		this.balanceCarryOverCap = balanceCarryOverCap;
-	}
-
-	public Integer getAvailableBalanceCap() {
-		return availableBalanceCap;
-	}
-
-	public void setAvailableBalanceCap(Integer availableBalanceCap) {
-		this.availableBalanceCap = availableBalanceCap;
-	}
-
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
-	}
-
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
-	}
-
-	public String getUserId() {
-		return userId;
-	}
-
-	public void setUserId(String userId) {
-		this.userId = userId;
 	}
 
 }

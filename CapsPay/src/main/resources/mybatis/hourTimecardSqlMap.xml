@@ -576,10 +576,6 @@
      <update id="updatePayCodes" parameterType="java.util.Map">
      	EXEC CapsPay.usp_htg_update_gross_line_pay_type_flags #{timecardHeaderId}, #{batchId};
      </update>
-     
-     <update id="updateSickTimeHours" parameterType="java.lang.Long">
-     	EXEC CapsPay.usp_update_sick_time_hours #{timecardHeaderId};
-     </update>
     
      <update id="updatePayCodesForFringes" parameterType="java.util.Map">
      	EXEC CapsPay.usp_htg_update_fringes_pay_type_flags #{timecardHeaderId}, #{batchId};
