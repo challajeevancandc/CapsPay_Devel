@@ -26,6 +26,7 @@ import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
+import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
@@ -39,6 +40,7 @@ import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeGarnishment;
+import com.capspay.model.eor.EorEmployeeHeadTaxOptOut;
 import com.capspay.model.eor.EorEmployeeI9;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
@@ -530,6 +532,19 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("bankAccount", bankAccount);
 	    return sessionTemplate.selectOne("eorEmployeeSqlMap.checkBankAccountExistOrNot", params);
 	}
+	
+	@Override
+    public List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeHeadTaxOptOutList");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeHeadTaxOptOutList", eorEmployeeId);
+    }
+	
+	@Override
+    public EorEmployeeHeadTaxOptOut saveOrUpdateEorEmployeeHeadTaxOptOut(EorEmployeeHeadTaxOptOut eorEmployeeHeadTaxOptOut) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeHeadTaxOptOut");
+		eorEmployeeHeadTaxOptOut = entityManager.merge(eorEmployeeHeadTaxOptOut);
+		return eorEmployeeHeadTaxOptOut;
+    }
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

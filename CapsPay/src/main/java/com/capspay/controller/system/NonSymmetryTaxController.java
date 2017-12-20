@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.HeadTaxComboDto;
 import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.service.system.NonSymmetryTaxService;
@@ -74,6 +75,18 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 		}
 	}
 
+	@RequestMapping(value = "/nonSymmetryTaxController/getHeadTaxComboList", method = RequestMethod.GET)
+    @ResponseBody
+	public List<HeadTaxComboDto> getHeadTaxComboList() throws Exception {
+		logger.info("NonSymmetryTaxController -> getHeadTaxComboList");
+		try {
+			List<HeadTaxComboDto> nonSymmetryTaxComboDto = nonSymmetryTaxService.getHeadTaxComboList();
+			return nonSymmetryTaxComboDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	public void setNonSymmetryTaxService(NonSymmetryTaxService nonSymmetryTaxService) {
 		this.nonSymmetryTaxService = nonSymmetryTaxService;
 	}

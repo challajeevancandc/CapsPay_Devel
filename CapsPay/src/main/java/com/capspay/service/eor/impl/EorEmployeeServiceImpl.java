@@ -33,6 +33,7 @@ import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
+import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
@@ -46,6 +47,7 @@ import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeGarnishment;
+import com.capspay.model.eor.EorEmployeeHeadTaxOptOut;
 import com.capspay.model.eor.EorEmployeeI9;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
@@ -1214,6 +1216,53 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			lastName = lastName != null ? lastName + "%" : "%";
 			ssn = ssn != null ? ssn + "%" : "%";
 			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, ssn, eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeHeadTaxOptOutList");
+		try {
+			return this.eorEmployeeDao.getEorEmployeeHeadTaxOptOutList(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public EorEmployeeHeadTaxOptOutDto saveOrUpdateEorEmployeeHeadTaxOptOut(EorEmployeeHeadTaxOptOutDto eorEmployeeHeadTaxOptOutDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeHeadTaxOptOut");
+		try {
+			EorEmployeeHeadTaxOptOut eorEmployeeHeadTaxOptOut = new EorEmployeeHeadTaxOptOut();
+			// check for Concurrency Control
+			if (eorEmployeeHeadTaxOptOutDto.getEorEmployeeHeadTaxOptOutId() != null && eorEmployeeHeadTaxOptOutDto.getEorEmployeeHeadTaxOptOutId() > 0) {
+				eorEmployeeHeadTaxOptOut = getEntityById(EorEmployeeHeadTaxOptOut.class, eorEmployeeHeadTaxOptOutDto.getEorEmployeeHeadTaxOptOutId());
+				checkConcurrencyControl(eorEmployeeHeadTaxOptOut.getUpdateCount(), eorEmployeeHeadTaxOptOutDto.getUpdateCount());
+			}
+			if (eorEmployeeHeadTaxOptOutDto.getNonSymmetryTaxId() == null || eorEmployeeHeadTaxOptOutDto.getNonSymmetryTaxId() == 0) {
+				eorEmployeeHeadTaxOptOutDto.setNonSymmetryTaxId(null);
+			}
+			BeanUtils.copyProperties(eorEmployeeHeadTaxOptOutDto, eorEmployeeHeadTaxOptOut);
+			Date date = new Date();
+			DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+            String effectiveDate = dateFormat.format(date);
+			if (eorEmployeeHeadTaxOptOut.getEorEmployeeHeadTaxOptOutId() == null || eorEmployeeHeadTaxOptOut.getEorEmployeeHeadTaxOptOutId() <= 0) {
+				eorEmployeeHeadTaxOptOut.setEorEmployeeHeadTaxOptOutId(null);
+				eorEmployeeHeadTaxOptOut.setUpdateCount(0);
+				eorEmployeeHeadTaxOptOut.setDeleted(0);
+				eorEmployeeHeadTaxOptOut.setEffectiveDate(effectiveDate);
+				eorEmployeeHeadTaxOptOut.setCreateDatetime(new Date());
+			} else {
+				eorEmployeeHeadTaxOptOut.setUpdateCount(eorEmployeeHeadTaxOptOutDto.getUpdateCount() + 1);
+			}
+			eorEmployeeHeadTaxOptOut.setUpdateDatetime(new Date());
+			eorEmployeeHeadTaxOptOut = this.eorEmployeeDao.saveOrUpdateEorEmployeeHeadTaxOptOut(eorEmployeeHeadTaxOptOut);
+			BeanUtils.copyProperties(eorEmployeeHeadTaxOptOut, eorEmployeeHeadTaxOptOutDto);
+			return eorEmployeeHeadTaxOptOutDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

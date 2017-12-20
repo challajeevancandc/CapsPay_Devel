@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.NonSymmetryTaxDao;
+import com.capspay.dto.combo.HeadTaxComboDto;
 import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.model.system.NonSymmetryTax;
@@ -89,6 +90,12 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
 		return nonSymmetryTaxEmployeeType;
 	}
 
+	@Override
+    public List<HeadTaxComboDto> getHeadTaxComboList() {
+		logger.info("NonSymmetryTaxDaoImpl -> getHeadTaxComboList");
+		return sessionTemplate.selectList("nonSymmetryTaxSqlMap.getHeadTaxComboList");
+    }
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
