@@ -866,21 +866,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var workEndDate = me.lookupReference('workEndDateField').getValue();
 		var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 		var payUnitsField = me.lookupReference('payUnitsField');
+		
 		if ((jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && jobDescription.indexOf("NON EXEMPT") < 0) || Helper.getEorId() == '3') {
-			if (parseFloat(payUnitsField.getValue()) == 1.00) {
+			if (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) > 0 && parseFloat(payUnitsField.getValue()) == 1.00) {
 				return 8 * (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) + 1);
-			} else if (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) > 0) {
+			} else if (parseFloat(payUnitsField.getValue()) <= 1.00) {
 				return parseFloat(payUnitsField.getValue()) * 8;
 			} else {
 				return parseFloat(payUnitsField.getValue());
 			}
 		}
 
-		if (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) > 0 && parseFloat(payUnitsField.getValue()) == 1.00) {
-			return 8 * (me.daysBetween(new Date(workStartDate), new Date(workEndDate)) + 1);
-		}
 		return parseFloat(payUnitsField.getValue());
 	},
+	
 	daysBetween : function(date1, date2) {
 		// The number of milliseconds in one day
 		var ONE_DAY = 1000 * 60 * 60 * 24;
@@ -1230,6 +1229,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
 		var regExp = /^(0[1-9]|1[012])[- \/\.](0[1-9]|[12][0-9]|3[01])[- \/\.](19|20)\d\d+$/;
+		var jobDescription = me.lookupReference('jobTitleCombo').getRawValue();
 		if (Ext.isEmpty(me.lookupReference('workStartDateField')) || me.lookupReference('workStartDateField').getRawValue().length != 10 || !regExp.test(me.lookupReference('workStartDateField').getRawValue())) {
 			Helper.showMessage("Error", "Work Start Date must be Valid!", null, Ext.MessageBox.ERROR);
 			me.lookupReference('workStartDateField').focus();
@@ -1248,6 +1248,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (me.lookupReference('payTypeIdTxtField').getValue() == null || me.lookupReference('payTypeIdTxtField').getValue() < 1) {
 			Helper.showMessage("Error", "Pay Type must be a valid pay type!", null, Ext.MessageBox.ERROR);
 			me.lookupReference('payTypeTxtField').focus();
+			return false;
+		}
+		if (jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && me.lookupReference('payUnitsField').getValue() > 8) {
+			Helper.showMessage("Error", "Pay Units cannot be greater than 8", null, Ext.MessageBox.ERROR);
+			me.lookupReference('payUnitsField').focus();
 			return false;
 		}
 		
