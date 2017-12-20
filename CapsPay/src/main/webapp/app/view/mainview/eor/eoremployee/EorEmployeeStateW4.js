@@ -84,9 +84,135 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 			autoHeight : true,
 			autoDestroy : true,
 			reference : 'fieldSetStateW4Param'
+		}, {
+			xtype : 'fieldset',
+			title : 'Head Tax Opt Out',
+			maxWidth : 700,
+			margin : '0 5 0 5',
+			padding : '0 10',
+			items : [{
+				xtype : 'grid',
+				reference : 'eorEmployeeHeadTaxOptOutGrid',
+				modelName : 'CapsPay.model.eor.EorEmployeeHeadTaxOptOut',
+				width : '100%',
+				height : 100,
+				border : true,
+				autoScroll : true,
+				columns : [{
+					text : 'Head Tax',
+					dataIndex : 'taxTypeDescription',
+					minWidth : 150
+				}, {
+					text : 'Effective Date',
+					dataIndex : 'effectiveDate',
+					minWidth : 100
+				}, {
+					text : 'Notes',
+					dataIndex : 'notes',
+					flex : 1,
+					minWidth : 350,
+					cellWrap : true
+				}],
+				bind : {
+					store : '{eorEmployeeHeadTaxOptOutList}'
+				},
+				flex : 1,
+				split : true,
+				listeners : {
+					itemclick : 'onEorEmployeeHeadTaxOptOutSelection'
+				}
+			}, {
+				xtype : 'form',
+				border : false,
+				reference : 'eorEmployeeHeadTaxOptOutForm',
+				url : 'eorEmployeeController/saveOrUpdateEorEmployeeHeadTaxOptOut',
+				items : [{
+					xtype : 'fieldcontainer',
+					margin : '10 0',
+					layout : {
+						type : 'hbox',
+						pack : 'center'
+					},
+					items : [{
+						xtype : 'button',
+						text : 'Add / Update',
+						reference : 'addEorEmployeeHeadTaxOptOut',
+						handler : 'onAddUpdateEorEmployeeHeadTaxOptOutBtnClick'
+					}, {
+						xtype : 'button',
+						text : 'Clear',
+						margin : '0 0 0 10',
+						reference : 'clearEorEmployeeHeadTaxOptOut',
+						handler : 'onClearEorEmployeeHeadTaxOptOutBtnClick'
+					}, {
+						xtype : 'button',
+						text : 'Delete',
+						margin : '0 0 0 10',
+						disabled : true,
+						reference : 'deleteEorEmployeeHeadTaxOptOut',
+						handler : 'onDeleteEorEmployeeHeadTaxOptOutBtnClick'
+					}]
+				}, {
+					xtype : 'hiddenfield',
+					fieldLabel : 'Eor Employee HeadTax Opt Out Id',
+					name : 'eorEmployeeHeadTaxOptOutId',
+					width : '80%'
+				}, {
+					xtype : 'hiddenfield',
+					fieldLabel : 'Update Count',
+					name : 'updateCount',
+					width : '80%'
+				}, {
+					xtype : 'hiddenfield',
+					fieldLabel : 'Effective Date',
+					name : 'effectiveDate',
+					width : '80%'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Head Tax',
+					labelWidth : 80,
+					valueField : 'nonSymmetryTaxId',
+					displayField : 'taxTypeDescription',
+					queryMode : 'local',
+					forceSelection : true,
+					width : '50%',
+					maxWidth : 300,
+					bind : {
+						store : '{headTaxComboList}'
+					},
+					listConfig : {
+						minWidth : 200
+					},
+					allowBlank : false,
+					reference : 'headTaxCmb',
+					name : 'nonSymmetryTaxId'
+				}, {
+					xtype : 'customtextarea',
+					fieldLabel : 'Notes',
+					labelWidth : 80,
+					minWidth : 300,
+					maxWidth : 300,
+					height : '20',
+					name : 'notes'
+				}, {
+					xtype : 'container',
+					layout : 'hbox',
+					padding : 5,
+					items : [{
+						xtype : 'displayfield',
+						fieldLabel : 'Updated Userid',
+						name : 'userId'
+					}, {
+						xtype : 'tbspacer',
+						width : 90
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Update Date',
+						name : 'updateDatetime'
+					}]
+				}]
+			}]
 		}]
-	}
-
-	]
-
+	}]
 });

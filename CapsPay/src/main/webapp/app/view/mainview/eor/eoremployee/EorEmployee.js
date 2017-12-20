@@ -244,9 +244,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		listeners : {
 			tabchange : 'onTabChange'
 		}
-	}
-
-	],
+	}],
 	listeners : {
 		afterrender : 'onEorEmployeeDataRender'
 	}

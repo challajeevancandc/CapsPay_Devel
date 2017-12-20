@@ -67,6 +67,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.loadEorEmployeeGarnishmentNoteTabList();
 					} else if (tabReference == "stateW4Tab") {
 						me.loadEorEmployeeStateW4TabList();
+						me.loadEorEmployeeHeadTaxOptOutList();
 					} else if (tabReference == "eorEmployeeTrustFundTab") {
 						me.loadEorEmployeeTrustFundTabList();
 						me.loadEorEmployeeMinorTrustFundNoteTabList();
@@ -432,6 +433,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			tbEorEmployeeTab.hide();
 			me.lookupReference('addEorEmployeeW4State').disable();
 			me.lookupReference('deleteEorEmployeeW4State').disable();
+			me.lookupReference('addEorEmployeeHeadTaxOptOut').disable();	
 		}
 		if (Permission.isUserAuthorized('EorEmployee_RO', null) && !Permission.isUserAuthorized('EorEmployeeNotePrivs_RW', null)) {
 			me.lookupReference('addEorEmployeeDataNote').disable();
@@ -5488,5 +5490,66 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		// pass parent controller to pop up window
 		agentSearchViewController.parentViewController = me;
+	},
+	
+	/* Head Tax Opt Out Starts */
+	loadEorEmployeeHeadTaxOptOutList : function() {
+		var me = this;
+		me.getStore('eorEmployeeHeadTaxOptOutList').removeAll();
+		me.lookupReference('eorEmployeeHeadTaxOptOutForm').reset();
+		var eorEmployeeHeadTaxOptOutStore = me.getStore('eorEmployeeHeadTaxOptOutList');
+		me.getStore('headTaxComboList').load(); //To load Head Tax Combo
+		var eorEmployeeId = me.lookupReference('eorEmployeeId');
+		if (eorEmployeeId.getValue()) {
+			eorEmployeeHeadTaxOptOutStore.getProxy().setExtraParams({
+				'eorEmployeeId' : eorEmployeeId.getValue()
+			});
+			eorEmployeeHeadTaxOptOutStore.load();
+		}
+	},
+	onEorEmployeeHeadTaxOptOutSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			// Getting the current form object
+			me.currentForm = me.lookupReference('eorEmployeeHeadTaxOptOutForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			if (Permission.isUserAuthorized('EorEmployee', null)) {
+				me.lookupReference('deleteEorEmployeeHeadTaxOptOut').enable();
+			}
+		}
+	},
+	onAddUpdateEorEmployeeHeadTaxOptOutBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeHeadTaxOptOutForm');
+		me.currentGrid = me.lookupReference('eorEmployeeHeadTaxOptOutGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.taxTypeDescription = me.lookupReference('headTaxCmb').getRawValue();
+		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
+		formFieldValues.userId = Helper.getLoginData().userId;
+		if (me.currentForm.isValid()) {
+			// update the record
+			if (formFieldValues.eorEmployeeHeadTaxOptOutId != null && formFieldValues.eorEmployeeHeadTaxOptOutId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+			}
+			me.lookupReference('deleteEorEmployeeHeadTaxOptOut').setDisabled(true);
+		}
+	},
+	onClearEorEmployeeHeadTaxOptOutBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('eorEmployeeHeadTaxOptOutForm').reset();
+		me.lookupReference('deleteEorEmployeeHeadTaxOptOut').disable();
+		me.lookupReference('eorEmployeeHeadTaxOptOutGrid').getSelectionModel().deselectAll();
+	},
+	onDeleteEorEmployeeHeadTaxOptOutBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeHeadTaxOptOutForm');
+		me.currentGrid = me.lookupReference('eorEmployeeHeadTaxOptOutGrid');
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	}
+	/* Head Tax Opt Out ends */
 });

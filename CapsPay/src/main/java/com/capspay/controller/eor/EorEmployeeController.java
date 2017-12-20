@@ -25,6 +25,7 @@ import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
+import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
@@ -378,6 +379,30 @@ public class EorEmployeeController extends ErrorHandlingController {
 		try {
 			EorEmployeeI9Dto eorEmployeeI9Dto = eorEmployeeService.getEmployeeI9List(eorEmployeeId);
 			return eorEmployeeI9Dto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeHeadTaxOptOutList", method = RequestMethod.GET)
+    @ResponseBody
+	public List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeHeadTaxOptOutList");
+		try {
+			List<EorEmployeeHeadTaxOptOutDto> eorEmployeeHeadTaxOptOutDtoList = eorEmployeeService.getEorEmployeeHeadTaxOptOutList(eorEmployeeId);
+			return eorEmployeeHeadTaxOptOutDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
+    @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeHeadTaxOptOut", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    EorEmployeeHeadTaxOptOutDto saveOrUpdateEorEmployeeHeadTaxOptOut(@RequestBody EorEmployeeHeadTaxOptOutDto eorEmployeeHeadTaxOptOutDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeHeadTaxOptOut");
+			eorEmployeeHeadTaxOptOutDto = this.eorEmployeeService.saveOrUpdateEorEmployeeHeadTaxOptOut(eorEmployeeHeadTaxOptOutDto);
+			return eorEmployeeHeadTaxOptOutDto;
 		} catch (Exception e) {
 			throw e;
 		}

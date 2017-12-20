@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.NonSymmetryTaxDao;
+import com.capspay.dto.combo.HeadTaxComboDto;
 import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.dto.system.NonSymmetryTaxEmployeeTypeDto;
@@ -141,6 +142,17 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 
 	}
 
+	@Override
+	public List<HeadTaxComboDto> getHeadTaxComboList() throws Exception {
+		logger.info("NonSymmetryTaxServiceImpl -> getHeadTaxComboList");
+		try {
+			return nonSymmetryTaxDao.getHeadTaxComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setNonSymmetryTaxDao(NonSymmetryTaxDao nonSymmetryTaxDao) {
 		this.nonSymmetryTaxDao = nonSymmetryTaxDao;
 	}

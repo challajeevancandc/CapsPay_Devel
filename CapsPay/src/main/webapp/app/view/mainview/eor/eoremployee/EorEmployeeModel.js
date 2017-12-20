@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.common.EmployeeType', 'CapsPay.model.eor.EorEmployeeData', 'CapsPay.model.eor.EorEmployeeClientRehire', 'CapsPay.model.eor.EorEmployeeDeduction', 'CapsPay.model.eor.EorEmployeeDeductionUnion', 'CapsPay.model.setup.DeductionType', 'CapsPay.model.client.ClientTKCombo',
 			'CapsPay.model.eor.EorEmployeeDirectDeposit', 'CapsPay.model.eor.GarnishmentType', 'CapsPay.model.eor.EorEmployeeI9', 'CapsPay.model.eor.EorEmployeeGarnishment', 'CapsPay.model.eor.EorEmployeeMinorTrustFund', 'CapsPay.model.eor.MinorTrustFund',
-			'CapsPay.model.eor.EorEmployeeCorporation', 'CapsPay.model.eor.EorEmployeeCorporationState'],
+			'CapsPay.model.eor.EorEmployeeCorporation', 'CapsPay.model.eor.EorEmployeeCorporationState', 'CapsPay.model.eor.EorEmployeeHeadTaxOptOut'],
 	alias : 'viewmodel.eor-eoremployee-viewmodel',
 	stores : {
 		// for Employee Search Combo
@@ -118,9 +118,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"genderId" : "F",
 				"genderName" : "Female"
-			}
-			// ...
-			]
+			}]
 		},
 		// For Employee Citizen Status Combo List
 		employeeCitizenStatusList : {
@@ -137,9 +135,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"citizenId" : "N",
 				"citizenDes" : "Non-citizen"
-			}
-			// ...
-			]
+			}]
 		},
 		// For Employee Ethnicity Combo List
 		employeeEthnicityList : {
@@ -165,9 +161,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"idEthnicity" : "M",
 				"valueEthnicity" : "Two or  More Races"
-			}
-			// ...
-			]
+			}]
 		},
 		// For Employee Status Combo List
 		employeeStatusList : {
@@ -184,9 +178,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"statusId" : "T",
 				"statusDescription" : "Terminated"
-			}
-			// ...
-			]
+			}]
 		},
 		// For Filing Status Combo List
 		filingStatusList : {
@@ -203,9 +195,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"filingStatus" : "4",
 				"filingStatusDesc" : "Non-resident Alien"
-			}
-			// ...
-			]
+			}]
 		},
 
 		// For Country combo list
@@ -526,10 +516,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"state" : "YT",
 				"iso" : "CA",
 				"name" : "YUKON"
-			}
-
-			// ...
-			]
+			}]
 		},
 
 		stateComboMailingList : {
@@ -824,10 +811,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"state" : "YT",
 				"iso" : "CA",
 				"name" : "YUKON"
-			}
-
-			// ...
-			]
+			}]
 		},
 		// Eor Employee Data Tab ends
 
@@ -954,9 +938,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"inactive" : "FULLYRECOUPED",
 				"inactiveDescription" : "Fully Recouped"
-			}
-			// ...
-			]
+			}]
 		},
 		// for When to deduct Combo list
 		deductionWhentoDeductList : {
@@ -967,9 +949,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"whentoDeduct" : "AP",
 				"whentoDeductDesc" : "Per Work Period"
-			}
-			// ...
-			]
+			}]
 		},
 		// for Calculate On Combo list
 		deductionCalcOnList : {
@@ -1001,9 +981,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"calcOnValue" : "F",
 				"calcOnDescription" : "Flat"
-			}
-			// ...
-			]
+			}]
 		},
 
 		// for Calc By Combo list
@@ -1015,9 +993,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"calcByValue" : "F",
 				"calcByDescription" : "Flat"
-			}
-			// ...
-			]
+			}]
 		},
 		// Eor Deduction Tab ends
 
@@ -1063,9 +1039,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"statusId" : "0",
 				"corpStatus" : "Inactive"
-			}
-			// ...
-			]
+			}]
 		},
 		// For Employee Corp State Status Combo List
 		employeeCorpStateStatusList : {
@@ -1082,9 +1056,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"statusId" : "ETC",
 				"corpStateStatus" : "Inactive"
-			}
-			// ...
-			]
+			}]
 		},
 		eorEmployeeCorpStateList : {
 			model : 'CapsPay.model.eor.EorEmployeeCorporationState',
@@ -1403,10 +1375,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"state" : "YT",
 				"iso" : "CA",
 				"name" : "YUKON"
-			}
-
-			// ...
-			]
+			}]
 		},
 		/* Garnishments tab Starts */
 		eorEmployeeGarnishmentListTab : {
@@ -1492,9 +1461,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"garnishType" : "SPOUSAL_SUPPORT",
 				"garnishTypeDesc" : "Spousal Support"
-			}
-			// ...
-			]
+			}]
 		},
 		// For Garnishment Inactive Reason Combo List
 		garnishmentInactiveReasonList : {
@@ -1511,9 +1478,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"inactive" : "BANKRUPTCY",
 				"inactiveDescription" : "Bankruptcy Order received"
-			}
-			// ...
-			]
+			}]
 		},
 		// For Garnishment Pay Cycle Combo List
 		garnishmentPayCycleList : {
@@ -1542,8 +1507,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"payFrequencyId" : "A",
 				"payFrequencyValue" : "Annual"
-			}
-			]
+			}]
 		},
 
 		// for Account type Combo list
@@ -1555,9 +1519,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"accType" : "S",
 				"accTypeDesc" : "SAVINGS"
-			}
-			// ...
-			]
+			}]
 		},
 
 		stateW4ComboList : {
@@ -1579,6 +1541,42 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
+		
+		/* Head Tax Opt Out store Starts */
+		headTaxComboList : {
+			fields : [{
+				name : 'nonSymmetryTaxId',
+				type : 'int'
+			}, {
+				name : 'taxTypeDescription',
+				type : 'string'
+			}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'nonSymmetryTaxController/getHeadTaxComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		eorEmployeeHeadTaxOptOutList : {
+			model : 'CapsPay.model.eor.EorEmployeeHeadTaxOptOut',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeHeadTaxOptOutList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		/* Head Tax Opt Out store ends */
 
 		/* TrustFund store Starts */
 		eorEmployeeTrustFundListTab : {
