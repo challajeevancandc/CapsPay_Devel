@@ -2,7 +2,6 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -81,8 +80,8 @@ public class SickTimeAccrualRules implements Serializable {
 	@Column(name = "Is_Carry_On_Rehire")
 	private Integer isCarryOnRehire;
 	
-	@Column(name = "Rehired_Days")
-	private Integer rehiredDays;
+	@Column(name = "Rehired_Months")
+	private Integer rehiredMonths;
 	
 	@Column(name = "Wait_Period_Days")
 	private Integer waitPeriodDays;
@@ -95,24 +94,6 @@ public class SickTimeAccrualRules implements Serializable {
 	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
-	
-	@Column(name = "is_show_on_check_stub")
-	private Integer isShowOnCheckStub;
-	
-	@Column(name = "Balance_Carry_Over_Cap")
-	private Integer balanceCarryOverCap;
-	
-	@Column(name = "Available_Balance_Cap")
-	private Integer availableBalanceCap;
-	
-	@Column(name = "Updated_On")
-	private Date updateDatetime;
-	
-	@Column(name = "Updated_By")
-	private Integer updateUser;
-	
-	@Column(name = "Update_Count")
-	private Integer updateCount;
 
 	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
@@ -242,12 +223,12 @@ public class SickTimeAccrualRules implements Serializable {
 		this.isCarryOnRehire = isCarryOnRehire;
 	}
 
-	public Integer getRehiredDays() {
-		return rehiredDays;
+	public Integer getRehiredMonths() {
+		return rehiredMonths;
 	}
 
-	public void setRehiredDays(Integer rehiredDays) {
-		this.rehiredDays = rehiredDays;
+	public void setRehiredMonths(Integer rehiredMonths) {
+		this.rehiredMonths = rehiredMonths;
 	}
 
 	public Integer getWaitPeriodDays() {
@@ -280,54 +261,6 @@ public class SickTimeAccrualRules implements Serializable {
 
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
-	}
-
-	public Integer getIsShowOnCheckStub() {
-		return isShowOnCheckStub;
-	}
-
-	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
-		this.isShowOnCheckStub = isShowOnCheckStub;
-	}
-
-	public Integer getBalanceCarryOverCap() {
-		return balanceCarryOverCap;
-	}
-
-	public void setBalanceCarryOverCap(Integer balanceCarryOverCap) {
-		this.balanceCarryOverCap = balanceCarryOverCap;
-	}
-
-	public Integer getAvailableBalanceCap() {
-		return availableBalanceCap;
-	}
-
-	public void setAvailableBalanceCap(Integer availableBalanceCap) {
-		this.availableBalanceCap = availableBalanceCap;
-	}
-
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
-	}
-
-	public Integer getUpdateUser() {
-		return updateUser;
-	}
-
-	public void setUpdateUser(Integer updateUser) {
-		this.updateUser = updateUser;
-	}
-
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
 	}
 	
 }

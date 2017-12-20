@@ -16,6 +16,5 @@ public interface TimecardIoService {
 	void verifyAndCreateProjectEmployee(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
 	
 	void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception;
-	
-	void updateSickTimeHours(Long timecardHeaderId) throws Exception;
+
 }

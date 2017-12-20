@@ -752,13 +752,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		logger.info("CrewTimecardServiceImpl -> updatePayCodes");
 		timecardDao.updatePayCodes(timecardHeaderId, batchId);
 	}
-	
-	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void updateSickTimeHours(Long timecardHeaderId) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> updateSickTimeHours");
-		timecardDao.updateSickTimeHours(timecardHeaderId);
-	}
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)

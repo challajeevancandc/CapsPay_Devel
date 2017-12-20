@@ -1,7 +1,6 @@
 package com.capspay.service.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -67,11 +66,7 @@ public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesServ
 			BeanUtils.copyProperties(sickTimeAccrualRulesDto, sickTimeAccrualRules);
 			if (sickTimeAccrualRules.getSickTimeAccrualRuleId() == null || sickTimeAccrualRules.getSickTimeAccrualRuleId() < 1) {
 				sickTimeAccrualRules.setSickTimeAccrualRuleId(null);
-				sickTimeAccrualRules.setUpdateCount(0);
-			} else {
-				sickTimeAccrualRules.setUpdateCount(sickTimeAccrualRulesDto.getUpdateCount() + 1);
 			}
-			sickTimeAccrualRules.setUpdateDatetime(new Date());
 			sickTimeAccrualRules = this.sickTimeAccrualRulesDao.saveOrUpdateSickTimeAccrualRules(sickTimeAccrualRules);
 			BeanUtils.copyProperties(sickTimeAccrualRules, sickTimeAccrualRulesDto);
 			return sickTimeAccrualRulesDto;

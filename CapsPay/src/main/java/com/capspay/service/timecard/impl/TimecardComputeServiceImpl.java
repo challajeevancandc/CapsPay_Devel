@@ -215,7 +215,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
 				
-				sickTimeHours = new BigDecimal(8);
+				sickTimeHours = workedHours;
 				
 			} else {
 				// Assuming hourly rate
