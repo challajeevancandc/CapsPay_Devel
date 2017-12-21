@@ -1016,7 +1016,7 @@ AS
                  tcg.work_start_date,
                  tcg.work_end_date,
                  CASE
-                   WHEN ISNULL(MAX(tcha.timecard_header_adjustment_id), 0) != 0 THEN
+                   WHEN MAX(ISNULL(tcha.timecard_header_adjustment_id, 0)) != 0 THEN
                      (DATEDIFF(DAY, tcg.work_start_date, tcg.work_end_date)
                       + 1) * -1
                    ELSE
@@ -1039,6 +1039,7 @@ AS
                                                                AND tcha.is_deleted = 0
                                                                AND tcha.is_negative_adjustment = 1
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                  AND tcg.work_start_date >= t1.work_start_date
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state

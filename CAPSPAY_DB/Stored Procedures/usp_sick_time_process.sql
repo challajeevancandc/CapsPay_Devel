@@ -594,10 +594,12 @@ AS
           LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule clsick ON clsick.client_id = empDetail.clientid
                                                                     AND clsick.sick_time_rule_id = sick.rule_id
                                                                     AND clsick.is_active = 1
+                                                                    AND clsick.is_deleted = 0
           LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual empSick ON empSick.eor_employee_id = empDetail.eoremployeeid
                                                                          AND empSick.client_id = empDetail.clientid
                                                                          AND sick.rule_id = empSick.sick_time_rule_id
                                                                          AND empSick.is_apply_sick_time = 1
+                                                                         AND empSick.is_deleted = 0
           WHERE     empDetail.workstate = sick.state
                     AND empDetail.city = sick.city
                     AND sick.is_deleted = 0
