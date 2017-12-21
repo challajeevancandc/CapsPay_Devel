@@ -42,6 +42,7 @@ public class GtnGrossData implements Serializable {
 	private int numberExemptions = 2;
 	private int isRoundFwt;
 	private BigDecimal additionalWh = BigDecimal.ZERO;
+	private Integer taxTypeId;
 	
 
 	// Employee Information
@@ -2082,4 +2083,13 @@ public class GtnGrossData implements Serializable {
 	public void setTotalNonTaxableStateWages(BigDecimal totalNonTaxableStateWages) {
 		this.totalNonTaxableStateWages = totalNonTaxableStateWages;
 	}
+
+	public Integer getTaxTypeId() {
+		return taxTypeId;
+	}
+
+	public void setTaxTypeId(Integer taxTypeId) {
+		this.taxTypeId = taxTypeId;
+	}
+	
 }

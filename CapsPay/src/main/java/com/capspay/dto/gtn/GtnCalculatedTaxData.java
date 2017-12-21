@@ -18,6 +18,9 @@ public class GtnCalculatedTaxData implements Serializable {
 	private String taxPayType;
 	private BigDecimal taxPercentage = BigDecimal.ZERO;
 	private String calcBy;
+	private Integer taxTypeId;
+	private int isHeadTax;
+	private int isAllowOptOut;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -105,6 +108,30 @@ public class GtnCalculatedTaxData implements Serializable {
 
 	public void setCalcBy(String calcBy) {
 		this.calcBy = calcBy;
+	}
+
+	public int getIsHeadTax() {
+		return isHeadTax;
+	}
+
+	public void setIsHeadTax(int isHeadTax) {
+		this.isHeadTax = isHeadTax;
+	}
+
+	public int getIsAllowOptOut() {
+		return isAllowOptOut;
+	}
+
+	public void setIsAllowOptOut(int isAllowOptOut) {
+		this.isAllowOptOut = isAllowOptOut;
+	}
+
+	public Integer getTaxTypeId() {
+		return taxTypeId;
+	}
+
+	public void setTaxTypeId(Integer taxTypeId) {
+		this.taxTypeId = taxTypeId;
 	}
 
 }
