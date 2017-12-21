@@ -181,5 +181,7 @@ public interface GtnCalculationDao {
 	List<GtnReissuePaymentDto> getReissueEmployeeDetails(Long invoiceGroupId);
 
 	void deletePsPaymentsByPaySheetId(Long paySheetId);
+	
+	int validTax(Long timecardHeaderId, Integer taxTypeId);
 
 }

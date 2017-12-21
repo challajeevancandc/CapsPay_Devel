@@ -54,6 +54,8 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 	private int isEorTax;
 	private int isBillingTax;
 	private String employeeTypes;
+	private int isHeadTax;
+	private int isAllowOptOut;
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
@@ -422,5 +424,22 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 	public void setEmployeeTypes(String employeeTypes) {
 		this.employeeTypes = employeeTypes;
 	}
+
+	public int getIsHeadTax() {
+		return isHeadTax;
+	}
+
+	public void setIsHeadTax(int isHeadTax) {
+		this.isHeadTax = isHeadTax;
+	}
+
+	public int getIsAllowOptOut() {
+		return isAllowOptOut;
+	}
+
+	public void setIsAllowOptOut(int isAllowOptOut) {
+		this.isAllowOptOut = isAllowOptOut;
+	}
+	
 
 }

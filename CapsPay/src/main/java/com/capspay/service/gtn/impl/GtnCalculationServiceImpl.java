@@ -730,10 +730,14 @@ import com.symmetry.ste.FederalFilingStatus;
 
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
-				
+				int validTax = 0;
+				validTax = gtnCalculationDao.validTax(eorTax.getTimecardHeaderId(), eorTax.getTaxTypeId());
+				if (validTax == 0) {
+					eorTax.setTaxAmount(BigDecimal.ZERO);
+				}
 				if ((eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0
 						&& eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0
-						&& eorTax.getTaxSubjectWages().compareTo(BigDecimal.ZERO) == 0) 
+						&& eorTax.getTaxSubjectWages().compareTo(BigDecimal.ZERO) == 0)
 						|| (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")
 								&& !GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2)))) {
 					// Exclude Non-withholding state taxes (SIT)
@@ -813,6 +817,11 @@ import com.symmetry.ste.FederalFilingStatus;
 		
 		if (billingTaxList != null && !billingTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData billingTax : billingTaxList) {
+				int validTax = 0;
+				validTax = gtnCalculationDao.validTax(billingTax.getTimecardHeaderId(), billingTax.getTaxTypeId());
+				if (validTax == 0) {
+					billingTax.setTaxAmount(BigDecimal.ZERO);
+				}
 				if (billingTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || billingTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
 					BillingTax tax = new BillingTax();
 					

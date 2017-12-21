@@ -830,6 +830,7 @@ public class GtnServiceHelper {
 								calculatedTax.setTaxDescription(nonSymmetryTax.getTaxDescription());
 								calculatedTax.setTaxPercentage(calcPercent);
 								calculatedTax.setCalcBy(calculateBy);
+								calculatedTax.setTaxTypeId(nonSymmetryTax.getTaxTypeId());
 								calculatedTax.setTaxPayType("");
 								gtnData.getCalculatedTaxList().add(calculatedTax);
 							}
@@ -842,7 +843,7 @@ public class GtnServiceHelper {
 								// locate symmetry calculated tax and replace
 								
 								for (GtnCalculatedTaxData calculatedTax : calculatedTaxList) {
-									
+									calculatedTax.setTaxTypeId(nonSymmetryTax.getTaxTypeId());
 									if (nonSymmetryTax.getReplaceTaxType() != null
 											&& calculatedTax.getTaxId().equals(nonSymmetryTax.getReplaceTaxType())
 											&& nonSymmetryTax.getIsReplaceOtherLocalTax() == 0
@@ -868,6 +869,8 @@ public class GtnServiceHelper {
 										
 										calculatedTax.setTaxId(nonSymmetryTax.getTaxType());
 										calculatedTax.setTaxAmount(tax);
+										calculatedTax.setTaxTypeId(nonSymmetryTax.getTaxTypeId());
+						
 										
 										if (tax.compareTo(BigDecimal.ZERO) > 0) {
 											//Only set if Taxes not being zeroed out
@@ -955,6 +958,9 @@ public class GtnServiceHelper {
 									calculatedTax.setTaxDescription(nonSymmetryTax.getTaxDescription());
 									calculatedTax.setTaxPercentage(calcPercent);
 									calculatedTax.setCalcBy(calculateBy);
+									calculatedTax.setIsAllowOptOut(nonSymmetryTax.getIsAllowOptOut());
+									calculatedTax.setIsHeadTax(nonSymmetryTax.getIsHeadTax());
+									calculatedTax.setTaxTypeId(nonSymmetryTax.getTaxTypeId());
 									gtnData.getCalculatedTaxList().add(calculatedTax);
 								}
 							}
