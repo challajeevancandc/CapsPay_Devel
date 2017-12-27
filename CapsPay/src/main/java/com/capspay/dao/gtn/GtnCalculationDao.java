@@ -182,6 +182,7 @@ public interface GtnCalculationDao {
 
 	void deletePsPaymentsByPaySheetId(Long paySheetId);
 	
-	int validTax(Long timecardHeaderId, Integer taxTypeId);
+	BigDecimal validTax(Long timecardHeaderId, Integer taxTypeId);
+	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
 
 }
