@@ -656,10 +656,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 
 	@Override
-	public BigDecimal validTax(Long timecardHeaderId, Integer taxTypeId) {
+	public BigDecimal validTax(Long invoiceGroupIId,Integer eorEmployeeId, Integer taxTypeId) {
 		logger.info("GtnCalculationDaoImpl -> validTax");
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("invoiceGroupIId", invoiceGroupIId);
+		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("taxTypeId", taxTypeId);
 		return  sessionTemplate.selectOne("gtnCalculationSqlMap.validTax", params);
 	}
