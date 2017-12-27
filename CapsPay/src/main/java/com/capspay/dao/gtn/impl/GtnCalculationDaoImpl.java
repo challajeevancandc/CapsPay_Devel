@@ -654,14 +654,21 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		entityManager.persist(invoiceLog);
 		entityManager.flush();
 	}
-	
+
 	@Override
-	public int validTax(Long timecardHeaderId, Integer taxTypeId) {
+	public BigDecimal validTax(Long timecardHeaderId, Integer taxTypeId) {
 		logger.info("GtnCalculationDaoImpl -> validTax");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("taxTypeId", taxTypeId);
-		return sessionTemplate.selectOne("gtnCalculationSqlMap.validTax", params);
+		return  sessionTemplate.selectOne("gtnCalculationSqlMap.validTax", params);
 	}
-	
+	@Override
+	public 	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId) {
+		logger.info("GtnCalculationDaoImpl -> isOptOUtTax");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("taxTypeId", taxTypeId);
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.optOutTax", params);
+	}
 }

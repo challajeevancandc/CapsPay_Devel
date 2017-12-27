@@ -34,6 +34,7 @@ import com.capspay.dto.gtn.GtnStateGrossDataDetails;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.model.system.NonSymmetryTax;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
@@ -831,6 +832,7 @@ public class GtnServiceHelper {
 								calculatedTax.setTaxPercentage(calcPercent);
 								calculatedTax.setCalcBy(calculateBy);
 								calculatedTax.setTaxTypeId(nonSymmetryTax.getTaxTypeId());
+								calculatedTax.setIsHeadTax(nonSymmetryTax.getIsHeadTax());
 								calculatedTax.setTaxPayType("");
 								gtnData.getCalculatedTaxList().add(calculatedTax);
 							}
