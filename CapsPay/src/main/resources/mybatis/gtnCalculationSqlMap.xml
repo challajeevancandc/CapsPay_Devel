@@ -605,7 +605,7 @@
 	</update>
 	
 	 <select id="validTax" parameterType="java.util.Map" resultType="java.math.BigDecimal">
-			EXEC [CapsPay].[usp_get_validTax_amount] #{invoiceGroupIId},#{eorEmployeeId},#{taxTypeId};
+			EXEC [CapsPay].[usp_get_validTax_amount] #{invoiceGroupIId},#{timecardHeaderId},#{eorEmployeeId},#{taxTypeId};
 	 </select>	
 	 
 	 <select id="optOutTax" parameterType="java.util.Map" resultType="java.lang.Integer">

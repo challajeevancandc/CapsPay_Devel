@@ -736,7 +736,10 @@ import com.symmetry.ste.FederalFilingStatus;
 		        
 				if (eorTax.getIsHeadTax() == 1) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
-					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId());
+					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId());
+					if (validtaxAmount == null) {
+						validtaxAmount = BigDecimal.ZERO;
+					}
 						eorTax.setTaxAmount(validtaxAmount);					
 				}
 				if ((eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0
@@ -827,8 +830,11 @@ import com.symmetry.ste.FederalFilingStatus;
 
 				if (billingTax.getIsHeadTax() == 1) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
-					 validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(),gtnData.getEorEmployeeId(),
+					 validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(),billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(),
 							billingTax.getTaxTypeId());
+					 if (validtaxAmount == null) {
+							validtaxAmount = BigDecimal.ZERO;
+						}
 					 billingTax.setTaxAmount(validtaxAmount);
 					
 				}
