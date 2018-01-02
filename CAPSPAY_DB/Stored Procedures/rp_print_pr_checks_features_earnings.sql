@@ -1,9 +1,17 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 ||||||| parent of ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
 SET Quoted_identifier ON
 SET Ansi_nulls ON
+||||||| parent of e38c546586... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+SET Quoted_identifier ON
+SET Ansi_nulls ON
+=======
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+>>>>>>> e38c546586... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
 
-Go
+GO
 
 =======
 SET QUOTED_IDENTIFIER ON
@@ -498,12 +506,18 @@ AS
 ||||||| parent of ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
             FROM   #tworking
                    INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tworking.eor_id
+<<<<<<< HEAD
                                                           AND isnull(ccd.tk1_val, '') = isnull(#tworking.pay_card_gross_tk1_val, '')
 =======
             FROM   #tworking
                    INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tworking.eor_id
                                                           AND ISNULL(ccd.tk1_val, '') = ISNULL(#tworking.pay_card_gross_tk1_val, '')
 >>>>>>> ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+||||||| parent of e38c546586... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+                                                          AND isnull(ccd.tk1_val, '') = isnull(#tworking.pay_card_gross_tk1_val, '')
+=======
+                                                          AND ISNULL(ccd.tk1_val, '') = ISNULL(#tworking.pay_card_gross_tk1_val, '')
+>>>>>>> e38c546586... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
                                                           AND ccd.is_deleted = 0
                    INNER JOIN Capspay.Cc_Cost_Group ccg ON ccg.eor_id = #tWorkingerf.eor_id
                                                            AND ccg.cost_group_id = #tWorkingerf.cost_group_id
@@ -638,6 +652,7 @@ AS
                  Stapd.work_state,
                  Stapd.city,
 <<<<<<< HEAD
+<<<<<<< HEAD
                  SUM((IIF(((Stapd.prev_year_sick_time_available
                             + Stapd.total_sick_time_availble) > ISNULL(sick.available_balance_cap, 0.00)
                            AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
@@ -654,6 +669,18 @@ AS
                            COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
                       + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
 >>>>>>> ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+||||||| parent of e38c546586... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+                 SUM((iif(((Stapd.prev_year_sick_time_available
+                            + Stapd.total_sick_time_availble) > isnull(sick.available_balance_cap, 0.00)
+                           AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                                                           + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+=======
+                 SUM((IIF(((Stapd.prev_year_sick_time_available
+                            + Stapd.total_sick_time_availble) > COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap)
+                           AND COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) != 0),
+                           COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                      + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+>>>>>>> e38c546586... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
                  stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -920,7 +947,7 @@ AS
                                 @P_Return_Rows
                             END);
       SET @V_Offset = ((@V_Check_Page - 1) * @V_Return_Rows);
-      SET @V_Sql = concat('Select * From #tResults Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
+      SET @V_Sql = CONCAT('Select * From #tResults Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
 
       --Print(@V_Sql)
       EXEC sp_executesql
