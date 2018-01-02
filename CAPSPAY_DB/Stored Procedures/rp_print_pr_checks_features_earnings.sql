@@ -1,3 +1,17 @@
+<<<<<<< HEAD
+||||||| parent of ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+SET Quoted_identifier ON
+SET Ansi_nulls ON
+
+Go
+
+=======
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+
+GO
+
+>>>>>>> ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
                                                                    @P_Is_Separate_Expense_Check BIT,
                                                                    @P_Void_Status               INT,
@@ -477,9 +491,19 @@ AS
             UPDATE #tWorkingerf
             SET    tk1_name = 'Event',
                    tk1_val = ccgd.description
+<<<<<<< HEAD
             FROM   #tWorkingerf
                    INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tWorkingerf.eor_id
                                                           AND ISNULL(ccd.tk1_val, '') = ISNULL(#tWorkingerf.pay_card_gross_tk1_val, '')
+||||||| parent of ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+            FROM   #tworking
+                   INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tworking.eor_id
+                                                          AND isnull(ccd.tk1_val, '') = isnull(#tworking.pay_card_gross_tk1_val, '')
+=======
+            FROM   #tworking
+                   INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tworking.eor_id
+                                                          AND ISNULL(ccd.tk1_val, '') = ISNULL(#tworking.pay_card_gross_tk1_val, '')
+>>>>>>> ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
                                                           AND ccd.is_deleted = 0
                    INNER JOIN Capspay.Cc_Cost_Group ccg ON ccg.eor_id = #tWorkingerf.eor_id
                                                            AND ccg.cost_group_id = #tWorkingerf.cost_group_id
@@ -613,10 +637,23 @@ AS
       SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
                  Stapd.work_state,
                  Stapd.city,
+<<<<<<< HEAD
                  SUM((IIF(((Stapd.prev_year_sick_time_available
                             + Stapd.total_sick_time_availble) > ISNULL(sick.available_balance_cap, 0.00)
                            AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
                                                                                                                            + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+||||||| parent of ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+                 SUM((iif(((Stapd.prev_year_sick_time_available
+                            + Stapd.total_sick_time_availble) > isnull(sick.available_balance_cap, 0.00)
+                           AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                                                           + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+=======
+                 SUM((IIF(((Stapd.prev_year_sick_time_available
+                            + Stapd.total_sick_time_availble) > COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap)
+                           AND COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) != 0),
+                           COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                      + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+>>>>>>> ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
                  stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -628,6 +665,11 @@ AS
                   FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
                   INNER JOIN Capspay.Sick_Time_Accrual_Rule sickrule ON Sickrule.rule_id = Stapd.rule_id
                                                                         AND sickrule.is_deleted = 0
+                                                                        AND sickrule.is_active = 1
+                  LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sickrule.rule_id
+                                                                            AND csrle.client_id = stapd.client_id
+                                                                            AND csrle.is_active = 1
+                                                                            AND csrle.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = Stapd.eor_employee_id
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
                                                             AND Ig.client_id = Stapd.client_id
@@ -655,6 +697,15 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND sick.is_deleted = 0
+                                                        AND sick.is_active = 1
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sick.rule_id
+                                                                AND csrle.client_id = stapd.client_id
+                                                                AND csrle.is_active = 1
+                                                                AND csrle.is_deleted = 0
+      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual ce_srle ON ce_srle.sick_time_rule_id = sick.rule_id
+                                                                      AND ce_srle.client_id = stapd.client_id
+                                                                      AND ce_srle.is_deleted = 0
+                                                                      AND ce_srle.is_apply_sick_time = 1
       GROUP      BY
         stapd.work_state,
         stapd.city,
@@ -751,6 +802,7 @@ AS
            hours3               DECIMAL(8, 2)
         );
 
+<<<<<<< HEAD
 
         INSERT INTO #tresultserf
                     SELECT   MIN(work_start_date) AS Work_start_date ,
@@ -823,6 +875,107 @@ AS
 
         --Print(@V_Sql)
         EXEC sp_executesql @Statement = @V_Sql;
+||||||| parent of ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
+      INSERT INTO #tresults
+      SELECT work_start_date AS Work_start_date,
+             work_end_date AS Work_end_date,
+             union_number,
+             work_state,
+             sort_order,
+             earnings_description,
+             tk1_name AS Tk1_name,
+             tk1_val AS Tk1_val,
+             units AS Units,
+             pen_units AS Pen_units,
+             rate AS Rate,
+             is_hide_rate,
+             earnings_amount AS Earnings_amount,
+             is_accrual,
+             pay_date,
+             work_state1,
+             city1,
+             hours1,
+             work_state2,
+             city2,
+             hours2,
+             work_state3,
+             city3,
+             hours3
+      FROM   #tworkingcons
+      ORDER  BY
+        is_accrual,
+        work_start_date
+
+      SET @V_Check_Page = (CASE
+                             WHEN @P_Check_Page IS NULL
+                                   OR @P_Check_Page < 1 THEN
+                               1
+                             ELSE
+                               @P_Check_Page
+                           END);
+      SET @V_Return_Rows = (CASE
+                              WHEN @P_Return_Rows IS NULL THEN
+                                1000
+                              ELSE
+                                @P_Return_Rows
+                            END);
+      SET @V_Offset = ((@V_Check_Page - 1) * @V_Return_Rows);
+      SET @V_Sql = concat('Select * From #tResults Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
+
+      --Print(@V_Sql)
+      EXEC sp_executesql
+        @Statement = @V_Sql;
+=======
+      INSERT INTO #tresults
+      SELECT work_start_date AS Work_start_date,
+             work_end_date AS Work_end_date,
+             union_number,
+             work_state,
+             sort_order,
+             earnings_description,
+             tk1_name AS Tk1_name,
+             tk1_val AS Tk1_val,
+             units AS Units,
+             pen_units AS Pen_units,
+             rate AS Rate,
+             is_hide_rate,
+             earnings_amount AS Earnings_amount,
+             is_accrual,
+             pay_date,
+             work_state1,
+             city1,
+             hours1,
+             work_state2,
+             city2,
+             hours2,
+             work_state3,
+             city3,
+             hours3
+      FROM   #tworkingcons
+      ORDER  BY
+        is_accrual,
+        work_start_date
+
+      SET @V_Check_Page = (CASE
+                             WHEN @P_Check_Page IS NULL
+                                   OR @P_Check_Page < 1 THEN
+                               1
+                             ELSE
+                               @P_Check_Page
+                           END);
+      SET @V_Return_Rows = (CASE
+                              WHEN @P_Return_Rows IS NULL THEN
+                                1000
+                              ELSE
+                                @P_Return_Rows
+                            END);
+      SET @V_Offset = ((@V_Check_Page - 1) * @V_Return_Rows);
+      SET @V_Sql = CONCAT('Select * From #tResults Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
+
+      --Print(@V_Sql)
+      EXEC sp_executesql
+        @Statement = @V_Sql;
+>>>>>>> ef8368e657... re #3711 Reverted Changes for Min/Max Employee Count and Implemented report Changes 
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables

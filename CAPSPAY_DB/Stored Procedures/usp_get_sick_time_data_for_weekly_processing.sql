@@ -1196,10 +1196,15 @@ AS
                                                                   AND clsRule.client_id = t1.client_id
                                                                   AND clsRule.is_active = 1
                                                                   AND clsRule.is_deleted = 0
-      WHERE      (t1.number_of_employees <= COALESCE(clsRule.max_employee_count, sickRule.max_employee_count, 0)
-                   OR COALESCE(clsRule.max_employee_count, sickRule.max_employee_count, 0) = 0)
-                 AND (t1.number_of_employees >= COALESCE(clsRule.min_employees_count, sickRule.min_employees_count, 0)
-                       OR COALESCE(clsRule.min_employees_count, sickRule.min_employees_count, 0) = 0)
+  /*
+  #3711 -- We do not require the following fields to affect sick time calculation: Min Weekly Work Hours, Min Employee Count, Max Employee Count.  
+  If we require functionality in the future, we will create a separate ticket. Thanks!
+  
+  WHERE      (t1.number_of_employees <= COALESCE(clsRule.max_employee_count, sickRule.max_employee_count, 0)
+        OR COALESCE(clsRule.max_employee_count, sickRule.max_employee_count, 0) = 0)
+      AND (t1.number_of_employees >= COALESCE(clsRule.min_employees_count, sickRule.min_employees_count, 0)
+            OR COALESCE(clsRule.min_employees_count, sickRule.min_employees_count, 0) = 0)
+    */
   END;
 =======
                                                             AND sickRule.is_deleted = 0

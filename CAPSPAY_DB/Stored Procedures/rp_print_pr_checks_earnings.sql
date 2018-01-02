@@ -439,6 +439,7 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
+											 AND sick.Is_Active = 1
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sick.rule_id
                                                                 AND csrle.client_id = stapd.client_id
                                                                 AND csrle.is_active = 1
