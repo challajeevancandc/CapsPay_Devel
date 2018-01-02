@@ -1,9 +1,6 @@
 SET ANSI_NULLS ON
-
 GO
-
 SET QUOTED_IDENTIFIER ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id       BIGINT,
@@ -1145,7 +1142,7 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Pay_Sheet
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
+                      SET    pay_date = concat(@V_Previous_Year, '-12-29'),
                              pay_year_month = concat(@V_Previous_Year, '12'),
                              pay_year = @V_Previous_Year,
                              pay_period_d = concat(@V_Previous_Year, '365'),
@@ -1158,12 +1155,12 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Pr_Invoice_Group
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                             finalized_date = concat(@V_Previous_Year, '-12-31')
+                      SET    pay_date = concat(@V_Previous_Year, '-12-29'),
+                             finalized_date = concat(@V_Previous_Year, '-12-29')
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Eor_Tax
-                      SET    pay_year_month = 201612 --Every year for W2 adjustment this has to be updated.
+                      SET    pay_year_month = 201712 --Every year for W2 adjustment this has to be updated.
                       FROM   Capspay.Ps_Eor_Tax tax
                              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
                                                                           AND tch.is_deleted = 0
