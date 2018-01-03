@@ -771,7 +771,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				allowBlank : false,
 				maskType : 'allowNumeric',
 				maskRe : /[0-9]/,
-				maxLength : 4,
+				maxLength : 5,
 				labelWidth : 160,
 				maxWidth : 280
 			}, {
