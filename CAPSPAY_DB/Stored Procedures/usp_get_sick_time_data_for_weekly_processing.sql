@@ -310,6 +310,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                                                         --AND hdata.processed_week_number = pdata.processed_week_number
 ||||||| parent of ef6e8e9ed6... re #3711 Changes recommitted
                                                                                         --AND hdata.processed_week_number = pdata.processed_week_number
@@ -326,6 +327,10 @@ AS
                                                                                         AND hdata.processed_week_number = pdata.processed_week_number
                                                                                         AND isnull(pdata.city, '') = isnull(hdata.city, '')
 =======
+||||||| parent of 58f94ce045... re #3711 Changes recommitted
+                                                                                        --AND hdata.processed_week_number = pdata.processed_week_number
+=======
+>>>>>>> 58f94ce045... re #3711 Changes recommitted
                                                                                         AND ISNULL(pdata.city, '') = ISNULL(hdata.city, '')
 >>>>>>> 351ab0a1f8... re #3711 Implemented Client Sick time Rule for Employee Count
                   WHERE  hdata.is_deleted = 0
@@ -436,6 +441,7 @@ AS
                               OR hso.description NOT LIKE '%EXEMPT%') THEN
                      tcg.g_hours
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date))
@@ -444,6 +450,11 @@ AS
 =======
                    WHEN tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)
 >>>>>>> ef6e8e9ed6... re #3711 Changes recommitted
+||||||| parent of 58f94ce045... re #3711 Changes recommitted
+                   WHEN tcg.work_start_date >= sickRule.effective_date
+=======
+                   WHEN tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)
+>>>>>>> 58f94ce045... re #3711 Changes recommitted
                         AND (tch.rate_units = 'D'
                               OR tch.rate_units = 'W')
                         AND (tcg.g_hours = 1
@@ -523,6 +534,7 @@ AS
                                                             AND sickRule.is_active = 1
                                                             AND sickRule.city = COALESCE(map.city, '')
 <<<<<<< HEAD
+<<<<<<< HEAD
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
                                                                 AND csRle.is_deleted = 0
                                                                 AND csRle.client_id = cpl.client_id
@@ -533,6 +545,12 @@ AS
                                                                 AND csRle.is_deleted = 0
                                                                 AND csRle.client_id = cpl.client_id
 >>>>>>> ef6e8e9ed6... re #3711 Changes recommitted
+||||||| parent of 58f94ce045... re #3711 Changes recommitted
+=======
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
+                                                                AND csRle.is_deleted = 0
+                                                                AND csRle.client_id = cpl.client_id
+>>>>>>> 58f94ce045... re #3711 Changes recommitted
       WHERE      pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
                  AND tch.timecard_type_id != 5
@@ -565,6 +583,7 @@ AS
                  tcg.actual_work_hours,
                  CASE
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date)) THEN
@@ -573,6 +592,11 @@ AS
 =======
                    WHEN tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date) THEN
 >>>>>>> ef6e8e9ed6... re #3711 Changes recommitted
+||||||| parent of 58f94ce045... re #3711 Changes recommitted
+                   WHEN tcg.work_start_date >= sickRule.effective_date THEN
+=======
+                   WHEN tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date) THEN
+>>>>>>> 58f94ce045... re #3711 Changes recommitted
                      COALESCE(tcg.sick_time_hours, 0)
                    ELSE
                      0
@@ -631,6 +655,7 @@ AS
                                                             AND sickrule.is_active = 1
                                                             AND sickRule.city = COALESCE(map.city, '')
 <<<<<<< HEAD
+<<<<<<< HEAD
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
                                                                 AND csRle.is_deleted = 0
                                                                 AND csRle.client_id = cpl.client_id
@@ -641,6 +666,12 @@ AS
                                                                 AND csRle.is_deleted = 0
                                                                 AND csRle.client_id = cpl.client_id
 >>>>>>> ef6e8e9ed6... re #3711 Changes recommitted
+||||||| parent of 58f94ce045... re #3711 Changes recommitted
+=======
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
+                                                                AND csRle.is_deleted = 0
+                                                                AND csRle.client_id = cpl.client_id
+>>>>>>> 58f94ce045... re #3711 Changes recommitted
       WHERE      tch.timecard_type_id = 5
                  AND pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
