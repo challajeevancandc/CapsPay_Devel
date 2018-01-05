@@ -309,6 +309,7 @@ AS
                                       AND t2.workstate = t1.workstate
                                       AND t2.city = t1.city
 
+<<<<<<< HEAD
           SELECT    DISTINCT
                     empDetail.totalworkedhours
                     + empDetail.workedhours AS workedhours,
@@ -605,6 +606,72 @@ AS
                     AND sick.is_deleted = 0
                     AND sick.is_active = 1
                     AND sick.effective_date <= GETDATE()
+||||||| parent of f278e1efd5... re #3711 Changed For 3484
+          SELECT empDetail.totalworkedhours
+                 + empDetail.workedhours AS workedhours,
+                 empDetail.partialhours,
+                 sick.accrual_rate,
+                 sick.accrual_min_hours,
+                 empDetail.totalsicktimeavailable,
+                 empDetail.prevyearsicktimeavailable,
+                 empDetail.clientmax_accrual_per_year,
+                 sick.max_accrual_per_year,
+                 sick.rule_id,
+                 empDetail.eoremployeeid,
+                 empDetail.clientid,
+                 empDetail.workstate,
+                 sick.city,
+                 empDetail.emptotalworkedhrs AS empTotalWorkedHrs,
+                 empDetail.currentworkdays AS currentWorkDays
+          INTO   #tmp_sick_time_details
+          FROM   CapsPay.Sick_Time_Accrual_Rule sick
+          JOIN   #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
+          WHERE  empDetail.workstate = sick.state
+                 AND empDetail.city = sick.city
+                 AND sick.is_deleted = 0
+                 AND sick.is_active = 1
+                 AND sick.effective_date <= GETDATE()
+=======
+          SELECT    DISTINCT
+                    empDetail.totalworkedhours
+                    + empDetail.workedhours AS workedhours,
+                    empDetail.partialhours,
+                    ISNULL(clsick.accrual_rate, sick.accrual_rate) AS accrual_rate,
+                    ISNULL(clsick.accrual_min_hours, sick.accrual_min_hours) AS accrual_min_hours,
+                    empDetail.totalsicktimeavailable,
+                    empDetail.prevyearsicktimeavailable,
+                    COALESCE(empSick.max_accrual_per_year, clsick.max_accrual_per_year, sick.max_accrual_per_year) AS max_accrual_per_year,
+                    sick.rule_id,
+                    empDetail.eoremployeeid,
+                    empDetail.clientid,
+                    empDetail.workstate,
+                    sick.city,
+                    empDetail.emptotalworkedhrs AS empTotalWorkedHrs,
+                    empDetail.currentworkdays AS currentWorkDays,
+                    ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire,
+                    ISNULL(clsick.rehired_days, sick.rehired_days) AS rehired_days,
+                    ISNULL(clsick.employee_min_work_hours, sick.employee_min_work_hours) AS employee_min_work_hours,
+                    ISNULL(clsick.employee_min_work_days, sick.employee_min_work_days) AS employee_min_work_days,
+                    ISNULL(clsick.wait_period_days, sick.wait_period_days) AS wait_period_days,
+                    COALESCE(empSick.front_load_hours, clsick.front_load_all_employees, 0) AS Front_Load_Hours
+          INTO      #tmp_sick_time_details
+          FROM      CapsPay.Sick_Time_Accrual_Rule sick
+          JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
+          LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule clsick ON clsick.client_id = empDetail.clientid
+                                                                    AND clsick.sick_time_rule_id = sick.rule_id
+                                                                    AND clsick.is_active = 1
+                                                                    AND clsick.is_deleted = 0
+          LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual empSick ON empSick.eor_employee_id = empDetail.eoremployeeid
+                                                                         AND empSick.client_id = empDetail.clientid
+                                                                         AND sick.rule_id = empSick.sick_time_rule_id
+                                                                         AND empSick.is_apply_sick_time = 1
+                                                                         AND empSick.is_deleted = 0
+          WHERE     empDetail.workstate = sick.state
+                    AND empDetail.city = sick.city
+                    AND sick.is_deleted = 0
+                    AND sick.is_active = 1
+                    AND sick.effective_date <= GETDATE()
+>>>>>>> f278e1efd5... re #3711 Changed For 3484
 
           SELECT CASE
                    WHEN SUM(t1.workedhours) >= MAX(t1.accrual_min_hours) THEN
