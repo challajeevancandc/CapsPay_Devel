@@ -620,9 +620,14 @@ public class GtnServiceHelper {
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							} else if (city.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
-								// State / Local wages  
-								taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails());
-								
+								// State / Local wages
+
+								if (nonSymmetryTax.getTaxType().equals("36-000-0000-FLI-000")) {
+									taxable = findWagesForNY(state, county, feature, gtnData.getLocationGrossDetails());
+								} else {
+									taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails());
+								}
+
 								// Hours
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									hours = findHours(state, county, feature, gtnData.getLocationGrossDetails());
@@ -995,6 +1000,21 @@ public class GtnServiceHelper {
 		logger.info("calculateNonSymmetryTaxes - Completed");
 	}
 	
+	private static BigDecimal findWagesForNY(String state, String county, String feature,
+			List<GtnGrossDataDetail> locationGrossDetails) {
+		BigDecimal wages = BigDecimal.ZERO;
+		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
+			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
+					(gtnGrossDataDetail.getLocationCode().substring(3, 6).compareTo(county) == 0 || county.compareTo(GtnConstants.STR_3_ZERO) == 0) &&
+					(gtnGrossDataDetail.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0 || feature.compareTo(GtnConstants.STR_4_ZERO) == 0 || feature.compareTo(GtnConstants.STR_5_ZERO) == 0) 
+					) {
+				// Tax Found
+				wages = wages.add(gtnGrossDataDetail.getWages());
+			}
+		}
+		return wages;
+	}
+
 	private static BigDecimal findCityHours(String state, String county, String city, List<GtnGrossDataDetail> locationGrossDetails) {
 		BigDecimal hours = BigDecimal.ZERO;
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
