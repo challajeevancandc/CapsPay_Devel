@@ -59,7 +59,7 @@ public class InvoiceController extends ErrorHandlingController {
 	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold) throws Exception {
-		logger.info("InvoiceController -> unFinalizeInvoice");
+		logger.info("InvoiceController -> updateInvoiceGroupOnHold");
 		return invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold);
 	}
 	

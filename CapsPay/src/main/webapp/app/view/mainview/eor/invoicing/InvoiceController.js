@@ -1003,16 +1003,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	},
 	onHoldfromGLBtnClick : function(btn) {
 		// write hold from gl code here
-		// write unfinalize code here
 		var me = this;
 		var isOnHold = 0;
-		// var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var countInvoiceGroupsInSet = 0;
 		var invoiceGroups = '';
 		for (var i = 0; i < selectedRecord.length; i++ ) {
-			invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + selectedRecord[i].get('invoiceGroupId');
-			countInvoiceGroupsInSet++;
+			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)' || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP') {
+				invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + selectedRecord[i].get('invoiceGroupId');
+				countInvoiceGroupsInSet++;
+			}
 		}
 		if (invoiceGroups.length > 0) {
 			if (me.lookupReference('holdFromGLBtn').getText() == 'Release Hold') {
@@ -1041,23 +1041,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			success : function(response) {
 				try {
 					if (isReloadGrid) {
-						viewController.reloadGrid(currentGrid, currentForm);
-						me.getStore('invoiceOfficeComboList').insert(0, {
-							'officeId' : null,
-							'processCenterName' : '* - ALL OFFICES'
-						});
-						me.lookupReference('cmbInvoiceOffice').setValue(Helper.getLoginData().officeId);
+						viewController.onRefreshBtnClick();
 					}
 					if (message != '' && message != null) {
 						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
 					}
-					if (isHoldBtnClick) {
+					/*if (isHoldBtnClick) {
 						if (viewController.lookupReference('holdFromGLBtn').getText() == "Hold from GL")
 							viewController.lookupReference('holdFromGLBtn').setText('Release Hold');
 						if (viewController.lookupReference('holdFromGLBtn').getText() == "Release Hold")
 							viewController.lookupReference('holdFromGLBtn').setText('Hold from GL');
-
-					}
+					}*/
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -1069,8 +1063,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});

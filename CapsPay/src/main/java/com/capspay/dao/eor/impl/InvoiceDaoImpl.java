@@ -100,6 +100,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("invoiceGroups", invoiceGroups);
 		parameters.put("isOnHold", isOnHold);
 		result = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupOnHold", parameters);
+		sessionTemplate.update("invoiceSqlMap.updateInvoiceBalanceCredit", parameters);
 		return result;
 	}
 
