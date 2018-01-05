@@ -15,7 +15,7 @@ SELECT ig.Invoice_Group_Id ,
 				 OR ig.eor_id=3) THEN 1
             ELSE 0
        END IsExempt ,
-       pb.Work_Start_Date ,
+       tcg.Work_Start_Date ,
        tcg.Work_End_Date,
 	   ps.Eor_Employee_Id,emp.Eor_Id,
 	   0 AS IsCalculated,
