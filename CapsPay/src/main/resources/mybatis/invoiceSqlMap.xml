@@ -42,8 +42,7 @@
 		                                                  ELSE
 		                                                    try_parse(LEFT(SUBSTRING(value, PATINDEX('%[0-9.-]%', value), 8000), PATINDEX('%[^0-9.-]%', SUBSTRING(value, PATINDEX('%[0-9.-]%', value), 8000)
 		                                                                                                                                                + 'X') - 1) AS INT)
-		                                                END, Ig.pay_date),
-		       pr_invoice.invoice_balance = ig.invoice_amount
+		                                                END, Ig.pay_date)
 		FROM   Capspay.Pr_Invoice Inv
 		       JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Inv.invoice_group_id
 		                                           AND Ig.is_deleted = 0
