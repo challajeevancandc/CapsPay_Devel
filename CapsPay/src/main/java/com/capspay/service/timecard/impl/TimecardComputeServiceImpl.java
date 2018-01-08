@@ -3140,7 +3140,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// doubled
 				// if the increment is 120 mins, the multiplier will be halved
 
-				multiplier = multiplier.multiply(BigDecimal.ONE.divide(increment, 4, RoundingMode.HALF_UP));
+				multiplier = multiplier.multiply(BigDecimal.ONE.divide(increment, 10, RoundingMode.HALF_UP));
 				if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
 
 					additionalMultiplier = additionalMultiplier.multiply(BigDecimal.ONE.divide(increment, 4, RoundingMode.HALF_UP));
