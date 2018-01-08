@@ -1,37 +1,40 @@
 GO
+
 SET ANSI_NULLS ON
+
 GO
+
 SET QUOTED_IDENTIFIER ON
+
 GO
 
-
-CREATE Procedure [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
-                                            @pClient_from        VARCHAR(200),
-                                            @pClient_to          VARCHAR(200),
-                                            @pProject_from       VARCHAR(50),
-                                            @pProject_to         VARCHAR(50),
-                                            @pInvoiceGroup_from  VARCHAR(50),
-                                            @pInvoiceGroup_to    VARCHAR(50),
-                                            @pInvoice_from       VARCHAR(50),
-                                            @pInvoice_to         VARCHAR(50),
-                                            @pBatch_from         VARCHAR(50),
-                                            @pBatch_to           VARCHAR(50),
-                                            @pUnion_from         VARCHAR(50),
-                                            @pUnion_to           VARCHAR(50),
-                                            @pContract_from      VARCHAR(50),
-                                            @pContract_to        VARCHAR(50),
-                                            @pInvoiceDate_from   VARCHAR(50),
-                                            @pInvoiceDate_to     VARCHAR(50),
-                                            @pCheckDate_from     VARCHAR(50),
-                                            @pCheckDate_to       VARCHAR(50),
-                                            @pLiquidatedDamages  VARCHAR(50),
-                                            @pDepositCheckNumber VARCHAR(50),
-                                            @pPreparedBy         VARCHAR(50),
-                                            @pSortBy             VARCHAR(50),
-                                            @pAggregateBy        VARCHAR(50),
-                                            @pPrintParams        VARCHAR(1),
-                                            @peor                VARCHAR(50),
-                                            @pUserId             VARCHAR(50))
+CREATE PROCEDURE [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
+                                                @pClient_from        VARCHAR(200),
+                                                @pClient_to          VARCHAR(200),
+                                                @pProject_from       VARCHAR(50),
+                                                @pProject_to         VARCHAR(50),
+                                                @pInvoiceGroup_from  VARCHAR(50),
+                                                @pInvoiceGroup_to    VARCHAR(50),
+                                                @pInvoice_from       VARCHAR(50),
+                                                @pInvoice_to         VARCHAR(50),
+                                                @pBatch_from         VARCHAR(50),
+                                                @pBatch_to           VARCHAR(50),
+                                                @pUnion_from         VARCHAR(50),
+                                                @pUnion_to           VARCHAR(50),
+                                                @pContract_from      VARCHAR(50),
+                                                @pContract_to        VARCHAR(50),
+                                                @pInvoiceDate_from   VARCHAR(50),
+                                                @pInvoiceDate_to     VARCHAR(50),
+                                                @pCheckDate_from     VARCHAR(50),
+                                                @pCheckDate_to       VARCHAR(50),
+                                                @pLiquidatedDamages  VARCHAR(50),
+                                                @pDepositCheckNumber VARCHAR(50),
+                                                @pPreparedBy         VARCHAR(50),
+                                                @pSortBy             VARCHAR(50),
+                                                @pAggregateBy        VARCHAR(50),
+                                                @pPrintParams        VARCHAR(1),
+                                                @peor                VARCHAR(50),
+                                                @pUserId             VARCHAR(50))
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -44,102 +47,92 @@ AS
       DECLARE @SWGV_reportTitle VARCHAR(8000) -- VARBINARY(8000)
       DECLARE @SWGV_DGAname VARCHAR(8000) -- VARBINARY(8000)
       DECLARE @SWGV_DGAaddress VARCHAR(8000) -- VARBINARY(8000)
-	  DECLARE @Sql NVARCHAR(Max);
-/*
+      DECLARE @Sql NVARCHAR(MAX);
 
-exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'731,734,937',NULL,NULL,NULL,NULL,NULL,N'2016-09-25',N'2016-10-01',NULL,NULL,N'Tom Gaida',NULL,N'Invoice',N'1',N'1',N'707'
+      --Handling empty string and zeoroes
+      IF @pOffice = ''
+        SET @pOffice = NULL;
 
+      IF @pClient_from = ''
+        SET @pClient_from = NULL;
 
-*/
-      -- Development
-      IF isnull(@peor, '57') = '57'
-        BEGIN -- running from CR, not Application
-            SET @pOffice = NULL;
-            SET @pClient_from = NULL;
-            SET @pClient_to = NULL;
-            SET @pProject_from = NULL;
-            SET @pProject_to = NULL;
-            SET @pInvoiceGroup_from = NULL;
-            SET @pInvoiceGroup_to = NULL;
-            SET @pInvoice_from = '1000421457';
-            SET @pInvoice_to = '1000421457';
-            SET @pBatch_from = NULL;
-            SET @pBatch_to = NULL;
-            SET @pUnion_from = NULL;
-            SET @pUnion_to = NULL;
-            SET @pContract_from = NULL;
-            SET @pContract_to = NULL;
-            SET @pInvoiceDate_from = '2014-04-06';
-            SET @pInvoiceDate_to = '2014-04-12';
-            SET @pCheckDate_from = NULL;
-            SET @pCheckDate_to = NULL;
-            SET @pAggregateBy = NULL;
-            SET @pSortBy = NULL;
-            SET @pPrintParams = 1;
-            SET @peor = 1;
-            SET @pUserId = '1779';
-        END;
+      IF @pClient_to = ''
+        SET @pClient_to = NULL;
 
-	   --Handling empty string and zeoroes
-	   IF @pOffice = ''
-	       SET @pOffice = NULL;
-	   IF @pClient_from = ''
-	       SET @pClient_from = NULL;
-	   IF @pClient_to = ''
-	       SET @pClient_to = NULL;
-	   IF @pProject_from = ''
-	       SET @pProject_from = NULL;
-	   IF @pProject_to = ''
-	       SET @pProject_to = NULL;
-	   IF @pInvoiceGroup_from = ''
-	       SET @pInvoiceGroup_from = NULL;
-	   IF @pInvoiceGroup_to = ''
-	       SET @pInvoiceGroup_to = NULL;
-	   IF @pInvoice_from = ''
-	       SET @pInvoice_from = NULL;
-	   IF @pInvoice_to = ''
-	       SET @pInvoice_to = NULL;
-	   IF @pBatch_from = ''
-	       SET @pBatch_from = NULL;
-	   IF @pBatch_to = ''
-	       SET @pBatch_to = NULL;
-	   IF @pUnion_from = ''
-	       SET @pUnion_from = NULL;
-	   IF @pUnion_to = ''
-	       SET @pUnion_to = NULL;
-	   IF @pContract_from = ''
-	       SET @pContract_from = NULL;
-	   IF @pContract_to = ''
-	       SET @pContract_to = NULL;
-	   IF @pInvoiceDate_from = ''
-	       SET @pInvoiceDate_from = NULL;
-	   IF @pInvoiceDate_to = ''
-	       SET @pInvoiceDate_to = NULL;
-	   IF @pCheckDate_from = ''
-	       SET @pCheckDate_from = NULL;
-	   IF @pCheckDate_to = ''
-	       SET @pCheckDate_to = NULL;
-	   IF @pLiquidatedDamages = ''
-	       SET @pLiquidatedDamages = NULL;
-	   IF @pDepositCheckNumber = ''
-	       SET @pDepositCheckNumber = NULL;
+      IF @pProject_from = ''
+        SET @pProject_from = NULL;
 
-	   --Handling empty to parameter
-	   IF @pInvoiceGroup_to IS NULL SET @pInvoiceGroup_to=@pInvoiceGroup_from
-	   IF @pInvoice_to IS NULL SET @pInvoice_to=@pInvoice_from
-	   IF @pBatch_to IS NULL SET @pBatch_to=@pBatch_from
+      IF @pProject_to = ''
+        SET @pProject_to = NULL;
 
-      SET @SWGV_username = (SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
-                            FROM   [CapsPay].sys_security_user
-                            WHERE  Security_user_Id = @pUserId);
+      IF @pInvoiceGroup_from = ''
+        SET @pInvoiceGroup_from = NULL;
+
+      IF @pInvoiceGroup_to = ''
+        SET @pInvoiceGroup_to = NULL;
+
+      IF @pInvoice_from = ''
+        SET @pInvoice_from = NULL;
+
+      IF @pInvoice_to = ''
+        SET @pInvoice_to = NULL;
+
+      IF @pBatch_from = ''
+        SET @pBatch_from = NULL;
+
+      IF @pBatch_to = ''
+        SET @pBatch_to = NULL;
+
+      IF @pUnion_from = ''
+        SET @pUnion_from = NULL;
+
+      IF @pUnion_to = ''
+        SET @pUnion_to = NULL;
+
+      IF @pContract_from = ''
+        SET @pContract_from = NULL;
+
+      IF @pContract_to = ''
+        SET @pContract_to = NULL;
+
+      IF @pInvoiceDate_from = ''
+        SET @pInvoiceDate_from = NULL;
+
+      IF @pInvoiceDate_to = ''
+        SET @pInvoiceDate_to = NULL;
+
+      IF @pCheckDate_from = ''
+        SET @pCheckDate_from = NULL;
+
+      IF @pCheckDate_to = ''
+        SET @pCheckDate_to = NULL;
+
+      IF @pLiquidatedDamages = ''
+        SET @pLiquidatedDamages = NULL;
+
+      IF @pDepositCheckNumber = ''
+        SET @pDepositCheckNumber = NULL;
+
+      --Handling empty to parameter
+      IF @pInvoiceGroup_to IS NULL
+        SET @pInvoiceGroup_to=@pInvoiceGroup_from
+
+      IF @pInvoice_to IS NULL
+        SET @pInvoice_to=@pInvoice_from
+
+      IF @pBatch_to IS NULL
+        SET @pBatch_to=@pBatch_from
+
+      SET @SWGV_username = (SELECT CONCAT(ISNULL(first_name, ''), ' ', ISNULL(last_name, ''))
+                            FROM   [CapsPay].Sys_Security_User
+                            WHERE  security_user_id = @pUserId);
       SET @SWGV_reportTitle = 'Commercial Agreement'; -- default to Commercial
       SET @SWGV_DGAname = 'Directors Guild of America Producer Pension and Health Plans Contributions Report';
       SET @SWGV_DGAaddress = '5055 Wilshire Boulevard, 6th Floor, Los Angeles, CA 90036';
 
-      
-	----------------------------------------------------------------------------------------------------
-	-- Temp tables
-	  IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
+      ----------------------------------------------------------------------------------------------------
+      -- Temp tables
+      IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
         DROP TABLE #tEarnings
 
       IF OBJECT_ID('tempdb..#tBillings') IS NOT NULL
@@ -165,7 +158,6 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
 
       --IF OBJECT_ID('tempdb..#tFilter_pr_pay_type') IS NOT NULL
       --  DROP TABLE #tFilter_pr_pay_type
-
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 
@@ -180,8 +172,6 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
 
       IF OBJECT_ID('tempdb..#stt_dates_list') IS NOT NULL
         DROP TABLE #stt_dates_list
-
-
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
@@ -198,8 +188,7 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
       IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
         DROP TABLE #tmp_contract_id
 
-      
-        CREATE TABLE #tmp_client_id
+      CREATE TABLE #tmp_client_id
         (
            client_id INT
         )
@@ -221,7 +210,6 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
       EXEC sp_executesql
         @Sql
 
-
       CREATE TABLE #tmp_union_local_id
         (
            union_local_id INT
@@ -232,7 +220,6 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
 
       EXEC sp_executesql
         @Sql
-	  
 
       CREATE TABLE #tmp_contract_id
         (
@@ -245,161 +232,157 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
       EXEC sp_executesql
         @Sql
 
-
-
-
-	----------------------------------------------------------------------------------------------------
-
+      ----------------------------------------------------------------------------------------------------
       SET @SWGV_paramStr = '';
 
       IF @pOffice IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Office: ', @pOffice, ';    ');
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Office: ', @pOffice, ';    ');
         END;
 
       IF @pClient_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Client: ', @pClient_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Client: ', @pClient_from);
 
             IF @pClient_to IS NOT NULL
                AND @pClient_to != @pClient_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, @pClient_to, ';   ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, @pClient_to, ';   ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END;
 
       IF @pProject_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Project: ', @pProject_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Project: ', @pProject_from);
 
             IF @pProject_to IS NOT NULL
                AND @pProject_to != @pProject_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, @pProject_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, @pProject_to, ';    ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END;
 
       IF @pInvoiceGroup_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Invoice Group: ', @pInvoiceGroup_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Group: ', @pInvoiceGroup_from);
 
             IF @pInvoiceGroup_to IS NOT NULL
                AND @pInvoiceGroup_to != @pInvoiceGroup_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pInvoiceGroup_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pInvoiceGroup_to, ';    ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END
 
       IF @pInvoice_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Invoice Number: ', @pInvoice_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Number: ', @pInvoice_from);
 
             IF @pInvoice_to IS NOT NULL
                AND @pInvoice_to != @pInvoice_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pInvoice_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pInvoice_to, ';    ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END;
 
       IF @pBatch_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Batch: ', @pBatch_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Batch: ', @pBatch_from);
 
             IF @pBatch_to IS NOT NULL
                AND @pBatch_to != @pBatch_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pBatch_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pBatch_to, ';    ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END;
 
       IF @pUnion_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Union: ', @pUnion_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Union: ', @pUnion_from);
 
             IF @pUnion_to IS NOT NULL
                AND @pUnion_to != @pUnion_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pUnion_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pUnion_to, ';    ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END;
 
       IF @pContract_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Contract: ', @pContract_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Contract: ', @pContract_from);
 
             IF @pContract_to IS NOT NULL
                AND @pContract_to != @pContract_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pContract_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pContract_to, ';    ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END;
 
       IF @pInvoiceDate_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Invoice Date: ', CONVERT(VARCHAR(50), @pInvoiceDate_from, 101));
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Date: ', CONVERT(VARCHAR(50), @pInvoiceDate_from, 101));
 
             IF @pInvoiceDate_to IS NOT NULL
                AND @pInvoiceDate_to != @pInvoiceDate_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', CONVERT(VARCHAR(50), @pInvoiceDate_to, 101), ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', CONVERT(VARCHAR(50), @pInvoiceDate_to, 101), ';    ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END;
 
       IF @pCheckDate_from IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Check Date: ', CONVERT(VARCHAR(50), @pCheckDate_from, 101));
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Check Date: ', CONVERT(VARCHAR(50), @pCheckDate_from, 101));
 
             IF @pCheckDate_to IS NOT NULL
                AND @pCheckDate_to != @pCheckDate_from
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', CONVERT(VARCHAR(50), @pCheckDate_to, 101), ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', CONVERT(VARCHAR(50), @pCheckDate_to, 101), ';    ');
               END
             ELSE
               BEGIN
-                  SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
               END;
         END;
 
       IF @pSortBy IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Sort By: ', @pSortBy, ';    ');
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Sort By: ', @pSortBy, ';    ');
         END;
 
       IF @pAggregateBy IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Aggregate By: ', @pAggregateBy, ';    ');
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Aggregate By: ', @pAggregateBy, ';    ');
         END;
 
       CREATE TABLE #stt_dates_list
@@ -599,13 +582,13 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
       CREATE TABLE #stt_deductions
         (
            idtimecard_deduction        BIGINT,
-           idTimecard_header           BIGINT,
+           idtimecard_header           BIGINT,
            idpay_sheet                 BIGINT,
            idinvoice_group             BIGINT,
-           idPay_Card                  BIGINT,
-           idBatch                     BIGINT,
-           idInvoice                   BIGINT,
-           Batch_Type                  VARCHAR(15),
+           idpay_card                  BIGINT,
+           idbatch                     BIGINT,
+           idinvoice                   BIGINT,
+           batch_type                  VARCHAR(15),
            invoice_num                 VARCHAR(10),
            iddeduction_type            BIGINT,
            is_dga_ee_pension           SMALLINT,
@@ -614,7 +597,7 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
            deduction_type              VARCHAR(50),
            deduction_description       VARCHAR(50),
            deduction_short_description VARCHAR(50),
-		   deduction_class   VARCHAR(50),
+           deduction_class             VARCHAR(50),
            deduction_amount            DECIMAL(18, 2),
            deduction_calculated_on     DECIMAL(18, 2),
            idunionlocal                BIGINT,
@@ -641,7 +624,7 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
            idclient                    BIGINT,
            client_name                 VARCHAR(100),
            idproject                   BIGINT,
-           Proj_Name                   VARCHAR(45),
+           proj_name                   VARCHAR(45),
            job_number                  VARCHAR(20),
            is_checks_printed           SMALLINT,
            is_sent_to_accounting       SMALLINT
@@ -654,7 +637,7 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
            is_negative_adjustment       SMALLINT,
            idbatch                      BIGINT,
            idinvoice                    BIGINT,
-           Batch_Type                   VARCHAR(15),
+           batch_type                   VARCHAR(15),
            invoice_num                  VARCHAR(10),
            invoice_date                 DATE,
            idinvoice_group              BIGINT,
@@ -754,7 +737,7 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
         )
 
       CREATE INDEX ix_stt_earnings_idPay_card
-        ON #stt_earnings(idPay_card);
+        ON #stt_earnings(idpay_card);
 
       CREATE INDEX ix_stt_earnings_idpay_sheet
         ON #stt_earnings(idpay_sheet);
@@ -788,24 +771,25 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
            perfcode                VARCHAR(50),
            paid                    DECIMAL(20, 2),
            employee_pension_amount DECIMAL(16, 2),
-           F001col                 VARCHAR(50),
-           F005col                 VARCHAR(50),
-           F010col                 VARCHAR(50),
-           F015col                 VARCHAR(50),
+           f001col                 VARCHAR(50),
+           f005col                 VARCHAR(50),
+           f010col                 VARCHAR(50),
+           f015col                 VARCHAR(50),
            employer_pension_amount DECIMAL(16, 2),
-           F005amt                 DECIMAL(16, 2),
-           F005rate                DECIMAL(16, 4),
+           f005amt                 DECIMAL(16, 2),
+           f005rate                DECIMAL(16, 4),
            employer_health_amount  DECIMAL(16, 2),
-           F015amt                 DECIMAL(16, 2),
+           f015amt                 DECIMAL(16, 2),
            eor_employer_number     VARCHAR(50),
            eor_corp_name           VARCHAR(50),
-           user_name               VARCHAR(50)
+           user_name               VARCHAR(50),
+           ciaf_ded_amount         DECIMAL(16, 2)
         );
 
       CREATE TABLE #tResult
         (
-           nTraining           DECIMAL(16, 2),
-           nAdmin              DECIMAL(16, 2),
+           ntraining           DECIMAL(16, 2),
+           nadmin              DECIMAL(16, 2),
            cworkcity           VARCHAR(50),
            cjobno              VARCHAR(50),
            cinvno              VARCHAR(10),
@@ -828,33 +812,34 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
            cperfcode           VARCHAR(50),
            npaid               DECIMAL(20, 2),
            ndedtrfamt          DECIMAL(16, 2),
-           cF001col            VARCHAR(50),
-           cF005col            VARCHAR(50),
-           cF010col            VARCHAR(50),
-           cF015col            VARCHAR(50),
-           nF001amt            DECIMAL(16, 2),
-           nF005amt            DECIMAL(16, 2),
-           nF005rate           DECIMAL(16, 4),
-           nF010amt            DECIMAL(16, 2),
-           nF015amt            DECIMAL(16, 2),
+           cf001col            VARCHAR(50),
+           cf005col            VARCHAR(50),
+           cf010col            VARCHAR(50),
+           cf015col            VARCHAR(50),
+           nf001amt            DECIMAL(16, 2),
+           nf005amt            DECIMAL(16, 2),
+           nf005rate           DECIMAL(16, 4),
+           nf010amt            DECIMAL(16, 2),
+           nf015amt            DECIMAL(16, 2),
            eor_employer_number VARCHAR(50),
            eor_corp_name       VARCHAR(50),
            user_name           VARCHAR(50),
            parameters          VARCHAR(500),
-           LiquidatedDamages   VARCHAR(50),
-           DepositCheckNumber  VARCHAR(50),
-           reportTitle         VARCHAR(150),
-           DGAname             VARCHAR(150),
-           DGAaddress          VARCHAR(150),
-           PreparedBy          VARCHAR(50)
+           liquidateddamages   VARCHAR(50),
+           depositchecknumber  VARCHAR(50),
+           reporttitle         VARCHAR(150),
+           dganame             VARCHAR(150),
+           dgaaddress          VARCHAR(150),
+           preparedby          VARCHAR(50),
+           ciaf_ded_amount     DECIMAL(16, 2)
         );
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
       IF @peor IS NULL
         BEGIN
-            SELECT nTraining,
-                   nAdmin,
+            SELECT ntraining,
+                   nadmin,
                    cworkcity,
                    cjobno,
                    cinvno,
@@ -877,25 +862,25 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
                    cperfcode,
                    npaid,
                    ndedtrfamt,
-                   cF001col,
-                   cF005col,
-                   cF010col,
-                   cF015col,
-                   nF001amt,
-                   nF005amt,
-                   nF005rate,
-                   nF010amt,
-                   nF015amt,
+                   cf001col,
+                   cf005col,
+                   cf010col,
+                   cf015col,
+                   nf001amt,
+                   nf005amt,
+                   nf005rate,
+                   nf010amt,
+                   nf015amt,
                    eor_employer_number,
                    eor_corp_name,
                    user_name,
                    parameters,
-                   LiquidatedDamages,
-                   DepositCheckNumber,
-                   reportTitle,
-                   DGAname,
-                   DGAaddress,
-                   PreparedBy
+                   liquidateddamages,
+                   depositchecknumber,
+                   reporttitle,
+                   dganame,
+                   dgaaddress,
+                   preparedby
             FROM   #tResult;
         END;
 
@@ -1001,7 +986,8 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
            employee_pension_amount DECIMAL(16, 2),
            employer_pension_amount DECIMAL(16, 2),
            employer_health_amount  DECIMAL(16, 2),
-           training_amount         DECIMAL(16, 2)
+           training_amount         DECIMAL(16, 2),
+           ciaf_ded_amount         DECIMAL(16, 2)
         )
 
       CREATE INDEX #tFringe_idx1
@@ -1031,35 +1017,35 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
-        NULL, -- invoice id
+        NULL,-- invoice id
         NULL,-- invoice id
         @pInvoice_from,
         @pInvoice_to,
         @pBatch_from,
         @pBatch_to,
-        NULL, -- office id
-        NULL, -- office id
+        NULL,-- office id
+        NULL,-- office id
         @pOffice,
         @pOffice,
         @pClient_from,
         @pProject_from,
-        NULL, -- union local id
-        NULL, -- union local id
-        @pUnion_from, -- union id
-        @pUnion_to, -- union id
-        NULL, -- contract id
-        NULL, -- contract id
+        NULL,-- union local id
+        NULL,-- union local id
+        @pUnion_from,-- union id
+        @pUnion_to,-- union id
+        NULL,-- contract id
+        NULL,-- contract id
         @pContract_from,
         @pContract_to,
         @pInvoiceDate_from,
         @pInvoiceDate_to,
         @pCheckDate_from,
         @pCheckDate_to,
-        NULL, -- work start date
-        NULL, -- work end date
-        NULL, -- work date from
-        NULL,  -- work date to
-		0
+        NULL,-- work start date
+        NULL,-- work end date
+        NULL,-- work date from
+        NULL,-- work date to
+        0
 
       --;
       --CALL rp_stt_deductions_v2(@peor,@pInvoiceGroup_from,@pInvoiceGroup_to,NULL,NULL,@pInvoice_from,@pInvoice_to,@pBatch_from,@pBatch_to,NULL,NULL,@pOffice,@pOffice,NULL,NULL,@pClient_from,@pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to,pInvoiceDate_from,pInvoiceDate_to,pCheckDate_from,pCheckDate_to)
@@ -1067,24 +1053,24 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
-        NULL, -- invoice id
-        NULL, -- invoice id
+        NULL,-- invoice id
+        NULL,-- invoice id
         @pInvoice_from,
         @pInvoice_to,
         @pBatch_from,
         @pBatch_to,
-        NULL, -- office id
-        NULL, -- office id
+        NULL,-- office id
+        NULL,-- office id
         @pOffice,
         @pOffice,
         @pClient_from,
         @pProject_from,
-        NULL, -- union local id
-        NULL, -- union local id
+        NULL,-- union local id
+        NULL,-- union local id
         @pUnion_from,
         @pUnion_to,
-        NULL, -- contract id
-        NULL, -- contract id
+        NULL,-- contract id
+        NULL,-- contract id
         @pContract_from,
         @pContract_to,
         @pInvoiceDate_from,
@@ -1098,24 +1084,24 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
         @peor,
         @pInvoiceGroup_from,
         @pInvoiceGroup_to,
-        NULL,  -- invoice id
-        NULL,  -- invoice id
+        NULL,-- invoice id
+        NULL,-- invoice id
         @pInvoice_from,
         @pInvoice_to,
         @pBatch_from,
         @pBatch_to,
-        NULL, -- office id
-        NULL, -- office id
+        NULL,-- office id
+        NULL,-- office id
         @pOffice,
         @pOffice,
         @pClient_from,
         @pProject_from,
-        @pUnion_from, -- union local id
-        @pUnion_to, -- union local id
+        @pUnion_from,-- union local id
+        @pUnion_to,-- union local id
         NULL,
         NULL,
-        NULL, -- contract id
-        NULL, -- contract id
+        NULL,-- contract id
+        NULL,-- contract id
         @pContract_from,
         @pContract_to,
         @pInvoiceDate_from,
@@ -1193,62 +1179,63 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
                    eepen_pd_label,
                    eor_employer_number,
                    eor_corp_name)
-      SELECT e.invoice_num AS aggregate1,
-             e.idPay_card_gross,
-             e.idPay_Card,
-             tt.timecard_type,
-             e.idBatch,
-             e.idinvoice,
-             e.idinvoice_group,
-             e.ideor_employee,
-             e.job_number AS job_number,
-             --	e.contract_name as contract_type,
-             NULL AS contract_type,
-             lu.value_number AS is_basic_agreement,
-             e.invoice_num AS invoice_number,
-             e.client_name AS company,
-             e.office_phone AS office_phone,
-             e.proj_name AS job_name,
-             e.office_process_center_name AS office_name,
-             concat(e.office_addr_line_1, ' ', e.office_addr_line_2, '', office_addr_city, ', ', office_addr_state, ' ', office_addr_zip) AS office_address,
-             e.eor_employee_last_name AS employee_last_name,
-             e.eor_employee_first_name AS employee_first_name,
-             (CASE
-                WHEN LEN(e.eor_employee_ssn) = 9 THEN
-                  concat(LEFT(e.eor_employee_ssn, 3), '-', SUBSTRING(e.eor_employee_ssn, 4, 2), '-', SUBSTRING(e.eor_employee_ssn, 6, 4))
-                ELSE
-                  e.eor_employee_ssn
-              END) AS ssn,
-             e.am_employee_num AS employee_number,
-             e.work_start_date AS work_start_date,
-             e.work_end_date AS work_end_date,
-             e.occ_code AS performance_type,
-             e.occ_description AS performance_description,
-             e.pay_amount AS paid,
-             'ER PEN' AS employer_pension_label,
-             'QUAL' AS qual_label,
-             'ER HLT' AS employer_health_label,
-             'EEPEN PD' AS eepen_pd_label,
-             NULL AS eor_employer_number,
-             e.eor_corp_name AS eor_corp_name
-      FROM   #stt_earnings e
-             INNER JOIN [CapsPay].ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = e.idpay_sheet
-                                        AND ps_pay_sheet.Is_Deleted = 0
-             INNER JOIN [CapsPay].tc_timecard_header ON tc_timecard_header.Timecard_header_Id = e.idtimecard_header
-                                              AND tc_timecard_header.Is_Deleted = 0
-			 INNER JOIN [CapsPay].tc_timecard_type tt on tc_timecard_header.timecard_type_id = tt.timecard_type_id
-             LEFT JOIN [CapsPay].su_lookup lu ON lu.lookup_name = 'CONTRACT-TYPE'
-                                       AND lu.value = e.contract_type
-      WHERE  (isnull(@pInvoiceDate_from, '') = ''
-               OR (e.invoice_group_pay_date >= @pInvoiceDate_from
-                   AND e.invoice_group_pay_date <= @pInvoiceDate_to))
-             AND (isnull(@pCheckDate_from, '') = ''
-                   OR (ps_pay_sheet.pay_date >= @pCheckDate_from
-                       AND ps_pay_sheet.pay_date <= @pCheckDate_to))
-             AND e.is_fringeable = 1
-             AND e.pay_type_is_vacation = 0
-             -- 	AND e.pay_type_is_holiday = 0
-             AND e.is_sent_to_accounting = 1
+      SELECT     e.invoice_num AS aggregate1,
+                 e.idpay_card_gross,
+                 e.idpay_card,
+                 tt.timecard_type,
+                 e.idbatch,
+                 e.idinvoice,
+                 e.idinvoice_group,
+                 e.ideor_employee,
+                 e.job_number AS job_number,
+                 --	e.contract_name as contract_type,
+                 NULL AS contract_type,
+                 lu.value_number AS is_basic_agreement,
+                 e.invoice_num AS invoice_number,
+                 e.client_name AS company,
+                 e.office_phone AS office_phone,
+                 e.proj_name AS job_name,
+                 e.office_process_center_name AS office_name,
+                 CONCAT(e.office_addr_line_1, ' ', e.office_addr_line_2, '', office_addr_city, ', ', office_addr_state, ' ', office_addr_zip) AS office_address,
+                 e.eor_employee_last_name AS employee_last_name,
+                 e.eor_employee_first_name AS employee_first_name,
+                 (CASE
+                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
+                      CONCAT(LEFT(e.eor_employee_ssn, 3), '-', SUBSTRING(e.eor_employee_ssn, 4, 2), '-', SUBSTRING(e.eor_employee_ssn, 6, 4))
+                    ELSE
+                      e.eor_employee_ssn
+                  END) AS ssn,
+                 e.am_employee_num AS employee_number,
+                 e.work_start_date AS work_start_date,
+                 e.work_end_date AS work_end_date,
+                 e.occ_code AS performance_type,
+                 e.occ_description AS performance_description,
+                 e.pay_amount AS paid,
+                 'ER PEN' AS employer_pension_label,
+                 'QUAL' AS qual_label,
+                 'ER HLT' AS employer_health_label,
+                 'EEPEN PD' AS eepen_pd_label,
+                 NULL AS eor_employer_number,
+                 e.eor_corp_name AS eor_corp_name
+      FROM       #stt_earnings e
+      INNER JOIN [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = e.idpay_sheet
+                                           AND Ps_Pay_Sheet.is_deleted = 0
+      INNER JOIN [CapsPay].Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = e.idtimecard_header
+                                                 AND Tc_Timecard_Header.is_deleted = 0
+      INNER JOIN [CapsPay].Tc_Timecard_Type tt ON Tc_Timecard_Header.timecard_type_id = tt.timecard_type_id
+      LEFT JOIN  [CapsPay].Su_Lookup lu ON lu.lookup_name = 'CONTRACT-TYPE'
+                                           AND lu.value = e.contract_type
+      WHERE      (ISNULL(@pInvoiceDate_from, '') = ''
+                   OR (e.invoice_group_pay_date >= @pInvoiceDate_from
+                       AND e.invoice_group_pay_date <= @pInvoiceDate_to))
+                 AND (ISNULL(@pCheckDate_from, '') = ''
+                       OR (Ps_Pay_Sheet.pay_date >= @pCheckDate_from
+                           AND Ps_Pay_Sheet.pay_date <= @pCheckDate_to))
+                 AND e.is_fringeable = 1
+                 AND e.pay_type_is_vacation = 0
+                 -- 	AND e.pay_type_is_holiday = 0
+                 AND e.is_sent_to_accounting = 1
+			 -- AND e.ideor_employee = 807315
       -- 	AND union_id like '%DGA%'
       ;
 
@@ -1257,14 +1244,14 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
 
       --CREATE TABLE #tmpKeys (INDEX (idTimecard_header))
       SELECT DISTINCT
-             idTimecard_header,
+             idtimecard_header,
              ideor_employee,
              invoice_number
       INTO   #tmpKeys
       FROM   #tEarnings --GROUP BY idTimecard_header;
 
       CREATE INDEX IX_idTime_header
-        ON #tmpKeys(idTimecard_header)
+        ON #tmpKeys(idtimecard_header)
 
       SET @vMinWorkStartDate = (SELECT MIN(work_start_date)
                                 FROM   #tEarnings);
@@ -1279,7 +1266,7 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
       INSERT INTO #tDeductions
                   (aggregate1,
                    idtimecard_deduction,
-                   idTimecard_header,
+                   idtimecard_header,
                    idpay_sheet,
                    idpay_card,
                    idbatch,
@@ -1288,32 +1275,32 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
                    occ_code,
                    ideor_employee,
                    employee_pension_amount)
-      SELECT stt_deductions.invoice_num AS aggregate1,
-             MAX(stt_deductions.idtimecard_deduction) AS idtimecard_deduction,
-             MAX(stt_deductions.idTimecard_header) AS idTimecard_header,
-             MAX(stt_deductions.idpay_sheet) AS idpay_sheet,
-             MAX(stt_deductions.idPay_Card) AS idPay_Card,
-             MAX(stt_deductions.idBatch) AS idBatch,
-             MAX(stt_deductions.idInvoice) AS idInvoice,
-             MAX(stt_deductions.idinvoice_group) AS idinvoice_group,
-             stt_deductions.occ_code,
-             stt_deductions.ideor_employee AS ideor_employee,
-             SUM(CASE
-                   WHEN stt_deductions.is_dga_ee_pension = 1 THEN
-                     stt_deductions.deduction_amount
-                   ELSE
-                     0
-                 END) AS employee_pension_amount
+      SELECT     stt_deductions.invoice_num AS aggregate1,
+                 MAX(stt_deductions.idtimecard_deduction) AS idtimecard_deduction,
+                 MAX(stt_deductions.idtimecard_header) AS idTimecard_header,
+                 MAX(stt_deductions.idpay_sheet) AS idpay_sheet,
+                 MAX(stt_deductions.idpay_card) AS idPay_Card,
+                 MAX(stt_deductions.idbatch) AS idBatch,
+                 MAX(stt_deductions.idinvoice) AS idInvoice,
+                 MAX(stt_deductions.idinvoice_group) AS idinvoice_group,
+                 stt_deductions.occ_code,
+                 stt_deductions.ideor_employee AS ideor_employee,
+                 SUM(CASE
+                       WHEN stt_deductions.is_dga_ee_pension = 1 THEN
+                         stt_deductions.deduction_amount
+                       ELSE
+                         0
+                     END) AS employee_pension_amount
       --	(CASE WHEN stt_deductions.deduction_short_description LIKE '%DGA EE PEN%' THEN stt_deductions.deduction_amount ELSE 0 END) AS employee_pension_amount
-      FROM   #stt_deductions stt_deductions
-             INNER JOIN [CapsPay].pr_deduction_type ON pr_deduction_type.Deduction_type_id = stt_deductions.iddeduction_type
-      WHERE  -- pr_deduction_type.is_union_deduction = 1 AND 
+      FROM       #stt_deductions stt_deductions
+      INNER JOIN [CapsPay].Pr_Deduction_Type ON Pr_Deduction_Type.deduction_type_id = stt_deductions.iddeduction_type
+      WHERE      -- pr_deduction_type.is_union_deduction = 1 AND 
         stt_deductions.is_sent_to_accounting = 1
-      GROUP  BY
+      GROUP      BY
         stt_deductions.invoice_num,
         ideor_employee,
         occ_code
-	 
+
       --ORDER BY NULL;
       INSERT INTO #tBillings
                   (aggregate1,
@@ -1323,33 +1310,33 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
                    qual_rate,
                    employer_health_amount,
                    admin_amount)
-      SELECT tmpKeys.invoice_number,
-             MAX(tmpKeys.idTimecard_header),
-             tmpKeys.ideor_employee,
-             SUM(CASE
-                   WHEN dedType.deduction_type LIKE '%PENSION%' THEN
-                     billing.amount
-                   ELSE
-                     0
-                 END) AS employer_pension_amount,
-             NULL AS qual_rate,
-             SUM(CASE
-                   WHEN dedType.deduction_type LIKE '%HEALTH%' THEN
-                     billing.amount
-                   ELSE
-                     0
-                 END) AS employer_health_amount,
-             SUM(CASE
-                   WHEN dedType.deduction_type LIKE '%CONTRACT ADMIN%' THEN
-                     billing.amount
-                   ELSE
-                     0
-                 END) AS admin_amount
-      FROM   #tmpKeys tmpKeys
-             INNER JOIN [CapsPay].tc_timecard_billing_deduction billing ON tmpKeys.idtimecard_header = billing.timecard_header_id
-                                                       AND billing.Is_deleted = 0
-             INNER JOIN [CapsPay].pr_deduction_type dedType ON billing.Deduction_type_id = dedType.deduction_type_id
-      GROUP  BY
+      SELECT     tmpKeys.invoice_number,
+                 MAX(tmpKeys.idtimecard_header),
+                 tmpKeys.ideor_employee,
+                 SUM(CASE
+                       WHEN dedType.deduction_type LIKE '%PENSION%' THEN
+                         billing.amount
+                       ELSE
+                         0
+                     END) AS employer_pension_amount,
+                 NULL AS qual_rate,
+                 SUM(CASE
+                       WHEN dedType.deduction_type LIKE '%HEALTH%' THEN
+                         billing.amount
+                       ELSE
+                         0
+                     END) AS employer_health_amount,
+                 SUM(CASE
+                       WHEN dedType.deduction_type LIKE '%CONTRACT ADMIN%' THEN
+                         billing.amount
+                       ELSE
+                         0
+                     END) AS admin_amount
+      FROM       #tmpKeys tmpKeys
+      INNER JOIN [CapsPay].Tc_Timecard_Billing_Deduction billing ON tmpKeys.idtimecard_header = billing.timecard_header_id
+                                                                    AND billing.is_deleted = 0
+      INNER JOIN [CapsPay].Pr_Deduction_Type dedType ON billing.deduction_type_id = dedType.deduction_type_id
+      GROUP      BY
         tmpKeys.invoice_number,
         tmpKeys.ideor_employee
 
@@ -1375,66 +1362,73 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
                    employee_pension_amount,--	for cases where client is paying the employee deduction
                    employer_pension_amount,
                    employer_health_amount,
-                   training_amount)
-      SELECT stt_fringes.invoice_num AS aggregate1,
-             MAX(stt_fringes.idtc_fringe) AS idtc_fringe,
-             MAX(stt_fringes.idtimecard_header) AS idtimecard_header,
-             MAX(stt_fringes.idbatch) AS idbatch,
-             MAX(stt_fringes.idinvoice) AS idinvoice,
-             MAX(stt_fringes.idinvoice_group) AS idinvoice_group,
-             stt_fringes.ideor_employee,
-             MAX(stt_fringes.invoice_num) AS invoice_number,
-             hg_schedule_occupation.occ_code,
-             MAX(stt_fringes.fringe_type) AS fringe_type,
-             MAX(stt_fringes.fringe_sub_type) AS fringe_sub_type,
-             MAX(stt_fringes.fringe_type_description) AS fringe_type_description,
-             SUM(isnull(stt_fringes.fringe_quantity, 0)),
-             MAX(stt_fringes.fringe_rate) AS fringe_rate,
-             MAX(CASE
-                   WHEN fringe_type_description LIKE '%training trust%'
-                         OR fringe_type_description LIKE '%admin%' THEN
-                     stt_fringes.fringe_rate
-                   ELSE
-                     NULL
-                 END) AS training_fringe_rate,
-             MAX(stt_fringes.fringe_multiplier_code) AS fringe_multiplier_code,
-             SUM(isnull(stt_fringes.fringe_amount, 0)),
-             SUM(CASE
-                   WHEN fringe_type_description LIKE '%pension%'
-                        AND fringe_type_description LIKE '%employee%' THEN
-                     fringe_amount
-                   ELSE
-                     0
-                 END) AS employee_pension_amount,
-             SUM(CASE
-                   WHEN fringe_type_description LIKE '%pension%'
-                        AND NOT(fringe_type_description LIKE '%employee%') THEN
-                     fringe_amount
-                   ELSE
-                     0
-                 END) AS employer_pension_amount,
-             SUM(CASE
-                   WHEN fringe_type_description LIKE '%health%' THEN
-                     fringe_amount
-                   ELSE
-                     0
-                 END) AS employer_health_amount,
-             SUM(CASE
-                   WHEN fringe_type_description LIKE '%training trust%'
-                         OR fringe_type_description LIKE '%admin%'
-                         OR fringe_type_description LIKE 'DIVERSITY' THEN
-                     fringe_amount
-                   ELSE
-                     0
-                 END) AS training_amount
-      FROM   #stt_fringes stt_fringes
-             LEFT JOIN [CapsPay].hg_schedule_occupation ON hg_schedule_occupation.schedule_occupation_id = stt_fringes.idscheduleoccupation
+                   training_amount,
+                   ciaf_ded_amount)
+      SELECT    stt_fringes.invoice_num AS aggregate1,
+                MAX(stt_fringes.idtc_fringe) AS idtc_fringe,
+                MAX(stt_fringes.idtimecard_header) AS idtimecard_header,
+                MAX(stt_fringes.idbatch) AS idbatch,
+                MAX(stt_fringes.idinvoice) AS idinvoice,
+                MAX(stt_fringes.idinvoice_group) AS idinvoice_group,
+                stt_fringes.ideor_employee,
+                MAX(stt_fringes.invoice_num) AS invoice_number,
+                Hg_Schedule_Occupation.occ_code,
+                MAX(stt_fringes.fringe_type) AS fringe_type,
+                MAX(stt_fringes.fringe_sub_type) AS fringe_sub_type,
+                MAX(stt_fringes.fringe_type_description) AS fringe_type_description,
+                SUM(ISNULL(stt_fringes.fringe_quantity, 0)),
+                MAX(stt_fringes.fringe_rate) AS fringe_rate,
+                MAX(CASE
+                      WHEN fringe_type_description LIKE '%training trust%'
+                            OR fringe_type_description LIKE '%admin%' THEN
+                        stt_fringes.fringe_rate
+                      ELSE
+                        NULL
+                    END) AS training_fringe_rate,
+                MAX(stt_fringes.fringe_multiplier_code) AS fringe_multiplier_code,
+                SUM(ISNULL(stt_fringes.fringe_amount, 0)),
+                SUM(CASE
+                      WHEN fringe_type_description LIKE '%pension%'
+                           AND fringe_type_description LIKE '%employee%' THEN
+                        fringe_amount
+                      ELSE
+                        0
+                    END) AS employee_pension_amount,
+                SUM(CASE
+                      WHEN fringe_type_description LIKE '%pension%'
+                           AND NOT(fringe_type_description LIKE '%employee%') THEN
+                        fringe_amount
+                      ELSE
+                        0
+                    END) AS employer_pension_amount,
+                SUM(CASE
+                      WHEN fringe_type_description LIKE '%health%' THEN
+                        fringe_amount
+                      ELSE
+                        0
+                    END) AS employer_health_amount,
+                SUM(CASE
+                      WHEN fringe_type_description LIKE '%training trust%'
+                            OR fringe_type_description LIKE '%admin%'
+                            OR fringe_type_description LIKE 'DIVERSITY' THEN
+                        fringe_amount
+                      ELSE
+                        0
+                    END) AS training_amount,
+                SUM(CASE
+                      WHEN stt_fringes.fringe_sub_type = 'CIAF' THEN
+                        stt_fringes.fringe_amount
+                      ELSE
+                        0
+                    END) AS ciaf_ded_amount
+      FROM      #stt_fringes stt_fringes
+      LEFT JOIN [CapsPay].Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = stt_fringes.idscheduleoccupation
       -- *D	AND hg_schedule_occupation.deleted = 0
-      WHERE  stt_fringes.is_sent_to_accounting = 1
-      GROUP  BY
+      WHERE     stt_fringes.is_sent_to_accounting = 1
+      GROUP     BY
         stt_fringes.invoice_num,
         ideor_employee,
-        hg_schedule_occupation.occ_code
+        Hg_Schedule_Occupation.occ_code
 
       --ORDER BY NULL;
       INSERT INTO #tDate
@@ -1454,7 +1448,7 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
              MONTH(work_start_date) AS dmonth,
              DAY(work_start_date) AS dday
       FROM   #tEarnings
-      WHERE  isnull(timecard_type, '') <> 'HRC';
+      WHERE  ISNULL(timecard_type, '') <> 'HRC';
 
       INSERT INTO #tDate
                   (aggregate1,
@@ -1474,9 +1468,9 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
              DAY(stt_dates_list.date_value) AS dday
       FROM   #tEarnings,
              #stt_dates_list stt_dates_list
-      WHERE  isnull(timecard_type, '') = 'HRC'
-             AND stt_dates_list.date_value >= #tEarnings.work_start_date
-             AND stt_dates_list.date_value <= #tEarnings.work_end_date;
+      WHERE  ISNULL(timecard_type, '') = 'HRC'
+             AND stt_dates_list.date_value >= #tearnings.work_start_date
+             AND stt_dates_list.date_value <= #tearnings.work_end_date;
 
       IF OBJECT_ID('tempdb..#tDateAgg') IS NOT NULL
         DROP TABLE #tDateAgg
@@ -1596,76 +1590,78 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
                    perfcode,
                    paid,
                    employee_pension_amount,
-                   F001col,
-                   F005col,
-                   F010col,
-                   F015col,
+                   f001col,
+                   f005col,
+                   f010col,
+                   f015col,
                    employer_pension_amount,
-                   F005amt,
-                   F005rate,
+                   f005amt,
+                   f005rate,
                    employer_health_amount,
-                   F015amt,
+                   f015amt,
                    eor_employer_number,
                    eor_corp_name,
-                   user_name)
-      SELECT f.training_amount AS training,
-             --	(CASE WHEN f.training_fringe_rate > .0025 THEN ROUND(e.paid * .00375, 2) ELSE 0 END) AS training,
-             b.admin_amount AS admin,
-             --	NULL AS admin,
-             'L' AS workcity,
-             e.job_number AS jobno,
-             e.invoice_number AS invno,
-             e.contract_type AS conttype,
-             e.is_basic_agreement,
-             e.idbatch AS trsno,
-             e.company AS company,
-             e.office_phone AS phone1,
-             e.job_name AS jobname,
-             e.processing_center_name AS descript,
-             e.office_address AS address,
-             e.employee_last_name AS lname,
-             e.employee_first_name AS fname,
-             e.ssn AS ssn,
-             e.employee_number AS empno,
-             e.work_start_date AS workstart,
-             e.work_end_date AS workend,
-             dt.days AS days,
-             e.performance_description AS perfcode,
-             e.performance_type AS perftype,
-             e.paid AS paid,
-             isnull(d.employee_pension_amount, 0)
-             + isnull(f.employee_pension_amount, 0) AS employee_pension_amount,
-             NULL AS F001col,
-             NULL AS F005col,
-             NULL AS F010col,
-             NULL AS F015col,
-             f.employer_pension_amount AS employer_pension_amount,
-             f.training_amount AS F005amt,
-             f.training_fringe_rate AS f005rate,
-             f.employer_health_amount AS employer_health_amount,
-             NULL AS F015amt,
-             e.eor_employer_number AS eor_employer_number,
-             e.eor_corp_name AS eor_corp_name,
-             @SWGV_username AS user_name
-      FROM   #tEarningsAgg e
-             LEFT JOIN #tDeductions d ON d.aggregate1 = e.aggregate1
-                                         AND d.occ_code = e.performance_type
-                                         AND d.ideor_employee = e.ideor_employee
-             LEFT JOIN #tBillings b ON b.aggregate1 = e.aggregate1
-                                       AND b.ideor_employee = e.ideor_employee
-             LEFT JOIN #tFringe f ON f.aggregate1 = e.aggregate1
-                                     AND f.ideor_employee = e.ideor_employee
-                                     AND f.occ_code = e.performance_type
-             LEFT JOIN #tDateAgg dt ON dt.aggregate1 = e.aggregate1
-                                       AND dt.ideor_employee = e.ideor_employee
-                                       AND dt.occ_code = e.performance_type;
+                   user_name,
+                   ciaf_ded_amount)
+      SELECT    f.training_amount AS training,
+                --	(CASE WHEN f.training_fringe_rate > .0025 THEN ROUND(e.paid * .00375, 2) ELSE 0 END) AS training,
+                b.admin_amount AS admin,
+                --	NULL AS admin,
+                'L' AS workcity,
+                e.job_number AS jobno,
+                e.invoice_number AS invno,
+                e.contract_type AS conttype,
+                e.is_basic_agreement,
+                e.idbatch AS trsno,
+                e.company AS company,
+                e.office_phone AS phone1,
+                e.job_name AS jobname,
+                e.processing_center_name AS descript,
+                e.office_address AS address,
+                e.employee_last_name AS lname,
+                e.employee_first_name AS fname,
+                e.ssn AS ssn,
+                e.employee_number AS empno,
+                e.work_start_date AS workstart,
+                e.work_end_date AS workend,
+                dt.days AS days,
+                e.performance_description AS perfcode,
+                e.performance_type AS perftype,
+                e.paid AS paid,
+                ISNULL(d.employee_pension_amount, 0)
+                + ISNULL(f.employee_pension_amount, 0) AS employee_pension_amount,
+                NULL AS F001col,
+                NULL AS F005col,
+                NULL AS F010col,
+                NULL AS F015col,
+                f.employer_pension_amount AS employer_pension_amount,
+                f.training_amount AS F005amt,
+                f.training_fringe_rate AS f005rate,
+                f.employer_health_amount AS employer_health_amount,
+                NULL AS F015amt,
+                e.eor_employer_number AS eor_employer_number,
+                e.eor_corp_name AS eor_corp_name,
+                @SWGV_username AS user_name,
+                f.ciaf_ded_amount AS ciaf_ded_amount
+      FROM      #tEarningsAgg e
+      LEFT JOIN #tDeductions d ON d.aggregate1 = e.aggregate1
+                                  AND d.occ_code = e.performance_type
+                                  AND d.ideor_employee = e.ideor_employee
+      LEFT JOIN #tBillings b ON b.aggregate1 = e.aggregate1
+                                AND b.ideor_employee = e.ideor_employee
+      LEFT JOIN #tFringe f ON f.aggregate1 = e.aggregate1
+                              AND f.ideor_employee = e.ideor_employee
+                              AND f.occ_code = e.performance_type
+      LEFT JOIN #tDateAgg dt ON dt.aggregate1 = e.aggregate1
+                                AND dt.ideor_employee = e.ideor_employee
+                                AND dt.occ_code = e.performance_type;
 
       --
       --	final resultset
       --
       INSERT INTO #tResult
-                  (nTraining,
-                   nAdmin,
+                  (ntraining,
+                   nadmin,
                    cworkcity,
                    cjobno,
                    cinvno,
@@ -1688,25 +1684,26 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
                    cperfcode,
                    npaid,
                    ndedtrfamt,
-                   cF001col,
-                   cF005col,
-                   cF010col,
-                   cF015col,
-                   nF001amt,
-                   nF005amt,
-                   nF005rate,
-                   nF010amt,
-                   nF015amt,
+                   cf001col,
+                   cf005col,
+                   cf010col,
+                   cf015col,
+                   nf001amt,
+                   nf005amt,
+                   nf005rate,
+                   nf010amt,
+                   nf015amt,
                    eor_employer_number,
                    eor_corp_name,
                    user_name,
                    parameters,
-                   LiquidatedDamages,
-                   DepositCheckNumber,
-                   reportTitle,
-                   DGAname,
-                   DGAaddress,
-                   PreparedBy)
+                   liquidateddamages,
+                   depositchecknumber,
+                   reporttitle,
+                   dganame,
+                   dgaaddress,
+                   preparedby,
+                   ciaf_ded_amount)
       SELECT training,
              admin,
              workcity,
@@ -1731,32 +1728,33 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
              perfcode,
              paid,
              employee_pension_amount AS ndedtrfamt,
-             F001col,
-             F005col,
-             F010col,
-             F015col,
+             f001col,
+             f005col,
+             f010col,
+             f015col,
              employer_pension_amount,
-             F005amt,
-             F005rate,
+             f005amt,
+             f005rate,
              employer_health_amount,
-             F015amt,
+             f015amt,
              eor_employer_number,
              eor_corp_name,
              user_name,
              @SWGV_paramStr,
              @pLiquidatedDamages,
              @pDepositCheckNumber,
-             iif(isnull(is_basic_agreement, 0) = 1, 'Basic Agreement/Freelance Live & Tape Television Agreement', @SWGV_reportTitle),
+             IIF(ISNULL(is_basic_agreement, 0) = 1, 'Basic Agreement/Freelance Live & Tape Television Agreement', @SWGV_reportTitle),
              @SWGV_DGAname AS DGAname,
              @SWGV_DGAaddress AS DGAaddress,
-             @pPreparedBy
+             @pPreparedBy,
+             ciaf_ded_amount
       FROM   #tWorking;
 
       UPDATE #tResult
-      SET    nadmin = isnull(nf005amt, 0) - ntraining;
+      SET    nadmin = ISNULL(nf005amt, 0) - ntraining;
 
-      SELECT nTraining,
-             nAdmin,
+      SELECT ntraining,
+             nadmin,
              cworkcity,
              cjobno,
              cinvno,
@@ -1779,25 +1777,26 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
              cperfcode,
              npaid,
              ndedtrfamt,
-             cF001col,
-             cF005col,
-             cF010col,
-             cF015col,
-             nF001amt,
-             nF005amt,
-             nF005rate,
-             nF010amt,
-             nF015amt,
+             cf001col,
+             cf005col,
+             cf010col,
+             cf015col,
+             nf001amt,
+             nf005amt,
+             nf005rate,
+             nf010amt,
+             nf015amt,
              eor_employer_number,
              eor_corp_name,
              user_name,
              parameters,
-             LiquidatedDamages,
-             DepositCheckNumber,
-             reportTitle,
-             DGAname,
-             DGAaddress,
-             PreparedBy
+             liquidateddamages,
+             depositchecknumber,
+             reporttitle,
+             dganame,
+             dgaaddress,
+             preparedby,
+             ciaf_ded_amount AS ciafDedAmount
       FROM   #tResult
       ORDER  BY
         cinvno,
@@ -1807,9 +1806,9 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
         dworkstart,
         dworkend;
 
-	----------------------------------------------------------------------------------------------------
-	-- Drop Temp tables
-	  IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
+      ----------------------------------------------------------------------------------------------------
+      -- Drop Temp tables
+      IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL
         DROP TABLE #tEarnings
 
       IF OBJECT_ID('tempdb..#tBillings') IS NOT NULL
@@ -1835,19 +1834,18 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
 
       --IF OBJECT_ID('tempdb..#tFilter_pr_pay_type') IS NOT NULL
       --  DROP TABLE #tFilter_pr_pay_type
-
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 
---		select * from #stt_fringes
+      --		select * from #stt_fringes
       IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
         DROP TABLE #stt_fringes
-		
-      IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
-       DROP TABLE #stt_deductions
-	  -- SELECT * FROM #stt_deductions
 
---	  select * from #stt_billings
+      IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
+        DROP TABLE #stt_deductions
+
+      -- SELECT * FROM #stt_deductions
+      --	  select * from #stt_billings
       IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
         DROP TABLE #stt_billings
 
@@ -1865,7 +1863,5 @@ exec capspay.rp_union_report_dga NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU
 
       IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
         DROP TABLE #tmp_contract_id
-
-	----------------------------------------------------------------------------------------------------
+  ----------------------------------------------------------------------------------------------------
   END 
-
