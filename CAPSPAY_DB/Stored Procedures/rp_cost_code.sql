@@ -2578,24 +2578,25 @@ AS
       SET    work_date_first = i.work_date_first,
              work_date_last = i.work_date_last
       FROM   #tworking w
-             INNER JOIN(SELECT ideor_employee,
-                               aggregateby,-- ccustprdno, ccattype, cost_code,
+             INNER JOIN(SELECT twe.ideor_employee,
+                               twe.aggregateby,-- ccustprdno, ccattype, cost_code,
                                MIN(CASE
-                                     WHEN is_negative_adjustment = 1 THEN
+                                     WHEN twe.is_negative_adjustment = 1 THEN
                                        NULL
                                      ELSE
-                                       work_date
+                                       ste.work_start_date
                                    END) AS work_date_first,
                                MAX(CASE
-                                     WHEN is_negative_adjustment = 1 THEN
+                                     WHEN twe.is_negative_adjustment = 1 THEN
                                        NULL
                                      ELSE
-                                       work_date
+                                       ste.work_end_date
                                    END) AS work_date_last
-                        FROM   #tworkingearnings
+                        FROM   #tworkingearnings twe
+						JOIN #stt_earnings ste ON ste.idpay_card_gross = twe.idpay_card_gross AND ste.idpay_card = twe.idpay_card
                         GROUP  BY
-                         ideor_employee,
-                         aggregateby -- , ccustprdno, ccattype, cost_code
+                         twe.ideor_employee,
+                         twe.aggregateby -- , ccustprdno, ccattype, cost_code
                        ) i ON i.ideor_employee = w.ideor_employee
                               AND i.aggregateby = w.aggregateby
 
@@ -2603,22 +2604,23 @@ AS
       SET    min_aggregateby_work_date = i.min_aggregateby_work_date,
              max_aggregateby_work_date = i.max_aggregateby_work_date
       FROM   #tworking w
-             INNER JOIN(SELECT aggregateby,
+             INNER JOIN(SELECT twe.aggregateby,
                                MIN(CASE
-                                     WHEN is_negative_adjustment = 1 THEN
+                                     WHEN twe.is_negative_adjustment = 1 THEN
                                        NULL
                                      ELSE
-                                       work_date
+                                       ste.work_start_date
                                    END) AS min_aggregateby_work_date,
                                MAX(CASE
-                                     WHEN is_negative_adjustment = 1 THEN
+                                     WHEN twe.is_negative_adjustment = 1 THEN
                                        NULL
                                      ELSE
-                                       work_date
+                                       ste.work_end_date
                                    END) AS max_aggregateby_work_date
-                        FROM   #tworkingearnings
+                        FROM   #tworkingearnings twe
+						JOIN #stt_earnings ste ON ste.idpay_card_gross = twe.idpay_card_gross AND ste.idpay_card = twe.idpay_card
                         GROUP  BY
-                         aggregateby) i ON i.aggregateby = w.aggregateby
+                         twe.aggregateby) i ON i.aggregateby = w.aggregateby
 
       SELECT *
       INTO   #tworkingclone
