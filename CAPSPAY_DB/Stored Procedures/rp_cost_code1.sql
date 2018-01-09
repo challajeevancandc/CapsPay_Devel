@@ -2563,7 +2563,7 @@ AS
                                        ste.work_end_date
                                    END) AS work_date_last
                         FROM   #tworkingearnings twe
-						JOIN #stt_earnings ste ON ste.idpay_card_gross = twe.idpay_card_gross AND ste.idpay_card = twe.idpay_card
+						JOIN #stt_earnings ste ON ste.pay_card_gross_id = twe.pay_card_gross_id AND ste.pay_card_id = twe.pay_card_id
                         GROUP  BY
                          twe.eor_employee_id,
                          twe.aggregateby) i ON i.eor_employee_id = w.eor_employee_id
@@ -2587,7 +2587,7 @@ AS
                                        ste.work_end_date
                                    END) AS max_aggregateby_work_date
                         FROM   #tworkingearnings twe
-						JOIN #stt_earnings ste ON ste.idpay_card_gross = twe.idpay_card_gross AND ste.idpay_card = twe.idpay_card
+						JOIN #stt_earnings ste ON ste.pay_card_gross_id = twe.pay_card_gross_id AND ste.pay_card_id = twe.pay_card_id
                         GROUP  BY
                          twe.aggregateby) i ON i.aggregateby = w.aggregateby
 
