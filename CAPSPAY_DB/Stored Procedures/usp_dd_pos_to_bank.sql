@@ -125,7 +125,7 @@ AS
 						         + ' AND Pp.payment_type = '''
 									  + @P_Payment_Type
 									  + ''' AND ps.Pay_Date >= '''
-									  + CONVERT(VARCHAR(50), CONVERT(DATE, Getdate() - 2))  + ''''
+									  + CONVERT(VARCHAR(50), CONVERT(DATE, Getdate() - 14))  + ''''
 									  -- + '''  ) as a Where 1=1 '
 									 + '
 		   GROUP  BY ps.Eor_Employee_Id,
@@ -273,7 +273,7 @@ AS
                        + ' AND Pp.payment_type = '''
                        + @P_Payment_Type
                        + ''' AND ps.Pay_Date >= '''
-                       + CONVERT(VARCHAR(50), CONVERT(DATE, Getdate() - 2))
+                       + CONVERT(VARCHAR(50), CONVERT(DATE, Getdate() - 14))
                        + '''  ) as a Where 1=1 '
                        + Iif((@P_Filter_Param LIKE '%batchIds%' OR @P_Filter_Param LIKE '%invoiceIds%'), '', @P_Filter_Param)
         END
