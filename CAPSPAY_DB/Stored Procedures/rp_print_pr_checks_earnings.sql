@@ -389,10 +389,9 @@ AS
                  Stapd.work_state,
                  Stapd.city,
                  SUM((IIF(((Stapd.prev_year_sick_time_available
-                            + Stapd.total_sick_time_availble) > COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap)
-                           AND COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) != 0),
-                           COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-                      + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+                            + Stapd.total_sick_time_availble) > ISNULL(Sick.available_balance_cap, 0.00)
+                           AND Sick.available_balance_cap != 0), Sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                                                           + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
                  Stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -404,11 +403,6 @@ AS
                   FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
                   INNER JOIN Capspay.Sick_Time_Accrual_Rule sickrule ON Sickrule.rule_id = Stapd.rule_id
                                                                         AND Sickrule.is_deleted = 0
-                                                                        AND sickrule.is_active = 1
-                  LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sickrule.rule_id
-                                                                            AND csrle.client_id = stapd.client_id
-                                                                            AND csrle.is_active = 1
-                                                                            AND csrle.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = Stapd.eor_employee_id
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
                                                             AND Ig.client_id = Stapd.client_id
@@ -418,9 +412,6 @@ AS
                              AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
                              AND Stapd.last_paid_date < Sheet.pay_date
                              AND Sickrule.is_show_on_check_stub = 1
-                             AND ((csrle.client_sick_time_accrual_rule_id IS NOT NULL
-                                   AND csrle.is_show_on_check_stub = 1)
-                                   OR csrle.client_sick_time_accrual_rule_id IS NULL)
                              AND Stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
                                                       FROM   #tworking)
@@ -428,7 +419,6 @@ AS
                                                         city
                                                  FROM   #tworking)
                                    OR Stapd.city = '')
-                             AND Stapd.work_state NOT IN ('OR', 'NY')
                   GROUP      BY
                    Sheet.eor_employee_id,
                    Ig.client_id,
@@ -439,15 +429,6 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
-											 AND sick.Is_Active = 1
-      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sick.rule_id
-                                                                AND csrle.client_id = stapd.client_id
-                                                                AND csrle.is_active = 1
-                                                                AND csrle.is_deleted = 0
-      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual ce_srle ON ce_srle.sick_time_rule_id = sick.rule_id
-                                                                      AND ce_srle.client_id = stapd.client_id
-                                                                      AND ce_srle.is_deleted = 0
-                                                                      AND ce_srle.is_apply_sick_time = 1
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
@@ -562,8 +543,7 @@ AS
         is_accrual,
         work_start_date,
         timecard_gross_id
-
-      OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
+	 OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables    
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
