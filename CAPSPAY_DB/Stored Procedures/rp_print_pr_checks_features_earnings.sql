@@ -617,10 +617,9 @@ AS
                  Stapd.work_state,
                  Stapd.city,
                  SUM((IIF(((Stapd.prev_year_sick_time_available
-                            + Stapd.total_sick_time_availble) > COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap)
-                           AND COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) != 0),
-                           COALESCE(csrle.available_balance_cap, ce_srle.available_balance_cap, Sick.available_balance_cap) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-                      + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+                            + Stapd.total_sick_time_availble) > ISNULL(sick.available_balance_cap, 0.00)
+                           AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                                                           + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
                  stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -632,11 +631,6 @@ AS
                   FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
                   INNER JOIN Capspay.Sick_Time_Accrual_Rule sickrule ON Sickrule.rule_id = Stapd.rule_id
                                                                         AND sickrule.is_deleted = 0
-                                                                        AND sickrule.is_active = 1
-                  LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sickrule.rule_id
-                                                                            AND csrle.client_id = stapd.client_id
-                                                                            AND csrle.is_active = 1
-                                                                            AND csrle.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = Stapd.eor_employee_id
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
                                                             AND Ig.client_id = Stapd.client_id
@@ -653,7 +647,6 @@ AS
                                                         city
                                                  FROM   #tworking)
                                    OR Stapd.city = '')
-                             AND stapd.work_state NOT IN ('OR', 'NY')
                   GROUP      BY
                    Sheet.eor_employee_id,
                    Ig.client_id,
@@ -665,15 +658,6 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND sick.is_deleted = 0
-                                                        AND sick.is_active = 1
-      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sick.rule_id
-                                                                AND csrle.client_id = stapd.client_id
-                                                                AND csrle.is_active = 1
-                                                                AND csrle.is_deleted = 0
-      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual ce_srle ON ce_srle.sick_time_rule_id = sick.rule_id
-                                                                      AND ce_srle.client_id = stapd.client_id
-                                                                      AND ce_srle.is_deleted = 0
-                                                                      AND ce_srle.is_apply_sick_time = 1
       GROUP      BY
         stapd.work_state,
         stapd.city,
