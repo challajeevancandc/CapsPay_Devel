@@ -1,40 +1,31 @@
-GO
-
+SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 
 GO
 
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-CREATE PROCEDURE [CapsPay].[rp_union_report_dga](@pOffice             VARCHAR(50),
-                                                @pClient_from        VARCHAR(200),
-                                                @pClient_to          VARCHAR(200),
-                                                @pProject_from       VARCHAR(50),
-                                                @pProject_to         VARCHAR(50),
-                                                @pInvoiceGroup_from  VARCHAR(50),
-                                                @pInvoiceGroup_to    VARCHAR(50),
-                                                @pInvoice_from       VARCHAR(50),
-                                                @pInvoice_to         VARCHAR(50),
-                                                @pBatch_from         VARCHAR(50),
-                                                @pBatch_to           VARCHAR(50),
-                                                @pUnion_from         VARCHAR(50),
-                                                @pUnion_to           VARCHAR(50),
-                                                @pContract_from      VARCHAR(50),
-                                                @pContract_to        VARCHAR(50),
-                                                @pInvoiceDate_from   VARCHAR(50),
-                                                @pInvoiceDate_to     VARCHAR(50),
-                                                @pCheckDate_from     VARCHAR(50),
-                                                @pCheckDate_to       VARCHAR(50),
-                                                @pLiquidatedDamages  VARCHAR(50),
-                                                @pDepositCheckNumber VARCHAR(50),
-                                                @pPreparedBy         VARCHAR(50),
-                                                @pSortBy             VARCHAR(50),
-                                                @pAggregateBy        VARCHAR(50),
-                                                @pPrintParams        VARCHAR(1),
-                                                @peor                VARCHAR(50),
-                                                @pUserId             VARCHAR(50))
+CREATE PROCEDURE [CapsPay].[rp_union_report_dga](@P_Office_Id             VARCHAR(50),
+                                                 @P_Client_Id             VARCHAR(MAX),
+                                                 @P_Project_Id            VARCHAR(MAX),
+                                                 @P_Invoice_Group_Id_From INT,
+                                                 @P_Invoice_Group_Id_To   INT,
+                                                 @P_Invoice_Id_From       BIGINT,
+                                                 @P_Invoice_Id_To         BIGINT,
+                                                 @P_Batch_Id_From         VARCHAR(50),
+                                                 @P_Batch_Id_To           VARCHAR(50),
+                                                 @P_Union_Id              VARCHAR(MAX),
+                                                 @P_Contract_Id           VARCHAR(MAX),
+                                                 @P_Invoice_Date_From     DATE,
+                                                 @P_Invoice_Date_To       DATE,
+                                                 @P_Check_Date_From       DATE,
+                                                 @P_Check_Date_To         DATE,
+                                                 @P_Liquidated_damages    VARCHAR(50),
+                                                 @P_Deposit_Check_Number  VARCHAR(50),
+                                                 @P_Prepared_By           VARCHAR(50),
+                                                 @P_Sort_By               VARCHAR(50),
+                                                 @P_Aggregate_By          VARCHAR(50),
+                                                 @P_Print_Params          VARCHAR(1),
+                                                 @P_Eor_Id                TINYINT,
+                                                 @P_User_Id               INT)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -50,82 +41,70 @@ AS
       DECLARE @Sql NVARCHAR(MAX);
 
       --Handling empty string and zeoroes
-      IF @pOffice = ''
-        SET @pOffice = NULL;
+      IF @P_Office_Id = ''
+        SET @P_Office_Id = NULL;
 
-      IF @pClient_from = ''
-        SET @pClient_from = NULL;
+      IF @P_Client_Id = ''
+        SET @P_Client_Id = NULL;
 
-      IF @pClient_to = ''
-        SET @pClient_to = NULL;
+      IF @P_Project_Id = ''
+        SET @P_Project_Id = NULL;
 
-      IF @pProject_from = ''
-        SET @pProject_from = NULL;
+      IF @P_Invoice_Group_Id_From = ''
+        SET @P_Invoice_Group_Id_From = NULL;
 
-      IF @pProject_to = ''
-        SET @pProject_to = NULL;
+      IF @P_Invoice_Group_Id_To = ''
+        SET @P_Invoice_Group_Id_To = NULL;
 
-      IF @pInvoiceGroup_from = ''
-        SET @pInvoiceGroup_from = NULL;
+      IF @P_Invoice_Id_From = ''
+        SET @P_Invoice_Id_From = NULL;
 
-      IF @pInvoiceGroup_to = ''
-        SET @pInvoiceGroup_to = NULL;
+      IF @P_Invoice_Id_To = ''
+        SET @P_Invoice_Id_To = NULL;
 
-      IF @pInvoice_from = ''
-        SET @pInvoice_from = NULL;
+      IF @P_Batch_Id_From = ''
+        SET @P_Batch_Id_From = NULL;
 
-      IF @pInvoice_to = ''
-        SET @pInvoice_to = NULL;
+      IF @P_Batch_Id_To = ''
+        SET @P_Batch_Id_To = NULL;
 
-      IF @pBatch_from = ''
-        SET @pBatch_from = NULL;
+      IF @P_Union_Id = ''
+        SET @P_Union_Id = NULL;
 
-      IF @pBatch_to = ''
-        SET @pBatch_to = NULL;
+      IF @P_Contract_Id = ''
+        SET @P_Contract_Id = NULL;
 
-      IF @pUnion_from = ''
-        SET @pUnion_from = NULL;
+      IF @P_Invoice_Date_From = ''
+        SET @P_Invoice_Date_From = NULL;
 
-      IF @pUnion_to = ''
-        SET @pUnion_to = NULL;
+      IF @P_Invoice_Date_To = ''
+        SET @P_Invoice_Date_To = NULL;
 
-      IF @pContract_from = ''
-        SET @pContract_from = NULL;
+      IF @P_Check_Date_From = ''
+        SET @P_Check_Date_From = NULL;
 
-      IF @pContract_to = ''
-        SET @pContract_to = NULL;
+      IF @P_Check_Date_To = ''
+        SET @P_Check_Date_To = NULL;
 
-      IF @pInvoiceDate_from = ''
-        SET @pInvoiceDate_from = NULL;
+      IF @P_Liquidated_damages = ''
+        SET @P_Liquidated_damages = NULL;
 
-      IF @pInvoiceDate_to = ''
-        SET @pInvoiceDate_to = NULL;
-
-      IF @pCheckDate_from = ''
-        SET @pCheckDate_from = NULL;
-
-      IF @pCheckDate_to = ''
-        SET @pCheckDate_to = NULL;
-
-      IF @pLiquidatedDamages = ''
-        SET @pLiquidatedDamages = NULL;
-
-      IF @pDepositCheckNumber = ''
-        SET @pDepositCheckNumber = NULL;
+      IF @P_Deposit_Check_Number = ''
+        SET @P_Deposit_Check_Number = NULL;
 
       --Handling empty to parameter
-      IF @pInvoiceGroup_to IS NULL
-        SET @pInvoiceGroup_to=@pInvoiceGroup_from
+      IF @P_Invoice_Group_Id_To IS NULL
+        SET @P_Invoice_Group_Id_To=@P_Invoice_Group_Id_From
 
-      IF @pInvoice_to IS NULL
-        SET @pInvoice_to=@pInvoice_from
+      IF @P_Invoice_Id_To IS NULL
+        SET @P_Invoice_Id_To=@P_Invoice_Id_From
 
-      IF @pBatch_to IS NULL
-        SET @pBatch_to=@pBatch_from
+      IF @P_Batch_Id_To IS NULL
+        SET @P_Batch_Id_To=@P_Batch_Id_From
 
       SET @SWGV_username = (SELECT CONCAT(ISNULL(first_name, ''), ' ', ISNULL(last_name, ''))
                             FROM   [CapsPay].Sys_Security_User
-                            WHERE  security_user_id = @pUserId);
+                            WHERE  security_user_id = @P_User_Id);
       SET @SWGV_reportTitle = 'Commercial Agreement'; -- default to Commercial
       SET @SWGV_DGAname = 'Directors Guild of America Producer Pension and Health Plans Contributions Report';
       SET @SWGV_DGAaddress = '5055 Wilshire Boulevard, 6th Floor, Los Angeles, CA 90036';
@@ -194,7 +173,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@pClient_from, ',', ' UNION ALL Select ')
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -205,7 +184,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@pProject_from, ',', ' UNION ALL Select ')
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -216,7 +195,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_union_local_id Select '
-               + REPLACE(@pUnion_From, ',', ' UNION ALL Select ')
+               + REPLACE(@P_Union_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -227,7 +206,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_contract_id Select '
-               + REPLACE(@pContract_From, ',', ' UNION ALL Select ')
+               + REPLACE(@P_Contract_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -235,49 +214,29 @@ AS
       ----------------------------------------------------------------------------------------------------
       SET @SWGV_paramStr = '';
 
-      IF @pOffice IS NOT NULL
+      IF @P_Office_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Office: ', @pOffice, ';    ');
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Office: ', @P_Office_Id, ';    ');
         END;
 
-      IF @pClient_from IS NOT NULL
+      IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Client: ', @pClient_from);
-
-            IF @pClient_to IS NOT NULL
-               AND @pClient_to != @pClient_from
-              BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, @pClient_to, ';   ');
-              END
-            ELSE
-              BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
-              END;
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Client: ', @P_Client_Id);
         END;
 
-      IF @pProject_from IS NOT NULL
+      IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Project: ', @pProject_from);
-
-            IF @pProject_to IS NOT NULL
-               AND @pProject_to != @pProject_from
-              BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, @pProject_to, ';    ');
-              END
-            ELSE
-              BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
-              END;
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Project: ', @P_Project_Id);
         END;
 
-      IF @pInvoiceGroup_from IS NOT NULL
+      IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Group: ', @pInvoiceGroup_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Group: ', @P_Invoice_Group_Id_From);
 
-            IF @pInvoiceGroup_to IS NOT NULL
-               AND @pInvoiceGroup_to != @pInvoiceGroup_from
+            IF @P_Invoice_Group_Id_To IS NOT NULL
+               AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
               BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pInvoiceGroup_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @P_Invoice_Group_Id_To, ';    ');
               END
             ELSE
               BEGIN
@@ -285,14 +244,14 @@ AS
               END;
         END
 
-      IF @pInvoice_from IS NOT NULL
+      IF @P_Invoice_Id_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Number: ', @pInvoice_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Number: ', @P_Invoice_Id_From);
 
-            IF @pInvoice_to IS NOT NULL
-               AND @pInvoice_to != @pInvoice_from
+            IF @P_Invoice_Id_To IS NOT NULL
+               AND @P_Invoice_Id_To != @P_Invoice_Id_From
               BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pInvoice_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @P_Invoice_Id_To, ';    ');
               END
             ELSE
               BEGIN
@@ -300,14 +259,14 @@ AS
               END;
         END;
 
-      IF @pBatch_from IS NOT NULL
+      IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Batch: ', @pBatch_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Batch: ', @P_Batch_Id_From);
 
-            IF @pBatch_to IS NOT NULL
-               AND @pBatch_to != @pBatch_from
+            IF @P_Batch_Id_To IS NOT NULL
+               AND @P_Batch_Id_To != @P_Batch_Id_From
               BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pBatch_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @P_Batch_Id_To, ';    ');
               END
             ELSE
               BEGIN
@@ -315,14 +274,24 @@ AS
               END;
         END;
 
-      IF @pUnion_from IS NOT NULL
+      IF @P_Union_Id IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Union: ', @pUnion_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Union: ', @P_Union_Id);
+        END;
 
-            IF @pUnion_to IS NOT NULL
-               AND @pUnion_to != @pUnion_from
+      IF @P_Contract_Id IS NOT NULL
+        BEGIN
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Contract: ', @P_Contract_Id);
+        END;
+
+      IF @P_Invoice_Date_From IS NOT NULL
+        BEGIN
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Date: ', CONVERT(VARCHAR(50), @P_Invoice_Date_From, 101));
+
+            IF @P_Invoice_Date_To IS NOT NULL
+               AND @P_Invoice_Date_To != @P_Invoice_Date_From
               BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pUnion_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', CONVERT(VARCHAR(50), @P_Invoice_Date_To, 101), ';    ');
               END
             ELSE
               BEGIN
@@ -330,14 +299,14 @@ AS
               END;
         END;
 
-      IF @pContract_from IS NOT NULL
+      IF @P_Check_Date_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Contract: ', @pContract_from);
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Check Date: ', CONVERT(VARCHAR(50), @P_Check_Date_From, 101));
 
-            IF @pContract_to IS NOT NULL
-               AND @pContract_to != @pContract_from
+            IF @P_Check_Date_To IS NOT NULL
+               AND @P_Check_Date_To != @P_Check_Date_From
               BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', @pContract_to, ';    ');
+                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', CONVERT(VARCHAR(50), @P_Check_Date_To, 101), ';    ');
               END
             ELSE
               BEGIN
@@ -345,44 +314,14 @@ AS
               END;
         END;
 
-      IF @pInvoiceDate_from IS NOT NULL
+      IF @P_Sort_By IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Invoice Date: ', CONVERT(VARCHAR(50), @pInvoiceDate_from, 101));
-
-            IF @pInvoiceDate_to IS NOT NULL
-               AND @pInvoiceDate_to != @pInvoiceDate_from
-              BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', CONVERT(VARCHAR(50), @pInvoiceDate_to, 101), ';    ');
-              END
-            ELSE
-              BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
-              END;
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Sort By: ', @P_Sort_By, ';    ');
         END;
 
-      IF @pCheckDate_from IS NOT NULL
+      IF @P_Aggregate_By IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Check Date: ', CONVERT(VARCHAR(50), @pCheckDate_from, 101));
-
-            IF @pCheckDate_to IS NOT NULL
-               AND @pCheckDate_to != @pCheckDate_from
-              BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ' to ', CONVERT(VARCHAR(50), @pCheckDate_to, 101), ';    ');
-              END
-            ELSE
-              BEGIN
-                  SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, ';    ');
-              END;
-        END;
-
-      IF @pSortBy IS NOT NULL
-        BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Sort By: ', @pSortBy, ';    ');
-        END;
-
-      IF @pAggregateBy IS NOT NULL
-        BEGIN
-            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Aggregate By: ', @pAggregateBy, ';    ');
+            SET @SWGV_paramStr = CONCAT(@SWGV_paramStr, 'Aggregate By: ', @P_Aggregate_By, ';    ');
         END;
 
       CREATE TABLE #stt_dates_list
@@ -836,7 +775,7 @@ AS
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @peor IS NULL
+      IF @P_Eor_Id IS NULL
         BEGIN
             SELECT ntraining,
                    nadmin,
@@ -1012,139 +951,132 @@ AS
            cdatestr       VARCHAR(500)
         );
 
-      --CALL rp_stt_earnings_v2(@peor,@pInvoiceGroup_from,@pInvoiceGroup_to,NULL,NULL,@pInvoice_from,@pInvoice_to,@pBatch_from,@pBatch_to,NULL,NULL,@pOffice,@pOffice,NULL,NULL,@pClient_from,@pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to,pInvoiceDate_from,pInvoiceDate_to,pCheckDate_from,pCheckDate_to,NULL,NULL,NULL,NULL)
       EXECUTE [CapsPay].rp_stt_earnings_v2
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
+        @P_Eor_Id,
+        @P_Invoice_Group_Id_From,
+        @P_Invoice_Group_Id_To,
         NULL,-- invoice id
         NULL,-- invoice id
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
+        @P_Invoice_Id_From,
+        @P_Invoice_Id_To,
+        @P_Batch_Id_From,
+        @P_Batch_Id_To,
         NULL,-- office id
         NULL,-- office id
-        @pOffice,
-        @pOffice,
-        @pClient_from,
-        @pProject_from,
+        @P_Office_Id,
+        @P_Office_Id,
+        @P_Client_Id,
+        @P_Project_Id,
         NULL,-- union local id
         NULL,-- union local id
-        @pUnion_from,-- union id
-        @pUnion_to,-- union id
+        @P_Union_Id,-- union id
+        NULL,-- union id
         NULL,-- contract id
         NULL,-- contract id
-        @pContract_from,
-        @pContract_to,
-        @pInvoiceDate_from,
-        @pInvoiceDate_to,
-        @pCheckDate_from,
-        @pCheckDate_to,
+        @P_Contract_Id,
+        NULL,
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To,
+        @P_Check_Date_From,
+        @P_Check_Date_To,
         NULL,-- work start date
         NULL,-- work end date
         NULL,-- work date from
         NULL,-- work date to
         0
 
-      --;
-      --CALL rp_stt_deductions_v2(@peor,@pInvoiceGroup_from,@pInvoiceGroup_to,NULL,NULL,@pInvoice_from,@pInvoice_to,@pBatch_from,@pBatch_to,NULL,NULL,@pOffice,@pOffice,NULL,NULL,@pClient_from,@pClient_to,NULL,NULL,pProject_from,pProject_to,NULL,NULL,pUnion_from,pUnion_to,NULL,NULL,pContract_from,pContract_to,pInvoiceDate_from,pInvoiceDate_to,pCheckDate_from,pCheckDate_to)
       EXECUTE [CapsPay].rp_stt_deductions_v2
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
+        @P_Eor_Id,
+        @P_Invoice_Group_Id_From,
+        @P_Invoice_Group_Id_To,
         NULL,-- invoice id
         NULL,-- invoice id
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
+        @P_Invoice_Id_From,
+        @P_Invoice_Id_To,
+        @P_Batch_Id_From,
+        @P_Batch_Id_To,
         NULL,-- office id
         NULL,-- office id
-        @pOffice,
-        @pOffice,
-        @pClient_from,
-        @pProject_from,
+        @P_Office_Id,
+        @P_Office_Id,
+        @P_Client_Id,
+        @P_Project_Id,
         NULL,-- union local id
         NULL,-- union local id
-        @pUnion_from,
-        @pUnion_to,
+        @P_Union_Id,
+        NULL,
         NULL,-- contract id
         NULL,-- contract id
-        @pContract_from,
-        @pContract_to,
-        @pInvoiceDate_from,
-        @pInvoiceDate_to,
-        @pCheckDate_from,
-        @pCheckDate_to
+        @P_Contract_Id,
+        NULL,
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To,
+        @P_Check_Date_From,
+        @P_Check_Date_To
 
-      --;
-      ---- CALL rp_stt_billings_v2(@peor,@pInvoiceGroup_from,@pInvoiceGroup_to,NULL,NULL,@pInvoice_from,@pInvoice_to,@pBatch_from,@pBatch_to,NULL,NULL,@pOffice,@pOffice,NULL,NULL,@pClient_from,@pClient_to,NULL,NULL,@pProject_from,@pProject_to,NULL,NULL,@pUnion_from,@pUnion_to,NULL,NULL,@pContract_from,@pContract_to,@pInvoiceDate_from,@pInvoiceDate_to,@pCheckDate_from,@pCheckDate_to)
       EXECUTE [CapsPay].rp_stt_billings_v2
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
+        @P_Eor_Id,
+        @P_Invoice_Group_Id_From,
+        @P_Invoice_Group_Id_To,
         NULL,-- invoice id
         NULL,-- invoice id
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
+        @P_Invoice_Id_From,
+        @P_Invoice_Id_To,
+        @P_Batch_Id_From,
+        @P_Batch_Id_To,
         NULL,-- office id
         NULL,-- office id
-        @pOffice,
-        @pOffice,
-        @pClient_from,
-        @pProject_from,
-        @pUnion_from,-- union local id
-        @pUnion_to,-- union local id
+        @P_Office_Id,
+        @P_Office_Id,
+        @P_Client_Id,
+        @P_Project_Id,
+        @P_Union_Id,-- union local id
+        NULL,-- union local id
         NULL,
         NULL,
         NULL,-- contract id
         NULL,-- contract id
-        @pContract_from,
-        @pContract_to,
-        @pInvoiceDate_from,
-        @pInvoiceDate_to,
-        @pCheckDate_from,
-        @pCheckDate_to
+        @P_Contract_Id,
+        NULL,
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To,
+        @P_Check_Date_From,
+        @P_Check_Date_To
 
-      ---- ;
-      --CALL rp_stt_fringes_v3(@peor,@pInvoiceGroup_from,@pInvoiceGroup_to,NULL,NULL,@pInvoice_from,@pInvoice_to,@pBatch_from,@pBatch_to,NULL,NULL,@pOffice,@pOffice,NULL,NULL,@pClient_from,@pClient_to,NULL,NULL,@pProject_from,@pProject_to,NULL,NULL,@pUnion_from,@pUnion_to,NULL,NULL,@pContract_from,@pContract_to,@pInvoiceDate_from,@pInvoiceDate_to,@pCheckDate_from,@pCheckDate_to)
       EXECUTE [CapsPay].rp_stt_fringes_v3
-        @peor,
-        @pInvoiceGroup_from,
-        @pInvoiceGroup_to,
+        @P_Eor_Id,
+        @P_Invoice_Group_Id_From,
+        @P_Invoice_Group_Id_To,
         NULL,
         NULL,
-        @pInvoice_from,
-        @pInvoice_to,
-        @pBatch_from,
-        @pBatch_to,
+        @P_Invoice_Id_From,
+        @P_Invoice_Id_To,
+        @P_Batch_Id_From,
+        @P_Batch_Id_To,
         NULL,
         NULL,
-        @pOffice,
-        @pOffice,
+        @P_Office_Id,
+        @P_Office_Id,
         NULL,
         NULL,
-        @pClient_from,
-        @pClient_to,
+        @P_Client_Id,
         NULL,
         NULL,
-        @pProject_from,
-        @pProject_to,
+        NULL,
+        @P_Project_Id,
         NULL,
         NULL,
-        @pUnion_from,
-        @pUnion_to,
+        NULL,
+        @P_Union_Id,
         NULL,
         NULL,
-        @pContract_from,
-        @pContract_to,
-        @pInvoiceDate_from,
-        @pInvoiceDate_to,
-        @pCheckDate_from,
-        @pCheckDate_to;
+        NULL,
+        @P_Contract_Id,
+        NULL,
+        @P_Invoice_Date_From,
+        @P_Invoice_Date_To,
+        @P_Check_Date_From,
+        @P_Check_Date_To;
 
       INSERT INTO #tEarnings
                   (aggregate1,
@@ -1225,17 +1157,17 @@ AS
       INNER JOIN [CapsPay].Tc_Timecard_Type tt ON Tc_Timecard_Header.timecard_type_id = tt.timecard_type_id
       LEFT JOIN  [CapsPay].Su_Lookup lu ON lu.lookup_name = 'CONTRACT-TYPE'
                                            AND lu.value = e.contract_type
-      WHERE      (ISNULL(@pInvoiceDate_from, '') = ''
-                   OR (e.invoice_group_pay_date >= @pInvoiceDate_from
-                       AND e.invoice_group_pay_date <= @pInvoiceDate_to))
-                 AND (ISNULL(@pCheckDate_from, '') = ''
-                       OR (Ps_Pay_Sheet.pay_date >= @pCheckDate_from
-                           AND Ps_Pay_Sheet.pay_date <= @pCheckDate_to))
+      WHERE      (ISNULL(@P_Invoice_Date_From, '') = ''
+                   OR (e.invoice_group_pay_date >= @P_Invoice_Date_From
+                       AND e.invoice_group_pay_date <= @P_Invoice_Date_To))
+                 AND (ISNULL(@P_Check_Date_From, '') = ''
+                       OR (Ps_Pay_Sheet.pay_date >= @P_Check_Date_From
+                           AND Ps_Pay_Sheet.pay_date <= @P_Check_Date_To))
                  AND e.is_fringeable = 1
                  AND e.pay_type_is_vacation = 0
                  -- 	AND e.pay_type_is_holiday = 0
                  AND e.is_sent_to_accounting = 1
-			 -- AND e.ideor_employee = 807315
+                 AND e.ideor_employee = 807315
       -- 	AND union_id like '%DGA%'
       ;
 
@@ -1741,12 +1673,12 @@ AS
              eor_corp_name,
              user_name,
              @SWGV_paramStr,
-             @pLiquidatedDamages,
-             @pDepositCheckNumber,
+             @P_Liquidated_damages,
+             @P_Deposit_Check_Number,
              IIF(ISNULL(is_basic_agreement, 0) = 1, 'Basic Agreement/Freelance Live & Tape Television Agreement', @SWGV_reportTitle),
              @SWGV_DGAname AS DGAname,
              @SWGV_DGAaddress AS DGAaddress,
-             @pPreparedBy,
+             @P_Prepared_By,
              ciaf_ded_amount
       FROM   #tWorking;
 
@@ -1832,20 +1764,15 @@ AS
       IF OBJECT_ID('tempdb..#tDateConcat') IS NOT NULL
         DROP TABLE #tDateConcat
 
-      --IF OBJECT_ID('tempdb..#tFilter_pr_pay_type') IS NOT NULL
-      --  DROP TABLE #tFilter_pr_pay_type
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
 
-      --		select * from #stt_fringes
       IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
         DROP TABLE #stt_fringes
 
       IF OBJECT_ID('tempdb..#stt_deductions') IS NOT NULL
         DROP TABLE #stt_deductions
 
-      -- SELECT * FROM #stt_deductions
-      --	  select * from #stt_billings
       IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
         DROP TABLE #stt_billings
 
@@ -1864,4 +1791,6 @@ AS
       IF OBJECT_ID('tempdb..#tmp_contract_id') IS NOT NULL
         DROP TABLE #tmp_contract_id
   ----------------------------------------------------------------------------------------------------
-  END 
+  END
+
+GO 
