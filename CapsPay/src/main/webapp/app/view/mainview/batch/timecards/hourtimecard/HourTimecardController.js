@@ -233,8 +233,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 				if (hourcardDetail != undefined) {
 					if (hourcardDetail.hourTimecardGrossList != null) {
-						me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-						me.setTotals(me.lookupReference('hourcardGrid').getStore());
+						/*me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);*/
+						me.getStore('hourTimecardList').loadData(hourcardDetail.hourTimecardGrossList);
+						me.setTotals(me.getStore('hourTimecardList'));
 						me.renderColor();
 					}
 					me.loadDetail(hourcardDetail);
