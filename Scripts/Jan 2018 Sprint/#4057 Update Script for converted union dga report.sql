@@ -1,1 +1,5 @@
-UPDATE CapsPay.Rp_Report SET File_Name ='union_dga.jasper' WHERE Report_Name='Union Report - DGA'
+UPDATE Capspay.Rp_Report
+SET    file_name = 'union_dga.jasper',
+       is_crystal = 0,
+       updated_on = GETDATE()
+WHERE  report_name = 'Union Report - DGA' 
