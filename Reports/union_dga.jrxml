@@ -3,21 +3,19 @@
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pOffice" class="java.lang.String"/>
-	<parameter name="pClient_from" class="java.lang.String"/>
-	<parameter name="pProject_from" class="java.lang.String"/>
+	<parameter name="pOffice" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pInvoiceGroup_from" class="java.lang.String"/>
 	<parameter name="pInvoiceGroup_to" class="java.lang.String"/>
-	<parameter name="pInvoice_from" class="java.lang.String"/>
-	<parameter name="pInvoice_to" class="java.lang.String"/>
+	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pBatch_from" class="java.lang.String"/>
 	<parameter name="pBatch_to" class="java.lang.String"/>
-	<parameter name="pUnionRange_from" class="java.lang.String"/>
-	<parameter name="pUnionRange_to" class="java.lang.String"/>
+	<parameter name="pUnionRange_from" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pContract_from" class="java.lang.String"/>
-	<parameter name="pContract_to" class="java.lang.String"/>
-	<parameter name="pInvoiceDate_from" class="java.lang.String"/>
-	<parameter name="pInvoiceDate_to" class="java.lang.String"/>
+	<parameter name="pInvoiceDate_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pInvoiceDate_to" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pCheckDate_from" class="java.lang.String"/>
 	<parameter name="pCheckDate_to" class="java.lang.String"/>
 	<parameter name="pLiquidatedDamages" class="java.lang.String"/>
@@ -546,7 +544,7 @@ $P{pUserId}]]>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfCIAF}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{sumOfCIAF} == null ? "0.00" : $V{sumOfCIAF}]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement uuid="fd7f9b32-f003-41cb-a5f1-e3321e8caf1b" x="597" y="0" width="42" height="10"/>
@@ -814,8 +812,8 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cssn}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="06ffa01b-3a3b-4614-aa0c-6c2d87fed836" x="227" y="0" width="98" height="10"/>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="06ffa01b-3a3b-4614-aa0c-6c2d87fed836" stretchType="RelativeToBandHeight" x="227" y="0" width="98" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -969,8 +967,8 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ndays}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="3e293acb-83f1-4ae8-a55b-68b9d01b26ce" x="227" y="0" width="98" height="10"/>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="3e293acb-83f1-4ae8-a55b-68b9d01b26ce" stretchType="RelativeToBandHeight" x="227" y="0" width="98" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>

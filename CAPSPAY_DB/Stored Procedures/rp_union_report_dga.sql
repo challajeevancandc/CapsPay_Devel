@@ -4,28 +4,28 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_union_report_dga](@P_Office_Id             VARCHAR(50),
-                                                 @P_Client_Id             VARCHAR(MAX),
-                                                 @P_Project_Id            VARCHAR(MAX),
-                                                 @P_Invoice_Group_Id_From INT,
-                                                 @P_Invoice_Group_Id_To   INT,
-                                                 @P_Invoice_Id_From       BIGINT,
-                                                 @P_Invoice_Id_To         BIGINT,
-                                                 @P_Batch_Id_From         VARCHAR(50),
-                                                 @P_Batch_Id_To           VARCHAR(50),
-                                                 @P_Union_Id              VARCHAR(MAX),
-                                                 @P_Contract_Id           VARCHAR(MAX),
-                                                 @P_Invoice_Date_From     DATE,
-                                                 @P_Invoice_Date_To       DATE,
-                                                 @P_Check_Date_From       DATE,
-                                                 @P_Check_Date_To         DATE,
-                                                 @P_Liquidated_damages    VARCHAR(50),
-                                                 @P_Deposit_Check_Number  VARCHAR(50),
-                                                 @P_Prepared_By           VARCHAR(50),
-                                                 @P_Sort_By               VARCHAR(50),
-                                                 @P_Aggregate_By          VARCHAR(50),
-                                                 @P_Print_Params          VARCHAR(1),
-                                                 @P_Eor_Id                TINYINT,
-                                                 @P_User_Id               INT)
+                                                @P_Client_Id             VARCHAR(MAX),
+                                                @P_Project_Id            VARCHAR(MAX),
+                                                @P_Invoice_Group_Id_From INT,
+                                                @P_Invoice_Group_Id_To   INT,
+                                                @P_Invoice_Id_From       BIGINT,
+                                                @P_Invoice_Id_To         BIGINT,
+                                                @P_Batch_Id_From         VARCHAR(50),
+                                                @P_Batch_Id_To           VARCHAR(50),
+                                                @P_Union_Id              VARCHAR(MAX),
+                                                @P_Contract_Id           VARCHAR(MAX),
+                                                @P_Invoice_Date_From     DATE,
+                                                @P_Invoice_Date_To       DATE,
+                                                @P_Check_Date_From       DATE,
+                                                @P_Check_Date_To         DATE,
+                                                @P_Liquidated_damages    VARCHAR(50),
+                                                @P_Deposit_Check_Number  VARCHAR(50),
+                                                @P_Prepared_By           VARCHAR(50),
+                                                @P_Sort_By               VARCHAR(50),
+                                                @P_Aggregate_By          VARCHAR(50),
+                                                @P_Print_Params          VARCHAR(1),
+                                                @P_Eor_Id                TINYINT,
+                                                @P_User_Id               INT)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -1165,10 +1165,8 @@ AS
                            AND Ps_Pay_Sheet.pay_date <= @P_Check_Date_To))
                  AND e.is_fringeable = 1
                  AND e.pay_type_is_vacation = 0
-                 -- 	AND e.pay_type_is_holiday = 0
                  AND e.is_sent_to_accounting = 1
-                 AND e.ideor_employee = 807315
-      -- 	AND union_id like '%DGA%'
+      --AND e.ideor_employee = 807315
       ;
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
@@ -1180,7 +1178,7 @@ AS
              ideor_employee,
              invoice_number
       INTO   #tmpKeys
-      FROM   #tEarnings --GROUP BY idTimecard_header;
+      FROM   #tEarnings
 
       CREATE INDEX IX_idTime_header
         ON #tmpKeys(idtimecard_header)
@@ -1190,7 +1188,6 @@ AS
       SET @vMaxWorkEndDate = (SELECT MAX(work_end_date)
                               FROM   #tEarnings);
 
-      --CALL rp_stt_get_dates_list (vMinWorkStartDate, vMaxWorkEndDate);
       EXEC CapsPay.rp_stt_get_dates_list
         @vMinWorkStartDate,
         @vMaxWorkEndDate;
@@ -1685,49 +1682,49 @@ AS
       UPDATE #tResult
       SET    nadmin = ISNULL(nf005amt, 0) - ntraining;
 
-      SELECT ntraining,
-             nadmin,
-             cworkcity,
-             cjobno,
-             cinvno,
-             cconttype,
-             is_basic_agreement,
-             ctrsno,
-             ccompany,
-             cphone1,
-             cjobname,
-             cdescript,
-             caddress,
-             clname,
-             cfname,
-             cssn,
-             cempno,
-             dworkstart,
-             dworkend,
-             ndays,
-             cperftype,
-             cperfcode,
-             npaid,
-             ndedtrfamt,
-             cf001col,
-             cf005col,
-             cf010col,
-             cf015col,
-             nf001amt,
-             nf005amt,
-             nf005rate,
-             nf010amt,
-             nf015amt,
-             eor_employer_number,
-             eor_corp_name,
-             user_name,
-             parameters,
+      SELECT ISNULL(ntraining, 0) AS ntraining,
+             ISNULL(nadmin, 0) AS nadmin,
+             ISNULL(cworkcity, '') AS cworkcity,
+             ISNULL(cjobno, '') AS cjobno,
+             ISNULL(cinvno, '') AS cinvno,
+             ISNULL(cconttype, '') AS cconttype,
+             ISNULL(is_basic_agreement, 0) AS is_basic_agreement,
+             ISNULL(ctrsno, '') AS ctrsno,
+             ISNULL(ccompany, '') AS ccompany,
+             ISNULL(cphone1, '') AS cphone1,
+             ISNULL(cjobname, '') AS cjobname,
+             ISNULL(cdescript, '') AS cdescript,
+             ISNULL(caddress, '') AS caddress,
+             ISNULL(clname, '') AS clname,
+             ISNULL(cfname, '') AS cfname,
+             ISNULL(cssn, '') AS cssn,
+             ISNULL(cempno, '') AS cempno,
+             ISNULL(dworkstart, '') AS dworkstart,
+             ISNULL(dworkend, '') AS dworkend,
+             ISNULL(ndays, '') AS ndays,
+             ISNULL(cperftype, '') AS cperftype,
+             ISNULL(cperfcode, '') AS cperfcode,
+             ISNULL(npaid, 0) AS npaid,
+             ISNULL(ndedtrfamt, 0) AS ndedtrfamt,
+             ISNULL(cf001col, '') AS cf001col,
+             ISNULL(cf005col, '') AS cf005col,
+             ISNULL(cf010col, '') AS cf010col,
+             ISNULL(cf015col, '') AS cf015col,
+             ISNULL(nf001amt, 0) AS nf001amt,
+             ISNULL(nf005amt, 0) AS nf005amt,
+             ISNULL(nf005rate, 0) AS nf005rate,
+             ISNULL(nf010amt, 0) AS nf010amt,
+             ISNULL(nf015amt, 0) AS nf015amt,
+             ISNULL(eor_employer_number, '') AS eor_employer_number,
+             ISNULL(eor_corp_name, '') AS eor_corp_name,
+             ISNULL(user_name, '') AS user_name,
+             ISNULL(parameters, '') AS parameters,
              liquidateddamages,
-             depositchecknumber,
-             reporttitle,
-             dganame,
-             dgaaddress,
-             preparedby,
+             ISNULL(depositchecknumber, '') AS depositchecknumber,
+             ISNULL(reporttitle, '') AS reporttitle,
+             ISNULL(dganame, '') AS dganame,
+             ISNULL(dgaaddress, '') AS dgaaddress,
+             ISNULL(preparedby, '') AS preparedby,
              ciaf_ded_amount AS ciafDedAmount
       FROM   #tResult
       ORDER  BY
