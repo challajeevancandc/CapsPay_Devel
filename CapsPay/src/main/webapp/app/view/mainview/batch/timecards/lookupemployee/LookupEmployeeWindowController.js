@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 								tabPanel.remove(projectEmployeeTab);
 							}
 
-							Helper.showScreen("Project Employees ", "Project Employees ", "table-icon", 'project-projectemployee', me);
+							Helper.showScreen("Project Employees ", "Project Employees ", "table-icon", 'project-projectemployee', me, true);
 							var projectEmployeeView = Ext.ComponentQuery.query('project-projectemployee')[0];
 							if (projectEmployeeView != undefined) {
 								var projectEmployeeViewController = projectEmployeeView.getController();

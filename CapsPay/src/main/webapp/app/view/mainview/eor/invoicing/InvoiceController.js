@@ -648,7 +648,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 
-		Helper.showScreen("EOR Taxes", "EOR Taxes", '', 'main-eor-invoice-adjusttaxes-eortaxes', me, '');
+		Helper.showScreen("EOR Taxes", "EOR Taxes", '', 'main-eor-invoice-adjusttaxes-eortaxes', me, false, '');
 		var eorTaxesView = Ext.ComponentQuery.query('main-eor-invoice-adjusttaxes-eortaxes')[0];
 		var eorTaxesViewController = eorTaxesView.getController();
 		eorTaxesViewController.lookupReference('eorTaxesInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
@@ -670,7 +670,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		if (adjustBillingExistView != undefined) {
 			adjustBillingExistView.destroy();
 		}
-		Helper.showScreen("AdjustBilling", "Billing Adjustment", '', 'main-eor-invoice-adjustBilling', me, '');
+		Helper.showScreen("AdjustBilling", "Billing Adjustment", '', 'main-eor-invoice-adjustBilling', me, false, '');
 		var adjustBillingView = Ext.ComponentQuery.query('main-eor-invoice-adjustBilling')[0];
 		var adjustBillingViewController = adjustBillingView.getController();
 		adjustBillingViewController.lookupReference('eorBillingInvoiceGroup').setValue(selectedRecord.invoiceGroupId);

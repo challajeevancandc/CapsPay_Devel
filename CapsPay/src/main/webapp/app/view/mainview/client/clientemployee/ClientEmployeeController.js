@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				tabPanel.remove(employeeTab);
 			}
 			// To opens Eor Employee screen
-			Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, eorEmployeeId);
+			Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, false, eorEmployeeId);
 			var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 			var employeeInquiryViewController = employeeInquiryView.getController();
 			employeeInquiryViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);

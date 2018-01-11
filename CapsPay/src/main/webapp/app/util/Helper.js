@@ -334,7 +334,7 @@ Ext.define('CapsPay.util.Helper', {
 	},
 
 	// Common Function to Show Screen if not openend as tab item
-	showScreen : function(nodeTxt, titleText, icon, xtypeofview, viewController, searchText) {
+	showScreen : function(nodeTxt, titleText, icon, xtypeofview, viewController, isHelpFile, searchText) {
 		var nodeText = nodeTxt.replace(/ /g, '').replace('/', '');
 		var hash = '!' + (nodeText || 'home');
 		var itemSelector = '#' + nodeText;
@@ -352,6 +352,7 @@ Ext.define('CapsPay.util.Helper', {
 				itemId : nodeText,
 				xtype : xtypeofview,
 				searchText : searchText,
+				showHelpFile : isHelpFile,
 				closable : true
 			}).show();
 			// updating the url for routing

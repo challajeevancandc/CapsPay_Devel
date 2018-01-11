@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWin
 		// close other tabs except timecards screen
 		this.closeOtherTabs();
 		// Open timecards screen if not opened on close
-		Helper.showScreen("Timecards", "Timecards", "timecards-icon", 'batch-timecard', this);
+		Helper.showScreen("Timecards", "Timecards", "timecards-icon", 'batch-timecard', this, true);
 		// destroying the unclaimed timecard window
 		this.getView().destroy();
 	},
