@@ -72,6 +72,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 			var nodeText = record.get('text').replace(/ /g, '').replace('/', '');
 			var hash = '!' + (nodeText || 'home');
 			var itemSelector = '#' + nodeText;
+			var isHelpFile = record.get('isHelpFile');
 			if (Ext.ComponentQuery.query(itemSelector, tabPanel)[0] != undefined) {
 				// updating the url for routing
 				this.redirectTo(hash);
@@ -103,7 +104,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 				if (xtypeOfView != '' && xtypeOfView != undefined && record.get('isWin') == undefined) {
 					// code to open the new tab in tabpanel
 					// if not exist in tabpanel
-					this.openScreenAsTabItem(nodeText, titleText, icon, xtypeOfView, tabPanel);
+					this.openScreenAsTabItem(nodeText, titleText, icon, xtypeOfView, tabPanel, isHelpFile);
 				} else {
 					// Show popup window instead of tab item if IsWin =true
 					Ext.widget(xtypeOfView);
@@ -119,6 +120,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 			var nodeText = record.get('text').replace(/ /g, '').replace('/', '');
 			var hash = '!' + (nodeText || 'home');
 			var itemSelector = '#' + nodeText;
+			var isHelpFile = record.get('isHelpFile');
 			if (Ext.ComponentQuery.query(itemSelector, tabPanel)[0] != undefined) {
 				// updating the url for routing
 				this.redirectTo(hash);
@@ -128,7 +130,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 				if (xtypeOfView != '' && xtypeOfView != undefined && record.get('isWin') == undefined) {
 					// code to open the new tab in tabpanel
 					// if not exist in tabpanel
-					this.openScreenAsTabItem(nodeText, titleText, icon, xtypeOfView, tabPanel);
+					this.openScreenAsTabItem(nodeText, titleText, icon, xtypeOfView, tabPanel, isHelpFile);
 				} else {
 					// Show popup window instead of tab item if IsWin =true
 					Ext.widget(xtypeOfView);
@@ -143,12 +145,13 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 	},
 
 	// function to open new tab in tabpanel
-	openScreenAsTabItem : function(nodeText, titleText, icon, xtypeofview, tabPanelObj) {
+	openScreenAsTabItem : function(nodeText, titleText, icon, xtypeofview, tabPanelObj, isHelpFile) {
 		tabPanelObj.add({
 			title : titleText,
 			iconCls : icon,
 			itemId : nodeText,
 			xtype : xtypeofview,
+			showHelpFile : isHelpFile,
 			closable : true
 		}).show();
 	},

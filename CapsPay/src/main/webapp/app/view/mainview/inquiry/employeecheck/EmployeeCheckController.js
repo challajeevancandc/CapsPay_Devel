@@ -162,7 +162,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 					tabPanel.remove(employeeTab);
 				}
 				// Write code here for Client Emp
-				Helper.showScreen("Employee", "Employee", "table-icon", 'inquiry-employee', me, ssn);
+				Helper.showScreen("Employee", "Employee", "table-icon", 'inquiry-employee', me, false, ssn);
 				var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -180,7 +180,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 					tabPanel.remove(employeeTab);
 				}
 				// Write code here for Client Emp
-				Helper.showScreen("Payroll History", "Payroll History", "table-icon", 'inquiry-payrollhistory', me, ssn);
+				Helper.showScreen("Payroll History", "Payroll History", "table-icon", 'inquiry-payrollhistory', me, false, ssn);
 				var employeeInquiryView = Ext.ComponentQuery.query('inquiry-payrollhistory')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -199,7 +199,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 					tabPanel.remove(employeeTab);
 				}
 				// Write code here for Client Emp
-				Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, ssn);
+				Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, false, ssn);
 				var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);

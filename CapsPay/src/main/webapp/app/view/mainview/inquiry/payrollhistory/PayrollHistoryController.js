@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 				tabPanel.remove(employeeTab);
 			}
 			// Write code here for Employee Check
-			Helper.showScreen("Employee Check", "Employee Check", "table-icon", 'inquiry-employeecheck', me, ssn);
+			Helper.showScreen("Employee Check", "Employee Check", "table-icon", 'inquiry-employeecheck', me, false, ssn);
 			var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employeecheck')[0];
 			var employeeInquiryViewController = employeeInquiryView.getController();
 			employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);

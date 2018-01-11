@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				tabPanel.remove(clientEmployeeTab);
 			}
 			// Write code here for Client Emp
-			Helper.showScreen("Client Employees", "Client Employees", "table-icon", 'client-clientemployee', me, txtLastName.getValue());
+			Helper.showScreen("Client Employees", "Client Employees", "table-icon", 'client-clientemployee', me, true, txtLastName.getValue());
 			var clientEmployeeView = Ext.ComponentQuery.query('client-clientemployee')[0];
 
 			var clientEmployeeViewController = clientEmployeeView.getController();
@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				tabPanel.remove(employeeTab);
 			}
 			// To opens Eor Employee screen
-			Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, eorEmployeeId);
+			Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, false, eorEmployeeId);
 			var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 			var employeeInquiryViewController = employeeInquiryView.getController();
 			employeeInquiryViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);

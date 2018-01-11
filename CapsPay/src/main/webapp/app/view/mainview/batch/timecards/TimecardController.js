@@ -280,7 +280,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if (projectEmployeeTab != undefined) {
 					tabPanel.remove(projectEmployeeTab);
 				}
-				Helper.showScreen("Project Employees ", "Project Employees ", "table-icon", 'project-projectemployee', me, ssn);
+				Helper.showScreen("Project Employees ", "Project Employees ", "table-icon", 'project-projectemployee', me, true, ssn);
 				var projectEmployeeInquiryView = Ext.ComponentQuery.query('project-projectemployee')[0];
 				var projectEmployeeInquiryViewController = projectEmployeeInquiryView.getController();
 				projectEmployeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -302,7 +302,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					tabPanel.remove(employeeTab);
 				}
 				// To opens Eor Employee screen
-				Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, eorEmployeeId);
+				Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, false, eorEmployeeId);
 				var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
@@ -1392,7 +1392,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								tabPanel.remove(projectEmployeeTab);
 							}
 
-							Helper.showScreen("Project Employees ", "Project Employees ", "table-icon", 'project-projectemployee', me);
+							Helper.showScreen("Project Employees ", "Project Employees ", "table-icon", 'project-projectemployee', me, true);
 							var projectEmployeeView = Ext.ComponentQuery.query('project-projectemployee')[0];
 							if (projectEmployeeView != undefined) {
 								var projectEmployeeViewController = projectEmployeeView.getController();
@@ -1663,17 +1663,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 		// new code to open hourcard as tabitem instead of browser tab
 		if (timecardType == 'HRC') {
-			Helper.showScreen("Timecard", "HourTimecard", '', 'batch-hourtimecard', me, '');
+			Helper.showScreen("Timecard", "HourTimecard", '', 'batch-hourtimecard', me, false, '');
 		} else if (timecardType == 'C' || timecardType == 'CREW') {
-			Helper.showScreen("Timecard", "CrewTimecard", '', 'crewtimecard', me, '');
+			Helper.showScreen("Timecard", "CrewTimecard", '', 'crewtimecard', me, true,'');
 		} else if (timecardType == "VENUE") {
-			Helper.showScreen("Timecard", "Venue", '', 'crewtimecard', me, '');
+			Helper.showScreen("Timecard", "Venue", '', 'crewtimecard', me, true,'');
 		} else if (timecardType == "CREW2" || timecardType == 'C2') {
-			Helper.showScreen("Timecard", "CREW2", '', 'crewtimecard', me, '');
+			Helper.showScreen("Timecard", "CREW2", '', 'crewtimecard', me, true, '');
 		} else if (timecardType == "7DSAG" || timecardType == "7S") {
-			Helper.showScreen("Timecard", "7DSAG", '', 'crewtimecard', me, '');
+			Helper.showScreen("Timecard", "7DSAG", '', 'crewtimecard', me, true, '');
 		} else if (timecardType == "1DSAG") {
-			Helper.showScreen("Timecard", "1DSAG", '', 'onedaysagtimecard', me, '');
+			Helper.showScreen("Timecard", "1DSAG", '', 'onedaysagtimecard', me, true, '');
 		}
 
 	},

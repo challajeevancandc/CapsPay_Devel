@@ -32,7 +32,43 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	},
 	// Help button code
 	onHelpBtnClick : function(btn, event, eOpts) {
-		Ext.Msg.alert('Help', btn.getText());
+		var me = this;
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var activeTab = tabPanel.getActiveTab();
+		if (activeTab != undefined) {
+			if (activeTab.showHelpFile == true) {
+				var fileName = activeTab.title;
+				fileName = fileName.replace(/ /g, '').replace('/', '');
+				me.showPdfHelpFiles(fileName);
+			} else {
+				Ext.Msg.alert('Help','No Help File Found', btn.getText());
+			}
+		} else {
+			if (Helper.isInternalUser()) {
+				me.showPdfHelpFiles('UserHelp');
+			} else {
+				me.showPdfHelpFiles('UserHelp_External');
+			}
+		}
+	},	
+	showPdfHelpFiles : function(fileName) {
+		var me = this;
+		var win = Ext.create('Ext.window.Window', {
+			title : 'Help',
+			width: 1300,
+            height: 900,
+            modal   : true,
+            closable : true,
+			items : [{
+				xtype: 'component',
+	            autoEl: {
+	                tag: 'iframe',
+	                style: 'height: 100%; width: 100%; border: none; frameborder=0',
+	                src: 'resources/CapsPayHelp/' + fileName + '.pdf'
+	            }
+			}]
+		});
+		win.show();
 	},
 
 	// Eor Selection Code
@@ -554,7 +590,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		if (batchTCTab) {
 			tabPanel.remove(batchTCTab);
 		}
-		Helper.showScreen("Timecards", "Timecards", 'timecards-icon', 'batch-timecard', me);
+		Helper.showScreen("Timecards", "Timecards", 'timecards-icon', 'batch-timecard', me, true);
+		tabPanel.setActiveTab(Ext.ComponentQuery.query('batch-timecard',tabPanel)[0]);
 		// select the node
 		var menuList = Ext.ComponentQuery.query('#menuList')[0];
 		var menuListStore = menuList.getStore();
