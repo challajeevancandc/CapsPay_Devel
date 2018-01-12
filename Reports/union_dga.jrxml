@@ -4,7 +4,7 @@
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false"/>
-	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pClient_from" class="java.lang.String"/>
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pInvoiceGroup_from" class="java.lang.String"/>
 	<parameter name="pInvoiceGroup_to" class="java.lang.String"/>
@@ -96,31 +96,31 @@ $P{pUserId}]]>
 	<field name="DGAaddress" class="java.lang.String"/>
 	<field name="PreparedBy" class="java.lang.String"/>
 	<field name="ciafDedAmount" class="java.math.BigDecimal"/>
-	<variable name="sumOfpaid" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="sumOfpaid" class="java.math.BigDecimal" resetType="Group" resetGroup="cinvno" calculation="Sum">
 		<variableExpression><![CDATA[$F{npaid}]]></variableExpression>
 	</variable>
-	<variable name="sumOfEmployeePension" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="sumOfEmployeePension" class="java.math.BigDecimal" resetType="Group" resetGroup="cinvno" calculation="Sum">
 		<variableExpression><![CDATA[$F{ndedtrfamt}]]></variableExpression>
 	</variable>
-	<variable name="sumOfnF001amt" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="sumOfnF001amt" class="java.math.BigDecimal" resetType="Group" resetGroup="cinvno" calculation="Sum">
 		<variableExpression><![CDATA[$F{nF001amt}]]></variableExpression>
 	</variable>
-	<variable name="sumOfTraningPlanAmt" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="sumOfTraningPlanAmt" class="java.math.BigDecimal" resetType="Group" resetGroup="cinvno" calculation="Sum">
 		<variableExpression><![CDATA[$F{nTraining}]]></variableExpression>
 	</variable>
-	<variable name="sumOfContractAdminAmt" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="sumOfContractAdminAmt" class="java.math.BigDecimal" resetType="Group" resetGroup="cinvno" calculation="Sum">
 		<variableExpression><![CDATA[$F{nAdmin}]]></variableExpression>
 	</variable>
-	<variable name="sumOfEmployerHealthAmt" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="sumOfEmployerHealthAmt" class="java.math.BigDecimal" resetType="Group" resetGroup="cinvno" calculation="Sum">
 		<variableExpression><![CDATA[$F{nF010amt}]]></variableExpression>
 	</variable>
-	<variable name="sumOfTotalCount" class="java.math.BigDecimal">
-		<variableExpression><![CDATA[$F{ndedtrfamt}.add($F{nF001amt}).add($F{nF005amt}).add($F{nF010amt})]]></variableExpression>
-	</variable>
-	<variable name="sumOfCIAF" class="java.math.BigDecimal" calculation="Sum">
+	<variable name="sumOfCIAF" class="java.math.BigDecimal" resetType="Group" resetGroup="cinvno" calculation="Sum">
 		<variableExpression><![CDATA[$F{ciafDedAmount}]]></variableExpression>
 	</variable>
-	<group name="cinvno">
+	<variable name="sumOf005Amt" class="java.math.BigDecimal" resetType="Group" resetGroup="cinvno" calculation="Sum">
+		<variableExpression><![CDATA[$F{nF005amt}]]></variableExpression>
+	</variable>
+	<group name="cinvno" isStartNewPage="true">
 		<groupExpression><![CDATA[$F{cinvno}]]></groupExpression>
 		<groupHeader>
 			<band height="57">
@@ -472,21 +472,21 @@ $P{pUserId}]]>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfpaid}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfpaid})]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement uuid="698109e6-9637-42ec-a981-d943fda05132" x="504" y="0" width="45" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfEmployeePension}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfEmployeePension})]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement uuid="47b4fc09-101f-4bb2-a6fb-988ef15b6e88" x="550" y="0" width="45" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfnF001amt}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfnF001amt})]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement uuid="56d449c2-e387-4afd-8863-c198c5bc5099" x="597" y="0" width="42" height="10"/>
@@ -507,7 +507,7 @@ $P{pUserId}]]>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfEmployerHealthAmt}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfEmployerHealthAmt})]]></textFieldExpression>
 				</textField>
 				<line direction="BottomUp">
 					<reportElement uuid="7298eb14-bd2f-4297-ad0f-c7d2c1e87dd2" stretchType="RelativeToBandHeight" x="388" y="0" width="1" height="10"/>
@@ -558,21 +558,21 @@ $P{pUserId}]]>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfEmployeePension}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfEmployeePension})]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement uuid="addaa730-7acb-4f32-88e3-5aabc486c953" x="445" y="0" width="56" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfpaid}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfpaid})]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement uuid="4a054dc7-7e23-49ce-9adb-7f095f300641" x="551" y="0" width="44" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfnF001amt}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfnF001amt})]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement uuid="23bcd8e5-3eab-41a5-b012-150a7bdf2926" x="393" y="0" width="34" height="10"/>
@@ -610,7 +610,7 @@ $P{pUserId}]]>
 					<textElement textAlignment="Right">
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfEmployerHealthAmt}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfEmployerHealthAmt})]]></textFieldExpression>
 				</textField>
 				<line direction="BottomUp">
 					<reportElement uuid="08d3a2e0-d9e8-4f82-82c0-8d8bc30231bd" stretchType="RelativeToBandHeight" x="738" y="0" width="1" height="10"/>
@@ -699,7 +699,7 @@ $P{pUserId}]]>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{sumOfTotalCount}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{sumOfEmployeePension}.add($V{sumOfnF001amt}).add($V{sumOf005Amt}).add($V{sumOfEmployerHealthAmt}))]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -784,14 +784,14 @@ $P{pUserId}]]>
 	<detail>
 		<band height="10" splitType="Stretch">
 			<printWhenExpression><![CDATA[$F{is_basic_agreement}!=0]]></printWhenExpression>
-			<textField>
+			<textField isStretchWithOverflow="true">
 				<reportElement uuid="52b13237-19e3-4964-bc43-a7f7920f880f" x="4" y="0" width="72" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{clname}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isStretchWithOverflow="true">
 				<reportElement uuid="75cbf117-d2f2-49e4-ac56-527cd9f831ab" x="81" y="0" width="62" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
@@ -845,7 +845,7 @@ $P{pUserId}]]>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{npaid}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{npaid})]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="cf47be75-b580-4618-b4d0-5787cdf6b43b" x="504" y="0" width="45" height="10"/>
@@ -974,7 +974,7 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cjobname}]]></textFieldExpression>
 			</textField>
-			<textField pattern="m/d/yy">
+			<textField pattern="M/d/yy">
 				<reportElement uuid="dc911426-ce8e-4639-815c-784cdbdfba1c" x="393" y="0" width="35" height="10"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8"/>
@@ -1007,9 +1007,9 @@ $P{pUserId}]]>
 				<textElement textAlignment="Right">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{npaid}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($F{npaid})]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isStretchWithOverflow="true">
 				<reportElement uuid="f43b3dd8-118b-44ef-8200-ac2f22a189f7" x="81" y="0" width="62" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
@@ -1023,7 +1023,7 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nTraining}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isStretchWithOverflow="true">
 				<reportElement uuid="8060ace1-fdca-4ff1-b5c1-e8743d49959c" x="4" y="0" width="72" height="10"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
