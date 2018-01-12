@@ -55,8 +55,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var me = this;
 		var win = Ext.create('Ext.window.Window', {
 			title : 'Help',
-			width: 1300,
-            height: 900,
+			width: '80%',
+            height: '90%',
             modal   : true,
             closable : true,
 			items : [{
