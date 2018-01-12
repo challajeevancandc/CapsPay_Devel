@@ -1725,7 +1725,7 @@ AS
              ISNULL(dganame, '') AS dganame,
              ISNULL(dgaaddress, '') AS dgaaddress,
              ISNULL(preparedby, '') AS preparedby,
-             ciaf_ded_amount AS ciafDedAmount
+             ISNULL(ciaf_ded_amount, 0) AS ciafDedAmount
       FROM   #tResult
       ORDER  BY
         cinvno,
