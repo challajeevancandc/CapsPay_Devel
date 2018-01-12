@@ -1675,6 +1675,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				if (record.data.occupationId == '') {
 					record.occupationId = 0;
 				}
+				record.data.hourlyPayRate = record.data.payRate;
 				projectEmployeeOccupationDtoList.push(record.data);
 			} else {
 				record.updateDatetime = null;
@@ -1687,6 +1688,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				if (record.occupationId == '') {
 					record.occupationId = 0;
 				}
+				record.hourlyPayRate = record.payRate;
 				projectEmployeeOccupationDtoList.push(record);
 			}
 		});
