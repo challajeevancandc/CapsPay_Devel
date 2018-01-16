@@ -70,6 +70,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			String type = "EOR";
 			
 			int prevWorkPeriod = 0;
+			int prevWorkLocation = 0;
 			int firstWorkPeriod = 0;
 			
 			// Load FCR
@@ -250,10 +251,11 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							
 							prevWorkPeriod = grossRow.getWorkPeriod();
+							prevWorkLocation = grossRow.getLocationId();
 							
 							resetData(gtnData);
 							
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod() && prevWorkLocation==grossRow.getLocationId()) {
 								gtnData.setPayPeriod(grossRow.getPayPeriod());
 								gtnData.setPayMonth(grossRow.getPayMonth());
 								gtnData.setPayQuarter(grossRow.getPayQuarter());
