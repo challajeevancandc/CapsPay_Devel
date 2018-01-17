@@ -88,17 +88,24 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 
 	@Override
 	public int getLatestBatchNumber() {
-		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
+		logger.info("DirectDepositAutomationDaoImpl -> getLatestBatchNumber");
 		return sessionTemplate.selectOne("directDepositAutomationSqlMap.getLatestBatchNumber");
 	}
 
 	@Override
 	public void updateBatchNumberForBank(int batchNumber, int bankId) throws Exception {
-		logger.info("DirectDepositAutomationDaoImpl -> updateChecksAsSentToBank");
+		logger.info("DirectDepositAutomationDaoImpl -> updateBatchNumberForBank");
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("bankId", bankId);
 		parameters.put("batchNumber", batchNumber);
 		sessionTemplate.update("directDepositAutomationSqlMap.updateBatchNumberForBank", parameters);
 	}
 	
+	@Override
+	public int checkDDGeneratedOrNot(String checkNumbers) {
+		logger.info("DirectDepositAutomationDaoImpl -> checkDDGeneratedOrNot");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("checkNumbers", checkNumbers);
+		return sessionTemplate.selectOne("directDepositAutomationSqlMap.checkDDGeneratedOrNot", params);
+	}
 }

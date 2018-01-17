@@ -185,9 +185,17 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
-					var message = 'File ' + result.generatedFileName + ' is generated successfully with ' + result.checkCount + ' no. of Checks and total amount of $' + result.totalChecksAmount;
+					var message = '';
+					var title = '';
+					if (result.errorMessage != null) {
+						message = result.errorMessage;
+						title = 'Warning';
+					} else {
+						message = 'File ' + result.generatedFileName + ' is generated successfully with ' + result.checkCount + ' no. of Checks and total amount of $' + result.totalChecksAmount;
+						title = 'Info';
+					}
 					Ext.Msg.show({
-						title : 'Info',
+						title : title,
 						msg : message,
 						buttons : Ext.Msg.OK,
 						fn : function(btn) {

@@ -3,7 +3,6 @@ package com.capspay.dto.eor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class DirectDepositAutomationDto implements Serializable {
@@ -56,6 +55,7 @@ public class DirectDepositAutomationDto implements Serializable {
 	private String checkDate;
 	private int batchNumber;
 	private Long psPaymentId;
+	private String errorMessage;
 	
 	private List<PaymentRecordUpdateDto> checkNumbers = new ArrayList<PaymentRecordUpdateDto>();;
 	
@@ -435,6 +435,14 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setPsPaymentId(Long psPaymentId) {
 		this.psPaymentId = psPaymentId;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
 	}
 
 }

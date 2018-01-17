@@ -30,4 +30,11 @@
 		        AND is_deleted = 0;    
     </update>
     
+    <select id="checkDDGeneratedOrNot" resultType="java.lang.Integer" parameterType="java.util.Map">
+		SELECT  IIF(COUNT(ps_payment_id) > 0, 1, 0)
+		FROM    CapsPay.Ps_Payment
+		WHERE   check_number IN ( ${checkNumbers} )
+		        AND is_deleted = 0
+		        AND is_sent_to_bank = 1;
+    </select>
 </mapper>
