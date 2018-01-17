@@ -15,4 +15,5 @@ public interface DirectDepositAutomationDao {
 	
 	public int getLatestBatchNumber();
 	
+	public int checkDDGeneratedOrNot(String checkNumbers);
 }
