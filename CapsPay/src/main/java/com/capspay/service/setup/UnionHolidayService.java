@@ -12,4 +12,5 @@ public interface UnionHolidayService {
 	
 	void addHolidayGroup(Integer contractId, Integer unionLocalId, Integer holidayGroup) throws Exception;
 	
+	List<UnionHolidayDto> getUnionHolidayCombo(Integer contractId, Integer unionLocalId) throws Exception;
 }

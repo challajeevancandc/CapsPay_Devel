@@ -19,6 +19,9 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 		name : 'contractUnionId',
 		type : 'int'
 	}, {
+		name : 'unionLocalId',
+		type : 'int'
+	}, {
 		name : 'contractUnionScheduleId',
 		type : 'int'
 	}, {
@@ -81,9 +84,7 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 	}, {
 		name : 'workStatusDescription',
 		type : 'string'
-	},
-
-	{
+	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {

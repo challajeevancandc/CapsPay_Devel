@@ -174,7 +174,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'unionHolidayController/getUnionHolidayList',
+				url : 'unionHolidayController/getUnionHolidayCombo',
 				reader : {
 					type : 'json',
 					rootProperty : ''

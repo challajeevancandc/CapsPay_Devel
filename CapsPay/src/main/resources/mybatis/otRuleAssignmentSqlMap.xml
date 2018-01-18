@@ -14,6 +14,7 @@
 					pc.project_category_id AS projectCategoryId,
 					COALESCE(pc.project_category, '') AS projectCategory,
 					COALESCE(t1.union_contract_id, '') AS contractUnionId,
+					COALESCE(t5.union_local_id, '') AS unionLocalId,
 					COALESCE(t5.union_id, '') AS unionId,
 					COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
 					COALESCE(t6.schedule_name, '') AS scheduleName,

@@ -42,7 +42,6 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			e.printStackTrace();
 			throw e;
 		}
-
 	}
 
 	@Override
@@ -96,4 +95,16 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 
+	@Override
+	public List<UnionHolidayDto> getUnionHolidayCombo(final Integer contractId, final Integer unionLocalId) throws Exception {
+		logger.info("UnionHolidayServiceImpl -> getUnionHolidayCombo");
+		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
+		try {
+			unionHolidayDtoList = unionHolidayDao.getUnionHolidayCombo(contractId, unionLocalId);
+			return unionHolidayDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }
