@@ -14,4 +14,6 @@ public interface UnionHolidayDao {
 	UnionHolidayDto getUnionHolidayListById(Integer unionHolidayId);
 
 	UnionHolidayDto addHolidayGroup(Integer contractId, Integer unionLocalId, Integer holidayGroup);
+	
+	List<UnionHolidayDto> getUnionHolidayCombo(Integer contractId, Integer unionLocalId);
 }

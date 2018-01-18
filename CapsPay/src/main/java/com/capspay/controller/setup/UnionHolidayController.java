@@ -67,4 +67,17 @@ public class UnionHolidayController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	
+	@RequestMapping(value = "/unionHolidayController/getUnionHolidayCombo", method = RequestMethod.GET)
+	public @ResponseBody
+	List<UnionHolidayDto> getUnionHolidayCombo(final Integer contractId, final Integer unionLocalId) throws Exception {
+		logger.info("UnionHolidayController -> getUnionHolidayCombo");
+		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
+		try {
+			unionHolidayDtoList = unionHolidayService.getUnionHolidayCombo(contractId, unionLocalId);
+			return unionHolidayDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }

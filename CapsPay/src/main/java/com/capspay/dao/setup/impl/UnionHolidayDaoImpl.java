@@ -69,4 +69,15 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 		sessionTemplate.insert("unionHolidaySqlMap.addHolidayGroup", parameter);
 		return null;
 	}
+	
+	@Override
+	public List<UnionHolidayDto> getUnionHolidayCombo(final Integer contractId,final Integer unionLocalId) {
+		logger.info("UnionHolidayDaoImpl -> getUnionHolidayCombo");
+		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractId", contractId);
+		params.put("unionLocalId", unionLocalId == null || unionLocalId == 0 ? null : unionLocalId);
+		unionHolidayDtoList = sessionTemplate.selectList("unionHolidaySqlMap.getUnionHolidayCombo", params);
+		return unionHolidayDtoList;
+	}
 }

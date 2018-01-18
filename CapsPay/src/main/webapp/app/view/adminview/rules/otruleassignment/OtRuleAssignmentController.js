@@ -30,23 +30,13 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 						var unionCombo = me.lookupReference('contractUnoinLocalCmb');
 						unionCombo.select(selectedRecord);
 						unionCombo.fireEvent('select', unionCombo, selectedRecord);
+						me.populateHoliday(contractNameCmb.getValue(), selectedRecord.get('unionLocalId'));
+					} else {
+						me.populateHoliday(contractNameCmb.getValue(), null);
 					}
 				}
 			});
-			// To populate Holiday Combo based on contractID
-			holidayStore.getProxy().setExtraParams({
-				'contractId' : contractNameCmb.getValue()
-			});
-			holidayStore.load(function(records, operation, success) {
-				if (success) {
-					if (success && records.length > 0) {
-						// set Default value for Holiday combo
-						me.getStore('holidayComboList').insert(0, {
-							'holidayCode' : 'Any'
-						});
-					}
-				}
-			});
+
 			if (isGridListReload) {
 				oTRulestore.removeAll();
 				// To get min call setup list based on contractID
@@ -82,6 +72,25 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 			workZoneStore.load();
 		}
 	},
+	
+	populateHoliday : function(contractId, unionLocalId) {
+		var me = this;
+		var holidayStore = me.getStore('holidayComboList');
+		holidayStore.getProxy().setExtraParams({
+			'contractId' : contractId,
+			'unionLocalId' : unionLocalId
+		});
+		holidayStore.load(function(records, operation, success) {
+			if (success) {
+				if (records.length >= 0) {
+					// set Default value for Holiday combo
+					me.getStore('holidayComboList').insert(0, {
+						'holidayCode' : 'Any'
+					});
+				}
+			}
+		});
+	},
 
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -90,6 +99,8 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 
 		if (contractUnionCmb.getValue()) {
+			var contractNameCmb = me.lookupReference('contractComboForOtRuleAssignment');
+			me.populateHoliday(contractNameCmb.getValue(), contractUnionCmb.getSelectedRecord().get('unionLocalId'));
 			// To populate Contract Union Schedule List based on UnionLocalId
 			contractUnionScheduleStore.getProxy().setExtraParams({
 				'contractUnionId' : contractUnionCmb.getValue()
@@ -112,6 +123,8 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
 		if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
 			me.clearComboStore(false, true, true, false);
+			var contractNameCmb = me.lookupReference('contractComboForOtRuleAssignment');
+			me.populateHoliday(contractNameCmb.getValue(), null);
 		}
 	},
 
@@ -174,6 +187,8 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 			unionLocalStore.load(function(records, operation, success) {
 				if (success) {
 					if (selectedRecord.get('contractUnionId') >= 0) {
+						// To populate Holiday Combo based on contractID and unionId
+						me.populateHoliday(selectedRecord.get('contractId'), selectedRecord.get('unionLocalId'));
 						var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 						contractUnionScheduleStore.getProxy().setExtraParams({
 							'contractUnionId' : selectedRecord.get('contractUnionId')
@@ -221,7 +236,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		var holidayStore = me.getStore('holidayComboList');
 		holidayStore.load(function(records, operation, success) {
 			if (success) {
-				if (success && records.length > 0) {
+				if (records.length >= 0) {
 					// set Default value for Holiday combo
 					me.getStore('holidayComboList').insert(0, {
 						'holidayCode' : 'Any'

@@ -41,6 +41,7 @@ public class OTRuleAssignmentDto implements Serializable {
 	private Integer projectCategoryId;
 	private Integer projectSpecialRuleId;
 
+	private Integer unionLocalId;
 	private String unionId;
 	private String scheduleName;
 	private String occupationCode;
@@ -308,6 +309,14 @@ public class OTRuleAssignmentDto implements Serializable {
 
 	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
 		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
+
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
 	}
 
 }
