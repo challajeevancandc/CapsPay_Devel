@@ -23,7 +23,7 @@ CREATE PROCEDURE [CapsPay].[rp_customer_revenue] @P_Corp              TINYINT,
                                                  @P_User_Id           INT
 AS
     SPROC:
-
+	
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -244,7 +244,7 @@ AS
            client_name           VARCHAR(150),
            first_invoice         DATE,
            project_name          VARCHAR(150),
-           invoice_numbers       VARCHAR(255),
+           invoice_numbers       VARCHAR(4000),
            ideor_employee        VARCHAR(20),
            ssn                   VARCHAR(10),
            ssn_masked            VARCHAR(11),
@@ -830,6 +830,7 @@ AS
                                                    AND tch.is_deleted = 0
 
       --  fringes
+	  /*
       INSERT #tmptx
              (idinvoice_group,
               pay_sheet_id,
@@ -860,7 +861,7 @@ AS
         ps.invoice_group_id,
         tch.pay_sheet_id,
         isnull(loc.state, '')
-
+		*/
       --  Billable Deductions
 	  /*
       INSERT #tmptx
@@ -1716,4 +1717,3 @@ AS
         DROP TABLE #tmp_gross_lines
   END
 
-Go 
