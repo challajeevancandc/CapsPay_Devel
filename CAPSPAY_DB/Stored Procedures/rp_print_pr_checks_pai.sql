@@ -2202,8 +2202,12 @@ AS
             WHERE  payment_type <> 'D';
 
             UPDATE #tworking
-            SET    check_stub_notes = CONCAT('Split Payments, ', check_stub_notes)
-            WHERE  split_payments_flag = 1;
+            SET check_stub_notes = CONCAT('Split Payments, ', check_stub_notes)
+            WHERE  split_payments_flag = 1 AND payment_type = 'D';
+
+			UPDATE #tworking
+			SET check_stub_notes = CONCAT('Net Check: ', #tworking.check_amount,', ', check_stub_notes)
+			WHERE payment_type= 'C';
         END;
       ELSE
         BEGIN
