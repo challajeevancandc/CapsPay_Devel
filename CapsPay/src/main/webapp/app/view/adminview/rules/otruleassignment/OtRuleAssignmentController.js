@@ -320,7 +320,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 									var uniqueFieldNameToSearch = modelObj.getIdProperty();
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 									me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
-									me.loadOTRuleList(false);
+									me.loadOTRuleList(true);
 								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid, currentForm);
