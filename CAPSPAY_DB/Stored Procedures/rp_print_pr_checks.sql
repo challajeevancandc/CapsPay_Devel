@@ -22,7 +22,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                @P_Is_Sent_To_Gl_Only    VARCHAR(5),
                                                @P_Order_By              VARCHAR(50),
                                                @P_Show_Dd_Details       BIT,
-                                               @P_Is_Check_Stub         BIT = 0,
+                                               @P_Is_Check_Stub         BIT,
                                                @P_Is_Features_Checks    SMALLINT = 0,
                                                @P_Is_Bmp                BIT = 0
 AS
@@ -2205,9 +2205,13 @@ AS
                                        END)
             WHERE  payment_type <> 'D';
 
-            UPDATE #tworking
-            SET    check_stub_notes = CONCAT('Split Payments, ', check_stub_notes)
-            WHERE  split_payments_flag = 1;
+       UPDATE #tworking
+       SET check_stub_notes = CONCAT('Split Payments, ', check_stub_notes)
+       WHERE  split_payments_flag = 1 AND payment_type = 'D';
+
+			UPDATE #tworking
+			SET check_stub_notes = CONCAT('Net Check: ', #tworking.check_amount,', ', check_stub_notes)
+			WHERE payment_type= 'C';
         END;
       ELSE
         BEGIN
