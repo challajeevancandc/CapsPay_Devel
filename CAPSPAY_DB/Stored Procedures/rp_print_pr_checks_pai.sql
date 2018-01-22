@@ -2192,14 +2192,14 @@ AS
                                                         AND ISNULL(#tworkingclone2.void_status, 0) = ISNULL(#tworking.void_status, 0))
             WHERE  payment_type = 'C';
 
-            UPDATE #tworking
-            SET    check_stub_notes = (CASE
-                                         WHEN direct_deposit_memo_amount <> 0 THEN
-                                           CONCAT('Direct Deposit: ', #tworking.direct_deposit_memo_amount, ', ')
-                                         ELSE
-                                           ''
-                                       END)
-            WHERE  payment_type <> 'D';
+            --UPDATE #tworking
+            --SET    check_stub_notes = (CASE
+            --                             WHEN direct_deposit_memo_amount <> 0 THEN
+            --                               CONCAT('Direct Deposit: ', #tworking.direct_deposit_memo_amount, ', ')
+            --                             ELSE
+            --                               ''
+            --                           END)
+            --WHERE  payment_type <> 'D';
 
             UPDATE #tworking
             SET check_stub_notes = CONCAT('Split Payments, ', check_stub_notes)
@@ -2639,45 +2639,24 @@ AS
 
       -- Modified to display all the deductions on the check.	
       IF (ISNULL(@P_Display_Deductions, 1) = 1)
-        UPDATE #tworking
-        SET    deduction_rows = (SELECT COUNT(pay_sheet_id)
-                                 FROM   (SELECT     ps.pay_sheet_id,
-                                                    tax.tax_type_id,
-                                                    ig.finalized_date,
-                                                    SUM(tax.amount) AS Tax_amount
-                                         FROM       Capspay.Ps_Eor_Tax tax
-                                         INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
-                                                                                      AND tch.is_deleted = 0
-                                         INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
-                                                                                  AND sheet.is_deleted = 0
-                                         INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet.invoice_group_id = sheet_ig.invoice_group_id
-                                                                                         AND sheet_ig.is_deleted = 0
-                                         INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.eor_employee_id = sheet.eor_employee_id
-                                                                               -- 			AND ps.pay_date >= sheet.pay_date  -- Need to deal with the year end checks that are cut at year end for the following calender year
-                                                                               AND ps.is_deleted = 0
-                                         INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
-                                                                                   AND ig.is_deleted = 0
-                                         WHERE      (#tworking.pay_sheet_id = ps.pay_sheet_id)
-                                                    AND tax.is_deleted = 0
-                                                    AND tax.is_employee_tax = 1
-                                                    AND ((ps.pay_sheet_id <> sheet.pay_sheet_id
-                                                          AND sheet_ig.is_finalized = 1
-                                                          AND ig.finalized_date >= sheet_ig.finalized_date
-                                                          AND YEAR(ig.finalized_date) = YEAR(sheet_ig.finalized_date)
-                                                          AND ps.pay_date >= sheet.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
-                                                         )
-                                                          OR (ps.pay_sheet_id = sheet.pay_sheet_id)
-                                                             AND ISNULL(ps.pay_sheet_reprint_id, 0) <> ISNULL(sheet.pay_sheet_id, 0))
-                                                    AND tax.amount != 0.00
-                                         GROUP      BY
-                                          ps.pay_sheet_id,
-                                          tax.tax_type_id,
-                                          ig.finalized_date) tax);
+              UPDATE #tworking
+        SET    deduction_rows = (SELECT COUNT(*)
+                                 FROM   #tmp_deduction_working
+                                 WHERE  pay_sheet_id = #tworking.pay_sheet_id
+								        AND current_deductions != 0.00
+                                        AND ps_payment_id = #tworking.ps_payment_id
+                                        AND ((ISNULL(@P_Display_Deductions, 1) = 1)
+                                              OR (ISNULL(@P_Display_Deductions, 1) = 0
+                                                  AND ISNULL(current_deduction_amount, 0) <> 0))
+                                        AND (separate_expense_check_flag IS NULL
+                                              OR separate_expense_check_flag = 0) -- Don't print any deductions if it is a seperate expense check
+                                );
       ELSE
         UPDATE #tworking
         SET    deduction_rows = (SELECT COUNT(*)
                                  FROM   #tmp_deduction_working
                                  WHERE  pay_sheet_id = #tworking.pay_sheet_id
+								        AND current_deductions != 0.00
                                         AND ps_payment_id = #tworking.ps_payment_id
                                         AND ((ISNULL(@P_Display_Deductions, 1) = 1)
                                               OR (ISNULL(@P_Display_Deductions, 1) = 0
@@ -3265,7 +3244,7 @@ AS
                                           WHERE  pay_sheet_id = tc.pay_sheet_id
                                                  AND tc.void_status <> '1'
                                                  AND tc.payment_type = 'D'
-												 AND tc.split_payments_flag!=1
+												 --AND tc.split_payments_flag!=1
                                           GROUP  BY
                                            tc.pay_sheet_id);
         END;
