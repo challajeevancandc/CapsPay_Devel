@@ -232,18 +232,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.reloadGrid(me.lookupReference('otRuleAssignmentGrid'), me.lookupReference('otRuleAssignmentForm'));
-//		me.loadOTRuleList(true);
-		var holidayStore = me.getStore('holidayComboList');
-		holidayStore.load(function(records, operation, success) {
-			if (success) {
-				if (records.length >= 0) {
-					// set Default value for Holiday combo
-					me.getStore('holidayComboList').insert(0, {
-						'holidayCode' : 'Any'
-					});
-				}
-			}
-		});
+		me.loadOTRuleList(false);
 	},
 
 	// Reseting the form
