@@ -1,9 +1,3 @@
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                @P_User_Id               INT,
                                                @P_Client_Id             VARCHAR(MAX),
@@ -22,7 +16,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                @P_Is_Sent_To_Gl_Only    VARCHAR(5),
                                                @P_Order_By              VARCHAR(50),
                                                @P_Show_Dd_Details       BIT,
-                                               @P_Is_Check_Stub         BIT,
+                                               @P_Is_Check_Stub         BIT=0,
                                                @P_Is_Features_Checks    SMALLINT = 0,
                                                @P_Is_Bmp                BIT = 0
 AS
@@ -3170,7 +3164,8 @@ UPDATE #tworking
 
               SET @V_Counter = @V_Counter + 1;
           END;
-      ELSE WHILE (@V_Counter <= @V_Max_Counter)
+      ELSE IF ((SELECT COUNT(*) FROM #tworking) < (SELECT MAX(check_page) FROM #tworking)) 
+	  WHILE (@V_Counter <= @V_Max_Counter)
         BEGIN
             INSERT INTO #tworking
                         (idclient,
@@ -3850,6 +3845,16 @@ UPDATE #tworking
 
 
 
+	UPDATE T
+	SET    check_page = a.row_num
+	FROM   #tworking t
+		   JOIN (SELECT idtable,
+						row_number()
+						  OVER(
+							PARTITION BY pay_sheet_id, eor_employee_id
+							ORDER BY idtable) row_num
+				 FROM   #tworking
+				 WHERE  isnull(dont_print, 0) = 0) a ON a.idtable = t.idtable 
 
 
       UPDATE #tworking
@@ -3859,6 +3864,7 @@ UPDATE #tworking
                           pay_sheet_id,
                           MAX(ps_payment_id) AS ps_payment_id
                    FROM   #tworking
+				   WHERE ISNULL(#tworking.dont_print,0)=0
                    GROUP  BY
                     pay_sheet_id)s ON s.pay_sheet_id = #tworking.pay_sheet_id
                                       AND s.check_page = #tworking.check_page
@@ -4132,7 +4138,4 @@ UPDATE #tworking
         DROP TABLE #tmp_gross_ytd_lines_ps;
   ----------------------------------------------------------------------------------------------------
   END; 
-
-GO
-
 
