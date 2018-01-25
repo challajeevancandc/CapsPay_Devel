@@ -1,0 +1,38 @@
+CREATE TABLE [CapsPay].[Hg_Contract]
+(
+[Contract_Id] [int] NOT NULL IDENTITY(1963, 1) NOT FOR REPLICATION,
+[Contract_Name] [varchar] (128) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Time_Rounding_Punch_Mins] [int] NULL CONSTRAINT [DF_Hg_Contract_Time_Rounding_Punch_Mins] DEFAULT ((0)),
+[Time_Rounding_Day_Mins] [int] NULL CONSTRAINT [DF_Hg_Contract_Time_Rounding_Day_Mins] DEFAULT ((0)),
+[Ot_Rounding_Mins] [int] NULL,
+[Is_Gold_Time_Supported] [bit] NULL,
+[Travel_Hours_Min] [decimal] (9, 2) NULL,
+[Travel_Hours_Max] [decimal] (9, 2) NULL,
+[Am_Contract_Type] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Prev_Wk_Consec_Days] [bit] NULL,
+[Is_Sunday_Is_Day_7] [bit] NULL,
+[Is_Calc_Fringes] [bit] NULL CONSTRAINT [DF_Hg_Contract_Calc_Fringes] DEFAULT ((0)),
+[Is_Hire_Locations_Not_Required] [bit] NULL CONSTRAINT [DF_Hg_Contract_Is_Hire_Locations_Not_Required] DEFAULT ((0)),
+[Is_Same_Bump_On_Premium_Day] [bit] NULL CONSTRAINT [DF_Hg_Contract_Is_Same_Bump_On_Premium_Day] DEFAULT ((0)),
+[Is_Ndb_Allowed] [bit] NULL,
+[Is_Half_Day_Allowed] [bit] NULL CONSTRAINT [DF_Hg_Contract_Is_Half_Day_Allowed] DEFAULT ((1)),
+[Is_Force_Prem_Ot_Based_10] [bit] NULL,
+[Is_Hide_Drive_Time] [bit] NULL CONSTRAINT [DF_Hg_Contract_Is_Hide_Drive_Time] DEFAULT ((0)),
+[Is_Deleted] [bit] NULL,
+[Update_Count] [int] NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL,
+[Is_Non_Union] [bit] NULL CONSTRAINT [DF_Hg_Contract_Is_Non_Union] DEFAULT ((0)),
+[Contract_Type_Id] [smallint] NULL,
+[Is_Sick_Time_Accrual] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Si__5EC3D7A7] DEFAULT ((1)),
+[Is_Active] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Ac__716C97C7] DEFAULT ((1)),
+[Is_Apply_Producers_Week] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Ap__5372208C] DEFAULT ((0))
+) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Hg_Contract] ADD CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED  ([Contract_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Active] ON [CapsPay].[Hg_Contract] ([Is_Active]) INCLUDE ([Am_Contract_Type], [Contract_Id], [Contract_Name], [Contract_Type_Id], [Description], [Is_Calc_Fringes], [Is_Deleted], [Is_Force_Prem_Ot_Based_10], [Is_Gold_Time_Supported], [Is_Half_Day_Allowed], [Is_Hide_Drive_Time], [Is_Hire_Locations_Not_Required], [Is_Ndb_Allowed], [Is_Non_Union], [Is_Prev_Wk_Consec_Days], [Is_Same_Bump_On_Premium_Day], [Is_Sick_Time_Accrual], [Is_Sunday_Is_Day_7], [Ot_Rounding_Mins], [Time_Rounding_Day_Mins], [Time_Rounding_Punch_Mins], [Travel_Hours_Max], [Travel_Hours_Min]) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Hg_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Contract_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
+GO

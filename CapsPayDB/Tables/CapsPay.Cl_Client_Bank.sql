@@ -1,0 +1,26 @@
+CREATE TABLE [CapsPay].[Cl_Client_Bank]
+(
+[Client_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Am_Customer_Num] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Credit_Terms] [nvarchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Bank_Route] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Bank_Acct] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Acct_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Comments] [nvarchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Client_Bank_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[Client_Id] [int] NULL,
+[Is_Deleted] [bit] NULL CONSTRAINT [DF_cl_client_bank_Is_Deleted] DEFAULT ((0)),
+[Update_Count] [int] NULL CONSTRAINT [DF_cl_client_bank_Update_Count] DEFAULT ((0)),
+[Created_On] [datetime] NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL,
+[Limit_Amount] [decimal] (18, 2) NULL,
+[Prenote_Status] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Prenote_Status_Date] [date] NULL,
+[Bank_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Active] [bit] NULL CONSTRAINT [DF_cl_client_bank_Is_Active] DEFAULT ((1)),
+[Sequence] [int] NULL
+) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Cl_Client_Bank] ADD CONSTRAINT [PK_cl_client_bank] PRIMARY KEY CLUSTERED  ([Client_Bank_Id]) ON [PRIMARY]
+GO

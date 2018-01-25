@@ -1,0 +1,9 @@
+CREATE TABLE [CapsPay].[Aa_Ach_Standard_Entry_Class_Code]
+(
+[Ach_Standard_Entry_Class_Code_Id] [tinyint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[Standard_Entry_Class_Code] [char] (3) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Ach_St__Stand__58D5F427] DEFAULT (''),
+[Description] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Ach_St__Descr__59CA1860] DEFAULT ('')
+) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Aa_Ach_Standard_Entry_Class_Code] ADD CONSTRAINT [PK_Aa_Ach_Standard_Entry_Class_Code] PRIMARY KEY CLUSTERED  ([Ach_Standard_Entry_Class_Code_Id]) ON [PRIMARY]
+GO
