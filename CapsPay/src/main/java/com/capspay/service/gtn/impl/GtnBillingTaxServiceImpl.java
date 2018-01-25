@@ -73,6 +73,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	   			ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
 	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, environment.getProperty("SYMMETRY_LOGS")/*"C:\\SymmetryLogs"*/);    
 			}
+			else {
+				ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
+	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, environment.getProperty("SYMMETRY_LOGS")/*"C:\\SymmetryLogs"*/);    
+			}
 			
 			String type = "BILL";
 			int prevPayPeriod = 0;
