@@ -10,6 +10,8 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,7 @@ import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
 
 @Transactional
+@PropertySource("file:///var/capspay/login.properties")
 @Service
 public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxService {
 
@@ -50,6 +53,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Autowired
 	STEObjectPool steObjectPool;
 	
+	@Autowired
+	Environment environment;
+	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
@@ -64,7 +70,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			String arch = System.getProperty("os.name", "");
 			if (arch.toLowerCase().contains("win")) {
 	   			ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
-	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, "C:\\SymmetryLogs");    
+	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, environment.getProperty("SYMMETRY_LOGS")/*"C:\\SymmetryLogs"*/);    
 			}
 			
 			String type = "EOR";
