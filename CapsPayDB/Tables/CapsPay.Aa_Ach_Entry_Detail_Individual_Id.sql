@@ -1,0 +1,9 @@
+CREATE TABLE [CapsPay].[Aa_Ach_Entry_Detail_Individual_Id]
+(
+[Ach_Entry_Detail_Individual_Id] [tinyint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[Column_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Ach_En__Colum__5CA6850B] DEFAULT (''),
+[Description] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Ach_En__Descr__5D9AA944] DEFAULT ('')
+) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Aa_Ach_Entry_Detail_Individual_Id] ADD CONSTRAINT [PK_Aa_Ach_Entry_Detail_Individual_Id] PRIMARY KEY CLUSTERED  ([Ach_Entry_Detail_Individual_Id]) ON [PRIMARY]
+GO
