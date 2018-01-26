@@ -1,3 +1,5 @@
+SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
+SET NOCOUNT ON;
 IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
 DROP TABLE #tmp
 
@@ -44,9 +46,9 @@ FROM   CapsPay.Pr_Invoice_Group ig
                                              AND ps.Is_Deleted = 0
 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
 	   
-WHERE  pt.Is_Sicktime_Accrual = 1 AND YEAR(ps.Pay_Date)=2017
-       AND ig.Is_Sent_To_Accounting = 1;
-
+WHERE  pt.Is_Sicktime_Accrual = 1 --AND YEAR(ps.Pay_Date)=2017
+       AND ig.Is_Sent_To_Accounting = 1
+GO
 
 SELECT Eor_Employee_Id,Work_Start_Date
 INTO #tmp_emp_greater_1_pay
@@ -54,29 +56,29 @@ FROM #tmp
 WHERE (IsExempt=1 OR Eor_Id=3)
 GROUP BY Eor_Employee_Id,Work_Start_Date
 HAVING SUM(G_Hours)>1
-
+GO
 UPDATE #tmp
 SET Sick_Time_Hours=G_Hours,IsCalculated=1
 WHERE IsExempt=0 AND Eor_Id!=3
-
+GO
 UPDATE #tmp
 SET Sick_Time_Hours=G_Hours,IsCalculated=1
 FROM #tmp
 JOIN #tmp_emp_greater_1_pay ON #tmp_emp_greater_1_pay.Eor_Employee_Id = #tmp.Eor_Employee_Id AND #tmp_emp_greater_1_pay.Work_Start_Date = #tmp.Work_Start_Date
 WHERE (IsExempt=1 OR Eor_Id=3) AND IsCalculated=0
-
+GO
 UPDATE #tmp
 SET Sick_Time_Hours=G_Hours*8,IsCalculated=1
 FROM #tmp
 WHERE (IsExempt=1 OR Eor_Id=3) AND IsCalculated=0
-
+GO
 UPDATE tcg
 SET tcg.Sick_Time_Hours=#tmp.Sick_Time_Hours
 FROM CapsPay.Tc_Timecard_Gross tcg
 JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
-
-UPDATE tcg
-SET tcg.Sick_Time_Hours=0
+GO
+SELECT tcg.timecard_gross_id
+INTO #tmp_gross_id_sick_zero
 FROM   CapsPay.Pr_Invoice_Group ig
        INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
                                             AND inv.Is_Deleted = 0
@@ -99,5 +101,17 @@ FROM   CapsPay.Pr_Invoice_Group ig
                                              AND ps.Is_Deleted = 0
 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
 	   
-WHERE  pt.Is_Sicktime_Accrual = 0 AND YEAR(ps.Pay_Date)=2017
+WHERE  pt.Is_Sicktime_Accrual = 0 --AND YEAR(ps.Pay_Date)=2017
        AND ig.Is_Sent_To_Accounting = 1 AND tcg.Sick_Time_Hours!=0
+GO
+UPDATE tcg
+SET tcg.Sick_Time_Hours=0
+FROM   CapsPay.Tc_Timecard_Gross tcg 
+JOIN #tmp_gross_id_sick_zero gis ON tcg.timecard_gross_id=gis.timecard_gross_id
+
+UPDATE tcg SET tcg.Is_Pay_Type_Sick_Time_Accrual=pt.Is_Sicktime_Accrual
+FROM CapsPay.Tc_Timecard_Header tch
+JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
+WHERE tch.Is_Deleted=0 AND tcg.Is_Pay_Type_Sick_Time_Accrual=0
+GO
