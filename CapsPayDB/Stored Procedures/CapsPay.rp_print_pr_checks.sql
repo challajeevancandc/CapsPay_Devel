@@ -43,7 +43,7 @@ AS
       IF @P_Order_By IS NULL
         SET @P_Order_By = 'Check';
 
-      --IF @V_Host_Name != 'Caps_Pay_Payroll_PROD'
+      --IF @V_Host_Name != 'Caps_Pay_Payroll_PROD' --'Caps_Pay_Payroll_PROD'
       --  SET @P_Print_Check = 0
       --SET @V_Is_Prod = iif(@V_Host_Name = 'Caps_Pay_Payroll_PROD', 1, 0)
       ----------------------------------------------------------------------------------------------------
