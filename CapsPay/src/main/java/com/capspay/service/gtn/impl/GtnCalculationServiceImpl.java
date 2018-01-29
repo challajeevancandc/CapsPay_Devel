@@ -81,6 +81,8 @@ import com.symmetry.ste.FederalFilingStatus;
 @Service class GtnCalculationServiceImpl extends ConcurrencyControllServiceUtility implements GtnCalculationService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(GtnCalculationServiceImpl.class);
+	int prevEorEmployeeId = 0;
+	BigDecimal prevNyPFLAmount = BigDecimal.ZERO;
 	
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
@@ -750,6 +752,10 @@ import com.symmetry.ste.FederalFilingStatus;
 					continue;
 				}
 				
+				if (prevEorEmployeeId == gtnData.getEorEmployeeId() && eorTax.getTaxId().equals("36-000-0000-FLI-000")
+						&& prevNyPFLAmount.compareTo(BigDecimal.ZERO) != 0) {
+					continue;
+				}
 
 				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 
 						|| eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0
@@ -808,6 +814,10 @@ import com.symmetry.ste.FederalFilingStatus;
 					}
 					
 					tax.setState(GtnServiceHelper.getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
+					if (eorTax.getTaxId() != null && eorTax.getTaxId().equals("36-000-0000-FLI-000")) {
+						prevEorEmployeeId = gtnData.getEorEmployeeId();
+						prevNyPFLAmount = tax.getAmount();
+					}
 					gtnCalculationDao.saveOrUpdateEorTaxes(tax);
 				}
 			}
