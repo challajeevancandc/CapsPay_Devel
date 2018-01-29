@@ -379,8 +379,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				gtnData.setIsExemptW4FwtExpired(federalWhCertificateDto.getIsFwtExemptExpired());
 				
 				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
-					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.ERROR, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
-					return false;
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
 				} 
 				
 				//gtnData.setExemptW4FwtExpiry(federalWhCertificateDto.getExemptExpiry());
@@ -830,13 +829,12 @@ import com.symmetry.ste.FederalFilingStatus;
 
 				if (billingTax.getIsHeadTax() == 1) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
-					 validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(),billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(),
-							billingTax.getTaxTypeId());
-					 if (validtaxAmount == null) {
-							validtaxAmount = BigDecimal.ZERO;
-						}
-					 billingTax.setTaxAmount(validtaxAmount);
-					
+					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId());
+					if (validtaxAmount == null) {
+						billingTax.setTaxAmount(BigDecimal.ZERO);
+					} else {
+						billingTax.setTaxAmount(validtaxAmount);
+					}
 				}
 				if (isOptOut == 1) {
 					continue;
