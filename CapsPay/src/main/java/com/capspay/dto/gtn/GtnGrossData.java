@@ -43,6 +43,8 @@ public class GtnGrossData implements Serializable {
 	private int isRoundFwt;
 	private BigDecimal additionalWh = BigDecimal.ZERO;
 	private Integer taxTypeId;
+	private Integer prevEorEmployeeId = 0;
+	private BigDecimal prevNYPFLAmount = BigDecimal.ZERO;
 	
 
 	// Employee Information
@@ -2090,6 +2092,22 @@ public class GtnGrossData implements Serializable {
 
 	public void setTaxTypeId(Integer taxTypeId) {
 		this.taxTypeId = taxTypeId;
+	}
+
+	public Integer getPrevEorEmployeeId() {
+		return prevEorEmployeeId;
+	}
+
+	public void setPrevEorEmployeeId(Integer prevEorEmployeeId) {
+		this.prevEorEmployeeId = prevEorEmployeeId;
+	}
+
+	public BigDecimal getPrevNYPFLAmount() {
+		return prevNYPFLAmount;
+	}
+
+	public void setPrevNYPFLAmount(BigDecimal prevNYPFLAmount) {
+		this.prevNYPFLAmount = prevNYPFLAmount;
 	}
 	
 }
