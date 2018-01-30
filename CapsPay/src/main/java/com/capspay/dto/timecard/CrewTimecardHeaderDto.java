@@ -447,6 +447,16 @@ public class CrewTimecardHeaderDto implements Serializable {
 	List<TimecardDeductionDto> deductions;
 	
 	private int isEtcTimecard = 0;
+	
+	private int isMinWageError = 0;
+
+	public int getIsMinWageError() {
+		return isMinWageError;
+	}
+
+	public void setIsMinWageError(int isMinWageError) {
+		this.isMinWageError = isMinWageError;
+	}
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
