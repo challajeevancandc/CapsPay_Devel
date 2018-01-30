@@ -1437,8 +1437,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							originalTch.setIsCalcError(1);
 							timecardDay.setIsRateLessThanStateMinWage(1);
 							if (locationId > 0) {
-								originalTch.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate + "\n" + "MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYER'S RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID." 
-										+ "\n" + "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY."));
+								originalTch.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate));
 								originalTch.setIsMinWageError(1);
 							} else {
 								originalTch.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
