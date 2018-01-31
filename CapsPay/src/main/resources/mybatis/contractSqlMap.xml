@@ -28,44 +28,46 @@
   	</select>
 	
 	 <select id="getContractList" resultType="com.capspay.dto.setup.ContractDto">
-
-        SELECT  t1.contract_id AS contractId,
-                t1.contract_name AS contractName,
-                t1.description AS description,
-                t1.contract_type_id AS contractTypeId,
-                ct.contract_type AS contractType,
-                t1.is_gold_time_supported AS goldTimeSupported,
-                t1.time_rounding_day_mins AS timeRoundingDayMins,
-                t1.time_rounding_punch_mins AS timeRoundingPunchMins,
-                t1.ot_rounding_mins AS otRoundingMins,
-                t1.travel_hours_min AS travelHoursMin,
-                t1.travel_hours_max AS travelHoursMax,
-                t1.am_contract_type AS amContractType,
-                COALESCE(t1.is_prev_wk_consec_days, '0') AS isPrevWeekConsecDays,
-                COALESCE(t1.is_sunday_is_day_7, '0') AS isSundayIsDay7,
-                t1.is_calc_fringes AS isCalcFringes,
-                t1.is_hire_locations_not_required AS isDoesNotRequireHireLocations,
-                t1.is_same_bump_on_premium_day AS isSameBumpOnPremiumDays,
-                COALESCE(t1.is_ndb_allowed, 0) AS isNdbAllowed,
-                COALESCE(is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
-                is_hide_drive_time AS isHideDriveTime,
-                is_half_day_allowed AS isHalfDayAllowed,
-                t1.is_deleted AS deleted,
-                t1.update_count AS updateCount,
-                t1.updated_by AS updateUser,
-                su.user_id AS userId,
-                t1.is_non_union isNonUnion,
-                t1.updated_on AS updateDatetime,
-                t1.Is_Sick_Time_Accrual AS isSickTimeAccrual,
-                t1.Is_Active AS isActive,
-                t1.Is_Apply_Producers_Week AS isApplyProducersWeek
-        FROM capspay.hg_contract t1
-        	LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-            LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by AND su.is_deleted = 0
-        WHERE t1.is_deleted = 0
-        ORDER BY t1.contract_name,
-            t1.description;
-
+        SELECT          t1.contract_id AS contractId,
+		                t1.contract_name AS contractName,
+		                t1.description AS description,
+		                t1.contract_type_id AS contractTypeId,
+		                ct.contract_type AS contractType,
+		                t1.is_gold_time_supported AS goldTimeSupported,
+		                t1.time_rounding_day_mins AS timeRoundingDayMins,
+		                t1.time_rounding_punch_mins AS timeRoundingPunchMins,
+		                t1.ot_rounding_mins AS otRoundingMins,
+		                t1.travel_hours_min AS travelHoursMin,
+		                t1.travel_hours_max AS travelHoursMax,
+		                t1.am_contract_type AS amContractType,
+		                COALESCE(t1.is_prev_wk_consec_days, '0') AS isPrevWeekConsecDays,
+		                COALESCE(t1.is_sunday_is_day_7, '0') AS isSundayIsDay7,
+		                t1.is_calc_fringes AS isCalcFringes,
+		                t1.is_hire_locations_not_required AS isDoesNotRequireHireLocations,
+		                t1.is_same_bump_on_premium_day AS isSameBumpOnPremiumDays,
+		                COALESCE(t1.is_ndb_allowed, 0) AS isNdbAllowed,
+		                COALESCE(is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
+		                is_hide_drive_time AS isHideDriveTime,
+		                is_half_day_allowed AS isHalfDayAllowed,
+		                t1.is_deleted AS deleted,
+		                t1.update_count AS updateCount,
+		                t1.updated_by AS updateUser,
+		                su.user_id AS userId,
+		                t1.is_non_union isNonUnion,
+		                t1.updated_on AS updateDatetime,
+		                t1.is_sick_time_accrual AS isSickTimeAccrual,
+		                t1.is_active AS isActive,
+		                t1.is_apply_producers_week AS isApplyProducersWeek,
+		                t1.is_display_employer_contributions AS isDisplayEmployerContributions
+		FROM            capspay.Hg_Contract t1
+		LEFT JOIN       capspay.Hg_Contract_Type ct ON t1.contract_type_id = ct.contract_type_id
+		                                               AND ct.is_deleted = 0
+		LEFT OUTER JOIN capspay.Sys_Security_User su ON su.security_user_id = t1.updated_by
+		                                                AND su.is_deleted = 0
+		WHERE           t1.is_deleted = 0
+		ORDER           BY
+		  t1.contract_name,
+		  t1.description; 
     </select>
     
 	<select id="getContractComboListForClient" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractComboDto">

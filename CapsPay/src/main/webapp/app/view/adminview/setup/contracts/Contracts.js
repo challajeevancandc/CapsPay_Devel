@@ -26,10 +26,8 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		// this model name property is used to add column level filter based
-		// upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.setup.Contracts',
-		// enablePaging:{storeName : '{setUpContractsList}'},
 		reference : 'setupContractsGrid',
 		columns : [{
 			xtype : 'rownumberer',
@@ -38,7 +36,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		}, {
 			text : 'Contract Name',
 			minWidth : 250,
-			// resizable : false,
 			dataIndex : 'contractName',
 			filterField : true
 		}, {
@@ -49,7 +46,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			filterField : true
 		}, {
 			text : 'Contract Type',
-			// resizable : false,
 			flex : 1,
 			minWidth : 180,
 			dataIndex : 'contractType',
@@ -58,14 +54,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			text : 'Day Round',
 			minWidth : 110,
 			flex : 1,
-			// resizable : false,
 			dataIndex : 'timeRoundingDayMins',
 			filterField : true
 		}, {
 			text : 'Punch Round',
 			minWidth : 110,
 			flex : 1,
-			// resizable : false,
 			dataIndex : 'timeRoundingPunchMins',
 			filterField : true
 		}, {
@@ -190,9 +184,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'isApplyProducersWeek'
-		}
-
-		],
+		}],
 		bind : {
 			store : '{setUpContractsList}'
 		},
@@ -210,7 +202,5 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		isCopyBtn : true,
 		permissionType : 'HgContract',
 		reference : 'setupContractsForm'
-	}
-
-	]
+	}]
 });

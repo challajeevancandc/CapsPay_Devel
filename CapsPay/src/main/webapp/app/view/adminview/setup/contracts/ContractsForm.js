@@ -10,9 +10,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 	xtype : 'setup-contractsform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
-	/*
-	 * layout : { type : 'anchor', align : 'stretch', pack : 'start' },
-	 */
 	layout : 'anchor',
 	fieldDefaults : {
 		labelWidth : 180,
@@ -53,13 +50,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 		vtype : 'spaceNotAllowed',
 		reference : 'description'
 	}, {
-		xtype : 'checkbox',
-		fieldLabel : 'Active',
-		name : 'isActive',
-		reference : 'activeField',
-		inputValue : 1,
-		uncheckedValue : 0
-	}, {
 		xtype : 'panel',
 		layout : 'column',
 		defaults : {
@@ -84,6 +74,10 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				uncheckedValue : 0
 			},
 			items : [{
+				fieldLabel : 'Active',
+				name : 'isActive',
+				reference : 'activeField'
+			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				bind : {
@@ -139,20 +133,16 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				decimalPrecision : 2,
 				name : 'travelHoursMin'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Consec Days from Pev Week',
 				name : 'isPrevWeekConsecDays'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Sunday is Day 7',
 				name : 'isSundayIsDay7'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Calc Fringes',
 				checked : true,
 				name : 'isCalcFringes'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Does Not Require Hire Loc',
 				name : 'isDoesNotRequireHireLocations'
 			}, {
@@ -161,7 +151,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				maxLength : 20,
 				name : 'amContractType'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Sick Time Accrual',
 				checked : true,
 				name : 'isSickTimeAccrual'
@@ -183,18 +172,13 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				uncheckedValue : 0
 			},
 			items : [{
-				xtype : 'checkbox',
 				fieldLabel : 'Apply Producers Week',
 				name : 'isApplyProducersWeek'
 			},{
-				xtype : 'checkbox',
 				fieldLabel : 'Gold Time Supported',
 				name : 'goldTimeSupported'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Half Day Allowed',
-				inputValue : 1,
-				unCheckedValue : 0,
 				checked : true,
 				name : 'isHalfDayAllowed'
 			}, {
@@ -220,25 +204,23 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				decimalPrecision : 2,
 				name : 'travelHoursMax'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Same OT Bump rate on premium days',
 				name : 'isSameBumpOnPremiumDays'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'NDB Allowed',
 				name : 'isNdbAllowed'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Force Prem OT Based on 10',
 				name : 'isForcePremOtBased10'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Hide Drive Time on Timecard',
 				name : 'isHideDriveTime'
 			}, {
-				xtype : 'checkbox',
 				fieldLabel : 'Is Non Union',
 				name : 'isNonUnion'
+			}, {
+				fieldLabel : 'Display Employer Contributions',
+				name : 'isDisplayEmployerContributions'
 			}]
 		}]
 	}, {
@@ -262,7 +244,5 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		}]
-	}
-
-	]
+	}]
 });

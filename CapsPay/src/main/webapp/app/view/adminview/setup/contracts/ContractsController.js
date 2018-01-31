@@ -14,7 +14,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController', {
 	/* function to provide the copy functionality */
 	onCopyBtnClick : function(btn) {
 		var me = this;
-		// getting value
 		var copyContractName = me.lookupReference('contractName').getValue() + " - Copy";
 		var copyContractDescription = me.lookupReference('description').getValue() + " - Copy";
 		var fromContractId = me.lookupReference('txtContractId').getValue();
@@ -24,10 +23,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController', {
 		formValues.contractName = copyContractName;
 		formValues.description = copyContractDescription;
 		formValues.fromContractId = fromContractId;
+		formValues.contractType = me.lookupReference('contractTypeCmb').getRawValue();
 		formValues.isCopyContract = 1;
 		formValues.deleted = 0;
 		// setting id field null to insert new record in table
 		formValues.contractId = null;
+		formValues.userId = Helper.getLoginData().userId;
 		// code to copy record
 		me.showConfirmation('Confirm that you want to copy me row to "' + copyContractName + '"?', 'Confirm', Helper.COPY_OPERATION, me.lookupReference('setupContractsGrid'), contractForm, formValues);
 	},
@@ -40,6 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController', {
 		formFieldValues.fromContractId = null;
 		formFieldValues.isCopyContract = 0;
 		formFieldValues.contractType = me.lookupReference('contractTypeCmb').getRawValue();
+		formFieldValues.userId = Helper.getLoginData().userId;
 
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.contractId != null && formFieldValues.contractId != '') { // update the record
@@ -49,5 +51,4 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController', {
 			}
 		}
 	}
-
 });

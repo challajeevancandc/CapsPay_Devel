@@ -118,6 +118,8 @@ public class Contract implements Serializable {
 	@Column(name = "Is_Apply_Producers_Week")
 	private Integer isApplyProducersWeek;
 	
+	@Column(name = "Is_Display_Employer_Contributions")
+	private Integer isDisplayEmployerContributions;
 
 	public Integer getContractId() {
 		return contractId;
@@ -342,6 +344,14 @@ public class Contract implements Serializable {
 
 	public void setIsApplyProducersWeek(Integer isApplyProducersWeek) {
 		this.isApplyProducersWeek = isApplyProducersWeek;
+	}
+
+	public Integer getIsDisplayEmployerContributions() {
+		return isDisplayEmployerContributions;
+	}
+
+	public void setIsDisplayEmployerContributions(Integer isDisplayEmployerContributions) {
+		this.isDisplayEmployerContributions = isDisplayEmployerContributions;
 	}
 
 }

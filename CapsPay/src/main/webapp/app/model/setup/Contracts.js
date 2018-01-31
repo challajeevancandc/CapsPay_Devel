@@ -110,6 +110,8 @@ Ext.define('CapsPay.model.setup.Contracts', {
 	}, {
 		name : 'isApplyProducersWeek',
 		type : 'int'
+	}, {
+		name : 'isDisplayEmployerContributions',
+		type : 'int'
 	}]
-
 });

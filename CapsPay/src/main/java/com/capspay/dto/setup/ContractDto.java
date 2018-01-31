@@ -49,6 +49,7 @@ public class ContractDto implements Serializable {
 	private Integer isSickTimeAccrual;
 	private Integer isActive;
 	private Integer isApplyProducersWeek;
+	private Integer isDisplayEmployerContributions;
 
 	public Integer getContractId() {
 		return contractId;
@@ -312,6 +313,14 @@ public class ContractDto implements Serializable {
 
 	public void setIsApplyProducersWeek(Integer isApplyProducersWeek) {
 		this.isApplyProducersWeek = isApplyProducersWeek;
+	}
+
+	public Integer getIsDisplayEmployerContributions() {
+		return isDisplayEmployerContributions;
+	}
+
+	public void setIsDisplayEmployerContributions(Integer isDisplayEmployerContributions) {
+		this.isDisplayEmployerContributions = isDisplayEmployerContributions;
 	}
 
 }
