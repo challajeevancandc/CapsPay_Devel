@@ -2874,7 +2874,7 @@ UPDATE #tworking
              check_pages_total = (CASE
                                     WHEN (CEILING(ROUND(((CASE
                                                             WHEN @P_Is_Features_Checks = 1 THEN
-                                                              @V_Earnings_Rows_Per_Page
+                                                              earnings_rows
                                                             ELSE
                                                               earnings_rows
                                                           END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2)))
@@ -2908,7 +2908,7 @@ UPDATE #tworking
                                                    END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) THEN
                                CEILING(ROUND(((CASE
                                                  WHEN @P_Is_Features_Checks = 1 THEN
-                                                   @V_Earnings_Rows_Per_Page
+                                                   earnings_rows
                                                  ELSE
                                                    earnings_rows
                                                END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
@@ -3860,9 +3860,38 @@ UPDATE #tworking
 				 FROM   #tworking
 				 WHERE  isnull(dont_print, 0) = 0) a ON a.idtable = t.idtable 
 
-	DELETE #tworking
-	WHERE  check_pages_total < check_page
-		   AND @P_Is_Bmp = 1 
+	UPDATE T
+	SET    check_page = a.row_num
+	FROM   #tworking t
+		   JOIN (SELECT idtable,
+						CASE
+						  WHEN @P_Is_Features_Checks = 1 THEN
+							row_number()
+							  OVER(
+								PARTITION BY pay_sheet_id, eor_employee_id
+								ORDER BY iif(payment_type='D', 1, 2), idtable)
+						  ELSE
+							row_number()
+							  OVER(
+								PARTITION BY pay_sheet_id, eor_employee_id
+								ORDER BY idtable)
+						END row_num
+				 FROM   #tworking
+				 WHERE  isnull(dont_print, 0) = 0) a ON a.idtable = t.idtable
+
+	UPDATE #tworking
+	SET    dont_print = 1
+	FROM   #tworking t
+		   JOIN (SELECT row_number()
+						  OVER(
+							PARTITION BY pay_sheet_id, eor_employee_id, payment_type
+							ORDER BY idtable) AS rownum,
+						idtable
+				 FROM   #tworking
+				 WHERE  isnull(dont_print, 0) = 0)a ON a.idtable = t.idtable
+	WHERE  a.rownum > 1
+		   AND @P_Is_Features_Checks = 1 
+
 
 
 
