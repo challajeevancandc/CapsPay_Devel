@@ -5324,18 +5324,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.errorList = null;
 					me.requestType = null;
 					var isMsgBoxHidden = false;
-					var minWageMessage = 'PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.';
+					var minWageMessage = 'MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID.' 
+						+ '\n' + 'PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.';
 					var responseObj = Ext.decode(response.responseText);
 					if (responseObj.messageList != "" && responseObj.messageList != null) {
 						Ext.MessageBox.hide();
 						isMsgBoxHidden = true;
 						for (var i = 0; i < responseObj.messageList.length; i++ ) {
-							if (responseObj.messageList[i].message.startsWith("Rate is less than Location Minimum Wage of") && !Helper.isInternalUser()) {
-								responseObj.messageList[i].message = responseObj.messageList[i].message + '\n'
-								+ 'MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID.' 
-								+ '\n' + minWageMessage;
-							}
 							errorList.push(responseObj.messageList[i].message);
+						}
+						if (responseObj.isMinWageError = 1 && !Helper.isInternalUser()) {
+							errorList.push(minWageMessage);
 						}
 						if (!Helper.isCommercialClient()) {
 							me.checkNoOfDayValidation(responseObj);

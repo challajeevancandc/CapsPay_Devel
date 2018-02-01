@@ -86,11 +86,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
+		int isMinWageError = 0;
 		try {
 			if(crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			
 			Boolean result = false;
 			//Calculating Fringes
@@ -135,6 +137,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
 			}
+			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			e.printStackTrace();
