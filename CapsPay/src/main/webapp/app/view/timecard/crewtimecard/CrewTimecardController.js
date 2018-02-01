@@ -5333,7 +5333,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						for (var i = 0; i < responseObj.messageList.length; i++ ) {
 							errorList.push(responseObj.messageList[i].message);
 						}
-						if (responseObj.isMinWageError = 1 && !Helper.isInternalUser()) {
+						if (responseObj.isMinWageError == 1 && !Helper.isInternalUser()) {
 							errorList.push(minWageMessage);
 						}
 						if (!Helper.isCommercialClient()) {
