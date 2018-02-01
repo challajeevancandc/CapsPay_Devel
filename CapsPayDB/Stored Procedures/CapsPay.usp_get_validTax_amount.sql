@@ -42,7 +42,7 @@ AS
 
         SELECT CONCAT(
                          CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                         CASE WHEN @Emp_Pay_Freq  IN ('W','D') THEN
+                         CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
                                   DATEPART(WEEK, tcg.Work_Start_Date)
                               WHEN @Emp_Pay_Freq = 'BW' THEN
                                   FLOOR(DATEPART(Wk, tcg.Work_Start_Date) / 2)
@@ -87,7 +87,7 @@ AS
                          tch.Start_Of_Week ,
                          CONCAT(
                                    CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                                   CASE WHEN @Emp_Pay_Freq  IN ('W','D') THEN
+                                   CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
                                             DATEPART(WEEK, tcg.Work_Start_Date)
                                         WHEN @Emp_Pay_Freq = 'BW' THEN
                                             FLOOR(DATEPART(
@@ -141,7 +141,7 @@ AS
                          tcg.Work_State ,
                          CONCAT(
                                    CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                                   CASE WHEN @Emp_Pay_Freq  IN ('W','D') THEN
+                                   CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
                                             DATEPART(
                                                         WEEK ,
                                                         tcg.Work_Start_Date
@@ -200,7 +200,7 @@ AS
                  tch.Timecard_Header_Id ,
                  CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq  IN ('W','D') THEN
+                           CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
                                     DATEPART(WEEK, tcg.Work_Start_Date)
                                 WHEN @Emp_Pay_Freq = 'BW' THEN
                                     FLOOR(DATEPART(Wk, tcg.Work_Start_Date) / 2)
@@ -224,7 +224,7 @@ AS
                            END
                        ) AS Work_Period ,
                  CONVERT(DECIMAL(22, 4), 0) AS taxalreadydeducted ,
-                 CASE WHEN eor.Pay_Frequency  IN ('W','D') THEN
+                 CASE WHEN eor.Pay_Frequency  IN ('D','W') THEN
                  ( non.Tax_Rate * non.Wage_Base_W ) / 100
                       WHEN eor.Pay_Frequency = 'BW' THEN
                  (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
@@ -270,7 +270,7 @@ AS
                  DATEPART(WEEK, tcg.Work_Start_Date) ,
                  CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq  IN ('W','D') THEN
+                           CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
                                     DATEPART(WEEK, tcg.Work_Start_Date)
                                 WHEN @Emp_Pay_Freq = 'BW' THEN
                                     FLOOR(DATEPART(Wk, tcg.Work_Start_Date)
@@ -300,7 +300,7 @@ AS
                                 WHEN @Emp_Pay_Freq = 'A' THEN ''
                            END
                        ) ,
-                 CASE WHEN eor.Pay_Frequency  IN ('W','D') THEN
+                 CASE WHEN eor.Pay_Frequency  IN ('D','W') THEN
                  ( non.Tax_Rate * non.Wage_Base_W ) / 100
                       WHEN eor.Pay_Frequency = 'BW' THEN
                  (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
@@ -347,7 +347,7 @@ AS
 
         SELECT   CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq  IN ('W','D') THEN
+                           CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
                                     DATEPART(WEEK, tcg.Work_Start_Date)
                                 WHEN @Emp_Pay_Freq = 'BW' THEN
                                     FLOOR(DATEPART(Wk, tcg.Work_Start_Date) / 2)
@@ -373,7 +373,7 @@ AS
                  SUM(tcg.G_Gross) AS G_Gross ,
                  non.Tax_Rate AS Tax_Rate ,
                  non.Wage_Base_W AS Wage_Base_W ,
-                 CASE WHEN eor.Pay_Frequency  IN ('W','D') THEN
+                 CASE WHEN eor.Pay_Frequency  IN ('D','W') THEN
                  ( non.Tax_Rate * non.Wage_Base_W ) / 100
                       WHEN eor.Pay_Frequency = 'BW' THEN
                  (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
@@ -461,7 +461,7 @@ AS
                  non.Wage_Base_W ,
                  tch.Timecard_Type_Id ,
                  DATEPART(WEEK, tcg.Work_Start_Date) ,
-                 CASE WHEN eor.Pay_Frequency  IN ('W','D') THEN
+                 CASE WHEN eor.Pay_Frequency  IN ('D','W') THEN
                  ( non.Tax_Rate * non.Wage_Base_W ) / 100
                       WHEN eor.Pay_Frequency = 'BW' THEN
                  (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
@@ -486,7 +486,7 @@ AS
                  END ,
                  CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq  IN ('W','D') THEN
+                           CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
                                     DATEPART(WEEK, tcg.Work_Start_Date)
                                 WHEN @Emp_Pay_Freq = 'BW' THEN
                                     FLOOR(DATEPART(Wk, tcg.Work_Start_Date)
@@ -522,7 +522,7 @@ AS
         SELECT CONVERT(
                           DECIMAL(22, 4) ,
                           CASE WHEN a.Timecard_Type_Id = 5 THEN
-                                   IIF(a.Pay_Frequency  IN ('W','D') ,
+                                   IIF(a.Pay_Frequency  IN ('D','W') ,
                                        IIF(
                                            a.G_Gross / a.hrc_week_count < a.Wage_Base_W ,
                                            (( a.G_Gross / a.hrc_week_count )
@@ -538,7 +538,7 @@ AS
                                            ( a.Wage_Base_W * a.Tax_Rate )
                                            / 100) * a.hrc_week_count)
                                ELSE
-                                   CASE WHEN a.Pay_Frequency  IN ('W','D') THEN
+                                   CASE WHEN a.Pay_Frequency  IN ('D','W') THEN
                                             IIF(a.G_Gross < a.Wage_Base_W ,
                                                 ( a.G_Gross * a.Tax_Rate )
                                                 / 100,
@@ -688,13 +688,13 @@ AS
                       ) AS tax_amount ,
                a.Work_Period ,
                CASE WHEN a.Timecard_Type_Id = 5 THEN
-                        IIF(a.Pay_Frequency  IN ('W','D') ,
+                        IIF(a.Pay_Frequency  IN ('D','W') ,
                             ( a.Tax_Rate * a.Wage_Base_W ) / 100,
                             (( a.Tax_Rate * a.Wage_Base_W )
                              * a.hrc_week_count
                             ) / 100)
                     ELSE
-                        CASE WHEN a.Pay_Frequency  IN ('W','D') THEN
+                        CASE WHEN a.Pay_Frequency  IN ('D','W') THEN
                ( a.Tax_Rate * a.Wage_Base_W ) / 100
                              WHEN a.Pay_Frequency = 'BW' THEN
                (( a.Tax_Rate * a.Wage_Base_W )
