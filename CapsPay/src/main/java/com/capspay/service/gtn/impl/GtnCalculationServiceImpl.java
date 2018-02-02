@@ -378,21 +378,23 @@ import com.symmetry.ste.FederalFilingStatus;
 				gtnData.setIsExemptW4Fwt(federalWhCertificateDto.getIsFwtExempt());
 				gtnData.setIsExemptW4FwtExpired(federalWhCertificateDto.getIsFwtExemptExpired());
 				
-				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
-					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
-				} 
-				
 				//gtnData.setExemptW4FwtExpiry(federalWhCertificateDto.getExemptExpiry());
 				gtnData.setIsRoundFwt(0);
 				
 				gtnData.setFilingStatus(gtnData.getIsSymmetryNra() == 1 ? FederalFilingStatus.NONRESIDENT_ALIEN : FederalFilingStatus.matchEnumVal(federalWhCertificateDto.getFilingStatus()));
-			
 				
 				gtnData.setNumberExemptions(federalWhCertificateDto.getNumOfAllowances());
 				gtnData.setAdditionalWh(federalWhCertificateDto.getAdditionalWh());
 				gtnData.setSutaStateCode(GtnConstants.STR_ZERO);
 				gtnData.setIsSuiResState(federalWhCertificateDto.getIsSuiResState());
 				gtnData.setIsSpecifySuiState(federalWhCertificateDto.getIsSpecifySuiState());
+				
+				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
+					gtnData.setFilingStatus(FederalFilingStatus.SINGLE);
+					gtnData.setNumberExemptions(0);
+					gtnData.setIsExemptW4Fwt(0);
+				} 
 				
 				if (gtnData.getIsSpecifySuiState() == 1) {
 					//Override with Specified State
