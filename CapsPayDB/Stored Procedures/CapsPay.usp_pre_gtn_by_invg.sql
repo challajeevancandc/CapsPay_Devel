@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
@@ -954,7 +950,7 @@ AS
                      INNER JOIN Capspay.Ps_Pay_Sheet ps2 ON ing2.invoice_group_id = ps2.invoice_group_id
                                                             AND ing2.invoice_group_id != @P_Invoice_Group_Id
                                                             AND ps2.is_deleted = 0
-                                                            AND ing2.is_deleted = 0
+                                                            AND ing2.is_deleted = 0 AND ing2.Is_Finalized=1 AND ing2.Is_Checks_Printed=0
                                                             AND ing2.status = 'Running') psdup ON psdup.Eor_Id = ig.Eor_Id --AND psdup.client_id = ig.client_id
                                                                                                   AND psdup.eor_id = @V_Ig_Eor
                                                                                                   AND psdup.eor_employee_id = ps.eor_employee_id
@@ -971,7 +967,7 @@ AS
                                                     AND @V_Ig_Eor = emp.eor_id
           WHERE      ig.is_deleted = 0
                      AND ig.invoice_group_id = @P_Invoice_Group_Id
-				 AND ig.Is_Executive_Pay = 0
+				 AND ig.Is_Executive_Pay = 0 AND ig.Is_Finalized=1 AND ig.Is_Checks_Printed=0
           GROUP      BY
             emp.eor_employee_id,
             ig.invoice_group_id,
@@ -2681,4 +2677,3 @@ AS
           THROW;
       END CATCH
   END 
-GO
