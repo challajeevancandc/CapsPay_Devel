@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON;
 GO
-SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_validTax_amount]
     @P_Invoice_Group_Id BIGINT ,
@@ -40,9 +40,14 @@ AS
         IF OBJECT_ID('tempdb..#tmp_gross') IS NOT NULL
             DROP TABLE #tmp_gross;
 
+        IF OBJECT_ID('tempdb..#old_data') IS NOT NULL
+            DROP TABLE #old_data;
+			        IF OBJECT_ID('tempdb..#cur_data') IS NOT NULL
+            DROP TABLE #cur_data;
+
         SELECT CONCAT(
                          CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                         CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
+                         CASE WHEN @Emp_Pay_Freq = 'W' THEN
                                   DATEPART(WEEK, tcg.Work_Start_Date)
                               WHEN @Emp_Pay_Freq = 'BW' THEN
                                   FLOOR(DATEPART(Wk, tcg.Work_Start_Date) / 2)
@@ -87,7 +92,7 @@ AS
                          tch.Start_Of_Week ,
                          CONCAT(
                                    CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                                   CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
+                                   CASE WHEN @Emp_Pay_Freq = 'W' THEN
                                             DATEPART(WEEK, tcg.Work_Start_Date)
                                         WHEN @Emp_Pay_Freq = 'BW' THEN
                                             FLOOR(DATEPART(
@@ -141,7 +146,7 @@ AS
                          tcg.Work_State ,
                          CONCAT(
                                    CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                                   CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
+                                   CASE WHEN @Emp_Pay_Freq = 'W' THEN
                                             DATEPART(
                                                         WEEK ,
                                                         tcg.Work_Start_Date
@@ -200,7 +205,7 @@ AS
                  tch.Timecard_Header_Id ,
                  CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
+                           CASE WHEN @Emp_Pay_Freq = 'W' THEN
                                     DATEPART(WEEK, tcg.Work_Start_Date)
                                 WHEN @Emp_Pay_Freq = 'BW' THEN
                                     FLOOR(DATEPART(Wk, tcg.Work_Start_Date) / 2)
@@ -224,7 +229,7 @@ AS
                            END
                        ) AS Work_Period ,
                  CONVERT(DECIMAL(22, 4), 0) AS taxalreadydeducted ,
-                 CASE WHEN eor.Pay_Frequency  IN ('D','W') THEN
+                 CASE WHEN eor.Pay_Frequency = 'W' THEN
                  ( non.Tax_Rate * non.Wage_Base_W ) / 100
                       WHEN eor.Pay_Frequency = 'BW' THEN
                  (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
@@ -247,8 +252,8 @@ AS
                  END AS limit ,
                  SUM(tcg.G_Gross) AS G_Gross ,
                  non.Tax_Rate AS Tax_Rate ,
-                 non.Wage_Base_W AS Wage_Base_W ,
-                 DATEPART(WEEK, tcg.Work_Start_Date) AS workperiodweek
+                 non.Wage_Base_W AS Wage_Base_W,
+				 tcg.work_state
         INTO     #old_tax_details
         FROM     CapsPay.Ps_Pay_Sheet ps
                  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -267,10 +272,10 @@ AS
                  AND ps.Invoice_Group_Id != @P_Invoice_Group_Id
         GROUP BY tax.Ps_Eor_Tax_Id ,
                  tch.Timecard_Header_Id ,
-                 DATEPART(WEEK, tcg.Work_Start_Date) ,
+				 tcg.work_state,
                  CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
+                           CASE WHEN @Emp_Pay_Freq = 'W' THEN
                                     DATEPART(WEEK, tcg.Work_Start_Date)
                                 WHEN @Emp_Pay_Freq = 'BW' THEN
                                     FLOOR(DATEPART(Wk, tcg.Work_Start_Date)
@@ -300,7 +305,7 @@ AS
                                 WHEN @Emp_Pay_Freq = 'A' THEN ''
                            END
                        ) ,
-                 CASE WHEN eor.Pay_Frequency  IN ('D','W') THEN
+                 CASE WHEN eor.Pay_Frequency = 'W' THEN
                  ( non.Tax_Rate * non.Wage_Base_W ) / 100
                       WHEN eor.Pay_Frequency = 'BW' THEN
                  (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
@@ -326,10 +331,13 @@ AS
                  non.Tax_Rate ,
                  non.Wage_Base_W;
 
+
+				 --SELECT * FROM #old_tax_details
         UPDATE #old_tax_details
         SET    taxalreadydeducted = tax.Amount
         FROM   #old_tax_details otd
                JOIN CapsPay.Ps_Eor_Tax tax ON tax.Ps_Eor_Tax_Id = otd.Ps_Eor_Tax_Id
+			                                  AND tax.State = otd.Work_State
                                               AND tax.Is_Deleted = 0;
 
         SELECT   Work_Period ,
@@ -344,10 +352,11 @@ AS
                  limit ,
                  Tax_Rate ,
                  Wage_Base_W;
+				-- SELECT * FROM #old_tax_details
 
         SELECT   CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
+                           CASE WHEN @Emp_Pay_Freq = 'W' THEN
                                     DATEPART(WEEK, tcg.Work_Start_Date)
                                 WHEN @Emp_Pay_Freq = 'BW' THEN
                                     FLOOR(DATEPART(Wk, tcg.Work_Start_Date) / 2)
@@ -373,7 +382,7 @@ AS
                  SUM(tcg.G_Gross) AS G_Gross ,
                  non.Tax_Rate AS Tax_Rate ,
                  non.Wage_Base_W AS Wage_Base_W ,
-                 CASE WHEN eor.Pay_Frequency  IN ('D','W') THEN
+                 CASE WHEN eor.Pay_Frequency = 'W' THEN
                  ( non.Tax_Rate * non.Wage_Base_W ) / 100
                       WHEN eor.Pay_Frequency = 'BW' THEN
                  (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
@@ -438,7 +447,8 @@ AS
                                1 ,
                                0)),
                      0) AS hrc_week_count ,
-                 tch.Timecard_Type_Id
+                 tch.Timecard_Type_Id,
+				 ps.Invoice_Group_Id 
         INTO     #tmp_current_worked_weeks
         FROM     CapsPay.Ps_Pay_Sheet ps
                  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -455,13 +465,13 @@ AS
                                                 AND pt.State = tcg.Work_State
         WHERE    ps.Eor_Employee_Id = @P_Eor_Employee_Id
                  AND tch.Is_Deleted = 0
-                 AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
+                 --AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
         GROUP BY eor.Pay_Frequency ,
                  non.Tax_Rate ,
                  non.Wage_Base_W ,
                  tch.Timecard_Type_Id ,
                  DATEPART(WEEK, tcg.Work_Start_Date) ,
-                 CASE WHEN eor.Pay_Frequency  IN ('D','W') THEN
+                 CASE WHEN eor.Pay_Frequency = 'W' THEN
                  ( non.Tax_Rate * non.Wage_Base_W ) / 100
                       WHEN eor.Pay_Frequency = 'BW' THEN
                  (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
@@ -486,7 +496,7 @@ AS
                  END ,
                  CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq  IN ('D','W') THEN
+                           CASE WHEN @Emp_Pay_Freq = 'W' THEN
                                     DATEPART(WEEK, tcg.Work_Start_Date)
                                 WHEN @Emp_Pay_Freq = 'BW' THEN
                                     FLOOR(DATEPART(Wk, tcg.Work_Start_Date)
@@ -515,14 +525,14 @@ AS
                                     END
                                 WHEN @Emp_Pay_Freq = 'A' THEN ''
                            END
-                       );
+                       ),ps.Invoice_Group_Id;
 
-
+					   --SELECT *  FROM #tmp_current_worked_weeks
 
         SELECT CONVERT(
                           DECIMAL(22, 4) ,
                           CASE WHEN a.Timecard_Type_Id = 5 THEN
-                                   IIF(a.Pay_Frequency  IN ('D','W') ,
+                                   IIF(a.Pay_Frequency = 'W' ,
                                        IIF(
                                            a.G_Gross / a.hrc_week_count < a.Wage_Base_W ,
                                            (( a.G_Gross / a.hrc_week_count )
@@ -538,7 +548,7 @@ AS
                                            ( a.Wage_Base_W * a.Tax_Rate )
                                            / 100) * a.hrc_week_count)
                                ELSE
-                                   CASE WHEN a.Pay_Frequency  IN ('D','W') THEN
+                                   CASE WHEN a.Pay_Frequency = 'W' THEN
                                             IIF(a.G_Gross < a.Wage_Base_W ,
                                                 ( a.G_Gross * a.Tax_Rate )
                                                 / 100,
@@ -688,13 +698,13 @@ AS
                       ) AS tax_amount ,
                a.Work_Period ,
                CASE WHEN a.Timecard_Type_Id = 5 THEN
-                        IIF(a.Pay_Frequency  IN ('D','W') ,
+                        IIF(a.Pay_Frequency = 'W' ,
                             ( a.Tax_Rate * a.Wage_Base_W ) / 100,
                             (( a.Tax_Rate * a.Wage_Base_W )
                              * a.hrc_week_count
                             ) / 100)
                     ELSE
-                        CASE WHEN a.Pay_Frequency  IN ('D','W') THEN
+                        CASE WHEN a.Pay_Frequency = 'W' THEN
                ( a.Tax_Rate * a.Wage_Base_W ) / 100
                              WHEN a.Pay_Frequency = 'BW' THEN
                (( a.Tax_Rate * a.Wage_Base_W )
@@ -740,26 +750,49 @@ AS
                ) / 100
                         END
                END AS limit ,
-               a.G_Gross
+               a.G_Gross,
+			   a.Invoice_Group_Id
         INTO   #tmp_current_tax_data
         FROM   #tmp_current_worked_weeks a;
+		SELECT tax_amount,
+			   work_period,
+			   limit,
+			   g_gross,
+			   invoice_group_id
+		INTO   #old_data
+		FROM   #tmp_current_tax_data
+		WHERE  invoice_group_id != @P_Invoice_Group_Id
 
-        UPDATE #tmp_current_tax_data
-        SET    tax_amount = IIF(old_data.taxalreadydeducted >= cdata.limit ,
-                                0.00 ,
-                                IIF(
-                                    ( cdata.limit - taxalreadydeducted ) < cdata.tax_amount ,
-                                    ( cdata.limit - taxalreadydeducted ),
-                                    cdata.tax_amount))
-        FROM   #tmp_current_tax_data cdata
-               LEFT JOIN #tmp_old_tax_data old_data ON old_data.Work_Period = cdata.Work_Period;
+		SELECT tax_amount,
+			   work_period,
+			   limit,
+			   g_gross,
+			   invoice_group_id
+		INTO   #cur_data
+		FROM   #tmp_current_tax_data
+		WHERE  invoice_group_id = @P_Invoice_Group_Id 
+
+
+
+		UPDATE #tmp_old_tax_data
+		SET    taxalreadydeducted = olddata.tax_amount
+		FROM   #tmp_old_tax_data old
+			   JOIN #old_data olddata ON olddata.work_period = old.work_period
+
+		UPDATE #cur_data
+		SET    tax_amount = iif(old_data.taxalreadydeducted >= iif (old_data.limit > cdata.limit, old_data.limit, cdata.limit), 0.00,
+												iif((iif (old_data.limit > cdata.limit, old_data.limit - taxalreadydeducted, cdata.limit - taxalreadydeducted)) < cdata.tax_amount,
+												iif (old_data.limit > cdata.limit,
+												old_data.limit - taxalreadydeducted, cdata.limit - taxalreadydeducted), cdata.tax_amount))
+		FROM   #cur_data cdata
+			   LEFT JOIN #tmp_old_tax_data old_data ON old_data.work_period = cdata.work_period 
+
 
         SELECT SUM(   CASE WHEN limit < tax_amount THEN limit
                            ELSE tax_amount
                       END
                   ) AS tax_amount
         FROM   (   SELECT *
-                   FROM   #tmp_current_tax_data
+                   FROM   #cur_data
                ) AS b;
     END;
-GO
