@@ -1130,22 +1130,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_city} + ", " + $F{bank_state}]]></textFieldExpression>
 			</textField>
-			<staticText>
-				<reportElement uuid="09c4a833-7ba8-4568-96fd-2bbef21e2553" x="4" y="68" width="189" height="11">
-					<printWhenExpression><![CDATA[($F{payment_type}).equals("C") && $F{void_status}.equals(0) ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
-				</reportElement>
-				<box>
-					<pen lineWidth="0.0"/>
-					<topPen lineWidth="0.0"/>
-					<leftPen lineWidth="0.0"/>
-					<bottomPen lineWidth="0.0"/>
-					<rightPen lineWidth="0.0"/>
-				</box>
-				<textElement verticalAlignment="Top">
-					<font size="7" isBold="false"/>
-				</textElement>
-				<text><![CDATA[Check VOID 180 Days From Date of Issue]]></text>
-			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="164110d7-136f-4a0a-a54d-c7e9725156c8" x="4" y="1" width="189" height="16"/>
 				<textElement verticalAlignment="Top">
