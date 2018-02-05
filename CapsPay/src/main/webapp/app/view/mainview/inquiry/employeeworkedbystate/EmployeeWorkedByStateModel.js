@@ -77,6 +77,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
 			}, {
+				"searchType" : "AlternateEmployeeID",
+				"searchBy" : "Alternate Employee ID"
+			}, {
 				"searchType" : "SSN4LastName",
 				"searchBy" : "Last 4 of SSN# + Last Name"
 			}, {
@@ -399,7 +402,5 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				"name" : "YUKON"
 			}]
 		}
-
 	}
-
 });

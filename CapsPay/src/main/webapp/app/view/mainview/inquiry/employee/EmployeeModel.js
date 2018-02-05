@@ -63,6 +63,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
 			}, {
+				"searchType" : "AlternateEmployeeID",
+				"searchBy" : "Alternate Employee ID"
+			}, {
 				"searchType" : "SSN4LastName",
 				"searchBy" : "Last 4 of SSN# + Last Name"
 			}, {
