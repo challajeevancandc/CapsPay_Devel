@@ -75,39 +75,39 @@ AS
 
       CREATE TABLE #tmp_pre_results
         (
-           eoremployeeid         INT,
-           lastname              VARCHAR(200),
-           firstname             VARCHAR(200),
-           ssn                   VARCHAR(10),
-           alternate_employee_id VARCHAR(10),
-           employeetype          VARCHAR(15),
-           [state]               VARCHAR(2),
-           phone                 VARCHAR(20),
-           corporationname       VARCHAR(100),
-           fulladdress           VARCHAR(200),
-           eorloanoutcorpid      INT,
-           employeetypeid        SMALLINT,
-           totalcount            INT,
-           detail_type           VARCHAR(15)
+           eoremployeeid       INT,
+           lastname            VARCHAR(200),
+           firstname           VARCHAR(200),
+           ssn                 VARCHAR(10),
+           alternateemployeeid VARCHAR(10),
+           employeetype        VARCHAR(15),
+           [state]             VARCHAR(2),
+           phone               VARCHAR(20),
+           corporationname     VARCHAR(100),
+           fulladdress         VARCHAR(200),
+           eorloanoutcorpid    INT,
+           employeetypeid      SMALLINT,
+           totalcount          INT,
+           detail_type         VARCHAR(15)
         )
 
       CREATE TABLE #tmp_results
         (
-           eoremployeeid         INT,
-           lastname              VARCHAR(200),
-           firstname             VARCHAR(200),
-           ssn                   VARCHAR(10),
-           alternate_employee_id VARCHAR(10),
-           employeetype          VARCHAR(15),
-           [state]               VARCHAR(2),
-           phone                 VARCHAR(20),
-           corporationname       VARCHAR(100),
-           fulladdress           VARCHAR(200),
-           eorloanoutcorpid      INT,
-           employeetypeid        SMALLINT,
-           totalcount            INT,
-           detail_type           VARCHAR(15),
-           id                    INT IDENTITY PRIMARY KEY
+           eoremployeeid       INT,
+           lastname            VARCHAR(200),
+           firstname           VARCHAR(200),
+           ssn                 VARCHAR(10),
+           alternateemployeeid VARCHAR(10),
+           employeetype        VARCHAR(15),
+           [state]             VARCHAR(2),
+           phone               VARCHAR(20),
+           corporationname     VARCHAR(100),
+           fulladdress         VARCHAR(200),
+           eorloanoutcorpid    INT,
+           employeetypeid      SMALLINT,
+           totalcount          INT,
+           detail_type         VARCHAR(15),
+           id                  INT IDENTITY PRIMARY KEY
         )
 
       SET @Sql=
@@ -166,7 +166,7 @@ AS
            '' AS last_name,
            '' AS First_name,
            '' AS SSN,
-           '' AS Alternate_Employee_ID,
+           '' AS alternateEmployeeID,
            '' AS Employee_Type,
            '' AS state,
            '' AS Phone,
