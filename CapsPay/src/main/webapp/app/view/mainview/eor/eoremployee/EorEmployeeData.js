@@ -308,24 +308,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						labelSeparator : ''
 					},
 					items : [{
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'Status',
-						forceSelection : true,
+						xtype : 'customtextfield',
+						fieldLabel : 'Alternate ID',
 						maxWidth : 210,
-						bind : {
-							store : '{employeeStatusList}'
-						},
-						valueField : 'statusId',
-						displayField : 'statusDescription',
-						value : 'A',
-						queryMode : 'local',
-						allowBlank : false,
-						reference : 'cmbEmployeeStatus',
-						name : 'employeeStatus',
-						listeners : {
-							change : 'onEmployeeStatusComboSelect'
-						},
+						maxLength : 10,
+						minLength : 10,
+						vtype : 'alphanum',
+						reference : 'txtAlternateID',
+						name : 'alternateEmployeeID',
 						tabIndex : 1
 					}, {
 						xtype : 'customtextfield',
@@ -424,26 +414,56 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						labelSeparator : ''
 					},
 					items : [{
-						xtype : 'datefield',
-						fieldLabel : 'Term Date',
-						disabled : true,
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Status',
+						forceSelection : true,
 						maxWidth : 230,
-						format : Helper.getDefaultDateFormat(),
-						reference : 'dtTermDate',
-						name : 'termDate',
+						bind : {
+							store : '{employeeStatusList}'
+						},
+						valueField : 'statusId',
+						displayField : 'statusDescription',
+						value : 'A',
+						queryMode : 'local',
+						allowBlank : false,
+						reference : 'cmbEmployeeStatus',
+						name : 'employeeStatus',
+						listeners : {
+							change : 'onEmployeeStatusComboSelect'
+						},
 						tabIndex : 1
 					}, {
-						xtype : 'customtextfield',
-						fieldLabel : 'MI',
-						labelAlign : 'right',
-						maxWidth : 150,
-						maxLength : 2,
-						name : 'middleInitial',
-						tabIndex : 2
+						xtype : 'container',
+						layout : 'hbox',
+						defaults : {
+							labelSeparator : '',
+							labelWidth : 120
+						},
+						items : [{
+							xtype : 'datefield',
+							fieldLabel : 'Term Date',
+							disabled : true,
+							maxWidth : 230,
+							format : Helper.getDefaultDateFormat(),
+							reference : 'dtTermDate',
+							name : 'termDate',
+							tabIndex : 2
+						}, {
+							xtype : 'customtextfield',
+							fieldLabel : 'MI',
+							labelWidth : 20,
+							maxWidth : 55,
+							margin : '0 0 0 10',
+							maxLength : 2,
+							name : 'middleInitial',
+							tabIndex : 2
+						}]
 					}, {
 						xtype : 'container',
 						layout : 'hbox',
 						anchor : '100%',
+						margin : '5 0 0 0',
 						defaults : {
 							labelSeparator : '',
 							labelWidth : 120

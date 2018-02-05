@@ -33,6 +33,9 @@ public class EorEmployeeMaster implements Serializable {
 	@Column(name = "SSN")
 	private String ssn;
 	
+	@Column(name = "Alternate_Employee_ID")
+	private String alternateEmployeeID;
+	
 	@Column(name = "Gender")
 	private String gender;
 	
@@ -119,6 +122,14 @@ public class EorEmployeeMaster implements Serializable {
 
 	public void setSsn(String ssn) {
 		this.ssn = ssn;
+	}
+
+	public String getAlternateEmployeeID() {
+		return alternateEmployeeID;
+	}
+
+	public void setAlternateEmployeeID(String alternateEmployeeID) {
+		this.alternateEmployeeID = alternateEmployeeID;
 	}
 
 	public String getGender() {
