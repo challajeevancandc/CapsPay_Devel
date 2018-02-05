@@ -13,25 +13,25 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
-		var empSerch = cmb.getValue();
+		var empSearch = cmb.getValue();
 		var txtSSN = me.lookupReference('txtSSN');
 		var txtEmployee = me.lookupReference('txtEmployee');
 		var txtEmployee1 = me.lookupReference('txtEmployee1');
 		
-		if (empSerch == 'SSN') {
+		if (empSearch == 'SSN') {
 			txtSSN.show();
 			txtEmployee.hide();
 			txtEmployee1.hide();
 			txtSSN.reset();
 			me.onFocusAfterEmpSearch(txtSSN);
-		} else if (empSerch == 'SSN4LastName' || empSerch == 'Names') {
+		} else if (empSearch == 'SSN4LastName' || empSearch == 'Names') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.show();
 			txtEmployee.reset();
 			txtEmployee1.reset();
 			me.onFocusAfterEmpSearch(txtEmployee);
-		} else if (empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'AlternateEmployeeID') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.hide();
@@ -187,6 +187,10 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.parentViewController.getExternalEorEmployee(ssn, me.getView());
 			}
 
+		} else if (searchType == "AlternateEmployeeID") {
+			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = alternateEmployeeID;
+			me.getEorEmployeeList(params);
 		} else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
 			var lastName = me.lookupReference('txtEmployee1').getValue();
@@ -228,25 +232,30 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		employeeSearchStore.load(function(records, operation, success) {
 			// Ext.MessageBox.hide();
 			if (success) {
+				var txtSSN = me.lookupReference('txtSSN');
+				var txtEmployee = me.lookupReference('txtEmployee');
+				var txtEmployee1 = me.lookupReference('txtEmployee1');
 				var selectedRecord = employeeSearchStore.getAt(0);
 				if (employeeSearchStore.getCount() == 0) {
 					if (searchType == "SSN") {
-						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "AlternateEmployeeID") {
+						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
-						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtEmployee.getValue() + ' and Last Name with ' + txtEmployee1.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {
-						Helper.showMessage('No Employee', 'No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with this Last Name ' + txtEmployee.getValue() + ', First Name with ' + txtEmployee1.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "Phone") {
-						Helper.showMessage('No Employee', 'No Employee with phone1 like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with phone1 like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "Corp") {
-						Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "CorpFedId") {
-						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					}
 				} else if (employeeSearchStore.getCount() == 1) {
-					var ssn = me.lookupReference('txtSSN').getValue();
+					var ssn = txtSSN.getValue();
 					ssn = ssn.replace(/-/g, "");
-					if (selectedRecord.get('ssn') != ssn) {
+					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 						me.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 					} else {
 						if (me.parentViewController.type == 'batch-hourtimecard-viewctrl') { // Hour Timecard

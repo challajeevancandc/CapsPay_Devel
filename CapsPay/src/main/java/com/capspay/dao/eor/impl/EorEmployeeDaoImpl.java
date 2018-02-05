@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,7 +83,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("searchType", searchType);
-		params.put("searchBy", searchBy);
+		if ("AlternateEmployeeID".equalsIgnoreCase(searchType) && StringUtils.isEmpty(searchBy)) {
+			params.put("searchBy", null);
+		} else {
+			params.put("searchBy", searchBy);
+		}
 		params.put("sortParams", sortParams);
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);

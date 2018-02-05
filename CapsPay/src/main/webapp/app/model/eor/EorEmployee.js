@@ -20,6 +20,9 @@ Ext.define('CapsPay.model.eor.EorEmployee', {
 		name : 'ssn',
 		type : 'string'
 	}, {
+		name : 'alternateEmployeeID',
+		type : 'string'
+	}, {
 		name : 'employeeType',
 		type : 'string'
 	}, {

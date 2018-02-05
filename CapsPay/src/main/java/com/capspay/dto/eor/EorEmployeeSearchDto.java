@@ -11,6 +11,7 @@ public class EorEmployeeSearchDto implements Serializable {
 	private String lastName;
 	private String firstName;
 	private String ssn;
+	private String alternateEmployeeID;
 	private Integer employeeTypeId;
 	private Integer eorLoanOutCorpId;
 	private String phone;
@@ -58,6 +59,14 @@ public class EorEmployeeSearchDto implements Serializable {
 
 	public void setSsn(String ssn) {
 		this.ssn = ssn;
+	}
+
+	public String getAlternateEmployeeID() {
+		return alternateEmployeeID;
+	}
+
+	public void setAlternateEmployeeID(String alternateEmployeeID) {
+		this.alternateEmployeeID = alternateEmployeeID;
 	}
 
 	public Integer getEmployeeTypeId() {

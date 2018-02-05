@@ -48,24 +48,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
-		var empSerch = cmb.getValue();
+		var empSearch = cmb.getValue();
 		var txtSSN = me.lookupReference('txtSSN');
 		var txtEmployee = me.lookupReference('txtEmployee');
 		var txtEmployee1 = me.lookupReference('txtEmployee1');
-		if (empSerch == 'SSN') {
+		if (empSearch == 'SSN') {
 			txtSSN.show();
 			txtEmployee.hide();
 			txtEmployee1.hide();
 			txtSSN.reset();
 			me.onFocusAfterEmpSearch(txtSSN);
-		} else if (empSerch == 'SSN4LastName' || empSerch == 'Names') {
+		} else if (empSearch == 'SSN4LastName' || empSearch == 'Names') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.show();
 			txtEmployee.reset();
 			txtEmployee1.reset();
 			me.onFocusAfterEmpSearch(txtEmployee);
-		} else if (empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'AlternateEmployeeID') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.hide();
@@ -117,6 +117,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.getExternalEorEmployee(ssn);
 			}
 
+		} else if (searchType == "AlternateEmployeeID") {
+			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
+			params.searchBy = alternateEmployeeID;
+			me.getEorEmployeeList(params);
 		} else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
 			var lastName = me.lookupReference('txtEmployee1').getValue();
@@ -212,6 +216,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "AlternateEmployeeID") {
+						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {
@@ -243,7 +249,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if (params.searchType == "SSN4LastName") {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-					} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
+					} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "AlternateEmployeeID") {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 					} else {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
