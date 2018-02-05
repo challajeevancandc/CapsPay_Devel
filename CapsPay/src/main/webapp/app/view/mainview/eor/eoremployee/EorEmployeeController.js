@@ -533,28 +533,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
-		var empSerch = cmb.getValue();
+		var empSearch = cmb.getValue();
 		var txtSSN = me.lookupReference('txtSSN');
 		var txtEmployee = me.lookupReference('txtEmployee');
 		var txtEmployee1 = me.lookupReference('txtEmployee1');
-		if (empSerch == 'SSN') {
+		if (empSearch == 'SSN') {
 			txtSSN.show();
 			txtEmployee.hide();
 			txtEmployee1.hide();
 			txtSSN.reset();
-		} else if (empSerch == 'SSN4LastName') {
+		} else if (empSearch == 'SSN4LastName') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.show();
 			txtEmployee.reset();
 			txtEmployee1.reset();
-		} else if (empSerch == 'Names') {
+		} else if (empSearch == 'Names') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.show();
 			txtEmployee.reset();
 			txtEmployee1.reset();
-		} else if (empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
+		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'AlternateEmployeeID') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.hide();
@@ -598,6 +598,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 				params.searchBy = ssn;
 				ssnField.focus();
+				me.getEorEmployeeList(params);
+			} else if (searchType == "AlternateEmployeeID") {
+				var alternateEmployeeID = txtEmployee.getValue();
+				params.searchBy = alternateEmployeeID;
 				me.getEorEmployeeList(params);
 			} else if (searchType == "SSN4LastName") {
 				var ssn = txtEmployee.getValue();
@@ -673,6 +677,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						eorEmployeeSearchWindow.destroy();
 						if (searchType == "SSN") {
 							Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (searchType == "AlternateEmployeeID") {
+							Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "SSN4LastName") {
 							Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtEmployee.getValue() + ' and Last Name with ' + txtEmployee1.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "Names") {
@@ -708,7 +714,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						if (params.searchType == "SSN4LastName") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(txtEmployee.getValue());
 							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(txtEmployee1.getValue());
-						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
+						} else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "AlternateEmployeeID") {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else if (params.searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
@@ -838,6 +844,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.clearUnlockSSN();
 		me.lookupReference('txtLastName').enable();
 		me.lookupReference('txtFirstName').enable();
+		me.lookupReference('txtAlternateID').enable();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
 		me.prevW4Federal = null;
@@ -929,6 +936,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.clearAllEorEmployeeInfo();
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
 					var stateStore = me.getStore('stateComboList');
+					var txtAlternateID = me.lookupReference('txtAlternateID');
 					var mailingCountry = me.lookupReference('mailingCountry');
 					var mailingAddressPanel = me.lookupReference('mailingAddressPanel');
 					stateStore.filter('iso', eorEmployeeDataRecord.get('pCountry'));
@@ -937,6 +945,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
+					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
+						txtAlternateID.setDisabled(false);
+					} else {
+						txtAlternateID.setDisabled(true);
+					}
 					if (eorEmployeeDataRecord.get('mailingCountry') == null || eorEmployeeDataRecord.get('mailingCountry') == "") {
 						mailingCountry.setValue('US');
 						var stateMailingStore = me.getStore('stateComboMailingList');
@@ -1485,6 +1498,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.eorId = eorId;
 			currentForm.lastName = me.lookupReference('txtLastName').getValue();
 			currentForm.firstName = me.lookupReference('txtFirstName').getValue();
+			currentForm.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
 			currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
 			currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 			currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
@@ -1997,6 +2011,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.eorId = eorId;
 				currentForm.lastName = me.lookupReference('txtLastName').getValue();
 				currentForm.firstName = me.lookupReference('txtFirstName').getValue();
+				currentForm.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
 				currentForm.employeeStatus = me.lookupReference('cmbEmployeeStatus').getValue();
 				currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 				currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
@@ -2692,6 +2707,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.clearUnlockSSN();
 		me.lookupReference('txtLastName').enable();
 		me.lookupReference('txtFirstName').enable();
+		me.lookupReference('txtAlternateID').enable();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
 		me.prevW4Federal = null;

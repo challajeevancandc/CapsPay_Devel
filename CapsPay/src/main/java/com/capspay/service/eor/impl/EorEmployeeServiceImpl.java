@@ -260,6 +260,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (StringUtils.isBlank(eorEmployeeDataDto.getPhone2())) {
 					eorEmployeeDataDto.setPhone2(null);
 				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getAlternateEmployeeID())) {
+					eorEmployeeDataDto.setAlternateEmployeeID(null);
+				}
 				
 				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMaster);
 
