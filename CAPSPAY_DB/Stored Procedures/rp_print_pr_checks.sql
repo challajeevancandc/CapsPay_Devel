@@ -46,6 +46,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_filter_pr_invoice_group') IS NOT NULL
         DROP TABLE #tmp_filter_pr_invoice_group;
 
+      IF OBJECT_ID('tempdb..#tmpagecheck1') IS NOT NULL
+        DROP TABLE #tmpagecheck1;
+
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking;
 
@@ -2868,19 +2871,9 @@ UPDATE #tworking
       UPDATE #tworking
       SET    check_page = 1,
              check_pages_total = (CASE
-                                    WHEN (CEILING(ROUND(((CASE
-                                                            WHEN @P_Is_Features_Checks = 1 THEN
-                                                              @V_Earnings_Rows_Per_Page
-                                                            ELSE
-                                                              earnings_rows
-                                                          END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2)))
+                                    WHEN (CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2)))
                                   THEN
-                                      CEILING(ROUND(((CASE
-                                                        WHEN @P_Is_Features_Checks = 1 THEN
-                                                          @V_Earnings_Rows_Per_Page
-                                                        ELSE
-                                                          earnings_rows
-                                                      END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
+                                      CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
                                     ELSE
                                       CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))
                                   END)
@@ -2896,18 +2889,8 @@ UPDATE #tworking
                               PARTITION BY idclient, eor_employee_id, pay_sheet_id
                               ORDER BY ps_payment_id ) AS check_page,
                           (CASE
-                             WHEN (CEILING(ROUND(((CASE
-                                                     WHEN @P_Is_Features_Checks = 1 THEN
-                                                       earnings_rows
-                                                     ELSE
-                                                       earnings_rows
-                                                   END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) THEN
-                               CEILING(ROUND(((CASE
-                                                 WHEN @P_Is_Features_Checks = 1 THEN
-                                                   @V_Earnings_Rows_Per_Page
-                                                 ELSE
-                                                   earnings_rows
-                                               END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
+                             WHEN (CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) THEN
+                               CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))
                              ELSE
                                CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))
                            END) AS check_pages_total
@@ -2915,16 +2898,31 @@ UPDATE #tworking
                    WHERE  ISNULL(split_payments_flag, 0) = 1) AS tp ON tp.idtable = t.idtable
       WHERE  ISNULL(split_payments_flag, 0) = 1;
 
-      -- Generate extra check pages
-      SET @V_Max_Counter = IIF(@P_Is_Bmp = 0, (SELECT MAX(check_pages_total)
-                                               FROM   #tworking
-                                               WHERE  ISNULL(split_payments_flag, 0) = 0), (SELECT MAX(check_pages_total)
-                                                                                            FROM   #tworking));
-      SET @V_Counter = 2;
-
-      SELECT *
+	        SELECT *
       INTO   #tworkingclone
       FROM   #tworking;
+
+	  IF OBJECT_ID('tempdb..#empiteration') IS NOT NULL
+	  DROP TABLE #empiteration
+
+	  SELECT DISTINCT eor_employee_id,ROW_NUMBER()OVER(ORDER BY eor_employee_id) AS rownum
+	  INTO #empiteration
+	  FROM #tworking
+	  
+	  DECLARE @fr INT=1
+	  WHILE (@fr<=(SELECT MAX(rownum) FROM #empiteration))
+	  BEGIN
+      -- Generate extra check pages
+      SET @V_Max_Counter = IIF(@P_Is_Bmp = 0, (SELECT MAX(check_pages_total)
+                                               FROM   #tworking t
+											   JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                                               WHERE  ISNULL(split_payments_flag, 0) = 0 AND ei.rownum=@fr
+											   ), (SELECT MAX(check_pages_total)
+                                                                                            FROM   #tworking t
+																							JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+																							AND ei.rownum=@fr));
+      SET @V_Counter = 2; 
+	  
 
       IF (@P_Is_Bmp = 0)
         WHILE (@V_Counter <= @V_Max_Counter)
@@ -3164,7 +3162,14 @@ UPDATE #tworking
 
               SET @V_Counter = @V_Counter + 1;
           END;
-      ELSE IF ((SELECT COUNT(*) FROM #tworking) < (SELECT MAX(check_page) FROM #tworking)) 
+      ELSE IF ((SELECT COUNT(*) 
+	  FROM #tworking t
+	  JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+	  WHERE ei.rownum=@fr
+	  ) < (SELECT MAX(check_pages_total)
+	  	  FROM #tworking t
+	  JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+	  WHERE ei.rownum=@fr)) 
 	  WHILE (@V_Counter <= @V_Max_Counter)
         BEGIN
             INSERT INTO #tworking
@@ -3402,6 +3407,8 @@ UPDATE #tworking
             SET @V_Counter = @V_Counter + 1;
         END;
 
+		SET @fr=@fr+1
+		END
       -- Build MICR Line
       UPDATE #tworking
       SET    micr_line = CONCAT(RIGHT(REPLICATE(' ', 18)
@@ -4137,5 +4144,6 @@ UPDATE #tworking
       IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
         DROP TABLE #tmp_gross_ytd_lines_ps;
   ----------------------------------------------------------------------------------------------------
+  
   END; 
 
