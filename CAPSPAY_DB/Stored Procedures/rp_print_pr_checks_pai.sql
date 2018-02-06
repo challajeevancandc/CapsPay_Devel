@@ -2937,15 +2937,28 @@ AS
                    WHERE  ISNULL(split_payments_flag, 0) = 1) AS tp ON tp.idtable = t.idtable
       WHERE  ISNULL(split_payments_flag, 0) = 1;
 
-      -- Generate extra check pages
-      SET @V_Max_Counter = (SELECT MAX(check_pages_total)
-                            FROM   #tworking
-                            WHERE  ISNULL(split_payments_flag, 0) = 0);
-      SET @V_Counter = 2;
-
       SELECT *
       INTO   #tworkingclone
       FROM   #tworking;
+
+	  IF OBJECT_ID('tempdb..#empiteration') IS NOT NULL
+	  DROP TABLE #empiteration
+
+	  SELECT DISTINCT eor_employee_id,ROW_NUMBER()OVER(ORDER BY eor_employee_id) AS rownum
+	  INTO #empiteration
+	  FROM #tworking
+	  
+	  DECLARE @fr INT=1
+	  WHILE (@fr<=(SELECT MAX(rownum) FROM #empiteration))
+	  BEGIN
+      -- Generate extra check pages
+      SET @V_Max_Counter = (SELECT MAX(check_pages_total)
+                            FROM   #tworking t
+							JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                            WHERE  ISNULL(split_payments_flag, 0) = 0 AND ei.rownum=@fr);
+      SET @V_Counter = 2;
+
+
 
       WHILE (@V_Counter <= @V_Max_Counter)
         BEGIN
@@ -3184,6 +3197,9 @@ AS
 
             SET @V_Counter = @V_Counter + 1;
         END;
+		
+		SET @fr=@fr+1
+		END
 
       -- Build MICR Line
       UPDATE #tworking
