@@ -1,7 +1,3 @@
-SET ANSI_NULLS ON;
-GO
-SET QUOTED_IDENTIFIER ON;
-GO
 CREATE PROCEDURE [CapsPay].[usp_get_validTax_amount]
     @P_Invoice_Group_Id BIGINT ,
     @P_Timecard_Header_Id BIGINT ,
@@ -267,8 +263,10 @@ AS
                                                          AND non.Is_Deleted = 0
                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                                              AND tcg.Is_Deleted = 0
+				 JOIN CapsPay.Pr_Invoice_Group invg ON invg.Invoice_Group_Id = ps.Invoice_Group_Id AND invg.Is_Deleted=0
         WHERE    ps.Eor_Employee_Id = @P_Eor_Employee_Id
                  AND tch.Is_Deleted = 0
+				 AND invg.Is_Checks_Printed = 1
                  AND tax.Tax_Type_Id = @P_Tax_Type_Id
                  AND ps.Invoice_Group_Id != @P_Invoice_Group_Id
         GROUP BY tax.Ps_Eor_Tax_Id ,
@@ -449,9 +447,11 @@ AS
                                0)),
                      0) AS hrc_week_count ,
                  tch.Timecard_Type_Id,
-				 ps.Invoice_Group_Id 
+				 ps.Invoice_Group_Id,
+				 invg.Is_Checks_Printed 
         INTO     #tmp_current_worked_weeks
         FROM     CapsPay.Ps_Pay_Sheet ps
+		         INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.Invoice_Group_Id = ps.Invoice_Group_Id AND invg.Is_Deleted=0
                  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                                               AND tch.Is_Deleted = 0
                  JOIN CapsPay.Eo_Eor_Employee eor ON eor.Eor_Employee_Id = tch.Eor_Employee_Id
@@ -526,7 +526,7 @@ AS
                                     END
                                 WHEN @Emp_Pay_Freq = 'A' THEN ''
                            END
-                       ),ps.Invoice_Group_Id;
+                       ),ps.Invoice_Group_Id,invg.Is_Checks_Printed;
 
 					   --SELECT *  FROM #tmp_current_worked_weeks
 
@@ -753,7 +753,8 @@ AS
                END AS limit ,
                a.G_Gross,
 			   a.Invoice_Group_Id,
-			   a.workperiodweek
+			   a.workperiodweek,
+			   a.Is_Checks_Printed
         INTO   #tmp_current_tax_data
         FROM   #tmp_current_worked_weeks a;
 		SELECT SUM(tax_amount) AS tax_amount,
@@ -762,7 +763,7 @@ AS
 			   SUM(g_gross) AS g_gross
 		INTO   #old_data
 		FROM   #tmp_current_tax_data
-		WHERE  invoice_group_id != @P_Invoice_Group_Id
+		WHERE  invoice_group_id != @P_Invoice_Group_Id AND Is_Checks_Printed= 1
 		GROUP BY Work_Period,limit
 
 
