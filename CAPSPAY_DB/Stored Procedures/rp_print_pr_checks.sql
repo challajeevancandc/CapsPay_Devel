@@ -1,4 +1,6 @@
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
+USE Caps_Pay_Payroll_Test
+GO
+ALTER PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                @P_User_Id               INT,
                                                @P_Client_Id             VARCHAR(MAX),
                                                @P_Invoice_Group_Id_From BIGINT,
@@ -3862,6 +3864,16 @@ UPDATE #tworking
 							ORDER BY idtable) row_num
 				 FROM   #tworking
 				 WHERE  isnull(dont_print, 0) = 0) a ON a.idtable = t.idtable 
+
+	UPDATE tmp
+	SET check_pages_total=maxpage.check_page
+	FROM #tworking tmp
+	JOIN
+	(SELECT t.pay_sheet_id,
+	MAX(t.check_page) AS check_page
+	FROM   #tworking t
+	GROUP BY t.pay_sheet_id) AS maxpage ON maxpage.pay_sheet_id = tmp.pay_sheet_id
+	WHERE tmp.check_pages_total<maxpage.check_page
 
 
       UPDATE #tworking
