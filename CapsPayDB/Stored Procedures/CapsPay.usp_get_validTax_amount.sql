@@ -42,7 +42,8 @@ AS
 
         IF OBJECT_ID('tempdb..#old_data') IS NOT NULL
             DROP TABLE #old_data;
-			        IF OBJECT_ID('tempdb..#cur_data') IS NOT NULL
+
+        IF OBJECT_ID('tempdb..#cur_data') IS NOT NULL
             DROP TABLE #cur_data;
 
         SELECT CONCAT(
@@ -405,7 +406,7 @@ AS
                  END AS limit ,
                  eor.Pay_Frequency AS Pay_Frequency ,
                  DATEPART(WEEK, tcg.Work_Start_Date) AS workperiodweek ,
-                 IIF(tch.Timecard_Type_Id = 5 ,
+                 IIF(tch.Timecard_Type_Id IN (5,3) ,
                      IIF(
                          DATEDIFF(
                                      DAY ,
@@ -531,7 +532,7 @@ AS
 
         SELECT CONVERT(
                           DECIMAL(22, 4) ,
-                          CASE WHEN a.Timecard_Type_Id = 5 THEN
+                          CASE WHEN a.Timecard_Type_Id  IN (5,3) THEN
                                    IIF(a.Pay_Frequency = 'W' ,
                                        IIF(
                                            a.G_Gross / a.hrc_week_count < a.Wage_Base_W ,
@@ -697,7 +698,7 @@ AS
                           END
                       ) AS tax_amount ,
                a.Work_Period ,
-               CASE WHEN a.Timecard_Type_Id = 5 THEN
+               CASE WHEN a.Timecard_Type_Id  IN (5,3) THEN
                         IIF(a.Pay_Frequency = 'W' ,
                             ( a.Tax_Rate * a.Wage_Base_W ) / 100,
                             (( a.Tax_Rate * a.Wage_Base_W )
@@ -751,26 +752,29 @@ AS
                         END
                END AS limit ,
                a.G_Gross,
-			   a.Invoice_Group_Id
+			   a.Invoice_Group_Id,
+			   a.workperiodweek
         INTO   #tmp_current_tax_data
         FROM   #tmp_current_worked_weeks a;
-		SELECT tax_amount,
+		SELECT SUM(tax_amount) AS tax_amount,
 			   work_period,
 			   limit,
-			   g_gross,
-			   invoice_group_id
+			   SUM(g_gross) AS g_gross
 		INTO   #old_data
 		FROM   #tmp_current_tax_data
 		WHERE  invoice_group_id != @P_Invoice_Group_Id
+		GROUP BY Work_Period,limit
 
-		SELECT tax_amount,
+
+		SELECT SUM(tax_amount) AS tax_amount,
 			   work_period,
 			   limit,
-			   g_gross,
+			   SUM(g_gross) AS g_gross,
 			   invoice_group_id
 		INTO   #cur_data
 		FROM   #tmp_current_tax_data
-		WHERE  invoice_group_id = @P_Invoice_Group_Id 
+		WHERE  invoice_group_id = @P_Invoice_Group_Id
+		GROUP BY Work_Period,limit,workperiodweek,Invoice_Group_Id
 
 
 
