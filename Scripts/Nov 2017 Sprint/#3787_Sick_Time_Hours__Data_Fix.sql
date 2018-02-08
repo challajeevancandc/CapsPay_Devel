@@ -68,7 +68,7 @@ JOIN #tmp_emp_greater_1_pay ON #tmp_emp_greater_1_pay.Eor_Employee_Id = #tmp.Eor
 WHERE (IsExempt=1 OR Eor_Id=3) AND IsCalculated=0
 GO
 UPDATE #tmp
-SET Sick_Time_Hours=G_Hours*8,IsCalculated=1
+SET Sick_Time_Hours=G_Hours*8*IIF(Work_Start_Date!=Work_End_Date,DATEDIFF(DAY,Work_Start_Date,Work_End_Date)+1,1),IsCalculated=1
 FROM #tmp
 WHERE (IsExempt=1 OR Eor_Id=3) AND IsCalculated=0
 GO
@@ -108,10 +108,3 @@ UPDATE tcg
 SET tcg.Sick_Time_Hours=0
 FROM   CapsPay.Tc_Timecard_Gross tcg 
 JOIN #tmp_gross_id_sick_zero gis ON tcg.timecard_gross_id=gis.timecard_gross_id
-
-UPDATE tcg SET tcg.Is_Pay_Type_Sick_Time_Accrual=pt.Is_Sicktime_Accrual
-FROM CapsPay.Tc_Timecard_Header tch
-JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
-JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-WHERE tch.Is_Deleted=0 AND tcg.Is_Pay_Type_Sick_Time_Accrual=0
-GO
