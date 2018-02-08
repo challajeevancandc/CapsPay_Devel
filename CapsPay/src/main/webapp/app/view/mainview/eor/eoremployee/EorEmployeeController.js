@@ -106,6 +106,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.agentNum = me.lookupReference('nfAgentNumber').getValue();
 		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getValue();
+		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
+		if (eorEmployeeDataList.alternateEmployeeID == "") {
+			eorEmployeeDataList.alternateEmployeeID = null;
+		}
 		if (eorEmployeeDataList.termDate == "") {
 			eorEmployeeDataList.termDate = null;
 		}
@@ -1046,6 +1050,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			ssn : record.ssn,
 			lastName : record.lastName,
 			firstName : record.firstName,
+			alternateEmployeeID : record.alternateEmployeeID,
 			gender : record.gender,
 			birthDate : record.birthDate,
 			email : record.email,
