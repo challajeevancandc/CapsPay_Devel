@@ -433,6 +433,8 @@
 		        LEFT OUTER JOIN CapsPay.eo_eor_employee_master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		        LEFT OUTER JOIN CapsPay.eo_eor_employee_address addr WITH (NOLOCK) ON emp.eor_employee_id = addr.eor_employee_id
 		                                                              AND addr.addr_type = 'P'
+		                                                              AND addr.is_deleted = 0
+																	  AND addr.is_latest = 1
 		                                                              AND addr.effective_date = ( SELECT
 		                                                              MAX(effective_date)
 		                                                              FROM
@@ -441,6 +443,8 @@
 		                                                              WHERE
 		                                                              addr2.eor_employee_id = emp.eor_employee_id
 		                                                              AND addr2.addr_type = 'P'
+		                                                              AND addr2.is_deleted = 0
+																	  AND addr2.is_latest = 1
 		                                                             <![CDATA[ AND addr2.EFFECTIVE_DATE <= GETDATE() ]]>
 		                                                              )
 		        LEFT OUTER JOIN CapsPay.aa_employee_type emp_type WITH (NOLOCK) ON emp_type.employee_type_id = emp.employee_type_id
