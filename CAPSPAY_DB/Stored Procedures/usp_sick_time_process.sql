@@ -353,10 +353,11 @@ AS
                                                         AND ps.eor_employee_id = tch.Eor_Employee_Id
                         WHERE  tch.Is_Deleted = 0;
 
-            UPDATE tch
+            /*
+			UPDATE tch
             SET    tch.Is_Sick_Time_Processed = 0
             FROM   CapsPay.Tc_Timecard_Header tch
-                   JOIN #tmp_tch_id tchid ON tchid.timecard_header_id = tch.Timecard_Header_Id;
+                   JOIN #tmp_tch_id tchid ON tchid.timecard_header_id = tch.Timecard_Header_Id;*/
 
 
             SET @V_Prev_Data = CASE WHEN EXISTS (   SELECT 1
