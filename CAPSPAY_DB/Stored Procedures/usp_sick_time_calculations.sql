@@ -457,7 +457,8 @@ AS
                                                           AND rle.Is_Deleted = 0
                LEFT JOIN #tmp_for_rehiregapcheck rgp ON aggr.eorEmployeeId = rgp.Eor_Employee_Id
                                                         AND rgp.Client_Id = aggr.clientId
-               LEFT JOIN (   SELECT sp.Client_Id ,
+														AND aggr.Rule_Id=rgp.Rule_Id
+               LEFT JOIN (   SELECT DISTINCT sp.Client_Id ,
                                     sp.Eor_Employee_Id ,
                                     sp.rule_id ,
                                     sp.Total_Sick_Time_Availble ,
