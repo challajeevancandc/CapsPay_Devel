@@ -1257,7 +1257,7 @@
 		AND tch.Is_Deleted = 0
 		AND tch.Project_Employee_Id = #{projectEmployeeId}
 		AND tch.Timecard_Header_Id != COALESCE(#{timecardHeaderId}, 0)
-		AND DATEDIFF(DAY, #{startOfWeek}, g_date) BETWEEN 1 AND #{dayNumber}
+		AND DATEDIFF(DAY, #{startOfWeek}, g_date) BETWEEN 0 AND #{dayNumber}
 		AND tch.Timecard_Type_Id != 5
 		AND (tcg.Pay_Type_Code IN ('REG', 'OREG', 'DAY', 'PWEEK')
 			   OR (tcd.Is_Wk_Tot_Include_Travel  = 1 OR tcg.Pay_Type_Code IN ('TRVD', 'TRVT')))
