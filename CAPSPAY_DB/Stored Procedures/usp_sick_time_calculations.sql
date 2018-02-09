@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations]
-    @P_Invoice_Group_Ids VARCHAR(MAX) ,
+    @P_Invoice_Group_Ids VARCHAR(MAX) ,	
     @P_Rerun_Start_Date VARCHAR(100) ,
     @P_Rerun_End_Date VARCHAR(100)
 AS
@@ -381,7 +381,7 @@ AS
                CONVERT(
                           DECIMAL(18, 6) ,
                           CASE WHEN ( rle.Is_Carry_On_Rehire = 1
-                                      ANDDATEDIFF(
+                                      AND DATEDIFF(
                                                      DAY ,
                                                      aggr.prevWorkedDate,
                                                      ISNULL(
@@ -398,7 +398,7 @@ AS
                CONVERT(
                           DECIMAL(18, 6) ,
                           CASE WHEN ( rle.Is_Carry_On_Rehire = 1
-                                      ANDDATEDIFF(
+                                      AND DATEDIFF(
                                                      DAY ,
                                                      aggr.prevWorkedDate,
                                                      ISNULL(
