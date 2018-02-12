@@ -20,10 +20,9 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                @P_Is_Features_Checks    SMALLINT = 0,
                                                @P_Is_Bmp                BIT = 0
 AS
-    SET NOCOUNT ON;
-    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
   BEGIN
+  SET NOCOUNT ON;
+  SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @V_Is_Prod INT= 1;
       DECLARE @V_Earnings_Rows_Per_Page INT= 20;
       DECLARE @V_Deduction_Rows_Per_Page INT= 20;
@@ -2765,6 +2764,157 @@ UPDATE #tworking
                                             AND #tworking.ps_payment_id = e.ps_payment_id
                                             AND #tworking.void_status = e.void_status;
 
+
+
+IF OBJECT_ID('tempdb..#paysheetlistforearningrows') IS NOT NULL
+DROP TABLE #paysheetlistforearningrows
+
+SELECT DISTINCT ROW_NUMBER()OVER(ORDER BY pay_sheet_id,separate_expense_check_flag,void_status,check_page) AS rownum,*
+INTO #paysheetlistforearningrows
+FROM (
+SELECT DISTINCT pay_sheet_id,
+separate_expense_check_flag,
+void_status,
+check_page
+FROM #tworking
+WHERE (@P_Is_Bmp=1 OR @P_Is_Features_Checks=1)) AS a
+
+IF OBJECT_ID('tempdb..#bmpfeaturesearnings') IS NOT NULL
+DROP TABLE #bmpfeaturesearnings
+
+        CREATE TABLE #bmpfeaturesearnings
+            (
+                id INT,
+                work_start_date DATE ,
+                work_end_date DATE ,
+                union_number VARCHAR(50) ,
+                work_state VARCHAR(20) ,
+                sort_order SMALLINT ,
+                earnings_description VARCHAR(128) ,
+                tk1_name VARCHAR(50) ,
+                tk1_val VARCHAR(250) ,
+                units DECIMAL(18, 2) ,
+                pen_units DECIMAL(18, 2) ,
+                rate DECIMAL(20, 6) ,
+                is_hide_rate SMALLINT ,
+                earnings_amount DECIMAL(20, 6) ,
+                is_accrual TINYINT
+                    DEFAULT '0' ,
+                pay_date DATE ,
+                work_state1 VARCHAR(50) ,
+                city1 VARCHAR(100) ,
+                hours1 DECIMAL(8, 2) ,
+                work_state2 VARCHAR(50) ,
+                city2 VARCHAR(100) ,
+                hours2 DECIMAL(8, 2) ,
+                work_state3 VARCHAR(50) ,
+                city3 VARCHAR(100) ,
+                hours3 DECIMAL(8, 2),
+				paysheetid INT
+            );
+
+DECLARE @elist INT=1;
+DECLARE @earn_pay_sheet_id INT;
+DECLARE @earn_is_sep_exp_check BIT;
+DECLARE @earn_void_status BIT;
+DECLARE @earn_return_rows SMALLINT;
+DECLARE @earn_check_page INT;
+
+IF (@P_Is_Bmp=1 OR @P_Is_Features_Checks=1)
+BEGIN
+WHILE(@elist<=(SELECT COUNT(*) FROM #paysheetlistforearningrows))
+BEGIN
+SELECT @earn_pay_sheet_id=pay_sheet_id,
+@earn_is_sep_exp_check=separate_expense_check_flag,
+@earn_void_status=@earn_void_status,
+@earn_return_rows=@earn_return_rows,
+@earn_check_page=check_page
+FROM #paysheetlistforearningrows
+WHERE rownum=@elist
+IF (@P_Is_Bmp=1)
+BEGIN
+INSERT INTO #bmpfeaturesearnings
+(id,
+ work_start_date,
+ work_end_date,
+ union_number,
+ work_state,
+ sort_order,
+ earnings_description,
+ tk1_name,
+ tk1_val,
+ units,
+ pen_units,
+ rate,
+ is_hide_rate,
+ earnings_amount,
+ is_accrual,
+ pay_date,
+ work_state1,
+ city1,
+ hours1,
+ work_state2,
+ city2,
+ hours2,
+ work_state3,
+ city3,
+ hours3)
+EXEC CapsPay.rp_print_pr_checks_earnings_bmp @P_Pay_Sheet_Id = @earn_pay_sheet_id ,                 -- bigint
+                                             @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check , -- bit
+                                             @P_Void_Status = @earn_void_status ,                  -- int
+                                             @P_Return_Rows = 10000 ,                  -- bigint
+                                             @P_Check_Page = 1                     -- bigint
+END
+ELSE
+BEGIN
+INSERT INTO #bmpfeaturesearnings
+(id,
+ work_start_date,
+ work_end_date,
+ union_number,
+ work_state,
+ sort_order,
+ earnings_description,
+ tk1_name,
+ tk1_val,
+ units,
+ pen_units,
+ rate,
+ is_hide_rate,
+ earnings_amount,
+ is_accrual,
+ pay_date,
+ work_state1,
+ city1,
+ hours1,
+ work_state2,
+ city2,
+ hours2,
+ work_state3,
+ city3,
+ hours3)
+EXEC CapsPay.rp_print_pr_checks_features_earnings @P_Pay_Sheet_Id = @earn_pay_sheet_id ,                 -- bigint
+                                             @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check , -- bit
+                                             @P_Void_Status = @earn_void_status ,                  -- int
+                                             @P_Return_Rows = 10000 ,                  -- bigint
+                                             @P_Check_Page = 1                     -- bigint
+END
+
+UPDATE #bmpfeaturesearnings SET paysheetid=@earn_pay_sheet_id WHERE paysheetid IS NULL
+SET @elist=@elist+1;
+END
+END
+
+UPDATE tp SET tp.earnings_rows=a.er
+FROM #tworking tp
+JOIN (
+SELECT t.pay_sheet_id,COUNT(DISTINCT er.id) AS er
+FROM #tworking t
+JOIN #bmpfeaturesearnings er ON t.pay_sheet_id=er.paysheetid
+WHERE er.is_accrual=0
+GROUP BY t.pay_sheet_id) AS a ON a.pay_sheet_id = tp.pay_sheet_id
+
+
       -- To Get Fringe Row Count
       INSERT INTO #tmp_fringe_working
                   (tc_fringe_id,
@@ -3859,7 +4009,7 @@ UPDATE #tworking
 						row_number()
 						  OVER(
 							PARTITION BY pay_sheet_id, eor_employee_id
-							ORDER BY idtable) row_num
+							ORDER BY IIF(@P_Is_Bmp=1 OR @P_Is_Features_Checks=1,payment_type,CONVERT(VARCHAR,payment_number))) row_num
 				 FROM   #tworking
 				 WHERE  isnull(dont_print, 0) = 0) a ON a.idtable = t.idtable 
 
@@ -3869,9 +4019,16 @@ UPDATE #tworking
 	JOIN
 	(SELECT t.pay_sheet_id,
 	MAX(t.check_page) AS check_page
-	FROM   #tworking t
+	FROM   #tworking t WHERE ISNULL(t.dont_print,0)=0
 	GROUP BY t.pay_sheet_id) AS maxpage ON maxpage.pay_sheet_id = tmp.pay_sheet_id
 	WHERE tmp.check_pages_total<maxpage.check_page
+
+	UPDATE t
+	SET t.check_pages_total=a.cp
+	FROM #tworking t
+	JOIN (SELECT pay_sheet_id,MAX(check_page) AS cp,MAX(check_pages_total) AS cpt FROM #tworking WHERE ISNULL(dont_print,0)=0 GROUP BY pay_sheet_id) AS a
+	ON a.pay_sheet_id = t.pay_sheet_id
+	WHERE a.cp<a.cpt AND (@P_Is_Bmp=1 OR @P_Is_Features_Checks=1)
 
 
       UPDATE #tworking
