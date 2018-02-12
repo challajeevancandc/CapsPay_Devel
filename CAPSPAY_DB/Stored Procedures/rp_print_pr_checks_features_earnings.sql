@@ -1,6 +1,5 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
