@@ -34,7 +34,7 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Processed_Data_Client_Id_Eor_Employee_Id_Work_State]
   ON CapsPay.[Sick_Time_Accrual_Processed_Data] ( client_id ASC, eor_employee_id ASC, work_state ASC )
   INCLUDE ( Employee_Accrual_Id, Last_Worked_Date, partial_hours, prev_year_sick_time_available, Total_Sick_Time_Availble, Total_Sick_Time_Taken, Total_Worked_Hours, Last_Run_Date, is_deleted, City,
-Last_Paid_Date, Rehire_Date, Num_Worked_Days, Is_Eligible, rule_id, tmp_id )
+Last_Paid_Date, Rehire_Date, Num_Worked_Days, Is_Eligible, rule_id, tmp_id ) WITH DROP_EXISTING
 
 GO
 
