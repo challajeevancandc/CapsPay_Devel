@@ -32,7 +32,7 @@
      <select id="getWorkWeeksHolidayListForContractUnion"  parameterType="java.util.Map" resultType="com.capspay.dto.setup.HolidayDateDto">
      
 		SELECT  DISTINCT hol_date.Holiday_Date AS holidayDate ,
-		        hol_def.Holiday_Name AS holidayName
+		        hol_def.Holiday_Code AS holidayName
 		FROM    CapsPay.Hg_Union_Contract union_cont WITH (NOLOCK)
 		        INNER JOIN CapsPay.Ax_Union_Local union_loc WITH (NOLOCK) ON union_loc.Union_Local_Id = union_cont.Union_Local_Id AND union_loc.Is_Deleted = 0
 		        INNER JOIN CapsPay.Ax_Union_Holiday union_hol WITH (NOLOCK) ON union_cont.Contract_Id = union_hol.Contract_Id AND union_hol.Union_Local_Id = union_loc.Union_Local_Id AND union_hol.Is_Deleted = 0
@@ -49,7 +49,7 @@
 		UNION
 		
 		SELECT  DISTINCT hol_date.Holiday_Date AS holidayDate ,
-		        hol_def.Holiday_Name AS holidayName
+		        hol_def.Holiday_Code AS holidayName
 		FROM    Capspay.Ax_Union_Holiday union_hol
 		        INNER JOIN Capspay.Su_Holiday_Def hol_def ON union_hol.holiday_def_id = hol_def.holiday_def_id
 			   INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_def.Holiday_Def_Id AND hol_date.Is_Deleted = 0
@@ -67,7 +67,7 @@
     <select id="getWorkWeeksHolidayList"  parameterType="java.util.Map" resultType="com.capspay.dto.setup.HolidayDateDto">
      
 		SELECT DISTINCT t7.Holiday_Date AS holidayDate ,
-		        t8.Holiday_Name AS holidayName
+		        t8.Holiday_Code AS holidayName
 		FROM    
 			<if test="timecardHeaderId != 0">
 				CapsPay.Tc_Timecard_Header t1 WITH (NOLOCK)
