@@ -16,7 +16,6 @@ AS
         DECLARE @V_Row_Count INT = 0;
         DECLARE @V_Week_number INT = 0;
 
-
         IF OBJECT_ID('tempdb..#tmp_int_data') IS NOT NULL
             TRUNCATE TABLE #tmp_int_data;
 
