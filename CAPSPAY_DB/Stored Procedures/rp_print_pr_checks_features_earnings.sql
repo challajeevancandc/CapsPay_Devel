@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
                                                                    @P_Is_Separate_Expense_Check BIT,
                                                                    @P_Void_Status               INT,
@@ -575,7 +571,7 @@ AS
                    eor_id,
                    cost_group_id,
                    pay_card_gross_tk1_val)
-      SELECT     consecutive_group_id,
+      SELECT     t1.consecutive_group_id,
                  t1.pay_sheet_id,
                  timecard_gross_id,
                  t2.work_start_date,
@@ -598,10 +594,12 @@ AS
       FROM       #tWorkingerft t1
       INNER JOIN (SELECT pay_sheet_id,
                          MIN(work_start_date) AS work_start_date,
-                         MAX(work_end_date) AS work_end_date
+                         MAX(work_end_date) AS work_end_date,
+						 #tWorkingerft.consecutive_group_id
                   FROM   #tWorkingerft
                   GROUP  BY
-                   pay_sheet_id) AS t2 ON t2.pay_sheet_id = t1.pay_sheet_id
+                   pay_sheet_id,
+				   #tWorkingerft.consecutive_group_id) AS t2 ON t2.pay_sheet_id = t1.pay_sheet_id AND t2.consecutive_group_id = t1.consecutive_group_id
       ORDER      BY
         work_start_date,
         work_end_date;
