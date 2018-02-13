@@ -3627,7 +3627,7 @@ GROUP BY t.pay_sheet_id) AS a ON a.pay_sheet_id = tp.pay_sheet_id
       IF @P_Show_Dd_Details = 1
         BEGIN
             UPDATE #tworking
-            SET    dont_print = 1
+            SET    dont_print = IIF((earnings_rows<=@V_Earnings_Rows_Per_Page and deduction_rows<@V_Deduction_Rows_Per_Page),1,NULL)
             WHERE  payment_type = 'D'
                    AND payment_number != (SELECT TOP 1 MIN(tc.payment_number)
                                           FROM   #tworkingclone4 tc
