@@ -493,8 +493,8 @@ AS
                                         calcData.totalworkedhours,
                                         procData.Total_Worked_Hours
                                         + calcData.totalworkedhours) ,
-               Total_Sick_Time_Availble = calcData.totalsicktimeavailable ,
-               Total_Sick_Time_Taken = calcData.totalsicktimetaken ,
+               Total_Sick_Time_Availble = IIF(calcData.isRehire=0, procData.Total_Sick_Time_Availble+calcData.totalsicktimeavailable,calcData.totalsicktimeavailable) ,
+               Total_Sick_Time_Taken = IIF(calcData.isRehire=0, procData.Total_Sick_Time_Taken+calcData.totalsicktimetaken ,calcData.totalsicktimetaken),
                Last_Worked_Date = calcData.lastWorkedDate ,
                Last_Paid_Date = calcData.lastPaidDate ,
                Num_Worked_Days = calcData.employeeworkdays ,
@@ -686,8 +686,7 @@ AS
                            GETDATE() ,
                            employeeworkdays ,
                            isEligible ,
-                           ISNULL(prevyearsicktimeavailable, 0)
-                           + ISNULL(totalsicktimeavailable, 0) AS prevyearsicktimeavailable ,
+                           ISNULL(prevyearsicktimeavailable, 0) AS prevyearsicktimeavailable ,
                            partialHours ,
                            rule_id ,
                            0 ,
