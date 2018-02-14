@@ -593,7 +593,7 @@ AS
                         GROUP BY Eor_Employee_Id
                     ) AS mr ON mr.Eor_Employee_Id = t.Eor_Employee_Id
         WHERE  t.daysgap >= t.Rehired_Days
-               AND t.Is_Carry_On_Rehire = 1;
+               AND t.Is_Carry_On_Rehire = 1  AND t.is_worked_hours=1;
 
         UPDATE t
         SET    t.is_delete = 1
