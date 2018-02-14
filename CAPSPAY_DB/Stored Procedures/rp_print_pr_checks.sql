@@ -4013,7 +4013,7 @@ GROUP BY t.pay_sheet_id) AS a ON a.pay_sheet_id = tp.pay_sheet_id
 						row_number()
 						  OVER(
 							PARTITION BY pay_sheet_id, eor_employee_id
-							ORDER BY IIF(@P_Is_Bmp=1 OR @P_Is_Features_Checks=1,payment_type,CONVERT(VARCHAR,payment_number))) row_num
+							ORDER BY IIF(@P_Is_Bmp=1 OR @P_Is_Features_Checks=1,IIF(payment_type='D',1,2),CONVERT(VARCHAR,payment_number))) row_num
 				 FROM   #tworking
 				 WHERE  isnull(dont_print, 0) = 0) a ON a.idtable = t.idtable 
 
