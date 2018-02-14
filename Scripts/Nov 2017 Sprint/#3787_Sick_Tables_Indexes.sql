@@ -1,5 +1,5 @@
 CREATE INDEX [IX_Sick_Time_Accrual_Caps_Weekly_Data_Client_Id_Eor_Employee_Id_Work_State_City_is_deleted]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data]
     (
         [Client_Id] ,
         [Eor_Employee_Id] ,
@@ -10,7 +10,7 @@ CREATE INDEX [IX_Sick_Time_Accrual_Caps_Weekly_Data_Client_Id_Eor_Employee_Id_Wo
     INCLUDE ( [first_worked_date] );
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Caps_Weekly_Data_Eor_Employee_Id]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data]
     ( [Eor_Employee_Id] );
 GO
 CREATE NONCLUSTERED INDEX [Ix_Sick_Time_Accrual_Caps_Weekly_Data_Is_Processed_Is_Deleted]
@@ -40,7 +40,7 @@ CREATE NONCLUSTERED INDEX [Ix_Sick_Time_Accrual_Caps_Weekly_Data_Is_Processed_Is
     WITH DROP_EXISTING;
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_Eor_Employee_Id]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Processed_Data]
     ( [Eor_Employee_Id] )
     INCLUDE
     (
@@ -66,7 +66,7 @@ CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_Eor_Employee_Id]
     );
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_Eor_Employee_Id_is_deleted_Last_Run_Date]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Processed_Data]
     (
         [Eor_Employee_Id] ,
         [is_deleted] ,
@@ -87,7 +87,7 @@ CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_Eor_Employee_Id_is_deleted_Las
     );
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_is_deleted]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Processed_Data]
     ( [is_deleted] )
     INCLUDE
     (
@@ -106,11 +106,10 @@ CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_is_deleted]
         [prev_year_sick_time_available] ,
         Eor_Employee_Id ,
         Client_Id
-    )
-    WITH DROP_EXISTING;
+    )    
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_is_deleted_Last_Run_Date]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Processed_Data]
     (
         [is_deleted] ,
         [Last_Run_Date]
@@ -131,7 +130,7 @@ CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_is_deleted_Last_Run_Date]
     );
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_Is_Eligible]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Processed_Data]
     ( [Is_Eligible] )
     INCLUDE
     (
@@ -142,7 +141,7 @@ CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_Is_Eligible]
     );
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_rule_id]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Processed_Data]
     ( [rule_id] )
     INCLUDE
     (
@@ -158,7 +157,7 @@ CREATE INDEX [IX_Sick_Time_Accrual_Processed_Data_rule_id]
     );
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Processed_History_Data_is_deleted]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_History_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Processed_History_Data]
     ( [is_deleted] )
     INCLUDE
     (
@@ -169,7 +168,7 @@ CREATE INDEX [IX_Sick_Time_Accrual_Processed_History_Data_is_deleted]
     );
 GO
 CREATE INDEX [IX_Sick_Time_Accrual_Processed_History_Data_rule_id]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_History_Data]
+    ON [CapsPay].[Sick_Time_Accrual_Processed_History_Data]
     ( [rule_id] )
     INCLUDE
     (
@@ -216,7 +215,7 @@ CREATE NONCLUSTERED INDEX [Ix_tc_timecard_header_is_deleted]
     WITH DROP_EXISTING;
 GO
 CREATE INDEX [IX_Tc_Timecard_Header_Is_Deleted_Is_Sick_Time_Processed]
-    ON [Caps_Pay_Payroll_Stage].[CapsPay].[Tc_Timecard_Header]
+    ON [CapsPay].[Tc_Timecard_Header]
     (
         [Is_Deleted] ,
         [Is_Sick_Time_Processed]
