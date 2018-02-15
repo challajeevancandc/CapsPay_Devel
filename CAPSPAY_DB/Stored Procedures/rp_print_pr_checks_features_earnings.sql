@@ -755,19 +755,19 @@ AS
         );
 
       INSERT INTO #tresults
-      SELECT work_start_date AS Work_start_date,
-             work_end_date AS Work_end_date,
+      SELECT MIN(work_start_date) AS Work_start_date,
+             MAX(work_end_date) AS Work_end_date,
              union_number,
              work_state,
              sort_order,
              earnings_description,
-             tk1_name AS Tk1_name,
-             tk1_val AS Tk1_val,
-             units AS Units,
-             pen_units AS Pen_units,
-             rate AS Rate,
+             MAX(tk1_name) AS Tk1_name,
+             MAX(tk1_val) AS Tk1_val,
+             SUM(units) AS Units,
+             SUM(pen_units) AS Pen_units,
+             MAX(rate) AS Rate,
              is_hide_rate,
-             earnings_amount AS Earnings_amount,
+             SUM(earnings_amount) AS Earnings_amount,
              is_accrual,
              pay_date,
              work_state1,
@@ -779,10 +779,33 @@ AS
              work_state3,
              city3,
              hours3
-      FROM   #tworkingcons
+      FROM   #tWorkingcons
+      GROUP  BY
+        union_number,
+        work_state,
+        sort_order,
+        earnings_description,
+        is_hide_rate,
+        consecutive_group_id,
+        is_accrual,
+        accrual_order,
+        pay_date,
+        work_state1,
+        city1,
+        hours1,
+        work_state2,
+        city2,
+        hours2,
+        work_state3,
+        city3,
+        hours3
       ORDER  BY
         is_accrual,
-        work_start_date
+        accrual_order,
+        work_start_date,
+        is_hide_rate,
+        sort_order,
+        work_state1;
 
       SET @V_Check_Page = (CASE
                              WHEN @P_Check_Page IS NULL
