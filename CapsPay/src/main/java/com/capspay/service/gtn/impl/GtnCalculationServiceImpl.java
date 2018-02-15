@@ -735,7 +735,7 @@ import com.symmetry.ste.FederalFilingStatus;
 					isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(),
 							eorTax.getTaxTypeId());
 		        
-				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseByWeekly().compareTo(BigDecimal.ZERO) !=0) {
+				if (eorTax.getIsHeadTax() == 1) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
 					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId());
 					if (validtaxAmount == null) {
@@ -752,6 +752,11 @@ import com.symmetry.ste.FederalFilingStatus;
 					continue;
 				}
 				
+				if (gtnData.getPrevEorEmployeeId() == gtnData.getEorEmployeeId() && eorTax.getTaxId().equals("36-000-0000-FLI-000")
+						&& gtnData.getPrevNYPFLAmount().compareTo(BigDecimal.ZERO) != 0) {
+					continue;
+				}
+
 				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 
 						|| eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0
 						|| eorTax.getTaxId().substring(3, 11).equals("000-0000")) {
@@ -809,6 +814,10 @@ import com.symmetry.ste.FederalFilingStatus;
 					}
 					
 					tax.setState(GtnServiceHelper.getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
+					if (eorTax.getTaxId() != null && eorTax.getTaxId().equals("36-000-0000-FLI-000")) {
+						gtnData.setPrevEorEmployeeId(gtnData.getEorEmployeeId());
+						gtnData.setPrevNYPFLAmount(tax.getAmount());
+					}
 					gtnCalculationDao.saveOrUpdateEorTaxes(tax);
 				}
 			}
