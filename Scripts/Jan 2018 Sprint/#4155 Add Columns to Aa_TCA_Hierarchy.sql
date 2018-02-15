@@ -24,4 +24,8 @@ BEGIN
 		ALTER TABLE [CapsPay].[Aa_Tca_Hierarchy] ADD Major_Client_Number BIGINT NOT NULL DEFAULT 0
 	ELSE
 		PRINT 'Column already exists on table:  [CapsPay].[Aa_Tca_Hierarchy]: [Major_Client_Number]'
+	IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='IX_CC_ProdCo' AND object_id = OBJECT_ID('[CapsPay].[Aa_Tca_Hierarchy]'))
+		CREATE INDEX IX_CC_ProdCo ON [CapsPay].[Aa_Tca_Hierarchy] (CC_ProdCo);
+	ELSE
+		PRINT 'Index IX_CC_ProdCo already exists on table:  [CapsPay].[Aa_Tca_Hierarchy]: [CC_ProdCo]'
 END
