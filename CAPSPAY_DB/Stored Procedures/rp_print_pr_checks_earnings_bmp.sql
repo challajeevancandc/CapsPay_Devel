@@ -2,7 +2,6 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
 
-
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_earnings_bmp]
     (
         @P_Pay_Sheet_Id BIGINT ,
@@ -26,24 +25,24 @@ AS
         IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
             DROP TABLE #taccrual;
 
-        IF OBJECT_ID('tempdb..#tWorkinger') IS NOT NULL
-            DROP TABLE #tWorkinger;
+        IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+            DROP TABLE #tworking;
 
-        IF OBJECT_ID('tempdb..#tWorkingert') IS NOT NULL
-            DROP TABLE #tWorkingert;
+        IF OBJECT_ID('tempdb..#tWorkingt') IS NOT NULL
+            DROP TABLE #tworkingt;
 
         IF OBJECT_ID('tempdb..#working_table') IS NOT NULL
             DROP TABLE #working_table;
 
-        IF OBJECT_ID('tempdb..#tWorkingerCons') IS NOT NULL
-            DROP TABLE #tWorkingercons;
+        IF OBJECT_ID('tempdb..#tWorkingCons') IS NOT NULL
+            DROP TABLE #tworkingcons;
 
-        IF OBJECT_ID('tempdb..#tmp_gross_lineser') IS NOT NULL
-            DROP TABLE #tmp_gross_lineser;
+        IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+            DROP TABLE #tmp_gross_lines;
 
         ----------------------------------------------------------------------------------------------------
         SELECT *
-        INTO   #tmp_gross_lineser
+        INTO   #tmp_gross_lines
         FROM   (
                    --Gross
                    SELECT tcg.Timecard_Gross_Id ,
@@ -233,22 +232,22 @@ AS
                           AND ISNULL(tch.Timecard_Type_Id, 0) != 5
                ) AS a;
 
-        CREATE INDEX Ix_#tmp_gross_lineser_batch_id
-            ON #tmp_gross_lineser ( Batch_Id );
+        CREATE INDEX Ix_#tmp_gross_lines_batch_id
+            ON #tmp_gross_lines ( Batch_Id );
 
-        CREATE INDEX Ix_#tmp_gross_lineser_pay_type_id
-            ON #tmp_gross_lineser ( Pay_Type_Id );
+        CREATE INDEX Ix_#tmp_gross_lines_pay_type_id
+            ON #tmp_gross_lines ( Pay_Type_Id );
 
-        CREATE INDEX Ix_#tmp_gross_lineser_location_id
-            ON #tmp_gross_lineser ( Location_Id );
+        CREATE INDEX Ix_#tmp_gross_lines_location_id
+            ON #tmp_gross_lines ( Location_Id );
 
-        CREATE INDEX Ix_#tmp_gross_lineser_timecard_header_id
-            ON #tmp_gross_lineser ( Timecard_Header_Id );
+        CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
+            ON #tmp_gross_lines ( Timecard_Header_Id );
 
-        CREATE INDEX Ix_#tmp_gross_lineser_pay_sheet_id
-            ON #tmp_gross_lineser ( Pay_Sheet_Id );
+        CREATE INDEX Ix_#tmp_gross_lines_pay_sheet_id
+            ON #tmp_gross_lines ( Pay_Sheet_Id );
 
-        CREATE TABLE #tWorkinger
+        CREATE TABLE #tworking
             (
                 pay_sheet_id BIGINT ,
                 timecard_gross_id BIGINT ,
@@ -273,7 +272,7 @@ AS
             );
 
         CREATE INDEX Ix_tworking
-            ON #tWorkinger
+            ON #tworking
             (
                 timecard_gross_id ,
                 work_start_date ,
@@ -283,7 +282,7 @@ AS
                 earnings_description
             );
 
-        CREATE TABLE #tWorkingert
+        CREATE TABLE #tworkingt
             (
                 table_id INT IDENTITY ,
                 consecutive_group_id BIGINT ,
@@ -311,7 +310,7 @@ AS
             );
 
         CREATE INDEX Ix_tworkingt
-            ON #tWorkingert
+            ON #tworkingt
             (
                 timecard_gross_id ,
                 prev_work_end_date ,
@@ -333,7 +332,7 @@ AS
                 is_exempt BIT
             );
 
-        CREATE TABLE #tWorkingercons
+        CREATE TABLE #tworkingcons
             (
                 consecutive_group_id BIGINT ,
                 pay_sheet_id BIGINT ,
@@ -372,7 +371,7 @@ AS
             );
 
         CREATE INDEX Ix_tworkingcons
-            ON #tWorkingercons
+            ON #tworkingcons
             (
                 timecard_gross_id ,
                 work_start_date ,
@@ -397,12 +396,12 @@ AS
                        pen_units ,
                        rate ,
                        earnings_amount
-                FROM   #tWorkinger;
+                FROM   #tworking;
 
                 RETURN;
             END;
 
-        INSERT INTO #tWorkinger (   pay_sheet_id ,
+        INSERT INTO #tworking (   pay_sheet_id ,
                                   timecard_gross_id ,
                                   work_start_date ,
                                   work_end_date ,
@@ -446,7 +445,7 @@ AS
                            cl.Cost_Group_Id ,
                            tcg.tk1_val AS Pay_card_gross_tk1_val ,
                            tcha.Is_Negative_Adjustment
-                    FROM   #tmp_gross_lineser tcg
+                    FROM   #tmp_gross_lines tcg
                            INNER JOIN CapsPay.Pa_Batch ON Pa_Batch.Batch_Id = tcg.Batch_Id
                                                           AND Pa_Batch.Is_Deleted = 0
                            INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = Pa_Batch.Invoice_Id
@@ -492,28 +491,28 @@ AS
                                );
 
         IF EXISTS (   SELECT 1
-                      FROM   #tWorkinger
+                      FROM   #tworking
                       WHERE  client_check_stub_detail = 'dailycc'
                   )
             BEGIN
-                UPDATE #tWorkinger
+                UPDATE #tworking
                 SET    tk1_name = 'Event' ,
                        tk1_val = ccgd.Description
-                FROM   #tWorkinger
-                       INNER JOIN CapsPay.Cc_Cost_Code ccd ON ccd.Eor_Id = #tWorkinger.eor_id
+                FROM   #tworking
+                       INNER JOIN CapsPay.Cc_Cost_Code ccd ON ccd.Eor_Id = #tworking.eor_id
                                                               AND ISNULL(
                                                                             ccd.Tk1_Val ,
                                                                             ''
                                                                         ) = ISNULL(
-                                                                                      #tWorkinger.pay_card_gross_tk1_val ,
+                                                                                      #tworking.pay_card_gross_tk1_val ,
                                                                                       ''
                                                                                   )
                                                               AND ccd.Is_Deleted = 0
-                       INNER JOIN CapsPay.Cc_Cost_Group ccg ON ccg.Eor_Id = #tWorkinger.eor_id
-                                                               AND ccg.Cost_Group_Id = #tWorkinger.cost_group_id
+                       INNER JOIN CapsPay.Cc_Cost_Group ccg ON ccg.Eor_Id = #tworking.eor_id
+                                                               AND ccg.Cost_Group_Id = #tworking.cost_group_id
                                                                AND ccg.Acct_Type = ccd.Acct_Type
                                                                AND ccg.Is_Deleted = 0
-                       INNER JOIN CapsPay.Cc_Cat_Type cct ON cct.Eor_Id = #tWorkinger.eor_id
+                       INNER JOIN CapsPay.Cc_Cat_Type cct ON cct.Eor_Id = #tworking.eor_id
                                                              AND cct.Is_Deleted = 0
                        INNER JOIN CapsPay.Cc_Cost_Group_Detail ccgd ON ccgd.Cost_Group_Id = ccg.Cost_Group_Id
                                                                        AND ccgd.Cost_Code_Id = ccd.Cost_Code_Id
@@ -521,7 +520,7 @@ AS
                                                                        AND ccgd.Is_Deleted = 0;
             END;
 
-        INSERT INTO #tWorkingert
+        INSERT INTO #tworkingt
                     SELECT   NULL ,
                              LAG(work_end_date) OVER ( PARTITION BY union_number ,
                                                                     work_state ,
@@ -533,7 +532,7 @@ AS
                                                                 timecard_gross_id
                                                      ) Prev_work_end_date ,
                              *
-                    FROM     #tWorkinger
+                    FROM     #tworking
                     ORDER BY work_start_date ,
                              work_end_date;
 
@@ -573,18 +572,18 @@ AS
                                       eor_id ,
                                       cost_group_id ,
                                       pay_card_gross_tk1_val
-                               FROM   #tWorkingert
+                               FROM   #tworkingt
                            ) AS Temp1;
 
         EXEC CapsPay.rp_consecutive_day_grouping;
 
-        UPDATE #tWorkingert
+        UPDATE #tworkingt
         SET    consecutive_group_id = #working_table.consecutive_group_calc_id
-        FROM   #tWorkingert
-               JOIN #working_table ON #tWorkingert.table_id = #working_table.table_id;
+        FROM   #tworkingt
+               JOIN #working_table ON #tworkingt.table_id = #working_table.table_id;
 
         ----------------------------------------------------------
-        INSERT INTO #tWorkingercons (   consecutive_group_id ,
+        INSERT INTO #tworkingcons (   consecutive_group_id ,
                                       pay_sheet_id ,
                                       timecard_gross_id ,
                                       work_start_date ,
@@ -625,11 +624,11 @@ AS
                              eor_id ,
                              cost_group_id ,
                              pay_card_gross_tk1_val
-                    FROM     #tWorkingert --, (SELECT @SWGV_n=0) r*/
+                    FROM     #tworkingt --, (SELECT @SWGV_n=0) r*/
                     ORDER BY work_start_date ,
                              work_end_date;
 
-        INSERT INTO #tWorkingercons (   is_accrual ,
+        INSERT INTO #tworkingcons (   is_accrual ,
                                       accrual_order
                                   )
                     SELECT 1 ,
@@ -638,7 +637,7 @@ AS
                     SELECT 1 ,
                            2;
 
-        INSERT INTO #tWorkingercons (   is_accrual ,
+        INSERT INTO #tworkingcons (   is_accrual ,
                                       pay_date ,
                                       accrual_order
                                   )
@@ -648,7 +647,7 @@ AS
                     FROM   CapsPay.Ps_Pay_Sheet
                     WHERE  Pay_Sheet_Id = @P_Pay_Sheet_Id;
 
-        CREATE TABLE #tresultser
+        CREATE TABLE #tresults
             (
                 id INT IDENTITY ,
                 work_start_date DATE ,
@@ -678,7 +677,7 @@ AS
                 hours3 DECIMAL(8, 2)
             );
 
-        INSERT INTO #tresultser
+        INSERT INTO #tresults
                     SELECT   MIN(work_start_date) AS Work_start_date ,
                              MAX(work_end_date) AS Work_end_date ,
                              union_number ,
@@ -703,7 +702,7 @@ AS
                              work_state3 ,
                              city3 ,
                              hours3
-                    FROM     #tWorkingercons
+                    FROM     #tworkingcons
                     GROUP BY union_number ,
                              work_state ,
                              sort_order ,
@@ -739,7 +738,7 @@ AS
                              );
         SET @V_Offset = (( @V_Check_Page - 1 ) * @V_Return_Rows );
         SET @V_Sql = CONCAT(
-                               'Select * From #tresultser Order By id OFFSET ' ,
+                               'Select * From #tResults Order By id OFFSET ' ,
                                @V_Offset ,
                                ' ROWS FETCH NEXT ' ,
                                @V_Return_Rows ,
@@ -751,23 +750,23 @@ AS
 
         ----------------------------------------------------------------------------------------------------
         -- Drop Temp tables
-        IF OBJECT_ID('tempdb..#tresultser') IS NOT NULL
-            DROP TABLE #tresultser;
+        IF OBJECT_ID('tempdb..#tresults') IS NOT NULL
+            DROP TABLE #tresults;
 
         IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
             DROP TABLE #taccrual;
 
-        IF OBJECT_ID('tempdb..#tWorkinger') IS NOT NULL
-            DROP TABLE #tWorkinger;
+        IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+            DROP TABLE #tworking;
 
-        IF OBJECT_ID('tempdb..#tWorkingert') IS NOT NULL
-            DROP TABLE #tWorkingert;
+        IF OBJECT_ID('tempdb..#tWorkingt') IS NOT NULL
+            DROP TABLE #tworkingt;
 
         IF OBJECT_ID('tempdb..#working_table') IS NOT NULL
             DROP TABLE #working_table;
 
-        IF OBJECT_ID('tempdb..#tWorkingerCons') IS NOT NULL
-            DROP TABLE #tWorkingercons;
+        IF OBJECT_ID('tempdb..#tWorkingCons') IS NOT NULL
+            DROP TABLE #tworkingcons;
     ----------------------------------------------------------------------------------------------------
     END;
 

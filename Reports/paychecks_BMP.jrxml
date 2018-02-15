@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.996500000000009"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="952"/>
+	<property name="ireport.y" value="993"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -39,8 +39,8 @@
 		<parameterDescription><![CDATA[Social Security]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckNumber_from" class="java.lang.Long"/>
-	<parameter name="pCheckNumber_to" class="java.lang.Long"/>
+	<parameter name="pCheckNumber_from" class="java.lang.Long" isForPrompting="false"/>
+	<parameter name="pCheckNumber_to" class="java.lang.Long" isForPrompting="false"/>
 	<parameter name="pCheckDate_from" class="java.lang.String"/>
 	<parameter name="pCheckDate_to" class="java.lang.String"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
@@ -61,7 +61,7 @@
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, 1, 0, 1, 1]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, 1, 0, 1]]>
 	</queryString>
 	<field name="idinvoice_group" class="java.lang.Long"/>
 	<field name="finalized_date" class="java.sql.Timestamp"/>
@@ -173,7 +173,6 @@
 	<field name="is_features" class="java.lang.Boolean"/>
 	<field name="is_paperless" class="java.lang.Boolean"/>
 	<field name="controlling_employer_address" class="java.lang.String"/>
-	<field name="is_lastpage" class="java.lang.Boolean"/>
 	<variable name="pay_to" class="java.lang.String">
 		<variableExpression><![CDATA[$F{employee_name} + "\n"
 + ( ($F{is_pay_to_agent}==1) ? ($F{agent_name} + "\n") : "" )
@@ -1132,6 +1131,22 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_city} + ", " + $F{bank_state}]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement uuid="001c534d-add0-4e91-8d0c-57a7e1805474" x="4" y="68" width="189" height="11">
+					<printWhenExpression><![CDATA[($F{payment_type}).equals("C") && $F{void_status}.equals(0) ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Check VOID 180 Days From Date of Issue]]></text>
+			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="dd94d182-edee-415d-88f1-68cd0e20ba8e" x="4" y="1" width="189" height="16"/>
 				<textElement verticalAlignment="Top">
@@ -1209,6 +1224,24 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{office_memo_line}]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement uuid="e193e05f-88a9-460a-b8b5-847282ea615c" key="nonCNBVersion" x="4" y="133" width="44" height="55">
+					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) && !$F{is_paperless}]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[TO THE
+ORDER
+OF]]></text>
+			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="c4ad4c18-1384-485b-b043-210f5cf10e79" key="CNBVersion" x="48" y="125" width="512" height="16">
 					<printWhenExpression><![CDATA[$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
@@ -1218,43 +1251,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{pay_to_CNB_name}]]></textFieldExpression>
 			</textField>
-			<staticText>
-				<reportElement uuid="d574adfb-4af5-4fbd-b345-d0f32cfd8a9f" x="48" y="114" width="89" height="11">
-					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font size="8"/>
-				</textElement>
-				<text><![CDATA[TO THE ORDER OF]]></text>
-			</staticText>
-			<line>
-				<reportElement uuid="ba231c92-f33d-4445-89c9-fc799faab524" x="10" y="139" width="18" height="1"/>
-				<graphicElement>
-					<pen lineWidth="1.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement uuid="6c19ab41-ddcb-4180-b3f3-61c3b4bdaa15" x="10" y="146" width="18" height="1">
-					<printWhenExpression><![CDATA[$F{is_lastpage}]]></printWhenExpression>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="1.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement uuid="18febec5-1131-4a72-a849-c92bddbffede" x="10" y="162" width="18" height="1">
-					<printWhenExpression><![CDATA[$F{is_lastpage}]]></printWhenExpression>
-				</reportElement>
-				<graphicElement>
-					<pen lineWidth="1.5"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement uuid="3c3acb0e-d96f-4796-9eaf-d769ab2e2d92" x="10" y="169" width="18" height="1"/>
-				<graphicElement>
-					<pen lineWidth="1.5"/>
-				</graphicElement>
-			</line>
 		</band>
 		<band height="9"/>
 		<band height="13">
