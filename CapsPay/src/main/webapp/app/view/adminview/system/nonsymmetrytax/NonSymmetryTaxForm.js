@@ -300,22 +300,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {employeeTypeDescription} </div>';
 						}
 					}
-				},/* {
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'Calc By',
-					listConfig : {
-						minWidth : 100
-					},
-					bind : {
-						store : '{calcByList}'
-					},
-					valueField : 'calcByValue',
-					displayField : 'calcByDescription',
-					queryMode : 'local',
-					maxWidth : 215,
-					name : 'calculateBy'
-				}*/{
+				}, {
 					xtype : 'container',
 					margin : '5 0 0 0',
 					layout : {
@@ -338,9 +323,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						name : 'calculateBy'
 					}, {
 						xtype : 'checkbox',
-						flex : 1,
-						margin : '0 10 0 10',
-//						labelWidth : 140,
+						margin : '0 10 0 20',
 						inputValue : 1,
 						uncheckedValue : 0,
 						fieldLabel : 'Is Based On Worked Hours',
@@ -348,7 +331,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					}]
 				}, {
 					xtype : 'customnumberfield',
-					margin : '5 0 0 0',
 					maxWidth : 215,
 					decimalPrecision : 6,
 					reference : 'taxRateField',
@@ -356,42 +338,25 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					name : 'taxRate'
 				}, {
 					xtype : 'container',
-					margin : '5 0 0 0',
 					layout : {
-						type : 'column'
+						type : 'hbox',
+						align : 'stretch'
 					},
 					items : [{
-						columnWidth : 0.50,
-						xtype : 'container',
-						margin : '0 10 0 0',
-						layout : {
-							type : 'vbox',
-							align : 'stretch'
-						},
-						items : [{
-							xtype : 'checkbox',
-							inputValue : 1,
-							uncheckedValue : 0,
-							flex : 1,
-							fieldLabel : 'Is Based on Location',
-							name : 'isBasedOnLocation'
-						}]
+						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0,
+						width : 215,
+						fieldLabel : 'Is Based on Location',
+						name : 'isBasedOnLocation'
 					}, {
-						columnWidth : 0.50,
-						xtype : 'container',
-						margin : '0 0 0 10',
-						layout : {
-							type : 'vbox',
-							align : 'stretch'
-						},
-						items : [{
-							xtype : 'checkbox',
-							flex : 1,
-							inputValue : 1,
-							uncheckedValue : 0,
-							fieldLabel : 'Is Credit FWT',
-							name : 'isCreditFWT'
-						}]
+						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '0 0 0 20',
+						flex : 1,
+						fieldLabel : 'Is Credit FWT',
+						name : 'isCreditFWT'
 					}]
 				}]
 			}, {
@@ -437,6 +402,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						selectOnFocus : true,
 						fieldLabel : 'Country',
 						forceSelection : true,
+						margin : '9 0 0 0',
 						listConfig : {
 							minWidth : 200
 						},
@@ -456,6 +422,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						xtype : 'checkbox',
 						inputValue : 1,
 						uncheckedValue : 0,
+						margin : '9 0 0 0',
 						fieldLabel : 'Is EOR Tax',
 						name : 'isEorTax'
 					}]
@@ -502,6 +469,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'State',
+						margin : '10 0 0 0',
 						bind : {
 							store : '{stateComboList}'
 						},
@@ -518,6 +486,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						xtype : 'checkbox',
 						inputValue : 1,
 						uncheckedValue : 0,
+						margin : '10 0 0 0',
 						fieldLabel : 'Is Billing Tax',
 						name : 'isBillingTax'
 					}]
