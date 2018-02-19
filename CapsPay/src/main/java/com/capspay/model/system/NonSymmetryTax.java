@@ -144,6 +144,9 @@ public class NonSymmetryTax implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Based_On_Worked_Hours")
+	private Integer isBasedOnWorkedHours;
 
 	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
@@ -155,6 +158,14 @@ public class NonSymmetryTax implements Serializable {
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
+	}
+
+	public Integer getIsBasedOnWorkedHours() {
+		return isBasedOnWorkedHours;
+	}
+
+	public void setIsBasedOnWorkedHours(Integer isBasedOnWorkedHours) {
+		this.isBasedOnWorkedHours = isBasedOnWorkedHours;
 	}
 
 	public void setTaxTypeId(Integer taxTypeId) {
