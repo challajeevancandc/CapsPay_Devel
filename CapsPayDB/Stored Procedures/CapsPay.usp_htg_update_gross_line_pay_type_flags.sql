@@ -115,6 +115,7 @@ AS
                  rev_mask = ISNULL(Pt.rev_mask, 0),
                  rev_mask_corp = ISNULL(Pt.rev_mask_corp, 0),
                  pay_type_id = ISNULL(Pt.pay_type_id, 2336),
+                 is_worked_hours = pt.is_worked_hours,
                  g_pension_hours = CASE
                                      WHEN ISNULL(pt.is_fringeable, 0) = 0 THEN
                                        0
@@ -123,6 +124,7 @@ AS
                                    END,
                  sick_time_hours = IIF(pt.is_sicktime_accrual = 0, 0, IIF(pt.is_sicktime_accrual = 1
                                                                           AND tch.is_sick_time_accrual = 1, sick_time_hours, 0)),
+                 is_pay_type_sick_time_accrual = pt.is_sicktime_accrual,
                  scale = IIF(tcg.g_mult BETWEEN 100 AND 8000, ROUND(tcg.g_mult / 100, 4), pt.scale)
           FROM   Capspay.Tc_Timecard_Gross tcg
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
@@ -155,6 +157,7 @@ AS
                  sort_order = Pt.sort_order,
                  scale = Pt.scale,
                  is_session = Pt.is_other_pay,
+                 is_worked_hours = pt.is_worked_hours,
                  expense_rate = CASE
                                   WHEN tce.expense_quantity = 0
                                        AND timecard_type_id = 1 THEN
@@ -201,6 +204,7 @@ AS
                  sort_order = Pt.sort_order,
                  scale = Pt.scale,
                  is_session = Pt.is_other_pay,
+                 is_worked_hours = pt.is_worked_hours,
                  other_pay_rate = CASE
                                     WHEN tco.other_pay_quantity = 0 THEN
                                       ISNULL(tco.other_pay_total_gross, 0.000000)
@@ -265,7 +269,7 @@ AS
           WHERE  Tch.batch_id = @P_Batch_Id
                  AND Tch.timecard_header_id = @P_Timecard_Header_Id;
 
-    -- update producer week flag
+          -- update producer week flag
           UPDATE proj_emp
           SET    proj_emp.Is_On_Producer_Week = CASE
                                                   WHEN cp.start_of_producers_week IS NOT NULL
@@ -288,7 +292,7 @@ AS
                                                AND cp.is_deleted = 0
           WHERE  tcg.timecard_header_id = @P_Timecard_Header_Id
                  AND tcg.is_deleted = 0
-			  AND tch.Batch_Id = @P_Batch_Id;
+                 AND tch.batch_id = @P_Batch_Id;
 
           EXEC Capspay.usp_htg_update_timecard_header_totals
             @P_Timecard_Header_Id;
