@@ -548,7 +548,7 @@ AS
         is_accrual,
         work_start_date,
         timecard_gross_id
-	 OFFSET @V_Offset ROWS FETCH NEXT IIF(@totalrows > @V_Return_Rows, @totalrows, @V_Return_Rows) ROWS ONLY
+	 OFFSET @V_Offset ROWS FETCH NEXT @V_Return_Rows ROWS ONLY
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables    
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL

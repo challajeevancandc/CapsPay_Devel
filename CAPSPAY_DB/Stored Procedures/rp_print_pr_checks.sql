@@ -24,7 +24,7 @@ AS
 
   BEGIN
       DECLARE @V_Is_Prod INT= 1;
-      DECLARE @V_Earnings_Rows_Per_Page INT= 24;
+      DECLARE @V_Earnings_Rows_Per_Page INT= 20;
       DECLARE @V_Deduction_Rows_Per_Page INT= 20;
       DECLARE @V_Max_Counter INT;
       DECLARE @V_Counter INT;
@@ -2670,8 +2670,8 @@ AS
                                      AND tcg.is_taxable = 0)));
 
       UPDATE #tworking
-      SET    earnings_rows = e.rec_count
-                             + IIF(#tworking.is_features = 0 AND @P_Show_Dd_Details = 1, 3, ( IIF(e.accrual_count > 0, ( e.accrual_count / 3 ) + ( IIF(e.accrual_count % 3 > 0, 1, 0)) + 3, 0))),
+      SET    earnings_rows = e.rec_count,
+                             --+ IIF(#tworking.is_features = 0 AND @P_Show_Dd_Details = 1, 3, ( IIF(e.accrual_count > 0, ( e.accrual_count / 3 ) + ( IIF(e.accrual_count % 3 > 0, 1, 0)), 0))),
              earnings_total_units = e.units,
              earnings_total_pen_units = e.pen_units,
              earnings_total_amount = e.earnings_amount
@@ -2818,7 +2818,7 @@ AS
                 OR note_holiday_paid != 'None';
 
       -- Update check pages
-      SET @V_Earnings_Rows_Per_Page = 24;
+      SET @V_Earnings_Rows_Per_Page = 20;
       SET @V_Deduction_Rows_Per_Page = 20;
 
       UPDATE #tworking
@@ -2826,14 +2826,14 @@ AS
              check_pages_total = (CASE
                                     WHEN (CEILING(ROUND(((CASE
                                                             WHEN @P_Is_Features_Checks = 1 THEN
-                                                              @V_Earnings_Rows_Per_Page
+                                                              earnings_rows
                                                             ELSE
                                                               earnings_rows
                                                           END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2)))
                                   THEN
                                       CEILING(ROUND(((CASE
                                                         WHEN @P_Is_Features_Checks = 1 THEN
-                                                          @V_Earnings_Rows_Per_Page
+                                                          earnings_rows
                                                         ELSE
                                                           earnings_rows
                                                       END) / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))

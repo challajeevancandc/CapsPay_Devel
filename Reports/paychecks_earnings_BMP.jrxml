@@ -11,7 +11,7 @@
 	<parameter name="pCheckType" class="java.lang.String"/>
 	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_BMP $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 24, $P{pcheck_page}]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_BMP $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 20, $P{pcheck_page}]]>
 	</queryString>
 	<field name="work_start_date" class="java.sql.Date"/>
 	<field name="work_end_date" class="java.sql.Date"/>
@@ -259,13 +259,6 @@
 	<columnFooter>
 		<band height="35" splitType="Stretch">
 			<printWhenExpression><![CDATA[$V{sick_count}==0]]></printWhenExpression>
-			<textField>
-				<reportElement uuid="6758860e-e207-4872-97d7-e3d388bbc972" x="0" y="24" width="569" height="10"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA["Available Sick Time Balance is 0.00"]]></textFieldExpression>
-			</textField>
 		</band>
 	</columnFooter>
 	<pageFooter>
