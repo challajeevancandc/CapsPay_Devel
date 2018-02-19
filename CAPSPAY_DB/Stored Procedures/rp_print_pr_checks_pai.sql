@@ -29,7 +29,7 @@ AS
 
   BEGIN
       DECLARE @V_Is_Prod INT= 1;
-      DECLARE @V_Earnings_Rows_Per_Page INT= 24;
+      DECLARE @V_Earnings_Rows_Per_Page INT= 20;
       DECLARE @V_Deduction_Rows_Per_Page INT= 20;
       DECLARE @V_Max_Counter INT;
       DECLARE @V_Counter INT;
@@ -2846,7 +2846,7 @@ SET    check_stub_notes = concat(CASE
                 OR note_holiday_paid != 'None';
 
       -- Update check pages
-      SET @V_Earnings_Rows_Per_Page = 24;
+      SET @V_Earnings_Rows_Per_Page = 20;
       SET @V_Deduction_Rows_Per_Page = 20;
 
       UPDATE #tworking
