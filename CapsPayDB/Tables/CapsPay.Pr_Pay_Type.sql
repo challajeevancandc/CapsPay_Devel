@@ -33,7 +33,8 @@ CREATE TABLE [CapsPay].[Pr_Pay_Type]
 [Is_Artist] [bit] NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Artist] DEFAULT ((0)),
 [Is_Show_Hours] [bit] NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Show_Hours] DEFAULT ((0)),
 [Is_Show_Location] [bit] NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Show_Location] DEFAULT ((0)),
-[Is_Sicktime_Accrual] [bit] NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Sicktime_Accrual] DEFAULT ((0))
+[Is_Sicktime_Accrual] [bit] NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Sicktime_Accrual] DEFAULT ((0)),
+[Is_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Ty__Is_Wo__7962BF4A] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Pay_Type] ADD CONSTRAINT [PK_Pr_Pay_Type] PRIMARY KEY CLUSTERED  ([Pay_Type_Id]) ON [PRIMARY]
