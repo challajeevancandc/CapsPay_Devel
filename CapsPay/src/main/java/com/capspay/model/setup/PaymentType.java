@@ -126,7 +126,11 @@ public class PaymentType implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
-
+	
+	@Column(name = "Is_Worked_Hours")
+	private Integer isWorkedHours;
+	
+	
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
@@ -397,6 +401,14 @@ public class PaymentType implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
 	}
 
 }

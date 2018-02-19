@@ -289,9 +289,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			inputValue : 1,
 			uncheckedValue : 0
 		},
-		items : [/*
-					 * { xtype : 'checkbox', fieldLabel : 'Based on Usage', labelWidth : 130, margin : '0 0 0 10', width : '25%', maxWidth : 150, name : 'isUsage' },
-					 */{
+		items : [{
 			xtype : 'checkbox',
 			fieldLabel : 'Show Hours',
 			labelWidth : 130,
@@ -339,9 +337,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			inputValue : 1,
 			uncheckedValue : 0
 		},
-		items : [ /*
-					 * { xtype : 'checkbox', labelWidth : 130, margin : '0 0 0 10', fieldLabel : 'Artist', width : '25%', maxWidth : 150, name : 'isArtist' }, { xtype : 'checkbox', fieldLabel : 'Show Hours', labelWidth : 120, margin : '0 0 0 10', width : '25%', maxWidth : 145, name : 'isShowHours' },
-					 */{
+		items : [{
 			xtype : 'checkbox',
 			fieldLabel : 'Show Location',
 			labelWidth : 130,
@@ -356,10 +352,16 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isSickTimeAccrual'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Is Worked Hours',
+			labelWidth : 90,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 155,
+			name : 'isWorkedHours'
 		}]
-	},/*
-		 * { xtype : 'tbspacer', height : 5, anchor : '100%' },
-		 */{
+	},{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 10',

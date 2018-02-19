@@ -111,6 +111,9 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 		name : 'userId',
 		type : 'string'
 	}, {
+		name : 'isWorkedHours',
+		type : 'int'
+	}, {
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {
