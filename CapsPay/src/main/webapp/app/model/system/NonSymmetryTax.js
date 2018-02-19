@@ -163,7 +163,12 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 	}, {
 		name : 'userId',
 		type : 'string'
-	}, {
+	},
+	{
+		name : 'isBasedOnWorkedHours',
+		type : 'int'
+	},
+	{
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {

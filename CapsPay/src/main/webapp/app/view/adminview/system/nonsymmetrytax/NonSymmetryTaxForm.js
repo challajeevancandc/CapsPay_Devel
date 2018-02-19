@@ -300,7 +300,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {employeeTypeDescription} </div>';
 						}
 					}
-				}, {
+				},/* {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Calc By',
@@ -315,8 +315,40 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					queryMode : 'local',
 					maxWidth : 215,
 					name : 'calculateBy'
+				}*/{
+					xtype : 'container',
+					margin : '5 0 0 0',
+					layout : {
+						type : 'column'
+					},
+					items : [{
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Calc By',
+						listConfig : {
+							minWidth : 100
+						},
+						bind : {
+							store : '{calcByList}'
+						},
+						valueField : 'calcByValue',
+						displayField : 'calcByDescription',
+						queryMode : 'local',
+						maxWidth : 215,
+						name : 'calculateBy'
+					}, {
+						xtype : 'checkbox',
+						flex : 1,
+						margin : '0 10 0 10',
+//						labelWidth : 140,
+						inputValue : 1,
+						uncheckedValue : 0,
+						fieldLabel : 'Is Based On Worked Hours',
+						name : 'isBasedOnWorkedHours'
+					}]
 				}, {
 					xtype : 'customnumberfield',
+					margin : '5 0 0 0',
 					maxWidth : 215,
 					decimalPrecision : 6,
 					reference : 'taxRateField',

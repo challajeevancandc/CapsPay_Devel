@@ -65,6 +65,7 @@ public class NonSymmetryTaxDto implements Serializable {
 	private String corpCode;
 	private String employeeType;
 	private String userId;
+	private Integer isBasedOnWorkedHours;
 
 	private List<NonSymmetryTaxEmployeeTypeDto> nonSymmetryTaxEmployeeTypeDtoList;
 	private List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList;
@@ -510,6 +511,14 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	public void setNonSymmetryTaxClientDtoList(List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList) {
 		this.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
+	}
+
+	public Integer getIsBasedOnWorkedHours() {
+		return isBasedOnWorkedHours;
+	}
+
+	public void setIsBasedOnWorkedHours(Integer isBasedOnWorkedHours) {
+		this.isBasedOnWorkedHours = isBasedOnWorkedHours;
 	}
 
 }
