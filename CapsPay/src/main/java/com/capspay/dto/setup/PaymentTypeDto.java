@@ -43,6 +43,7 @@ public class PaymentTypeDto implements Serializable {
 	private Date createDatetime;
 	private Integer updateUser;
 	private String userId;
+	private Integer isWorkedHours;
 
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
@@ -322,6 +323,14 @@ public class PaymentTypeDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
 	}
 
 }

@@ -5,47 +5,47 @@
 <mapper namespace="paymentTypeSqlMap">
   
     <select id="getPaymentTypeList" parameterType ="java.util.Map" resultType="com.capspay.dto.setup.PaymentTypeDto">
-		SELECT  t1.pay_type_id AS paymentTypeId,
-		        t1.pay_type AS paymentType,
-		        t1.description AS description,
-		        t1.scale AS scale,
-		        t1.sort_order AS sortOrder,
-		        t1.status AS status,
-		        t1.exp_mask AS expenseMask,
-		        t1.exp_mask_corp AS expenseMaskCorp,
-		        t1.rev_mask AS revenueMask,
-		        t1.rev_mask_corp AS revenueMaskCorp,
-		        t1.is_vacation AS isVacation,
-		        t1.is_usage AS isUsage,
-		        t1.is_taxable AS isTaxable,
-		        t1.is_other_pay AS isSession,
-		        t1.is_multiple AS isMultiple,
-		        t1.is_misc AS isMisc,
-		        t1.is_holiday AS isHoliday,
-		        t1.is_fringeable AS isFringeable,
-		        t1.is_feesable AS isFeesable,
-		        t1.is_expense AS isExpense,
-		        t1.is_compable AS isCompable,
-		        t1.is_commissionable AS isCommissionable,
-		        t1.is_regular_pay AS isRegularPay,
-		        t1.is_overtime_pay AS isOvertimePay,
-		        t1.is_supplemental_pay AS isSupplementalPay,
-		        t1.updated_on AS updateDatetime,
-		        t1.is_deleted AS deleted,
-		        t1.update_count AS updateCount,
-		        t1.updated_by AS updateUser,
-		        t2.user_id AS userId,
-		        t1.is_artist isArtist,
-		        t1.is_show_hours isShowHours,
-		        t1.is_show_location isShowLocation,
-		        t1.is_sicktime_accrual isSickTimeAccrual
-		FROM    capspay.pr_pay_type t1
-		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
-		WHERE   t1.is_deleted = 0
-				${filterParams}
+		SELECT          t1.pay_type_id AS paymentTypeId,
+		                t1.pay_type AS paymentType,
+		                t1.description AS description,
+		                t1.scale AS scale,
+		                t1.sort_order AS sortOrder,
+		                t1.status AS status,
+		                t1.exp_mask AS expenseMask,
+		                t1.exp_mask_corp AS expenseMaskCorp,
+		                t1.rev_mask AS revenueMask,
+		                t1.rev_mask_corp AS revenueMaskCorp,
+		                t1.is_vacation AS isVacation,
+		                t1.is_usage AS isUsage,
+		                t1.is_taxable AS isTaxable,
+		                t1.is_other_pay AS isSession,
+		                t1.is_multiple AS isMultiple,
+		                t1.is_misc AS isMisc,
+		                t1.is_holiday AS isHoliday,
+		                t1.is_fringeable AS isFringeable,
+		                t1.is_feesable AS isFeesable,
+		                t1.is_expense AS isExpense,
+		                t1.is_compable AS isCompable,
+		                t1.is_commissionable AS isCommissionable,
+		                t1.is_regular_pay AS isRegularPay,
+		                t1.is_overtime_pay AS isOvertimePay,
+		                t1.is_supplemental_pay AS isSupplementalPay,
+		                t1.updated_on AS updateDatetime,
+		                t1.is_deleted AS deleted,
+		                t1.update_count AS updateCount,
+		                t1.updated_by AS updateUser,
+		                t2.user_id AS userId,
+		                t1.is_artist isArtist,
+		                t1.is_show_hours isShowHours,
+		                t1.is_show_location isShowLocation,
+		                t1.is_sicktime_accrual isSickTimeAccrual,
+		                t1.is_worked_hours AS isWorkedHours
+		FROM            capspay.Pr_Pay_Type t1
+		LEFT OUTER JOIN capspay.Sys_Security_User t2 ON t1.updated_by = t2.security_user_id
+		WHERE           t1.is_deleted = 0
+		${filterParams}
 		ORDER BY ${sortParams}
-        OFFSET #{startIndex} ROWS 
-        FETCH NEXT 100 ROWS ONLY;
+        OFFSET #{startIndex} ROWS FETCH NEXT 100 ROWS ONLY;
     </select>
     
     <select id="getTotalPaymentType" parameterType ="java.util.Map" resultType="java.lang.Integer">
