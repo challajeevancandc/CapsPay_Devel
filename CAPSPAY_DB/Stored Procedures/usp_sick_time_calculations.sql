@@ -2472,54 +2472,54 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                                  OR DATEDIFF(DAY, aggr.firstWorkedDate, GETDATE()) < sickRule.Wait_Period_Days --Wait period
                              )
 <<<<<<< HEAD
+<<<<<<< HEAD
                              AND aggr.prevIs_Eligible = 0
 ||||||| parent of dc552251da... re #3711 changes For Client Sick time Rule
     BEGIN
 ||||||| parent of e600a90018... re #3714 client sick time changes
                              AND prevIs_Eligible = 0
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                             AND prevIs_Eligible = 0
+=======
+                             AND aggr.prevIs_Eligible = 0
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                          )
-                         OR (   ( rle.Is_Carry_On_Rehire = 1 )
+                         OR (   ( sickRule.Is_Carry_On_Rehire = 1 )
                                 AND DATEDIFF(
                                                 DAY ,
                                                 aggr.lastWorkedDate,
                                                 GETDATE()
-                                            ) > rle.Rehired_Days
+                                            ) > sickRule.Rehired_Days
                                 AND aggr.prevIs_Eligible = 1
                             ) THEN -- Rehire days
 
                         0
                     ELSE 1
                END AS isEligible ,
-               --aggr.totalWorkedHours % rle.Accrual_Min_Hours AS partialHours ,
-
-               /*CASE WHEN maxreachedemp.Total_Sick_Time_Availble
-                                                                    + maxreachedemp.prev_year_sick_time_available >= maxreachedemp.Max_Accrual_Per_Year THEN
-																	0
-																	ELSE
-			   CASE WHEN aggr.totalWorkedHours < rle.Accrual_Min_Hours THEN
-                        aggr.totalWorkedHours
-                    ELSE 0
-               END END AS partialHours ,*/
                0 AS partialHours ,
-               CASE WHEN (   rle.Is_Carry_On_Rehire = 1
+               CASE WHEN (   sickRule.Is_Carry_On_Rehire = 1
                              AND DATEDIFF(
                                              DAY ,
                                              aggr.prevWorkedDate,
                                              ISNULL(
                                                        rgp.first_start_date ,
-                                                       lastWorkedDate
+                                                       aggr.lastWorkedDate
                                                    )
-                                         ) > rle.Rehired_Days
+                                         ) > sickRule.Rehired_Days
                          ) THEN 1
                     ELSE 0
                END AS isRehire
         INTO   #tmp_final_data
         FROM   #tmp_aagrt aggr
                JOIN CapsPay.Sick_Time_Accrual_Rule rle ON rle.Rule_Id = aggr.Rule_Id
-                                                          AND rle.Is_Deleted = 0
+                                                          AND rle.Is_Deleted = 0 AND rle.Is_Deleted=0 AND rle.Is_Active=1
                LEFT JOIN #tmp_for_rehiregapcheck rgp ON aggr.eorEmployeeId = rgp.Eor_Employee_Id
                                                         AND rgp.Client_Id = aggr.clientId
 														AND aggr.Rule_Id=rgp.Rule_Id
+          INNER JOIN #tmp_sick_time_details sickRule ON sickRule.clientid = aggr.clientid
+                                                        AND sickRule.eoremployeeid = aggr.eoremployeeid
+                                                        AND sickRule.workstate = aggr.workstate
+                                                        AND sickRule.city = aggr.city
                LEFT JOIN (   SELECT DISTINCT sp.Client_Id ,
                                     sp.Eor_Employee_Id ,
                                     sp.rule_id ,
@@ -2545,7 +2545,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                                                       sph.Eor_Employee_Id ,
                                                       sph.rule_id
                                          ) AS a ON a.Processeed_History_Id = sp.Processeed_History_Id
-                                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id
+                                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
                          ) AS maxreachedemp ON maxreachedemp.Client_Id = aggr.clientId
                                                AND maxreachedemp.Eor_Employee_Id = aggr.eorEmployeeId
                                                AND maxreachedemp.rule_id = aggr.Rule_Id;
@@ -2724,7 +2724,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
         FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
                JOIN #tmp_final_data calcData ON procData.Employee_Accrual_Id = calcData.employeeaccrualid
                                                 AND calcData.employeeaccrualid IS NOT NULL
-               LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = calcData.rule_id
+               LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = calcData.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
         WHERE  procData.is_deleted = 0
                AND YEAR(calcData.lastWorkedDate) = (   SELECT CASE WHEN iteration = 1
                                                                         AND prev_data = 1 THEN

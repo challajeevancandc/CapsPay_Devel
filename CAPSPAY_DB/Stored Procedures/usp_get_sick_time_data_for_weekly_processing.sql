@@ -439,6 +439,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date))
@@ -471,9 +472,15 @@ AS
 =======
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date))
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                   WHEN (tcg.work_start_date >= sickRule.effective_date)
+=======
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date))
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                         AND (tch.rate_units = 'H'
                               OR hso.description NOT LIKE '%EXEMPT%') THEN
                      tcg.g_hours
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -535,6 +542,11 @@ AS
 =======
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date))
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                   WHEN (tcg.work_start_date >= sickRule.effective_date)
+=======
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date))
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                         AND (tch.rate_units = 'D'
                               OR tch.rate_units = 'W')
                         AND (tcg.g_hours = 1
@@ -543,6 +555,7 @@ AS
                               AND hso.description NOT LIKE '%NON EXEMPT%')
                               OR sheet.eor_id = 3) THEN
                      tcg.g_hours * 8
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -580,6 +593,11 @@ AS
 =======
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date)) THEN
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                   WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
+=======
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date)) THEN
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                      tcg.g_hours
                    ELSE
                      0
@@ -645,6 +663,7 @@ AS
                                                                                 AND (tcg.work_start_date >= map.effective_date)
       LEFT JOIN  CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                             AND sickRule.is_deleted = 0
                                                             AND sickRule.is_active = 1
 ||||||| parent of e600a90018... re #3714 client sick time changes
@@ -652,7 +671,13 @@ AS
 =======
                                                             AND sickRule.is_deleted = 0 AND sickRule.Is_Active=1
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                                                            AND sickRule.is_deleted = 0
+=======
+                                                            AND sickRule.is_deleted = 0 AND sickRule.Is_Active=1
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                                                             AND sickRule.city = COALESCE(map.city, '')
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -706,6 +731,12 @@ AS
                                                                 AND csRle.is_deleted = 0
                                                                 AND csRle.client_id = cpl.client_id AND csRle.Is_Active = 1
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+=======
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
+                                                                AND csRle.is_deleted = 0
+                                                                AND csRle.client_id = cpl.client_id AND csRle.Is_Active = 1
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
       WHERE      pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
                  AND tch.timecard_type_id != 5
@@ -737,6 +768,7 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -798,6 +830,11 @@ AS
 =======
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date)) THEN
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                   WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
+=======
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date)) THEN
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                      COALESCE(tcg.sick_time_hours, 0)
                    ELSE
                      0
@@ -853,6 +890,7 @@ AS
                                                                                 AND (tcg.work_start_date >= map.effective_date)
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                             AND sickRule.is_deleted = 0
                                                             AND sickrule.is_active = 1
 ||||||| parent of e600a90018... re #3714 client sick time changes
@@ -860,7 +898,13 @@ AS
 =======
                                                             AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                                                            AND sickRule.is_deleted = 0
+=======
+                                                            AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                                                             AND sickRule.city = COALESCE(map.city, '')
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -914,6 +958,12 @@ AS
                                                                 AND csRle.is_deleted = 0
                                                                 AND csRle.client_id = cpl.client_id AND csRle.Is_Active = 1
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+=======
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
+                                                                AND csRle.is_deleted = 0
+                                                                AND csRle.client_id = cpl.client_id AND csRle.Is_Active = 1
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
       WHERE      tch.timecard_type_id = 5
                  AND pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
@@ -1077,6 +1127,7 @@ AS
                                                                                 AND (tcg.work_start_date >= map.effective_date)
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                             AND sickRule.is_deleted = 0
                                                             AND sickrule.is_active = 1
 ||||||| parent of e600a90018... re #3714 client sick time changes
@@ -1084,6 +1135,11 @@ AS
 =======
                                                             AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                                                            AND sickRule.is_deleted = 0
+=======
+                                                            AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                                                             AND sickRule.city = COALESCE(map.city, '')
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
                                                                 AND csRle.is_deleted = 0
@@ -1306,6 +1362,7 @@ AS
       INTO   #tmp_final_data
       FROM   #zz_hourly_cards_list t
       JOIN   CapsPay.Sick_Time_Accrual_Rule sa ON t.work_state = sa.state
+<<<<<<< HEAD
                                                   AND sa.city = t.city AND sa.Is_Active=1
                                                   AND sa.is_deleted = 0;
 =======
@@ -1395,6 +1452,11 @@ AS
       FROM   #zz_hourly_cards_list t
       JOIN   CapsPay.Sick_Time_Accrual_Rule sa ON t.work_state = sa.state
                                                   AND sa.city = t.city AND sa.Is_Active=1
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                                                  AND sa.city = t.city
+=======
+                                                  AND sa.city = t.city AND sa.Is_Active=1
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
                                                   AND sa.is_deleted = 0;
 =======
       SELECT    timecard_header_id,
@@ -1578,6 +1640,7 @@ AS
                                                                     AND loc.is_deleted = 0
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                             AND sickRule.is_deleted = 0
                                                             AND sickrule.is_active = 1
 ||||||| parent of e600a90018... re #3714 client sick time changes
@@ -1585,6 +1648,11 @@ AS
 =======
                                                             AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
 >>>>>>> e600a90018... re #3714 client sick time changes
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                                                            AND sickRule.is_deleted = 0
+=======
+                                                            AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
                                                                 AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                       OR ISNULL(zip.city, '') = '')
@@ -1793,6 +1861,7 @@ AS
                                                        AND ISNULL(wf.city, '') = sr.city
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 ||||||| parent of b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
 													   AND sr.is_deleted = 0 AND sr.Is_Active=1
 =======
@@ -1805,9 +1874,14 @@ AS
                                                        AND sr.is_deleted = 0
                                                        AND sr.is_active = 1
 >>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+=======
+													   AND sr.is_deleted = 0 AND sr.Is_Active=1
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
              JOIN #tmp_for_rehiregapcheck rg ON wf.client_id = rg.client_id
                                                 AND wf.eor_employee_id = rg.eor_employee_id
                                                 AND sr.rule_id = rg.rule_id
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
                                                 AND sr.is_deleted = 0
@@ -1833,6 +1907,11 @@ AS
              JOIN #tmp_for_rehiregapcheck rg ON wf.client_id = rg.client_id
                                                 AND wf.eor_employee_id = rg.eor_employee_id
                                                 AND sr.rule_id = rg.rule_id
+||||||| parent of 461af6e6a9... re #3714 client sick time changes
+                                                AND sr.is_deleted = 0
+=======
+                                                
+>>>>>>> 461af6e6a9... re #3714 client sick time changes
 
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,
