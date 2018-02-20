@@ -230,8 +230,8 @@ AS
                                                                                         BETWEEN map.zip_from AND map.zip_to
                                                                                         AND ( tcg.Work_Start_Date >= map.effective_date )
                LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = tcg.Work_State
-                                                                    AND sickRule.Is_Deleted = 0
-                                                                    AND sickRule.City = COALESCE(map.City, '')
+                                                                    AND sickRule.Is_Deleted = 0 
+                                                                    AND sickRule.City = COALESCE(map.City, '') AND sickRule.Is_Deleted=0 AND sickrule.Is_Active=1
                             WHERE    ps.Is_Deleted = 0
                                      AND ig.Is_Sent_To_Accounting = 1
                             GROUP BY ig.Client_Id ,
@@ -296,7 +296,7 @@ AS
                            Total_Sick_Time_Availble = 0 ,
                            Total_Sick_Time_Taken = 0
                     FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
-                           INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.Rule_Id
+                           INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.Rule_Id AND t2.Is_Deleted=0 AND t2.Is_Active=1
                            LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.Eor_Employee_Id = t1.Eor_Employee_Id
                                                                       AND pt.Client_Id = t1.Client_Id
 																	  AND pt.Rule_Id = t1.rule_id
@@ -314,7 +314,7 @@ AS
                                            sp.Eor_Employee_Id ,
                                            sp.rule_id
                                     FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
-                                           JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id
+                                           JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
                                     WHERE  NOT EXISTS (   SELECT 1
                                                           FROM   #tmp_for_rehiregapcheck ps
                                                           WHERE  sp.Eor_Employee_Id = ps.eor_employee_id
