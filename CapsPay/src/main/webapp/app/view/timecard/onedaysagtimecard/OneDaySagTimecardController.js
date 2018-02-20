@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		});
 	},
 
-	getSagTimecardDefaultsSettingBySsn : function(selectedRecord) {
+	getSagTimecardDefaultsSettingBySsn : function(selectedRecord, eorEmployeeSearchWindow) {
 		var me = this;
 		try {
 			Helper.showProgressWin('Loading...', 'Please wait...');
@@ -67,16 +67,16 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			var storeObject = Helper.getStoreObject("oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.OneDaySagTimecard', extraParams, false);
 			storeObject.load(function(records, operation, success) {
 				if (success) {
-					// Ext.MessageBox.hide();
 					if (operation._response.responseText != "") {
+						if (eorEmployeeSearchWindow != null) {
+							eorEmployeeSearchWindow.destroy();
+						}
 						me.lookupReference('oneDaySagVoucherForm').enable();
-						/* var sagTimecardData = Ext.decode(operation._response.responseText); */
 						var sagTimecardData = records[0].data;
 						me.sagTimecardData = sagTimecardData;
 						// load crew timecard
 						me.loadTimecard(sagTimecardData, 'Read');
 					}
-
 				}
 			});
 		} catch (e) {
@@ -143,7 +143,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		var workLocation = me.lookupReference('workLocationField').getValue();
 		me.lookupReference('totalsGrid').getStore().removeAll();
 		startOfWeekField.setValue(startDate);
-//		me.lookupReference('workLocationField').setValue(workLocation);
 		me.lookupReference('txtNotes').setValue('');
 		me.lookupReference('txtEstimatedGross').setValue(0);
 	},
@@ -228,7 +227,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					}
 					oneDaySagHeaderDto.expenseList = me.expenseList;
 				}
-
 				// send Deduction list if TC computing first time
 				if (me.tempDeductionList.length > 0) {
 					for (var i = 0; i < me.tempDeductionList.length; i++ ) {
@@ -239,10 +237,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					}
 					oneDaySagHeaderDto.deductions = me.tempDeductionList;
 				}
-
 				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
 			}
-
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
@@ -336,7 +332,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				}
 			}
 		});
-
 	},
 
 	showErrors : function(errorList) {
@@ -408,35 +403,42 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.getEorEmployeeList(params, ssn);
 		}
 	},
-	getEorEmployeeList : function(params, ssn) {
+	
+	getEorEmployeeList : function(params) {
 		var me = this;
-		var eorEmployeeSearchList = me.getStore('eorEmpolyeeSearchList');
-		eorEmployeeSearchList.getProxy().setExtraParams(params);
-		eorEmployeeSearchList.load(function(records, operation, success) {
+		var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
+		var eorEmployeeSearchViewController = eorEmployeeSearchWindow.getController();
+		// pass parent controller to pop up window
+		eorEmployeeSearchViewController.parentViewController = me;
+		Helper.showProgressWin('Loading...', 'Please wait...');
+		eorEmployeeSearchViewController.lookupReference('empSearchCombo').setValue(params.searchType);
+		eorEmployeeSearchViewController.lookupReference('empSearchCombo').setReadOnly(true);
+		if (params.searchType == "SSN") {
+			eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
+		}
+		var eorEmployeeCheckSearchStore = eorEmployeeSearchViewController.getStore('eorEmpolyeeSearchList');
+		eorEmployeeCheckSearchStore.getProxy().setExtraParams(params);
+		eorEmployeeCheckSearchStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if (eorEmployeeSearchList.getCount() == 0) {
+				if (eorEmployeeCheckSearchStore.getCount() == 0) {
+					eorEmployeeSearchWindow.destroy();
 					Helper.showMessage('No Employee', 'No Employee with this SSN ' + ssn + '.', null, Ext.MessageBox.ERROR);
 					me.lookupReference('txtSSN').focus();
-				} else if (eorEmployeeSearchList.getCount() == 1) {
-					var selectedRecord = eorEmployeeSearchList.getAt(0);
+				} else if (eorEmployeeCheckSearchStore.getCount() == 1) {
+					var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
 					// populate the defaults for this employee
-					me.getSagTimecardDefaultsSettingBySsn(selectedRecord);
+					me.getSagTimecardDefaultsSettingBySsn(selectedRecord, eorEmployeeSearchWindow);
 				}
 			}
-
 		});
 	},
 
 	loadTimecard : function(sagTimecardData, request) {
-		var me = this;/*
-						 * //enable fields and button me.enableDisableFields(false);
-						 */
+		var me = this;
 		// load header detail
 		me.loadDependentCombo(sagTimecardData, request);
 		me.showTotals();
-		// me.loadDetail(sagTimecardData, request);
-
 	},
 
 	loadDetail : function(sagTimecardData, request) {
@@ -479,8 +481,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.timecardType = sagTimecardData.timecardType;
 		me.prevTimecardType = sagTimecardData.prevTimecardType;
 		// end of timecard type
-		// load combos
-		/* me.loadCombos(sagTimecardData); */
 		// load form
 		var oneDaySagRecord = Ext.create('Ext.data.Model');
 		Ext.apply(oneDaySagRecord.data, sagTimecardData);
@@ -590,10 +590,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('dailyPayField').setFieldLabel('Daily Pay');
 			me.lookupReference('guaranteeHoursField').show();
 		}
-
 		// load job Titles
 		me.loadJobTitles(me.sagTimecardData.locationId, record.get('unionId'));
-
 	},
 
 	loadDependentCombo : function(sagTimecardData, request) {
@@ -965,12 +963,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				expenseViewController.lookupReference('clearButton').enable();
 				expenseViewController.lookupReference('saveButton').enable();
 			}
-
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
-
 	},
 
 	/*
