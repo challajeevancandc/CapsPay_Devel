@@ -1,8 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-SET ANSI_NULLS ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
                                                                    @P_Is_Separate_Expense_Check BIT,
                                                                    @P_Void_Status               INT,
@@ -29,27 +24,27 @@ AS
       IF OBJECT_ID('tempdb..#tAccrual3') IS NOT NULL
         DROP TABLE #taccrual3
 
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking;
+      IF OBJECT_ID('tempdb..#tWorkingerf') IS NOT NULL
+        DROP TABLE #tWorkingerf;
 
-      IF OBJECT_ID('tempdb..#tWorkingt') IS NOT NULL
-        DROP TABLE #tworkingt;
+      IF OBJECT_ID('tempdb..#tWorkingerft') IS NOT NULL
+        DROP TABLE #tWorkingerft;
 
       IF OBJECT_ID('tempdb..#working_table') IS NOT NULL
         DROP TABLE #working_table;
 
-      IF OBJECT_ID('tempdb..#tWorkingCons') IS NOT NULL
-        DROP TABLE #tworkingcons;
+      IF OBJECT_ID('tempdb..#tWorkingerfCons') IS NOT NULL
+        DROP TABLE #tWorkingerfcons;
 
-      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-        DROP TABLE #tmp_gross_lines;
+      IF OBJECT_ID('tempdb..#tmp_gross_lineserf') IS NOT NULL
+        DROP TABLE #tmp_gross_lineserf;
 
-      IF OBJECT_ID('tempdb..#tresults') IS NOT NULL
-        DROP TABLE #tresults;
+      IF OBJECT_ID('tempdb..#tresultserf') IS NOT NULL
+        DROP TABLE #tresultserf;
 
       ----------------------------------------------------------------------------------------------------
       SELECT *
-      INTO   #tmp_gross_lines
+      INTO   #tmp_gross_lineserf
       FROM   (
              --Gross
              SELECT          tcg.timecard_gross_id,
@@ -222,20 +217,20 @@ AS
                               AND tch.pay_sheet_id = @P_Pay_Sheet_Id
                               AND ISNULL(tch.timecard_type_id, 0) != 5) AS a;
 
-      CREATE INDEX Ix_#tmp_gross_lines_batch_id
-        ON #tmp_gross_lines ( batch_id );
+      CREATE INDEX Ix_#tmp_gross_lineserf_batch_id
+        ON #tmp_gross_lineserf ( batch_id );
 
-      CREATE INDEX Ix_#tmp_gross_lines_pay_type_id
-        ON #tmp_gross_lines ( pay_type_id );
+      CREATE INDEX Ix_#tmp_gross_lineserf_pay_type_id
+        ON #tmp_gross_lineserf ( pay_type_id );
 
-      CREATE INDEX Ix_#tmp_gross_lines_location_id
-        ON #tmp_gross_lines ( location_id );
+      CREATE INDEX Ix_#tmp_gross_lineserf_location_id
+        ON #tmp_gross_lineserf ( location_id );
 
-      CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
-        ON #tmp_gross_lines ( timecard_header_id );
+      CREATE INDEX Ix_#tmp_gross_lineserf_timecard_header_id
+        ON #tmp_gross_lineserf ( timecard_header_id );
 
-      CREATE INDEX Ix_#tmp_gross_lines_pay_sheet_id
-        ON #tmp_gross_lines ( pay_sheet_id );
+      CREATE INDEX Ix_#tmp_gross_lineserf_pay_sheet_id
+        ON #tmp_gross_lineserf ( pay_sheet_id );
 
       CREATE TABLE #taccrual
         (
@@ -256,7 +251,7 @@ AS
            rule_id             INT
         )
 
-      CREATE TABLE #tworking
+      CREATE TABLE #tWorkingerf
         (
            pay_sheet_id             BIGINT,
            timecard_gross_id        BIGINT,
@@ -282,9 +277,9 @@ AS
         );
 
       CREATE INDEX Ix_tworking
-        ON #tworking ( timecard_gross_id, work_start_date, work_end_date, union_number, work_state, earnings_description );
+        ON #tWorkingerf ( timecard_gross_id, work_start_date, work_end_date, union_number, work_state, earnings_description );
 
-      CREATE TABLE #tworkingt
+      CREATE TABLE #tWorkingerft
         (
            table_id                 INT IDENTITY,
            consecutive_group_id     BIGINT,
@@ -313,7 +308,7 @@ AS
         );
 
       CREATE INDEX Ix_tworkingt
-        ON #tworkingt ( timecard_gross_id, prev_work_end_date, work_start_date, work_end_date, union_number, work_state, earnings_description );
+        ON #tWorkingerft ( timecard_gross_id, prev_work_end_date, work_start_date, work_end_date, union_number, work_state, earnings_description );
 
       CREATE TABLE #working_table
         (
@@ -326,7 +321,7 @@ AS
            is_exempt                 BIT
         );
 
-      CREATE TABLE #tworkingcons
+      CREATE TABLE #tWorkingerfcons
         (
            consecutive_group_id     BIGINT,
            pay_sheet_id             BIGINT,
@@ -363,7 +358,7 @@ AS
         );
 
       CREATE INDEX Ix_tworkingcons
-        ON #tworkingcons ( timecard_gross_id, work_start_date, work_end_date, union_number, work_state, earnings_description );
+        ON #tWorkingerfcons ( timecard_gross_id, work_start_date, work_end_date, union_number, work_state, earnings_description );
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
@@ -380,12 +375,12 @@ AS
                    pen_units,
                    rate,
                    earnings_amount
-            FROM   #tworking;
+            FROM   #tWorkingerf;
 
             RETURN;
         END;
 
-      INSERT INTO #tworking
+      INSERT INTO #tWorkingerf
                   (pay_sheet_id,
                    timecard_gross_id,
                    work_start_date,
@@ -434,7 +429,7 @@ AS
                  cl.cost_group_id,
                  tcg.tk1_val AS Pay_card_gross_tk1_val,
                  tcha.is_negative_adjustment
-      FROM       #tmp_gross_lines tcg
+      FROM       #tmp_gross_lineserf tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = Pa_Batch.invoice_id
@@ -476,21 +471,21 @@ AS
                            AND exp_def.is_allow_pay_sep_check IS NULL));
 
       IF EXISTS (SELECT 1
-                 FROM   #tworking
+                 FROM   #tWorkingerf
                  WHERE  client_check_stub_detail = 'dailycc')
         BEGIN
-            UPDATE #tworking
+            UPDATE #tWorkingerf
             SET    tk1_name = 'Event',
                    tk1_val = ccgd.description
-            FROM   #tworking
-                   INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tworking.eor_id
-                                                          AND ISNULL(ccd.tk1_val, '') = ISNULL(#tworking.pay_card_gross_tk1_val, '')
+            FROM   #tWorkingerf
+                   INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tWorkingerf.eor_id
+                                                          AND ISNULL(ccd.tk1_val, '') = ISNULL(#tWorkingerf.pay_card_gross_tk1_val, '')
                                                           AND ccd.is_deleted = 0
-                   INNER JOIN Capspay.Cc_Cost_Group ccg ON ccg.eor_id = #tworking.eor_id
-                                                           AND ccg.cost_group_id = #tworking.cost_group_id
+                   INNER JOIN Capspay.Cc_Cost_Group ccg ON ccg.eor_id = #tWorkingerf.eor_id
+                                                           AND ccg.cost_group_id = #tWorkingerf.cost_group_id
                                                            AND ccg.acct_type = ccd.acct_type
                                                            AND ccg.is_deleted = 0
-                   INNER JOIN Capspay.Cc_Cat_Type cct ON cct.eor_id = #tworking.eor_id
+                   INNER JOIN Capspay.Cc_Cat_Type cct ON cct.eor_id = #tWorkingerf.eor_id
                                                          AND cct.is_deleted = 0
                    INNER JOIN Capspay.Cc_Cost_Group_Detail ccgd ON ccgd.cost_group_id = ccg.cost_group_id
                                                                    AND ccgd.cost_code_id = ccd.cost_code_id
@@ -498,14 +493,14 @@ AS
                                                                    AND ccgd.is_deleted = 0;
         END;
 
-      INSERT INTO #tworkingt
+      INSERT INTO #tWorkingerft
       SELECT NULL,
              LAG(work_end_date)
                OVER (
                  PARTITION BY union_number, work_state, earnings_description, rate, is_negative_adjustment
                  ORDER BY work_start_date, work_end_date, timecard_gross_id ) Prev_work_end_date,
              *
-      FROM   #tworking
+      FROM   #tWorkingerf
       ORDER  BY
         work_start_date,
         work_end_date;
@@ -545,17 +540,17 @@ AS
                      eor_id,
                      cost_group_id,
                      pay_card_gross_tk1_val
-              FROM   #tworkingt) AS Temp1;
+              FROM   #tWorkingerft) AS Temp1;
 
       EXEC Capspay.rp_consecutive_day_grouping;
 
-      UPDATE #tworkingt
+      UPDATE #tWorkingerft
       SET    consecutive_group_id = #working_Table.consecutive_group_calc_id
-      FROM   #tworkingt
-             JOIN #working_table ON #tworkingt.table_id = #working_Table.table_id;
+      FROM   #tWorkingerft
+             JOIN #working_table ON #tWorkingerft.table_id = #working_Table.table_id;
 
       ----------------------------------------------------------
-      INSERT INTO #tworkingcons
+      INSERT INTO #tWorkingerfcons
                   (consecutive_group_id,
                    pay_sheet_id,
                    timecard_gross_id,
@@ -576,7 +571,7 @@ AS
                    eor_id,
                    cost_group_id,
                    pay_card_gross_tk1_val)
-      SELECT     consecutive_group_id,
+      SELECT     t1.consecutive_group_id,
                  t1.pay_sheet_id,
                  timecard_gross_id,
                  t2.work_start_date,
@@ -596,13 +591,15 @@ AS
                  eor_id,
                  cost_group_id,
                  pay_card_gross_tk1_val
-      FROM       #tworkingt t1
+      FROM       #tWorkingerft t1
       INNER JOIN (SELECT pay_sheet_id,
                          MIN(work_start_date) AS work_start_date,
-                         MAX(work_end_date) AS work_end_date
-                  FROM   #tworkingt
+                         MAX(work_end_date) AS work_end_date,
+						 #tWorkingerft.consecutive_group_id
+                  FROM   #tWorkingerft
                   GROUP  BY
-                   pay_sheet_id) AS t2 ON t2.pay_sheet_id = t1.pay_sheet_id
+                   pay_sheet_id,
+				   #tWorkingerft.consecutive_group_id) AS t2 ON t2.pay_sheet_id = t1.pay_sheet_id AND t2.consecutive_group_id = t1.consecutive_group_id
       ORDER      BY
         work_start_date,
         work_end_date;
@@ -642,10 +639,10 @@ AS
                              AND Sickrule.is_show_on_check_stub = 1
                              AND Stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
-                                                      FROM   #tworking)
+                                                      FROM   #tWorkingerf)
                              AND (Stapd.city IN (SELECT DISTINCT
                                                         city
-                                                 FROM   #tworking)
+                                                 FROM   #tWorkingerf)
                                    OR Stapd.city = '')
                   GROUP      BY
                    Sheet.eor_employee_id,
@@ -682,13 +679,13 @@ AS
       IF EXISTS (SELECT 1
                  FROM   #taccrual)
         BEGIN
-            INSERT INTO #tworkingcons
+            INSERT INTO #tWorkingerfcons
                         (is_accrual)
             SELECT 1
             UNION ALL
             SELECT 1;
 
-            INSERT INTO #tworkingcons
+            INSERT INTO #tWorkingerfcons
                         (is_accrual,
                          pay_date)
             SELECT 1,
@@ -697,7 +694,7 @@ AS
             WHERE  pay_sheet_id = @P_Pay_Sheet_Id;
         END;
 
-      INSERT INTO #tworkingcons
+      INSERT INTO #tWorkingerfcons
                   (is_accrual,
                    work_state1,
                    city1,
@@ -725,7 +722,7 @@ AS
                                       AND a1.row_num = a3.row_num - 2
       WHERE           a1.row_num = 1;
 
-      CREATE TABLE #tresults
+      CREATE TABLE #tresultserf
         (
            id                   INT IDENTITY,
            work_start_date      DATE,
@@ -754,78 +751,78 @@ AS
            hours3               DECIMAL(8, 2)
         );
 
-      INSERT INTO #tresults
-      SELECT MIN(work_start_date) AS Work_start_date,
-             MAX(work_end_date) AS Work_end_date,
-             union_number,
-             work_state,
-             sort_order,
-             earnings_description,
-             MAX(tk1_name) AS Tk1_name,
-             MAX(tk1_val) AS Tk1_val,
-             SUM(units) AS Units,
-             SUM(pen_units) AS Pen_units,
-             MAX(rate) AS Rate,
-             is_hide_rate,
-             SUM(earnings_amount) AS Earnings_amount,
-             is_accrual,
-             pay_date,
-             work_state1,
-             city1,
-             hours1,
-             work_state2,
-             city2,
-             hours2,
-             work_state3,
-             city3,
-             hours3
-      FROM   #tWorkingcons
-      GROUP  BY
-        union_number,
-        work_state,
-        sort_order,
-        earnings_description,
-        is_hide_rate,
-        consecutive_group_id,
-        is_accrual,
-        accrual_order,
-        pay_date,
-        work_state1,
-        city1,
-        hours1,
-        work_state2,
-        city2,
-        hours2,
-        work_state3,
-        city3,
-        hours3
-      ORDER  BY
-        is_accrual,
-        accrual_order,
-        work_start_date,
-        is_hide_rate,
-        sort_order,
-        work_state1;
 
-      SET @V_Check_Page = (CASE
-                             WHEN @P_Check_Page IS NULL
-                                   OR @P_Check_Page < 1 THEN
-                               1
-                             ELSE
-                               @P_Check_Page
-                           END);
-      SET @V_Return_Rows = (CASE
-                              WHEN @P_Return_Rows IS NULL THEN
-                                1000
-                              ELSE
-                                @P_Return_Rows
-                            END);
-      SET @V_Offset = ((@V_Check_Page - 1) * @V_Return_Rows);
-      SET @V_Sql = CONCAT('Select * From #tResults Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
+        INSERT INTO #tresultserf
+                    SELECT   MIN(work_start_date) AS Work_start_date ,
+                             MAX(work_end_date) AS Work_end_date ,
+                             union_number ,
+                             work_state ,
+                             sort_order ,
+                             earnings_description ,
+                             MAX(tk1_name) AS Tk1_name ,
+                             MAX(tk1_val) AS Tk1_val ,
+                             SUM(units) AS Units ,
+                             SUM(pen_units) AS Pen_units ,
+                             MAX(rate) AS Rate ,
+                             is_hide_rate ,
+                             SUM(earnings_amount) AS Earnings_amount ,
+                             is_accrual ,
+                             pay_date ,
+                             work_state1 ,
+                             city1 ,
+                             hours1 ,
+                             work_state2 ,
+                             city2 ,
+                             hours2 ,
+                             work_state3 ,
+                             city3 ,
+                             hours3
+                    FROM     #tWorkingerfcons
+                    GROUP BY union_number ,
+                             work_state ,
+                             sort_order ,
+                             earnings_description ,
+                             is_hide_rate ,
+                             consecutive_group_id ,
+                             is_accrual ,
+                             accrual_order ,
+                             pay_date ,
+                             work_state1 ,
+                             city1 ,
+                             hours1 ,
+                             work_state2 ,
+                             city2 ,
+                             hours2 ,
+                             work_state3 ,
+                             city3 ,
+                             hours3
+                    ORDER BY is_accrual ,
+                             accrual_order ,
+                             Work_start_date ,
+                             is_hide_rate ,
+                             sort_order,
+							 work_state1;
 
-      --Print(@V_Sql)
-      EXEC sp_executesql
-        @Statement = @V_Sql;
+        SET @V_Check_Page = ( CASE WHEN @P_Check_Page IS NULL
+                                        OR @P_Check_Page < 1 THEN 1
+                                   ELSE @P_Check_Page
+                              END
+                            );
+        SET @V_Return_Rows = ( CASE WHEN @P_Return_Rows IS NULL THEN 1000
+                                    ELSE @P_Return_Rows
+                               END
+                             );
+        SET @V_Offset = (( @V_Check_Page - 1 ) * @V_Return_Rows );
+        SET @V_Sql = CONCAT(
+                               'Select * From #tresultserf Order By id OFFSET ' ,
+                               @V_Offset ,
+                               ' ROWS FETCH NEXT ' ,
+                               @V_Return_Rows ,
+                               ' ROWS ONLY'
+                           );
+
+        --Print(@V_Sql)
+        EXEC sp_executesql @Statement = @V_Sql;
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
@@ -838,17 +835,17 @@ AS
       IF OBJECT_ID('tempdb..#tAccrual3') IS NOT NULL
         DROP TABLE #taccrual3
 
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking;
+      IF OBJECT_ID('tempdb..#tWorkingerf') IS NOT NULL
+        DROP TABLE #tWorkingerf;
 
-      IF OBJECT_ID('tempdb..#tWorkingt') IS NOT NULL
-        DROP TABLE #tworkingt;
+      IF OBJECT_ID('tempdb..#tWorkingerft') IS NOT NULL
+        DROP TABLE #tWorkingerft;
 
       IF OBJECT_ID('tempdb..#working_table') IS NOT NULL
         DROP TABLE #working_table;
 
-      IF OBJECT_ID('tempdb..#tWorkingCons') IS NOT NULL
-        DROP TABLE #tworkingcons;
+      IF OBJECT_ID('tempdb..#tWorkingerfCons') IS NOT NULL
+        DROP TABLE #tWorkingerfcons;
   ----------------------------------------------------------------------------------------------------
   END;
 
