@@ -58,7 +58,7 @@ AS
         INTO     #tmp_int_data
         FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data t1
                  LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule t3 ON t1.Client_Id = t3.Client_Id
-                                                                       AND t3.Is_Deleted = 0
+                                                                       AND t3.Is_Deleted = 0 AND t3.Is_Active=1
                  LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual t4 ON t4.Client_Id = t1.Client_Id
                                                                            AND t4.Eor_Employee_Id = t1.Eor_Employee_Id
                  LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data t2 ON t1.Client_Id = t2.Client_Id
@@ -161,8 +161,8 @@ AS
                                                                                   DECIMAL(18, 6) ,
                                                                                   empDetail.partialHours
                                                                               ) AS partialHours ,
-                                                                       sick.Accrual_Rate ,
-                                                                       sick.Accrual_Min_Hours ,
+                    ISNULL(clsick.accrual_rate, sick.accrual_rate) AS accrual_rate,
+                    ISNULL(clsick.accrual_min_hours, sick.accrual_min_hours) AS accrual_min_hours,
                                                                        CONVERT(
                                                                                   DECIMAL(18, 6) ,
                                                                                   empDetail.totalSickTimeAvailable
@@ -171,7 +171,7 @@ AS
                                                                                   DECIMAL(18, 6) ,
                                                                                   empDetail.prevYearSickTimeAvailable
                                                                               ) AS prevYearSickTimeAvailable ,
-                                                                       empDetail.clientmax_accrual_per_year ,
+                                                                       COALESCE(empSick.max_accrual_per_year, clsick.max_accrual_per_year, sick.max_accrual_per_year) AS max_accrual_per_year,
                                                                        sick.Max_Accrual_Per_Year ,
                                                                        sick.Rule_Id ,
                                                                        empDetail.eorEmployeeId ,
@@ -182,10 +182,25 @@ AS
                                                                                   DECIMAL(18, 6) ,
                                                                                   empDetail.empTotalWorkedHrs
                                                                               ) AS empTotalWorkedHrs ,
-                                                                       empDetail.currentWorkDays AS currentWorkDays
+                                                                       empDetail.currentWorkDays AS currentWorkDays,
+ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire,
+                    ISNULL(clsick.rehired_days, sick.rehired_days) AS rehired_days,
+                    ISNULL(clsick.employee_min_work_hours, sick.employee_min_work_hours) AS employee_min_work_hours,
+                    ISNULL(clsick.employee_min_work_days, sick.employee_min_work_days) AS employee_min_work_days,
+                    ISNULL(clsick.wait_period_days, sick.wait_period_days) AS wait_period_days,
+                    COALESCE(empSick.front_load_hours, clsick.front_load_all_employees, 0) AS Front_Load_Hours
         INTO                                                           #tmp_sick_time_details
         FROM                                                           CapsPay.Sick_Time_Accrual_Rule sick
-                                                                       JOIN #tmp_emp_weekly_work_details empDetail ON empDetail.workState = sick.State
+                                                                       JOIN #tmp_emp_weekly_work_details empDetail ON empDetail.workState = sick.State AND sick.Is_Deleted=0 AND sick.Is_Active=1
+          LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule clsick ON clsick.client_id = empDetail.clientid
+                                                                    AND clsick.sick_time_rule_id = sick.rule_id
+                                                                    AND clsick.is_active = 1
+                                                                    AND clsick.is_deleted = 0
+          LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual empSick ON empSick.eor_employee_id = empDetail.eoremployeeid
+                                                                         AND empSick.client_id = empDetail.clientid
+                                                                         AND sick.rule_id = empSick.sick_time_rule_id
+                                                                         AND empSick.is_apply_sick_time = 1
+                                                                         AND empSick.is_deleted = 0
         WHERE                                                          empDetail.workState = sick.State
                                                                        AND empDetail.city = sick.city
                                                                        AND sick.Is_Deleted = 0
@@ -225,9 +240,10 @@ AS
         FROM     #tmp_sick_time_details t1
         GROUP BY t1.eorEmployeeId ,
                  t1.clientId ,
-                 t1.clientmax_accrual_per_year ,
+                 IIF(t1.clientmax_accrual_per_year > 0 ,
+                     t1.clientmax_accrual_per_year,
+                     t1.Max_Accrual_Per_Year),
                  t1.Rule_Id ,
-                 t1.Max_Accrual_Per_Year ,
                  t1.workState ,
                  t1.city;
 
@@ -255,7 +271,7 @@ AS
                CONVERT(DECIMAL(18, 6), empDetail.sickTimeAppliedHours) AS currentSickTimeTaken
         INTO   #tmp_sick_details
         FROM   CapsPay.Sick_Time_Accrual_Rule sick
-               JOIN #tmp_emp_weekly_work_details empDetail ON empDetail.workState = sick.State
+               JOIN #tmp_emp_weekly_work_details empDetail ON empDetail.workState = sick.State AND sick.Is_Deleted=0 AND sick.Is_Active=1
                LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.Rule_Id
                                                                            AND empDetail.eorEmployeeId = pData.Eor_Employee_Id
                                                                            AND empDetail.clientId = pData.Client_Id
@@ -302,28 +318,25 @@ AS
                  sick.city;
 
         SELECT aggr.employeeaccrualid ,
-               eorEmployeeId ,
-               clientId ,
+               aggr.eorEmployeeId ,
+               aggr.clientId ,
                aggr.Rule_Id ,
-               workState ,
+               aggr.workState ,
                aggr.City ,
-               /*CASE WHEN (   rle.Is_Carry_On_Rehire = 1
-                             AND DATEDIFF(
-                                             DAY ,
-                                             aggr.prevWorkedDate,
-                                             ISNULL(
-                                                       rgp.first_start_date ,
-                                                       lastWorkedDate
-                                                   )
-                                         ) > rle.Rehired_Days
-                         ) THEN
-                        CAST(aggr.empTotalWorkedHrs AS DECIMAL(10, 2))
-                    ELSE totalWorkedHours
-               END AS totalworkedhours ,*/
-               totalWorkedHours ,
+                     CASE
+                       WHEN (sickRule.is_carry_on_rehire = 1
+                             AND DATEDIFF(DAY, aggr.prevworkeddate, aggr.lastworkeddate) > sickRule.rehired_days) THEN
+                         CAST(aggr.emptotalworkedhrs AS DECIMAL(10, 2))
+                       ELSE
+                         aggr.totalworkedhours
+                     END AS totalworkedhours,
                CONVERT(
                           DECIMAL(18, 6) ,
-                          CASE WHEN maxreachedemp.Total_Sick_Time_Availble
+                          CASE 
+						  WHEN sickRule.front_load_hours > 0 THEN
+                         sickRule.front_load_hours
+						  
+						  WHEN maxreachedemp.Total_Sick_Time_Availble
                                     + IIF(
                                           maxreachedemp.prev_year_sick_time_available < 0 ,
                                           0 ,
@@ -363,100 +376,94 @@ AS
                                    END
                           END
                       ) AS totalsicktimeavailable ,
-               CASE WHEN (   rle.Is_Carry_On_Rehire = 1
+               CASE WHEN (   sickRule.Is_Carry_On_Rehire = 1
                              AND DATEDIFF(
                                              DAY ,
                                              aggr.prevWorkedDate,
                                              ISNULL(
                                                        rgp.first_start_date ,
-                                                       lastWorkedDate
+                                                       aggr.lastWorkedDate
                                                    )
-                                         ) > rle.Rehired_Days
-                         ) THEN currentWorkDays
-                    ELSE employeeWorkDays
+                                         ) > sickRule.Rehired_Days
+                         ) THEN aggr.currentWorkDays
+                    ELSE aggr.employeeWorkDays
                END AS employeeworkdays ,
-               lastWorkedDate ,
-               lastPaidDate ,
+               aggr.lastWorkedDate ,
+               aggr.lastPaidDate ,
                CONVERT(
                           DECIMAL(18, 6) ,
-                          CASE WHEN ( rle.Is_Carry_On_Rehire = 1
+                          CASE WHEN ( sickRule.Is_Carry_On_Rehire = 1
                                       AND DATEDIFF(
                                                      DAY ,
                                                      aggr.prevWorkedDate,
                                                      ISNULL(
                                                                rgp.first_start_date ,
-                                                               lastWorkedDate
+                                                               aggr.lastWorkedDate
                                                            )
-                                                 ) > rle.Rehired_Days
+                                                 ) > sickRule.Rehired_Days
                                     ) THEN currentSickTimeTaken
                                ELSE totalSickTimeTaken
                           END
                       ) AS totalsicktimetaken ,
-               rle.Max_Accrual_Per_Year ,
+               sickRule.Max_Accrual_Per_Year ,
                currentTotal ,
                CONVERT(
                           DECIMAL(18, 6) ,
-                          CASE WHEN ( rle.Is_Carry_On_Rehire = 1
+                          CASE WHEN ( sickRule.Is_Carry_On_Rehire = 1
                                       AND DATEDIFF(
                                                      DAY ,
                                                      aggr.prevWorkedDate,
                                                      ISNULL(
                                                                rgp.first_start_date ,
-                                                               lastWorkedDate
+                                                               aggr.lastWorkedDate
                                                            )
-                                                 ) > rle.Rehired_Days
+                                                 ) > sickRule.Rehired_Days
                                     ) THEN 0
                                ELSE aggr.prevyearsicktimeavailable
                           END
                       ) AS prevyearsicktimeavailable ,
-               CASE WHEN (   (   totalWorkedHours + prevHours < rle.Employee_Min_Work_Hours -- min work hours
-                                 OR aggr.employeeWorkDays < rle.Employee_Min_Work_Days -- min work Days
-                                 OR DATEDIFF(DAY, firstWorkedDate, GETDATE()) < rle.Wait_Period_Days --Wait period
+               CASE WHEN (   (   aggr.totalWorkedHours + aggr.prevHours < sickRule.Employee_Min_Work_Hours -- min work hours
+                                 OR aggr.employeeWorkDays < sickRule.Employee_Min_Work_Days -- min work Days
+                                 OR DATEDIFF(DAY, aggr.firstWorkedDate, GETDATE()) < sickRule.Wait_Period_Days --Wait period
                              )
-                             AND prevIs_Eligible = 0
+                             AND aggr.prevIs_Eligible = 0
                          )
-                         OR (   ( rle.Is_Carry_On_Rehire = 1 )
+                         OR (   ( sickRule.Is_Carry_On_Rehire = 1 )
                                 AND DATEDIFF(
                                                 DAY ,
                                                 aggr.lastWorkedDate,
                                                 GETDATE()
-                                            ) > rle.Rehired_Days
+                                            ) > sickRule.Rehired_Days
                                 AND aggr.prevIs_Eligible = 1
                             ) THEN -- Rehire days
 
                         0
                     ELSE 1
                END AS isEligible ,
-               --aggr.totalWorkedHours % rle.Accrual_Min_Hours AS partialHours ,
-
-               /*CASE WHEN maxreachedemp.Total_Sick_Time_Availble
-                                                                    + maxreachedemp.prev_year_sick_time_available >= maxreachedemp.Max_Accrual_Per_Year THEN
-																	0
-																	ELSE
-			   CASE WHEN aggr.totalWorkedHours < rle.Accrual_Min_Hours THEN
-                        aggr.totalWorkedHours
-                    ELSE 0
-               END END AS partialHours ,*/
                0 AS partialHours ,
-               CASE WHEN (   rle.Is_Carry_On_Rehire = 1
+               CASE WHEN (   sickRule.Is_Carry_On_Rehire = 1
                              AND DATEDIFF(
                                              DAY ,
                                              aggr.prevWorkedDate,
                                              ISNULL(
                                                        rgp.first_start_date ,
-                                                       lastWorkedDate
+                                                       aggr.lastWorkedDate
                                                    )
-                                         ) > rle.Rehired_Days
+                                         ) > sickRule.Rehired_Days
                          ) THEN 1
                     ELSE 0
                END AS isRehire
         INTO   #tmp_final_data
         FROM   #tmp_aagrt aggr
                JOIN CapsPay.Sick_Time_Accrual_Rule rle ON rle.Rule_Id = aggr.Rule_Id
-                                                          AND rle.Is_Deleted = 0
+                                                          AND rle.Is_Deleted = 0 AND rle.Is_Deleted=0 AND rle.Is_Active=1
                LEFT JOIN #tmp_for_rehiregapcheck rgp ON aggr.eorEmployeeId = rgp.Eor_Employee_Id
                                                         AND rgp.Client_Id = aggr.clientId
 														AND aggr.Rule_Id=rgp.Rule_Id
+          INNER JOIN #tmp_sick_time_details sickRule ON sickRule.clientid = aggr.clientid
+                                                        AND sickRule.eoremployeeid = aggr.eoremployeeid
+                                                        AND sickRule.workstate = aggr.workstate
+                                                        AND sickRule.city = aggr.city
                LEFT JOIN (   SELECT DISTINCT sp.Client_Id ,
                                     sp.Eor_Employee_Id ,
                                     sp.rule_id ,
@@ -482,7 +489,7 @@ AS
                                                       sph.Eor_Employee_Id ,
                                                       sph.rule_id
                                          ) AS a ON a.Processeed_History_Id = sp.Processeed_History_Id
-                                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id
+                                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
                          ) AS maxreachedemp ON maxreachedemp.Client_Id = aggr.clientId
                                                AND maxreachedemp.Eor_Employee_Id = aggr.eorEmployeeId
                                                AND maxreachedemp.rule_id = aggr.Rule_Id;
@@ -551,7 +558,7 @@ AS
         FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
                JOIN #tmp_final_data calcData ON procData.Employee_Accrual_Id = calcData.employeeaccrualid
                                                 AND calcData.employeeaccrualid IS NOT NULL
-               LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = calcData.rule_id
+               LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = calcData.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
         WHERE  procData.is_deleted = 0
                AND YEAR(calcData.lastWorkedDate) = (   SELECT CASE WHEN iteration = 1
                                                                         AND prev_data = 1 THEN
@@ -649,7 +656,7 @@ AS
                            @V_Week_number ,
                            1
                     FROM   #tmp_final_data sickRule
-                           LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickRule.Rule_Id
+                           LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickRule.Rule_Id AND sr.Is_Deleted=0 AND sr.Is_Active=1
                     WHERE  sickRule.employeeaccrualid IS NULL;
 
         SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
