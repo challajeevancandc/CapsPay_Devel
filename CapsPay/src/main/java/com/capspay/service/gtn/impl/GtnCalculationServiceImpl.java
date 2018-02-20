@@ -828,7 +828,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				int isOptOut = 0;
 				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxTypeId());
 
-				if (billingTax.getIsHeadTax() == 1 && billingTax.getWageBaseByWeekly().compareTo(BigDecimal.ZERO) !=0) {
+				if (billingTax.getIsHeadTax() == 1) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
 					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId());
 					if (validtaxAmount == null) {
