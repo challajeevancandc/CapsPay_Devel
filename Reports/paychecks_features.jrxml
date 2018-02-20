@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.996500000000009"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="933"/>
+	<property name="ireport.y" value="1134"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -173,6 +173,7 @@
 	<field name="is_features" class="java.lang.Boolean"/>
 	<field name="is_paperless" class="java.lang.Boolean"/>
 	<field name="controlling_employer_address" class="java.lang.String"/>
+	<field name="is_lastpage" class="java.lang.Boolean"/>
 	<variable name="pay_to" class="java.lang.String">
 		<variableExpression><![CDATA[$F{employee_name} + "\n"
 + ( ($F{is_pay_to_agent}==1) ? ($F{agent_name} + "\n") : "" )
@@ -1222,24 +1223,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{office_memo_line}]]></textFieldExpression>
 			</textField>
-			<staticText>
-				<reportElement uuid="c3c984e9-2262-483d-aa1a-061a5fa25867" key="nonCNBVersion" x="4" y="133" width="44" height="55">
-					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) && !$F{is_paperless}]]></printWhenExpression>
-				</reportElement>
-				<box>
-					<pen lineWidth="0.0"/>
-					<topPen lineWidth="0.0"/>
-					<leftPen lineWidth="0.0"/>
-					<bottomPen lineWidth="0.0"/>
-					<rightPen lineWidth="0.0"/>
-				</box>
-				<textElement verticalAlignment="Top">
-					<font size="7" isBold="false"/>
-				</textElement>
-				<text><![CDATA[TO THE
-ORDER
-OF]]></text>
-			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="8b9f92bf-b9a6-4e5e-a4e9-291d8abe63ce" key="CNBVersion" x="48" y="125" width="512" height="16">
 					<printWhenExpression><![CDATA[$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
@@ -1249,6 +1232,43 @@ OF]]></text>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{pay_to_CNB_name}]]></textFieldExpression>
 			</textField>
+			<line>
+				<reportElement uuid="b1c28a8a-efb1-4349-8b53-831562b927d3" x="10" y="139" width="18" height="1"/>
+				<graphicElement>
+					<pen lineWidth="1.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="8f37c677-03f4-4037-a776-64f3835609e7" x="10" y="146" width="18" height="1">
+					<printWhenExpression><![CDATA[$F{is_lastpage}]]></printWhenExpression>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="1.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="5c2279c7-ac2d-4308-8b64-4fffbe374035" x="10" y="162" width="18" height="1">
+					<printWhenExpression><![CDATA[$F{is_lastpage}]]></printWhenExpression>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="1.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="6b2bd31c-bb4a-4b77-8dfb-ec74e1c3e379" x="10" y="169" width="18" height="1"/>
+				<graphicElement>
+					<pen lineWidth="1.5"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="eb30772a-bc50-45a0-a946-8bae0383f186" x="48" y="114" width="89" height="11">
+					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[TO THE ORDER OF]]></text>
+			</staticText>
 		</band>
 		<band height="9"/>
 		<band height="13">
