@@ -71,6 +71,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.parentViewController.onEmployeeSelect(selectedRecord);
 			} else if (me.parentViewController.type == 'crewtimecard-viewctrl') { // Crew timecard
 				me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
+			} else if (me.parentViewController.type == 'onedaysagtimecard-viewctrl') { // 1DSAG timecard
+				me.parentViewController.getSagTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
 			} else if (me.parentViewController.type == 'inquiry-employeecheck-viewctrl') { // Employee Check - Inquiry
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.getEmployeeCheckList();
@@ -183,10 +185,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 			params.searchBy = ssn;
 			if (!Helper.isClientUser()) {
 				me.getEorEmployeeList(params);
+			} else if (me.parentViewController.type == 'onedaysagtimecard-viewctrl') {
+				me.getEorEmployeeList(params);
 			} else {
 				me.parentViewController.getExternalEorEmployee(ssn, me.getView());
 			}
-
 		} else if (searchType == "AlternateEmployeeID") {
 			var alternateEmployeeID = me.lookupReference('txtEmployee').getValue();
 			params.searchBy = alternateEmployeeID;
@@ -268,6 +271,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 							}
 						} else if (me.parentViewController.type == 'crewtimecard-viewctrl') { // Crew timecard
 							me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
+						} else if (me.parentViewController.type == 'onedaysagtimecard-viewctrl') { // 1DSAG timecard
+							me.parentViewController.getSagTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
 						} else if (me.parentViewController.type == 'client-clientemployeesicktimeaccrual-viewctrl') { // Client Employee Sick Time
 							me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 							me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
