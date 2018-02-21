@@ -34,15 +34,16 @@ AS
       IF OBJECT_ID('tempdb..#tmp_sick_data') IS NOT NULL
         DROP TABLE #tmp_sick_data
 
-	  -- To check Batch is in Open or not
-	  INSERT INTO @V_Error_Msg
+      -- To check Batch is in Open or not
+      INSERT INTO @V_Error_Msg
       SELECT error_msg,
              0
       FROM   (SELECT 'isApproved - Batch is already Approved' AS Error_msg
               FROM   Capspay.Pa_Batch
               WHERE  batch_id = @P_Batch_Id
                      AND is_deleted = 0
-                     AND batch_status NOT IN ('Open', 'Submitted', 'InReview')) AS a 
+                     AND batch_status NOT IN ('Open', 'Submitted', 'InReview')) AS a
+
       IF EXISTS(SELECT 1
                 FROM   @V_Error_Msg
                 WHERE  iswarning = 0)
@@ -64,6 +65,22 @@ AS
       WHERE  tch.batch_id = @P_Batch_Id
              AND tcg.client_prod_job_num_id IS NULL
              AND pb.client_prod_job_num_id IS NOT NULL;
+
+      -- To update pay type sick time accrual
+      UPDATE tcg
+      SET    tcg.Is_Pay_Type_Sick_Time_Accrual = pt.is_sicktime_accrual,
+             tcg.is_worked_hours = pt.is_worked_hours
+      FROM   CapsPay.Tc_Timecard_Gross tcg
+             INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                          AND tch.is_deleted = 0
+             INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type = IIF(tcg.pay_type IS NULL
+                                                                     OR tcg.pay_type = '', '---', tcg.pay_type)
+                                                  AND pt.is_deleted = 0
+             JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                         AND pb.is_deleted = 0
+      WHERE  pb.batch_type IN ('Adjustment', 'Reissue-Checks', 'Accr-Payout')
+             AND pb.batch_id = @P_Batch_Id
+             AND tcg.is_deleted = 0;
 
       SELECT     @V_Eor_Id = cl.eor_id
       FROM       Capspay.Cl_Client cl WITH (NOLOCK)
@@ -739,15 +756,16 @@ AS
                                              AND ISNULL(sc.hourly_scale_rate, 0) > (CASE
                                                                                       WHEN tch.timecard_type_id = 1 THEN
                                                                                         COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
-                                                                                        IIF(tcg.hourly_pay_rate = 0, tcg.G_Calc_Pay_Rate, tcg.hourly_pay_rate),
-                                                                                        IIF(tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)
+                                                                                        IIF(tcg.hourly_pay_rate = 0, tcg.g_calc_pay_rate, tcg.hourly_pay_rate),
+                                                                                        IIF(
+                                                                                        tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate),
+                                                                                        0
+                                                                                        )
                                                                                       ELSE
                                                                                         COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
                                                                                         IIF(tcg.hourly_pay_rate = 0, NULL, tcg.hourly_pay_rate),
                                                                                         IIF(tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)
-                                                                                    END)
-                                            
-                                            )
+                                                                                    END))
                                              OR (ISNULL(tcd.g_work_zone, '') = 'Distant'
                                                  AND ISNULL(sc.distant_hourly_scale_rate, 0) > COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
                                                                                                IIF(tcg.hourly_pay_rate = 0, tcg.hourly_scale_rate, tcg.hourly_pay_rate), IIF(

@@ -20,7 +20,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header_Adjustment]
 [Created_By] [int] NULL,
 [Created_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Updated_On] [datetime] NULL
+[Updated_On] [datetime] NULL,
+[Is_Pension_Adjustment] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__Is_Pe__6467A264] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header_Adjustment] ADD CONSTRAINT [PK_Tc_Timecard_Header_Adjustment] PRIMARY KEY CLUSTERED  ([Timecard_Header_Adjustment_Id]) ON [PRIMARY]

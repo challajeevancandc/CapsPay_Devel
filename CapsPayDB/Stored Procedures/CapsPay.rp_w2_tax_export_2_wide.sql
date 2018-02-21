@@ -13,58 +13,13 @@ CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50)
                                                       @P_User_Id     VARCHAR(50) = 707,
                                                       @P_Is_Reissued VARCHAR(10) = '1',
                                                       @P_Is_Static   VARCHAR(10) = '0'
-													  -- ,@P_W2_Type  VARCHAR(10) = '0'
+--													  , @P_W2_Type  VARCHAR(10) = '0'
 													)
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-	  DECLARE @P_W2_Type  VARCHAR(10) = '0'
-/*
-000 federal state local
-001 local
-010 state 
-011 state local
-100 federal
-101 federal local
-110 federal state 
-111 federal state local
 
-@P_W2_Type = 0 -- include federal, state, local
-@P_W2_Type = 1 -- include federal, state
-@P_W2_Type = 2 -- include federal
-
-DECLARE @RC int
-DECLARE @P_Eor_Id varchar(50) = '1'
-DECLARE @P_Client_Id varchar(50) 
-DECLARE @P_Project_Id varchar(50) 
-
-DECLARE @P_Ssn_From varchar(12) = '001339669'
-DECLARE @P_Ssn_To varchar(12) = '001408103'
-
-DECLARE @P_Year char(4) = '2017'
-DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
-DECLARE @P_User_Id varchar(50)  = '707'
-DECLARE @P_Is_Reissued varchar(10) = '1'
-DECLARE @P_Is_Static varchar(10) = '0'
-DECLARE @P_W2_Type varchar(10) = '0'
-
-EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide] 
-   @P_Eor_Id
-  ,@P_Client_Id
-  ,@P_Project_Id
-  ,@P_Ssn_From
-  ,@P_Ssn_To
-  ,@P_Year
-  ,@P_Rpt_Fmt
-  ,@P_User_Id
-  ,@P_Is_Reissued
-  ,@P_Is_Static
-
-  select * from capspay.eo_eor_employee_master where ssn = '003846605'
-  select * from capspay.eo_eor_employee where eor_employee_master_id = 1796592
-  select * from capspay.eo_eor_employee_address where eor_employee_id = 1480916 and is_deleted = 0
-	  */
       DECLARE
         @Ppaydate_From DATETIME = '2017-01-01 00:00:00',
         @Ppaydate_To   DATETIME = '2017-12-31 23:59:59';
@@ -361,115 +316,12 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
-			  /*
-			  and emp_master.ssn in (
-			  '007680473',
-			  '036564401',
-			   '056605324',
-				'171748952',
-				'270809843',
-				'091680643')
-				*/
-
-/*'007680473',
-'041380120',
-'056605324',
-'057618662',
-'065623415',
-'148664406',
-'171748952',
-'192728156',
-'211662168',
-'265735396',
-'291445708',
-'416135856',
-'499806448',
-'556450710',
-'568554998',
-'595423193',
-'597146427',
-'598094572',
-'605404677',
-'617285008',
-'709133371',
-'002683713',
-'002727555',
-'012522961',
-'016603849',
-'032988748',
-'091680643',
-'119903613',
-'123769779',
-'148571308',
-'162419783',
-'202545839',
-'208680773',
-'239089522',
-'364622069',
-'405271375',
-'406294081',
-'412451394',
-'430693038',
-'510886525',
-'520941987',
-'541061378',
-'548858117',
-'550419928',
-'556495960',
-'556951879',
-'558750269',
-'558975132',
-'559657440',
-'561151143',
-'561892288',
-'564510697',
-'567495746',
-'589464544',
-'594625012',
-'625099190',
-'823600892',
-'857218173',
-'999990004',
-'999990056',
-'505587265',
-'313688736',
-'568875689',
-'102546276',
-'463153045',
-'286546385',
-'250611217',
-'512982272',
-'570472891',
-'547436940',
-'136948322',
-'570337342',
-'385174015',
-'157889290',
-'556751349',
-'270809843',
-'225634574',
-'036564401')
-*/
 				 GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
         ee.eor_employee_id,
         emp_master.ssn,
         YEAR(ps.pay_date);
-
-		select DISTINCT ideor_employee
-		into #tmp_filter_ee
-		from #tmp_all_keys k
-		JOIN capspay.Eo_Eor_Employee_Address a
-			on k.ideor_employee = a.Eor_Employee_Id
-			and a.Addr_Type = 'P'
-			AND a.is_deleted = 0
-			AND a.is_latest = 1
-			AND a.State in ('CA', 'OR')
-
-	    -- DELETE FROM #tmp_all_keys WHERE ideor_employee NOT in (SELECT ideor_employee FROM #tmp_filter_ee)
-
-
 
 
       SELECT DISTINCT
@@ -1173,38 +1025,6 @@ join capspay.pr_tax_type tt (NOLOCK)
 				AND tax.ps_eor_tax_id NOT IN (SELECT ps_eor_tax_id FROM #la_sit_tax_id)
 				AND ISNULL(tax.state, '') NOT IN ('AK', 'FL', 'NV', 'NH','SD', 'TN', 'TX', 'WA', 'WY')
 
-			/* 2018-01-18 */
-			DELETE FROM #tmp_ee_taxes_raw WHERE state IN ('PR', 'VI');
-
-			IF (ISNULL(@P_W2_TYPE, ' ') = '1')
-			BEGIN
-			    DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_local, 0) = 1)
-				DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_state, 0) = 1)
-			END
-			IF (ISNULL(@P_W2_TYPE, ' ') = '2')
-			BEGIN
-			    DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_local, 0) = 1)
-				DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_fed, 0) = 1)
-			END
-  		    IF (ISNULL(@P_W2_Type, ' ') = '3')
-			BEGIN
-			 	DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_local, 0) = 1)
-			END
-			IF (ISNULL(@P_W2_TYPE, ' ') = '4')
-			BEGIN
-			    DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_state, 0) = 1)
-				DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_fed, 0) = 1)
-			END
-			IF (ISNULL(@P_W2_TYPE, ' ') = '5')
-			BEGIN
-			    DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_state, 0) = 1)
-			END
-			IF (ISNULL(@P_W2_TYPE, ' ') = '6')
-			BEGIN
-			    DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_fed, 0) = 1)
-			END
-
-
             SELECT     eor_employee_id AS ideor_employee,
                        ssn,
                        YEAR(pay_date) AS tax_year,
@@ -1888,6 +1708,8 @@ join capspay.pr_tax_type tt (NOLOCK)
               mastertax_code,
               tax_description;
 
+	        
+
             SELECT ideor_employee,
                    ssn,
                    deduction_class_description,
@@ -1938,7 +1760,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                     WHERE  amount IS NOT NULL
                            AND ISNUMERIC(w2_code) = 0
                            -- AND CONVERT(CHAR(4), YEAR(pay_date)) = @P_Year
-						   AND pay_date BETWEEN @Ppaydate_From AND @Ppaydate_To
+						   AND pay_date BETWEEN @Ppaydate_From AND @Ppaydate_To															 
                     GROUP  BY
                       ideor_employee,
                       ssn,
@@ -2742,6 +2564,7 @@ join capspay.pr_tax_type tt (NOLOCK)
                    JOIN #any_work_dates ON #tmp_W2_Final.ideor_employee = #any_Work_Dates.ideor_employee;
 
 
+
 -- 2017 limits:  $127,200.00 and 7886.40
 			UPDATE #tmp_w2_final SET box3 = 127200.00 WHERE (box3 between 127100 and 127300) and (box4 BETWEEN 7885.40 AND 7887.40) ;
 
@@ -2811,6 +2634,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			*/
 /* puerto rico */
 		    -- DELETE FROM #tmp_w2_final WHERE ISNULL(ee_state, '') != 'PR';
+															 
 
             SELECT ideor,
                    ideor_employee,
@@ -2964,6 +2788,8 @@ join capspay.pr_tax_type tt (NOLOCK)
 					)
 					*/
             ORDER  BY
+			  w2.box19_1,
+			  w2.box19_2,
               w2.ssn,
               w2.ideor_employee,
               w2.ee_record_number;

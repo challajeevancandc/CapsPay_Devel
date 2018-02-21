@@ -97,7 +97,7 @@ AS
            lastname            VARCHAR(200),
            firstname           VARCHAR(200),
            ssn                 VARCHAR(10),
-           alternateemployeeid VARCHAR(10),
+           alternateemployeeid VARCHAR(50),
            employeetype        VARCHAR(15),
            [state]             VARCHAR(2),
            phone               VARCHAR(20),

@@ -1,9 +1,9 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE PROCEDURE [capspay].[usp_TCA_Hierarchy_add_update]
+SET ANSI_NULLS ON
+GO
+-- select * from capspay.aa_tca_hierarchy
+CREATE PROCEDURE [CapsPay].[usp_TCA_Hierarchy_add_update]
 (	
 			@CC_ProdCo [bigint],
 			@Production_Company_Name [varchar](100),
@@ -67,10 +67,8 @@ BEGIN
 				END
 END
 
-Go
+GO
 
 GRANT EXECUTE ON [capspay].[usp_TCA_Hierarchy_add_update] TO [db_executor]
 
 Go 
-
-

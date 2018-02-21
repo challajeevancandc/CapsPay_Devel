@@ -24,11 +24,11 @@ AS
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking
+      IF OBJECT_ID('tempdb..#tworkingded') IS NOT NULL
+        DROP TABLE #tworkingded
 
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tresult
+      IF OBJECT_ID('tempdb..#tresultded') IS NOT NULL
+        DROP TABLE #tresultded
 
       ----------------------------------------------------------------------------------------------------
       SET @V_Pay_Sheet_Id_Reprint =(SELECT TOP(1) Pay_sheet_id
@@ -36,7 +36,7 @@ AS
                                     WHERE  Ps.Pay_sheet_reprint_id = @P_Pay_Sheet_Id
                                            AND Ps.Is_deleted = 0)
 
-      CREATE TABLE #tworking
+      CREATE TABLE #tworkingded
         (
            Sort_order               DECIMAL(5, 2),
            Pay_sheet_id             BIGINT,
@@ -46,7 +46,7 @@ AS
            Is_ytd                   SMALLINT
         )
 
-      CREATE TABLE #tresult
+      CREATE TABLE #tresultded
         (
            Sort_order               DECIMAL(5, 2),
            Pay_sheet_id             BIGINT,
@@ -65,13 +65,13 @@ AS
                    Deduction_description,
                    Current_deduction_amount,
                    Ytd_deduction_amount
-            FROM   #tresult
+            FROM   #tresultded
 
             RETURN
         END
 
       -- TAXES
-      INSERT INTO #tworking
+      INSERT INTO #tworkingded
                   (Sort_order,
                    Pay_sheet_id,
                    Deduction_description,
@@ -178,7 +178,7 @@ AS
                        OR @P_Void_Status = isnull(Tax.Is_void_check, 0))                
 
       -- DEDUCTIONS
-      INSERT INTO #tworking
+      INSERT INTO #tworkingded
                   (Sort_order,
                    Pay_sheet_id,
                    Deduction_description,
@@ -259,7 +259,7 @@ AS
                        OR @P_Void_Status = isnull(Ded.Is_void_check, 0))
 
       -- GARNISHMENT
-      INSERT INTO #tworking
+      INSERT INTO #tworkingded
                   (Sort_order,
                    Pay_sheet_id,
                    Deduction_description,
@@ -338,7 +338,7 @@ AS
                             OR @P_Void_Status = isnull(Ded.Is_void_check, 0))
 
       -- TRUST FUND
-      INSERT INTO #tworking
+      INSERT INTO #tworkingded
                   (Sort_order,
                    Pay_sheet_id,
                    Deduction_description,
@@ -420,7 +420,7 @@ AS
                  AND (@P_Void_Status IS NULL
                        OR @P_Void_Status = isnull(Ded.Is_void_check, 0))
 
-      INSERT INTO #tresult
+      INSERT INTO #tresultded
                   (Sort_order,
                    Pay_sheet_id,
                    Deduction_description,
@@ -433,10 +433,10 @@ AS
              SUM(COALESCE(Current_deduction_amount, 0)) Current_deduction_amount,
              Ytd_deduction_amount,
              Is_ytd
-      FROM   #tworking
+      FROM   #tworkingded
       WHERE  ((isnull(@P_Display_Deductions, 1) = 1)
                OR (isnull(@P_Display_Deductions, 1) = 0
-                   AND isnull(#tworking.Current_deduction_amount, 0) <> 0))
+                   AND isnull(#tworkingded.Current_deduction_amount, 0) <> 0))
              AND (COALESCE(Ytd_deduction_amount, 0) != 0
                    OR COALESCE(Current_deduction_amount, 0) < 0)
              AND (@P_Is_Separate_Expense_Check IS NULL
@@ -448,7 +448,7 @@ AS
         Is_ytd,
         Sort_order
 
-      UPDATE #tresult
+      UPDATE #tresultded
       SET    Is_ytd = 1
       WHERE  (Current_deduction_amount < 0
                OR Ytd_deduction_amount <= 0)
@@ -493,7 +493,7 @@ PRINT @V_Return_Rows
              Deduction_description,
              Current_deduction_amount,
              Ytd_deduction_amount
-      FROM   #tresult
+      FROM   #tresultded
       ORDER  BY
         CASE
           WHEN Current_deduction_amount != 0 THEN
@@ -508,11 +508,11 @@ PRINT @V_Return_Rows
       FETCH Next @V_Return_Rows Rows Only
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking
+      IF OBJECT_ID('tempdb..#tworkingded') IS NOT NULL
+        DROP TABLE #tworkingded
 
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tresult
+      IF OBJECT_ID('tempdb..#tresultded') IS NOT NULL
+        DROP TABLE #tresultded
   ----------------------------------------------------------------------------------------------------
   END
 GO

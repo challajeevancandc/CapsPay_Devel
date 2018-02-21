@@ -21,3 +21,5 @@ CREATE TABLE [CapsPay].[Aa_Tca_Hierarchy]
 GO
 ALTER TABLE [CapsPay].[Aa_Tca_Hierarchy] ADD CONSTRAINT [PK_TCA_Hierarchy] PRIMARY KEY CLUSTERED  ([tca_hierarchy_id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_CC_ProdCo] ON [CapsPay].[Aa_Tca_Hierarchy] ([cc_prodco]) ON [PRIMARY]
+GO

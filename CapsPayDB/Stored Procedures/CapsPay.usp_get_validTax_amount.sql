@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[usp_get_validTax_amount]
     @P_Invoice_Group_Id BIGINT ,
     @P_Timecard_Header_Id BIGINT ,
@@ -83,7 +87,8 @@ AS
         IF OBJECT_ID('tempdb..#old_tax_details') IS NOT NULL
             DROP TABLE #old_tax_details;
 
-        IF ( @Multimecards > 1 )
+        IF ( @Multimecards > 1 AND NOT EXISTS(SELECT 1 FROM CapsPay.Tc_Timecard_Header tch JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+		WHERE tch.Is_Deleted=0 AND tch.Timecard_Header_Id=@P_Timecard_Header_Id AND pb.Batch_Type IN ('Adjustment')))
             BEGIN
                 SELECT   DISTINCT MAX(tch.Timecard_Header_Id) AS Timecard_Header_Id ,
                          tch.Start_Of_Week ,
@@ -134,9 +139,9 @@ AS
                          JOIN CapsPay.Eo_Eor_Employee eor ON eor.Eor_Employee_Id = tch.Eor_Employee_Id
                                                              AND eor.Is_Deleted = 0
                          JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-                                                               AND tcg.Is_Deleted = 0
+                                                               AND tcg.Is_Deleted = 0						 
                 WHERE    ps.Eor_Employee_Id = @P_Eor_Employee_Id
-                         AND tch.Is_Deleted = 0
+                         AND tch.Is_Deleted = 0 
                          AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
                 GROUP BY eor.Pay_Frequency ,
                          tch.Start_Of_Week ,
@@ -263,7 +268,7 @@ AS
                                                          AND non.Is_Deleted = 0
                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                                                              AND tcg.Is_Deleted = 0
-				 JOIN CapsPay.Pr_Invoice_Group invg ON invg.Invoice_Group_Id = ps.Invoice_Group_Id AND invg.Is_Deleted=0
+				 JOIN CapsPay.Pr_Invoice_Group invg ON invg.Invoice_Group_Id = ps.Invoice_Group_Id AND invg.Is_Deleted=0				 
         WHERE    ps.Eor_Employee_Id = @P_Eor_Employee_Id
                  AND tch.Is_Deleted = 0
 				 AND invg.Is_Checks_Printed = 1
@@ -351,7 +356,62 @@ AS
                  limit ,
                  Tax_Rate ,
                  Wage_Base_W;
-				-- SELECT * FROM #old_tax_details
+
+SELECT a.Work_Period ,
+                 SUM(a.G_Gross) AS G_Gross ,
+                 a.Tax_Rate ,
+                 a.Wage_Base_W ,
+                 a.limit ,
+                 a.Pay_Frequency ,
+                 a.workperiodweek ,
+IIF(a.Timecard_Type_Id IN (5,3) ,
+                     IIF(
+                         DATEDIFF(
+                                     DAY ,
+                                     MIN(a.Work_Start_Date),
+                                     MAX(a.Work_End_Date)
+                                 ) / 7
+                         + IIF(
+                               DATEDIFF(
+                                           DAY ,
+                                           MIN(a.Work_Start_Date),
+                                           MAX(a.Work_End_Date)
+                                       ) % 7 > 0 ,
+                               1 ,
+                               0) = 0 ,
+                         DATEDIFF(
+                                     DAY ,
+                                     MIN(a.Work_Start_Date),
+                                     MAX(a.Work_End_Date)
+                                 ) / 7
+                         + IIF(
+                               DATEDIFF(
+                                           DAY ,
+                                           MIN(a.Work_Start_Date),
+                                           MAX(a.Work_End_Date)
+                                       ) % 7 > 0 ,
+                               1 ,
+                               0) + 1,
+                         DATEDIFF(
+                                     DAY ,
+                                     MIN(a.Work_Start_Date),
+                                     MAX(a.Work_End_Date)
+                                 ) / 7
+                         + IIF(
+                               DATEDIFF(
+                                           DAY ,
+                                           MIN(a.Work_Start_Date),
+                                           MAX(a.Work_End_Date)
+                                       ) % 7 > 0 ,
+                               1 ,
+                               0)),
+                     0) AS hrc_week_count ,
+                 a.Timecard_Type_Id,
+				 a.Invoice_Group_Id,
+				 a.Is_Checks_Printed 
+INTO     #tmp_current_worked_weeks
+
+FROM (
 
         SELECT   CONCAT(
                            CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
@@ -378,7 +438,7 @@ AS
                                 WHEN @Emp_Pay_Freq = 'A' THEN ''
                            END
                        ) AS Work_Period ,
-                 SUM(tcg.G_Gross) AS G_Gross ,
+                 tcg.G_Gross AS G_Gross ,
                  non.Tax_Rate AS Tax_Rate ,
                  non.Wage_Base_W AS Wage_Base_W ,
                  CASE WHEN eor.Pay_Frequency = 'W' THEN
@@ -404,52 +464,16 @@ AS
                  END AS limit ,
                  eor.Pay_Frequency AS Pay_Frequency ,
                  DATEPART(WEEK, tcg.Work_Start_Date) AS workperiodweek ,
-                 IIF(tch.Timecard_Type_Id IN (5,3) ,
-                     IIF(
-                         DATEDIFF(
-                                     DAY ,
-                                     MIN(tcg.Work_Start_Date),
-                                     MAX(tcg.Work_End_Date)
-                                 ) / 7
-                         + IIF(
-                               DATEDIFF(
-                                           DAY ,
-                                           MIN(tcg.Work_Start_Date),
-                                           MAX(tcg.Work_End_Date)
-                                       ) % 7 > 0 ,
-                               1 ,
-                               0) = 0 ,
-                         DATEDIFF(
-                                     DAY ,
-                                     MIN(tcg.Work_Start_Date),
-                                     MAX(tcg.Work_End_Date)
-                                 ) / 7
-                         + IIF(
-                               DATEDIFF(
-                                           DAY ,
-                                           MIN(tcg.Work_Start_Date),
-                                           MAX(tcg.Work_End_Date)
-                                       ) % 7 > 0 ,
-                               1 ,
-                               0) + 1,
-                         DATEDIFF(
-                                     DAY ,
-                                     MIN(tcg.Work_Start_Date),
-                                     MAX(tcg.Work_End_Date)
-                                 ) / 7
-                         + IIF(
-                               DATEDIFF(
-                                           DAY ,
-                                           MIN(tcg.Work_Start_Date),
-                                           MAX(tcg.Work_End_Date)
-                                       ) % 7 > 0 ,
-                               1 ,
-                               0)),
-                     0) AS hrc_week_count ,
+                 tcg.Work_Start_Date,
+                 tcg.Work_End_Date,
                  tch.Timecard_Type_Id,
-				 ps.Invoice_Group_Id,
-				 invg.Is_Checks_Printed 
-        INTO     #tmp_current_worked_weeks
+				 CASE WHEN tch.Timecard_Header_Adjusted_From_Id IS NOT NULL THEN ISNULL((SELECT DISTINCT pso.Invoice_Group_Id
+				 FROM CapsPay.Tc_Timecard_Header tcho
+				 JOIN CapsPay.Ps_Pay_Sheet pso ON pso.Pay_Sheet_Id = tcho.Pay_Sheet_Id AND pso.Is_Deleted=0
+				 JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+				 WHERE tcho.Timecard_Header_Id=tch.Timecard_Header_Adjusted_From_Id AND tcho.Is_Deleted=0 AND tcha.Is_Negative_Adjustment=1),ps.Invoice_Group_Id)
+				 ELSE ps.Invoice_Group_Id END AS Invoice_Group_Id,
+				 invg.Is_Checks_Printed        
         FROM     CapsPay.Ps_Pay_Sheet ps
 		         INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.Invoice_Group_Id = ps.Invoice_Group_Id AND invg.Is_Deleted=0
                  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -464,71 +488,23 @@ AS
                  JOIN CapsPay.Pr_Tax_Type pt ON pt.Tax_Type_Id = non.Tax_Type_Id
                                                 AND pt.Tax_Type_Id = @P_Tax_Type_Id
                                                 AND pt.State = tcg.Work_State
-        WHERE    ps.Eor_Employee_Id = @P_Eor_Employee_Id
-                 AND tch.Is_Deleted = 0
-                 --AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
-        GROUP BY eor.Pay_Frequency ,
-                 non.Tax_Rate ,
-                 non.Wage_Base_W ,
-                 tch.Timecard_Type_Id ,
-                 DATEPART(WEEK, tcg.Work_Start_Date) ,
-                 CASE WHEN eor.Pay_Frequency = 'W' THEN
-                 ( non.Tax_Rate * non.Wage_Base_W ) / 100
-                      WHEN eor.Pay_Frequency = 'BW' THEN
-                 (( non.Tax_Rate * non.Wage_Base_W ) * 2.000000 ) / 100
-                      WHEN eor.Pay_Frequency = 'SM' THEN
-                 (( non.Tax_Rate * non.Wage_Base_W )
-                  * ( 52.000000 / 24.000000 )
-                 ) / 100
-                      WHEN eor.Pay_Frequency = 'M' THEN
-                 (( non.Tax_Rate * non.Wage_Base_W )
-                  * ( 52.000000 / 12.000000 )
-                 ) / 100
-                      WHEN eor.Pay_Frequency = 'Q' THEN
-                 (( non.Tax_Rate * non.Wage_Base_W )
-                  * ( 52.000000 / 4.000000 )
-                 ) / 100
-                      WHEN eor.Pay_Frequency = 'SA' THEN
-                 (( non.Tax_Rate * non.Wage_Base_W )
-                  * ( 52.000000 / 2.000000 )
-                 ) / 100
-                      WHEN eor.Pay_Frequency = 'A' THEN
-                 (( non.Tax_Rate * non.Wage_Base_W ) * 52.000000 ) / 100
-                 END ,
-                 CONCAT(
-                           CONVERT(VARCHAR, YEAR(tcg.Work_Start_Date)) ,
-                           CASE WHEN @Emp_Pay_Freq = 'W' THEN
-                                    DATEPART(WEEK, tcg.Work_Start_Date)
-                                WHEN @Emp_Pay_Freq = 'BW' THEN
-                                    FLOOR(DATEPART(Wk, tcg.Work_Start_Date)
-                                          / 2
-                                         )
-                                    + DATEPART(Wk, tcg.Work_Start_Date) % 2
-                                WHEN @Emp_Pay_Freq = 'SM' THEN
-                                    CASE WHEN DATEPART(
-                                                          Dd ,
-                                                          tcg.Work_Start_Date
-                                                      ) <= 15 THEN
-                           (( DATEPART(Mm, tcg.Work_Start_Date) * 2 ) - 1 )
-                                         ELSE
-                           ( DATEPART(Mm, tcg.Work_Start_Date) * 2 )
-                                    END
-                                WHEN @Emp_Pay_Freq = 'M' THEN
-                                    DATEPART(MONTH, tcg.Work_Start_Date)
-                                WHEN @Emp_Pay_Freq = 'Q' THEN
-                                    DATEPART(QUARTER, tcg.Work_Start_Date)
-                                WHEN @Emp_Pay_Freq = 'SA' THEN
-                                    CASE WHEN DATEPART(
-                                                          Mm ,
-                                                          tcg.Work_Start_Date
-                                                      ) < 7 THEN 1
-                                         ELSE 2
-                                    END
-                                WHEN @Emp_Pay_Freq = 'A' THEN ''
-                           END
-                       ),ps.Invoice_Group_Id,invg.Is_Checks_Printed;
 
-					   --SELECT *  FROM #tmp_current_worked_weeks
+        WHERE    ps.Eor_Employee_Id = @P_Eor_Employee_Id
+                 AND tch.Is_Deleted = 0) AS a
+GROUP BY a.Work_Period ,
+                 a.Tax_Rate ,
+                 a.Wage_Base_W ,
+                 a.limit ,
+                 a.Pay_Frequency ,
+                 a.workperiodweek ,
+                 a.Timecard_Type_Id,
+				 a.Invoice_Group_Id,
+				 a.Is_Checks_Printed
+
+				 Update #tmp_current_worked_weeks
+				 set Is_Checks_Printed=ig.Is_Checks_Printed
+				 from #tmp_current_worked_weeks tp
+				 join capspay.pr_Invoice_group ig on tp.invoice_group_id=ig.invoice_group_id
 
         SELECT CONVERT(
                           DECIMAL(22, 4) ,
@@ -766,7 +742,6 @@ AS
 		WHERE  invoice_group_id != @P_Invoice_Group_Id AND Is_Checks_Printed= 1
 		GROUP BY Work_Period,limit
 
-
 		SELECT SUM(tax_amount) AS tax_amount,
 			   work_period,
 			   limit,
@@ -801,3 +776,4 @@ AS
                    FROM   #cur_data
                ) AS b;
     END;
+GO
