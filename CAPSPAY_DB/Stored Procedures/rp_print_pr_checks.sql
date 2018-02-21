@@ -3122,9 +3122,6 @@ AS
                           void_status ,
                           check_page
                    FROM   #tworking
-                   WHERE  (   @P_Is_Bmp = 1
-                              OR @P_Is_Features_Checks = 1
-                          )
                ) AS a;
 
         IF OBJECT_ID('tempdb..#bmpfeaturesearnings') IS NOT NULL
