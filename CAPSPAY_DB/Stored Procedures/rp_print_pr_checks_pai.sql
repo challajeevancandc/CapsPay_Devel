@@ -2762,6 +2762,89 @@ AS
                                             AND #tworking.ps_payment_id = e.ps_payment_id
                                             AND #tworking.void_status = e.void_status;
 
+
+        IF OBJECT_ID('tempdb..#tresultdedrows') IS NOT NULL
+            DROP TABLE #tresultdedrows;
+
+        CREATE TABLE #tresultdedrows
+            (
+                Sort_order DECIMAL(5, 2) ,
+                Pay_sheet_id BIGINT ,
+                Deduction_description VARCHAR(100) ,
+                Current_deduction_amount DECIMAL(18, 2) ,
+                Ytd_deduction_amount DECIMAL(18, 2) ,
+                Is_ytd SMALLINT
+            );
+
+
+
+
+
+        IF OBJECT_ID('tempdb..#paysheetlistforearningrows') IS NOT NULL
+            DROP TABLE #paysheetlistforearningrows;
+
+        SELECT DISTINCT ROW_NUMBER() OVER ( ORDER BY pay_sheet_id ,
+                                                     separate_expense_check_flag ,
+                                                     void_status ,
+                                                     check_page
+                                          ) AS rownum ,
+               *
+        INTO   #paysheetlistforearningrows
+        FROM   (   SELECT DISTINCT pay_sheet_id ,
+                          separate_expense_check_flag ,
+                          void_status ,
+                          check_page
+                   FROM   #tworking
+               ) AS a;
+
+        DECLARE @elist INT = 1;
+        DECLARE @earn_pay_sheet_id INT;
+        DECLARE @earn_is_sep_exp_check BIT;
+        DECLARE @earn_void_status BIT;
+        DECLARE @earn_return_rows SMALLINT;
+        DECLARE @earn_check_page INT;
+
+        SET @elist = 1;
+        WHILE ( @elist <= (   SELECT COUNT(*)
+                              FROM   #paysheetlistforearningrows
+                          )
+              )
+            BEGIN
+                SELECT @earn_pay_sheet_id = pay_sheet_id ,
+                       @earn_is_sep_exp_check = separate_expense_check_flag ,
+                       @earn_void_status = @earn_void_status ,
+                       @earn_return_rows = @earn_return_rows ,
+                       @earn_check_page = check_page
+                FROM   #paysheetlistforearningrows
+                WHERE  rownum = @elist;
+
+                INSERT INTO #tresultdedrows (   Sort_order ,
+                                                Pay_sheet_id ,
+                                                Deduction_description ,
+                                                Current_deduction_amount ,
+                                                Ytd_deduction_amount
+                                            )
+                EXEC CapsPay.rp_print_pr_checks_deductions @P_Pay_Sheet_Id = @earn_pay_sheet_id ,
+                                                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check ,
+                                                           @P_Void_Status = @earn_void_status ,
+                                                           @P_Return_Rows = 100000 ,
+                                                           @P_Check_Page = 1 ,
+                                                           @P_Column = 1 ,
+                                                           @P_Display_Deductions = 1;
+
+                SET @elist = @elist + 1;
+            END;
+
+
+        UPDATE tp
+        SET    tp.deduction_rows = a.dedcount
+        FROM   #tworking tp
+               JOIN (   SELECT   Pay_sheet_id ,
+                                 COUNT(Pay_sheet_id) AS dedcount
+                        FROM     #tresultdedrows
+                        GROUP BY Pay_sheet_id
+                    ) AS a ON a.pay_sheet_id = tp.pay_sheet_id;
+
       -- To Get Fringe Row Count
       INSERT INTO #tmp_fringe_working
                   (tc_fringe_id,
