@@ -23,7 +23,13 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ADD CONSTRAINT [PK_Sick_Time_Accrual_Caps_Weekly_Data] PRIMARY KEY CLUSTERED  ([Accrual_Data_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [Ix_Sick_Time_Accrual_Caps_Weekly_Data_Is_Processed_Is_Deleted] ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ([Is_Processed], [is_deleted]) INCLUDE ([City], [Client_Employee_Count], [Client_Id], [Employee_Work_Days], [Eor_Employee_Id], [first_worked_date], [Hire_Date], [Last_Paid_Date], [Last_Worked_Date], [processed_week_number], [Rehire_Date], [Sick_Time_Applied_Hours], [Work_State], [Worked_Hours]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Caps_Weekly_Data_Client_Id_Eor_Employee_Id_Work_State_City_is_deleted] ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ([Client_Id], [Eor_Employee_Id], [Work_State], [City], [is_deleted]) INCLUDE ([first_worked_date]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Caps_Weekly_Data_Eor_Employee_Id] ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ([Eor_Employee_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Caps_Weekly_Data_is_deleted] ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ([is_deleted]) INCLUDE ([City], [Client_Id], [Eor_Employee_Id], [first_worked_date], [Work_State]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [Ix_Sick_Time_Accrual_Caps_Weekly_Data_Is_Processed_Is_Deleted] ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ([Is_Processed], [is_deleted]) INCLUDE ([City], [Client_Employee_Count], [Client_Id], [Employee_Work_Days], [Eor_Employee_Id], [first_worked_date], [Hire_Date], [Last_Paid_Date], [Last_Worked_Date], [processed_week_number], [Rehire_Date], [Sick_Time_Applied_Hours], [total_worked_hours], [Work_State], [Worked_Hours]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] WITH NOCHECK ADD CONSTRAINT [FK_Sick_Time_Accrual_Caps_Weekly_Data_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO

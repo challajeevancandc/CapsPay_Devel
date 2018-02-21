@@ -233,7 +233,7 @@ AS
                            OR inv_grp.eor_id = @P_Eor_Id)
                          AND (@P_Invoice_Group_Id_From IS NULL
                                OR (inv_grp.invoice_group_id >= @P_Invoice_Group_Id_From
-                                  AND inv_grp.invoice_group_id <= @P_Invoice_Group_Id_To))
+                                   AND inv_grp.invoice_group_id <= @P_Invoice_Group_Id_To))
                          AND (@P_Invoice_Number_From IS NULL
                                OR (inv.invoice_num >= @P_Invoice_Number_From
                                    AND inv.invoice_num <= @P_Invoice_Number_To))
@@ -263,14 +263,6 @@ AS
               GROUP      BY
                 inv_grp.invoice_group_id,
                 inv.invoice_id) AS TabAl
-
---			delete from #tmpkeys where invoice_group_id not in (444785,  444809, 444810, 444843, 444843, 444860, 445053, 445054, 445055, 445056, 445158, 445240, 445244)
--- delete from #tmpkeys where invoice_group_id not in (445538, 445386, 445402, 445407, 445412, 445416, 445442, 445442, 445445, 445482, 445497, 445504, 445514, 445523, 445525, 445528, 445533, 445572, 445573)
---			delete from #tmpkeys where invoice_group_id not in (
---			444744, 444811, 444880, 444909, 445057, 445060, 445062, 445120, 445296, 
---			445623, 445637, 445637, 445648, 445652, 445653, 445673, 445686, 445687,
---			445699, 445700, 445702, 445719, 445721, 445730, 445732, 445744, 445746,
---			445747, 445756, 445770);
 
 			SELECT DISTINCT #tmpkeys.invoice_id, #tmpkeys.invoice_group_id, ba.batch_id, ba.batch_type 
 			INTO #tmpbatch_types
@@ -3591,7 +3583,7 @@ AS
 		   JOIN #rp_Invoice_To_Am  (NOLOCK) ON #rp_Invoice_To_Am.idinvoice = #tmptxout.invoice_id
 
 
-/*
+/* 2017-08-29		
 	  SELECT DISTINCT idInvoice_group 
 	  INTO #tmpExclude
 	  FROM #tmpTxOut (NOLOCK) 
@@ -3602,9 +3594,9 @@ AS
 */
 
 
-/* 2017-08-29		*/
---	DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude);
-
+/* 2017-08-29		
+	DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude);
+*/
 		/*
       SELECT DISTINCT idInvoice_group 
 	  INTO #tmpExclude2
@@ -3614,7 +3606,17 @@ AS
 	  DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude2);
 	  */
 
---	  DELETE FROM #tmpTxOut WHERE item_amount = 0 AND item_type NOT IN ('Invoice total', 'Net Pay');
+	  DELETE FROM #tmpTxOut WHERE item_amount = 0 AND item_type NOT IN ('Invoice total', 'Net Pay');
+
+	  UPDATE #tmpTxOut
+	  SET
+             #tmpTxOut.pr_num = tca.Producer_Number,
+             #tmpTxOut.pr_name = tca.Producer_Name,
+             #tmpTxOut.mj_num = tca.Major_Client_Number,
+             #tmpTxOut.mj_name = tca.Major_Client_Name
+	  FROM #tmpTxOut
+	  JOIN Capspay.Aa_Tca_Hierarchy tca
+	  ON #tmpTxOut.cc_prodco = tca.cc_prodco;
 
       SELECT idclient,
              am_customer_num,

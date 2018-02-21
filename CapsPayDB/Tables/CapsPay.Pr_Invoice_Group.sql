@@ -77,7 +77,7 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Deleted_Is_Sent_T
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Finalized], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Invoice_Office_Id], [Office_Id], [Pay_Date], [Status], [Updated_By]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Pay_Date]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Client_Id], [Eor_Id], [Invoice_Group_Id], [Pay_Date]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Deleted]) INCLUDE ([Eor_Id], [Invoice_Group_Id]) ON [PRIMARY]
 GO

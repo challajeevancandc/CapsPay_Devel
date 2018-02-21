@@ -13,7 +13,6 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Client_Billing_Pool_Id BIGINT;
-      DECLARE @V_Client_Id BIGINT;
 
       BEGIN Try
           IF @P_Eor_Id IS NULL
@@ -79,9 +78,5 @@ AS
           THROW;
       END Catch;
   END;
-
-
-
-
 
 GO
