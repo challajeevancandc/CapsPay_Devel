@@ -1,5 +1,15 @@
 SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
 SET NOCOUNT ON;
+
+UPDATE tch SET tch.Is_Sick_Time_Accrual=1
+FROM CapsPay.Tc_Timecard_Header tch
+JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
+WHERE ISNULL(tch.Is_Sick_Time_Accrual,0)=0 AND (cl.Is_Sick_Time_Accrual=1 and proj.Is_Sick_Time_Accrual=1)
+GO
+
+
 IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
 DROP TABLE #tmp
 
