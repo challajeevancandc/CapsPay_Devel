@@ -34,7 +34,6 @@ import com.capspay.dto.gtn.GtnStateGrossDataDetails;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
-import com.capspay.model.system.NonSymmetryTax;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
@@ -59,11 +58,15 @@ public class GtnServiceHelper {
 						grossDetail.setCountry(grossRow.getWorkCountry());
 					}
 					
+					if (grossRow.getIsWorkedHours() == 0) {
+						grossDetail.setNonWorkedHours(grossDetail.getNonWorkedHours().add(grossRow.getSumActualWorkHours()));
+						grossDetail.setNonWorkedWages(grossDetail.getNonWorkedWages().add(grossRow.getSumTaxableAmount()));
+					}
 					if (grossDetail.getIsSupplementalPay() == grossRow.getIsSupplementalPay()) {
 						
 						grossDetail.setWages(grossDetail.getWages().add(grossRow.getSumTaxableAmount()));
 						grossDetail.setHours(grossDetail.getHours().add(grossRow.getSumActualWorkHours()));
-						
+						grossDetail.setIsWorkedHours(grossRow.getIsWorkedHours());
 						if ("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) {
 							gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
 						}
@@ -94,6 +97,12 @@ public class GtnServiceHelper {
 		grossDetail.setWages(grossRow.getSumTaxableAmount());
 		grossDetail.setHours(grossRow.getSumActualWorkHours());
 		grossDetail.setIsSupplementalPay(grossRow.getIsSupplementalPay());
+		grossDetail.setIsWorkedHours(grossRow.getIsWorkedHours());
+		
+		if (grossRow.getIsWorkedHours() == 0) {
+			grossDetail.setNonWorkedWages(grossRow.getSumTaxableAmount());
+			grossDetail.setNonWorkedHours(grossRow.getSumActualWorkHours());
+		}
 		
 		gtnData.getLocationGrossDetails().add(grossDetail);
 			
@@ -454,7 +463,6 @@ public class GtnServiceHelper {
 		final List<GtnNonSymmetryTaxDataDto> nonSymmetryTaxList = gtnData.getNonSymmetryTaxes();
 		
 		
-		
 		if (nonSymmetryTaxList != null && !nonSymmetryTaxList.isEmpty()) {
 			
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
@@ -612,33 +620,33 @@ public class GtnServiceHelper {
 							} else if (locationId > 0) {
 								
 								// State / Local wages  
-								taxable = findLocationWages(locationId, gtnData.getLocationGrossDetails());
+								taxable = findLocationWages(locationId, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									// State / Local hours
-									hours = findLocationHours(locationId, gtnData.getLocationGrossDetails());
+									hours = findLocationHours(locationId, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							} else if (city.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
 								// State / Local wages
 
 								if (nonSymmetryTax.getTaxType().equals("36-000-0000-FLI-000")) {
-									taxable = findWagesForNY(state, county, feature, gtnData.getLocationGrossDetails());
+									taxable = findWagesForNY(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								} else {
-									taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails());
+									taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								}
 
 								// Hours
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
-									hours = findHours(state, county, feature, gtnData.getLocationGrossDetails());
+									hours = findHours(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							} else {
 								// State / Local wages  
-                        		taxable = findCityWages(state, county, city, gtnData.getLocationGrossDetails());
+                        		taxable = findCityWages(state, county, city, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
-									hours = findCityHours(state, county, city, gtnData.getLocationGrossDetails());
+									hours = findCityHours(state, county, city, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							}
@@ -665,44 +673,44 @@ public class GtnServiceHelper {
 								
 							} else if (locationId > 0) {
 								//Local wages  
-								taxable = findLocationWages(locationId, gtnData.getLocationGrossDetails());
+								taxable = findLocationWages(locationId, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
-									hours = findLocationHours(locationId, gtnData.getLocationGrossDetails());
+									hours = findLocationHours(locationId, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 								
 							} else if (city.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
 								//State / Local wages  
-								taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails());
+								taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								//State / Local Hours  
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
-									hours = findHours(state, county, feature, gtnData.getLocationGrossDetails());
+									hours = findHours(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							} else if (city.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
 								//State / Local wages
-								taxable = findCityWages(state, county, feature, gtnData.getLocationGrossDetails());
+								taxable = findCityWages(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									//State / Local Hours
-									hours = findCityHours(state, county, feature, gtnData.getLocationGrossDetails());
+									hours = findCityHours(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							} else {
 								//State / Local wages  
-								taxable = findCityWages(state, county, feature, gtnData.getLocationGrossDetails());
+								taxable = findCityWages(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									//State / Local Hours
-									hours = findCityHours(state, county, feature, gtnData.getLocationGrossDetails());
+									hours = findCityHours(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							}
 						}
 					} else {
 						//Non US tax
-						taxable = findWagesForCountry(nonSymmetryTax.getCountry(), gtnData);
+						taxable = findWagesForCountry(nonSymmetryTax.getCountry(), gtnData, nonSymmetryTax.getIsBasedOnWorkedHours());
 					}
 					
 					if ((nonSymmetryTax.getIsEorTax() == 1 && gtnData.getIsBilling() == 1) || (nonSymmetryTax.getIsBillingTax() == 1 && gtnData.getIsBilling() == 0)) {
@@ -1002,7 +1010,7 @@ public class GtnServiceHelper {
 	}
 	
 	private static BigDecimal findWagesForNY(String state, String county, String feature,
-			List<GtnGrossDataDetail> locationGrossDetails) {
+			List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal wages = BigDecimal.ZERO;
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
 			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
@@ -1010,39 +1018,51 @@ public class GtnServiceHelper {
 					(gtnGrossDataDetail.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0 || feature.compareTo(GtnConstants.STR_4_ZERO) == 0 || feature.compareTo(GtnConstants.STR_5_ZERO) == 0) 
 					) {
 				// Tax Found
-				wages = wages.add(gtnGrossDataDetail.getWages());
+				if (isBasedOnWorkedHours == 1) {
+					wages = wages.add(gtnGrossDataDetail.getWages().subtract(gtnGrossDataDetail.getNonWorkedWages()));
+				} else {
+					wages = wages.add(gtnGrossDataDetail.getWages());
+				}
 			}
 		}
 		return wages;
 	}
 
-	private static BigDecimal findCityHours(String state, String county, String city, List<GtnGrossDataDetail> locationGrossDetails) {
+	private static BigDecimal findCityHours(String state, String county, String city, List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal hours = BigDecimal.ZERO;
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
 			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
 					(gtnGrossDataDetail.getLocationCode().substring(3, 6).compareTo(county) == 0 || county.compareTo(GtnConstants.STR_3_ZERO) == 0) &&
 					gtnGrossDataDetail.getWorkCity().equalsIgnoreCase(city)) {
 				//Tax Found
-				hours = hours.add(gtnGrossDataDetail.getHours());
+				if (isBasedOnWorkedHours == 1) {
+					hours = hours.add(gtnGrossDataDetail.getHours().subtract(gtnGrossDataDetail.getNonWorkedHours()));
+				} else {
+					hours = hours.add(gtnGrossDataDetail.getHours());
+				}
 			}
 		}
 		return hours;
 	}
 
-	private static BigDecimal findCityWages(String state, String county, String city, List<GtnGrossDataDetail> locationGrossDetails) {
+	private static BigDecimal findCityWages(String state, String county, String city, List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal wages = BigDecimal.ZERO;
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
 			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
 					(gtnGrossDataDetail.getLocationCode().substring(3, 6).compareTo(county) == 0 || county.compareTo(GtnConstants.STR_3_ZERO) == 0) &&
 					gtnGrossDataDetail.getWorkCity().equalsIgnoreCase(city)) {
 				//Tax Found
-				wages = wages.add(gtnGrossDataDetail.getWages());
+				if (isBasedOnWorkedHours == 1) {
+					wages = wages.add(gtnGrossDataDetail.getWages().subtract(gtnGrossDataDetail.getNonWorkedWages()));
+				} else {
+					wages = wages.add(gtnGrossDataDetail.getWages());
+				}
 			}
 		}
 		return wages;
 	}
 
-	private static BigDecimal findHours(String state, String county, String feature, List<GtnGrossDataDetail> locationGrossDetails) {
+	private static BigDecimal findHours(String state, String county, String feature, List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal hours = BigDecimal.ZERO;
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
 			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
@@ -1050,13 +1070,17 @@ public class GtnServiceHelper {
 					(gtnGrossDataDetail.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0 || feature.compareTo(GtnConstants.STR_4_ZERO) == 0 || feature.compareTo(GtnConstants.STR_5_ZERO) == 0) &&
 					(gtnGrossDataDetail.getIsSupplementalPay() == 0)) {
 				// Tax Found
-				hours = hours.add(gtnGrossDataDetail.getHours());
+				if (isBasedOnWorkedHours == 1) {
+					hours = hours.add(gtnGrossDataDetail.getHours().subtract(gtnGrossDataDetail.getNonWorkedHours()));
+				} else {
+					hours = hours.add(gtnGrossDataDetail.getHours());
+				}
 			}
 		}
 		return hours;
 	}
 
-	public static BigDecimal findWages(String state, String county, String feature, List<GtnGrossDataDetail> locationGrossDetails) {
+	public static BigDecimal findWages(String state, String county, String feature, List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal wages = BigDecimal.ZERO;
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
 			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
@@ -1064,27 +1088,41 @@ public class GtnServiceHelper {
 					(gtnGrossDataDetail.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0 || feature.compareTo(GtnConstants.STR_4_ZERO) == 0 || feature.compareTo(GtnConstants.STR_5_ZERO) == 0) &&
 					(gtnGrossDataDetail.getIsSupplementalPay() == 0)) {
 				// Tax Found
-				wages = wages.add(gtnGrossDataDetail.getWages());
+				if (isBasedOnWorkedHours == 1) {
+					wages = wages.add(gtnGrossDataDetail.getWages().subtract(gtnGrossDataDetail.getNonWorkedWages()));
+				} else {
+					wages = wages.add(gtnGrossDataDetail.getWages());
+				}
 			}
 		}
 		return wages;
 	}
 
-	private static BigDecimal findLocationHours(Integer locationId, List<GtnGrossDataDetail> locationGrossDetails) {
+	private static BigDecimal findLocationHours(Integer locationId, List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal hours = BigDecimal.ZERO;
 		for (GtnGrossDataDetail grossDataDetail : locationGrossDetails) {
 			if (grossDataDetail.getLocationId() != null && grossDataDetail.getLocationId() == locationId) {
-				hours = hours.add(grossDataDetail.getHours());
+				if (isBasedOnWorkedHours == 1) {
+					hours = hours.add(grossDataDetail.getHours().subtract(grossDataDetail.getNonWorkedHours()));
+				} else {
+					hours = hours.add(grossDataDetail.getHours());
+				}
+				
 			}
 		}
 		return hours;
 	}
 
-	private static BigDecimal findLocationWages(Integer locationId, List<GtnGrossDataDetail> locationGrossDetails) {
+	private static BigDecimal findLocationWages(Integer locationId, List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal wages = BigDecimal.ZERO;
 		for (GtnGrossDataDetail grossDataDetail : locationGrossDetails) {
 			if (grossDataDetail.getLocationId() != null && grossDataDetail.getLocationId() == locationId) {
-				wages = wages.add(grossDataDetail.getWages());
+				if (isBasedOnWorkedHours == 1) {
+					wages = wages.add(grossDataDetail.getWages().subtract(grossDataDetail.getNonWorkedWages()));
+				} else {
+					wages = wages.add(grossDataDetail.getWages());
+				}
+				
 			}
 		}
 		return wages;
@@ -1578,7 +1616,7 @@ public class GtnServiceHelper {
 		//TODO if 
 	}*/
 
-	private static BigDecimal findWagesForCountry(String country, GtnGrossData gtnData) {
+	private static BigDecimal findWagesForCountry(String country, GtnGrossData gtnData, Integer isBasedOnWorkedHours) {
 		BigDecimal wages = BigDecimal.ZERO;
 		
 		if (GtnConstants.CNTRY_CA.equalsIgnoreCase(country) || GtnConstants.CNTRY_CAN.equalsIgnoreCase(country)) {
@@ -1586,7 +1624,12 @@ public class GtnServiceHelper {
 		}
 		for (GtnGrossDataDetail gtnGrossDataDetail : gtnData.getLocationGrossDetails()) {
 			if (gtnGrossDataDetail.getCountry().compareTo(country) == 0) {
-				return gtnGrossDataDetail.getWages();
+				if (isBasedOnWorkedHours == 1) {
+					return gtnGrossDataDetail.getWages().subtract(gtnGrossDataDetail.getNonWorkedWages());
+				} else {
+					return gtnGrossDataDetail.getWages();
+				}
+				
 			}
 		}
 		return wages;

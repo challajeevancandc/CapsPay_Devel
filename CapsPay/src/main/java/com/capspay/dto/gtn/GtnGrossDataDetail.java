@@ -21,6 +21,10 @@ public class GtnGrossDataDetail implements Serializable {
 	private String workState;
 	private String workCity;
 	private int jeddId;
+	private Integer isWorkedHours;
+	private BigDecimal nonWorkedHours = BigDecimal.ZERO;
+	private BigDecimal nonWorkedWages = BigDecimal.ZERO;
+	
 
 	public String getCountry() {
 		return country;
@@ -132,6 +136,30 @@ public class GtnGrossDataDetail implements Serializable {
 
 	public void setJeddId(int jeddId) {
 		this.jeddId = jeddId;
+	}
+
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
+	}
+
+	public BigDecimal getNonWorkedHours() {
+		return nonWorkedHours;
+	}
+
+	public void setNonWorkedHours(BigDecimal nonWorkedHours) {
+		this.nonWorkedHours = nonWorkedHours;
+	}
+
+	public BigDecimal getNonWorkedWages() {
+		return nonWorkedWages;
+	}
+
+	public void setNonWorkedWages(BigDecimal nonWorkedWages) {
+		this.nonWorkedWages = nonWorkedWages;
 	}
 
 }
