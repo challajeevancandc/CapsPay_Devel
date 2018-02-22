@@ -56,6 +56,8 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 	private String employeeTypes;
 	private int isHeadTax;
 	private int isAllowOptOut;
+	private Integer isBasedOnWorkedHours;
+	
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
@@ -440,6 +442,13 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 	public void setIsAllowOptOut(int isAllowOptOut) {
 		this.isAllowOptOut = isAllowOptOut;
 	}
-	
+
+	public Integer getIsBasedOnWorkedHours() {
+		return isBasedOnWorkedHours;
+	}
+
+	public void setIsBasedOnWorkedHours(Integer isBasedOnWorkedHours) {
+		this.isBasedOnWorkedHours = isBasedOnWorkedHours;
+	}
 
 }

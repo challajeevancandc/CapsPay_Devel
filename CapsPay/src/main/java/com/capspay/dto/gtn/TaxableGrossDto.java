@@ -74,6 +74,15 @@ public class TaxableGrossDto implements Serializable {
 	private int isAdjustOrigFedStateW4;
 	private int invoiceSheetId;
 	private int numberOfInvoicesInInvoiceGroup = 0;
+	private Integer isWorkedHours;
+
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
+	}
 
 	public int getIsCalcFlatPercent() {
 		return isCalcFlatPercent;

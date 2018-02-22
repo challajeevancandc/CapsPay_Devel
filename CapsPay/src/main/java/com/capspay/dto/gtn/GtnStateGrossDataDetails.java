@@ -13,6 +13,8 @@ public class GtnStateGrossDataDetails implements Serializable {
 	private BigDecimal stateWages = BigDecimal.ZERO;
 	private BigDecimal stateHours = BigDecimal.ZERO;
 	private String stateCode;
+	private Integer isWorkedHours;
+	private BigDecimal nonWorkedHours;
 	
 
 	public CalcMethod getStateCalculationMethod() {
@@ -45,6 +47,22 @@ public class GtnStateGrossDataDetails implements Serializable {
 
 	public void setStateCode(String stateCode) {
 		this.stateCode = stateCode;
+	}
+
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
+	}
+
+	public BigDecimal getNonWorkedHours() {
+		return nonWorkedHours;
+	}
+
+	public void setNonWorkedHours(BigDecimal nonWorkedHours) {
+		this.nonWorkedHours = nonWorkedHours;
 	}
 
 }
