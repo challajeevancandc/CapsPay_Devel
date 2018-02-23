@@ -1,5 +1,6 @@
-SET QUOTED_IDENTIFIER ON;
-SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]
@@ -3514,11 +3515,11 @@ AS
 
         IF OBJECT_ID('tempdb..#empiteration') IS NOT NULL
             DROP TABLE #empiteration;
-
-        SELECT DISTINCT eor_employee_id ,
-               ROW_NUMBER() OVER ( ORDER BY eor_employee_id ) AS rownum
+			SELECT *,               ROW_NUMBER() OVER ( ORDER BY eor_employee_id ) AS rownum
         INTO   #empiteration
-        FROM   #tworking;
+		FROM (
+        SELECT DISTINCT eor_employee_id
+        FROM   #tworking) AS a;
 
         DECLARE @fr INT = 1;
         WHILE ( @fr <= (   SELECT MAX(rownum)
@@ -3537,14 +3538,14 @@ AS
                                                           ) = 0
                                                     AND ei.rownum = @fr
                                          ) ,
-                                         (   SELECT MAX(check_pages_total)
+                                         (   SELECT MAX(check_pages_total)-COUNT(t.check_page)
                                              FROM   #tworking t
                                                     JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
                                                                              AND ei.rownum = @fr
                                          ));
                 SET @V_Counter = 2;
 
-
+				
                 IF ( @P_Is_Bmp = 0 )
                     WHILE ( @V_Counter <= @V_Max_Counter )
                         BEGIN
@@ -4869,3 +4870,4 @@ AS
 
     END;
 
+GO
