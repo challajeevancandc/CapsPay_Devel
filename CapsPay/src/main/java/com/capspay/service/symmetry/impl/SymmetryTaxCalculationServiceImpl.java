@@ -830,7 +830,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					MtdLocalTaxLimitData cityTaxData = null;
 					if (taxCalculation.getUniqueTaxID().contains("ER_POP-")
 						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) {
-						actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails());						
+						actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails(), 0);						
 						taxAmount = taxCalculation.getTaxAmt().toBigDecimal();
 						
 						if (taxAmount.compareTo(BigDecimal.ZERO) != 0) {
@@ -843,7 +843,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						GtnGrossYtdData mtdGrossDto = GtnServiceHelper.getMtdTaxDto(gtnData, taxCalculation.getLocationCode().substring(0, 2) + localTaxCode);
 
 						if (actualTaxableWages.compareTo(BigDecimal.ZERO) == 0) {
-							actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails());		
+							actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails(), 0);		
 						}
 						
 						if (cityTaxData != null) {
@@ -1134,7 +1134,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()), // is Exempt
 						StateRounding.DEFAULTROUNDING, // Rounding option
-						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),  // Additional State Withholding 
+						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),  // Additional State Withholding
 						getYtdStateTaxable(gtnData, stateGrossDto.getStateCode() + TAX_CODE_SIT),  // YTD
 						Money.zero(),  // Most Recent Withholding
 						nonResCertificate); //Has Non Res Certificate
@@ -1151,11 +1151,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			if (gtnData.getIsNoWorkInResidentState() == 1) {
 				// Add resident state with ZERO gross
-				ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + DEFAULT_TAX_CODE, 
+				ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + DEFAULT_TAX_CODE,
 						true,  // is Resident
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, gtnData.getResLocationCode().substring(0, 2)),  // is Exempt
 						StateRounding.DEFAULTROUNDING,  // Rounding option
-						getStateAdditinalWh(gtnData, gtnData.getResLocationCode().substring(0, 2)), // Additional State Withholding 
+						getStateAdditinalWh(gtnData, gtnData.getResLocationCode().substring(0, 2)), // Additional State Withholding
 						Money.zero(), // YTD
 						Money.zero(), // Most Recent Withholding
 						hasStateNonResCertificate(gtnData, gtnData.getResLocationCode().substring(0, 2))); //Has Non Res Certificate
@@ -1549,7 +1549,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 						// get state taxable wages;
 						
-						BigDecimal popWages = GtnServiceHelper.findWages(stateCode, countyCode, featureCode, gtnData.getLocationGrossDetails()).setScale(2, RoundingMode.HALF_UP);
+						BigDecimal popWages = GtnServiceHelper.findWages(stateCode, countyCode, featureCode, gtnData.getLocationGrossDetails(), 0).setScale(2, RoundingMode.HALF_UP);
 						
 						// Pop taxes will be calculated on total employer payroll. So hard coding big amount and later we will be recalculating based on state taxable wages.
 						if (stateCode.equals("32")) {
