@@ -1,7 +1,6 @@
-SET ANSI_NULLS ON
-GO
-
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_pai] @P_Eor_Id                TINYINT,
@@ -286,6 +285,9 @@ AS
 
       CREATE INDEX Idx_tworking_ps_payment_id
         ON #tworking ( ps_payment_id );
+		
+		IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+		DROP TABLE #tmp_client_id
 
       CREATE TABLE #tmp_client_id
         (
@@ -1200,6 +1202,10 @@ AS
         ON #tmp_emp_paysheet_gross ( finalized_year );
 
       --All ytd pay sheets of the current pay sheet employees
+	  
+	  IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
+	  DROP TABLE #tmp_gross_ytd_lines_ps
+
       SELECT pay_sheet_id,
              SUM(gross_amount) AS gross_amount,
              SUM(taxable_gross_amount) AS taxable_gross_amount,
@@ -3027,9 +3033,13 @@ AS
 	  IF OBJECT_ID('tempdb..#empiteration') IS NOT NULL
 	  DROP TABLE #empiteration
 
-	  SELECT DISTINCT eor_employee_id,ROW_NUMBER()OVER(ORDER BY eor_employee_id) AS rownum
-	  INTO #empiteration
-	  FROM #tworking
+        IF OBJECT_ID('tempdb..#empiteration') IS NOT NULL
+            DROP TABLE #empiteration;
+			SELECT *,               ROW_NUMBER() OVER ( ORDER BY eor_employee_id ) AS rownum
+        INTO   #empiteration
+		FROM (
+        SELECT DISTINCT eor_employee_id
+        FROM   #tworking) AS a;
 	  
 	  DECLARE @fr INT=1
 	  WHILE (@fr<=(SELECT MAX(rownum) FROM #empiteration))
@@ -3995,5 +4005,3 @@ AS
   END; 
 
 GO
-
-
