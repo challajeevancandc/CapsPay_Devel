@@ -242,7 +242,7 @@
 	</detail>
 	<columnFooter>
 		<band height="21" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+			<printWhenExpression><![CDATA[true]]></printWhenExpression>
 		</band>
 	</columnFooter>
 	<pageFooter>
