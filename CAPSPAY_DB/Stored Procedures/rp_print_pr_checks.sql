@@ -3507,7 +3507,54 @@ AS
                         FROM   #tworking
                         WHERE  ISNULL(split_payments_flag, 0) = 1
                     ) AS tp ON tp.idtable = t.idtable
-        WHERE  ISNULL(split_payments_flag, 0) = 1;
+        WHERE  ISNULL(split_payments_flag, 0) = 1 AND @P_Is_Bmp=0 AND @P_Is_Features_Checks=0;
+
+        UPDATE t
+        SET    t.check_page = tp.check_page ,
+               t.check_pages_total = tp.check_pages_total
+        FROM   #tworking t
+               JOIN (   SELECT idtable ,
+                               DENSE_RANK() OVER ( PARTITION BY idclient ,
+                                                                eor_employee_id ,
+                                                                pay_sheet_id
+                                                   ORDER BY IIF(payment_type='D',1,2)
+                                                 ) AS check_page ,
+                               ( CASE WHEN ( CEILING(ROUND(
+                                                              ( earnings_rows
+                                                                / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
+                                                              ) ,
+                                                              2
+                                                          )
+                                                    ) > CEILING(ROUND(
+                                                                         ( deduction_rows
+                                                                           / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
+                                                                         ) ,
+                                                                         2
+                                                                     )
+                                                               )
+                                           ) THEN
+                                          CEILING(ROUND(
+                                                           ( earnings_rows
+                                                             / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
+                                                           ) ,
+                                                           2
+                                                       )
+                                                 )
+                                      ELSE
+                                          CEILING(ROUND(
+                                                           ( deduction_rows
+                                                             / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
+                                                           ) ,
+                                                           2
+                                                       )
+                                                 )
+                                 END
+                               ) AS check_pages_total
+                        FROM   #tworking
+                        WHERE  ISNULL(split_payments_flag, 0) = 1
+                    ) AS tp ON tp.idtable = t.idtable
+        WHERE  ISNULL(split_payments_flag, 0) = 1
+		AND (@P_Is_Bmp=1 OR @P_Is_Features_Checks=1);
 
         SELECT *
         INTO   #tworkingclone
@@ -3538,10 +3585,11 @@ AS
                                                           ) = 0
                                                     AND ei.rownum = @fr
                                          ) ,
-                                         (   SELECT MAX(check_pages_total)-COUNT(t.check_page)
+                                         (   SELECT MAX(check_pages_total)-IIF(MAX(t.split_payments_flag)=1,COUNT(t.check_page),0)
                                              FROM   #tworking t
                                                     JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
                                                                              AND ei.rownum = @fr
+																			 GROUP BY t.pay_sheet_id
                                          ));
                 SET @V_Counter = 2;
 
@@ -4128,7 +4176,7 @@ AS
                 UPDATE #tworking
                 SET    dont_print = IIF(
                                         (   earnings_rows <= @V_Earnings_Rows_Per_Page
-                                            AND deduction_rows < @V_Deduction_Rows_Per_Page
+                                            AND deduction_rows <= @V_Deduction_Rows_Per_Page
                                         ) ,
                                         1 ,
                                         NULL)
