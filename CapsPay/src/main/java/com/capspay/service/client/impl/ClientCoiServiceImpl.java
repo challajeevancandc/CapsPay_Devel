@@ -1,0 +1,70 @@
+package com.capspay.service.client.impl;
+
+import java.util.Date;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.client.ClientCoiDao;
+import com.capspay.dto.client.ClientCoiDto;
+import com.capspay.model.client.ClientCoi;
+import com.capspay.service.client.ClientCoiService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+
+@Service(value = "clientCoiService")
+@Transactional
+public class ClientCoiServiceImpl extends ConcurrencyControllServiceUtility implements ClientCoiService {
+
+	private static final Logger logger = LoggerFactory.getLogger(ClientCoiServiceImpl.class);
+	
+	@Autowired
+	ClientCoiDao clientCoiDao;
+	
+	@Override
+	public List<ClientCoiDto> getClientCOIList(Integer clientId) throws Exception {
+		logger.info("ClientCoiServiceImpl -> getClientCOIList");
+		try {
+			return clientCoiDao.getClientCOIList(clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public ClientCoiDto saveOrUpdateClientCOI(ClientCoiDto clientCoiDto) throws Exception {
+		logger.info("ClientCoiServiceImpl -> saveOrUpdateClientCOI");
+		try {
+			ClientCoi clientCoi = new ClientCoi();
+			//Concurrency control
+			if (clientCoiDto.getClientCoiId() != null && clientCoiDto.getClientCoiId() > 0) {
+				clientCoi = getEntityById(ClientCoi.class, clientCoiDto.getClientCoiId());
+				checkConcurrencyControl(clientCoi.getUpdateCount(), clientCoiDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(clientCoiDto, clientCoi);
+			if (clientCoi.getClientCoiId() == null || clientCoi.getClientCoiId() < 1) {
+				clientCoi.setClientCoiId(null);
+				clientCoi.setUpdateCount(0);
+			} else {
+				clientCoi.setUpdateCount(clientCoiDto.getUpdateCount() + 1);
+			}
+			clientCoi.setUpdateDatetime(new Date());
+			clientCoi = clientCoiDao.saveOrUpdateClientCOI(clientCoi);
+			BeanUtils.copyProperties(clientCoi, clientCoiDto);
+			return clientCoiDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	public void setClientCoiDao(ClientCoiDao clientCoiDao) {
+		this.clientCoiDao = clientCoiDao;
+	}
+	
+}

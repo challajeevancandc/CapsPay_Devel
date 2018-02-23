@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientCoiSqlMap">
+    <select id="getClientCOIList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientCoiDto">
+    	SELECT     cc.client_coi_id AS clientCoiId,
+		           cc.client_id AS clientId,
+		           cc.policy_holder_broker AS policyHolderBroker,
+		           cc.gl_expiration_date AS glExpirationDate,
+		           cc.auto_expiration_date AS autoExpirationDate,
+		           cc.umbrella_expiration_date AS umbrellaExpirationDate,
+		           cc.updated_on AS updateDatetime,
+		           cc.update_count AS updateCount,
+		           cc.updated_by AS updateUser,
+		           sys.user_id AS userId
+		FROM       capspay.Cl_Client_Coi cc
+		INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = cc.updated_by
+		                                            AND sys.is_deleted = 0
+		WHERE      cc.is_deleted = 0
+		           AND cc.client_id = #{clientId}
+    </select>
+</mapper>

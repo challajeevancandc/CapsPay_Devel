@@ -219,6 +219,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.client.clientemployee.ClientEmployee',
               'CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
               'CapsPay.view.mainview.client.projects.Projects',
+              'CapsPay.view.mainview.client.clientcoi.ClientCOI',
               /*Batch*/
               'CapsPay.view.mainview.batch.timecards.Timecard',
               'CapsPay.view.mainview.batch.batchfee.BatchFee',

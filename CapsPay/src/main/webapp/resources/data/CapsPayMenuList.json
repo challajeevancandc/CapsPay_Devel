@@ -41,7 +41,8 @@
 	{'text':"Client Prod Job Number",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientprodjobnumber',securableName : "ClClientProdJobNum", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true, isHelpFile : false},
 	{'text':"Client Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientsicktimeaccrualrules',securableName : "ClientSickTimeAccrual", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
 	{'text':"Client Employee Sick Time Accrual",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientemployeesicktimeaccrual',securableName : "ClientEmployeeSickTimeAccrual", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
-	{'text':"Client Banking Information",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbankinginformation',securableName : "ClientBankingInformation", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false}
+	{'text':"Client Banking Information",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbankinginformation',securableName : "ClientBankingInformation", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
+	{'text':"Client COI",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcoi',securableName : "ClClientCOI", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false}
 	]
 },
 {'text':"Project",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'project-category',
