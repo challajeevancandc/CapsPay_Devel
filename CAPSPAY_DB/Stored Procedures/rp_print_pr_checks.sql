@@ -3575,7 +3575,7 @@ AS
               )
             BEGIN
                 -- Generate extra check pages
-                SET @V_Max_Counter = IIF(@P_Is_Bmp = 0 ,
+                SET @V_Max_Counter = IIF(@P_Is_Bmp = 0 AND @P_Is_Features_Checks=0,
                                          (   SELECT MAX(check_pages_total)
                                              FROM   #tworking t
                                                     JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
@@ -3594,7 +3594,7 @@ AS
                 SET @V_Counter = 2;
 
 				
-                IF ( @P_Is_Bmp = 0 )
+                IF ( @P_Is_Bmp = 0 AND @P_Is_Features_Checks=0)
                     WHILE ( @V_Counter <= @V_Max_Counter )
                         BEGIN
                             INSERT INTO #tworking (   idclient ,
