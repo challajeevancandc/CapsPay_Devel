@@ -3195,7 +3195,7 @@ AS
                    agent_city,
                    agent_state,
                    agent_zip,
-                   eor_employee_id,
+                   t.eor_employee_id,
                    employee_number,
                    employee_last_name,
                    employee_first_name,
@@ -3284,8 +3284,9 @@ AS
                    work_site_employer_address,
                    productioncompany,
                    controlling_employer_address
-            FROM   #tworkingclone
-            WHERE  check_pages_total >= @V_Counter
+            FROM   #tworkingclone t
+			JOIN #empiteration er ON er.eor_employee_id = t.eor_employee_id
+            WHERE  check_pages_total >= @V_Counter AND er.rownum=@fr
                      AND ISNULL(split_payments_flag, 0) != 1;
 
             SET @V_Counter = @V_Counter + 1;
