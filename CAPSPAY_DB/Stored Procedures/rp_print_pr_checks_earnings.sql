@@ -341,7 +341,7 @@ AS
                                                        AND Tk_set.is_deleted = 0
       LEFT JOIN  Capspay.Su_Location loc ON Tcg.location_id = Loc.location_id
                                             AND Loc.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project_Location ploc ON Ploc.project_id = Ig.project_id
+      LEFT JOIN Capspay.Cl_Project_Location ploc ON Ploc.project_id = Ig.project_id
                                                      AND Ploc.project_location_id = Tcg.project_location_id
                                                      AND Ploc.is_deleted = 0
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
