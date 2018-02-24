@@ -3591,6 +3591,7 @@ AS
                                                                              AND ei.rownum = @fr
 																			 GROUP BY t.pay_sheet_id
                                          ));
+SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                 SET @V_Counter = 2;
 
 				
