@@ -6,12 +6,12 @@
  */
 Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.client.ClientEmployee'],
+	requires : ['CapsPay.model.client.EorClientEmployee'],
 	alias : 'viewmodel.project-projectemployee-lookupemployeesearch-viewmodel',
 	stores : {
 		/* Employee store declaration */
 		lookupEmployeeSearchList : {
-			model : 'CapsPay.model.client.ClientEmployee',
+			model : 'CapsPay.model.client.EorClientEmployee',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {

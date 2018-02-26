@@ -58,6 +58,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				reference : 'txtEorEmployeeId',
 				name : 'eorEmployeeId'
 			}, {
+				xtype : 'hiddenfield',
+				fieldLabel : 'Eor Employee Type Id',
+				reference : 'txtEorEmployeeTypeId',
+				name : 'employeeTypeId'
+			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Last Name',
 				labelWidth : 130,

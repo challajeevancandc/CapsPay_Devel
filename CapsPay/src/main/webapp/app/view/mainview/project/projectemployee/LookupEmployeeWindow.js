@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 	}, {
 		xtype : 'grid',
 		reference : 'lookupEmployeeSearchGrid',
-		modelName : 'CapsPay.model.client.ClientEmployee',
+		modelName : 'CapsPay.model.client.EorClientEmployee',
 		flex : 1,
 		autoScroll : true,
 		title : 'Employee Search',
@@ -114,8 +114,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 			flex : 1,
 			minWidth : 150
 		}, {
-			text : 'Wcomp-Type',
-			dataIndex : 'workersCompTypeCode',
+			text : 'Employee Type',
+			dataIndex : 'employeeType',
 			flex : 1,
 			minWidth : 150
 		}],
@@ -125,7 +125,5 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 		listeners : {
 			itemdblclick : 'onGridRecordSelect'
 		}
-	}
-
-	]
+	}]
 });

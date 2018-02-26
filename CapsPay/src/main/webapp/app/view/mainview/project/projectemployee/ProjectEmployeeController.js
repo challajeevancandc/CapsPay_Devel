@@ -1326,11 +1326,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 
-					if (selectedRecord.get('clientId') && selectedRecord.get('clientId') == Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue()) {
+					/*if (selectedRecord.get('clientId') && selectedRecord.get('clientId') == Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue()) {
 						me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
-					}
-
+					}*/
+					me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
 					me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+					me.lookupReference('txtEorEmployeeTypeId').setValue(selectedRecord.get('employeeTypeId'));
 					me.checkProjectEmployeeExistOrNot(selectedRecord, lookupEmployeeSearchViewController);
 					// lookupEmployeeSearchWindow.destroy();
 				}
@@ -1549,12 +1550,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			});
 			contractComboStore.load();
 		}
-		me.lookupReference('txtLastName').setReadOnly(false);
-		me.lookupReference('txtFirstName').setReadOnly(false);
-		me.lookupReference('txtSSN').setReadOnly(false);
-		/*
-		 * me.lookupReference('contractNameCmb').setDisabled(false); me.lookupReference('contractUnoinLocalCmb').setDisabled(false); me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
-		 */
+		
 		me.checkContractUnionScheduleInUse();
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
@@ -1583,6 +1579,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			refreshBtn.disable();
 		}
 		currentForm.reset();
+		me.lookupReference('txtLastName').setReadOnly(false);
+		me.lookupReference('txtFirstName').setReadOnly(false);
+		me.lookupReference('txtSSN').setReadOnly(false);
 		// Disabling the buttons like delete and duplicate when list reload
 		me.disableButtonsOnListReload(currentForm);
 		// clearing the store of grid
@@ -1634,8 +1633,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	prepareRequestObject : function() {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		this.currentForm = me.lookupReference('projectEmployeeForm');
-		this.currentGrid = me.lookupReference('projectEmployeeGrid');
+		me.currentForm = me.lookupReference('projectEmployeeForm');
+		me.currentGrid = me.lookupReference('projectEmployeeGrid');
 		var batchHeaderCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
 		var formValues = projectEmployeeForm;
@@ -1696,6 +1695,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		return formValues;
 	},
 
+	onDeleteBtnClick : function(btn) {
+		var me = this;
+		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentGrid = this.lookupReference(this.getView().gridReference);
+		var selectedRecord = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+	},
+	
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();

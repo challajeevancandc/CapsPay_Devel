@@ -266,7 +266,14 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						clientEmployeeDto.setLastName(projectEmployeeDto.getLastName());
 						clientEmployeeDto.setFirstName(projectEmployeeDto.getFirstName());
 						clientEmployeeDto.setSsn(projectEmployeeDto.getSsn());
-						clientEmployeeDto.setIsCorpInd(0);
+						if (projectEmployeeDto.getEorEmployeeId() != null && projectEmployeeDto.getEorEmployeeId() > 0) {
+							clientEmployeeDto.setEorEmployeeId(projectEmployeeDto.getEorEmployeeId());
+						}
+						if (projectEmployeeDto.getEmployeeTypeId() != null && projectEmployeeDto.getEmployeeTypeId() == 2) {
+							clientEmployeeDto.setIsCorpInd(1);
+						} else {
+							clientEmployeeDto.setIsCorpInd(0);
+						}
 						clientEmployeeDto.setSutaState("CA");
 						clientEmployeeDto.setWorkersCompTypeCode(projectEmployeeDto.getWorkersCompensationType());
 						clientEmployeeDto.setClientId(projectEmployeeDto.getClientId());

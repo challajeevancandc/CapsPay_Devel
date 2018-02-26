@@ -3,6 +3,7 @@ package com.capspay.dao.client;
 import java.util.List;
 
 import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.combo.EorClientEmployeeDto;
 import com.capspay.model.client.ClientEmployee;
 
 public interface ClientEmployeeDao {
@@ -13,7 +14,7 @@ public interface ClientEmployeeDao {
 
     public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter);
 
-    public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn);
+    public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn);
     
     public ClientEmployeeDto getOneEmEmployee(Integer clientEmployeeId);
     

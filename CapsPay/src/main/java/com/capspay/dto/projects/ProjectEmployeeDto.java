@@ -91,6 +91,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer totalCount;
 	private Long batchId;
 	private Integer eorEmployeeId;
+	private Integer employeeTypeId;
 	private Long timecardHeaderId;
 	private Integer timecardTypeId;
 	private BigDecimal totalGross;
@@ -733,6 +734,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public Integer getEmployeeTypeId() {
+		return employeeTypeId;
+	}
+
+	public void setEmployeeTypeId(Integer employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
 	}
 
 	public Long getTimecardHeaderId() {

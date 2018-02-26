@@ -44,8 +44,8 @@
 		        
     </select>
     
-    <select id="getClientEmployeeSearchList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
-    	SELECT  t1.last_name AS lastName,
+    <select id="getClientEmployeeSearchList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.EorClientEmployeeDto">
+    	<!-- SELECT  t1.last_name AS lastName,
 		        t1.first_name AS firstName,
 		        t1.ssn AS ssn,
 		        t1.wcomp_type_code AS workersCompTypeCode,
@@ -65,11 +65,69 @@
 		        t1.ssn,
 		        t1.employee_id
 		        OFFSET 0 ROWS
-		        FETCH NEXT 200 ROWS ONLY;
+		        FETCH NEXT 200 ROWS ONLY; -->
+		        
+		SELECT e.last_name AS lastName,
+		       e.first_name AS firstName,
+		       e.ssn AS ssn,
+		       e.eor_employee_id AS eorEmployeeId,
+		       MAX(e.employee_type_id) AS employeeTypeId,
+		       MAX(e.employeeType) AS employeeType,
+		       MAX(e.clientemployeeid) AS clientEmployeeId
+		FROM   (SELECT     em.last_name,
+		                   em.first_name,
+		                   em.ssn,
+		                   ee.eor_employee_id,
+		                   ee.employee_type_id,
+		                   et.employee_type AS employeeType,
+		                   0 AS clientEmployeeID
+		        FROM       CapsPay.Eo_Eor_Employee_Master em
+		        INNER JOIN CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_master_id = em.eor_employee_master_id
+		                                                 AND ee.is_deleted = 0
+		        INNER JOIN CapsPay.Aa_Employee_Type et ON et.employee_type_id = ee.employee_type_id
+		                                                  AND et.is_deleted = 0
+		        WHERE      em.is_deleted = 0
+		                   AND em.ssn LIKE #{ssn}
+		                   AND em.last_name LIKE #{lastName}
+		                   AND em.first_name LIKE #{firstName}
+		                   AND ee.status = 'A'
+		        UNION ALL
+		        SELECT     em.last_name,
+		                   em.first_name,
+		                   em.ssn,
+		                   ee.eor_employee_id,
+		                   ee.employee_type_id,
+		                   '' AS employeeType,
+		                   eem.employee_id AS clientEmployeeID
+		        FROM       CapsPay.Eo_Eor_Employee_Master em
+		        INNER JOIN CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_master_id = em.eor_employee_master_id
+		                                                 AND ee.is_deleted = 0
+		        INNER JOIN CapsPay.Aa_Employee_Type et ON et.employee_type_id = ee.employee_type_id
+		                                                  AND et.is_deleted = 0
+		        INNER JOIN  CapsPay.Em_Employee eem ON eem.eor_employee_id = ee.eor_employee_id
+		                                              AND eem.is_deleted = 0
+		        WHERE      em.is_deleted = 0
+		                   AND eem.client_id = #{clientId}
+		                   AND em.ssn LIKE #{ssn}
+		                   AND em.last_name LIKE #{lastName}
+		                   AND em.first_name LIKE #{firstName}
+		                   AND ee.status = 'A') AS e
+		GROUP  BY
+		  e.last_name,
+		  e.first_name,
+		  e.ssn,
+		  e.eor_employee_id
+		ORDER  BY
+		  e.last_name,
+		  e.first_name,
+		  e.ssn,
+		  e.eor_employee_id
+		  OFFSET 0 ROWS
+		        FETCH NEXT 200 ROWS ONLY; 
     </select>
     
-    <select id="getClientEmployeeSearchListBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
-    	SELECT  COALESCE(t1.project_id, -1) AS projectId,
+    <select id="getClientEmployeeSearchListBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.combo.EorClientEmployeeDto">
+    	<!-- SELECT  COALESCE(t1.project_id, -1) AS projectId,
 		        CASE WHEN t1.project_id = #{projectId} THEN 3
 		             WHEN t1.project_id IS NOT NULL
 		                  AND t2.client_id = #{clientId} THEN 2
@@ -109,7 +167,65 @@
 		        t2.SSN,
 		        t1.project_employee_id
 		        OFFSET 0 ROWS
-		          FETCH NEXT 1 ROWS ONLY;
+		          FETCH NEXT 1 ROWS ONLY; -->
+		          
+		SELECT e.last_name AS lastName,
+		       e.first_name AS firstName,
+		       e.ssn AS ssn,
+		       e.eor_employee_id AS eorEmployeeId,
+		       MAX(e.employee_type_id) AS employeeTypeId,
+		       MAX(e.employeeType) AS employeeType,
+		       MAX(e.clientemployeeid) AS clientEmployeeId
+		FROM   (SELECT     em.last_name,
+		                   em.first_name,
+		                   em.ssn,
+		                   ee.eor_employee_id,
+		                   ee.employee_type_id,
+		                   et.employee_type AS employeeType,
+		                   0 AS clientEmployeeID
+		        FROM       CapsPay.Eo_Eor_Employee_Master em
+		        INNER JOIN CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_master_id = em.eor_employee_master_id
+		                                                 AND ee.is_deleted = 0
+		        INNER JOIN CapsPay.Aa_Employee_Type et ON et.employee_type_id = ee.employee_type_id
+		                                                  AND et.is_deleted = 0
+		        WHERE      em.is_deleted = 0
+		                   AND em.ssn = #{ssn}
+		                   AND em.last_name LIKE #{lastName}
+		                   AND em.first_name LIKE #{firstName}
+		                   AND ee.status = 'A'
+		        UNION ALL
+		        SELECT     em.last_name,
+		                   em.first_name,
+		                   em.ssn,
+		                   ee.eor_employee_id,
+		                   ee.employee_type_id,
+		                   '' AS employeeType,
+		                   eem.employee_id AS clientEmployeeID
+		        FROM       CapsPay.Eo_Eor_Employee_Master em
+		        INNER JOIN CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_master_id = em.eor_employee_master_id
+		                                                 AND ee.is_deleted = 0
+		        INNER JOIN CapsPay.Aa_Employee_Type et ON et.employee_type_id = ee.employee_type_id
+		                                                  AND et.is_deleted = 0
+		        INNER JOIN  CapsPay.Em_Employee eem ON eem.eor_employee_id = ee.eor_employee_id
+		                                              AND eem.is_deleted = 0
+		        WHERE      em.is_deleted = 0
+		                   AND eem.client_id = #{clientId}
+		                   AND em.ssn = #{ssn}
+		                   AND em.last_name LIKE #{lastName}
+		                   AND em.first_name LIKE #{firstName}
+		                   AND ee.status = 'A') AS e
+		GROUP  BY
+		  e.last_name,
+		  e.first_name,
+		  e.ssn,
+		  e.eor_employee_id
+		ORDER  BY
+		  e.last_name,
+		  e.first_name,
+		  e.ssn,
+		  e.eor_employee_id
+		  OFFSET 0 ROWS
+		        FETCH NEXT 200 ROWS ONLY;
     </select>
     
     <select id="getOneEmEmployee" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientEmployeeDto">
