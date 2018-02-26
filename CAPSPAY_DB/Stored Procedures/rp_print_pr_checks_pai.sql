@@ -3166,7 +3166,16 @@ AS
                          direct_deposit_memo_amount,
                          note_vacation_paid,
                          note_holiday_paid,
-                         is_features,
+                         micr_line,
+						 is_features,
+						 is_corp,
+						 employee_mail_address1,
+						 employee_mail_address2,
+						 employee_mail_city,
+						 employee_mail_state,
+						 employee_mail_zip,
+						 is_paperless,
+						 billing_client_name,
                          work_site_employer_address,
                          productioncompany,
                          controlling_employer_address)
@@ -3280,7 +3289,16 @@ AS
                    direct_deposit_memo_amount,
                    note_vacation_paid,
                    note_holiday_paid,
-                   is_features,
+                   micr_line,
+				   is_features,
+				   is_corp,
+				   employee_mail_address1,
+				   employee_mail_address2,
+				   employee_mail_city,
+				   employee_mail_state,
+				   employee_mail_zip,
+				   is_paperless,
+				   billing_client_name,
                    work_site_employer_address,
                    productioncompany,
                    controlling_employer_address
@@ -3374,16 +3392,6 @@ AS
                                           AND #tworkingclone4.void_status <> '1'
 										  AND #tworkingclone4.split_payments_flag!=1));
         END;
-
-      /*  10/09/2014 - Ticket #3221 - Wrong CORP address printed on check stub */
-      UPDATE #tworking
-      SET    employee_address1 = employee_mail_address1,
-             employee_address2 = employee_mail_address2,
-             employee_city = employee_mail_city,
-             employee_state = employee_mail_state,
-             employee_zip = employee_mail_zip
-      WHERE  is_corp = 1
-             AND is_pay_to_agent = 0;
 
       IF @P_Show_Dd_Details = 0
         UPDATE #tworking
@@ -3738,6 +3746,16 @@ AS
                     pay_sheet_id) s ON s.pay_sheet_id = #tworking.pay_sheet_id
                                        AND s.check_page = #tworking.check_page
                                        AND s.ps_payment_id = #tworking.ps_payment_id;
+
+		/*  10/09/2014 - Ticket #3221 - Wrong CORP address printed on check stub */
+		UPDATE #tworking
+		SET    employee_address1 = employee_corp_address1,
+			   employee_address2 = employee_corp_address2,
+			   employee_city = employee_corp_city,
+			   employee_state = employee_corp_state,
+			   employee_zip = employee_corp_zip
+		WHERE  is_corp = 1
+			   AND is_pay_to_agent = 0; 
 
       -- Return final recordset
       SELECT invoice_group_id AS idinvoice_group,
