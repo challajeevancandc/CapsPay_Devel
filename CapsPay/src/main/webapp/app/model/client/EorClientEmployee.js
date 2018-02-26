@@ -8,6 +8,9 @@ Ext.define('CapsPay.model.client.EorClientEmployee', {
 	extend : 'Ext.data.Model',
 	fields : [{
 		name : 'clientEmployeeId',
+		convert : function(value) {
+			return (value == null || value == 0) ? null : value;
+		},
 		type : 'int'
 	}, {
 		name : 'lastName',

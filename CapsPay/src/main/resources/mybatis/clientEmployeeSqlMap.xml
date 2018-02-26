@@ -80,7 +80,7 @@
 		                   ee.eor_employee_id,
 		                   ee.employee_type_id,
 		                   et.employee_type AS employeeType,
-		                   0 AS clientEmployeeID
+		                   NULL AS clientEmployeeID
 		        FROM       CapsPay.Eo_Eor_Employee_Master em
 		        INNER JOIN CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_master_id = em.eor_employee_master_id
 		                                                 AND ee.is_deleted = 0
@@ -182,7 +182,7 @@
 		                   ee.eor_employee_id,
 		                   ee.employee_type_id,
 		                   et.employee_type AS employeeType,
-		                   0 AS clientEmployeeID
+		                   NULL AS clientEmployeeID
 		        FROM       CapsPay.Eo_Eor_Employee_Master em
 		        INNER JOIN CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_master_id = em.eor_employee_master_id
 		                                                 AND ee.is_deleted = 0
