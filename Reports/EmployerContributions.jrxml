@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="EmployerContributions" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="97b6d34b-5224-4225-b74a-79d8c5a3cdeb">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pidpay_sheet" class="java.lang.Long"/>
+	<parameter name="check_page" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[exec [CapsPay].[rp_print_checks_employee_contributions] $P{pidpay_sheet},4,$P{check_page}]]>
+	</queryString>
+	<field name="pay_type_code" class="java.lang.String"/>
+	<field name="cur_amount" class="java.math.BigDecimal"/>
+	<field name="ytd_Fringe_Amount" class="java.math.BigDecimal"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="25" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="e0e9262b-d40c-4c43-8ba6-75eea4ad602f" x="27" y="0" width="127" height="12"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[Employer Paid Benefits]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="eaafabfe-e3f6-4626-8c55-74eca7a8719f" x="4" y="12" width="70" height="12"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6c57d7d6-7a54-4d2c-bc0c-24c14b769783" x="82" y="12" width="32" height="12"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Cur Amt]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="722bf4e3-659d-4930-9053-8454f4ea6b33" x="114" y="13" width="53" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[YTD Amt]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="11" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5cda7ac9-75a4-4908-a7d0-490a7fc5c4d8" x="4" y="0" width="70" height="11"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{pay_type_code}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="4ea98f26-bb41-471a-8189-b1018efebc9f" x="82" y="0" width="32" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cur_amount}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="d4dce15d-3495-43c6-a637-d1c00b44fa29" x="114" y="0" width="52" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ytd_Fringe_Amount}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>
