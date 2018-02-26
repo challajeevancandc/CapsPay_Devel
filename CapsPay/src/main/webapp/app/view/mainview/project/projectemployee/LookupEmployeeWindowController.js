@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
 			me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 			me.parentViewController.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
 			me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+			me.parentViewController.lookupReference('txtEorEmployeeTypeId').setValue(selectedRecord.get('employeeTypeId'));
 			me.parentViewController.checkProjectEmployeeExistOrNot(selectedRecord, me);
 			// close the window
 			// me.getView().destroy();
@@ -55,6 +56,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
 						me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 						me.parentViewController.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
 						me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+						me.parentViewController.lookupReference('txtEorEmployeeTypeId').setValue(selectedRecord.get('employeeTypeId'));
 						me.parentViewController.checkProjectEmployeeExistOrNot(selectedRecord, me);
 						// me.getView().destroy();
 					}

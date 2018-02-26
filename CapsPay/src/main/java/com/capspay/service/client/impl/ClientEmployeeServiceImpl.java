@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.combo.EorClientEmployeeDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -109,7 +110,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
+	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeSearchList");
 		try {
 			return this.clientEmployeeDao.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn);

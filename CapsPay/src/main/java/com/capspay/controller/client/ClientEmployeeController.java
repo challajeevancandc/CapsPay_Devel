@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.combo.EorClientEmployeeDto;
 import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.utils.ResponseList;
 
@@ -60,9 +61,9 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientEmployeeDto> getClientEmployeeSearchList (Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
+	List<EorClientEmployeeDto> getClientEmployeeSearchList (Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeSearchList");
-		List<ClientEmployeeDto> clientEmployeeSearchList = new ArrayList<ClientEmployeeDto>();
+		List<EorClientEmployeeDto> clientEmployeeSearchList = new ArrayList<EorClientEmployeeDto>();
 		try {
 			clientEmployeeSearchList = this.clientEmployeeService.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn);
 			return clientEmployeeSearchList;

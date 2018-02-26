@@ -3,6 +3,7 @@ package com.capspay.service.client;
 import java.util.List;
 
 import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.combo.EorClientEmployeeDto;
 
 public interface ClientEmployeeService {
 	
@@ -12,6 +13,6 @@ public interface ClientEmployeeService {
 	
 	public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter) throws Exception;
 	
-	public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception;
+	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception;
 
 }
