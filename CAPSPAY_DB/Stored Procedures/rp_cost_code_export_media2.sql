@@ -158,7 +158,7 @@ exec [CapsPay].[rp_cost_code_export_media2] @P_Invoice_Number_From = 1000614422,
       -- ----------------------------------------------------------------------------
       CREATE TABLE #tworking
         (
-           recid                     BIGINT IDENTITY NOT NULL,
+           recid                     BIGINT IDENTITY PRIMARY KEY,
            ideor                     BIGINT,
            record_type               VARCHAR(50),
            idpay_card_gross          BIGINT,
@@ -636,7 +636,7 @@ exec [CapsPay].[rp_cost_code_export_media2] @P_Invoice_Number_From = 1000614422,
         @P_Eor_Id
 
 
-ALTER TABLE #tworking ADD CONSTRAINT pk_#tworking PRIMARY KEY (recid)
+--ALTER TABLE #tworking ADD CONSTRAINT pk_#tworking PRIMARY KEY (recid)
 
       CREATE INDEX Idx_tworking_idpay_sheet
         ON #tworking (idpay_sheet)
