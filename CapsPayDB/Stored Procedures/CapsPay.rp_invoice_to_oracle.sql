@@ -3061,7 +3061,7 @@ AS
 
 
 
-/* fixme 2017-04-29 */
+
 	  select invoice_group_id, invoice_num, invoice_id, check_number, CONVERT(SMALLINT, 0) AS bank_id, SPACE(30) AS gl_acct, sum(amount) as net_pay 
 	  INTO #tmp_net_pay
 	  from [CapsPay].[Vw_Payroll_Check] where invoice_id in (SELECT DISTINCT invoice_id FROM #tmpKeys)
@@ -3133,7 +3133,7 @@ AS
         gt.gl_acct,
 		#tmpkeys.invoice_id
         -- #tmpkeys.invoice_group_id;
-		/* FIXME */
+
 
       INSERT INTO #tmptx
                   (invoice_id,
@@ -3178,7 +3178,7 @@ AS
         gt.gl_acct,
         #tmpkeys.invoice_id
 --        #tmpkeys.invoice_group_id;
-		/* FIXME */
+
 
 
 
@@ -3225,7 +3225,7 @@ AS
         smt.gl_acct,
 		#tmpkeys.invoice_id
         -- #tmpkeys.invoice_group_id;
-		/* FIXME */
+
 
 
 
