@@ -1,9 +1,20 @@
+USE [Caps_Pay_Payroll_Test]
+GO
+
+/****** Object:  StoredProcedure [CapsPay].[rp_sagpphp_new]    Script Date: 2/28/2018 3:12:06 AM ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
 CREATE PROCEDURE [CapsPay].[rp_sagpphp_new] @P_Office_Id              TINYINT,
-                                           @P_Client_Id              VARCHAR(Max),
-                                           @P_Union_Local_Id         VARCHAR(Max),
-                                           @P_Contract_Id            VARCHAR(Max),
-                                           @P_Project_Id             VARCHAR(Max),
-                                           @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                           @P_Client_Id              VARCHAR(MAX),
+                                           @P_Union_Local_Id         VARCHAR(MAX),
+                                           @P_Contract_Id            VARCHAR(MAX),
+                                           @P_Project_Id             VARCHAR(MAX),
+                                           @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
                                            @P_Invoice_From           BIGINT,
                                            @P_Invoice_To             BIGINT,
                                            @P_Batch_From             BIGINT,
@@ -18,10 +29,10 @@ CREATE PROCEDURE [CapsPay].[rp_sagpphp_new] @P_Office_Id              TINYINT,
                                            @P_Eor_Id                 TINYINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(MAX);
       DECLARE @Totalsignatories BIGINT;
       DECLARE @Totalprojects BIGINT;
       DECLARE @Totalperformers BIGINT;
@@ -35,7 +46,7 @@ AS
       IF @P_Batch_To IS NULL
         SET @P_Batch_To = @P_Batch_From
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
+      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
         BEGIN
             SET @P_Office_Id = NULL;
             SET @P_Client_Id = NULL;
@@ -93,7 +104,14 @@ AS
 
       SELECT     NULL AS contributionReport,-- Contribution_Report,
                  --NULL AS Hash_Totals,/*Tag*/
-                 unContBenefit.union_code AS [union],-- [Union],
+                 CASE
+                   WHEN un.union_id = 'SAG-AFTRA' THEN
+                     'SAGPH'
+                   WHEN un.union_id = 'AFTRA' THEN
+                     'AFTRHR'
+                   ELSE
+                     un.union_id
+                 END AS [union],-- [Union],
                  CONVERT(DATE, GETDATE()) AS fileDate,-- File_Date,
                  'CAPS' AS payorName,-- Payor_Name,
                  166245 AS payorId,--	Payor_ID,
@@ -106,7 +124,7 @@ AS
                  NULL AS grossAmountPaid,-- Gross_Amount_Paid,	   
                  1 AS totalChecks,-- Total_Checks,
                  NULL AS grossSubject,-- Gross_Subject,
-                 bg.benefit_group AS signatoryName,-- Signatory_Name,
+                 cl.client_name AS signatoryName,-- Signatory_Name,
                  cbg.benefit_grp_id AS signatoryId,-- Signatory_ID,
                  NULL AS signatoryEmployerType,-- Signatory_Employer_Type,
                  cont_type.contract_type AS contract,-- [Contract],
@@ -124,7 +142,7 @@ AS
                  NULL AS episodeSeason,-- Episode_Season, 
                  NULL AS pilotPresentationStatus,-- [Pilot/Presentation Status],
                  NULL AS tvType,-- TV_Type,
-                 isnull(proj.principal_photo_start_date, pb.work_start_date) AS principalPhotoDate,--Principal_Photo_Date,
+                 ISNULL(proj.principal_photo_start_date, pb.work_start_date) AS principalPhotoDate,--Principal_Photo_Date,
                  NULL AS madeFor,--Made_For,
                  NULL AS length,-- [Length],
                  ig.pay_date AS PPE,
@@ -143,7 +161,7 @@ AS
                  NULL AS productCode,-- Product_Code,
                  proj.proj_name AS commercialTitle,-- Commercial_Title,
                  NULL AS MSC,
-                 isnull(proj.principal_photo_start_date, pb.work_start_date) AS sessionDate,-- Session_Date,
+                 ISNULL(proj.principal_photo_start_date, pb.work_start_date) AS sessionDate,-- Session_Date,
                  NULL AS renegotiatedDate,-- Renegotiated_Date,	
                  NULL AS cyclePeriod,-- Cycle_Period,		
                  NULL AS cyclePeriodUnit,-- Cycle_Period_Unit,	
@@ -214,7 +232,7 @@ AS
                  ps.last_name AS lastName,-- Last_Name,
                  loc.fed_id AS loanOutNumber,-- Loan_Out_Number,
                  loc.corp_name AS loanOutName,-- Loan_Out_Name,
-                 iif(sched_occ.is_talent = 1, 'Principal', 'Background') AS performerType,-- Performer_Type,
+                 IIF(sched_occ.is_talent = 1, 'Principal', 'Background') AS performerType,-- Performer_Type,
                  NULL AS performerCategory,-- Performer_Category,		  
                  NULL AS cameraCode,-- Camera_Code,			  
                  NULL AS useFrom,-- Use_From,				  
@@ -341,14 +359,102 @@ AS
                  AND ig.is_sent_to_accounting = 1
                  AND (cont.contract_name LIKE '%SAG%'
                        OR un.union_id LIKE '%SAG%'
-                       OR un.description LIKE '%SAG%');
+                       OR un.description LIKE '%SAG%'
+                       OR cont.contract_name LIKE '%AFTRA%'
+                       OR un.union_id LIKE '%AFTRA%'
+                       OR un.description LIKE '%AFTRA%');
+
+      SELECT     DISTINCT
+                 ig.invoice_group_id
+      INTO       #tmp_inv_num
+      FROM       CapsPay.Tc_Timecard_Gross tcg
+      JOIN       CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                   AND tch.is_deleted = 0
+      JOIN       CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                            AND ps.is_deleted = 0
+      JOIN       CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+                                                AND ig.is_deleted = 0
+      JOIN       CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ps.invoice_group_id
+                                           AND inv.is_deleted = 0
+      INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcg.schedule_occupation_id
+                                                             AND sched_occ.is_deleted = 0
+      INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                              AND sched.is_deleted = 0
+      INNER JOIN Capspay.Hg_Union_Contract uncont ON uncont.union_contract_id = sched.union_contract_id
+                                                     AND uncont.is_deleted = 0
+      JOIN       CapsPay.Cl_Project proj ON proj.project_id = ig.project_id
+                                            AND proj.is_deleted = 0
+      INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = uncont.contract_id
+                                             AND cont.is_deleted = 0
+                                             AND (@P_Contract_Id IS NULL
+                                                   OR (cont.contract_id IN (@P_Contract_Id)))
+      INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = uncont.union_local_id
+                                              AND un.is_deleted = 0
+      WHERE      tcg.is_deleted = 0
+                 AND (@P_Office_Id IS NULL
+                       OR ig.office_id = @P_Office_Id)
+                 AND (@P_Client_Id IS NULL
+                       OR (ig.client_id IN (@P_Client_Id)))
+                 AND (@P_Contract_Id IS NULL
+                       OR (cont.contract_id IN (@P_Contract_Id)))
+                 AND (@P_Union_Local_Id IS NULL
+                       OR (un.union_id IN (SELECT *
+                                           FROM   #tmp_union_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (proj.project_id IN (@P_Project_Id)))
+                 AND (@P_Client_Prod_Job_Num_Id IS NULL
+                       OR (proj.job_number IN (SELECT *
+                                               FROM   #tmp_client_prod_job_num_id)))
+                 AND (@P_Invoice_From IS NULL
+                       OR (inv.invoice_num >= @P_Invoice_From
+                           AND inv.invoice_num <= @P_Invoice_To))
+                 AND (@P_Batch_From IS NULL
+                       OR (tch.batch_id >= @P_Batch_From
+                           AND tch.batch_id <= @P_Batch_To))
+                 AND (@P_Invoicedate_From IS NULL
+                       OR (ig.pay_date >= @P_Invoicedate_From
+                           AND ig.pay_date <= @P_Invoicedate_To))
+                 AND (@P_Checkdate_From IS NULL
+                       OR (ps.pay_date >= @P_Checkdate_From
+                           AND ps.pay_date <= @P_Checkdate_To))
+                 AND ig.is_sent_to_accounting = 1
+                 AND (cont.contract_name LIKE '%SAG%'
+                       OR cont.contract_name LIKE '%AFTRA%'
+                       OR un.union_id LIKE '%SAG%'
+                       OR un.description LIKE '%SAG%'
+				   OR cont.contract_name LIKE '%AFTRA%'
+                       OR un.union_id LIKE '%AFTRA%'
+                       OR un.description LIKE '%AFTRA%')
+
+      SELECT @Grosssubject = SUM(earnings_total)
+      FROM   (SELECT SUM(tcg.g_gross) AS earnings_total
+              FROM   CapsPay.Tc_Timecard_Gross tcg
+              JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                       AND tch.is_deleted = 0
+              JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                AND ps.is_deleted = 0
+              JOIN   #tmp_inv_num inv ON inv.invoice_group_id = ps.invoice_group_id
+              WHERE  tcg.is_deleted = 0
+              UNION ALL
+              SELECT ISNULL(SUM(tcg.other_pay_total_gross), 0) AS earnings_total
+              FROM   CapsPay.Tc_Other_Pay tcg
+              JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                       AND tch.is_deleted = 0
+              JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                AND ps.is_deleted = 0
+              JOIN   #tmp_inv_num inv ON inv.invoice_group_id = ps.invoice_group_id
+              WHERE  tcg.is_deleted = 0) AS a
+
+      SELECT @Grossamountpaid = SUM(ps.net_amount)
+      FROM   CapsPay.Ps_Pay_Sheet ps
+      JOIN   #tmp_inv_num inv ON inv.invoice_group_id = ps.invoice_group_id
+      WHERE  ps.is_deleted = 0
 
       SELECT @Totalsignatories = COUNT(DISTINCT signatoryname),
              @Totalprojects = COUNT(DISTINCT title),
              @Totalperformers = COUNT(DISTINCT employeenumber),
-             @Totalnumberpayments = COUNT(DISTINCT checknumber),
-             @Grosssubject = SUM(subjecttoph),
-             @Grossamountpaid = SUM(phcontrib)
+             @Totalnumberpayments = COUNT(DISTINCT checknumber)
+      -- @Grossamountpaid = SUM(phcontrib)
       FROM   #tmp_sag_pphp
 
       UPDATE #tmp_sag_pphp
@@ -376,3 +482,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_sag_pphp') IS NOT NULL
         DROP TABLE #tmp_sag_pphp
   END; 
+
+GO
+
+
