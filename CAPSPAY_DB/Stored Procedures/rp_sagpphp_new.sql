@@ -1,7 +1,3 @@
-USE [Caps_Pay_Payroll_Test]
-GO
-
-/****** Object:  StoredProcedure [CapsPay].[rp_sagpphp_new]    Script Date: 2/28/2018 3:12:06 AM ******/
 SET ANSI_NULLS ON
 GO
 
