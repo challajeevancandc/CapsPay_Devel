@@ -435,6 +435,7 @@ AS
                  tcg.actual_work_hours,
                  CASE
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date))
@@ -443,9 +444,15 @@ AS
 =======
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date))
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date))
+=======
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date))
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
                         AND (tch.rate_units = 'H'
                               OR hso.description NOT LIKE '%EXEMPT%') THEN
                      tcg.g_hours
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -467,6 +474,11 @@ AS
 =======
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date))
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date))
+=======
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date))
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
                         AND (tch.rate_units = 'D'
                               OR tch.rate_units = 'W')
                         AND (tcg.g_hours = 1
@@ -476,6 +488,7 @@ AS
                               OR sheet.eor_id = 3) THEN
                      tcg.g_hours * 8
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date)) THEN
@@ -484,6 +497,11 @@ AS
 =======
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date)) THEN
+=======
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
                      tcg.g_hours
                    ELSE
                      0
@@ -568,6 +586,7 @@ AS
 =======
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
                                                                 AND csRle.is_deleted = 0
+<<<<<<< HEAD
                                                                 AND csRle.client_id = cpl.client_id
 >>>>>>> 58f94ce045... re #3711 Changes recommitted
 ||||||| parent of b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
@@ -576,6 +595,12 @@ AS
                                                                 AND csRle.client_id = cpl.client_id
                                                                 AND csRle.is_active = 1
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+                                                                AND csRle.client_id = cpl.client_id AND csRle.Is_Active = 1
+=======
+                                                                AND csRle.client_id = cpl.client_id
+                                                                AND csRle.is_active = 1
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
       WHERE      pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
                  AND tch.timecard_type_id != 5
@@ -610,6 +635,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date)) THEN
@@ -628,6 +654,11 @@ AS
 =======
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date,sickRule.effective_date)) THEN
+=======
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
                      COALESCE(tcg.sick_time_hours, 0)
                    ELSE
                      0
@@ -695,6 +726,7 @@ AS
 =======
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
                                                                 AND csRle.is_deleted = 0
+<<<<<<< HEAD
                                                                 AND csRle.client_id = cpl.client_id
 >>>>>>> ef6e8e9ed6... re #3711 Changes recommitted
 ||||||| parent of 58f94ce045... re #3711 Changes recommitted
@@ -710,6 +742,12 @@ AS
                                                                 AND csRle.client_id = cpl.client_id
                                                                 AND csRle.is_active = 1
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+                                                                AND csRle.client_id = cpl.client_id AND csRle.Is_Active = 1
+=======
+                                                                AND csRle.client_id = cpl.client_id
+                                                                AND csRle.is_active = 1
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
       WHERE      tch.timecard_type_id = 5
                  AND pt.is_sicktime_accrual = 1
                  AND cpl.is_sick_time_accrual = 1
@@ -879,6 +917,7 @@ AS
 <<<<<<< HEAD
         DROP TABLE #tmp_final_data;
 
+<<<<<<< HEAD
 <<<<<<< HEAD
       SELECT    timecard_header_id,
                 batch_id,
@@ -1098,6 +1137,94 @@ AS
                                                                AND csrle.is_deleted = 0
                                                                AND csrle.is_active = 1;
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+      SELECT timecard_header_id,
+             batch_id,
+             client_id,
+             project_id,
+             union_local_id,
+             eor_employee_id,
+             work_start_date,
+             work_end_date,
+             ISNULL(LAG(work_end_date)
+                      OVER (
+                        PARTITION BY eor_employee_id
+                        ORDER BY work_end_date ), work_start_date) AS prev_work_end_date,
+             DATEDIFF(DAY, ISNULL(LAG(work_end_date)
+                                    OVER (
+                                      PARTITION BY eor_employee_id
+                                      ORDER BY work_end_date ), work_start_date), work_start_date) AS daysgap,
+             ROW_NUMBER()
+               OVER (
+                 PARTITION BY eor_employee_id
+                 ORDER BY work_end_date ) AS rownum,
+             schedule_occupation_id,
+             pay_type_code,
+             actual_work_hours,
+             worked_hours,
+             total_worked_hours,
+             location_id,
+             t.city,
+             t.zip,
+             work_state,
+             pay_date,
+             timecard_type_id,
+             is_worked_hours,
+             sa.rehired_days,
+             sa.is_carry_on_rehire,
+             0 AS is_delete
+      INTO   #tmp_final_data
+      FROM   #zz_hourly_cards_list t
+      JOIN   CapsPay.Sick_Time_Accrual_Rule sa ON t.work_state = sa.state
+                                                  AND sa.city = t.city AND sa.Is_Active=1
+                                                  AND sa.is_deleted = 0;
+=======
+      SELECT    timecard_header_id,
+                batch_id,
+                t.client_id,
+                project_id,
+                union_local_id,
+                eor_employee_id,
+                work_start_date,
+                work_end_date,
+                ISNULL(LAG(work_end_date)
+                         OVER (
+                           PARTITION BY eor_employee_id
+                           ORDER BY work_end_date ), work_start_date) AS prev_work_end_date,
+                DATEDIFF(DAY, ISNULL(LAG(work_end_date)
+                                       OVER (
+                                         PARTITION BY eor_employee_id
+                                         ORDER BY work_end_date ), work_start_date), work_start_date) AS daysgap,
+                ROW_NUMBER()
+                  OVER (
+                    PARTITION BY eor_employee_id
+                    ORDER BY work_end_date ) AS rownum,
+                schedule_occupation_id,
+                pay_type_code,
+                actual_work_hours,
+                worked_hours,
+                total_worked_hours,
+                location_id,
+                t.city,
+                t.zip,
+                t.work_state,
+                pay_date,
+                timecard_type_id,
+                t.is_worked_hours,
+                ISNULL(csrle.rehired_days, sa.rehired_days) AS rehired_days,
+                ISNULL(csrle.is_carry_on_rehire, sa.is_carry_on_rehire) AS is_carry_on_rehire,
+                0 AS is_delete
+      INTO      #tmp_final_data
+      FROM      #zz_hourly_cards_list t
+      JOIN      CapsPay.Sick_Time_Accrual_Rule sa ON t.work_state = sa.state
+                                                     AND sa.city = t.city
+                                                     AND sa.is_active = 1
+                                                     AND sa.is_deleted = 0
+      LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sa.rule_id
+                                                               AND csrle.client_id = t.client_id
+                                                               AND csrle.is_deleted = 0
+                                                               AND csrle.is_active = 1;
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
 
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
@@ -1337,15 +1464,23 @@ AS
              JOIN CapsPay.Sick_Time_Accrual_Rule sr ON wf.work_state = sr.state
                                                        AND ISNULL(wf.city, '') = sr.city
 <<<<<<< HEAD
+<<<<<<< HEAD
 ||||||| parent of b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
 													   AND sr.is_deleted = 0 AND sr.Is_Active=1
 =======
                                                        AND sr.is_deleted = 0
                                                        AND sr.is_active = 1
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+													   AND sr.is_deleted = 0 AND sr.Is_Active=1
+=======
+                                                       AND sr.is_deleted = 0
+                                                       AND sr.is_active = 1
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
              JOIN #tmp_for_rehiregapcheck rg ON wf.client_id = rg.client_id
                                                 AND wf.eor_employee_id = rg.eor_employee_id
                                                 AND sr.rule_id = rg.rule_id
+<<<<<<< HEAD
 <<<<<<< HEAD
                                                 AND sr.is_deleted = 0
       WHERE  sr.is_carry_on_rehire = 1
@@ -1354,6 +1489,10 @@ AS
                                                 
 =======
 >>>>>>> b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
+||||||| parent of d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
+                                                
+=======
+>>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
 
       SELECT     t1.client_id,
                  t1.eor_employee_id,
