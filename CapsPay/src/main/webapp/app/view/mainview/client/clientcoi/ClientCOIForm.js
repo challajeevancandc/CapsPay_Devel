@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 		xtype : 'customtextfield',
 		fieldLabel : 'Policy Holder/Broker',
 		maxWidth : 260,
+		maxLength : 300,
 		allowBlank : false,
 		name : 'policyHolderBroker'
 	}, {
