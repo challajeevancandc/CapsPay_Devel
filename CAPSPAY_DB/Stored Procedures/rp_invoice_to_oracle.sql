@@ -1,11 +1,8 @@
-SET Quoted_identifier OFF
-
-Go
-
-SET Ansi_nulls ON
-
-Go
-CREATE PROCEDURE [capspay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
                                                    @P_Proj_Name_From        VARCHAR(100),
@@ -3064,7 +3061,7 @@ AS
 
 
 
-/* fixme 2017-04-29 */
+
 	  select invoice_group_id, invoice_num, invoice_id, check_number, CONVERT(SMALLINT, 0) AS bank_id, SPACE(30) AS gl_acct, sum(amount) as net_pay 
 	  INTO #tmp_net_pay
 	  from [CapsPay].[Vw_Payroll_Check] where invoice_id in (SELECT DISTINCT invoice_id FROM #tmpKeys)
@@ -3136,7 +3133,7 @@ AS
         gt.gl_acct,
 		#tmpkeys.invoice_id
         -- #tmpkeys.invoice_group_id;
-		/* FIXME */
+
 
       INSERT INTO #tmptx
                   (invoice_id,
@@ -3181,7 +3178,7 @@ AS
         gt.gl_acct,
         #tmpkeys.invoice_id
 --        #tmpkeys.invoice_group_id;
-		/* FIXME */
+
 
 
 
@@ -3228,7 +3225,7 @@ AS
         smt.gl_acct,
 		#tmpkeys.invoice_id
         -- #tmpkeys.invoice_group_id;
-		/* FIXME */
+
 
 
 
@@ -3586,7 +3583,7 @@ AS
 		   JOIN #rp_Invoice_To_Am  (NOLOCK) ON #rp_Invoice_To_Am.idinvoice = #tmptxout.invoice_id
 
 
-/*
+/* 2017-08-29		
 	  SELECT DISTINCT idInvoice_group 
 	  INTO #tmpExclude
 	  FROM #tmpTxOut (NOLOCK) 
@@ -3597,9 +3594,9 @@ AS
 */
 
 
-/* 2017-08-29		*/
---	DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude);
-
+/* 2017-08-29		
+	DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude);
+*/
 		/*
       SELECT DISTINCT idInvoice_group 
 	  INTO #tmpExclude2
@@ -3609,7 +3606,17 @@ AS
 	  DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude2);
 	  */
 
---	  DELETE FROM #tmpTxOut WHERE item_amount = 0 AND item_type NOT IN ('Invoice total', 'Net Pay');
+	  DELETE FROM #tmpTxOut WHERE item_amount = 0 AND item_type NOT IN ('Invoice total', 'Net Pay');
+
+	  UPDATE #tmpTxOut
+	  SET
+             #tmpTxOut.pr_num = tca.Producer_Number,
+             #tmpTxOut.pr_name = tca.Producer_Name,
+             #tmpTxOut.mj_num = tca.Major_Client_Number,
+             #tmpTxOut.mj_name = tca.Major_Client_Name
+	  FROM #tmpTxOut
+	  JOIN Capspay.Aa_Tca_Hierarchy tca
+	  ON #tmpTxOut.cc_prodco = tca.cc_prodco;
 
       SELECT idclient,
              am_customer_num,
@@ -3712,8 +3719,6 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go
-
-GRANT EXECUTE ON [capspay].[rp_invoice_to_oracle] TO [db_executor]
-
-Go 
+GO
+GRANT EXECUTE ON  [CapsPay].[rp_invoice_to_oracle] TO [db_executor]
+GO
