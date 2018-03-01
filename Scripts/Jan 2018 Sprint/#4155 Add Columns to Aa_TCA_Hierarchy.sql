@@ -29,3 +29,5 @@ BEGIN
 	ELSE
 		PRINT 'Index IX_CC_ProdCo already exists on table:  [CapsPay].[Aa_Tca_Hierarchy]: [CC_ProdCo]'
 END
+
+
