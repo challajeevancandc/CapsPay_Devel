@@ -1306,6 +1306,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var txtSSN = me.lookupReference('txtSSN').getValue();
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		
+		if (txtSSN != null && txtSSN != '') {
+			txtSSN = txtSSN.replace(/-/g, "");
+		}
 
 		lookupEmployeeSearchViewController.lookupReference('txtLastName').setValue(me.lookupReference('txtLastName').getValue());
 		lookupEmployeeSearchViewController.lookupReference('txtFirstName').setValue(me.lookupReference('txtFirstName').getValue());
