@@ -32,6 +32,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 ||||||| parent of c4ef3c3c65... re #3714 Added Transaction 
 =======
       BEGIN TRANSACTION
@@ -2910,6 +2911,11 @@ AS
 
 =======
 >>>>>>> 61cc685dfd... re #3711 Changed Code for Max accrual Per year
+||||||| parent of f219e39a9a... re #3714 Added Transaction 
+=======
+      BEGIN TRANSACTION
+
+>>>>>>> f219e39a9a... re #3714 Added Transaction 
       BEGIN TRY
           BEGIN TRAN sick;
 
@@ -3374,6 +3380,7 @@ AS
       BEGIN CATCH
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 ||||||| parent of 12e3f45b33... re #3711 Changed Code for Max accrual Per year
           IF @@TRANCOUNT > 0
             ROLLBACK TRAN sick;
@@ -3389,6 +3396,12 @@ AS
             ROLLBACK;
 
 >>>>>>> c4ef3c3c65... re #3714 Added Transaction 
+||||||| parent of f219e39a9a... re #3714 Added Transaction 
+=======
+          IF @@TRANCOUNT > 0
+            ROLLBACK;
+
+>>>>>>> f219e39a9a... re #3714 Added Transaction 
           THROW;
       END CATCH;
   END; 
