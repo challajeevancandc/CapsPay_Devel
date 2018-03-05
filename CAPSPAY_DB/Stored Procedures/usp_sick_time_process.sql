@@ -27,6 +27,8 @@ AS
                     GETDATE() -- Run_On - datetime
       );
 
+      BEGIN TRANSACTION
+
       BEGIN TRY
           IF OBJECT_ID('tempdb..#tmp_emp_weekly_work_details') IS NOT NULL
             DROP TABLE #tmp_emp_weekly_work_details;
@@ -426,6 +428,9 @@ AS
       END TRY
 
       BEGIN CATCH
+          IF @@TRANCOUNT > 0
+            ROLLBACK;
+
           THROW;
       END CATCH;
   END; 
