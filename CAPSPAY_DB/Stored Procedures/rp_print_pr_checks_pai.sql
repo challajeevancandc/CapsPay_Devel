@@ -3179,7 +3179,16 @@ BEGIN
                          direct_deposit_memo_amount,
                          note_vacation_paid,
                          note_holiday_paid,
+                         micr_line,
                          is_features,
+                         is_corp,
+                         employee_mail_address1,
+                         employee_mail_address2,
+                         employee_mail_city,
+                         employee_mail_state,
+                         employee_mail_zip,
+                         is_paperless,
+                         billing_client_name,
                          work_site_employer_address,
                          productioncompany,
                          controlling_employer_address)
@@ -3293,7 +3302,16 @@ BEGIN
                    direct_deposit_memo_amount,
                    note_vacation_paid,
                    note_holiday_paid,
+                   micr_line,
                    is_features,
+                   is_corp,
+                   employee_mail_address1,
+                   employee_mail_address2,
+                   employee_mail_city,
+                   employee_mail_state,
+                   employee_mail_zip,
+                   is_paperless,
+                   billing_client_name,
                    work_site_employer_address,
                    productioncompany,
                    controlling_employer_address
@@ -3421,7 +3439,16 @@ ELSE IF (@V_Counter > @V_Max_Counter)
                          direct_deposit_memo_amount,
                          note_vacation_paid,
                          note_holiday_paid,
+                         micr_line,
                          is_features,
+                         is_corp,
+                         employee_mail_address1,
+                         employee_mail_address2,
+                         employee_mail_city,
+                         employee_mail_state,
+                         employee_mail_zip,
+                         is_paperless,
+                         billing_client_name,
                          work_site_employer_address,
                          productioncompany,
                          controlling_employer_address)
@@ -3535,7 +3562,16 @@ ELSE IF (@V_Counter > @V_Max_Counter)
                    direct_deposit_memo_amount,
                    note_vacation_paid,
                    note_holiday_paid,
+                   micr_line,
                    is_features,
+                   is_corp,
+                   employee_mail_address1,
+                   employee_mail_address2,
+                   employee_mail_city,
+                   employee_mail_state,
+                   employee_mail_zip,
+                   is_paperless,
+                   billing_client_name,
                    work_site_employer_address,
                    productioncompany,
                    controlling_employer_address
@@ -3648,14 +3684,15 @@ ORDER BY t.payment_type,ps_payment_id DESC OFFSET 0 ROWS FETCH NEXT IIF(@V_Count
         END;
 
       /*  10/09/2014 - Ticket #3221 - Wrong CORP address printed on check stub */
-      UPDATE #tworking
-      SET    employee_address1 = employee_mail_address1,
-             employee_address2 = employee_mail_address2,
-             employee_city = employee_mail_city,
-             employee_state = employee_mail_state,
-             employee_zip = employee_mail_zip
-      WHERE  is_corp = 1
-             AND is_pay_to_agent = 0;
+		UPDATE #tworking
+		SET    employee_address1 = employee_corp_address1,
+			   employee_address2 = employee_corp_address2,
+			   employee_city = employee_corp_city,
+			   employee_state = employee_corp_state,
+			   employee_zip = employee_corp_zip
+		WHERE  is_corp = 1
+			   AND is_pay_to_agent = 0; 
+ 
 
       IF @P_Show_Dd_Details = 0
         UPDATE #tworking
