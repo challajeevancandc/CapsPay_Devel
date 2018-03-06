@@ -735,7 +735,7 @@ import com.symmetry.ste.FederalFilingStatus;
 					isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(),
 							eorTax.getTaxTypeId());
 		        
-				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseByWeekly().compareTo(BigDecimal.ZERO) !=0) {
+				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) !=0) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
 					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId());
 					if (validtaxAmount == null) {
@@ -828,7 +828,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				int isOptOut = 0;
 				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxTypeId());
 
-				if (billingTax.getIsHeadTax() == 1) {
+				if (billingTax.getIsHeadTax() == 1 && billingTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) !=0) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
 					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId());
 					if (validtaxAmount == null) {

@@ -846,7 +846,7 @@ public class GtnServiceHelper {
 								calculatedTax.setCalcBy(calculateBy);
 								calculatedTax.setTaxTypeId(nonSymmetryTax.getTaxTypeId());
 								calculatedTax.setIsHeadTax(nonSymmetryTax.getIsHeadTax());
-                                calculatedTax.setWageBaseByWeekly(nonSymmetryTax.getWageBaseByWeekly());
+                                calculatedTax.setWageBaseWeek(nonSymmetryTax.getWageBaseWeek());
 								calculatedTax.setTaxPayType("");
 								gtnData.getCalculatedTaxList().add(calculatedTax);
 							}

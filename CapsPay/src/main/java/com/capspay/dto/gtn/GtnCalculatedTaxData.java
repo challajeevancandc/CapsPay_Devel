@@ -21,7 +21,7 @@ public class GtnCalculatedTaxData implements Serializable {
 	private Integer taxTypeId;
 	private int isHeadTax;
 	private int isAllowOptOut;
-	private BigDecimal wageBaseByWeekly = BigDecimal.ZERO;
+	private BigDecimal wageBaseWeek = BigDecimal.ZERO;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -135,12 +135,12 @@ public class GtnCalculatedTaxData implements Serializable {
 		this.taxTypeId = taxTypeId;
 	}
 
-	public BigDecimal getWageBaseByWeekly() {
-		return wageBaseByWeekly;
+	public BigDecimal getWageBaseWeek() {
+		return wageBaseWeek;
 	}
 
-	public void setWageBaseByWeekly(BigDecimal wageBaseByWeekly) {
-		this.wageBaseByWeekly = wageBaseByWeekly;
+	public void setWageBaseWeek(BigDecimal wageBaseWeek) {
+		this.wageBaseWeek = wageBaseWeek;
 	}
 
 }
