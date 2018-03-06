@@ -30,6 +30,7 @@ AS
       );
 
 <<<<<<< HEAD
+<<<<<<< HEAD
       BEGIN TRY
           BEGIN TRAN sick;
 
@@ -2898,6 +2899,11 @@ AS
 
 =======
 >>>>>>> 12e3f45b33... re #3711 Changed Code for Max accrual Per year
+||||||| parent of 61cc685dfd... re #3711 Changed Code for Max accrual Per year
+      BEGIN TRANSACTION
+
+=======
+>>>>>>> 61cc685dfd... re #3711 Changed Code for Max accrual Per year
       BEGIN TRY
           BEGIN TRAN sick;
 
@@ -3325,7 +3331,7 @@ AS
 <<<<<<< HEAD
 ||||||| parent of 12e3f45b33... re #3711 Changed Code for Max accrual Per year
           IF @@TRANCOUNT > 0
-            ROLLBACK;
+            ROLLBACK TRAN sick;
 
 =======
           IF @@TRANCOUNT > 0

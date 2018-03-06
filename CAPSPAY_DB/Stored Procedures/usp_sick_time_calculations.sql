@@ -10,6 +10,7 @@ GO
 <<<<<<< HEAD
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                        @P_Rerun_Start_Date  VARCHAR(100),
                                                        @P_Rerun_End_Date    VARCHAR(100)
 ||||||| parent of f806484955... re #3711 changes For Client Sick time Rule
@@ -39,6 +40,13 @@ CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VAR
                                                         @P_Rerun_Start_Date  VARCHAR(100),
                                                         @P_Rerun_End_Date    VARCHAR(100)
 >>>>>>> 12e3f45b33... re #3711 Changed Code for Max accrual Per year
+||||||| parent of 61cc685dfd... re #3711 Changed Code for Max accrual Per year
+                                                       @P_Rerun_Start_Date  VARCHAR(100),
+                                                       @P_Rerun_End_Date    VARCHAR(100)
+=======
+                                                        @P_Rerun_Start_Date  VARCHAR(100),
+                                                        @P_Rerun_End_Date    VARCHAR(100)
+>>>>>>> 61cc685dfd... re #3711 Changed Code for Max accrual Per year
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1191,6 +1199,7 @@ AS
       SET    Total_Worked_Hours = IIF(calcData.isrehire = 1, calcData.totalworkedhours, procData.total_worked_hours
                                                                                         + calcData.totalworkedhours),
 <<<<<<< HEAD
+<<<<<<< HEAD
              prev_year_sick_time_available = IIF(calcData.isrehire = 0, procData.prev_year_sick_time_available, 0),
              Total_Sick_Time_Availble = IIF(calcData.isrehire = 0, IIF(calcData.max_accrual_per_year > 0
                                                                        AND calcData.max_accrual_per_year < (procData.total_sick_time_availble
@@ -1213,6 +1222,19 @@ AS
                                                                    calcData.max_accrual_per_year > 0
                                                                    AND calcData.max_accrual_per_year < calcData.totalsicktimeavailable, max_accrual_per_year, calcData.totalsicktimeavailable)),
 >>>>>>> 12e3f45b33... re #3711 Changed Code for Max accrual Per year
+||||||| parent of 61cc685dfd... re #3711 Changed Code for Max accrual Per year
+             Total_Sick_Time_Availble = IIF(calcData.isrehire = 0, procData.total_sick_time_availble
+                                                                   + calcData.totalsicktimeavailable, calcData.totalsicktimeavailable),
+=======
+             Total_Sick_Time_Availble = IIF(calcData.isrehire = 0, IIF(calcData.max_accrual_per_year > 0
+                                                                       AND calcData.max_accrual_per_year < (procData.total_sick_time_availble
+                                                                                                            + calcData.totalsicktimeavailable), max_accrual_per_year, (procData.total_sick_time_availble
+                                                                                                                                                                       +
+                                        calcData.totalsicktimeavailable)),
+                                        IIF(
+                                                                   calcData.max_accrual_per_year > 0
+                                                                   AND calcData.max_accrual_per_year < calcData.totalsicktimeavailable, max_accrual_per_year, calcData.totalsicktimeavailable)),
+>>>>>>> 61cc685dfd... re #3711 Changed Code for Max accrual Per year
              Total_Sick_Time_Taken = IIF(calcData.isrehire = 0, procData.total_sick_time_taken
                                                                 + calcData.totalsicktimetaken, calcData.totalsicktimetaken),
              Last_Worked_Date = calcData.lastworkeddate,
