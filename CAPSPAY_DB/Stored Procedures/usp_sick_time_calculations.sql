@@ -7,8 +7,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                       @P_Rerun_Start_Date  VARCHAR(100),
-                                                       @P_Rerun_End_Date    VARCHAR(100)
+                                                        @P_Rerun_Start_Date  VARCHAR(100),
+                                                        @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -445,8 +445,14 @@ AS
       UPDATE procData
       SET    Total_Worked_Hours = IIF(calcData.isrehire = 1, calcData.totalworkedhours, procData.total_worked_hours
                                                                                         + calcData.totalworkedhours),
-             Total_Sick_Time_Availble = IIF(calcData.isrehire = 0, procData.total_sick_time_availble
-                                                                   + calcData.totalsicktimeavailable, calcData.totalsicktimeavailable),
+             Total_Sick_Time_Availble = IIF(calcData.isrehire = 0, IIF(calcData.max_accrual_per_year > 0
+                                                                       AND calcData.max_accrual_per_year < (procData.total_sick_time_availble
+                                                                                                            + calcData.totalsicktimeavailable), max_accrual_per_year, (procData.total_sick_time_availble
+                                                                                                                                                                       +
+                                        calcData.totalsicktimeavailable)),
+                                        IIF(
+                                                                   calcData.max_accrual_per_year > 0
+                                                                   AND calcData.max_accrual_per_year < calcData.totalsicktimeavailable, max_accrual_per_year, calcData.totalsicktimeavailable)),
              Total_Sick_Time_Taken = IIF(calcData.isrehire = 0, procData.total_sick_time_taken
                                                                 + calcData.totalsicktimetaken, calcData.totalsicktimetaken),
              Last_Worked_Date = calcData.lastworkeddate,
