@@ -939,6 +939,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                                            WHEN (sickRule.is_carry_on_rehire = 1
                                                  AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > sickRule.rehired_days) THEN
                                              IIF(aggr.calculated_sick_time > aggr.max_accrual_per_year
@@ -972,6 +973,18 @@ AS
                                                 THEN 0 ELSE
                                                 maxreachedemp.prev_year_sick_time_available END) >= maxreachedemp.max_accrual_per_year THEN
 >>>>>>> 31911e51fc... re #3711 Fixed rehire Days and Front load scenarios
+||||||| parent of 1d8527d444... re #3711 Fixed rehire Days and Front load scenarios
+                                           WHEN maxreachedemp.total_sick_time_availble
+                                                + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year THEN
+=======
+                                           WHEN CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg > sickRule.rehired_days) THEN 0 ELSE maxreachedemp.total_sick_time_availble END + IIF( CASE WHEN
+                                                (sickRule.is_carry_on_rehire = 1 AND
+                                                rgp.dg >
+                                                sickRule.rehired_days) THEN 0 ELSE maxreachedemp.prev_year_sick_time_available END < 0, 0, CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg >
+                                                sickRule.rehired_days)
+                                                THEN 0 ELSE
+                                                maxreachedemp.prev_year_sick_time_available END) >= maxreachedemp.max_accrual_per_year THEN
+>>>>>>> 1d8527d444... re #3711 Fixed rehire Days and Front load scenarios
                                              0
                                            ELSE
 <<<<<<< HEAD
@@ -1061,6 +1074,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                WHEN sickRule.front_load_hours > 0
                                                     AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
                                                  IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
@@ -1072,6 +1086,12 @@ AS
 ||||||| parent of ed189d6437... re #3711 Fixed Front load hours Issues and balance Carry over
                                                WHEN aggr.calculated_sick_time
 =======
+||||||| parent of 1d8527d444... re #3711 Fixed rehire Days and Front load scenarios
+=======
+                                               WHEN sickRule.front_load_hours > 0
+                                                    AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                 IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
+>>>>>>> 1d8527d444... re #3711 Fixed rehire Days and Front load scenarios
                                                WHEN IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
 >>>>>>> ed189d6437... re #3711 Fixed Front load hours Issues and balance Carry over
                                                     + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
@@ -1157,9 +1177,15 @@ AS
                         )
                          OR ((sickRule.is_carry_on_rehire = 1)
 <<<<<<< HEAD
+<<<<<<< HEAD
                              AND rgp.dg > sickRule.rehired_days) THEN -- Rehire days
 ||||||| parent of 31911e51fc... re #3711 Fixed rehire Days and Front load scenarios
                              AND DATEDIFF(DAY, aggr.lastworkeddate, GETDATE()) > sickRule.rehired_days
+||||||| parent of 1d8527d444... re #3711 Fixed rehire Days and Front load scenarios
+                             AND DATEDIFF(DAY, aggr.lastworkeddate, GETDATE()) > sickRule.rehired_days
+=======
+                             AND rgp.dg > sickRule.rehired_days
+>>>>>>> 1d8527d444... re #3711 Fixed rehire Days and Front load scenarios
                              AND aggr.previs_eligible = 1) THEN -- Rehire days
 =======
                              AND rgp.dg > sickRule.rehired_days

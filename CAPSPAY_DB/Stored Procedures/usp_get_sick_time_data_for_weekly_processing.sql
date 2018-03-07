@@ -1459,6 +1459,7 @@ AS
       WHERE      ee.is_deleted = 0;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
       UPDATE Wf
       SET    wf.first_worked_date = rg.first_start_date
       FROM   #tmp_weekly_final_data wf
@@ -1526,6 +1527,20 @@ AS
                    processed_week_number,
                    total_worked_hours)
 =======
+||||||| parent of 1d8527d444... re #3711 Fixed rehire Days and Front load scenarios
+      UPDATE Wf
+      SET    wf.first_worked_date = rg.first_start_date
+      FROM   #tmp_weekly_final_data wf
+             JOIN CapsPay.Sick_Time_Accrual_Rule sr ON wf.work_state = sr.state
+                                                       AND ISNULL(wf.city, '') = sr.city
+                                                       AND sr.is_deleted = 0
+                                                       AND sr.is_active = 1
+             JOIN #tmp_for_rehiregapcheck rg ON wf.client_id = rg.client_id
+                                                AND wf.eor_employee_id = rg.eor_employee_id
+                                                AND sr.rule_id = rg.rule_id
+
+=======
+>>>>>>> 1d8527d444... re #3711 Fixed rehire Days and Front load scenarios
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,
                    eor_employee_id,
