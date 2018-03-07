@@ -334,13 +334,21 @@ AS
                      aggr.totalworkedhours
                  END AS totalworkedhours,
                  CONVERT(DECIMAL(18, 6), CASE
-                                           WHEN maxreachedemp.total_sick_time_availble
-                                                + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year THEN
+                                           WHEN CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg > sickRule.rehired_days) THEN 0 ELSE maxreachedemp.total_sick_time_availble END + IIF( CASE WHEN
+                                                (sickRule.is_carry_on_rehire = 1 AND
+                                                rgp.dg >
+                                                sickRule.rehired_days) THEN 0 ELSE maxreachedemp.prev_year_sick_time_available END < 0, 0, CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg >
+                                                sickRule.rehired_days)
+                                                THEN 0 ELSE
+                                                maxreachedemp.prev_year_sick_time_available END) >= maxreachedemp.max_accrual_per_year THEN
                                              0
                                            ELSE
                                              CASE
                                                WHEN aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
                                                  0
+                                               WHEN sickRule.front_load_hours > 0
+                                                    AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                 IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
                                                WHEN IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
                                                     + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
                                                  IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
@@ -382,7 +390,7 @@ AS
                          )
                          AND aggr.previs_eligible = 0)
                          OR ((sickRule.is_carry_on_rehire = 1)
-                             AND DATEDIFF(DAY, aggr.lastworkeddate, GETDATE()) > sickRule.rehired_days
+                             AND rgp.dg > sickRule.rehired_days
                              AND aggr.previs_eligible = 1) THEN -- Rehire days
                      0
                    ELSE
@@ -391,7 +399,7 @@ AS
                  0 AS partialHours,
                  CASE
                    WHEN (sickRule.is_carry_on_rehire = 1
-                         AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > sickRule.rehired_days) THEN
+                         AND rgp.dg > sickRule.rehired_days) THEN
                      1
                    ELSE
                      0

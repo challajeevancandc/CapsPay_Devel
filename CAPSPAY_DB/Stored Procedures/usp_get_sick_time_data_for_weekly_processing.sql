@@ -754,17 +754,6 @@ AS
                                AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
       WHERE      ee.is_deleted = 0;
 
-      UPDATE Wf
-      SET    wf.first_worked_date = rg.first_start_date
-      FROM   #tmp_weekly_final_data wf
-             JOIN CapsPay.Sick_Time_Accrual_Rule sr ON wf.work_state = sr.state
-                                                       AND ISNULL(wf.city, '') = sr.city
-                                                       AND sr.is_deleted = 0
-                                                       AND sr.is_active = 1
-             JOIN #tmp_for_rehiregapcheck rg ON wf.client_id = rg.client_id
-                                                AND wf.eor_employee_id = rg.eor_employee_id
-                                                AND sr.rule_id = rg.rule_id
-
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,
                    eor_employee_id,
