@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -135,11 +134,11 @@ AS
       SET @Rows = 0
       SET @msg =''
 
-      EXECUTE CapsPay.usp_remap_tk1_val_fringe
-        @P_Invoice_Number_From,
-        1,
-        @Rows,
-        @msg
+      --EXECUTE CapsPay.usp_remap_tk1_val_fringe
+      --  @P_Invoice_Number_From,
+      --  1,
+      --  @Rows,
+      --  @msg
 
       CREATE TABLE #tmax_ps_payment
         (
@@ -2801,3 +2800,9 @@ AS
       WHERE  week_ending_date IS NULL
              AND work_date IS NOT NULL
   END 
+
+
+
+
+
+GO
