@@ -1458,6 +1458,7 @@ AS
                                AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
       WHERE      ee.is_deleted = 0;
 
+<<<<<<< HEAD
       UPDATE Wf
       SET    wf.first_worked_date = rg.first_start_date
       FROM   #tmp_weekly_final_data wf
@@ -1494,6 +1495,56 @@ AS
 =======
 >>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
 
+||||||| parent of 31911e51fc... re #3711 Fixed rehire Days and Front load scenarios
+      UPDATE Wf
+      SET    wf.first_worked_date = rg.first_start_date
+      FROM   #tmp_weekly_final_data wf
+             JOIN CapsPay.Sick_Time_Accrual_Rule sr ON wf.work_state = sr.state
+                                                       AND ISNULL(wf.city, '') = sr.city
+                                                       AND sr.is_deleted = 0
+                                                       AND sr.is_active = 1
+             JOIN #tmp_for_rehiregapcheck rg ON wf.client_id = rg.client_id
+                                                AND wf.eor_employee_id = rg.eor_employee_id
+                                                AND sr.rule_id = rg.rule_id
+
+      INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   worked_hours,
+                   sick_time_applied_hours,
+                   last_worked_date,
+                   hire_date,
+                   rehire_date,
+                   last_paid_date,
+                   client_employee_count,
+                   employee_work_days,
+                   last_run_date,
+                   is_processed,
+                   first_worked_date,
+                   processed_week_number,
+                   total_worked_hours)
+=======
+      INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   worked_hours,
+                   sick_time_applied_hours,
+                   last_worked_date,
+                   hire_date,
+                   rehire_date,
+                   last_paid_date,
+                   client_employee_count,
+                   employee_work_days,
+                   last_run_date,
+                   is_processed,
+                   first_worked_date,
+                   processed_week_number,
+                   total_worked_hours)
+>>>>>>> 31911e51fc... re #3711 Fixed rehire Days and Front load scenarios
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
