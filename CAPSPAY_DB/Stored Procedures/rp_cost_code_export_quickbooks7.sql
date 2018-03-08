@@ -61,7 +61,7 @@ AS
            record_type               VARCHAR(50),
            idpay_card_gross_related  BIGINT,
            po_number                 VARCHAR(20),
-           tk1_val                   VARCHAR(15),
+           tk1_val                   VARCHAR(20),
            tk1_val_fringe            VARCHAR(20),
            cost_code                 VARCHAR(100),
            employee_name             VARCHAR(100),
