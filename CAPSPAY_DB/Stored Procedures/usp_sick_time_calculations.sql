@@ -4759,7 +4759,8 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                   WHEN EXISTS (SELECT 1
                                FROM   #tmpyear
                                WHERE  iteration = 1
-                                      AND prev_data = 1) THEN
+                                      AND prev_data = 1)
+                        OR YEAR(empDetail.lastworkeddate) != YEAR(GETDATE()) THEN
                     0
                   ELSE
                     COALESCE(empSick.front_load_hours, clsick.front_load_all_employees, 0)
