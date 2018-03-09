@@ -5,7 +5,7 @@ GO
 
 
 
-CREATE   PROCEDURE [CapsPay].[rp_cost_code_fringe_excel]
+CREATE  PROCEDURE [CapsPay].[rp_cost_code_fringe_excel]
     @pOffice VARCHAR(50),
     @pClient_from VARCHAR(50),
     @pClient_to VARCHAR(50),
@@ -248,16 +248,16 @@ AS
               work_date_first DATETIME,
               work_date_last DATETIME,
               cost_code VARCHAR(100),
-              tk1_val VARCHAR(15),
-              tk2_val VARCHAR(15),
-              tk3_val VARCHAR(15),
-              tk4_val VARCHAR(15),
-              tk5_val VARCHAR(15),
-              tk6_val VARCHAR(15),
-              tk7_val VARCHAR(15),
-              tk8_val VARCHAR(15),
-              tk9_val VARCHAR(15),
-              tk10_val VARCHAR(15),
+              tk1_val VARCHAR(20),
+              tk2_val VARCHAR(20),
+              tk3_val VARCHAR(20),
+              tk4_val VARCHAR(20),
+              tk5_val VARCHAR(20),
+              tk6_val VARCHAR(20),
+              tk7_val VARCHAR(20),
+              tk8_val VARCHAR(20),
+              tk9_val VARCHAR(20),
+              tk10_val VARCHAR(20),
               tk1_val_fringe VARCHAR(20),
               occupation VARCHAR(50),
               union_name VARCHAR(50),

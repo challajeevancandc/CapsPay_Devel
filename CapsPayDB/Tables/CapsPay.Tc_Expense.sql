@@ -5,10 +5,10 @@ CREATE TABLE [CapsPay].[Tc_Expense]
 [Timecard_Header_Id] [bigint] NULL,
 [Client_Prod_Job_Num_Id] [int] NULL,
 [Tk1_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk2_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk3_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk4_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk5_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk2_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk3_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk4_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk5_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk6_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk7_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk8_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -49,24 +49,24 @@ CREATE TABLE [CapsPay].[Tc_Expense]
 [Exp_Mask_Corp] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Supplemental_Pay] [bit] NULL,
 [Pay_Type_Id] [int] NULL,
-[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Expens__is_wo__7B4B07BC] DEFAULT ((0))
-) ON [PRIMARY]
+[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Expens__is_wo__1322914D] DEFAULT ((0))
+)
 GO
-ALTER TABLE [CapsPay].[Tc_Expense] ADD CONSTRAINT [PK_Tc_Expense] PRIMARY KEY CLUSTERED  ([Timecard_Expense_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Tc_Expense] ADD CONSTRAINT [PK_Tc_Expense] PRIMARY KEY CLUSTERED  ([Timecard_Expense_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Expense_Date_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Expense_Date], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Expense_Amount], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Pay_Type_Id], [Timecard_Expense_Id], [Timecard_Header_Id], [Tk1_Val]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Expense_Date_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Expense_Date], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Expense_Amount], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Pay_Type_Id], [Timecard_Expense_Id], [Timecard_Header_Id], [Tk1_Val])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Expense_Amount], [Expense_Date], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Pay_Type_Id], [Timecard_Expense_Id], [Timecard_Header_Id], [Tk1_Val]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Expense_Amount], [Expense_Date], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Pay_Type_Id], [Timecard_Expense_Id], [Timecard_Header_Id], [Tk1_Val])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Expense_Date] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Expense_Date]) INCLUDE ([Expense_Amount], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Location_Id], [Timecard_Expense_Id], [Timecard_Header_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Expense_Date] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Expense_Date]) INCLUDE ([Expense_Amount], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Location_Id], [Timecard_Expense_Id], [Timecard_Header_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Is_Misc_Is_Taxable] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Is_Misc], [Is_Taxable]) INCLUDE ([Expense_Amount], [Expense_Definition_Id], [Is_Holiday], [Is_Vacation], [Pay_Type_Id], [Sort_Order], [Timecard_Header_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Is_Misc_Is_Taxable] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Is_Misc], [Is_Taxable]) INCLUDE ([Expense_Amount], [Expense_Definition_Id], [Is_Holiday], [Is_Vacation], [Pay_Type_Id], [Sort_Order], [Timecard_Header_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Project_Location_Id] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Project_Location_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Project_Location_Id] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Project_Location_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Location_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Location_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Location_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Location_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Exp_Mask], [Exp_Mask_Corp], [Expense_Amount], [Expense_Date], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Is_Commissionable], [Is_Compable], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Is_Multiple], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Location_Id], [Pay_Type_Id], [Project_Location_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Schedule_Occupation_Id], [Sort_Order], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Exp_Mask], [Exp_Mask_Corp], [Expense_Amount], [Expense_Date], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Is_Commissionable], [Is_Compable], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Is_Multiple], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Location_Id], [Pay_Type_Id], [Project_Location_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Schedule_Occupation_Id], [Sort_Order], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On])
 GO
 ALTER TABLE [CapsPay].[Tc_Expense] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Expense_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
 GO
