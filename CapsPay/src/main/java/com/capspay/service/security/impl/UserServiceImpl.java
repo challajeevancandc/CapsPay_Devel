@@ -211,7 +211,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		logger.info("UserServiceImpl -> sendMailForExternalUser");
 		ClientUserEmailDto clientEmail = new ClientUserEmailDto();
 		clientEmail = userDao.getclientUserEmail(projectId);
-		String toAddresses = clientEmail.getClientEmail();
+		String toAddresses = clientEmail.getClientEmail().replace(',', ';');
 		
 		String subject = "CapsPay userid for Client: " + clientEmail.getClientName() + ", Job: " + clientEmail.getProjectName();
 		
