@@ -4874,6 +4874,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
         t1.city;
 >>>>>>> f219e39a9a... re #3714 Added Transaction 
 
+<<<<<<< HEAD
         UPDATE procData
         SET    Last_Worked_Date = calcData.lastWorkedDate ,
                Last_Paid_Date = calcData.lastPaidDate ,
@@ -4916,6 +4917,80 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                               WHERE  iteration = 1
                                      AND prev_data = 1
                           );
+||||||| parent of 946ca49865... re #3714 Fixed Sick time taken Scenario
+      SELECT    DISTINCT
+                sick.rule_id,
+                sick.city,
+                CONVERT(DECIMAL(18, 6), empDetail.totalsicktimeavailable)
+                + CONVERT(DECIMAL(18, 6), empDetail.prevyearsicktimeavailable) AS currentTotal,--Check for maximum accruals per year
+                (CONVERT(DECIMAL(18, 6), empDetail.totalsicktimetaken)
+                 + CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours)) AS totalSickTimeTaken,
+                CONVERT(DECIMAL(18, 6), empDetail.workedhours) AS workedHours,
+                empDetail.eoremployeeid,
+                pData.employee_accrual_id AS employeeaccrualid,
+                empDetail.lastworkeddate,
+                empDetail.lastpaiddate,
+                empDetail.employeeworkdays,
+                empDetail.workstate,
+                ISNULL(pData.last_worked_date, empDetail.lastworkeddate) AS prevWorkedDate,
+                CONVERT(INT, pData.is_eligible) AS prevIs_Eligible,
+                CONVERT(DECIMAL(18, 6), empDetail.prevyearsicktimeavailable) AS prevYearSickTimeAvailable,
+                empDetail.clientid,
+                empDetail.firstworkeddate AS firstWorkedDate,
+                CONVERT(DECIMAL(18, 6), empDetail.emptotalworkedhrs) AS empTotalWorkedHrs,
+                CONVERT(DECIMAL(18, 6), empDetail.totalworkedhours) AS prevHours,
+                CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours) AS currentSickTimeTaken
+      INTO      #tmp_sick_details
+      FROM      CapsPay.Sick_Time_Accrual_Rule sick
+      JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
+                                                          AND sick.is_deleted = 0
+                                                          AND sick.is_active = 1
+      LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
+                                                                  AND empDetail.eoremployeeid = pData.eor_employee_id
+                                                                  AND empDetail.clientid = pData.client_id
+                                                                  AND pData.is_deleted = 0
+      WHERE     (empDetail.workstate = sick.state
+                 AND (empDetail.city = sick.city))
+                AND sick.is_deleted = 0
+                AND sick.is_active = 1
+                AND sick.effective_date <= GETDATE();
+=======
+      SELECT    DISTINCT
+                sick.rule_id,
+                sick.city,
+                CONVERT(DECIMAL(18, 6), empDetail.totalsicktimeavailable)
+                + CONVERT(DECIMAL(18, 6), empDetail.prevyearsicktimeavailable) AS currentTotal,--Check for maximum accruals per year
+                (/*CONVERT(DECIMAL(18, 6), empDetail.totalsicktimetaken) +*/ CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours)) AS totalSickTimeTaken,
+                CONVERT(DECIMAL(18, 6), empDetail.workedhours) AS workedHours,
+                empDetail.eoremployeeid,
+                pData.employee_accrual_id AS employeeaccrualid,
+                empDetail.lastworkeddate,
+                empDetail.lastpaiddate,
+                empDetail.employeeworkdays,
+                empDetail.workstate,
+                ISNULL(pData.last_worked_date, empDetail.lastworkeddate) AS prevWorkedDate,
+                CONVERT(INT, pData.is_eligible) AS prevIs_Eligible,
+                CONVERT(DECIMAL(18, 6), empDetail.prevyearsicktimeavailable) AS prevYearSickTimeAvailable,
+                empDetail.clientid,
+                empDetail.firstworkeddate AS firstWorkedDate,
+                CONVERT(DECIMAL(18, 6), empDetail.emptotalworkedhrs) AS empTotalWorkedHrs,
+                CONVERT(DECIMAL(18, 6), empDetail.totalworkedhours) AS prevHours,
+                CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours) AS currentSickTimeTaken
+      INTO      #tmp_sick_details
+      FROM      CapsPay.Sick_Time_Accrual_Rule sick
+      JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
+                                                          AND sick.is_deleted = 0
+                                                          AND sick.is_active = 1
+      LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
+                                                                  AND empDetail.eoremployeeid = pData.eor_employee_id
+                                                                  AND empDetail.clientid = pData.client_id
+                                                                  AND pData.is_deleted = 0
+      WHERE     (empDetail.workstate = sick.state
+                 AND (empDetail.city = sick.city))
+                AND sick.is_deleted = 0
+                AND sick.is_active = 1
+                AND sick.effective_date <= GETDATE();
+>>>>>>> 946ca49865... re #3714 Fixed Sick time taken Scenario
 
         SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
 
