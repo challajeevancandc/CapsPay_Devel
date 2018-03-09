@@ -15,20 +15,20 @@ CREATE TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping]
 [Tk3_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk4_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk5_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk6_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk7_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk8_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk9_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk10_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk6_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk7_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk8_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk9_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk10_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Contract_Type_Id] [smallint] NULL,
 [Budget_Type_Id] [tinyint] NULL
-) ON [PRIMARY]
+)
 GO
-ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] ADD CONSTRAINT [PK_Pa_Batch_Expense_Costcode_Mapping] PRIMARY KEY CLUSTERED  ([Batch_Expense_Costcode_Mapping_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] ADD CONSTRAINT [PK_Pa_Batch_Expense_Costcode_Mapping] PRIMARY KEY CLUSTERED  ([Batch_Expense_Costcode_Mapping_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Expense_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Expense_Costcode_Mapping_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO

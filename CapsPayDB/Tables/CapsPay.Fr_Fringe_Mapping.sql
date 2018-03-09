@@ -27,10 +27,10 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Mapping]
 [Tk10_To] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Map_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk1_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk2_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk3_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk4_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tk5_Val] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk2_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk3_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk4_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Tk5_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk6_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk7_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tk8_Val] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -40,9 +40,9 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Mapping]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL
-) ON [PRIMARY]
+)
 GO
-ALTER TABLE [CapsPay].[Fr_Fringe_Mapping] ADD CONSTRAINT [PK_Fr_Fringe_Mapping] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Mapping_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Fr_Fringe_Mapping] ADD CONSTRAINT [PK_Fr_Fringe_Mapping] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Mapping_Id])
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Mapping_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO

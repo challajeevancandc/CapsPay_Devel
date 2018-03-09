@@ -60,16 +60,16 @@ AS
            work_date                 DATE,
            pono                      VARCHAR(20),
            cattype                   VARCHAR(10),
-           tk1_val                   VARCHAR(15),
-           tk2_val                   VARCHAR(15),
-           tk3_val                   VARCHAR(15),
-           tk4_val                   VARCHAR(15),
-           tk5_val                   VARCHAR(15),
-           tk6_val                   VARCHAR(15),
-           tk7_val                   VARCHAR(15),
-           tk8_val                   VARCHAR(15),
-           tk9_val                   VARCHAR(15),
-           tk10_val                  VARCHAR(15),
+           tk1_val                   VARCHAR(20),
+           tk2_val                   VARCHAR(20),
+           tk3_val                   VARCHAR(20),
+           tk4_val                   VARCHAR(20),
+           tk5_val                   VARCHAR(20),
+           tk6_val                   VARCHAR(20),
+           tk7_val                   VARCHAR(20),
+           tk8_val                   VARCHAR(20),
+           tk9_val                   VARCHAR(20),
+           tk10_val                  VARCHAR(20),
            tk1_val_fringe            VARCHAR(20),
            fringe_code               VARCHAR(100),
            social_security           VARCHAR(15),
@@ -149,16 +149,16 @@ AS
            idcat_type                BIGINT,
            idfee_type                BIGINT,
            cost_code                 VARCHAR(100),
-           tk1_val                   VARCHAR(15),
-           tk2_val                   VARCHAR(15),
-           tk3_val                   VARCHAR(15),
-           tk4_val                   VARCHAR(15),
-           tk5_val                   VARCHAR(15),
-           tk6_val                   VARCHAR(15),
-           tk7_val                   VARCHAR(15),
-           tk8_val                   VARCHAR(15),
-           tk9_val                   VARCHAR(15),
-           tk10_val                  VARCHAR(15),
+           tk1_val                   VARCHAR(20),
+           tk2_val                   VARCHAR(20),
+           tk3_val                   VARCHAR(20),
+           tk4_val                   VARCHAR(20),
+           tk5_val                   VARCHAR(20),
+           tk6_val                   VARCHAR(20),
+           tk7_val                   VARCHAR(20),
+           tk8_val                   VARCHAR(20),
+           tk9_val                   VARCHAR(20),
+           tk10_val                  VARCHAR(20),
            tk1_val_fringe            VARCHAR(20),
            idscheduleoccupation      VARCHAR(15),
            occupation                VARCHAR(50),
@@ -627,7 +627,7 @@ AS
              (record_order,
               data_record)
       SELECT 0 AS record_order,
-             concat('ACCOUNT', @Field_Delimiter, 'EMPNUM', @Field_Delimiter, 'AMOUNT', @Field_Delimiter, 'WEEKEND', @Field_Delimiter, 'LASTNAME', @Field_Delimiter, 'FIRSTNAME', @Field_Delimiter, 'SSN'
+             concat('ACCOUNT', @Field_Delimiter, 'EMPNUM', @Field_Delimiter, 'AMOUNT', @Field_Delimiter, 'CREDIT', @Field_Delimiter, 'WEEKEND', @Field_Delimiter, 'LASTNAME', @Field_Delimiter, 'FIRSTNAME', @Field_Delimiter, 'SSN'
              ,
              @Field_Delimiter, 'PAYCODE', @Field_Delimiter, 'INVNO', @Field_Delimiter, 'ACCTDESC', @Field_Delimiter, 'TTXNNO', @Field_Delimiter, 'TPERIOD', @Field_Delimiter, 'TEXPPER',
              @Field_Delimiter,
@@ -650,7 +650,7 @@ AS
   #tresultfinal.social_security,
   ''
   )),
-  @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, CONVERT(VARCHAR, isnull(#tresultfinal.earnings_amount, 0)), @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, (CASE
+  @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, CONVERT(VARCHAR, isnull(#tresultfinal.earnings_amount, 0)), @Field_Delimiter, '0.00', @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, (CASE
   WHEN #tresultfinal.check_week_ending_date IS NULL THEN
   SPACE(8)
   ELSE
@@ -727,6 +727,7 @@ AS
              @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(isnull(#tresult.tk1_val_fringe, ''), 15, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 @Str_Field_Delimiter_Fbeginend, RTRIM(isnull(#tresult.social_security, '')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 CONVERT(VARCHAR, isnull(#tresult.transaction_amount, 0)), @Field_Delimiter,
+			 '0.00', @Field_Delimiter,
              @Str_Field_Delimiter_Fbeginend, (CASE
              WHEN #tresult.check_week_ending_date IS NULL THEN
                SPACE(8)
@@ -797,7 +798,6 @@ ORDER  BY
 #tresult.work_date,
 #tresult.transaction_amount;
 
-/*
 INSERT #texport
              (record_order,
               data_record)
@@ -862,7 +862,7 @@ UNION ALL
 SELECT MAX(check_week_ending_date) check_week_ending_date, SUM(transaction_amount) transaction_amount, MAX(#tresult.invoice_number) invoice_number, MAX(#tresult.check_date) check_date FROM #tresult WHERE  #tresult.record_type IN ('Billing', 'Fringe', 'BatchBilling')
 ) t1
 ) t2;
-*/
+
 
 SELECT data_record
 FROM   #texport
