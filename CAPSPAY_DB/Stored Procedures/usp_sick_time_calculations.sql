@@ -4923,8 +4923,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                 sick.city,
                 CONVERT(DECIMAL(18, 6), empDetail.totalsicktimeavailable)
                 + CONVERT(DECIMAL(18, 6), empDetail.prevyearsicktimeavailable) AS currentTotal,--Check for maximum accruals per year
-                (CONVERT(DECIMAL(18, 6), empDetail.totalsicktimetaken)
-                 + CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours)) AS totalSickTimeTaken,
+                (/*CONVERT(DECIMAL(18, 6), empDetail.totalsicktimetaken) +*/ CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours)) AS totalSickTimeTaken,
                 CONVERT(DECIMAL(18, 6), empDetail.workedhours) AS workedHours,
                 empDetail.eoremployeeid,
                 pData.employee_accrual_id AS employeeaccrualid,
