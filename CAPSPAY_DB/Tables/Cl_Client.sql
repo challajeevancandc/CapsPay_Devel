@@ -7,7 +7,7 @@ CREATE TABLE [CapsPay].[Cl_Client]
 [User_Id_Prefix] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Time_Card_Sow] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Producers_Week_Sow] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Client_Coordinator_Email] [varchar] (150) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Client_Coordinator_Email] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Am_Customer_Num] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Waive_Mp] [bit] NULL,
 [Ignore_Premium_Ot] [smallint] NULL,
