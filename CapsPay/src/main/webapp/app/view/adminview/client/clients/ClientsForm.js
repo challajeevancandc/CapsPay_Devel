@@ -418,7 +418,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 			items : [{
 				xtype : 'textfield',
 				fieldLabel : 'Client Email',
-				maxLength : 150,
+				maxLength : 100,
 				name : 'clientCoordinatorEmail',
 				regex: /^(([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5}){1,25})+([,](([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5}){1,25})+)*$/,
 				reference : 'clientCoordinatorField',
