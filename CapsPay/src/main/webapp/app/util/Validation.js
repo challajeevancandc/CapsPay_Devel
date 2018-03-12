@@ -34,6 +34,14 @@ Ext.define('CapsPay.util.Validation', {
 				};
 			}(),
 			'passwordText' : 'New Password must contain atleast 1 Lowercase/Uppercase letter, 1 number and 1 special character',
+			
+			'multipleMails' : function() {
+				var re = /^(([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5}){1,25})+([,](([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5}){1,25})+)*$/;
+				return function(v) {
+					return re.test(v);
+				};
+			}(),
+			//'multipleMailsText' : 'New Password must contain atleast 1 Lowercase/Uppercase letter, 1 number and 1 special character',
 
 			'number' : function() {
 				var re = /^[0-9]*$/;
