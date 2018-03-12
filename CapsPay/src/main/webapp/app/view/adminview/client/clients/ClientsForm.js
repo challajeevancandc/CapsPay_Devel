@@ -400,6 +400,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					name : 'updateDatetime',
 					margin : '0 0 0 20'
 				}]
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Created On',
+				labelWidth : 70,
+				name : 'createDate',
+				reference : 'createDateFld'
 			}]
 		}, {
 			columnWidth : .55,
@@ -751,35 +757,76 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					labelWidth : 115,
 					maxWidth : 140
 				}]
-			},
-			
-			/*{
-				xtype : 'checkbox',
-				fieldLabel : "Sick Time Accrual",
-				reference : 'sickTimeAccrualField',
-				name : 'isSickTimeAccrual',
-				checked : true,
-				inputValue : 1,
-				uncheckedValue : 0,
-				labelWidth : 160,
-				maxWidth : 200
-			}, */{
-				xtype : 'textfield',
+			}, {
+				xtype : 'combo',
 				fieldLabel : 'ProdCo Number',
 				name : 'ccProdCo',
-				reference : 'ccProdCoField',
-				allowBlank : false,
-				maskType : 'allowNumeric',
-				maskRe : /[0-9]/,
-				maxLength : 5,
-				labelWidth : 160,
-				maxWidth : 280
+				valueField : 'prodCoHierarchyId',
+				reference : 'ccProdCoCombo',
+				displayField : 'ccProdCo',
+				queryMode : 'local',
+				bind : {
+					store : '{ccProdNumberList}'
+				},
+				listeners : {
+					change : 'onProdCoNumberSelect'
+				},
+				maxWidth : 250,
+				listConfig : {
+					minWidth : 100
+				}
+
 			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Created On',
-				labelWidth : 70,
-				name : 'createDate',
-				reference : 'createDateFld'
+				xtype : 'container',
+				layout : 'hbox',
+				defaults : {
+					labelWidth : 140,
+					width : '40%'
+				},
+				items : [{
+					xtype : 'container',
+					layout : 'vbox',
+					defaults : {
+						labelWidth : 140,
+						width : '100%'
+					},
+					items : [{
+						xtype : 'displayfield',
+						fieldLabel : "Producer Number",
+						name : 'producerNumber',
+						reference : 'producerNumberField',
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : "Mj number",
+						reference : 'majorClientNumberField',
+						name : 'majorClientNumber',
+						checked : true,
+					}]
+				}, {
+					xtype : 'container',
+					layout : 'vbox',
+					defaults : {
+						labelWidth : 100,
+						width : '100%'
+					},
+					items : [{
+						xtype : 'displayfield',
+						fieldLabel : "Producer Name",
+						reference : 'producerNameField',
+						name : 'producerName',
+						checked : true,
+//						value : '01234567890123456789012345678901234567890123456789',
+						maxWidth : 300
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : "Major Client Name",
+						reference : 'majorClientNameField',
+						name : 'majorClientName',
+						checked : true,
+//						value : '01234567890123456789012345678901234567890123456789',
+						maxWidth : 300
+					}]
+				}]
 			}]
 		}]
 	}]

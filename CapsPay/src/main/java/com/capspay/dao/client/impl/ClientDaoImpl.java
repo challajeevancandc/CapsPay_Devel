@@ -1,5 +1,6 @@
 package com.capspay.dao.client.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,7 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 
@@ -124,6 +126,17 @@ public class ClientDaoImpl implements ClientDao {
 	public void deleteClientUser(Integer clientId) {
 		logger.info("ClientDaoImpl -> deleteClientUser");
 		sessionTemplate.update("userSqlMap.deleteClientUser", clientId);
+	}
+	
+	@Override
+	public List<ClientProdCoHierarchyDto> getProdCoNumbers(Integer clientId, Long ccProdCo) {
+		logger.info("ClientDaoImpl -> getProdCoNumbers");
+		List<ClientProdCoHierarchyDto> prodCoNumbers = new ArrayList<ClientProdCoHierarchyDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ccProdCo", ccProdCo);
+		params.put("clientId", clientId);
+		prodCoNumbers = sessionTemplate.selectList("clientSqlMap.getProdCoNumbers", params);
+		return prodCoNumbers;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

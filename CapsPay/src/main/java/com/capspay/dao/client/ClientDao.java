@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 
@@ -29,4 +30,6 @@ public interface ClientDao {
 	String checkClientProdCoNumberExist(Integer clientId, Long ccProdCo);
 	
 	void deleteClientUser(Integer clientId);
+	
+	List<ClientProdCoHierarchyDto> getProdCoNumbers(final Integer clientId, final Long ccProdCo);
 }

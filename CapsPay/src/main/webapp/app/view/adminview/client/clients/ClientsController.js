@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var clientBillingPoolComboStore = this.getStore('clientBillingPoolComboList');
 		var costGroupComboStore = this.getStore('costGroupComboList');
 		var clientParentComboStore = this.getStore('clientParentComboList');
+		var ccProdNumberStore = this.getStore('ccProdNumberList');
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 
 		// Populate client list in grid
@@ -41,6 +42,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		});
 		clientParentComboStore.load();
 
+		ccProdNumberStore.getProxy().setExtraParams({
+			'clientId' : '',
+			'ccProdCo' : ''
+		});
+		clientParentComboStore.load();
+		
 		// code to show hide sick time accrual field
 		if (Permission.getIsMasterAdmin()) {
 			me.lookupReference('sickTimeAccrualField').show();
@@ -122,7 +129,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('clientsForm'));
-		me.lookupReference('ccProdCoField').enable();
 		me.loadDefaultClientParentList();
 	},
 	onClienTypeSelect : function(cmb, rec, eOpts) {
@@ -139,6 +145,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		}
 	},
 
+	onProdCoNumberSelect : function(combo) {
+		var me = this;
+		if (combo.getSelectedRecord() != null) {
+			me.lookupReference('producerNumberField').setValue(combo.getSelectedRecord().get('producerNumber'));
+			me.lookupReference('producerNameField').setValue(combo.getSelectedRecord().get('producerName'));
+			me.lookupReference('majorClientNumberField').setValue(combo.getSelectedRecord().get('majorClientNumber'));
+			me.lookupReference('majorClientNameField').setValue(combo.getSelectedRecord().get('majorClientName'));
+		}
+	},
+	
 	onClientEnter : function(field, e) {
 		if (e.getKey() == e.ENTER) {
 			Helper.setClientId(0);
