@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.client.Clients', 'CapsPay.model.system.LookUpTable', 'CapsPay.model.system.TrackingKeySet', 'CapsPay.model.reports.ReportGroup', 'CapsPay.model.setup.DiskFormat', 'CapsPay.model.setup.CostGroup', 'CapsPay.model.setup.WcGroup', 'CapsPay.model.setup.ClientBillingPool',
-			'CapsPay.model.setup.ProductLine', 'CapsPay.model.client.ParentClient'],
+			'CapsPay.model.setup.ProductLine', 'CapsPay.model.client.ParentClient', 'CapsPay.model.client.ClientProdCoHierarchy'],
 	alias : 'viewmodel.client-clients-viewmodel',
 	stores : {
 		/* Clients store declaration */
@@ -38,6 +38,18 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 					type : 'json',
 					rootProperty : 'data',
 					totalProperty : 'total'
+				}
+			}
+		},
+		ccProdNumberList : {
+			model : 'CapsPay.model.client.ClientProdCoHierarchy',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'clientController/getProdCoNumbers',
+				reader : {
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		},

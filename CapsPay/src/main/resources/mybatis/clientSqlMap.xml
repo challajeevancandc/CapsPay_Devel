@@ -209,4 +209,30 @@
 		       AND t1.cc_prodco = #{ccProdCo}
 		       AND t1.Client_Id != #{clientId}
     </select>
+    
+    <select id="getProdCoNumbers" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientProdCoHierarchyDto">
+		SELECT tca_hierarchy_id AS prodCoHierarchyId,
+		       cc_prodco AS ccProdco,
+		       cc_project AS ccProject,
+		       client_name AS clientName,
+		       proj_name AS projName,
+		       client_id AS clientId,
+		       project_id AS projectId,
+		       [source] AS source,
+		       is_deleted AS deleted,
+		       created_on AS createdOn,
+		       updated_on AS updatedOn,
+		       updated_by AS updatedBy,
+		       production_company_name AS productionCompanyName,
+		       producer_name AS producerName,
+		       producer_number AS producerNumber,
+		       major_client_name AS majorClientName,
+		       major_client_number AS majorClientNumber
+		FROM   CapsPay.Aa_Tca_Hierarchy
+		WHERE  is_deleted = 0
+		       AND (#{clientId} IS NULL
+		             OR client_id = #{clientId})
+		       AND (#{ccProdCo} IS NULL
+		             OR cc_prodco = #{ccProdCo}) 
+    </select>
 </mapper>

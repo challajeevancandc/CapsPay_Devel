@@ -16,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.service.client.ClientService;
 import com.capspay.utils.ResponseList;
@@ -107,6 +108,17 @@ public class ClientController extends ErrorHandlingController {
 	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientTkComboList");
 		return this.clientService.getClientTkComboList(eorId, clientId, clientName);
+	}
+	
+	@RequestMapping(value = "/clientController/getProdCoNumbers", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ClientProdCoHierarchyDto> getProdCoNumbers(Integer clientId, Long ccProdCo) throws Exception {
+		logger.info("ClientController -> getProdCoNumbers");
+		try {
+			return clientService.getProdCoNumbers(clientId, ccProdCo);
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 	public void setClientService(ClientService clientService) {

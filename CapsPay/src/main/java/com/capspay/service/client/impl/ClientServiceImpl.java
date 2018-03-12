@@ -15,6 +15,7 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.service.client.ClientService;
@@ -281,6 +282,12 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		
 		return filterParams;
+	}
+	
+	@Override
+	public List<ClientProdCoHierarchyDto> getProdCoNumbers(Integer clientId, Long ccProdCo) throws Exception {
+		logger.info("ClientServiceImpl -> getProdCoNumbers");
+		return clientDao.getProdCoNumbers(clientId, ccProdCo);
 	}
 	
 	public void setClientDao(ClientDao clientDao) {
