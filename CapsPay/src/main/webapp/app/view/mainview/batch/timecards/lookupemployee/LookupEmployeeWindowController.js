@@ -78,9 +78,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var lookupEmployeeSearchStore = me.getStore('lookupEmployeeList');
 
-		if (txtSSN != null && txtSSN != '') {
-			txtSSN = txtSSN.replace(/-/g, "");
-		}
 		if (projectCmb.getValue()) {
 			lookupEmployeeSearchStore.getProxy().setExtraParams({
 				'projectId' : projectCmb.getValue(),
