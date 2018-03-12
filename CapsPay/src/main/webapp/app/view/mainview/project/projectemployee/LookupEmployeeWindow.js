@@ -66,6 +66,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 			width : '25%',
 			maxWidth : 100,
 			reference : 'txtSSN',
+			maskType : 'ssn',
+			maskRe : /[+0-9]/,
 			name : 'ssn',
 			listeners : {
 				specialkey : 'onEnterClick'
