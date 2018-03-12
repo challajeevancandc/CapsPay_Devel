@@ -30,9 +30,8 @@ AS
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         DECLARE @V_Is_Prod INT = 1;
-        DECLARE @V_Earnings_Rows_Per_Page INT = 16;
+        DECLARE @V_Earnings_Rows_Per_Page INT = 20;
         DECLARE @V_Deduction_Rows_Per_Page INT = 20;
-		DECLARE @V_Contribution_Rows_Per_Page INT = 4;
         DECLARE @V_Max_Counter INT;
         DECLARE @V_Counter INT;
         DECLARE @V_Host_Name VARCHAR(50);
@@ -265,7 +264,6 @@ AS
                 earnings_total_amount DECIMAL(18, 2) ,
                 deduction_rows SMALLINT ,
                 earnings_rows SMALLINT ,
-				contributions_rows SMALLINT,
                 check_pages_total SMALLINT ,
                 check_page SMALLINT ,
                 split_payments_flag SMALLINT ,
@@ -481,8 +479,7 @@ AS
                 ps_payment_id BIGINT ,
                 void_status VARCHAR(1) ,
                 is_holiday SMALLINT ,
-                holiday_accrual_amount DECIMAL(18, 2),
-				pay_type_code VARCHAR(100)
+                holiday_accrual_amount DECIMAL(18, 2)
             );
 
         CREATE INDEX Ix_#tmp_fringe_working_pay_sheet_id
@@ -3321,8 +3318,7 @@ AS
                                             ps_payment_id ,
                                             void_status ,
                                             is_holiday ,
-                                            holiday_accrual_amount,
-											Pay_Type_Code
+                                            holiday_accrual_amount
                                         )
                     SELECT tcf.Tc_Fringe_Id ,
                            ps.Pay_Sheet_Id ,
@@ -3333,8 +3329,7 @@ AS
                                       tcf.Fringe_Amount
                                   ELSE 0
                              END
-                           ) AS holiday_accrual_amount,
-						   frl.Pay_Type_Code
+                           ) AS holiday_accrual_amount
                     FROM   CapsPay.Tc_Fringe tcf
                            INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Day_Id = tcf.Timecard_Day_Id
                                                                      AND tcd.Is_Deleted = 0
@@ -3391,25 +3386,7 @@ AS
                                  AND #tworking.ps_payment_id = e.ps_payment_id
                                  AND #tworking.void_status = e.void_status
         WHERE  e.holiday_count > 1;
-		    UPDATE #tworking
-     SET    contributions_rows = rec_count
-     FROM   #tworking
-            INNER JOIN (SELECT c.pay_sheet_id,
-                               c.ps_payment_id,
-                               COUNT(*) AS rec_count
-                        FROM   (SELECT pay_sheet_id,
-                                       ps_payment_id,
-                                       pay_type_code
-                                FROM   #tmp_fringe_working
-                                GROUP  BY
-                                 pay_sheet_id,
-                                 ps_payment_id,
-                                 pay_type_code)c
-                        GROUP  BY
-                         c.pay_sheet_id,
-                         c.ps_payment_id
-                       ) e ON #tworking.pay_sheet_id = e.pay_sheet_id
-                              AND #tworking.ps_payment_id = e.ps_payment_id
+
         IF @P_Show_Dd_Details = 0
             UPDATE #tworking
             SET    check_stub_notes = CONCAT(
@@ -3448,9 +3425,8 @@ AS
                    OR note_holiday_paid != 'None';
 
         -- Update check pages
-        SET @V_Earnings_Rows_Per_Page = 16;
+        SET @V_Earnings_Rows_Per_Page = 20;
         SET @V_Deduction_Rows_Per_Page = 20;
-		SET @V_Contribution_Rows_Per_Page = 4;
 
         UPDATE #tworking
         SET    check_page = 1 ,
@@ -3468,56 +3444,22 @@ AS
                                                                          )
                                                                    )
                                                ) THEN
-                                           IIF((CEILING(ROUND(
+                                              CEILING(ROUND(
                                                                ( earnings_rows
                                                                  / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
                                                                ) ,
                                                                2
                                                            )
-                                                     ))> CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )),
-																		  (CEILING(ROUND(
-                                                               ( earnings_rows
-                                                                 / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     )),CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )))
+                                                     )
                                           ELSE
-										   IIF((CEILING(ROUND(
+                                              CEILING(ROUND(
                                                                ( deduction_rows
                                                                  / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
                                                                ) ,
                                                                2
                                                            )
-                                                     ))> CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )),
-																		  (CEILING(ROUND(
-                                                               ( deduction_rows
-                                                                 / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     )),CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )))
-                                                                          END
+                                                     )
+                                     END
                                    )
         WHERE  ISNULL(split_payments_flag, 0) = 0;
 
@@ -3532,74 +3474,41 @@ AS
                                                    ORDER BY ps_payment_id
                                                  ) AS check_page ,
                                ( CASE WHEN ( CEILING(ROUND(
-                                                                  ( earnings_rows
-                                                                    / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
-                                                                  ) ,
-                                                                  2
-                                                              )
-                                                        ) > CEILING(ROUND(
-                                                                             ( deduction_rows
-                                                                               / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )
-                                                                   )
-                                               ) THEN
-                                           IIF((CEILING(ROUND(
-                                                               ( earnings_rows
-                                                                 / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     ))> CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )),
-																		  (CEILING(ROUND(
-                                                               ( earnings_rows
-                                                                 / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     )),CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )))
-                                          ELSE
-										   IIF((CEILING(ROUND(
-                                                               ( deduction_rows
-                                                                 / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     ))> CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )),
-																		  (CEILING(ROUND(
-                                                               ( deduction_rows
-                                                                 / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     )),CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )))
-                                                                          END
-                                   ) AS check_pages_total
+                                                              ( earnings_rows
+                                                                / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
+                                                              ) ,
+                                                              2
+                                                          )
+                                                    ) > CEILING(ROUND(
+                                                                         ( deduction_rows
+                                                                           / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
+                                                                         ) ,
+                                                                         2
+                                                                     )
+                                                               )
+                                           ) THEN
+                                          CEILING(ROUND(
+                                                           ( earnings_rows
+                                                             / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
+                                                           ) ,
+                                                           2
+                                                       )
+                                                 )
+                                      ELSE
+                                          CEILING(ROUND(
+                                                           ( deduction_rows
+                                                             / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
+                                                           ) ,
+                                                           2
+                                                       )
+                                                 )
+                                 END
+                               ) AS check_pages_total
                         FROM   #tworking
                         WHERE  ISNULL(split_payments_flag, 0) = 1
                     ) AS tp ON tp.idtable = t.idtable
         WHERE  ISNULL(split_payments_flag, 0) = 1 AND @P_Is_Bmp=0 AND @P_Is_Features_Checks=0;
+
         UPDATE t
         SET    t.check_page = tp.check_page ,
                t.check_pages_total = tp.check_pages_total
@@ -3624,55 +3533,21 @@ AS
                                                                      )
                                                                )
                                            ) THEN
-                                         IIF((CEILING(ROUND(
-                                                               ( earnings_rows
-                                                                 / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     ))> CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )),
-																		  (CEILING(ROUND(
-                                                               ( earnings_rows
-                                                                 / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     )),CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )))
+                                          CEILING(ROUND(
+                                                           ( earnings_rows
+                                                             / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)
+                                                           ) ,
+                                                           2
+                                                       )
+                                                 )
                                       ELSE
-                                          IIF((CEILING(ROUND(
-                                                               ( deduction_rows
-                                                                 / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     ))> CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )),
-																		  (CEILING(ROUND(
-                                                               ( deduction_rows
-                                                                 / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
-                                                               ) ,
-                                                               2
-                                                           )
-                                                     )),CEILING(ROUND(
-                                                                             ( contributions_rows
-                                                                               / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
-                                                                             ) ,
-                                                                             2
-                                                                         )))
+                                          CEILING(ROUND(
+                                                           ( deduction_rows
+                                                             / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)
+                                                           ) ,
+                                                           2
+                                                       )
+                                                 )
                                  END
                                ) AS check_pages_total
                         FROM   #tworking
@@ -3716,11 +3591,22 @@ AS
                                                                              AND ei.rownum = @fr
 																			 GROUP BY t.pay_sheet_id
                                          ));
+
+IF(@V_Max_Counter IS NULL)
+BEGIN
+SET @V_Max_Counter=(SELECT MAX(check_pages_total)-IIF(MAX(t.split_payments_flag)=1,COUNT(t.check_page),0)
+                                             FROM   #tworking t
+                                                    JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                                                                             AND ei.rownum = @fr
+																			 GROUP BY t.pay_sheet_id)
+
+END
 SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                 SET @V_Counter = 2;
 
 				
-                IF ( @P_Is_Bmp = 0 AND @P_Is_Features_Checks=0)
+                IF ( @P_Is_Bmp = 0 AND @P_Is_Features_Checks=0 AND @V_Counter <= @V_Max_Counter)
+				BEGIN
                     WHILE ( @V_Counter <= @V_Max_Counter )
                         BEGIN
                             INSERT INTO #tworking (   idclient ,
@@ -3827,23 +3713,13 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                                       earnings_total_amount ,
                                                       deduction_rows ,
                                                       earnings_rows ,
-													  contributions_rows ,
                                                       check_pages_total ,
                                                       check_page ,
                                                       split_payments_flag ,
                                                       direct_deposit_memo_amount ,
                                                       note_vacation_paid ,
                                                       note_holiday_paid ,
-                                                      micr_line,
-                                                      is_features,
-                                                      is_corp,
-                                                      employee_mail_address1,
-                                                      employee_mail_address2,
-                                                      employee_mail_city,
-                                                      employee_mail_state,
-                                                      employee_mail_zip,
-                                                      is_paperless,
-                                                      billing_client_name,
+                                                      is_features ,
                                                       work_site_employer_address ,
                                                       productioncompany ,
                                                       controlling_employer_address
@@ -3952,23 +3828,13 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                                earnings_total_amount ,
                                                deduction_rows ,
                                                earnings_rows ,
-											   contributions_rows ,
                                                check_pages_total ,
                                                @V_Counter ,
                                                split_payments_flag ,
                                                direct_deposit_memo_amount ,
                                                note_vacation_paid ,
                                                note_holiday_paid ,
-                                               micr_line,
-                                               is_features,
-                                               is_corp,
-                                               employee_mail_address1,
-                                               employee_mail_address2,
-                                               employee_mail_city,
-                                               employee_mail_state,
-                                               employee_mail_zip,
-                                               is_paperless,
-                                               billing_client_name,
+                                               is_features ,
                                                work_site_employer_address ,
                                                productioncompany ,
                                                controlling_employer_address
@@ -3982,6 +3848,7 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
 
                             SET @V_Counter = @V_Counter + 1;
                         END;
+						END
                 ELSE IF (   (   SELECT COUNT(*)
                                 FROM   #tworking t
                                        JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
@@ -3992,6 +3859,7 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                     WHERE  ei.rownum = @fr
                                 )
                         ) AND ( @V_Counter <= @V_Max_Counter )
+						BEGIN
                     WHILE ( @V_Counter <= @V_Max_Counter )
                         BEGIN
                             INSERT INTO #tworking (   idclient ,
@@ -4098,23 +3966,13 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                                       earnings_total_amount ,
                                                       deduction_rows ,
                                                       earnings_rows ,
-													  contributions_rows ,
                                                       check_pages_total ,
                                                       check_page ,
                                                       split_payments_flag ,
                                                       direct_deposit_memo_amount ,
                                                       note_vacation_paid ,
                                                       note_holiday_paid ,
-                                                      micr_line,
-                                                      is_features,
-                                                      is_corp,
-                                                      employee_mail_address1,
-                                                      employee_mail_address2,
-                                                      employee_mail_city,
-                                                      employee_mail_state,
-                                                      employee_mail_zip,
-                                                      is_paperless,
-                                                      billing_client_name,
+                                                      is_features ,
                                                       work_site_employer_address ,
                                                       productioncompany ,
                                                       controlling_employer_address
@@ -4223,23 +4081,13 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                                earnings_total_amount ,
                                                deduction_rows ,
                                                earnings_rows ,
-											   contributions_rows ,
                                                check_pages_total ,
                                                @V_Counter ,
                                                split_payments_flag ,
                                                direct_deposit_memo_amount ,
                                                note_vacation_paid ,
                                                note_holiday_paid ,
-                                               micr_line,
-						                       is_features,
-						                       is_corp,
-						                       employee_mail_address1,
-						                       employee_mail_address2,
-						                       employee_mail_city,
-						                       employee_mail_state,
-						                       employee_mail_zip,
-						                       is_paperless,
-						                       billing_client_name,
+                                               is_features ,
                                                work_site_employer_address ,
                                                productioncompany ,
                                                controlling_employer_address
@@ -4248,6 +4096,7 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                         WHERE  check_pages_total >= @V_Counter AND er.rownum=@fr
                             SET @V_Counter = @V_Counter + 1;
                         END
+						END
 						ELSE IF (@V_Counter>@V_Max_Counter)
 						BEGIN
 						                            INSERT INTO #tworking (   idclient ,
@@ -4354,23 +4203,13 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                                       earnings_total_amount ,
                                                       deduction_rows ,
                                                       earnings_rows ,
-													  contributions_rows ,
                                                       check_pages_total ,
                                                       check_page ,
                                                       split_payments_flag ,
                                                       direct_deposit_memo_amount ,
                                                       note_vacation_paid ,
                                                       note_holiday_paid ,
-                                                      micr_line,
-                                                      is_features,
-                                                      is_corp,
-                                                      employee_mail_address1,
-                                                      employee_mail_address2,
-                                                      employee_mail_city,
-                                                      employee_mail_state,
-                                                      employee_mail_zip,
-                                                      is_paperless,
-                                                      billing_client_name,
+                                                      is_features ,
                                                       work_site_employer_address ,
                                                       productioncompany ,
                                                       controlling_employer_address
@@ -4479,23 +4318,13 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                                earnings_total_amount ,
                                                deduction_rows ,
                                                earnings_rows ,
-											   contributions_rows ,
                                                check_pages_total ,
                                                @V_Counter ,
                                                split_payments_flag ,
                                                direct_deposit_memo_amount ,
                                                note_vacation_paid ,
                                                note_holiday_paid ,
-                                               micr_line,
-                                               is_features,
-                                               is_corp,
-                                               employee_mail_address1,
-                                               employee_mail_address2,
-                                               employee_mail_city,
-                                               employee_mail_state,
-                                               employee_mail_zip,
-                                               is_paperless,
-                                               billing_client_name,
+                                               is_features ,
                                                work_site_employer_address ,
                                                productioncompany ,
                                                controlling_employer_address
@@ -4539,6 +4368,14 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                                         ) ,15), 15)
                                  );
 
+		IF OBJECT_ID('tempdb..#tworkingorig') IS NOT NULL
+		DROP TABLE #tworkingorig
+
+		SELECT pay_sheet_id,payment_type,void_status,split_payments_flag,check_page,
+		void_watermark_text,print_check_date,print_check_amount,check_amount_words,micr_line
+		INTO #tworkingorig
+		FROM #tworking
+
         --  PRINT VOID/TEST CONDITIONS
         UPDATE #tworking
         SET    void_watermark_text = 'VOID' ,
@@ -4559,6 +4396,28 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                      END
         WHERE  ISNULL(@P_Print_Check, 0) = 0
                AND ISNULL(void_watermark_text, '') <> 'VOID';
+
+		IF OBJECT_ID('tempdb..#validatevoidstatus') IS NOT NULL
+		DROP TABLE #validatevoidstatus
+
+SELECT pay_sheet_id,check_page,ROW_NUMBER()OVER(PARTITION BY pay_sheet_id ORDER BY check_page) AS pagnumbypaymenttype
+INTO #validatevoidstatus
+FROM #tworking
+WHERE payment_type='C' AND void_watermark_text LIKE 'VOID%' AND void_status=0
+
+UPDATE t
+        SET    void_watermark_text = ot.void_watermark_text ,
+               print_check_date = ot.print_check_date ,
+               print_check_amount = ot.print_check_amount ,
+               check_amount_words = ot.check_amount_words ,
+               micr_line = ot.micr_line
+FROM #tworking t
+JOIN #tworkingorig ot ON ot.pay_sheet_id = t.pay_sheet_id AND ot.payment_type = t.payment_type
+AND ot.check_page = t.check_page
+AND ot.void_status = t.void_status
+JOIN #validatevoidstatus vs ON vs.pay_sheet_id = t.pay_sheet_id AND vs.check_page = t.check_page
+WHERE ISNULL(vs.pagnumbypaymenttype,0)=1 AND ISNULL(t.check_page,0)<>1  AND t.split_payments_flag=1
+and ISNULL(@P_Print_Check, 0) = 1
 
         -- update tCurFedTaxable
         UPDATE #tworking
@@ -4633,11 +4492,11 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
 
         /*  10/09/2014 - Ticket #3221 - Wrong CORP address printed on check stub */
         UPDATE #tworking
-        SET    employee_address1 = employee_corp_address1,
-               employee_address2 = employee_corp_address2,
-               employee_city = employee_corp_city,
-               employee_state = employee_corp_state,
-               employee_zip = employee_corp_zip
+        SET    employee_address1 = employee_mail_address1 ,
+               employee_address2 = employee_mail_address2 ,
+               employee_city = employee_mail_city ,
+               employee_state = employee_mail_state ,
+               employee_zip = employee_mail_zip
         WHERE  is_corp = 1
                AND is_pay_to_agent = 0;
 
@@ -4826,7 +4685,6 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                                   earnings_total_amount ,
                                                   deduction_rows ,
                                                   earnings_rows ,
-												  contributions_rows ,
                                                   check_pages_total ,
                                                   check_page ,
                                                   split_payments_flag ,
@@ -4954,7 +4812,6 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                                            earnings_total_amount ,
                                            deduction_rows ,
                                            earnings_rows ,
-										   contributions_rows ,
                                            check_pages_total ,
                                            check_page + 1 ,
                                            split_payments_flag ,
@@ -5180,7 +5037,6 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                  earnings_total_amount ,
                  deduction_rows ,
                  earnings_rows ,
-				 contributions_rows ,
                  check_pages_total ,
                  check_page ,
                  split_payments_flag ,
@@ -5241,7 +5097,6 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
                  employee_middle_initial ,
                  pay_sheet_id ,
                  check_page;
-
         ----------------------------------------------------------------------------------------------------
         -- Temp tables
         IF OBJECT_ID('tempdb..#tmp_filter_pr_invoice_group') IS NOT NULL
@@ -5343,7 +5198,6 @@ SET @V_Max_Counter=IIF(@V_Max_Counter<0,0,@V_Max_Counter)
         IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
             DROP TABLE #tmp_gross_ytd_lines_ps;
     ----------------------------------------------------------------------------------------------------
-
     END;
 
 GO

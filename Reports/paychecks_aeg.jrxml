@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.500000000000006"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="588"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1180,10 +1180,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			<image>
 				<reportElement uuid="412b487e-cb0d-4cb5-bbad-568e350c76bb" x="373" y="143" width="168" height="29">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
-    && $F{void_status}.equals(0)
-    && $F{check_page}.equals(1)
-    && $P{pPrintCheck}.equals(true)
-    && ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
+ && $F{void_status}.equals(0)
+&&( $F{void_watermark_text}== null ||
+!$F{void_watermark_text}.startsWith("Void"))
+&& $P{pPrintCheck}.equals(true)
+&& ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
 				</reportElement>
 				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
 			</image>

@@ -3179,16 +3179,7 @@ BEGIN
                          direct_deposit_memo_amount,
                          note_vacation_paid,
                          note_holiday_paid,
-                         micr_line,
                          is_features,
-                         is_corp,
-                         employee_mail_address1,
-                         employee_mail_address2,
-                         employee_mail_city,
-                         employee_mail_state,
-                         employee_mail_zip,
-                         is_paperless,
-                         billing_client_name,
                          work_site_employer_address,
                          productioncompany,
                          controlling_employer_address)
@@ -3302,16 +3293,7 @@ BEGIN
                    direct_deposit_memo_amount,
                    note_vacation_paid,
                    note_holiday_paid,
-                   micr_line,
                    is_features,
-                   is_corp,
-                   employee_mail_address1,
-                   employee_mail_address2,
-                   employee_mail_city,
-                   employee_mail_state,
-                   employee_mail_zip,
-                   is_paperless,
-                   billing_client_name,
                    work_site_employer_address,
                    productioncompany,
                    controlling_employer_address
@@ -3439,16 +3421,7 @@ ELSE IF (@V_Counter > @V_Max_Counter)
                          direct_deposit_memo_amount,
                          note_vacation_paid,
                          note_holiday_paid,
-                         micr_line,
                          is_features,
-                         is_corp,
-                         employee_mail_address1,
-                         employee_mail_address2,
-                         employee_mail_city,
-                         employee_mail_state,
-                         employee_mail_zip,
-                         is_paperless,
-                         billing_client_name,
                          work_site_employer_address,
                          productioncompany,
                          controlling_employer_address)
@@ -3562,16 +3535,7 @@ ELSE IF (@V_Counter > @V_Max_Counter)
                    direct_deposit_memo_amount,
                    note_vacation_paid,
                    note_holiday_paid,
-                   micr_line,
                    is_features,
-                   is_corp,
-                   employee_mail_address1,
-                   employee_mail_address2,
-                   employee_mail_city,
-                   employee_mail_state,
-                   employee_mail_zip,
-                   is_paperless,
-                   billing_client_name,
                    work_site_employer_address,
                    productioncompany,
                    controlling_employer_address
@@ -3595,13 +3559,21 @@ ORDER BY t.payment_type,ps_payment_id DESC OFFSET 0 ROWS FETCH NEXT IIF(@V_Count
 
 		UPDATE st SET st.check_page=a.rownum
 		FROM #tworking st
-		JOIN (SELECT t.idtable,pay_sheet_id,ROW_NUMBER()OVER(ORDER BY payment_number) AS rownum
+		JOIN (SELECT t.idtable,pay_sheet_id,ROW_NUMBER()OVER(PARTITION BY t.pay_sheet_id ORDER BY payment_number) AS rownum
 		FROM #tworking t
 		WHERE EXISTS(
 		SELECT it.check_page,it.pay_sheet_id,it.check_pages_total,COUNT(*) AS c FROM #tworking it
 		WHERE it.pay_sheet_id=t.pay_sheet_id
 		GROUP BY it.check_page,it.pay_sheet_id,it.check_pages_total
 		HAVING COUNT(*)>1)) AS a ON a.pay_sheet_id = st.pay_sheet_id AND a.idtable = st.idtable
+
+		UPDATE t
+		SET check_pages_total=a.maxpage
+		FROM #tworking t
+		JOIN (SELECT pay_sheet_id,MAX(check_page) AS maxpage
+		FROM #tworking
+		WHERE check_page>check_pages_total AND split_payments_flag=1
+		GROUP BY pay_sheet_id) AS a ON a.pay_sheet_id = t.pay_sheet_id
 
       -- Build MICR Line
       UPDATE #tworking
@@ -3610,6 +3582,14 @@ ORDER BY t.payment_type,ps_payment_id DESC OFFSET 0 ROWS FETCH NEXT IIF(@V_Count
                                                                                                                   + LEFT(concat( 'A', isnull( bank_route, '' ), 'A' ), 11), 11), RIGHT(
                                             REPLICATE(' ', 15)
                                             + LEFT(concat( isnull( bank_account, '' ), 'C' ), 15), 15));
+
+		IF OBJECT_ID('tempdb..#tworkingorig') IS NOT NULL
+		DROP TABLE #tworkingorig
+
+		SELECT pay_sheet_id,payment_type,void_status,split_payments_flag,check_page,
+		void_watermark_text,print_check_date,print_check_amount,check_amount_words,micr_line
+		INTO #tworkingorig
+		FROM #tworking
 
       --  PRINT VOID/TEST CONDITIONS
       UPDATE #tworking
@@ -3634,6 +3614,28 @@ ORDER BY t.payment_type,ps_payment_id DESC OFFSET 0 ROWS FETCH NEXT IIF(@V_Count
                                    END
       WHERE  isnull(@P_Print_Check, 0) = 0
              AND isnull(void_watermark_text, '') <> 'VOID';
+
+		IF OBJECT_ID('tempdb..#validatevoidstatus') IS NOT NULL
+		DROP TABLE #validatevoidstatus
+
+SELECT pay_sheet_id,check_page,ROW_NUMBER()OVER(PARTITION BY pay_sheet_id ORDER BY check_page) AS pagnumbypaymenttype
+INTO #validatevoidstatus
+FROM #tworking
+WHERE payment_type='C' AND void_watermark_text LIKE 'VOID%' AND void_status=0
+
+UPDATE t
+        SET    void_watermark_text = ot.void_watermark_text ,
+               print_check_date = ot.print_check_date ,
+               print_check_amount = ot.print_check_amount ,
+               check_amount_words = ot.check_amount_words ,
+               micr_line = ot.micr_line
+FROM #tworking t
+JOIN #tworkingorig ot ON ot.pay_sheet_id = t.pay_sheet_id AND ot.payment_type = t.payment_type
+AND ot.check_page = t.check_page
+AND ot.void_status = t.void_status
+JOIN #validatevoidstatus vs ON vs.pay_sheet_id = t.pay_sheet_id AND vs.check_page = t.check_page
+WHERE ISNULL(vs.pagnumbypaymenttype,0)=1 AND ISNULL(t.check_page,0)<>1 AND t.split_payments_flag=1
+and ISNULL(@P_Print_Check, 0) = 1
 
       -- update tCurFedTaxable
       UPDATE #tworking
@@ -3684,15 +3686,14 @@ ORDER BY t.payment_type,ps_payment_id DESC OFFSET 0 ROWS FETCH NEXT IIF(@V_Count
         END;
 
       /*  10/09/2014 - Ticket #3221 - Wrong CORP address printed on check stub */
-		UPDATE #tworking
-		SET    employee_address1 = employee_corp_address1,
-			   employee_address2 = employee_corp_address2,
-			   employee_city = employee_corp_city,
-			   employee_state = employee_corp_state,
-			   employee_zip = employee_corp_zip
-		WHERE  is_corp = 1
-			   AND is_pay_to_agent = 0; 
- 
+      UPDATE #tworking
+      SET    employee_address1 = employee_mail_address1,
+             employee_address2 = employee_mail_address2,
+             employee_city = employee_mail_city,
+             employee_state = employee_mail_state,
+             employee_zip = employee_mail_zip
+      WHERE  is_corp = 1
+             AND is_pay_to_agent = 0;
 
       IF @P_Show_Dd_Details = 0
         UPDATE #tworking

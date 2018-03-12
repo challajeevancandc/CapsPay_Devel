@@ -2,9 +2,10 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks" pageWidth="612" pageHeight="792" columnWidth="576" leftMargin="18" rightMargin="18" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="ccdcb3be-d58c-4a4d-a4fa-6c76e21f9f8f">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.996500000000009"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="1134"/>
+	<property name="ireport.y" value="846"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1179,10 +1180,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			<image>
 				<reportElement uuid="301ba62e-3284-4874-88ed-a14969dcfdfe" x="373" y="143" width="168" height="29">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
-    && $F{void_status}.equals(0)
-    && $F{check_page}.equals(1)
-    && $P{pPrintCheck}.equals(true)
-    && ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
+ && $F{void_status}.equals(0)
+&&( $F{void_watermark_text}== null ||
+!$F{void_watermark_text}.startsWith("Void"))
+&& $P{pPrintCheck}.equals(true)
+&& ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
 				</reportElement>
 				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
 			</image>
