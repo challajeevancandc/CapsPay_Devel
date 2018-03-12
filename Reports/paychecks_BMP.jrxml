@@ -2,6 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks" pageWidth="612" pageHeight="792" columnWidth="576" leftMargin="18" rightMargin="18" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="7336b083-3160-48ab-b684-753f0977957b">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.996500000000009"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -39,8 +40,8 @@
 		<parameterDescription><![CDATA[Social Security]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckNumber_from" class="java.lang.Long" isForPrompting="false"/>
-	<parameter name="pCheckNumber_to" class="java.lang.Long" isForPrompting="false"/>
+	<parameter name="pCheckNumber_from" class="java.lang.Long"/>
+	<parameter name="pCheckNumber_to" class="java.lang.Long"/>
 	<parameter name="pCheckDate_from" class="java.lang.String"/>
 	<parameter name="pCheckDate_to" class="java.lang.String"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
@@ -1181,10 +1182,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			<image>
 				<reportElement uuid="ae86fca7-445b-40c1-afd2-1c88a92a118f" x="373" y="143" width="168" height="29">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
-    && $F{void_status}.equals(0)
-    && $F{check_page}.equals(1)
-    && $P{pPrintCheck}.equals(true)
-    && ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
+ && $F{void_status}.equals(0)
+&&( $F{void_watermark_text}== null ||
+!$F{void_watermark_text}.startsWith("Void"))
+&& $P{pPrintCheck}.equals(true)
+&& ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
 				</reportElement>
 				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
 			</image>
