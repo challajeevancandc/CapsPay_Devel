@@ -251,7 +251,9 @@ AS
                               OR tch.rate_units = 'W')
                         AND (tcg.g_hours = 1
                               OR tcg.g_hours = -1)
-                        AND hso.description LIKE '%EXEMPT%' THEN
+                        AND ((hso.description LIKE '%EXEMPT%'
+                              AND hso.description NOT LIKE '%NON EXEMPT%')
+                              OR sheet.eor_id = 3) THEN
                      tcg.g_hours * 8
                    WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
                      tcg.g_hours
@@ -266,7 +268,9 @@ AS
                           OR tch.rate_units = 'W')
                         AND (tcg.g_hours = 1
                               OR tcg.g_hours = -1)
-                        AND hso.description LIKE '%EXEMPT%' THEN
+                        AND ((hso.description LIKE '%EXEMPT%'
+                              AND hso.description NOT LIKE '%NON EXEMPT%')
+                              OR sheet.eor_id = 3) THEN
                      tcg.g_hours * 8
                    ELSE
                      tcg.g_hours
@@ -277,7 +281,20 @@ AS
                  tcg.work_state,
                  sheet.pay_date,
                  tch.timecard_type_id,
-                 1 AS is_worked_hours
+                 1 AS is_worked_hours,
+                 0 AS woe_worked_hours,
+                 0 AS woe_total_worked_hours,
+                 CASE
+                   WHEN (tch.rate_units = 'D'
+                          OR tch.rate_units = 'W')
+                        AND (tcg.g_hours = 1
+                              OR tcg.g_hours = -1)
+                        AND hso.description LIKE '%EXEMPT%'
+                        AND hso.description NOT LIKE '%NON EXEMPT%' THEN
+                     0
+                   ELSE
+                     1
+                 END AS is_exempt
       INTO       #zz_hourly_cards_list
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
@@ -353,7 +370,16 @@ AS
                  tcg.work_state,
                  sheet.pay_date,
                  tch.timecard_type_id,
-                 1 AS is_worked_hours
+                 1 AS is_worked_hours,
+                 0 AS woe_worked_hours,
+                 0 AS woe_total_worked_hours,
+                 CASE
+                   WHEN (hso.description LIKE '%EXEMPT%'
+                         AND hso.description NOT LIKE '%NON EXEMPT%') THEN
+                     0
+                   ELSE
+                     1
+                 END AS is_exempt
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -467,7 +493,22 @@ AS
                  tcg.work_state,
                  sheet.pay_date,
                  tch.timecard_type_id,
-                 0 AS is_worked_hours
+                 0 AS is_worked_hours,
+                 CASE
+                   WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
+                     tcg.g_hours
+                   ELSE
+                     0
+                 END AS woe_worked_hours,
+                 tcg.g_hours AS woe_total_worked_hours,
+                 CASE
+                   WHEN ((hso.description LIKE '%EXEMPT%'
+                          AND hso.description NOT LIKE '%NON EXEMPT%')
+                          OR sheet.eor_id = 3) THEN
+                     1
+                   ELSE
+                     0
+                 END is_exempt
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -511,6 +552,26 @@ AS
                                    FROM   CapsPay.Sick_Time_Accrual_Rule
                                    WHERE  is_active = 1
                                           AND is_deleted = 0);
+
+      /*Below Update statement is to fix for exempt employees if pay units more than one on the same day*/
+      UPDATE T
+      SET    t.worked_hours = T.woe_worked_hours,
+             t.total_worked_hours = T.woe_total_worked_hours
+      FROM   #zz_hourly_cards_list t
+             JOIN (SELECT eor_employee_id,
+                          work_start_date
+                   FROM   #zz_hourly_cards_list
+                   WHERE  is_worked_hours = 0
+                          AND is_exempt = 1
+                   GROUP  BY
+                    eor_employee_id,
+                    work_start_date
+                   HAVING
+                    COUNT(*) > 1) AS a ON a.eor_employee_id = t.eor_employee_id
+                                          AND a.work_start_date = t.work_start_date
+      WHERE  T.is_worked_hours = 0
+             AND T.is_exempt = 1
+             AND T.woe_worked_hours != T.worked_hours
 
       -- Hard code for warner brothers
       UPDATE #zz_hourly_cards_list
