@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				me.currentForm.loadRecord(selectedRecord);
 			}
 			if (!Permission.isUserAuthorized("ClClient_ProdCo_Update",null)) {
-				me.lookupReference('ccProdCoField').disable();
+				me.lookupReference('ccProdCoCombo').disable();
 			}
 			// load record in form
 			// me.currentForm.loadRecord(selectedRecord);
@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		// clientListStore.load();
 		// me.resetFormFields(me.lookupReference('clientsForm'));
 		me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));
-		me.lookupReference('ccProdCoField').enable();
+		me.lookupReference('ccProdCoCombo').enable();
 		me.loadDefaultClientParentList();
 	},
 	loadDefaultClientParentList : function() {
@@ -259,7 +259,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.clientType = me.lookupReference('clientTypeCmb').getRawValue();
 		formFieldValues.amDepartment = me.lookupReference('departmentCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
-		formFieldValues.ccProdCo = me.lookupReference('ccProdCoField').getValue();
+		formFieldValues.ccProdCo = me.lookupReference('ccProdCoCombo').getValue();
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
