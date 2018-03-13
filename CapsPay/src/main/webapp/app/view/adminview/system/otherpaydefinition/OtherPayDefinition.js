@@ -7,14 +7,12 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 	extend : 'Ext.form.Panel',
 	xtype : 'system-otherpaydefinition',
 	title : 'Other Pay Definition',
-
 	requires : ['Ext.container.Container', 'Ext.form.Panel', 'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionModel', 'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionController', 'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionForm'],
 	controller : 'system-otherpaydefinition-viewctrl',
 	viewModel : {
 		type : 'system-otherpaydefinition-viewmodel'
 	},
-	// added property to get the grid object and form
-	// dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'otherPayDefinitionGrid',
 	formReference : 'otherPayDefinitionForm',
 	// End
@@ -28,7 +26,6 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.system.OtherPayDefinition',
-		// titleText : 'Other Pay Definition',
 		reference : 'otherPayDefinitionGrid',
 		region : 'center',
 		columns : [{
@@ -78,6 +75,12 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 			flex : 1,
 			filterField : true
 		}, {
+			text : 'Affects Night Premium',
+			dataIndex : 'isAffectsNightPremium',
+			minWidth : 120,
+			flex : 1,
+			filterField : true
+		}, {
 			text : 'x Daily Rate',
 			dataIndex : 'isPayUsingOccScaleRate',
 			minWidth : 120,
@@ -89,9 +92,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 			minWidth : 150,
 			flex : 1,
 			hidden : true
-		}
-
-		],
+		}],
 		bind : {
 			store : '{systemOtherPayDefinitionList}'
 		},
@@ -108,7 +109,5 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 		header : false,
 		permissionType : 'AsOtherPayDefinition',
 		reference : 'otherPayDefinitionForm'
-	}
-
-	]
+	}]
 });

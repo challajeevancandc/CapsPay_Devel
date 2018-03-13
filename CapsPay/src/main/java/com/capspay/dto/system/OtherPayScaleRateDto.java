@@ -12,6 +12,7 @@ public class OtherPayScaleRateDto implements Serializable {
 	private Integer contractId;
 	private Double scaleRate;
 	private Integer isAffectsOtRate;
+	private Integer isAffectsNightPremium;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -55,6 +56,14 @@ public class OtherPayScaleRateDto implements Serializable {
 
 	public void setIsAffectsOtRate(Integer isAffectsOtRate) {
 		this.isAffectsOtRate = isAffectsOtRate;
+	}
+
+	public Integer getIsAffectsNightPremium() {
+		return isAffectsNightPremium;
+	}
+
+	public void setIsAffectsNightPremium(Integer isAffectsNightPremium) {
+		this.isAffectsNightPremium = isAffectsNightPremium;
 	}
 
 	public Integer getDeleted() {
