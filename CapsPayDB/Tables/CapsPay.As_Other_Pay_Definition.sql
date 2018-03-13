@@ -11,7 +11,8 @@ CREATE TABLE [CapsPay].[As_Other_Pay_Definition]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Supplemental_Pay] [bit] NULL
+[Is_Supplemental_Pay] [bit] NULL,
+[Is_Affects_Night_Premium] [bit] NOT NULL CONSTRAINT [DF__As_Other___Is_Af__59B509C7] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[As_Other_Pay_Definition] ADD CONSTRAINT [PK_As_Other_Pay_Definition] PRIMARY KEY CLUSTERED  ([Other_Pay_Definition_Id]) ON [PRIMARY]
