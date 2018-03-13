@@ -822,6 +822,7 @@ AS
                  sheet.pay_date,
                  tch.timecard_type_id,
 <<<<<<< HEAD
+<<<<<<< HEAD
                  0 AS is_worked_hours,
                  CASE
                    WHEN ((csRle.effective_date IS NOT NULL
@@ -860,6 +861,26 @@ AS
                      0
                  END is_exempt
 >>>>>>> 9d2fa9192d... re #3711 Changes for Total sick time taken (Prod Hot fix)
+||||||| parent of 75679b9a7f... re #3711 Changes for Total sick time taken (Prod Hot fix)
+                 0 AS is_worked_hours
+=======
+                 0 AS is_worked_hours,
+                 CASE
+                   WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
+                     tcg.g_hours
+                   ELSE
+                     0
+                 END AS woe_worked_hours,
+                 tcg.g_hours AS woe_total_worked_hours,
+                 CASE
+                   WHEN ((hso.description LIKE '%EXEMPT%'
+                          AND hso.description NOT LIKE '%NON EXEMPT%')
+                          OR sheet.eor_id = 3) THEN
+                     1
+                   ELSE
+                     0
+                 END is_exempt
+>>>>>>> 75679b9a7f... re #3711 Changes for Total sick time taken (Prod Hot fix)
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
