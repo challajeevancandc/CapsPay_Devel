@@ -49,7 +49,7 @@
 	</parameter>
 	<parameter name="pPrintCheck" class="java.lang.Boolean" isForPrompting="false">
 		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
-		<defaultValueExpression><![CDATA[true]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCheckType" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pRadioButton" class="java.lang.String" isForPrompting="false"/>
@@ -902,16 +902,16 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="280">
 			<textField isBlankWhenNull="false">
-				<reportElement uuid="ab260436-95d3-4555-810c-c43758d0a395" x="0" y="269" width="80" height="11">
+				<reportElement uuid="ab260436-95d3-4555-810c-c43758d0a395" positionType="FixRelativeToBottom" x="0" y="269" width="80" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
-				<textElement verticalAlignment="Top" markup="none">
+				<textElement verticalAlignment="Middle" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Controlling Employer :"]]></textFieldExpression>
 			</textField>
 			<subreport>
-				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="269"/>
+				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="188"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -931,14 +931,25 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_new.jasper"]]></subreportExpression>
 			</subreport>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="cf3f9ecd-bc8b-4671-b181-c30d05ad10f7" x="82" y="269" width="494" height="11">
+				<reportElement uuid="cf3f9ecd-bc8b-4671-b181-c30d05ad10f7" positionType="FixRelativeToBottom" x="82" y="269" width="494" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
-				<textElement verticalAlignment="Top" markup="none">
+				<textElement verticalAlignment="Middle" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{customer_name}+", "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
+			<subreport>
+				<reportElement uuid="d10b059f-9ba3-4720-8c4c-ea1d39d0c7b6" positionType="FixRelativeToBottom" x="0" y="188" width="572" height="79"/>
+				<subreportParameter name="check_page">
+					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pidpay_sheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
+			</subreport>
 		</band>
 		<band height="13">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">

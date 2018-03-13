@@ -6,7 +6,7 @@
 	<parameter name="pidpay_sheet" class="java.lang.Long"/>
 	<parameter name="check_page" class="java.lang.Integer"/>
 	<queryString>
-		<![CDATA[exec [CapsPay].[rp_print_checks_employee_contributions] $P{pidpay_sheet},4,$P{check_page}]]>
+		<![CDATA[exec [CapsPay].[rp_print_checks_employee_contributions] $P{pidpay_sheet},5,$P{check_page}]]>
 	</queryString>
 	<field name="pay_type_code" class="java.lang.String"/>
 	<field name="cur_amount" class="java.math.BigDecimal"/>
