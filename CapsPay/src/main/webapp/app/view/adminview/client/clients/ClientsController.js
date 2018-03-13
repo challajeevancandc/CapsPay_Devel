@@ -148,6 +148,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	onProdCoNumberSelect : function(combo) {
 		var me = this;
 		if (combo.getSelectedRecord() != null) {
+			me.lookupReference('prodCoNameField').setValue(combo.getSelectedRecord().get('productionCompanyName'));
 			me.lookupReference('producerNumberField').setValue(combo.getSelectedRecord().get('producerNumber'));
 			me.lookupReference('producerNameField').setValue(combo.getSelectedRecord().get('producerName'));
 			me.lookupReference('majorClientNumberField').setValue(combo.getSelectedRecord().get('majorClientNumber'));
@@ -260,6 +261,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.amDepartment = me.lookupReference('departmentCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
 		formFieldValues.ccProdCo = me.lookupReference('ccProdCoCombo').getValue();
+		delete formFieldValues.productionCompanyName;
+		delete formFieldValues.producerNumber;
+		delete formFieldValues.producerName;
+		delete formFieldValues.majorClientNumber;
+		delete formFieldValues.majorClientName;
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record

@@ -754,23 +754,45 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					maxWidth : 140
 				}]
 			}, {
-				xtype : 'combo',
-				fieldLabel : 'ProdCo Number',
-				name : 'ccProdCo',
-				reference : 'ccProdCoCombo',
-				valueField : 'ccProdCo',
-				displayField : 'ccProdCo',
-				queryMode : 'local',
-				bind : {
-					store : '{ccProdNumberList}'
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
 				},
-				listeners : {
-					change : 'onProdCoNumberSelect'
+				defaults : {
+					labelWidth : 160,
+					width : '50%'
 				},
-				maxWidth : 250,
-				listConfig : {
-					minWidth : 100
-				}
+				items : [{
+					xtype : 'combo',
+					fieldLabel : 'ProdCo Number',
+					valueField : 'ccProdCo',
+					displayField : 'ccProdCo',
+					queryMode : 'local',
+					bind : {
+						store : '{ccProdNumberList}'
+					},
+					listeners : {
+						change : 'onProdCoNumberSelect'
+					},
+					maxWidth : 250,
+					listConfig : {
+						minWidth : 100
+					},
+					reference : 'ccProdCoCombo',
+					name : 'ccProdCo'					
+				}, {
+					xtype : 'textfield',
+					fieldLabel : "ProdCo Name",
+					maxWidth : 300,
+					margin : '0 0 0 70',
+					flex : 1,
+					labelWidth : 100,
+					readOnly : true,
+					reference : 'prodCoNameField',
+					name : 'productionCompanyName'
+				}]
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
@@ -783,18 +805,20 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					width : '50%'
 				},
 				items : [{
-					xtype : 'displayfield',
+					xtype : 'textfield',
 					fieldLabel : "Producer Number",
-					maxWidth : 300,
+					maxWidth : 250,
+					readOnly : true,
 					reference : 'producerNumberField',
 					name : 'producerNumber'
 				}, {
-					xtype : 'displayfield',
+					xtype : 'textfield',
 					fieldLabel : "Producer Name",
-					maxWidth : 700,
-					margin : '0 0 0 20',
+					maxWidth : 300,
+					margin : '0 0 0 70',
 					flex : 1,
 					labelWidth : 100,
+					readOnly : true,
 					reference : 'producerNameField',
 					name : 'producerName'
 				}]
@@ -810,18 +834,20 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					width : '50%'
 				},
 				items : [{
-					xtype : 'displayfield',
+					xtype : 'textfield',
 					fieldLabel : "Mj number",
-					maxWidth : 300,
+					maxWidth : 250,
+					readOnly : true,
 					reference : 'majorClientNumberField',
 					name : 'majorClientNumber'
 				}, {
-					xtype : 'displayfield',
+					xtype : 'textfield',
 					fieldLabel : "Major Client Name",
-					maxWidth : 700,
-					margin : '0 0 0 20',
+					maxWidth : 300,
+					margin : '0 0 0 70',
 					flex : 1,
 					labelWidth : 100,
+					readOnly : true,
 					reference : 'majorClientNameField',
 					name : 'majorClientName'
 				}]
