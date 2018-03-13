@@ -57,8 +57,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 					if (user != null) {
 						otherPayDefinitionDto.setUserId(user.getUserId());
 					}
-				}
-				
+				}				
 				otherPayDefinitionDto.setOtherPayScaleRateList(otherPayScaleRatesDtoList);
 				result.add(otherPayDefinitionDto);
 			}

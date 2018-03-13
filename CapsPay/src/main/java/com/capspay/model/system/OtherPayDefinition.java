@@ -52,6 +52,9 @@ public class OtherPayDefinition implements Serializable {
 	@Column(name = "Is_Affects_Ot_Rate")
 	private Integer isAffectsOtRate;
 
+	@Column(name = "Is_Affects_Night_Premium")
+	private Integer isAffectsNightPremium;
+	
 	@Column(name = "Is_Pay_Using_Occ_Scale_Rate")
 	private Integer isPayUsingOccScaleRate;
 
@@ -128,6 +131,14 @@ public class OtherPayDefinition implements Serializable {
 
 	public void setIsAffectsOtRate(Integer isAffectsOtRate) {
 		this.isAffectsOtRate = isAffectsOtRate;
+	}
+
+	public Integer getIsAffectsNightPremium() {
+		return isAffectsNightPremium;
+	}
+
+	public void setIsAffectsNightPremium(Integer isAffectsNightPremium) {
+		this.isAffectsNightPremium = isAffectsNightPremium;
 	}
 
 	public Integer getIsPayUsingOccScaleRate() {

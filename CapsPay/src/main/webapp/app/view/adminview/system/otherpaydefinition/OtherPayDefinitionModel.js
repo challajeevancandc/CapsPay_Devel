@@ -41,5 +41,4 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionM
 			}
 		}
 	}
-
 });

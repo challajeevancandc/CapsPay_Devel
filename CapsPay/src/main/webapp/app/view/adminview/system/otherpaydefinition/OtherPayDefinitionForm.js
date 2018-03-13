@@ -67,8 +67,13 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 		xtype : 'checkbox',
 		inputValue : 1,
 		uncheckedValue : 0,
+		fieldLabel : 'Affects Night Premium',
+		name : 'isAffectsNightPremium'
+	}, {
+		xtype : 'checkbox',
+		inputValue : 1,
+		uncheckedValue : 0,
 		fieldLabel : 'Pay x Daily Rate',
-		// anchor:'40%',
 		name : 'isPayUsingOccScaleRate'
 	}, {
 		xtype : 'checkbox',
@@ -76,7 +81,6 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 		inputValue : 1,
 		uncheckedValue : 0,
 		fieldLabel : 'Is Supplemental Pay',
-		// anchor:'40%',
 		name : 'isSupplementalPay'
 	}, {
 		xtype : 'fieldcontainer',
@@ -109,7 +113,6 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 			labelWidth : 120,
 			margin : '0 0 0 20',
 			decimalPrecision : 6,
-			// labelAlign:'top',
 			fieldLabel : 'Contract Scale Rate',
 			maxLength : 9,
 			reference : 'contractScaleRateField',
@@ -125,9 +128,17 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 			reference : 'contractAffectsOtRateField',
 			submitValue : false,
 			name : 'contractAffectsOtRate'
-		}
-
-		]
+		}, {
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			labelWidth : 130,
+			fieldLabel : 'Affects Night Premium',
+			margin : '0 0 0 30',
+			reference : 'contractAffectsNightPremiumField',
+			submitValue : false,
+			name : 'contractAffectsNightPremium'
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

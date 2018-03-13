@@ -27,6 +27,9 @@ Ext.define('CapsPay.model.system.OtherPayDefinition', {
 		name : 'isAffectsOtRate',
 		type : 'int'
 	}, {
+		name : 'isAffectsNightPremium',
+		type : 'int'
+	}, {
 		name : 'isPayUsingOccScaleRate',
 		type : 'int'
 	}, {
@@ -50,7 +53,5 @@ Ext.define('CapsPay.model.system.OtherPayDefinition', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}/*
-		 * , Other Pay Scale Rate Details { name : 'contractId', type : 'int' }, { name : 'contractScaleRate', type : 'float' }, { name : 'isAffectsOtRate', type : 'int' }
-		 */]
+	}]
 });

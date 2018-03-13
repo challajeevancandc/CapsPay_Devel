@@ -11,88 +11,95 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
 	alias : 'controller.system-otherpaydefinition-viewctrl',
 	otherPayScaleRateList : [],
 	otherPayScaleRateId : undefined,
+	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
+			me.onClearBtnClick();
 			// Getting the current form object
-			this.currentForm = this.lookupReference('otherPayDefinitionForm');
+			me.currentForm = me.lookupReference('otherPayDefinitionForm');
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.loadRecord(selectedRecord);
 			// setting the contract name and contract scale rate
 			if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
-				this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
-				// this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
-				// this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
+				me.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
 			} else {
-				this.otherPayScaleRateList = [];
+				me.otherPayScaleRateList = [];
 			}
-			// calling this mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			// calling this mixin function to enable the toolbar buttons like save/delete/duplicate
+			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {
-		this.otherPayScaleRateList = [];
-		this.otherPayScaleRateId = undefined;
-		this.resetFormFields(this.lookupReference('otherPayDefinitionForm'));
+		var me = this;
+		me.otherPayScaleRateList = [];
+		me.otherPayScaleRateId = undefined;
+		me.resetFormFields(me.lookupReference('otherPayDefinitionForm'));
 	},
 
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.otherPayScaleRateList = [];
-		this.otherPayScaleRateId = undefined;
-		this.reloadGrid(this.lookupReference('otherPayDefinitionGrid'), this.lookupReference('otherPayDefinitionForm'));
-
+		var me = this;
+		me.otherPayScaleRateList = [];
+		me.otherPayScaleRateId = undefined;
+		me.reloadGrid(me.lookupReference('otherPayDefinitionGrid'), me.lookupReference('otherPayDefinitionForm'));
 	},
 
 	onContractNameSelect : function(combo, record, eOpts) {
-		for (var i = 0; i < this.otherPayScaleRateList.length; i++ ) {
-			if (record.get('contractId') == this.otherPayScaleRateList[i].contractId) {
-				if (this.otherPayScaleRateList[i].scaleRate != undefined) {
-					this.lookupReference('contractScaleRateField').setValue(this.otherPayScaleRateList[i].scaleRate);
-					this.lookupReference('contractAffectsOtRateField').setValue(this.otherPayScaleRateList[i].isAffectsOtRate);
-					this.otherPayScaleRateId = this.otherPayScaleRateList[i].otherPayScaleRateId;
+		var me = this;
+		for (var i = 0; i < me.otherPayScaleRateList.length; i++ ) {
+			if (record.get('contractId') == me.otherPayScaleRateList[i].contractId) {
+				if (me.otherPayScaleRateList[i].scaleRate != undefined) {
+					me.lookupReference('contractScaleRateField').setValue(me.otherPayScaleRateList[i].scaleRate);
+					me.lookupReference('contractAffectsOtRateField').setValue(me.otherPayScaleRateList[i].isAffectsOtRate);
+					me.lookupReference('contractAffectsNightPremiumField').setValue(me.otherPayScaleRateList[i].isAffectsNightPremium);
+					me.otherPayScaleRateId = me.otherPayScaleRateList[i].otherPayScaleRateId;
 					break;
 				} else {
-					this.lookupReference('contractScaleRateField').setValue(0);
-					this.lookupReference('contractAffectsOtRateField').setValue(0);
-					this.otherPayScaleRateId = undefined;
+					me.lookupReference('contractScaleRateField').setValue(0);
+					me.lookupReference('contractAffectsOtRateField').setValue(0);
+					me.lookupReference('contractAffectsNightPremiumField').setValue(0);
+					me.otherPayScaleRateId = undefined;
 					break;
 				}
 			} else {
-				this.lookupReference('contractScaleRateField').setValue(0);
-				this.lookupReference('contractAffectsOtRateField').setValue(0);
-				this.otherPayScaleRateId = undefined;
+				me.lookupReference('contractScaleRateField').setValue(0);
+				me.lookupReference('contractAffectsOtRateField').setValue(0);
+				me.lookupReference('contractAffectsNightPremiumField').setValue(0);
+				me.otherPayScaleRateId = undefined;
 			}
 		}
 	},
 
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('otherPayDefinitionForm');
-		this.currentGrid = this.lookupReference('otherPayDefinitionGrid');
-		var formFieldValues = this.currentForm.getValues();
-		if ((this.lookupReference('contractNameCombo').getValue() != null)) {
-			this.otherPayScaleRateList = [{
-				contractId : (this.lookupReference('contractNameCombo').getValue() != null) ? this.lookupReference('contractNameCombo').getValue() : null,
+		var me = this;
+		me.currentForm = me.lookupReference('otherPayDefinitionForm');
+		me.currentGrid = me.lookupReference('otherPayDefinitionGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.userId = Helper.getLoginData().userId;
+		if ((me.lookupReference('contractNameCombo').getValue() != null)) {
+			me.otherPayScaleRateList = [{
+				contractId : (me.lookupReference('contractNameCombo').getValue() != null) ? me.lookupReference('contractNameCombo').getValue() : null,
 				otherPayDefinitionId : formFieldValues.otherPayDefinitionId != '' ? formFieldValues.otherPayDefinitionId : null,
 				// otherPayScaleRateId : (this.otherPayScaleRateList[0] != undefined) ? this.otherPayScaleRateList[0].otherPayScaleRateId : null,
-				otherPayScaleRateId : (this.otherPayScaleRateId != undefined) ? this.otherPayScaleRateId : null,
-				scaleRate : this.lookupReference('contractScaleRateField').getValue(),
-				isAffectsOtRate : this.lookupReference('contractAffectsOtRateField').getValue() == true ? 1 : 0,
+				otherPayScaleRateId : (me.otherPayScaleRateId != undefined) ? me.otherPayScaleRateId : null,
+				scaleRate : me.lookupReference('contractScaleRateField').getValue(),
+				isAffectsOtRate : me.lookupReference('contractAffectsOtRateField').getValue() == true ? 1 : 0,
+				isAffectsNightPremium : me.lookupReference('contractAffectsNightPremiumField').getValue() == true ? 1 : 0,
 				deleted : 0,
 				updateCount : 0,
 				updateDatetime : null,
 				updateUser : Helper.getLoginUserId()
 			}];
-
-			formFieldValues.otherPayScaleRateList = this.otherPayScaleRateList;
+			formFieldValues.otherPayScaleRateList = me.otherPayScaleRateList;
 		}
-		if (this.currentForm.isValid()) {
+		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.otherPayDefinitionId != null && formFieldValues.otherPayDefinitionId != '') {
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	}
