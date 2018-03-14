@@ -8,9 +8,10 @@
 	<queryString>
 		<![CDATA[exec [CapsPay].[rp_print_checks_employee_contributions] $P{pidpay_sheet},5,$P{check_page}]]>
 	</queryString>
-	<field name="pay_type_code" class="java.lang.String"/>
+	<field name="paysheet_id" class="java.lang.Long"/>
+	<field name="Fringe_Sub_Type" class="java.lang.String"/>
 	<field name="cur_amount" class="java.math.BigDecimal"/>
-	<field name="ytd_Fringe_Amount" class="java.math.BigDecimal"/>
+	<field name="ytd_fringe_amount" class="java.math.BigDecimal"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -53,7 +54,7 @@
 				<textElement>
 					<font fontName="SansSerif" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{pay_type_code}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Fringe_Sub_Type}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="4ea98f26-bb41-471a-8189-b1018efebc9f" x="74" y="0" width="40" height="11"/>
@@ -67,7 +68,7 @@
 				<textElement textAlignment="Right">
 					<font fontName="SansSerif" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{ytd_Fringe_Amount}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{ytd_fringe_amount}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
