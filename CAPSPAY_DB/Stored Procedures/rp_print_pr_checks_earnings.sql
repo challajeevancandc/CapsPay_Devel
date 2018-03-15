@@ -439,6 +439,7 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
+<<<<<<< HEAD
 											 AND sick.Is_Active = 1
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sick.rule_id
                                                                 AND csrle.client_id = stapd.client_id
@@ -449,6 +450,18 @@ AS
                                                                       AND ce_srle.is_deleted = 0
                                                                       AND ce_srle.eor_employee_id = stapd.eor_employee_id
                                                                       AND ce_srle.is_apply_sick_time = 1
+||||||| parent of 14f2e7576e... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+=======
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csrle ON csrle.sick_time_rule_id = sick.rule_id
+                                                                AND csrle.client_id = stapd.client_id
+                                                                AND csrle.is_active = 1
+                                                                AND csrle.is_deleted = 0
+      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual ce_srle ON ce_srle.sick_time_rule_id = sick.rule_id
+                                                                      AND ce_srle.client_id = stapd.client_id
+                                                                      AND ce_srle.is_deleted = 0
+                                                                      AND ce_srle.eor_employee_id = stapd.eor_employee_id
+                                                                      AND ce_srle.is_apply_sick_time = 1
+>>>>>>> 14f2e7576e... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
