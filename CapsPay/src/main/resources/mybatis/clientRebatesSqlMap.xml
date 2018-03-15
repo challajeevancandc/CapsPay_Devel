@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientRebatesSqlMap">
+    <select id="getClientRebatesList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientRebatesDto">
+    	SELECT  cr.client_rebates_id AS clientRebatesId,
+		        cr.client_id AS clientId,
+		        cr.rate AS rate,
+		        cr.effective_date AS effectiveDate,
+		        cr.updated_on AS updateDatetime,
+		        cr.update_count AS updateCount,
+		        cr.updated_by AS updateUser,
+		        sys.user_id AS userId
+		FROM    capspay.cl_client_rebates cr
+		        INNER JOIN capspay.sys_security_user sys ON sys.security_user_id = cr.updated_by
+		                                                    AND sys.is_deleted = 0
+		WHERE   cr.is_deleted = 0
+		        AND cr.client_id = #{clientId};
+    </select>
+</mapper>
