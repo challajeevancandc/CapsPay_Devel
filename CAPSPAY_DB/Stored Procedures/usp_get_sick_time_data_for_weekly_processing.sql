@@ -7,8 +7,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                          @P_Rerun_Start_Date  VARCHAR(100),
-                                                                          @P_Rerun_End_Date    VARCHAR(100)
+                                                                         @P_Rerun_Start_Date  VARCHAR(100),
+                                                                         @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
 
@@ -242,11 +242,15 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
-                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date))
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date))
                         AND (tch.rate_units = 'H'
                               OR hso.description NOT LIKE '%EXEMPT%') THEN
                      tcg.g_hours
-                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date))
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date))
                         AND (tch.rate_units = 'D'
                               OR tch.rate_units = 'W')
                         AND (tcg.g_hours = 1
@@ -255,7 +259,9 @@ AS
                               AND hso.description NOT LIKE '%NON EXEMPT%')
                               OR sheet.eor_id = 3) THEN
                      tcg.g_hours * 8
-                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date)) THEN
                      tcg.g_hours
                    ELSE
                      0
@@ -358,7 +364,9 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
-                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date)) THEN
                      COALESCE(tcg.sick_time_hours, 0)
                    ELSE
                      0
@@ -495,7 +503,9 @@ AS
                  tch.timecard_type_id,
                  0 AS is_worked_hours,
                  CASE
-                   WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date)) THEN
                      tcg.g_hours
                    ELSE
                      0
@@ -537,6 +547,10 @@ AS
                                                             AND sickRule.is_deleted = 0
                                                             AND sickrule.is_active = 1
                                                             AND sickRule.city = COALESCE(map.city, '')
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csRle ON csRle.sick_time_rule_id = sickRule.rule_id
+                                                                AND csRle.is_deleted = 0
+                                                                AND csRle.client_id = cpl.client_id
+                                                                AND csRle.is_active = 1
       WHERE      pt.pay_type IN ('SICK', '91', '432', '328', '004')
                  AND cpl.is_sick_time_accrual = 1
                  AND YEAR(tcg.work_start_date) = (SELECT CASE
