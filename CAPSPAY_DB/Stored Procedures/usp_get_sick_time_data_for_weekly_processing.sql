@@ -437,6 +437,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date))
@@ -457,9 +458,17 @@ AS
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date))
 >>>>>>> 14f2e7576e... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+||||||| parent of fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date))
+=======
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date))
+>>>>>>> fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
                         AND (tch.rate_units = 'H'
                               OR hso.description NOT LIKE '%EXEMPT%') THEN
                      tcg.g_hours
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -495,6 +504,13 @@ AS
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date))
 >>>>>>> 14f2e7576e... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+||||||| parent of fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date))
+=======
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date))
+>>>>>>> fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
                         AND (tch.rate_units = 'D'
                               OR tch.rate_units = 'W')
                         AND (tcg.g_hours = 1
@@ -503,6 +519,7 @@ AS
                               AND hso.description NOT LIKE '%NON EXEMPT%')
                               OR sheet.eor_id = 3) THEN
                      tcg.g_hours * 8
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -526,6 +543,13 @@ AS
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date)) THEN
 >>>>>>> 14f2e7576e... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+||||||| parent of fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
+=======
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date)) THEN
+>>>>>>> fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
                      tcg.g_hours
                    ELSE
                      0
@@ -661,6 +685,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ((csRle.effective_date IS NOT NULL
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date)) THEN
@@ -691,6 +716,13 @@ AS
                           AND tcg.work_start_date >= csRle.effective_date)
                           OR (tcg.work_start_date >= sickRule.effective_date)) THEN
 >>>>>>> 14f2e7576e... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+||||||| parent of fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
+                   WHEN (tcg.work_start_date >= ISNULL(csRle.effective_date, sickRule.effective_date)) THEN
+=======
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date)) THEN
+>>>>>>> fc60ee85ae... re #3711 Fixed Check stub Sick Time Display and prior year Carry over Scenarios
                      COALESCE(tcg.sick_time_hours, 0)
                    ELSE
                      0
@@ -878,7 +910,9 @@ AS
 =======
                  0 AS is_worked_hours,
                  CASE
-                   WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
+                   WHEN ((csRle.effective_date IS NOT NULL
+                          AND tcg.work_start_date >= csRle.effective_date)
+                          OR (tcg.work_start_date >= sickRule.effective_date)) THEN
                      tcg.g_hours
                    ELSE
                      0
