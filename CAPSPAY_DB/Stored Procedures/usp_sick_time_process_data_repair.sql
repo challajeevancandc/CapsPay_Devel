@@ -7,7 +7,8 @@ CREATE PROCEDURE [CapsPay].[usp_sick_time_process_data_repair]
     @P_Invoice_Group_Ids VARCHAR(MAX) ,
     @P_Rerun_Start_Date VARCHAR(100) ,
     @P_Rerun_End_Date VARCHAR(100),
-	@P_SSN VARCHAR(20)
+	@P_SSN VARCHAR(20),
+	@P_Client_Id VARCHAR(1000)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -72,6 +73,9 @@ AS
             DECLARE @P_Last_Run_Date DATETIME;
             DECLARE @V_Prev_Data BIT;
             DECLARE @V_Cur_Data BIT;
+
+          SET @P_SSN=IIF((@P_SSN = ''
+                           OR @P_SSN = ' '), NULL, @P_SSN);
 
             SET @P_Last_Run_Date = (   SELECT MAX(Last_Run_Date)
                                        FROM   CapsPay.Sick_Time_Accrual_Processed_Data
@@ -165,6 +169,9 @@ AS
                                )
                                AND ps.Is_Deleted = 0
                                AND invg.Is_Sent_To_Accounting = 1
+                             AND (@P_SSN IS NULL
+                                   OR ps.ssn = @P_SSN)
+								   AND (@P_Client_Id IS NULL OR invg.Client_Id=@P_Client_Id)
 							   
       UNION ALL
       SELECT     DISTINCT
@@ -181,6 +188,9 @@ AS
                                          FROM   #tmp_invg_id)
                  AND ps.is_deleted = 0
                  AND invg.is_sent_to_accounting = 1
+                             AND (@P_SSN IS NULL
+                                   OR ps.ssn = @P_SSN)
+								   AND (@P_Client_Id IS NULL OR invg.Client_Id=@P_Client_Id)
 
             SELECT   sph.Client_Id ,
                      sph.Eor_Employee_Id ,sph.rule_id,
@@ -234,13 +244,16 @@ AS
                                                                     AND sickRule.City = COALESCE(map.City, '')
                             WHERE    ps.Is_Deleted = 0
                                      AND ig.Is_Sent_To_Accounting = 1
+                             AND (@P_SSN IS NULL
+                                   OR ps.ssn = @P_SSN)
+								   AND (@P_Client_Id IS NULL OR invg.Client_Id=@P_Client_Id)
                             GROUP BY ig.Client_Id ,
                                      ps.Eor_Employee_Id,sickRule.Rule_Id
                         ) cur ON cur.Client_Id = hist.Client_Id
                                  AND cur.Eor_Employee_Id = hist.Eor_Employee_Id AND cur.Rule_Id = hist.rule_id;
 
-            DECLARE @yeprocess BIT = 0;
-            SET @yeprocess=CASE WHEN YEAR(@P_Last_Run_Date)+1=YEAR(GETDATE()) THEN 1 ELSE 0 END
+            DECLARE @yeprocess BIT = 1;
+            --SET @yeprocess=CASE WHEN YEAR(@P_Last_Run_Date)+1=YEAR(GETDATE()) THEN 1 ELSE 0 END
             /*enable above condition for the variable @yeprocess for automated runs in production. And remove default value of the varialble*/
 
             IF @yeprocess = 1
@@ -303,7 +316,16 @@ AS
                            LEFT JOIN #tmp_hist hist ON hist.Client_Id = t1.Client_Id
                                                        AND hist.Eor_Employee_Id = t1.Eor_Employee_Id
                                                        AND t2.Is_Deleted = 0
-                                                       AND t1.is_deleted = 0;
+                                                       AND t1.is_deleted = 0
+                WHERE  EXISTS(SELECT 1
+                              FROM   capspay.Eo_Eor_Employee emp
+                              JOIN   capspay.Eo_Eor_Employee_Master empm ON emp.eor_employee_master_id = empm.eor_employee_master_id
+                                                                            AND empm.is_deleted = 0
+                              WHERE  t1.eor_employee_id = emp.eor_employee_id
+                                     AND emp.is_deleted = 0
+                                     AND (@P_SSN IS NULL
+                                           OR empm.ssn = @P_SSN))
+										   AND (@P_Client_Id IS NULL OR t1.Client_Id=@P_Client_Id)
 
 
 
@@ -334,6 +356,16 @@ AS
                                                                             )
                                                                  )
                                                        ) > sr.Rehired_Days
+                                    AND EXISTS(SELECT 1
+                                               FROM   capspay.Eo_Eor_Employee emp
+                                               JOIN   capspay.Eo_Eor_Employee_Master empm ON emp.eor_employee_master_id = empm.eor_employee_master_id
+                                                                                             AND empm.is_deleted = 0
+                                               WHERE  sp.eor_employee_id = emp.eor_employee_id
+                                                      AND emp.is_deleted = 0
+                                                      AND (@P_SSN IS NULL
+                                                            OR empm.ssn = @P_SSN)
+															)
+															AND (@P_Client_Id IS NULL OR sp.Client_Id=@P_Client_Id)
                                 ) AS a ON a.Client_Id = sickproc.Client_Id
                                           AND a.Eor_Employee_Id = sickproc.Eor_Employee_Id
                                           AND a.rule_id = sickproc.rule_id
