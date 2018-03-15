@@ -35,79 +35,16 @@ AS
                 Eor_Employee_Id INT ,
                 Last_Name VARCHAR(50) ,
                 First_Name VARCHAR(50) ,
-                nonrangeworkdates DATE ,
-                rangedays INT ,
-                last12nonrangedates DATE ,
-                last12rangedays INT
+                workeddays INT ,
             );
 
-        INSERT INTO #tmp (   Corp_Code ,
-                             SSN ,
-                             Eor_Employee_Id ,
-                             Last_Name ,
-                             First_Name ,
-                             nonrangeworkdates ,
-                             rangedays ,
-                             last12nonrangedates ,
-                             last12rangedays
-                         )
                     SELECT DISTINCT eor.Corp_Code ,
                            ps.Ssn ,
                            ps.Eor_Employee_Id ,
                            ps.Last_Name ,
                            ps.First_Name ,
-                           IIF(ISNULL(tch.Timecard_Type_Id, 0) != 5 ,
-                               tcg.Work_Start_Date,
-                               IIF(
-                                   ISNULL(tch.Timecard_Type_Id, 0) = 5
-                                   AND tcg.Work_Start_Date = tcg.Work_End_Date ,
-                                   tcg.Work_Start_Date,
-                                   NULL)) AS nonrangedates ,
-                           IIF(
-                               ISNULL(tch.Timecard_Type_Id, 0) = 5
-                               AND ISNULL(tcg.Work_Start_Date, '') != ISNULL(
-                                                                                tcg.Work_End_Date ,
-                                                                                ''
-                                                                            ) ,
-                               DATEDIFF(
-                                           DAY ,
-                                           tcg.Work_Start_Date,
-                                           tcg.Work_End_Date
-                                       ) + 1,
-                               0) AS rangedays ,
-                           IIF(
-                               tcg.Work_Start_Date >= DATEADD(
-                                                                 MONTH ,
-                                                                 -12,
-                                                                 GETDATE()
-                                                             ) ,
-                               IIF(ISNULL(tch.Timecard_Type_Id, 0) != 5 ,
-                                   tcg.Work_Start_Date,
-                                   IIF(
-                                       ISNULL(tch.Timecard_Type_Id, 0) = 5
-                                       AND tcg.Work_Start_Date = tcg.Work_End_Date ,
-                                       tcg.Work_Start_Date,
-                                       NULL)),
-                               NULL) AS last12nonrangedates ,
-                           IIF(
-                               tcg.Work_Start_Date >= DATEADD(
-                                                                 MONTH ,
-                                                                 -12,
-                                                                 GETDATE()
-                                                             ) ,
-                               IIF(
-                                   ISNULL(tch.Timecard_Type_Id, 0) = 5
-                                   AND ISNULL(tcg.Work_Start_Date, '') != ISNULL(
-                                                                                    tcg.Work_End_Date ,
-                                                                                    ''
-                                                                                ) ,
-                                   DATEDIFF(
-                                               DAY ,
-                                               tcg.Work_Start_Date,
-                                               tcg.Work_End_Date
-                                           ) + 1,
-                                   0),
-                               0) AS last12rangedays
+						   tcg.Work_Start_Date ,
+						   tcg.Work_End_Date
                     FROM   CapsPay.Ps_Pay_Sheet ps
                            JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                                                   AND tch.Is_Deleted = 0
@@ -119,10 +56,10 @@ AS
                     WHERE  ps.Is_Deleted = 0
                            AND ig.Is_Sent_To_Accounting = 1
                            AND ig.Eor_Id = @V_Eor_Id
-                           AND (   @V_Check_Start_Date IS NULL
-                                   OR ps.Pay_Date
-                           BETWEEN @P_Check_Start_Date AND @P_Check_End_Date
-                               )
+                           AND ((   @V_Check_Start_Date IS NOT NULL
+                                   AND (ps.Pay_Date
+                           BETWEEN @P_Check_Start_Date AND @P_Check_End_Date)
+                               ) OR (@V_Check_Start_Date IS NULL AND ps.pay_date>=DATEADD(MONTH,-12,GETDATE())))
                            AND (   @V_SSN_From IS NULL
                                    OR ps.Ssn
                            BETWEEN @V_SSN_From AND @V_SSN_TO
@@ -133,7 +70,54 @@ AS
                                                  WHERE  ps.Eor_Employee_Id = emphto.Eor_Employee_Id
                                                         AND emphto.Is_Deleted = 0
                                              )
-                               );
+                               )
+
+        INSERT INTO #tmp (   Corp_Code ,
+                             SSN ,
+                             Eor_Employee_Id ,
+                             Last_Name ,
+                             First_Name ,
+                             workeddays
+                         )
+					SELECT a.Corp_Code ,
+                           a.Ssn ,
+                           a.Eor_Employee_Id ,
+                           a.Last_Name ,
+                           a.First_Name,IIF(a.Work_Start_Date=a.Work_End_Date,1,DATEDIFF(DAY,a.Work_Start_Date,a.Work_End_Date)+1) AS workeddays
+					FROM (
+                    SELECT DISTINCT eor.Corp_Code ,
+                           ps.Ssn ,
+                           ps.Eor_Employee_Id ,
+                           ps.Last_Name ,
+                           ps.First_Name ,
+						   tcg.Work_Start_Date ,
+						   tcg.Work_End_Date
+                    FROM   CapsPay.Ps_Pay_Sheet ps
+                           JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                                                  AND tch.Is_Deleted = 0
+                           JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                 AND tcg.Is_Deleted = 0
+                           JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+                                                               AND ig.Is_Deleted = 0
+                           JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = ig.Eor_Id
+                    WHERE  ps.Is_Deleted = 0
+                           AND ig.Is_Sent_To_Accounting = 1
+                           AND ig.Eor_Id = @V_Eor_Id
+                           AND ((   @V_Check_Start_Date IS NOT NULL
+                                   AND (ps.Pay_Date
+                           BETWEEN @P_Check_Start_Date AND @P_Check_End_Date)
+                               ) OR (@V_Check_Start_Date IS NULL AND ps.pay_date>=DATEADD(MONTH,-12,GETDATE())))
+                           AND (   @V_SSN_From IS NULL
+                                   OR ps.Ssn
+                           BETWEEN @V_SSN_From AND @V_SSN_TO
+                               )
+                           AND (   ISNULL(@V_Opt_Out_Emp_Only, 0) = 0
+                                   OR EXISTS (   SELECT 1
+                                                 FROM   CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out emphto
+                                                 WHERE  ps.Eor_Employee_Id = emphto.Eor_Employee_Id
+                                                        AND emphto.Is_Deleted = 0
+                                             )
+                               )) AS a;
 
 
 
@@ -166,25 +150,13 @@ AS
                            ',' ,
                            CONVERT(
                                       VARCHAR(100) ,
-                                      IIF(@P_Check_Start_Date IS NOT NULL ,
-                                          COUNT(DISTINCT t.nonrangeworkdates)
-                                          + SUM(t.rangedays),
-                                          COUNT(DISTINCT t.last12nonrangedates)
-                                          + SUM(t.last12rangedays))
+                                      SUM(t.workeddays)
                                   ) ,
                            ',' ,
                            CONVERT(
                                       VARCHAR(1) ,
                                       IIF(
-                                          IIF(@P_Check_Start_Date IS NOT NULL ,
-                                              COUNT(DISTINCT
-                                                       t.nonrangeworkdates
-                                                   )
-                                              + SUM(t.rangedays),
-                                              COUNT(DISTINCT
-                                                       t.last12nonrangedates
-                                                   )
-                                              + SUM(t.last12rangedays)) >= 175 ,
+                                          SUM(t.workeddays) >= 175 ,
                                           1 ,
                                           0)
                                   ) ,
