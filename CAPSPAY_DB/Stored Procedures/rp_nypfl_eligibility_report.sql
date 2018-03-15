@@ -38,40 +38,6 @@ AS
                 workeddays INT ,
             );
 
-                    SELECT DISTINCT eor.Corp_Code ,
-                           ps.Ssn ,
-                           ps.Eor_Employee_Id ,
-                           ps.Last_Name ,
-                           ps.First_Name ,
-						   tcg.Work_Start_Date ,
-						   tcg.Work_End_Date
-                    FROM   CapsPay.Ps_Pay_Sheet ps
-                           JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                                                  AND tch.Is_Deleted = 0
-                           JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-                                                                 AND tcg.Is_Deleted = 0
-                           JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-                                                               AND ig.Is_Deleted = 0
-                           JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = ig.Eor_Id
-                    WHERE  ps.Is_Deleted = 0
-                           AND ig.Is_Sent_To_Accounting = 1
-                           AND ig.Eor_Id = @V_Eor_Id
-                           AND ((   @V_Check_Start_Date IS NOT NULL
-                                   AND (ps.Pay_Date
-                           BETWEEN @P_Check_Start_Date AND @P_Check_End_Date)
-                               ) OR (@V_Check_Start_Date IS NULL AND ps.pay_date>=DATEADD(MONTH,-12,GETDATE())))
-                           AND (   @V_SSN_From IS NULL
-                                   OR ps.Ssn
-                           BETWEEN @V_SSN_From AND @V_SSN_TO
-                               )
-                           AND (   ISNULL(@V_Opt_Out_Emp_Only, 0) = 0
-                                   OR EXISTS (   SELECT 1
-                                                 FROM   CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out emphto
-                                                 WHERE  ps.Eor_Employee_Id = emphto.Eor_Employee_Id
-                                                        AND emphto.Is_Deleted = 0
-                                             )
-                               )
-
         INSERT INTO #tmp (   Corp_Code ,
                              SSN ,
                              Eor_Employee_Id ,
@@ -111,12 +77,12 @@ AS
                                    OR ps.Ssn
                            BETWEEN @V_SSN_From AND @V_SSN_TO
                                )
-                           AND (   ISNULL(@V_Opt_Out_Emp_Only, 0) = 0
-                                   OR EXISTS (   SELECT 1
+                           AND (   (ISNULL(@V_Opt_Out_Emp_Only, 0) = 1
+                                   AND EXISTS (   SELECT 1
                                                  FROM   CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out emphto
                                                  WHERE  ps.Eor_Employee_Id = emphto.Eor_Employee_Id
                                                         AND emphto.Is_Deleted = 0
-                                             )
+                                             )) OR ISNULL(@V_Opt_Out_Emp_Only, 0) = 0
                                )) AS a;
 
 
@@ -157,16 +123,16 @@ AS
                                       VARCHAR(1) ,
                                       IIF(
                                           SUM(t.workeddays) >= 175 ,
-                                          1 ,
-                                          0)
+                                          'Y' ,
+                                          'N')
                                   ) ,
                            ',' ,
                            CONVERT(
                                       VARCHAR(1) ,
                                       IIF(
                                           MAX(emphto.Eor_Employee_Head_Tax_Opt_Out_Id) IS NOT NULL ,
-                                          1 ,
-                                          0)
+                                          'Y' ,
+                                          'N')
                                   ) ,
                            ',' ,
                            CONVERT(VARCHAR(30), MAX(emphto.Effective_Date))
