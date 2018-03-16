@@ -20,6 +20,43 @@
 		EXEC CapsPay.usp_update_invoice_group_on_hold #{invoiceGroups}, #{isOnHold}
 	</select>
 	
+	<select id="checkACHDebitToConfirmOrNot" resultType ="java.lang.String" parameterType = "java.util.Map">
+		IF EXISTS ( SELECT  1
+		            FROM    ( SELECT    ig.invoice_group_id,
+		                                CASE WHEN LEN(LTRIM(RTRIM(ISNULL(proj.credit_terms,
+		                                                              '')))) > 0
+		                                     THEN proj.credit_terms
+		                                     ELSE cl.credit_terms
+		                                END AS Credit_Terms,
+		                                ig.is_ach_debit,
+		                                ig.is_finalized,
+		                                ig.is_sent_to_accounting
+		                      FROM      CapsPay.Pr_Invoice_Group ig
+		                                JOIN CapsPay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+		                                                              AND ig.is_deleted = 0
+		                                                              AND inv.is_deleted = 0
+		                                JOIN CapsPay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+		                                                            AND ba.is_deleted = 0
+		                                JOIN CapsPay.Cl_Project proj ON ba.project_id = proj.project_id
+		                                                             AND proj.is_deleted = 0
+		                                JOIN CapsPay.Cl_Client cl ON proj.client_id = cl.client_id
+		                                                            AND cl.is_deleted = 0
+		                      WHERE     ig.invoice_group_id IN (${invoiceGroups})
+		                                AND ig.is_finalized = 1
+		                                AND ig.is_sent_to_accounting = 0
+		                                AND ( ig.is_ach_debit = 0
+		                                      AND CASE WHEN LEN(LTRIM(RTRIM(ISNULL(proj.credit_terms,
+		                                                              '')))) > 0
+		                                               THEN proj.credit_terms
+		                                               ELSE cl.credit_terms
+		                                          END = 'COD ACH'
+		                                    )
+		                    ) t1 )
+		    SELECT 'ACH Debit has not been confirmed for this ACH Invoice. Please return this batch to the appropriate Manager.' AS message;
+		ELSE
+		    SELECT 'OKAY TO PRINT CHECKS' AS message; 
+	</select>
+	
 	<select id="getInvoiceGroupById" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.InvoiceGroupDto">
 		SELECT 
 			invoice_group_id AS invoiceGroupId,

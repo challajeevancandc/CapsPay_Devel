@@ -205,5 +205,15 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		logger.info("InvoiceDaoImpl -> checkSentToGLOrNot");
 		return sessionTemplate.selectOne("invoiceSqlMap.checkSentToGLOrNot", invoiceGroupId);
 	}
+	
+	@Override
+	public String checkACHDebitToConfirmOrNot(String invoiceGroups) {
+		logger.info("InvoiceDaoImpl -> checkACHDebitToConfirmOrNot");
+		String result;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroups", invoiceGroups);
+		result = sessionTemplate.selectOne("invoiceSqlMap.checkACHDebitToConfirmOrNot", params);
+		return result;
+	}
 
 }

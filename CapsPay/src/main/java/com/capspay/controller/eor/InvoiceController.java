@@ -96,4 +96,11 @@ public class InvoiceController extends ErrorHandlingController {
 		return postGtnDto;
 	}
 	
+	@RequestMapping(value = "/invoiceController/checkACHDebitToConfirmOrNot", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String checkACHDebitToConfirmOrNot(@RequestParam String invoiceGroupIds) throws Exception {
+		logger.info("InvoiceController -> checkACHDebitConfirmForSelectedInvoices");
+		return invoiceService.checkACHDebitToConfirmOrNot(invoiceGroupIds);
+	}
+	
 }
