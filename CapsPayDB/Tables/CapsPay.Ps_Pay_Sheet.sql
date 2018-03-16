@@ -46,7 +46,7 @@ ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KE
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Check_Number_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Check_Number], [Is_Deleted]) INCLUDE ([Eor_Employee_Id], [State_W4_Effective_Date]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Net_Amount], [Pay_Date], [Pay_Period_Bw], [Pay_Period_M], [Pay_Period_Sa], [Pay_Period_Sm], [Pay_Period_W], [Pay_Sheet_Id], [Pay_Year], [Pay_Year_Month]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Agent_Id], [Check_Number], [Invoice_Group_Id], [Net_Amount], [Pay_Date], [Pay_Period_Bw], [Pay_Period_M], [Pay_Period_Sa], [Pay_Period_Sm], [Pay_Period_W], [Pay_Sheet_Id], [Pay_Year], [Pay_Year_Month]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [Ix_ps_pay_sheet_invoice_group_id_employee_type_id_is_deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Invoice_Group_Id], [Employee_Type_Id], [Is_Deleted]) INCLUDE ([Pay_Sheet_Id], [Pay_Sheet_Reprint_Id]) ON [PRIMARY]
 GO

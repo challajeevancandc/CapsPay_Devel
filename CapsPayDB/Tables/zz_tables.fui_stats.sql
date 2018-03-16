@@ -1,8 +1,8 @@
 CREATE TABLE [zz_tables].[fui_stats]
 (
-[ideor] [bigint] NOT NULL,
+[eor_id] [bigint] NOT NULL,
 [mastertax_eor] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__fui_stats__maste__4E154136] DEFAULT (''),
-[ideor_employee] [bigint] NOT NULL,
+[eor_employee_id] [bigint] NOT NULL,
 [ssn] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
 [pay_year] [int] NULL CONSTRAINT [DF__fui_stats__pay_y__4F09656F] DEFAULT (NULL),
 [month_1] [int] NOT NULL CONSTRAINT [DF__fui_stats__month__4FFD89A8] DEFAULT ('0'),
@@ -78,4 +78,8 @@ CREATE TABLE [zz_tables].[fui_stats]
 [month_11_taxable_wages] [decimal] (18, 2) NOT NULL CONSTRAINT [DF__fui_stats__month__12BF713E] DEFAULT ('0.00'),
 [month_12_taxable_wages] [decimal] (18, 2) NOT NULL CONSTRAINT [DF__fui_stats__month__13B39577] DEFAULT ('0.00')
 ) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Fui_Stats_Eor_Employee_Id_SSN] ON [zz_tables].[fui_stats] ([eor_employee_id], [ssn]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Fui_Stats_Eor_Id_Mastertax_Eor] ON [zz_tables].[fui_stats] ([eor_id], [mastertax_eor]) ON [PRIMARY]
 GO

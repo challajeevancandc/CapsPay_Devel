@@ -37,12 +37,12 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Net_Amount] [decimal] (18, 2) NOT NULL CONSTRAINT [DF__Pr_Invoic__Net_A__4ADCDA8B] DEFAULT ((0)),
 [Invoice_Amount] [decimal] (18, 2) NOT NULL CONSTRAINT [DF__Pr_Invoic__Invoi__4BD0FEC4] DEFAULT ((0)),
 [Check_Count] [int] NOT NULL CONSTRAINT [DF__Pr_Invoic__Check__4CC522FD] DEFAULT ((0)),
-[Sent_To_GL] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Sent___3E41F97C] DEFAULT (NULL),
-[Hold_Release_On] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Hold___3F361DB5] DEFAULT (NULL),
-[Posted_To_AR] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__402A41EE] DEFAULT (NULL),
-[Posted_To_AP] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__411E6627] DEFAULT (NULL),
-[Posted_To_IPR] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__42128A60] DEFAULT (NULL),
-[ACH_Debit_Date] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__ACH_D__4306AE99] DEFAULT (NULL)
+[Sent_To_GL] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Sent___2852B85D] DEFAULT (NULL),
+[Hold_Release_On] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Hold___2946DC96] DEFAULT (NULL),
+[Posted_To_AR] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2A3B00CF] DEFAULT (NULL),
+[Posted_To_AP] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2B2F2508] DEFAULT (NULL),
+[Posted_To_IPR] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2C234941] DEFAULT (NULL),
+[ACH_Debit_Date] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__ACH_D__2D176D7A] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] ADD CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED  ([Invoice_Group_Id]) ON [PRIMARY]
@@ -77,7 +77,7 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Deleted_Is_Sent_T
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Finalized], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Invoice_Office_Id], [Office_Id], [Pay_Date], [Status], [Updated_By]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Client_Id], [Eor_Id], [Invoice_Group_Id], [Pay_Date]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [Ix_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Eor_Id], [Invoice_Group_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Deleted]) INCLUDE ([Eor_Id], [Invoice_Group_Id]) ON [PRIMARY]
 GO
