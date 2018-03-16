@@ -48,10 +48,13 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [Updated_On] [datetime] NULL CONSTRAINT [DF_Vi_Interface_Timecard_Updated_On] DEFAULT (getdate()),
 [Updated_By] [int] NOT NULL,
 [Is_Deduction] [bit] NULL CONSTRAINT [DF_Vi_Interface_Timecard_Is_Deduction] DEFAULT ((0)),
-[Timecard_Header_Id] [bigint] NULL
+[Timecard_Header_Id] [bigint] NULL,
+[Alternate_Employee_ID] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] ADD CONSTRAINT [PK__Vi_Inter__70E15BF3302FB361] PRIMARY KEY CLUSTERED  ([Interface_Timecard_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Vi_Interface_Timecard_Alternate_Employee_Id] ON [CapsPay].[Vi_Interface_Timecard] ([Alternate_Employee_ID]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Timecard_Interface_Batch_Id] ON [CapsPay].[Vi_Interface_Timecard] ([Interface_Batch_Id]) ON [PRIMARY]
 GO
@@ -65,7 +68,7 @@ ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [FK_Vi
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [FK_Vi_Interface_Timecard_Interface_Batch_Id_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES [CapsPay].[Vi_Interface_Batch] ([Interface_Batch_Id])
 GO
-ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [Fk_Vi_Interface_Timecard_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES [CapsPay].[Vi_Interface_Batch] ([Interface_Batch_Id])
-GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [FK_Vi_Interface_Timecard_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [Fk_Vi_Interface_Timecard_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES [CapsPay].[Vi_Interface_Batch] ([Interface_Batch_Id])
 GO
