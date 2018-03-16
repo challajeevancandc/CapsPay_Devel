@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER OFF
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_sagpphp_contribution] @P_Office_Id         INT,
@@ -363,5 +366,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-
-GO
+GO 

@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_employee_listing]@P_Work_State             VARCHAR(Max),
                                                 @P_Res_State              VARCHAR(5),
                                                 @P_Office_Id              TINYINT,
@@ -791,4 +787,3 @@ AS
       IF OBJECT_ID('tempdb..#tmp_res_code') IS NOT NULL
         DROP TABLE #tmp_res_code
   END 
-GO

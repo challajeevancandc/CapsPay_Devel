@@ -1,6 +1,6 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_customer_performance] @P_Client_Id       VARCHAR(MAX),
@@ -358,4 +358,4 @@ AS
         cempname
   END
 
-GO
+GO 

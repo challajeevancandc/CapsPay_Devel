@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
+SET QUOTED_IDENTIFIER ON;
 GO
-SET ANSI_NULLS ON
+SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjust_billing_list]
@@ -128,9 +128,5 @@ AS
                 ps.first_name,
                 ps.ssn;
     END;
-
-
-
-
 
 GO

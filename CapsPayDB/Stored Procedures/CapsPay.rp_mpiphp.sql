@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office            VARCHAR(50),
                                       @P_Client_Id         VARCHAR(Max),
                                       @P_Union_From        VARCHAR(50),
@@ -1813,13 +1809,13 @@ AS
                                     AND #mpi_Data.qual_period = #mpip_Keys_Agg.qual_period;
 
       UPDATE #mpi_data
-      SET    contract_name = REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), 'Ã†', ''''),
-             corp_name = REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), 'Ã†', ''''),
-             client_name = REPLACE(REPLACE(REPLACE(client_name, ',', ''), ',', ''), 'Ã†', ''''),
-             proj_name = REPLACE(REPLACE(REPLACE(proj_name, ',', ''), ',', ''), 'Ã†', ''''),
-             address_1 = REPLACE(REPLACE(REPLACE(address_1, ',', ''), ',', ''), 'Ã†', ''''),
-             address_2 = REPLACE(REPLACE(REPLACE(address_2, ',', ''), ',', ''), 'Ã†', ''''),
-             city = REPLACE(REPLACE(REPLACE(city, ',', ''), ',', ''), 'Ã†', '''');
+      SET    contract_name = REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), 'Æ', ''''),
+             corp_name = REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), 'Æ', ''''),
+             client_name = REPLACE(REPLACE(REPLACE(client_name, ',', ''), ',', ''), 'Æ', ''''),
+             proj_name = REPLACE(REPLACE(REPLACE(proj_name, ',', ''), ',', ''), 'Æ', ''''),
+             address_1 = REPLACE(REPLACE(REPLACE(address_1, ',', ''), ',', ''), 'Æ', ''''),
+             address_2 = REPLACE(REPLACE(REPLACE(address_2, ',', ''), ',', ''), 'Æ', ''''),
+             city = REPLACE(REPLACE(REPLACE(city, ',', ''), ',', ''), 'Æ', '''');
 
       IF OBJECT_ID('tempdb..mpi_data') IS NOT NULL
         DROP TABLE Tempdb..Mpi_Data;
@@ -2272,4 +2268,3 @@ AS
         DROP TABLE #tmp_fringe_effective_scale_rate
   ----------------------------------------------------------------------------------------------------
   END; 
-GO

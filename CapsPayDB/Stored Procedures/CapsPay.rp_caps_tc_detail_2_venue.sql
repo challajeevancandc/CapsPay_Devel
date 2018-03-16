@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2_venue] (@P_Timecard_Header_Id   BIGINT,
@@ -432,7 +435,4 @@ AS
         g_grid_index
   END
 
-
-
-
-GO
+GO 

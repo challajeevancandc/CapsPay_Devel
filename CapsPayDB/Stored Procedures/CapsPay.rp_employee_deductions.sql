@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE  PROCEDURE [CapsPay].[rp_employee_deductions] @pClient_from		   VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_employee_deductions] @pClient_from		   VARCHAR(50),
 													@pClient_to         VARCHAR(50),
 													@pProject_from	   VARCHAR(50),
 													@pProject_to		VARCHAR(50),
@@ -781,4 +781,3 @@ AS
 
 
 
-GO

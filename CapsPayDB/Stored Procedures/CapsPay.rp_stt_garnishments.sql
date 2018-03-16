@@ -162,8 +162,4 @@ AS
                      AND @P_Project_Id IS NULL
                   OR @P_Project_Id <= Pr_Invoice_Group.project_id
   END 
-
-
-
-
 GO

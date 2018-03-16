@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_600] @P_Office              TINYINT,
                                                          @P_Client_Id           VARCHAR(Max),
                                                          @P_Project_Id          VARCHAR(Max),
@@ -2175,4 +2171,3 @@ AS
         DROP TABLE #t_hourly_pay;
   ----------------------------------------------------------------------------------------------------
   END 
-GO

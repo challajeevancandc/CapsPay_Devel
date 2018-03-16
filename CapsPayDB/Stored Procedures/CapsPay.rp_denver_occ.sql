@@ -1,9 +1,12 @@
 SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_denver_occ] @pWorkState_from   VARCHAR(2),
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [Capspay].[rp_denver_occ] @pWorkState_from   VARCHAR(2),
                                            @pWorkState_to     VARCHAR(2),
                                            @pResState_from    VARCHAR(2),
                                            @pResState_to      VARCHAR(2),
@@ -627,4 +630,4 @@ AS
         DROP TABLE #tmp_final
   END
 
-GO
+GO 

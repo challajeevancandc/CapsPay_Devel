@@ -71,8 +71,4 @@ AS
              AND is_deleted = 0;
   END;
 
-
-
-
-
 GO

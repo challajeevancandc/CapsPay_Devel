@@ -1,9 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+SET Ansi_nulls ON
 
-CREATE  PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
                                                     @P_Timecard_Header_Id BIGINT = NULL,
                                                     @P_Only_Flagged       BIT = 0,
                                                     @P_Only_Having_Notes  BIT = 0)
@@ -218,13 +218,13 @@ AS
                                       CASE
                                         WHEN (expense_code = 'KIT'
                                                OR expense_code = 'KITN')
-                                             AND rownumber >= 3 THEN
+                                             AND rownumber = 3 THEN
                                           aicp_code
                                       END AS KIT3_Code,
                                       CASE
                                         WHEN (expense_code = 'KIT'
                                                OR expense_code = 'KITN')
-                                             AND rownumber >= 3 THEN
+                                             AND rownumber = 3 THEN
                                           SUM(isnull(expense_amount, 0))
                                       END AS KIT3_Amount,
                                       CASE
@@ -390,4 +390,4 @@ AS
         tch.timecard_header_id;
   END
 
-GO
+Go 

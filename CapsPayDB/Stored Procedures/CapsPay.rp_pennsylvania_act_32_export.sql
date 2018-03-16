@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER OFF;
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_pennsylvania_act_32_export] @P_Year_Month VARCHAR(10),
+SET ANSI_NULLS ON;
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_pennsylvania_act_32_export] @P_Year_Month VARCHAR(10),
                                                           @P_Rpt_Fmt    VARCHAR(50),
                                                           @P_User_Id    INTEGER,
                                                           @P_Eor_Id     SMALLINT
@@ -385,4 +388,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO
+GO 

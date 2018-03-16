@@ -1,15 +1,18 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
 
-CREATE PROCEDURE [CapsPay].[rp_ar_invoice_summary] (@Invoice_Date DATETIME,
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [Capspay].[rp_ar_invoice_summary] (@Invoice_Date DATETIME,
                                                    @File_Name    VARCHAR(200))
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-	  -- exec [Capspay].[rp_ar_invoice_summary] '2017-09-01', 'ar_CAPS_170901_1709012332.csv'
+
       DECLARE @Invoice_List TABLE
         (
            accountmate_db  VARCHAR(45),
@@ -108,10 +111,9 @@ AS
       FROM   @Invoice_List list
              JOIN Capspay.Vw_Invoice_Summary summ ON summ.invoice_num = list.invoice_num
 
-		/* 2017-08-31
       DELETE FROM @Invoice_List
       WHERE  isnull(invoice_total, 0) = 0;
-	  */
+
       INSERT INTO @Invoice_List
                   (accountmate_db,
                    invoice_total,
@@ -472,11 +474,10 @@ AS
 
       SET @Message_Body = concat(@Message_Body, '');
       SET @File_Name = REPLACE(@File_Name, 'ar_CAPS_', 'ar_summary_CAPS_')
---         @Recipients = N'accounts_receivable@castandcrew.com; Kiran.Gaddam@castandcrew.com; Elina.Bekkerman@castandcrew.com; Sharon.Babkes@castandcrew.com;',
-	  SELECT * FROM ##AR_Summary_Report_csv;
+
       EXEC Msdb.Dbo.sp_send_dbmail
         @Recipients = N'accounts_receivable@castandcrew.com; Kiran.Gaddam@castandcrew.com; Elina.Bekkerman@castandcrew.com; Sharon.Babkes@castandcrew.com;',
-        @Copy_Recipients = N'dwayne.bilka@castandcrew.com;',
+        @Copy_Recipients = N'dbilka@capspayroll.com;',
         @Profile_Name = 'Exceptions',
         @Subject = N'AR Summary Report - The following invoices have been processed',
         @Body = @Message_Body,
@@ -496,6 +497,8 @@ AS
         DROP TABLE ##ar_summary_report_csv
   END
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_ar_invoice_summary] TO [db_executor]
-GO
+Go
+
+GRANT EXECUTE ON [Capspay].[rp_ar_invoice_summary] TO [db_executor]
+
+Go 

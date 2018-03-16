@@ -160,8 +160,4 @@ AS
                  AND ps.is_force_garnishments_refund = 0
                  AND pd.eor_employee_garnishment_id IS NOT NULL
   END 
-
-
-
-
 GO

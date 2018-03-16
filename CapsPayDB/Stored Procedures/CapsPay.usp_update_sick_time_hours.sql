@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Ansi_nulls ON;
+
+Go
+
+SET Quoted_identifier ON;
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_update_sick_time_hours] @P_Timecard_Header_Id BIGINT
 AS
@@ -93,4 +96,3 @@ AS
              AND tcg.work_start_date = g_sick.work_start_date
              AND tcg.work_end_date = g_sick.work_end_date
   END; 
-GO

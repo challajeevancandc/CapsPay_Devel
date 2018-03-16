@@ -180,8 +180,6 @@ AS
 
 
 
-
-
-
-
+GO
+GRANT EXECUTE ON  [CapsPay].[rp_stt_batch_billings_v2] TO [db_executor]
 GO

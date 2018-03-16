@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
 
-CREATE  PROCEDURE [CapsPay].[rp_invoice_export] @P_Office_Id          VARCHAR(Max),
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_invoice_export] @P_Office_Id          VARCHAR(Max),
                                                @P_Client_Id          VARCHAR(Max),
                                                @P_Project_Id         VARCHAR(Max),
                                                @P_Invoice_Group_From VARCHAR(50),
@@ -537,4 +540,3 @@ AS
         DROP TABLE #tmp_project_id
   ----------------------------------------------------------------------------------------------------
   END 
-GO

@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_consolidate_batch_list] (@P_Eor_Id                 TINYINT,
@@ -175,4 +178,4 @@ AS
       END
   END
 
-GO
+GO 

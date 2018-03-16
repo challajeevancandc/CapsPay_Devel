@@ -1,30 +1,33 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
+GO
+
+SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_gnet] @P_Office_Id              TINYINT,
-                                               @P_Client_Id              VARCHAR(MAX),
-                                               @P_Project_Id             VARCHAR(MAX),
-                                               @P_Invoice_Group_Id_From  BIGINT,
-                                               @P_Invoice_Group_Id_To    BIGINT,
-                                               @P_Invoice_Id_From        BIGINT,
-                                               @P_Invoice_Id_To          BIGINT,
-                                               @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
-                                               @P_Batch_Id_From          BIGINT,
-                                               @P_Batch_Id_To            BIGINT,
-                                               @P_Work_State             VARCHAR(20),
-                                               @P_Resident_State         VARCHAR(20),
-                                               @P_Invoice_Date_From      DATE,
-                                               @P_Invoice_Date_To        DATE,
-                                               @P_Work_Date_From         DATE,
-                                               @P_Work_Date_To           DATE,
-                                               @P_Aggregate_By           VARCHAR(50),
-                                               @P_Print_Params           BIT,
-                                               @P_Eor_Id                 TINYINT,
-                                               @P_User_Id                INT,
-                                               @P_Report_Id              TINYINT,
-                                               @P_Is_Gtn_Process         BIT
+                                             @P_Client_Id              VARCHAR(MAX),
+                                             @P_Project_Id             VARCHAR(MAX),
+                                             @P_Invoice_Group_Id_From  BIGINT,
+                                             @P_Invoice_Group_Id_To    BIGINT,
+                                             @P_Invoice_Id_From        BIGINT,
+                                             @P_Invoice_Id_To          BIGINT,
+                                             @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
+                                             @P_Batch_Id_From          BIGINT,
+                                             @P_Batch_Id_To            BIGINT,
+                                             @P_Work_State             VARCHAR(20),
+                                             @P_Resident_State         VARCHAR(20),
+                                             @P_Invoice_Date_From      DATE,
+                                             @P_Invoice_Date_To        DATE,
+                                             @P_Work_Date_From         DATE,
+                                             @P_Work_Date_To           DATE,
+                                             @P_Aggregate_By           VARCHAR(50),
+                                             @P_Print_Params           BIT,
+                                             @P_Eor_Id                 TINYINT,
+                                             @P_User_Id                INT,
+                                             @P_Report_Id              TINYINT,
+											 @P_Is_Gtn_Process           BIT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -36,8 +39,8 @@ AS
       DECLARE @V_Eor_Name VARCHAR(45)
       DECLARE @Sql NVARCHAR(MAX);
 
-      IF @P_Is_Gtn_Process IS NULL
-        SET @P_Is_Gtn_Process = 0
+	  IF @P_Is_Gtn_Process IS NULL
+		SET @P_Is_Gtn_Process = 0 
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
@@ -90,104 +93,10 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
-      --SELECT *
-      --INTO   #tmp_gross_lines
-      --FROM   Capspay.Vw_Gross_Lines
-      --WHERE  1 = 2
-      CREATE TABLE #tmp_gross_lines
-        (
-           client_id                   INT,
-           am_customer_num             VARCHAR(15),
-           project_id                  INT,
-           proj_name                   VARCHAR(45),
-           invoice_group_id            BIGINT,
-           invoiced_date               DATE,
-           ssn                         VARCHAR(10),
-           invoice_id                  BIGINT,
-           invoice_num                 BIGINT,
-           batch_id                    BIGINT,
-           timecard_header_id          BIGINT,
-           timecard_day_id             BIGINT,
-           timecard_gross_id           BIGINT,
-           timecard_expense_id         BIGINT,
-           timecard_other_pay_id       BIGINT,
-           project_employee_id         INT,
-           eor_employee_id             INT,
-           contract_id                 INT,
-           union_local_id              INT,
-           union_id                    VARCHAR(20),
-           hire_location_id            SMALLINT,
-           voucher_number              VARCHAR(15),
-           location_id                 SMALLINT,
-           project_location_id         INT,
-           client_prod_job_num_id      INT,
-           occupation_id               INT,
-           schedule_occupation_id      INT,
-           occ_code                    VARCHAR(20),
-           occ_desc                    VARCHAR(255),
-           pay_rate                    DECIMAL(20, 6) DEFAULT 0,
-           hourly_pay_rate             DECIMAL(20, 6) DEFAULT 0,
-           hourly_ot_rate              DECIMAL(20, 6) DEFAULT 0,
-           work_start_date             DATE,
-           work_end_date               DATE,
-           rate_units                  VARCHAR(3),
-           work_state                  VARCHAR(20),
-           tk1_val                     VARCHAR(20),
-           tk2_val                     VARCHAR(20),
-           tk3_val                     VARCHAR(20),
-           tk4_val                     VARCHAR(20),
-           tk5_val                     VARCHAR(20),
-           tk6_val                     VARCHAR(20),
-           tk7_val                     VARCHAR(20),
-           tk8_val                     VARCHAR(20),
-           tk9_val                     VARCHAR(20),
-           tk10_val                    VARCHAR(20),
-           pay_type_code               VARCHAR(50),
-           pay_type                    VARCHAR(20),
-           calc_rate                   DECIMAL(16, 6) DEFAULT 0,
-           multiplier                  DECIMAL(16, 6) DEFAULT 0,
-           pay_units                   DECIMAL(9, 2) DEFAULT 0,
-           pay_amount                  DECIMAL(20, 6) DEFAULT 0,
-           actual_work_hours           DECIMAL(9, 2) DEFAULT 0,
-           pension_hours               DECIMAL(9, 2) DEFAULT 0,
-           hourly_scale_rate           DECIMAL(20, 6) DEFAULT 0,
-           benefit_hourly_scale_rate   DECIMAL(20, 6) DEFAULT 0,
-           sort_order                  INT,
-           pay_type_id                 INT,
-           is_multiple                 BIT,
-           is_usage                    BIT,
-           is_other_pay                BIT,
-           scale                       DECIMAL(16, 4) DEFAULT 0,
-           is_vacation                 BIT,
-           is_holiday                  BIT,
-           is_misc                     BIT,
-           is_expense                  BIT,
-           is_taxable                  BIT,
-           is_compable                 BIT,
-           is_fringeable               BIT,
-           is_commissionable           BIT,
-           is_feesable                 BIT,
-           rev_mask                    VARCHAR(30),
-           exp_mask                    VARCHAR(30),
-           job_gl                      VARCHAR(15),
-           proj_gl                     VARCHAR(15),
-           work_div                    VARCHAR(15),
-           work_dept                   VARCHAR(15),
-           rev_mask_corp               VARCHAR(30),
-           exp_mask_corp               VARCHAR(30),
-           is_supplemental_pay         BIT,
-           geocode                     VARCHAR(40),
-           pay_sheet_id                BIGINT,
-           check_date                  DATE,
-           is_override_pay_amount      BIT,
-           is_deleted                  SMALLINT,
-           update_count                INT,
-           updated_on                  DATE,
-           updated_by                  INT,
-           is_hide_rate                BIT,
-           is_override_sick_time_hours BIT,
-           sick_time_hours             DECIMAL(8, 2) DEFAULT 0
-        )
+      SELECT *
+      INTO   #tmp_gross_lines
+      FROM   Capspay.Vw_Gross_Lines
+      WHERE  1 = 2
 
       CREATE TABLE #tmp_client_prod_job_num_id
         (
@@ -206,89 +115,89 @@ AS
         SET @P_Report_Id = '0';
 
       IF @P_Office_Id IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @P_Office_Id, ';    ')
+        SET @V_Param_String = CONCAT(@V_Param_String, 'Office: ', @P_Office_Id, ';    ')
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client: ', @P_Client_Id)
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Client: ', @P_Client_Id)
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Project: ', @P_Project_Id)
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Project: ', @P_Project_Id)
         END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Invoice Group: ', @P_Invoice_Group_Id_From)
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Group: ', @P_Invoice_Group_Id_From)
 
             IF @P_Invoice_Group_Id_To IS NOT NULL
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ' + @P_Invoice_Group_Id_To, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ' to ' + @P_Invoice_Group_Id_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Invoice_Id_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Invoice Number: ', @P_Invoice_Id_From)
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Number: ', @P_Invoice_Id_From)
 
             IF @P_Invoice_Id_To IS NOT NULL
                AND @P_Invoice_Id_To != @P_Invoice_Id_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_Id_To, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Invoice_Id_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Client_Prod_Job_Num_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client Production Job: ', @P_Client_Prod_Job_Num_Id)
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Client Production Job: ', @P_Client_Prod_Job_Num_Id)
         END
 
       IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Batch: ', @P_Batch_Id_From)
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Batch: ', @P_Batch_Id_From)
 
             IF @P_Batch_Id_To IS NOT NULL
                AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Batch_Id_To, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Batch_Id_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Work_State IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Work State: ', @P_Work_State, ';    ')
+        SET @V_Param_String = CONCAT(@V_Param_String, 'Work State: ', @P_Work_State, ';    ')
 
       IF @P_Resident_State IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Resident State: ', @P_Resident_State, ';    ')
+        SET @V_Param_String = CONCAT(@V_Param_String, 'Resident State: ', @P_Resident_State, ';    ')
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Invoice Date: ', @P_Invoice_Date_From)
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Date: ', @P_Invoice_Date_From)
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_Date_To, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Invoice_Date_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Work Date: ', @P_Work_Date_From)
+            SET @V_Param_String = CONCAT(@V_Param_String, 'Work Date: ', @P_Work_Date_From)
 
             IF @P_Work_Date_To IS NOT NULL
                AND @P_Work_Date_To != @P_Work_Date_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Work_Date_To, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Work_Date_To, ';    ')
             ELSE
-              SET @V_Param_String =concat(@V_Param_String, ';    ')
+              SET @V_Param_String =CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Aggregate_By IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+        SET @V_Param_String = CONCAT(@V_Param_String, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
-      SET @V_User_Name = (SELECT isnull(first_name, '') + ' '
-                                 + isnull(last_name, '')
+      SET @V_User_Name = (SELECT ISNULL(first_name, '') + ' '
+                                 + ISNULL(last_name, '')
                           FROM   Capspay.Sys_Security_User
                           WHERE  is_deleted = 0
                                  AND security_user_id = @P_User_Id)
@@ -296,7 +205,7 @@ AS
                           FROM   Capspay.Aa_Eor
                           WHERE  is_deleted = 0
                                  AND eor_id = @P_Eor_Id)
-      SET @V_Eor_Name = (SELECT isnull(corp_name, '')
+      SET @V_Eor_Name = (SELECT ISNULL(corp_name, '')
                          FROM   Capspay.Aa_Eor
                          WHERE  is_deleted = 0
                                 AND eor_id = @P_Eor_Id)
@@ -654,7 +563,7 @@ AS
         @P_Work_Date_To,
         @P_Work_State,
         @P_Work_State,
-        @P_Is_Gtn_Process
+		@P_Is_Gtn_Process
 
       IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
         DROP TABLE #stt_billings
@@ -1149,7 +1058,7 @@ AS
                 e.batch_id,
                 e.invoice_num AS invoice_number,
                 e.client_id,
-                LEFT(isnull(e.client_name, ''), 100) AS client_name,
+                LEFT(ISNULL(e.client_name, ''), 100) AS client_name,
                 (CASE
                    WHEN Su_Tracking_Key_Set.tk1_name IS NULL
                          OR Su_Tracking_Key_Set.tk1_name = '' THEN
@@ -1220,89 +1129,89 @@ AS
                    ELSE
                      Su_Tracking_Key_Set.tk10_name
                  END) AS TK10_name,
-                LEFT(isnull(e.proj_name, ''), 45) AS project_name,
+                LEFT(ISNULL(e.proj_name, ''), 45) AS project_name,
                 e.project_id,
-                LEFT(isnull(e.job_number, ''), 20) AS job_number,
+                LEFT(ISNULL(e.job_number, ''), 20) AS job_number,
                 e.invoice_date,
                 e.work_start_date AS work_date,
-                LEFT(isnull(e.work_state, ''), 20) AS work_state,
+                LEFT(ISNULL(e.work_state, ''), 20) AS work_state,
                 NULL AS min_aggregateby_work_date,
                 NULL AS max_aggregateby_work_date,
                 NULL AS work_date_first,
                 NULL AS work_date_last,
                 (CASE
-                   WHEN isnull(e.tk1_val, '') = '' THEN
+                   WHEN ISNULL(e.tk1_val, '') = '' THEN
                      ''
                    ELSE
                      e.tk1_val
                  END) + (CASE
-                           WHEN isnull(e.tk2_val, '') = '' THEN
+                           WHEN ISNULL(e.tk2_val, '') = '' THEN
                              ''
                            ELSE
                              '|' + e.tk2_val
                          END) + (CASE
-                                   WHEN isnull(e.tk3_val, '') = '' THEN
+                                   WHEN ISNULL(e.tk3_val, '') = '' THEN
                                      ''
                                    ELSE
                                      '|' + e.tk3_val
                                  END) + (CASE
-                                           WHEN isnull(e.tk4_val, '') = '' THEN
+                                           WHEN ISNULL(e.tk4_val, '') = '' THEN
                                              ''
                                            ELSE
                                              '|' + e.tk4_val
                                          END) + (CASE
-                                                   WHEN isnull(e.tk5_val, '') = '' THEN
+                                                   WHEN ISNULL(e.tk5_val, '') = '' THEN
                                                      ''
                                                    ELSE
                                                      '|' + e.tk5_val
                                                  END) + (CASE
-                                                           WHEN isnull(e.tk6_val, '') = '' THEN
+                                                           WHEN ISNULL(e.tk6_val, '') = '' THEN
                                                              ''
                                                            ELSE
                                                              '|' + e.tk6_val
                                                          END) + (CASE
-                                                                   WHEN isnull(e.tk7_val, '') = '' THEN
+                                                                   WHEN ISNULL(e.tk7_val, '') = '' THEN
                                                                      ''
                                                                    ELSE
                                                                      '|' + e.tk7_val
                                                                  END) + (CASE
-                                                                           WHEN isnull(e.tk8_val, '') = '' THEN
+                                                                           WHEN ISNULL(e.tk8_val, '') = '' THEN
                                                                              ''
                                                                            ELSE
                                                                              '|' + e.tk8_val
                                                                          END) + (CASE
-                                                                                   WHEN isnull(e.tk9_val, '') = '' THEN
+                                                                                   WHEN ISNULL(e.tk9_val, '') = '' THEN
                                                                                      ''
                                                                                    ELSE
                                                                                      '|' + e.tk9_val
                                                                                  END) + (CASE
-                                                                                           WHEN isnull(e.tk10_val, '') = '' THEN
+                                                                                           WHEN ISNULL(e.tk10_val, '') = '' THEN
                                                                                              ''
                                                                                            ELSE
                                                                                              '|' + e.tk10_val
                                                                                          END) AS cost_code,
-                LEFT(isnull(e.tk1_val, ''), 15) AS tk1_val,
-                LEFT(isnull(e.tk2_val, ''), 15) AS tk2_val,
-                LEFT(isnull(e.tk3_val, ''), 15) AS tk3_val,
-                LEFT(isnull(e.tk4_val, ''), 15) AS tk4_val,
-                LEFT(isnull(e.tk5_val, ''), 15) AS tk5_val,
-                LEFT(isnull(e.tk6_val, ''), 15) AS tk6_val,
-                LEFT(isnull(e.tk7_val, ''), 15) AS tk7_val,
-                LEFT(isnull(e.tk8_val, ''), 15) AS tk8_val,
-                LEFT(isnull(e.tk9_val, ''), 15) AS tk9_val,
-                LEFT(isnull(e.tk10_val, ''), 15) AS tk10_val,
+                LEFT(ISNULL(e.tk1_val, ''), 15) AS tk1_val,
+                LEFT(ISNULL(e.tk2_val, ''), 15) AS tk2_val,
+                LEFT(ISNULL(e.tk3_val, ''), 15) AS tk3_val,
+                LEFT(ISNULL(e.tk4_val, ''), 15) AS tk4_val,
+                LEFT(ISNULL(e.tk5_val, ''), 15) AS tk5_val,
+                LEFT(ISNULL(e.tk6_val, ''), 15) AS tk6_val,
+                LEFT(ISNULL(e.tk7_val, ''), 15) AS tk7_val,
+                LEFT(ISNULL(e.tk8_val, ''), 15) AS tk8_val,
+                LEFT(ISNULL(e.tk9_val, ''), 15) AS tk9_val,
+                LEFT(ISNULL(e.tk10_val, ''), 15) AS tk10_val,
                 e.schedule_occupation_id,
                 --	e.occ_description AS occupation,
-                LEFT(isnull(e.occ_code, ''), 50) AS occ_code,
-                LEFT(isnull(cc.cost_group_detail_description, ''), 128) AS occupation,
+                LEFT(ISNULL(e.occ_code, ''), 50) AS occ_code,
+                LEFT(ISNULL(cc.cost_group_detail_description, ''), 128) AS occupation,
                 e.union_local_id,
                 --	e.union_description AS union_name,
-                LEFT(isnull(e.union_id, ''), 50) AS union_name,
+                LEFT(ISNULL(e.union_id, ''), 50) AS union_name,
                 e.pay_card_is_corp AS is_corp,
                 e.eor_employee_id AS eor_employee_id,
-                LEFT(isnull(e.eor_employee_last_name, '') + ', '
-                     + isnull(e.eor_employee_first_name, '') + ' '
-                     + isnull(e.eor_employee_middle_initial, ''), 100) AS employee_name,
+                LEFT(ISNULL(e.eor_employee_last_name, '') + ', '
+                     + ISNULL(e.eor_employee_first_name, '') + ' '
+                     + ISNULL(e.eor_employee_middle_initial, ''), 100) AS employee_name,
                 LEFT((CASE
                         WHEN LEN(e.eor_employee_ssn) = 9 THEN
                           'xxx-xx-' + RIGHT(e.eor_employee_ssn, 4)
@@ -1311,8 +1220,8 @@ AS
                       END), 15) AS social_security,
                 (CASE
                    WHEN 1 NOT IN(e.pay_type_is_other_pay, e.pay_type_is_overtime_pay, e.pay_type_is_expense)
-                        AND isnull(e.pay_type_is_vacation, 0) <> 1
-                        AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
+                        AND ISNULL(e.pay_type_is_vacation, 0) <> 1
+                        AND ISNULL(e.pay_type_is_holiday, 0) <> 1 THEN
                      (CASE
                         WHEN e.pay_type = '940' THEN
                           e.pension_hours
@@ -1324,8 +1233,8 @@ AS
                  END) AS regular_unit,
                 (CASE
                    WHEN 1 NOT IN(e.pay_type_is_other_pay, e.pay_type_is_overtime_pay, e.pay_type_is_expense)
-                        AND isnull(e.pay_type_is_vacation, 0) <> 1
-                        AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
+                        AND ISNULL(e.pay_type_is_vacation, 0) <> 1
+                        AND ISNULL(e.pay_type_is_holiday, 0) <> 1 THEN
                      e.pay_amount
                    ELSE
                      0
@@ -1333,8 +1242,8 @@ AS
                 (CASE
                    WHEN e.pay_type_is_other_pay = 0
                         AND e.pay_type_is_overtime_pay = 1
-                        AND isnull(e.pay_type_is_vacation, 0) <> 1
-                        AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
+                        AND ISNULL(e.pay_type_is_vacation, 0) <> 1
+                        AND ISNULL(e.pay_type_is_holiday, 0) <> 1 THEN
                      e.pay_units
                    ELSE
                      0
@@ -1342,8 +1251,8 @@ AS
                 (CASE
                    WHEN e.pay_type_is_other_pay = 0
                         AND e.pay_type_is_overtime_pay = 1
-                        AND isnull(e.pay_type_is_vacation, 0) <> 1
-                        AND isnull(e.pay_type_is_holiday, 0) <> 1 THEN
+                        AND ISNULL(e.pay_type_is_vacation, 0) <> 1
+                        AND ISNULL(e.pay_type_is_holiday, 0) <> 1 THEN
                      e.pay_amount
                    ELSE
                      0
@@ -1397,11 +1306,11 @@ AS
                 NULL AS holiday_paid,
                 NULL AS other2,
                 NULL AS handling_fee,
-                LEFT(isnull(cc.cat_type, ''), 10) AS ccattype,
+                LEFT(ISNULL(cc.cat_type, ''), 10) AS ccattype,
                 LEFT(cc.cat_type_description, 40) AS ccatdesc,
                 LEFT(e.job_number, 20) AS cpono,
-                LEFT(isnull(Cl_Client_Prod_Job_Num.prod_job_num, ''), 20) AS ccustprdno,
-                LEFT(isnull(Cl_Client_Prod_Job_Num.description, ''), 40) AS cprddesc,
+                LEFT(ISNULL(Cl_Client_Prod_Job_Num.prod_job_num, ''), 20) AS ccustprdno,
+                LEFT(ISNULL(Cl_Client_Prod_Job_Num.description, ''), 40) AS cprddesc,
                 LEFT(cc.cost_group_detail_description, 40) AS ccostdesc,
                 LEFT(e.eor_loan_out_corp_name, 40) AS cempyco,
                 LEFT(e.eor_loan_out_corp_fed_id, 11) AS cfedid,
@@ -1452,15 +1361,15 @@ AS
                 INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
                                                    AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
                                                    AND Cc_Cost_Code.is_deleted = 0
-                                                   AND isnull(Cc_Cost_Code.tk1_val, '') = #stt_Earnings2.tk1_val
+                                                   AND ISNULL(Cc_Cost_Code.tk1_val, '') = #stt_Earnings2.tk1_val
                                                    AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                 INNER JOIN Capspay.Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
                                                   AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
                                                   AND Cc_Cat_Type.is_deleted = 0
-                WHERE      (isnull(@P_Eor_Id, '') = ''
+                WHERE      (ISNULL(@P_Eor_Id, '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = e.eor_id
                                                                          AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                         AND isnull(cc.tk1_val, '') = isnull(e.tk1_val, '')
+                                                                         AND ISNULL(cc.tk1_val, '') = ISNULL(e.tk1_val, '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = e.client_prod_job_num_id
                                                   AND Cl_Client_Prod_Job_Num.is_deleted = 0
       LEFT JOIN Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
@@ -1690,78 +1599,78 @@ AS
                  NULL AS max_aggregateby_work_date,
                  NULL AS work_date_first,
                  NULL AS work_date_last,
-                 concat((CASE
-                           WHEN isnull((b.tk1_val), '') = '' THEN
+                 CONCAT((CASE
+                           WHEN ISNULL((b.tk1_val), '') = '' THEN
                              ''
                            ELSE
                              b.tk1_val
                          END), (CASE
-                                  WHEN isnull((b.tk2_val), '') = '' THEN
+                                  WHEN ISNULL((b.tk2_val), '') = '' THEN
                                     ''
                                   ELSE
-                                    concat('|', b.tk2_val)
+                                    CONCAT('|', b.tk2_val)
                                 END), (CASE
-                                         WHEN isnull((b.tk3_val), '') = '' THEN
+                                         WHEN ISNULL((b.tk3_val), '') = '' THEN
                                            ''
                                          ELSE
-                                           concat('|', b.tk3_val)
+                                           CONCAT('|', b.tk3_val)
                                        END), (CASE
-                                                WHEN isnull((b.tk4_val), '') = '' THEN
+                                                WHEN ISNULL((b.tk4_val), '') = '' THEN
                                                   ''
                                                 ELSE
-                                                  concat('|', b.tk4_val)
+                                                  CONCAT('|', b.tk4_val)
                                               END), (CASE
-                                                       WHEN isnull((b.tk5_val), '') = '' THEN
+                                                       WHEN ISNULL((b.tk5_val), '') = '' THEN
                                                          ''
                                                        ELSE
-                                                         concat('|', b.tk5_val)
+                                                         CONCAT('|', b.tk5_val)
                                                      END), (CASE
-                                                              WHEN isnull((b.tk6_val), '') = '' THEN
+                                                              WHEN ISNULL((b.tk6_val), '') = '' THEN
                                                                 ''
                                                               ELSE
-                                                                concat('|', b.tk6_val)
+                                                                CONCAT('|', b.tk6_val)
                                                             END), (CASE
-                                                                     WHEN isnull((b.tk7_val), '') = '' THEN
+                                                                     WHEN ISNULL((b.tk7_val), '') = '' THEN
                                                                        ''
                                                                      ELSE
-                                                                       concat('|', b.tk7_val)
+                                                                       CONCAT('|', b.tk7_val)
                                                                    END), (CASE
-                                                                            WHEN isnull((b.tk8_val), '') = '' THEN
+                                                                            WHEN ISNULL((b.tk8_val), '') = '' THEN
                                                                               ''
                                                                             ELSE
-                                                                              concat('|', b.tk8_val)
+                                                                              CONCAT('|', b.tk8_val)
                                                                           END), (CASE
-                                                                                   WHEN isnull((b.tk9_val), '') = '' THEN
+                                                                                   WHEN ISNULL((b.tk9_val), '') = '' THEN
                                                                                      ''
                                                                                    ELSE
-                                                                                     concat('|', b.tk9_val)
+                                                                                     CONCAT('|', b.tk9_val)
                                                                                  END), (CASE
-                                                                                          WHEN isnull((b.tk10_val), '') = '' THEN
+                                                                                          WHEN ISNULL((b.tk10_val), '') = '' THEN
                                                                                             ''
                                                                                           ELSE
-                                                                                            concat('|', b.tk10_val)
+                                                                                            CONCAT('|', b.tk10_val)
                                                                                         END)) AS cost_code,
-                 isnull((b.tk1_val), '') AS tk1_val,
-                 isnull((b.tk2_val), '') AS tk2_val,
-                 isnull((b.tk3_val), '') AS tk3_val,
-                 isnull((b.tk4_val), '') AS tk4_val,
-                 isnull((b.tk5_val), '') AS tk5_val,
-                 isnull((b.tk6_val), '') AS tk6_val,
-                 isnull((b.tk7_val), '') AS tk7_val,
-                 isnull((b.tk8_val), '') AS tk8_val,
-                 isnull((b.tk9_val), '') AS tk9_val,
-                 isnull((b.tk10_val), '') AS tk10_val,
+                 ISNULL((b.tk1_val), '') AS tk1_val,
+                 ISNULL((b.tk2_val), '') AS tk2_val,
+                 ISNULL((b.tk3_val), '') AS tk3_val,
+                 ISNULL((b.tk4_val), '') AS tk4_val,
+                 ISNULL((b.tk5_val), '') AS tk5_val,
+                 ISNULL((b.tk6_val), '') AS tk6_val,
+                 ISNULL((b.tk7_val), '') AS tk7_val,
+                 ISNULL((b.tk8_val), '') AS tk8_val,
+                 ISNULL((b.tk9_val), '') AS tk9_val,
+                 ISNULL((b.tk10_val), '') AS tk10_val,
                  Hg_Schedule_Occupation.schedule_occupation_id,
                  Hg_Schedule_Occupation.occ_code,
-                 isnull(cc.cost_group_detail_description, '') AS occupation,
+                 ISNULL(cc.cost_group_detail_description, '') AS occupation,
                  Ax_Union_Local.union_local_id,
                  Ax_Union_Local.union_id AS union_name,
                  b.pay_card_is_corp AS is_corp,
                  b.ideor_employee AS eor_employee_id,
-                 concat(b.eor_employee_last_name, ', ', b.eor_employee_first_name, ' ', b.eor_employee_middle_initial) AS employee_name,
+                 CONCAT(b.eor_employee_last_name, ', ', b.eor_employee_first_name, ' ', b.eor_employee_middle_initial) AS employee_name,
                  (CASE
                     WHEN LEN(b.eor_employee_ssn) = 9 THEN
-                      concat('xxx-xx-', RIGHT(b.eor_employee_ssn, 4))
+                      CONCAT('xxx-xx-', RIGHT(b.eor_employee_ssn, 4))
                     ELSE
                       b.eor_employee_ssn
                   END) AS social_security,
@@ -1806,13 +1715,13 @@ AS
                     ELSE
                       b.fee_amount
                   END) AS handling_fee,
-                 isnull((cc.cat_type), '') AS ccattype,
+                 ISNULL((cc.cat_type), '') AS ccattype,
                  cc.cat_type_description AS ccatdesc,
                  -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
                  -- 	cc_cat_type.description AS ccatdesc,
                  b.job_number AS cpono,
-                 isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
-                 isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
+                 ISNULL((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
+                 ISNULL((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
                  --	cc.cost_code_description AS ccostdesc,
                  cc.cost_group_detail_description AS ccostdesc,
                  -- 	cc_cost_group_detail.description AS ccostdesc,
@@ -1869,16 +1778,16 @@ AS
                                                              AND Cc_Cost_Group.is_deleted = 0
                   INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
                                                      AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                     AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
+                                                     AND ISNULL((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
                                                      AND Cc_Cost_Code.is_deleted = 0
                                                      AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                   INNER JOIN Capspay.Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
                                                     AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
                                                     AND Cc_Cat_Type.is_deleted = 0
-                  WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
+                  WHERE      (ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                                OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
                                                                            AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                           AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
+                                                                           AND ISNULL((cc.tk1_val), '') = ISNULL((b.tk1_val), '')
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
                                                    AND Cl_Client_Prod_Job_Num.is_deleted = 0
       LEFT JOIN  Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
@@ -2095,7 +2004,7 @@ AS
                   END) AS TK10_name,
                  LEFT(f.proj_name, 45) AS project_name,
                  f.idproject,
-                 LEFT(isnull(f.job_number, ''), 20),
+                 LEFT(ISNULL(f.job_number, ''), 20),
                  f.invoice_date,
                  f.work_date AS work_date,
                  f.work_state AS work_state,
@@ -2104,74 +2013,76 @@ AS
                  NULL AS work_date_first,
                  NULL AS work_date_last,
                  (CASE
-                    WHEN isnull(f.tk1_val, '') = '' THEN
+                    WHEN ISNULL(f.tk1_val, '') = '' THEN
                       ''
                     ELSE
                       f.tk1_val
                   END) + (CASE
-                            WHEN isnull(f.tk2_val, '') = '' THEN
+                            WHEN ISNULL(f.tk2_val, '') = '' THEN
                               ''
                             ELSE
                               '|' + f.tk2_val
                           END) + (CASE
-                                    WHEN isnull(f.tk3_val, '') = '' THEN
+                                    WHEN ISNULL(f.tk3_val, '') = '' THEN
                                       ''
                                     ELSE
                                       '|' + f.tk3_val
                                   END) + (CASE
-                                            WHEN isnull(f.tk4_val, '') = '' THEN
+                                            WHEN ISNULL(f.tk4_val, '') = '' THEN
                                               ''
                                             ELSE
                                               '|' + f.tk4_val
                                           END) + (CASE
-                                                    WHEN isnull(f.tk5_val, '') = '' THEN
+                                                    WHEN ISNULL(f.tk5_val, '') = '' THEN
                                                       ''
                                                     ELSE
                                                       '|' + f.tk5_val
                                                   END) + (CASE
-                                                            WHEN isnull(f.tk6_val, '') = '' THEN
+                                                            WHEN ISNULL(f.tk6_val, '') = '' THEN
                                                               ''
                                                             ELSE
                                                               '|' + f.tk6_val
                                                           END) + (CASE
-                                                                    WHEN isnull(f.tk7_val, '') = '' THEN
+                                                                    WHEN ISNULL(f.tk7_val, '') = '' THEN
                                                                       ''
                                                                     ELSE
                                                                       '|' + f.tk7_val
                                                                   END) + (CASE
-                                                                            WHEN isnull(f.tk8_val, '') = '' THEN
+                                                                            WHEN ISNULL(f.tk8_val, '') = '' THEN
                                                                               ''
                                                                             ELSE
                                                                               '|' + f.tk8_val
                                                                           END) + (CASE
-                                                                                    WHEN isnull(f.tk9_val, '') = '' THEN
+                                                                                    WHEN ISNULL(f.tk9_val, '') = '' THEN
                                                                                       ''
                                                                                     ELSE
                                                                                       '|' + f.tk9_val
                                                                                   END) + (CASE
-                                                                                            WHEN isnull(f.tk10_val, '') = '' THEN
+                                                                                            WHEN ISNULL(f.tk10_val, '') = '' THEN
                                                                                               ''
                                                                                             ELSE
                                                                                               '|' + f.tk10_val
                                                                                           END) AS cost_code,
-                 LEFT(isnull(f.tk1_val, ''), 15) AS tk1_val,
-                 LEFT(isnull(f.tk2_val, ''), 15) AS tk2_val,
-                 LEFT(isnull(f.tk3_val, ''), 15) AS tk3_val,
-                 LEFT(isnull(f.tk4_val, ''), 15) AS tk4_val,
-                 LEFT(isnull(f.tk5_val, ''), 15) AS tk5_val,
-                 LEFT(isnull(f.tk6_val, ''), 15) AS tk6_val,
-                 LEFT(isnull(f.tk7_val, ''), 15) AS tk7_val,
-                 LEFT(isnull(f.tk8_val, ''), 15) AS tk8_val,
-                 LEFT(isnull(f.tk9_val, ''), 15) AS tk9_val,
-                 LEFT(isnull(f.tk10_val, ''), 15) AS tk10_val,
+                 LEFT(ISNULL(f.tk1_val, ''), 15) AS tk1_val,
+                 LEFT(ISNULL(f.tk2_val, ''), 15) AS tk2_val,
+                 LEFT(ISNULL(f.tk3_val, ''), 15) AS tk3_val,
+                 LEFT(ISNULL(f.tk4_val, ''), 15) AS tk4_val,
+                 LEFT(ISNULL(f.tk5_val, ''), 15) AS tk5_val,
+                 LEFT(ISNULL(f.tk6_val, ''), 15) AS tk6_val,
+                 LEFT(ISNULL(f.tk7_val, ''), 15) AS tk7_val,
+                 LEFT(ISNULL(f.tk8_val, ''), 15) AS tk8_val,
+                 LEFT(ISNULL(f.tk9_val, ''), 15) AS tk9_val,
+                 LEFT(ISNULL(f.tk10_val, ''), 15) AS tk10_val,
                  Hg_Schedule_Occupation.schedule_occupation_id,
                  LEFT(Hg_Schedule_Occupation.occ_code, 50) AS occ_code,
                  LEFT(cc.cost_group_detail_description, 128) AS occupation,
                  Ax_Union_Local.union_local_id,
                  LEFT(Ax_Union_Local.union_id, 50) AS union_name,
-                 isnull(f.pay_card_is_corp, 0) AS is_corp,
+                 ISNULL(f.pay_card_is_corp,0) AS is_corp,
                  f.ideor_employee AS eor_employee_id,
-                 LEFT(concat(f.eor_employee_last_name, ', ', f.eor_employee_first_name, ' ', f.eor_employee_middle_initial), 100) AS employee_name,
+                 LEFT(CONCAT(f.eor_employee_last_name , ', '
+                      , f.eor_employee_first_name , ' '
+                      , f.eor_employee_middle_initial), 100) AS employee_name,
                  LEFT((CASE
                          WHEN LEN(f.eor_employee_ssn) = 9 THEN
                            'xxx-xx-' + RIGHT(f.eor_employee_ssn, 4)
@@ -2217,11 +2128,11 @@ AS
                   END) AS holiday_paid,
                  NULL AS other2,
                  NULL AS handling_fee,
-                 LEFT(isnull(cc.cat_type, ''), 10) AS ccattype,
+                 LEFT(ISNULL(cc.cat_type, ''), 10) AS ccattype,
                  LEFT(cc.cat_type_description, 40) AS ccatdesc,
                  LEFT(f.job_number, 20) AS cpono,
-                 LEFT(isnull(Cl_Client_Prod_Job_Num.prod_job_num, ''), 20) AS ccustprdno,
-                 LEFT(isnull(Cl_Client_Prod_Job_Num.description, ''), 40) AS cprddesc,
+                 LEFT(ISNULL(Cl_Client_Prod_Job_Num.prod_job_num, ''), 20) AS ccustprdno,
+                 LEFT(ISNULL(Cl_Client_Prod_Job_Num.description, ''), 40) AS cprddesc,
                  LEFT(cc.cost_group_detail_description, 40) AS ccostdesc,
                  LEFT(f.eor_loan_out_corp_name, 40) AS cempyco,
                  LEFT(f.eor_loan_out_corp_fed_id, 11) AS cfedid,
@@ -2278,16 +2189,16 @@ AS
                                                              AND Cc_Cost_Group.is_deleted = 0
                   INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
                                                      AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                     AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Fringes2.tk1_val
+                                                     AND ISNULL((Cc_Cost_Code.tk1_val), '') = #stt_Fringes2.tk1_val
                                                      AND Cc_Cost_Code.is_deleted = 0
                                                      AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                   INNER JOIN Capspay.Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
                                                     AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
                                                     AND Cc_Cat_Type.is_deleted = 0
-                  WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
+                  WHERE      (ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                                OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = f.ideor
                                                                            AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                           AND isnull(cc.tk1_val, '') = isnull(f.tk1_val, '')
+                                                                           AND ISNULL(cc.tk1_val, '') = ISNULL(f.tk1_val, '')
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = f.idclient_prod_job_num
                                                    AND Cl_Client_Prod_Job_Num.is_deleted = 0
       LEFT JOIN  Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
@@ -2504,66 +2415,66 @@ AS
                 NULL AS work_date_first,
                 NULL AS work_date_last,
                 (CASE
-                   WHEN isnull(b.tk1_val, '') = '' THEN
+                   WHEN ISNULL(b.tk1_val, '') = '' THEN
                      ''
                    ELSE
                      b.tk1_val
                  END) + (CASE
-                           WHEN isnull(b.tk2_val, '') = '' THEN
+                           WHEN ISNULL(b.tk2_val, '') = '' THEN
                              ''
                            ELSE
                              '|' + b.tk2_val
                          END) + (CASE
-                                   WHEN isnull(b.tk3_val, '') = '' THEN
+                                   WHEN ISNULL(b.tk3_val, '') = '' THEN
                                      ''
                                    ELSE
                                      '|' + b.tk3_val
                                  END) + (CASE
-                                           WHEN isnull(b.tk4_val, '') = '' THEN
+                                           WHEN ISNULL(b.tk4_val, '') = '' THEN
                                              ''
                                            ELSE
                                              '|' + b.tk4_val
                                          END) + (CASE
-                                                   WHEN isnull(b.tk5_val, '') = '' THEN
+                                                   WHEN ISNULL(b.tk5_val, '') = '' THEN
                                                      ''
                                                    ELSE
                                                      '|' + b.tk5_val
                                                  END) + (CASE
-                                                           WHEN isnull(b.tk6_val, '') = '' THEN
+                                                           WHEN ISNULL(b.tk6_val, '') = '' THEN
                                                              ''
                                                            ELSE
                                                              '|' + b.tk6_val
                                                          END) + (CASE
-                                                                   WHEN isnull(b.tk7_val, '') = '' THEN
+                                                                   WHEN ISNULL(b.tk7_val, '') = '' THEN
                                                                      ''
                                                                    ELSE
                                                                      '|' + b.tk7_val
                                                                  END) + (CASE
-                                                                           WHEN isnull(b.tk8_val, '') = '' THEN
+                                                                           WHEN ISNULL(b.tk8_val, '') = '' THEN
                                                                              ''
                                                                            ELSE
                                                                              '|' + b.tk8_val
                                                                          END) + (CASE
-                                                                                   WHEN isnull(b.tk9_val, '') = '' THEN
+                                                                                   WHEN ISNULL(b.tk9_val, '') = '' THEN
                                                                                      ''
                                                                                    ELSE
                                                                                      '|' + b.tk9_val
                                                                                  END) + (CASE
-                                                                                           WHEN isnull(b.tk10_val, '') = '' THEN
+                                                                                           WHEN ISNULL(b.tk10_val, '') = '' THEN
                                                                                              ''
                                                                                            ELSE
                                                                                              '|' + b.tk10_val
                                                                                          END) AS cost_code,
-                isnull(b.tk1_val, '') AS tk1_val,
-                isnull(b.tk2_val, '') AS tk2_val,
-                isnull(b.tk3_val, '') AS tk3_val,
-                isnull(b.tk4_val, '') AS tk4_val,
-                isnull(b.tk5_val, '') AS tk5_val,
-                isnull(b.tk6_val, '') AS tk6_val,
-                isnull(b.tk7_val, '') AS tk7_val,
-                isnull(b.tk8_val, '') AS tk8_val,
-                isnull(b.tk9_val, '') AS tk9_val,
-                isnull(b.tk10_val, '') AS tk10_val,
+                ISNULL(b.tk1_val, '') AS tk1_val,
+                ISNULL(b.tk2_val, '') AS tk2_val,
+                ISNULL(b.tk3_val, '') AS tk3_val,
+                ISNULL(b.tk4_val, '') AS tk4_val,
+                ISNULL(b.tk5_val, '') AS tk5_val,
+                ISNULL(b.tk6_val, '') AS tk6_val,
+                ISNULL(b.tk7_val, '') AS tk7_val,
+                ISNULL(b.tk8_val, '') AS tk8_val,
+                ISNULL(b.tk9_val, '') AS tk9_val,
+                ISNULL(b.tk10_val, '') AS tk10_val,
                 NULL AS schedule_occupation_id,
                 NULL AS occ_code,
                 cc.cost_group_detail_description AS occupation,
@@ -2604,11 +2515,11 @@ AS
                    ELSE
                      b.amount
                  END) AS handling_fee,
-                isnull(cc.cat_type, '') AS ccattype,
+                ISNULL(cc.cat_type, '') AS ccattype,
                 cc.cat_type_description AS ccatdesc,
                 b.job_number AS cpono,
-                isnull(Cl_Client_Prod_Job_Num.prod_job_num, '') AS ccustprdno,
-                isnull(Cl_Client_Prod_Job_Num.description, '') AS cprddesc,
+                ISNULL(Cl_Client_Prod_Job_Num.prod_job_num, '') AS ccustprdno,
+                ISNULL(Cl_Client_Prod_Job_Num.description, '') AS cprddesc,
                 cc.cost_group_detail_description AS ccostdesc,
                 NULL AS cempyco,
                 NULL AS cfedid,
@@ -2654,16 +2565,16 @@ AS
                                                            AND Cc_Cost_Group.is_deleted = 0
                 INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
                                                    AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                   AND isnull(Cc_Cost_Code.tk1_val, '') = #stt_Batch_Billings2.tk1_val
+                                                   AND ISNULL(Cc_Cost_Code.tk1_val, '') = #stt_Batch_Billings2.tk1_val
                                                    AND Cc_Cost_Code.is_deleted = 0
                                                    AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                 INNER JOIN Capspay.Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
                                                   AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
                                                   AND Cc_Cat_Type.is_deleted = 0
-                WHERE      (isnull(@P_Eor_Id, '') = ''
+                WHERE      (ISNULL(@P_Eor_Id, '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
                                                                          AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                         AND isnull(cc.tk1_val, '') = isnull(b.tk1_val, '')
+                                                                         AND ISNULL(cc.tk1_val, '') = ISNULL(b.tk1_val, '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
                                                   AND Cl_Client_Prod_Job_Num.is_deleted = 0
       LEFT JOIN Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
@@ -2682,7 +2593,7 @@ AS
              INNER JOIN Capspay.Cl_Client_Billing_Contact ON Cl_Client_Billing_Contact.client_id = #tworking.client_id
                                                              AND Cl_Client_Billing_Contact.addr_type = 'P'
                                                              AND Cl_Client_Billing_Contact.is_deleted = 0
-      WHERE  isnull(Cl_Client_Billing_Contact.production_company, '') != ''
+      WHERE  ISNULL(Cl_Client_Billing_Contact.production_company, '') != ''
 
       UPDATE #tworking
       SET    work_date_first = i.work_date_first,
@@ -2719,11 +2630,11 @@ AS
       SELECT DISTINCT
              invoice_number,
              STUFF((SELECT DISTINCT
-                           concat(',', i.batch_id)
+                           CONCAT(',', i.batch_id)
                     FROM   #tworking i
                     WHERE  i.invoice_number = o.invoice_number
                     ORDER  BY
-                     concat(',', i.batch_id)
+                     CONCAT(',', i.batch_id)
                     FOR XML PATH('')), 1, 1, '') AS inv_batches
       INTO   #tmp_inv_batches
       FROM   #tworking o
@@ -2744,7 +2655,7 @@ AS
       SET    is_holiday_accrued = 1
       FROM   #tworking w,
              (SELECT     i.pay_card_id,
-                         SUM(isnull(tcf.fringe_amount, 0)) AS holiday_accrued_amount
+                         SUM(ISNULL(tcf.fringe_amount, 0)) AS holiday_accrued_amount
               FROM       #tmpids i
               INNER JOIN Capspay.Tc_Fringe tcf ON i.timecard_header_id = tcf.timecard_header_id
                                                   AND tcf.is_deleted = 0
@@ -2835,67 +2746,67 @@ AS
                    '' AS tk8_val,
                    '' AS tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -2958,12 +2869,12 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
@@ -2988,68 +2899,68 @@ AS
                    '' AS tk8_val,
                    '' AS tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -3057,12 +2968,12 @@ AS
               tk1_val,
               tk2_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
@@ -3125,17 +3036,17 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
                             END) + (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + tk3_val
@@ -3160,69 +3071,69 @@ AS
                    '' AS tk8_val,
                    '' AS tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
-                   AND isnull(tk3_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
+                   AND ISNULL(tk3_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -3232,17 +3143,17 @@ AS
               tk2_val,
               tk3_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
                        END) + (CASE
-                                 WHEN isnull(tk3_val, '') = '' THEN
+                                 WHEN ISNULL(tk3_val, '') = '' THEN
                                    ''
                                  ELSE
                                    '|' + tk3_val
@@ -3308,22 +3219,22 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
                             END) + (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + tk3_val
                                     END) + (CASE
-                                              WHEN isnull(tk4_val, '') = '' THEN
+                                              WHEN ISNULL(tk4_val, '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + tk4_val
@@ -3348,83 +3259,83 @@ AS
                    '' AS tk8_val,
                    '' AS tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS TotalWagesDollars2,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(other2, 0) + isnull(handling_fee, 0)) AS FringeTotal2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS TotalWagesDollars2,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(other2, 0) + ISNULL(handling_fee, 0)) AS FringeTotal2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
-                   AND isnull(tk3_val, '') <> ''
-                   AND isnull(tk4_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
+                   AND ISNULL(tk3_val, '') <> ''
+                   AND ISNULL(tk4_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -3436,22 +3347,22 @@ AS
               tk3_val,
               tk4_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
                        END) + (CASE
-                                 WHEN isnull(tk3_val, '') = '' THEN
+                                 WHEN ISNULL(tk3_val, '') = '' THEN
                                    ''
                                  ELSE
                                    '|' + tk3_val
                                END) + (CASE
-                                         WHEN isnull(tk4_val, '') = '' THEN
+                                         WHEN ISNULL(tk4_val, '') = '' THEN
                                            ''
                                          ELSE
                                            '|' + tk4_val
@@ -3517,27 +3428,27 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
                             END) + (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + tk3_val
                                     END) + (CASE
-                                              WHEN isnull(tk4_val, '') = '' THEN
+                                              WHEN ISNULL(tk4_val, '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + tk4_val
                                             END) + (CASE
-                                                      WHEN isnull(tk5_val, '') = '' THEN
+                                                      WHEN ISNULL(tk5_val, '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + tk5_val
@@ -3562,84 +3473,84 @@ AS
                    '' AS tk8_val,
                    '' AS tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS TotalWagesDollars2,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(other2, 0) + isnull(handling_fee, 0)) AS FringeTotal2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS TotalWagesDollars2,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(other2, 0) + ISNULL(handling_fee, 0)) AS FringeTotal2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
-                   AND isnull(tk3_val, '') <> ''
-                   AND isnull(tk4_val, '') <> ''
-                   AND isnull(tk5_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
+                   AND ISNULL(tk3_val, '') <> ''
+                   AND ISNULL(tk4_val, '') <> ''
+                   AND ISNULL(tk5_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -3653,27 +3564,27 @@ AS
               tk4_val,
               tk5_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
                        END) + (CASE
-                                 WHEN isnull(tk3_val, '') = '' THEN
+                                 WHEN ISNULL(tk3_val, '') = '' THEN
                                    ''
                                  ELSE
                                    '|' + tk3_val
                                END) + (CASE
-                                         WHEN isnull(tk4_val, '') = '' THEN
+                                         WHEN ISNULL(tk4_val, '') = '' THEN
                                            ''
                                          ELSE
                                            '|' + tk4_val
                                        END) + (CASE
-                                                 WHEN isnull(tk5_val, '') = '' THEN
+                                                 WHEN ISNULL(tk5_val, '') = '' THEN
                                                    ''
                                                  ELSE
                                                    '|' + tk5_val
@@ -3739,32 +3650,32 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
                             END) + (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + tk3_val
                                     END) + (CASE
-                                              WHEN isnull(tk4_val, '') = '' THEN
+                                              WHEN ISNULL(tk4_val, '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + tk4_val
                                             END) + (CASE
-                                                      WHEN isnull(tk5_val, '') = '' THEN
+                                                      WHEN ISNULL(tk5_val, '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + tk5_val
                                                     END) + (CASE
-                                                              WHEN isnull(tk6_val, '') = '' THEN
+                                                              WHEN ISNULL(tk6_val, '') = '' THEN
                                                                 ''
                                                               ELSE
                                                                 '|' + tk6_val
@@ -3789,85 +3700,85 @@ AS
                    '' AS tk8_val,
                    '' AS tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS TotalWagesDollars2,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(other2, 0) + isnull(handling_fee, 0)) AS FringeTotal2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS TotalWagesDollars2,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(other2, 0) + ISNULL(handling_fee, 0)) AS FringeTotal2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
-                   AND isnull(tk3_val, '') <> ''
-                   AND isnull(tk4_val, '') <> ''
-                   AND isnull(tk5_val, '') <> ''
-                   AND isnull(tk6_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
+                   AND ISNULL(tk3_val, '') <> ''
+                   AND ISNULL(tk4_val, '') <> ''
+                   AND ISNULL(tk5_val, '') <> ''
+                   AND ISNULL(tk6_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -3883,32 +3794,32 @@ AS
               tk5_val,
               tk6_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
                        END) + (CASE
-                                 WHEN isnull(tk3_val, '') = '' THEN
+                                 WHEN ISNULL(tk3_val, '') = '' THEN
                                    ''
                                  ELSE
                                    '|' + tk3_val
                                END) + (CASE
-                                         WHEN isnull(tk4_val, '') = '' THEN
+                                         WHEN ISNULL(tk4_val, '') = '' THEN
                                            ''
                                          ELSE
                                            '|' + tk4_val
                                        END) + (CASE
-                                                 WHEN isnull(tk5_val, '') = '' THEN
+                                                 WHEN ISNULL(tk5_val, '') = '' THEN
                                                    ''
                                                  ELSE
                                                    '|' + tk5_val
                                                END) + (CASE
-                                                         WHEN isnull(tk6_val, '') = '' THEN
+                                                         WHEN ISNULL(tk6_val, '') = '' THEN
                                                            ''
                                                          ELSE
                                                            '|' + tk6_val
@@ -3974,37 +3885,37 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
                             END) + (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + tk3_val
                                     END) + (CASE
-                                              WHEN isnull(tk4_val, '') = '' THEN
+                                              WHEN ISNULL(tk4_val, '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + tk4_val
                                             END) + (CASE
-                                                      WHEN isnull(tk5_val, '') = '' THEN
+                                                      WHEN ISNULL(tk5_val, '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + tk5_val
                                                     END) + (CASE
-                                                              WHEN isnull(tk6_val, '') = '' THEN
+                                                              WHEN ISNULL(tk6_val, '') = '' THEN
                                                                 ''
                                                               ELSE
                                                                 '|' + tk6_val
                                                             END) + (CASE
-                                                                      WHEN isnull(tk7_val, '') = '' THEN
+                                                                      WHEN ISNULL(tk7_val, '') = '' THEN
                                                                         ''
                                                                       ELSE
                                                                         '|' + tk7_val
@@ -4029,86 +3940,86 @@ AS
                    '' AS tk8_val,
                    '' AS tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS TotalWagesDollars2,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(other2, 0) + isnull(handling_fee, 0)) AS FringeTotal2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS TotalWagesDollars2,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(other2, 0) + ISNULL(handling_fee, 0)) AS FringeTotal2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
-                   AND isnull(tk3_val, '') <> ''
-                   AND isnull(tk4_val, '') <> ''
-                   AND isnull(tk5_val, '') <> ''
-                   AND isnull(tk6_val, '') <> ''
-                   AND isnull(tk7_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
+                   AND ISNULL(tk3_val, '') <> ''
+                   AND ISNULL(tk4_val, '') <> ''
+                   AND ISNULL(tk5_val, '') <> ''
+                   AND ISNULL(tk6_val, '') <> ''
+                   AND ISNULL(tk7_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -4126,37 +4037,37 @@ AS
               tk6_val,
               tk7_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
                        END) + (CASE
-                                 WHEN isnull(tk3_val, '') = '' THEN
+                                 WHEN ISNULL(tk3_val, '') = '' THEN
                                    ''
                                  ELSE
                                    '|' + tk3_val
                                END) + (CASE
-                                         WHEN isnull(tk4_val, '') = '' THEN
+                                         WHEN ISNULL(tk4_val, '') = '' THEN
                                            ''
                                          ELSE
                                            '|' + tk4_val
                                        END) + (CASE
-                                                 WHEN isnull(tk5_val, '') = '' THEN
+                                                 WHEN ISNULL(tk5_val, '') = '' THEN
                                                    ''
                                                  ELSE
                                                    '|' + tk5_val
                                                END) + (CASE
-                                                         WHEN isnull(tk6_val, '') = '' THEN
+                                                         WHEN ISNULL(tk6_val, '') = '' THEN
                                                            ''
                                                          ELSE
                                                            '|' + tk6_val
                                                        END) + (CASE
-                                                                 WHEN isnull(tk7_val, '') = '' THEN
+                                                                 WHEN ISNULL(tk7_val, '') = '' THEN
                                                                    ''
                                                                  ELSE
                                                                    '|' + tk7_val
@@ -4222,42 +4133,42 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
                             END) + (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + tk3_val
                                     END) + (CASE
-                                              WHEN isnull(tk4_val, '') = '' THEN
+                                              WHEN ISNULL(tk4_val, '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + tk4_val
                                             END) + (CASE
-                                                      WHEN isnull(tk5_val, '') = '' THEN
+                                                      WHEN ISNULL(tk5_val, '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + tk5_val
                                                     END) + (CASE
-                                                              WHEN isnull(tk6_val, '') = '' THEN
+                                                              WHEN ISNULL(tk6_val, '') = '' THEN
                                                                 ''
                                                               ELSE
                                                                 '|' + tk6_val
                                                             END) + (CASE
-                                                                      WHEN isnull(tk7_val, '') = '' THEN
+                                                                      WHEN ISNULL(tk7_val, '') = '' THEN
                                                                         ''
                                                                       ELSE
                                                                         '|' + tk7_val
                                                                     END) + (CASE
-                                                                              WHEN isnull(tk8_val, '') = '' THEN
+                                                                              WHEN ISNULL(tk8_val, '') = '' THEN
                                                                                 ''
                                                                               ELSE
                                                                                 '|' + tk8_val
@@ -4282,87 +4193,87 @@ AS
                    tk8_val,
                    '' AS tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS TotalWagesDollars2,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(other2, 0) + isnull(handling_fee, 0)) AS FringeTotal2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS TotalWagesDollars2,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(other2, 0) + ISNULL(handling_fee, 0)) AS FringeTotal2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
-                   AND isnull(tk3_val, '') <> ''
-                   AND isnull(tk4_val, '') <> ''
-                   AND isnull(tk5_val, '') <> ''
-                   AND isnull(tk6_val, '') <> ''
-                   AND isnull(tk7_val, '') <> ''
-                   AND isnull(tk8_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
+                   AND ISNULL(tk3_val, '') <> ''
+                   AND ISNULL(tk4_val, '') <> ''
+                   AND ISNULL(tk5_val, '') <> ''
+                   AND ISNULL(tk6_val, '') <> ''
+                   AND ISNULL(tk7_val, '') <> ''
+                   AND ISNULL(tk8_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -4382,42 +4293,42 @@ AS
               tk7_val,
               tk8_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
                        END) + (CASE
-                                 WHEN isnull(tk3_val, '') = '' THEN
+                                 WHEN ISNULL(tk3_val, '') = '' THEN
                                    ''
                                  ELSE
                                    '|' + tk3_val
                                END) + (CASE
-                                         WHEN isnull(tk4_val, '') = '' THEN
+                                         WHEN ISNULL(tk4_val, '') = '' THEN
                                            ''
                                          ELSE
                                            '|' + tk4_val
                                        END) + (CASE
-                                                 WHEN isnull(tk5_val, '') = '' THEN
+                                                 WHEN ISNULL(tk5_val, '') = '' THEN
                                                    ''
                                                  ELSE
                                                    '|' + tk5_val
                                                END) + (CASE
-                                                         WHEN isnull(tk6_val, '') = '' THEN
+                                                         WHEN ISNULL(tk6_val, '') = '' THEN
                                                            ''
                                                          ELSE
                                                            '|' + tk6_val
                                                        END) + (CASE
-                                                                 WHEN isnull(tk7_val, '') = '' THEN
+                                                                 WHEN ISNULL(tk7_val, '') = '' THEN
                                                                    ''
                                                                  ELSE
                                                                    '|' + tk7_val
                                                                END) + (CASE
-                                                                         WHEN isnull(tk8_val, '') = '' THEN
+                                                                         WHEN ISNULL(tk8_val, '') = '' THEN
                                                                            ''
                                                                          ELSE
                                                                            '|' + tk8_val
@@ -4483,47 +4394,47 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
                             END) + (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + tk3_val
                                     END) + (CASE
-                                              WHEN isnull(tk4_val, '') = '' THEN
+                                              WHEN ISNULL(tk4_val, '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + tk4_val
                                             END) + (CASE
-                                                      WHEN isnull(tk5_val, '') = '' THEN
+                                                      WHEN ISNULL(tk5_val, '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + tk5_val
                                                     END) + (CASE
-                                                              WHEN isnull(tk6_val, '') = '' THEN
+                                                              WHEN ISNULL(tk6_val, '') = '' THEN
                                                                 ''
                                                               ELSE
                                                                 '|' + tk6_val
                                                             END) + (CASE
-                                                                      WHEN isnull(tk7_val, '') = '' THEN
+                                                                      WHEN ISNULL(tk7_val, '') = '' THEN
                                                                         ''
                                                                       ELSE
                                                                         '|' + tk7_val
                                                                     END) + (CASE
-                                                                              WHEN isnull(tk8_val, '') = '' THEN
+                                                                              WHEN ISNULL(tk8_val, '') = '' THEN
                                                                                 ''
                                                                               ELSE
                                                                                 '|' + tk8_val
                                                                             END) + (CASE
-                                                                                      WHEN isnull(tk9_val, '') = '' THEN
+                                                                                      WHEN ISNULL(tk9_val, '') = '' THEN
                                                                                         ''
                                                                                       ELSE
                                                                                         '|' + tk9_val
@@ -4548,88 +4459,88 @@ AS
                    tk8_val,
                    tk9_val,
                    '' AS tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS TotalWagesDollars2,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(other2, 0) + isnull(handling_fee, 0)) AS FringeTotal2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS TotalWagesDollars2,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(other2, 0) + ISNULL(handling_fee, 0)) AS FringeTotal2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
-                   AND isnull(tk3_val, '') <> ''
-                   AND isnull(tk4_val, '') <> ''
-                   AND isnull(tk5_val, '') <> ''
-                   AND isnull(tk6_val, '') <> ''
-                   AND isnull(tk7_val, '') <> ''
-                   AND isnull(tk8_val, '') <> ''
-                   AND isnull(tk9_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
+                   AND ISNULL(tk3_val, '') <> ''
+                   AND ISNULL(tk4_val, '') <> ''
+                   AND ISNULL(tk5_val, '') <> ''
+                   AND ISNULL(tk6_val, '') <> ''
+                   AND ISNULL(tk7_val, '') <> ''
+                   AND ISNULL(tk8_val, '') <> ''
+                   AND ISNULL(tk9_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -4651,47 +4562,47 @@ AS
               tk8_val,
               tk9_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
                        END) + (CASE
-                                 WHEN isnull(tk3_val, '') = '' THEN
+                                 WHEN ISNULL(tk3_val, '') = '' THEN
                                    ''
                                  ELSE
                                    '|' + tk3_val
                                END) + (CASE
-                                         WHEN isnull(tk4_val, '') = '' THEN
+                                         WHEN ISNULL(tk4_val, '') = '' THEN
                                            ''
                                          ELSE
                                            '|' + tk4_val
                                        END) + (CASE
-                                                 WHEN isnull(tk5_val, '') = '' THEN
+                                                 WHEN ISNULL(tk5_val, '') = '' THEN
                                                    ''
                                                  ELSE
                                                    '|' + tk5_val
                                                END) + (CASE
-                                                         WHEN isnull(tk6_val, '') = '' THEN
+                                                         WHEN ISNULL(tk6_val, '') = '' THEN
                                                            ''
                                                          ELSE
                                                            '|' + tk6_val
                                                        END) + (CASE
-                                                                 WHEN isnull(tk7_val, '') = '' THEN
+                                                                 WHEN ISNULL(tk7_val, '') = '' THEN
                                                                    ''
                                                                  ELSE
                                                                    '|' + tk7_val
                                                                END) + (CASE
-                                                                         WHEN isnull(tk8_val, '') = '' THEN
+                                                                         WHEN ISNULL(tk8_val, '') = '' THEN
                                                                            ''
                                                                          ELSE
                                                                            '|' + tk8_val
                                                                        END) + (CASE
-                                                                                 WHEN isnull(tk9_val, '') = '' THEN
+                                                                                 WHEN ISNULL(tk9_val, '') = '' THEN
                                                                                    ''
                                                                                  ELSE
                                                                                    '|' + tk9_val
@@ -4757,52 +4668,52 @@ AS
                     parameters)
             SELECT aggregateby,
                    (CASE
-                      WHEN isnull(tk1_val, '') = '' THEN
+                      WHEN ISNULL(tk1_val, '') = '' THEN
                         ''
                       ELSE
                         tk1_val
                     END) + (CASE
-                              WHEN isnull(tk2_val, '') = '' THEN
+                              WHEN ISNULL(tk2_val, '') = '' THEN
                                 ''
                               ELSE
                                 '|' + tk2_val
                             END) + (CASE
-                                      WHEN isnull(tk3_val, '') = '' THEN
+                                      WHEN ISNULL(tk3_val, '') = '' THEN
                                         ''
                                       ELSE
                                         '|' + tk3_val
                                     END) + (CASE
-                                              WHEN isnull(tk4_val, '') = '' THEN
+                                              WHEN ISNULL(tk4_val, '') = '' THEN
                                                 ''
                                               ELSE
                                                 '|' + tk4_val
                                             END) + (CASE
-                                                      WHEN isnull(tk5_val, '') = '' THEN
+                                                      WHEN ISNULL(tk5_val, '') = '' THEN
                                                         ''
                                                       ELSE
                                                         '|' + tk5_val
                                                     END) + (CASE
-                                                              WHEN isnull(tk6_val, '') = '' THEN
+                                                              WHEN ISNULL(tk6_val, '') = '' THEN
                                                                 ''
                                                               ELSE
                                                                 '|' + tk6_val
                                                             END) + (CASE
-                                                                      WHEN isnull(tk7_val, '') = '' THEN
+                                                                      WHEN ISNULL(tk7_val, '') = '' THEN
                                                                         ''
                                                                       ELSE
                                                                         '|' + tk7_val
                                                                     END) + (CASE
-                                                                              WHEN isnull(tk8_val, '') = '' THEN
+                                                                              WHEN ISNULL(tk8_val, '') = '' THEN
                                                                                 ''
                                                                               ELSE
                                                                                 '|' + tk8_val
                                                                             END) + (CASE
-                                                                                      WHEN isnull(tk9_val, '') = '' THEN
+                                                                                      WHEN ISNULL(tk9_val, '') = '' THEN
                                                                                         ''
                                                                                       ELSE
                                                                                         '|' + tk9_val
                                                                                     END) + (CASE
-                                                                                              WHEN isnull(tk10_val, '') = '' THEN
+                                                                                              WHEN ISNULL(tk10_val, '') = '' THEN
                                                                                                 ''
                                                                                               ELSE
                                                                                                 '|' + tk10_val
@@ -4827,89 +4738,89 @@ AS
                    tk8_val,
                    tk9_val,
                    tk10_val,
-                   SUM(isnull(regular_unit, 0)) AS regular_units,
-                   SUM(isnull(regular_amount, 0)) AS regular_amount,
-                   SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                   SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                   SUM(isnull(other_unit, 0)) AS other_unit,
-                   SUM(isnull(other_amount, 0)) AS other_amount,
-                   SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                   SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                   SUM(isnull(fica, 0)) AS fica,
-                   SUM(isnull(medicare, 0)) AS medicare,
-                   SUM(isnull(fui, 0)) AS fui,
-                   SUM(isnull(sui, 0)) AS sui,
-                   SUM(isnull(wc, 0)) AS wc,
-                   SUM(isnull(other_tax, 0)) AS other,
-                   SUM(isnull(phw, 0)) AS phw,
-                   SUM(isnull(vacation, 0)) AS vacation,
-                   SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                   SUM(isnull(holiday, 0)) AS holiday,
-                   SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                   MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                   SUM(isnull(other2, 0)) AS other2,
-                   SUM(isnull(handling_fee, 0)) AS handling_fee,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)) AS TotalWagesDollars,
-                   SUM(isnull(regular_unit, 0)
-                       + isnull(overtime_unit, 0)
-                       + isnull(other_unit, 0)) AS TotalWagesHours2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS TotalWagesDollars2,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(other2, 0) + isnull(handling_fee, 0)) AS FringeTotal2,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(reimbursable_amount, 0)
-                       + isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0) + isnull(other2, 0)
-                       + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
-                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                       + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                   SUM(isnull(regular_amount, 0)
-                       + isnull(overtime_amount, 0)
-                       + isnull(other_amount, 0)
-                       + isnull(vacation_paid, 0)
-                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                       + isnull(holiday, 0)) AS eff_rate_denominator,
+                   SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                   SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                   SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                   SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                   SUM(ISNULL(other_unit, 0)) AS other_unit,
+                   SUM(ISNULL(other_amount, 0)) AS other_amount,
+                   SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                   SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                   SUM(ISNULL(fica, 0)) AS fica,
+                   SUM(ISNULL(medicare, 0)) AS medicare,
+                   SUM(ISNULL(fui, 0)) AS fui,
+                   SUM(ISNULL(sui, 0)) AS sui,
+                   SUM(ISNULL(wc, 0)) AS wc,
+                   SUM(ISNULL(other_tax, 0)) AS other,
+                   SUM(ISNULL(phw, 0)) AS phw,
+                   SUM(ISNULL(vacation, 0)) AS vacation,
+                   SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                   SUM(ISNULL(holiday, 0)) AS holiday,
+                   SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                   MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                   SUM(ISNULL(other2, 0)) AS other2,
+                   SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                   SUM(ISNULL(regular_unit, 0)
+                       + ISNULL(overtime_unit, 0)
+                       + ISNULL(other_unit, 0)) AS TotalWagesHours2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS TotalWagesDollars2,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(other2, 0) + ISNULL(handling_fee, 0)) AS FringeTotal2,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(reimbursable_amount, 0)
+                       + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                       + ISNULL(handling_fee, 0)) AS LineTotal,
+                   SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                       + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                       + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                       + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                   SUM(ISNULL(regular_amount, 0)
+                       + ISNULL(overtime_amount, 0)
+                       + ISNULL(other_amount, 0)
+                       + ISNULL(vacation_paid, 0)
+                       + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                       + ISNULL(holiday, 0)) AS eff_rate_denominator,
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
                    @V_Param_String AS parameters
             FROM   #tworking
-            WHERE  isnull(tk1_val, '') <> ''
-                   AND isnull(tk2_val, '') <> ''
-                   AND isnull(tk3_val, '') <> ''
-                   AND isnull(tk4_val, '') <> ''
-                   AND isnull(tk5_val, '') <> ''
-                   AND isnull(tk6_val, '') <> ''
-                   AND isnull(tk7_val, '') <> ''
-                   AND isnull(tk8_val, '') <> ''
-                   AND isnull(tk9_val, '') <> ''
-                   AND isnull(tk10_val, '') <> ''
+            WHERE  ISNULL(tk1_val, '') <> ''
+                   AND ISNULL(tk2_val, '') <> ''
+                   AND ISNULL(tk3_val, '') <> ''
+                   AND ISNULL(tk4_val, '') <> ''
+                   AND ISNULL(tk5_val, '') <> ''
+                   AND ISNULL(tk6_val, '') <> ''
+                   AND ISNULL(tk7_val, '') <> ''
+                   AND ISNULL(tk8_val, '') <> ''
+                   AND ISNULL(tk9_val, '') <> ''
+                   AND ISNULL(tk10_val, '') <> ''
             GROUP  BY
               aggregateby,
               tk1_name,
@@ -4933,52 +4844,52 @@ AS
               tk9_val,
               tk10_val,
               (CASE
-                 WHEN isnull(tk1_val, '') = '' THEN
+                 WHEN ISNULL(tk1_val, '') = '' THEN
                    ''
                  ELSE
                    tk1_val
                END) + (CASE
-                         WHEN isnull(tk2_val, '') = '' THEN
+                         WHEN ISNULL(tk2_val, '') = '' THEN
                            ''
                          ELSE
                            '|' + tk2_val
                        END) + (CASE
-                                 WHEN isnull(tk3_val, '') = '' THEN
+                                 WHEN ISNULL(tk3_val, '') = '' THEN
                                    ''
                                  ELSE
                                    '|' + tk3_val
                                END) + (CASE
-                                         WHEN isnull(tk4_val, '') = '' THEN
+                                         WHEN ISNULL(tk4_val, '') = '' THEN
                                            ''
                                          ELSE
                                            '|' + tk4_val
                                        END) + (CASE
-                                                 WHEN isnull(tk5_val, '') = '' THEN
+                                                 WHEN ISNULL(tk5_val, '') = '' THEN
                                                    ''
                                                  ELSE
                                                    '|' + tk5_val
                                                END) + (CASE
-                                                         WHEN isnull(tk6_val, '') = '' THEN
+                                                         WHEN ISNULL(tk6_val, '') = '' THEN
                                                            ''
                                                          ELSE
                                                            '|' + tk6_val
                                                        END) + (CASE
-                                                                 WHEN isnull(tk7_val, '') = '' THEN
+                                                                 WHEN ISNULL(tk7_val, '') = '' THEN
                                                                    ''
                                                                  ELSE
                                                                    '|' + tk7_val
                                                                END) + (CASE
-                                                                         WHEN isnull(tk8_val, '') = '' THEN
+                                                                         WHEN ISNULL(tk8_val, '') = '' THEN
                                                                            ''
                                                                          ELSE
                                                                            '|' + tk8_val
                                                                        END) + (CASE
-                                                                                 WHEN isnull(tk9_val, '') = '' THEN
+                                                                                 WHEN ISNULL(tk9_val, '') = '' THEN
                                                                                    ''
                                                                                  ELSE
                                                                                    '|' + tk9_val
                                                                                END) + (CASE
-                                                                                         WHEN isnull(tk10_val, '') = '' THEN
+                                                                                         WHEN ISNULL(tk10_val, '') = '' THEN
                                                                                            ''
                                                                                          ELSE
                                                                                            '|' + tk10_val
@@ -5190,16 +5101,16 @@ AS
                       tk8_name,
                       tk9_name,
                       tk10_name,
-                      iif(UPPER(tk1_name) = 'SHOW ID', tk1_val, iif(UPPER(tk2_name) = 'SHOW ID', tk2_val, iif(UPPER(tk3_name) = 'SHOW ID', tk3_val, iif(UPPER(tk4_name) = 'SHOW ID', tk4_val,
-                                                                                                                                                    iif(UPPER(tk5_name) = 'SHOW ID', tk5_val,
-                                                                                                                                                    iif(UPPER(tk6_name) = 'SHOW ID', tk6_val,
-                                                                iif(UPPER(tk7_name) = 'SHOW ID', tk7_val
+                      IIF(UPPER(tk1_name) = 'SHOW ID', tk1_val, IIF(UPPER(tk2_name) = 'SHOW ID', tk2_val, IIF(UPPER(tk3_name) = 'SHOW ID', tk3_val, IIF(UPPER(tk4_name) = 'SHOW ID', tk4_val,
+                                                                                                                                                    IIF(UPPER(tk5_name) = 'SHOW ID', tk5_val,
+                                                                                                                                                    IIF(UPPER(tk6_name) = 'SHOW ID', tk6_val,
+                                                                IIF(UPPER(tk7_name) = 'SHOW ID', tk7_val
                                                                 ,
-                                                                iif(UPPER(tk8_name) = 'SHOW ID', tk8_val
+                                                                IIF(UPPER(tk8_name) = 'SHOW ID', tk8_val
                                                                 ,
-                                                                iif(UPPER(tk9_name) = 'SHOW ID', tk9_val
+                                                                IIF(UPPER(tk9_name) = 'SHOW ID', tk9_val
                                                                 ,
-                                                                iif(UPPER(tk10_name) = 'SHOW ID',
+                                                                IIF(UPPER(tk10_name) = 'SHOW ID',
                                                                 tk10_val,
                                                                 CONVERT(VARCHAR(100),
                                                                 MAX(pShow.project_show_id)))))))))))) AS show_id,
@@ -5228,74 +5139,74 @@ AS
                       eor_employee_id,
                       employee_name,
                       social_security,
-                      SUM(isnull(regular_unit, 0)) AS regular_units,
-                      SUM(isnull(regular_amount, 0)) AS regular_amount,
-                      SUM(isnull(overtime_unit, 0)) AS overtime_unit,
-                      SUM(isnull(overtime_amount, 0)) AS overtime_amount,
-                      SUM(isnull(other_unit, 0)) AS other_unit,
-                      SUM(isnull(other_amount, 0)) AS other_amount,
-                      SUM(isnull(reimbursable_unit, 0)) AS reimbursable_unit,
-                      SUM(isnull(reimbursable_amount, 0)) AS reimbursable_amount,
-                      SUM(isnull(fica, 0)) AS fica,
-                      SUM(isnull(medicare, 0)) AS medicare,
-                      SUM(isnull(fui, 0)) AS fui,
-                      SUM(isnull(sui, 0)) AS sui,
-                      SUM(isnull(wc, 0)) AS wc,
-                      SUM(isnull(other_tax, 0)) AS other,
-                      SUM(isnull(phw, 0)) AS phw,
-                      SUM(isnull(vacation, 0)) AS vacation,
-                      SUM(isnull(vacation_paid, 0)) AS vacation_paid,
-                      SUM(isnull(holiday, 0)) AS holiday,
-                      SUM(isnull(holiday_paid, 0)) AS holiday_paid,
-                      MAX(isnull(is_holiday_accrued, 0)) AS is_holiday_accrued,
-                      SUM(isnull(other2, 0)) AS other2,
-                      SUM(isnull(handling_fee, 0)) AS handling_fee,
-                      SUM(isnull(regular_unit, 0)
-                          + isnull(overtime_unit, 0)
-                          + isnull(other_unit, 0)) AS TotalWagesHours,
-                      SUM(isnull(regular_amount, 0)
-                          + isnull(overtime_amount, 0)
-                          + isnull(other_amount, 0)) AS TotalWagesDollars,
-                      SUM(isnull(regular_unit, 0)
-                          + isnull(overtime_unit, 0)
-                          + isnull(other_unit, 0)) AS TotalWagesHours2,
-                      SUM(isnull(regular_amount, 0)
-                          + isnull(overtime_amount, 0)
-                          + isnull(other_amount, 0)
-                          + isnull(vacation_paid, 0)
-                          + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                          + isnull(holiday, 0)) AS TotalWagesDollars2,
-                      SUM(isnull(fica, 0) + isnull(medicare, 0)
-                          + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                          + isnull(other_tax, 0) + isnull(phw, 0)
-                          + isnull(vacation_paid, 0)
-                          + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                          + isnull(holiday, 0) + isnull(handling_fee, 0)) AS FringeTotal,
-                      SUM(isnull(fica, 0) + isnull(medicare, 0)
-                          + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                          + isnull(other_tax, 0) + isnull(phw, 0)
-                          + isnull(other2, 0) + isnull(handling_fee, 0)) AS FringeTotal2,
-                      SUM(isnull(regular_amount, 0)
-                          + isnull(overtime_amount, 0)
-                          + isnull(other_amount, 0)
-                          + isnull(reimbursable_amount, 0)
-                          + isnull(fica, 0) + isnull(medicare, 0)
-                          + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                          + isnull(other_tax, 0) + isnull(phw, 0)
-                          + isnull(vacation_paid, 0)
-                          + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                          + isnull(holiday, 0) + isnull(other2, 0)
-                          + isnull(handling_fee, 0)) AS LineTotal,
-                      SUM(isnull(fica, 0) + isnull(medicare, 0)
-                          + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
-                          + isnull(other_tax, 0) + isnull(phw, 0)
-                          + isnull(handling_fee, 0)) AS eff_rate_numerator,
-                      SUM(isnull(regular_amount, 0)
-                          + isnull(overtime_amount, 0)
-                          + isnull(other_amount, 0)
-                          + isnull(vacation_paid, 0)
-                          + isnull(vacation, 0) + isnull(holiday_paid, 0)
-                          + isnull(holiday, 0)) AS eff_rate_denominator,
+                      SUM(ISNULL(regular_unit, 0)) AS regular_units,
+                      SUM(ISNULL(regular_amount, 0)) AS regular_amount,
+                      SUM(ISNULL(overtime_unit, 0)) AS overtime_unit,
+                      SUM(ISNULL(overtime_amount, 0)) AS overtime_amount,
+                      SUM(ISNULL(other_unit, 0)) AS other_unit,
+                      SUM(ISNULL(other_amount, 0)) AS other_amount,
+                      SUM(ISNULL(reimbursable_unit, 0)) AS reimbursable_unit,
+                      SUM(ISNULL(reimbursable_amount, 0)) AS reimbursable_amount,
+                      SUM(ISNULL(fica, 0)) AS fica,
+                      SUM(ISNULL(medicare, 0)) AS medicare,
+                      SUM(ISNULL(fui, 0)) AS fui,
+                      SUM(ISNULL(sui, 0)) AS sui,
+                      SUM(ISNULL(wc, 0)) AS wc,
+                      SUM(ISNULL(other_tax, 0)) AS other,
+                      SUM(ISNULL(phw, 0)) AS phw,
+                      SUM(ISNULL(vacation, 0)) AS vacation,
+                      SUM(ISNULL(vacation_paid, 0)) AS vacation_paid,
+                      SUM(ISNULL(holiday, 0)) AS holiday,
+                      SUM(ISNULL(holiday_paid, 0)) AS holiday_paid,
+                      MAX(ISNULL(is_holiday_accrued, 0)) AS is_holiday_accrued,
+                      SUM(ISNULL(other2, 0)) AS other2,
+                      SUM(ISNULL(handling_fee, 0)) AS handling_fee,
+                      SUM(ISNULL(regular_unit, 0)
+                          + ISNULL(overtime_unit, 0)
+                          + ISNULL(other_unit, 0)) AS TotalWagesHours,
+                      SUM(ISNULL(regular_amount, 0)
+                          + ISNULL(overtime_amount, 0)
+                          + ISNULL(other_amount, 0)) AS TotalWagesDollars,
+                      SUM(ISNULL(regular_unit, 0)
+                          + ISNULL(overtime_unit, 0)
+                          + ISNULL(other_unit, 0)) AS TotalWagesHours2,
+                      SUM(ISNULL(regular_amount, 0)
+                          + ISNULL(overtime_amount, 0)
+                          + ISNULL(other_amount, 0)
+                          + ISNULL(vacation_paid, 0)
+                          + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                          + ISNULL(holiday, 0)) AS TotalWagesDollars2,
+                      SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                          + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                          + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                          + ISNULL(vacation_paid, 0)
+                          + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                          + ISNULL(holiday, 0) + ISNULL(handling_fee, 0)) AS FringeTotal,
+                      SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                          + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                          + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                          + ISNULL(other2, 0) + ISNULL(handling_fee, 0)) AS FringeTotal2,
+                      SUM(ISNULL(regular_amount, 0)
+                          + ISNULL(overtime_amount, 0)
+                          + ISNULL(other_amount, 0)
+                          + ISNULL(reimbursable_amount, 0)
+                          + ISNULL(fica, 0) + ISNULL(medicare, 0)
+                          + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                          + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                          + ISNULL(vacation_paid, 0)
+                          + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                          + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                          + ISNULL(handling_fee, 0)) AS LineTotal,
+                      SUM(ISNULL(fica, 0) + ISNULL(medicare, 0)
+                          + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                          + ISNULL(other_tax, 0) + ISNULL(phw, 0)
+                          + ISNULL(handling_fee, 0)) AS eff_rate_numerator,
+                      SUM(ISNULL(regular_amount, 0)
+                          + ISNULL(overtime_amount, 0)
+                          + ISNULL(other_amount, 0)
+                          + ISNULL(vacation_paid, 0)
+                          + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
+                          + ISNULL(holiday, 0)) AS eff_rate_denominator,
                       NULL AS lbilldedu,
                       ccattype,
                       ccatdesc,
@@ -5390,7 +5301,7 @@ AS
                        tk8_name,
                        tk9_name,
                        tk10_name,
-                       iif(show_id != '0', show_id, '') AS show_id,
+                       IIF(show_id != '0', show_id, '') AS show_id,
                        project_name,
                        job_number,
                        invoice_date,
@@ -5521,4 +5432,4 @@ AS
         DROP TABLE #stt_fringes2
   END
 
-GO
+GO 

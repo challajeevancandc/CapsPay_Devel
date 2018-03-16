@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_gross_non_flat_list] @P_Invoice_Group_Id BIGINT
@@ -1514,4 +1517,4 @@ AS
       END Catch
   END
 
-GO
+GO 

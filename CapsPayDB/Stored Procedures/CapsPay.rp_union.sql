@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE  PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
                                       @P_Client_Id           VARCHAR(MAX),
                                       @P_Project_Id          VARCHAR(MAX),
                                       @P_Invoice_Group_From  BIGINT,
@@ -1343,6 +1346,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_union] TO [db_executor]
-GO
+Go

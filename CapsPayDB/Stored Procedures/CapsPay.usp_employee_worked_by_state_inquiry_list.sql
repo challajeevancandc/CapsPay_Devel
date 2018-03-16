@@ -1,22 +1,25 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Employee_Id INT,
-                                                                      @P_Office_Id       INT,
-                                                                      @P_Work_State      VARCHAR(5),
-                                                                      @P_All_Chk_Dates   BIT,
-                                                                      @P_Chk_Date_From   DATE,
-                                                                      @P_Chk_Date_To     DATE,
-                                                                      @P_All_Work_Dates  BIT,
-                                                                      @P_Work_Date_From  DATE,
-                                                                      @P_Work_Date_To    DATE,
-                                                                      @P_Order_By        VARCHAR(100),
-                                                                      @P_Consolidated_By VARCHAR(2),--1 Show Daily Totals, 2 Show Weekly totals
-                                                                      @P_Week_Start_Day  INT,--1 Saturday, 2 Sunday
-                                                                      @P_Pageoffset      SMALLINT,
-                                                                      @P_Pagelimit       SMALLINT
+                                                                       @P_Office_Id       INT,
+                                                                       @P_Work_State      VARCHAR(5),
+                                                                       @P_All_Chk_Dates   BIT,
+                                                                       @P_Chk_Date_From   DATE,
+                                                                       @P_Chk_Date_To     DATE,
+                                                                       @P_All_Work_Dates  BIT,
+                                                                       @P_Work_Date_From  DATE,
+                                                                       @P_Work_Date_To    DATE,
+                                                                       @P_Order_By        VARCHAR(100),
+                                                                       @P_Consolidated_By VARCHAR(2),--1 Show Daily Totals, 2 Show Weekly totals
+                                                                       @P_Week_Start_Day  INT,--1 Saturday, 2 Sunday
+                                                                       @P_Pageoffset      SMALLINT,
+                                                                       @P_Pagelimit       SMALLINT
 AS
   BEGIN
       SET Nocount ON;
@@ -356,51 +359,63 @@ AS
         workenddate,
         workstate
 
-      SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
-      SET @Sql = 'Insert Into #tmp_result Select ssn,IIF('
-                 + @P_Consolidated_By
-                 + '=1,workstartdate,startofweek) AS workstartdate,IIF('
-                 + @P_Consolidated_By
-                 +
-'=1,workenddate,endofweek) AS workenddate,Count(distinct workstartdate) as workdays,workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,max(checkNumbersAssigned),max(isAdjustment),null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, IIF('
-           + @P_Consolidated_By
-           + '=1,workstartdate,startofweek),IIF('
-           + @P_Consolidated_By
-           + '=1,workenddate,endofweek),workstate ORDER BY '
-           + @P_Order_By + ' OFFSET '
-           + CONVERT(VARCHAR, @P_Pageoffset)
-           + ' ROWS FETCH NEXT '
-           + CONVERT(VARCHAR, @P_Pagelimit)
-           + ' ROWS ONLY'
+    SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
+	SET @Sql = iif(@P_Consolidated_By = 1, 'Insert Into #tmp_result Select ssn,workstartdate,workenddate,Count(distinct workstartdate) as workdays,workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,max(checkNumbersAssigned),max(isAdjustment),null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, workstartdate,workenddate,workstate ORDER BY '
+								+ @P_Order_By + ' OFFSET '
+								+ CONVERT(VARCHAR, @P_Pageoffset)
+								+ ' ROWS FETCH NEXT '
+								+ CONVERT(VARCHAR, @P_Pagelimit)
+								+ ' ROWS ONLY', 'Insert Into #tmp_result Select ssn,
+			MIN(workstartdate) as workstartdate,
+			MAX(workenddate) as workenddate,
+			COUNT(distinct workstartdate) as workdays,
+			workstate,SUM(payunits) AS payUnits,
+			SUM(grossamount) AS grossAmount,
+			SUM(taxablegross) AS taxableGross,
+			SUM(nontaxablegross) AS nonTaxableGross,
+			MAX(checkNumbersAssigned) AS checkNumbersAssigned ,
+			MAX(isAdjustment) AS isAdjustment,
+			NULL as offsetRecordsCount, 
+			''01-details'' as detail_type
+			 From #tmp_pre_result GROUP  BY ssn, 
+	startofweek,endofweek,workstate ORDER BY '
+												+ @P_Order_By + ' OFFSET '
+												+ CONVERT(VARCHAR, @P_Pageoffset)
+												+ ' ROWS FETCH NEXT '
+												+ CONVERT(VARCHAR, @P_Pagelimit)
+												+ ' ROWS ONLY') 
 
-    PRINT @Sql
 
-    EXEC sp_executesql
-      @Sql
+      PRINT @Sql
 
-	 	 DECLARE @tot_workdays BIGINT
-	 SELECT @tot_workdays=SUM(workdays) FROM #tmp_result
+      EXEC sp_executesql
+        @Sql
 
-    INSERT INTO #tmp_result
-    SELECT '' AS ssn,
-           '' AS workStartDate,
-           '' AS workEndDate,
-           @tot_workdays AS workDays,
-           '' AS workState,
-           SUM(payunits) AS payUnits,
-           SUM(grossamount) AS grossAmount,
-           SUM(taxablegross) AS taxableGross,
-           SUM(nontaxablegross) AS nonTaxableGross,
-           0 AS checkNumbersAssigned,
-           0 AS isAdjustment,
-           iif(@P_Consolidated_By = 2, COUNT(DISTINCT startofweek), COUNT(*)) AS offsetRecordsCount,
-           '02-Totals' AS detail_type
-    FROM   #tmp_pre_result
+      DECLARE @Tot_Workdays BIGINT
 
-    SELECT *
-    FROM   #tmp_result
-    ORDER  BY
-      id
-END
+      SELECT @Tot_Workdays = SUM(workdays)
+      FROM   #tmp_result
 
-GO
+      INSERT INTO #tmp_result
+      SELECT '' AS ssn,
+             '' AS workStartDate,
+             '' AS workEndDate,
+             @Tot_Workdays AS workDays,
+             '' AS workState,
+             SUM(payunits) AS payUnits,
+             SUM(grossamount) AS grossAmount,
+             SUM(taxablegross) AS taxableGross,
+             SUM(nontaxablegross) AS nonTaxableGross,
+             0 AS checkNumbersAssigned,
+             0 AS isAdjustment,
+             iif(@P_Consolidated_By = 2, COUNT(DISTINCT startofweek), COUNT(*)) AS offsetRecordsCount,
+             '02-Totals' AS detail_type
+      FROM   #tmp_pre_result
+
+      SELECT *
+      FROM   #tmp_result
+      ORDER  BY
+        id
+  END
+
+Go 

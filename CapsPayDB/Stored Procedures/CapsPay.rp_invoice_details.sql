@@ -1,9 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+SET Ansi_nulls ON
 
-CREATE  PROCEDURE [CapsPay].[rp_invoice_details] @P_Invoice_Id   BIGINT,
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_invoice_details] @P_Invoice_Id   BIGINT,
                                                 @P_Is_Feedetail SMALLINT,
                                                 @P_Is_Bmp       SMALLINT
 AS
@@ -32,7 +32,7 @@ AS
            union_id           VARCHAR(20),
            union_name         VARCHAR(50),
            contract_type      VARCHAR(50),
-           contract_name      VARCHAR(60),
+           contract_name      VARCHAR(50),
            sort_order         BIGINT,
            pen_gross          DECIMAL(18, 2),
            billed_on          DECIMAL(18, 2),
@@ -190,7 +190,6 @@ AS
         other_pay.description,
         other.sort_order
 
-	   PRINT ''
       -- 
       --  Union Fringes
       -- 
@@ -980,4 +979,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO
+Go 

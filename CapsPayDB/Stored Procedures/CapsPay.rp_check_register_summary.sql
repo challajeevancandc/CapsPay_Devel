@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_check_register_summary] @P_Office                 TINYINT,
                                                        @P_Client_Id              VARCHAR(Max),
@@ -1117,8 +1120,4 @@ AS
         DROP TABLE #tmp_gross_lines
   END
 
-
-
-
-
-GO
+Go 

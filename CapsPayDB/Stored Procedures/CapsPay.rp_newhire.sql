@@ -1,8 +1,4 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE PROCEDURE [CapsPay].[rp_newhire] @Pstatecoderange_From VARCHAR(2),
+CREATE PROCEDURE Capspay.rp_newhire @Pstatecoderange_From VARCHAR(2),
                                     @Pstatecoderange_To   VARCHAR(2),
                                     @Pemployeetype_From   VARCHAR(5),
                                     @Pemployeetype_To     VARCHAR(5),
@@ -316,4 +312,3 @@ AS
         DROP TABLE #treport
   ----------------------------------------------------------------------------------------------------
   END 
-GO

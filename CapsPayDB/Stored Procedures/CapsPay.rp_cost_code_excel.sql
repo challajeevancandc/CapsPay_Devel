@@ -1,6 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
+SET Quoted_identifier ON
+Go
+
+SET Ansi_nulls ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_excel] @pOffice            VARCHAR(50),
@@ -489,6 +490,4 @@ AS
         DROP TABLE #tmp_cpjn_id
   END
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_excel] TO [db_executor]
-GO
+Go

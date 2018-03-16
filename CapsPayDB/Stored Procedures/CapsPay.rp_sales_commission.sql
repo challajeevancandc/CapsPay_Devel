@@ -1,8 +1,4 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE  PROCEDURE [CapsPay].[rp_sales_commission] @Pcorp             VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_sales_commission] @Pcorp             VARCHAR(50),
                                                 @Pproductline_From VARCHAR(50),
                                                 @Pproductline_To   VARCHAR(50),
                                                 @Psalesperson_From VARCHAR(50),
@@ -783,7 +779,7 @@ AS
       SELECT eor_corp_name,
              grpby,
              ccustno,
-             REPLACE(ccompany, 'Ã†', '`') AS ccompany,
+             REPLACE(ccompany, 'Æ', '`') AS ccompany,
              cslpnno,
              cprodline,
              format(first_invoice, 'MM/dd/yyyy') AS first_invoice,
@@ -827,4 +823,3 @@ AS
         DROP TABLE #tresult
   ----------------------------------------------------------------------------------------------------
   END 
-GO

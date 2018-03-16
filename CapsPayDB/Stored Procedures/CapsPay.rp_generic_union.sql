@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
                                               @P_Client_Id           VARCHAR(Max),
                                               @P_Project_Id          VARCHAR(Max),
@@ -3005,6 +3001,3 @@ SELECT     CASE @P_Aggregate_By
       IF OBJECT_ID('tempdb..#generic_union_keys_patch') IS NOT NULL
         DROP TABLE #generic_union_keys_patch
   END 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_generic_union] TO [db_executor]
-GO

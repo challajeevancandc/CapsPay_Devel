@@ -25,12 +25,9 @@ AS
           --
           IF @P_Pay_Date IS NOT NULL
              AND @P_Pay_Date > @V_Pay_Date
-             -- AND (DATEDIFF(Day, @P_Pay_Date, GETDATE()) < 8)
+             AND (DATEDIFF(Day, @P_Pay_Date, GETDATE()) < 8)
              AND (MONTH(@P_Pay_Date) = MONTH(GETDATE()))
             SET @V_Pay_Date = @P_Pay_Date
-
-	     IF DATEDIFF(Day, @P_Pay_Date, GETDATE()) < 1
-		  SET @V_Pay_Date = format(GETDATE(), 'yyyy-MM-dd')
 
           --
           UPDATE Capspay.Ps_Pay_Sheet
@@ -85,9 +82,5 @@ AS
           THROW;
       END Catch
   END
-
-
-
-
 
 GO

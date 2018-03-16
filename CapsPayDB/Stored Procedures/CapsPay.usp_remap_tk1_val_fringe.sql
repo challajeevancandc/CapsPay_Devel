@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
+SET Quoted_identifier ON;
+
+Go
+
+SET Ansi_nulls ON;
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_remap_tk1_val_fringe] @P_Invoice_Group_Id BIGINT,
@@ -286,4 +289,4 @@ AS
       END Catch;
   END;
 
-GO
+Go 

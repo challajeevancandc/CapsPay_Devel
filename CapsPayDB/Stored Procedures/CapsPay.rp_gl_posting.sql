@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON;
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_gl_posting] @Pclient_From       VARCHAR(50),
+SET ANSI_NULLS ON;
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_gl_posting] @Pclient_From       VARCHAR(50),
                                            @Pclient_To         VARCHAR(50),
                                            @Pinvoicegroup_From VARCHAR(50),
                                            @Pinvoicegroup_To   VARCHAR(50),
@@ -1144,4 +1147,3 @@ AS
         DROP TABLE #tmp_result;
   ----------------------------------------------------------------------------------------------------
   END; 
-GO

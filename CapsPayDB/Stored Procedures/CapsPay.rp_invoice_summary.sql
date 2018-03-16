@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_invoice_summary] @P_Office                TINYINT,
                                                 @P_Client_Id             VARCHAR(Max),
                                                 @P_Project_Id            VARCHAR(Max),
@@ -834,5 +830,3 @@ AS
         invoice_num
   END
 
-
-GO

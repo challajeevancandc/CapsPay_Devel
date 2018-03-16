@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE  PROCEDURE [CapsPay].[usp_get_security_user_list] (@P_Is_Show_Client_User BIT,
+CREATE PROCEDURE [CapsPay].[usp_get_security_user_list] (@P_Is_Show_Client_User BIT,
                                                          @P_Filter              VARCHAR(250),
                                                          @P_Order_By            VARCHAR(100),
                                                          @P_Offset              INT,

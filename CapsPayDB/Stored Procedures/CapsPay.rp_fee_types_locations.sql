@@ -1,9 +1,12 @@
 SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE   PROCEDURE [CapsPay].[rp_fee_types_locations] @pFeeType VARCHAR(50)
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_fee_types_locations] @pFeeType VARCHAR(50)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -57,4 +60,4 @@ AS
         DROP TABLE #tmp_tresult
   END
 
-GO
+GO 

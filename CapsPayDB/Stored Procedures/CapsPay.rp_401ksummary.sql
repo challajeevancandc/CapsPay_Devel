@@ -829,8 +829,4 @@ AS
         DROP TABLE #tbltxsum
   END
 
-
-
-
-
 GO

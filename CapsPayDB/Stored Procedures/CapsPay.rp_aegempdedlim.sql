@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER OFF;
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_aegempdedlim] @pClient_from      VARCHAR(50),
+SET ANSI_NULLS ON;
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_aegempdedlim] @pClient_from      VARCHAR(50),
                                              @pClient_to        VARCHAR(50),
                                              @pInvoice_from     VARCHAR(50),
                                              @pInvoice_to       VARCHAR(50),
@@ -663,4 +666,3 @@ AS
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpKeys;
   END; 
-GO

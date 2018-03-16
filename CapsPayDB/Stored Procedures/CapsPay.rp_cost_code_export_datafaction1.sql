@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_datafaction1] @P_Invoice_From BIGINT,
                                                              @P_Invoice_To   BIGINT,
                                                              @P_Rptfmt       VARCHAR(50),
@@ -306,4 +302,3 @@ AS
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
   END 
-GO

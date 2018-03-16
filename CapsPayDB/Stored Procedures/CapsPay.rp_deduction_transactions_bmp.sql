@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_bmp] @P_Office_Id                 TINYINT,
                                                           @P_Client_Id                 VARCHAR(Max),
                                                           @P_Project_Id                VARCHAR(Max),
@@ -1147,4 +1143,4 @@ AS
         DROP TABLE #stt_garnishments
   END
 
-GO
+Go 

@@ -51,8 +51,4 @@ AS
       SELECT msg
       FROM   #tmp_results
   END
-
-
-
-
 GO

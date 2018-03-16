@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER OFF
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_expense] @pClient_from      VARCHAR(50),
@@ -304,4 +307,4 @@ AS
         DROP TABLE #tmpKeys
   END
 
-GO
+GO 

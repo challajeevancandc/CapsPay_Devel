@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier OFF
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_production_tax_credit] @P_Work_State            VARCHAR(Max),
                                                       @P_Res_State             VARCHAR(Max),
@@ -1371,4 +1374,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go 

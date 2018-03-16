@@ -25,8 +25,4 @@ AS
       LEFT JOIN Capspay.Pr_Tax_Type pt1 ON pt1.tax_type_id = ptl.city_tax_type_id;
   END
 
-
-
-
-
 GO

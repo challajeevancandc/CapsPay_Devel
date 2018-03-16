@@ -60,8 +60,4 @@ AS
         WHERE   tce.timecard_header_id = @P_Timecard_Header_Id
                 AND tce.is_deleted = 0;
     END;
-
-
-
-
 GO

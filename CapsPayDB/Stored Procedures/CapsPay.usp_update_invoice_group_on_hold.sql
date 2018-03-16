@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON;
+
 GO
-SET ANSI_NULLS ON
+
+SET QUOTED_IDENTIFIER ON;
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_update_invoice_group_on_hold]
@@ -75,4 +78,3 @@ AS
                                                     AND Terms.is_deleted = 0
         WHERE   ig.invoice_group_id IN ( SELECT * FROM #tmp_invg_id ); 
     END; 
-GO

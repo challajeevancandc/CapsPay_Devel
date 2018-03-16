@@ -1,9 +1,12 @@
 SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_wc_groups] @P_Wc_Group_Ids VARCHAR(MAX),
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_wc_groups] @P_Wc_Group_Ids VARCHAR(MAX),
                                           @P_Print_Params BIT,
                                           @P_Eor_Id       SMALLINT,
                                           @P_User_Id      INT
@@ -117,4 +120,4 @@ AS
         DROP TABLE #tmp_tresult
   END
 
-GO
+GO 

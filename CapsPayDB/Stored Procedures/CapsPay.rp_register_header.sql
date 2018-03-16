@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_register_header] @P_Office             VARCHAR(45),
+CREATE PROCEDURE [CapsPay].[rp_register_header] @P_Office             VARCHAR(45),
                                                 @P_Client_From        VARCHAR(50),
                                                 @P_Client_To          VARCHAR(50),
                                                 @P_Project_From       VARCHAR(45),

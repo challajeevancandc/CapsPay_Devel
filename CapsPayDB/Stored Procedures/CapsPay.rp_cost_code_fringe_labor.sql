@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe_labor] @P_Office                VARCHAR(Max),
                                                        @P_Client_Id             VARCHAR(Max),
@@ -495,4 +498,3 @@ AS
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
   END 
-GO

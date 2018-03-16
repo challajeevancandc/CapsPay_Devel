@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
+GO
+
+SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjustment_credit_debit_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
@@ -2298,4 +2301,3 @@ AS
                                                           AND tch.is_deleted = 0
       WHERE  tch.batch_id = @P_Cred_Debt_Batch_Id
   END 
-GO

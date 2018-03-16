@@ -1,9 +1,9 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_insurance_work_dates] @P_Client_Ids            VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[rp_insurance_work_dates] @P_Client_Ids            VARCHAR(MAX),
                                                      @P_Project_Ids           VARCHAR(MAX),
                                                      @P_Invoice_Group_Id_From BIGINT,
                                                      @P_Invoice_Group_Id_To   BIGINT,
@@ -718,4 +718,4 @@ AS
       DROP TABLE #tmp_client_id;
 
 ----------------------------------------------------------------------------------------------------
-GO
+GO 

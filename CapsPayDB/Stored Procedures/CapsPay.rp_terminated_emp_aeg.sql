@@ -1,9 +1,12 @@
 SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE   PROCEDURE [CapsPay].[rp_terminated_emp_aeg] @P_Client_Ids     VARCHAR(MAX),
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_terminated_emp_aeg] @P_Client_Ids     VARCHAR(MAX),
                                            @P_Term_Date_From VARCHAR(50),
                                            @P_Term_Date_To   VARCHAR(50),
                                            @P_Sort_By        VARCHAR(50),
@@ -268,4 +271,4 @@ AS
         DROP TABLE #tmp_tfinal
   END
 
-GO
+GO 

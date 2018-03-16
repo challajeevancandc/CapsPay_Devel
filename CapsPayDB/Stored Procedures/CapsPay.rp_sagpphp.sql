@@ -1,8 +1,4 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE  PROCEDURE [CapsPay].[rp_sagpphp] @Poffice                  TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_sagpphp] @Poffice                  TINYINT,
                                        @P_Client_Id              VARCHAR(Max),
                                        @P_Union_Local_Id         VARCHAR(Max),
                                        @P_Contract_Id            VARCHAR(Max),
@@ -462,7 +458,3 @@ AS
         DROP TABLE #tmpexport
   ----------------------------------------------------------------------------------------------------
   END 
-
-
-
-GO

@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_revenue] @Pcorp             VARCHAR(50),
                                     @Pclient_From      VARCHAR(50),
@@ -748,4 +751,3 @@ UNION ALL
         DROP TABLE #tmpinv
   ----------------------------------------------------------------------------------------------------
   END
-GO

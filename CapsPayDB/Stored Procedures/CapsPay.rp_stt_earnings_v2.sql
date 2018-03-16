@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_stt_earnings_v2] @P_Eor_Id                   TINYINT,
                                                 @P_Invoice_Group_Id_From    INT,
                                                 @P_Invoice_Group_Id_To      INT,
@@ -1678,4 +1674,4 @@ AS
       END CATCH
   END
 
-GO
+GO 

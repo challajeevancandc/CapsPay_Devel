@@ -160,7 +160,7 @@ AS
                         SELECT 4 AS sortOrder ,
                                '--------------- TOTAL GROSS PAY ---------------' AS keyField ,
                                SUM(valueField) AS valueField,
-						 NULL AS Account
+							   NULL AS Account
                         FROM   (   SELECT tcg.G_Gross AS valueField
                                    FROM   CapsPay.Tc_Timecard_Gross tcg
                                    WHERE  tcg.Is_Deleted = 0

@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE  Procedure [CapsPay].[rp_stt_deductions_v2] @ideor TINYINT,
+CREATE Procedure [CapsPay].[rp_stt_deductions_v2] @ideor TINYINT,
 	@P_Invoice_Group_Id_From BIGINT,
 	@P_Invoice_Group_Id_To BIGINT,
 	@P_Invoice_Id_From BIGINT,
@@ -346,4 +346,3 @@ END
 
 
 
-GO

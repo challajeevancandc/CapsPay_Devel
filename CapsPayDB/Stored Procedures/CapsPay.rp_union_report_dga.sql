@@ -1,6 +1,6 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_union_report_dga](@P_Office_Id             VARCHAR(50),
@@ -1790,4 +1790,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+GO 

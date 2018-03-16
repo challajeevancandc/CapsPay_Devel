@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER OFF
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_tax_breakage_analysis] @pCorp              VARCHAR(50),
@@ -799,4 +802,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+GO 

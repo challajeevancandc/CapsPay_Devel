@@ -1,9 +1,12 @@
 SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_empyepay] @pStateCode_from  VARCHAR(50),
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_empyepay] @pStateCode_from  VARCHAR(50),
                                          @pStateCode_to    VARCHAR(50),
                                          @pWCType_from     VARCHAR(50),
                                          @pWCType_to       VARCHAR(50),-- dummy
@@ -705,4 +708,23 @@ AS
         DROP TABLE #tmp_gross_lines
   END
 
-GO
+GO 
+/*CapsPay.rp_empyepay
+    NULL, -- pStateCode_from = '', -- varchar(50)
+    NULL, -- pStateCode_to = '', -- varchar(50)
+    NULL, -- pWCType_from = '', -- varchar(50)
+    NULL, -- pWCType_to = '', -- varchar(50)
+    '017720479', -- pSSN_from = '', -- varchar(50)
+    '017720479', -- pSSN_to = '', -- varchar(50)
+    NULL, -- pLastName_from = '', -- varchar(50)
+    NULL, -- pLastName_to = '', -- varchar(50)
+    NULL, -- pPayPeriod_from = '', -- varchar(50)
+    NULL, -- pPayPeriod_to = '', -- varchar(50)
+    NULL, -- pWorkPeriod_from = '', -- varchar(50)
+    NULL, -- pWorkPeriod_to = '', -- varchar(50)
+    NULL, -- pStatus = '', -- varchar(2)
+    'Yes', -- pRadioButton = '', -- varchar(3)
+    'Employee #', -- pSortBy = '', -- varchar(50)
+    1, -- peor = 0, -- bigint
+    6737, -- pUserId = 0, -- bigint
+    1 -- pPrintParams = 0 -- smallint*/

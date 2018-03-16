@@ -228,8 +228,4 @@ AS
         DROP TABLE #tmp_results;
   END
 
-
-
-
-
 GO

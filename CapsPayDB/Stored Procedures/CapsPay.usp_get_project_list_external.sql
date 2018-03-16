@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_project_list_external] (@P_Client_Id    INT,
@@ -577,4 +577,3 @@ SELECT DISTINCT projectLocationId1
         DROP TABLE #tmp_results;
   END;
 
-GO

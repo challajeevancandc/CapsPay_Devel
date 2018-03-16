@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_telemax3] @P_Invoice_Number_From VARCHAR(50),
                                                          @P_Invoice_Number_To   VARCHAR(50),
@@ -926,6 +929,4 @@ END
 
 GRANT EXECUTE ON [CapsPay].[rp_cost_code_export_telemax3] TO [db_executor]
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_telemax3] TO [db_executor]
-GO
+Go 

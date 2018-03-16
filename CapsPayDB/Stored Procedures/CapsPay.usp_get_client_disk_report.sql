@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_client_disk_report] @P_Invoice_Num BIGINT,
                                                         @P_Eor_Id      TINYINT
@@ -68,8 +71,4 @@ AS
                 AND rpt.report_code = @V_Sql
   END
 
-
-
-
-
-GO
+Go 

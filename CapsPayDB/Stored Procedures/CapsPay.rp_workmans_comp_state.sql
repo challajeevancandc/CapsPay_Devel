@@ -21,27 +21,35 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAYROLL
-      --
-      -- Description: Returns cost codes
-      --
-      -- Params:     
-      --
-      --	Test
       /*
-      rp_workmans_comp_state
-      NULL, --  pWorkState VARCHAR(50),
-      NULL, --  pRadioButton VARCHAR(50),
-      NULL, --  pClient_from VARCHAR(50),
-      NULL, --  pClient_to VARCHAR(50),
-      NULL, --  pProject_from VARCHAR(50),
-      NULL, --  pProject_to VARCHAR(50),
-      '2014-01-01', --  pCheckDate_from VARCHAR(50),
-      '2014-01-02', --  pCheckDate_to VARCHAR(50),
-      1, --  pPrintParams VARCHAR(1),
-      1, --  peor VARCHAR(50),
-      6737 --  pUserId VARCHAR(50) 
+
+DECLARE @RC int
+DECLARE @pWorkState varchar(50) = 'WA'
+DECLARE @pRadioButton varchar(50)
+DECLARE @pClient_from varchar(50)
+DECLARE @pClient_to varchar(50)
+DECLARE @pProject_from varchar(50)
+DECLARE @pProject_to varchar(50)
+DECLARE @pCheckDate_from varchar(50) = '2016-07-01'
+DECLARE @pCheckDate_to varchar(50) = '2016-09-30'
+DECLARE @pPrintParams varchar(1) = '1'
+DECLARE @peor varchar(50) = '1'
+DECLARE @pUserId varchar(50) = '707'
+
+EXECUTE @RC = [CapsPay].[rp_workmans_comp_state] 
+   @pWorkState
+  ,@pRadioButton
+  ,@pClient_from
+  ,@pClient_to
+  ,@pProject_from
+  ,@pProject_to
+  ,@pCheckDate_from
+  ,@pCheckDate_to
+  ,@pPrintParams
+  ,@peor
+  ,@pUserId
+GO
+
       */
       DECLARE @SWGV_reportTitle VARCHAR(100)
       DECLARE @SWGV_pResState VARCHAR(50)
@@ -207,7 +215,7 @@ AS
     @pPrintParams,	
     @peor,	
     @pUserId	
-
+	
       INSERT INTO #tResult
                   (cstate,
                    cstatename,
@@ -276,4 +284,3 @@ AS
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tResult
   END 
-GO

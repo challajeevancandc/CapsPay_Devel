@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export] @P_Invoice_Group_Id_From BIGINT,
@@ -2864,4 +2867,4 @@ AS
              AND work_date IS NOT NULL
   END
 
-GO
+GO 

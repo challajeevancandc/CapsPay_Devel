@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
 
-CREATE  PROCEDURE [CapsPay].[rp_audit] @pCorp             VARCHAR(50),
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_audit] @pCorp             VARCHAR(50),
                                      @pClient_from      VARCHAR(50),
                                      @pClient_to        VARCHAR(50),
                                      @pProject_from     VARCHAR(50),
@@ -618,4 +621,4 @@ AS
         DROP TABLE #treport
   END
 
-GO
+Go 

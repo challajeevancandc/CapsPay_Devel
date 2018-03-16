@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
                                                        @P_Project_Id             VARCHAR(Max),
@@ -168,7 +171,7 @@ AS
                  CAST(NULL AS CHAR(128)) AS contract_name,
                  CAST(NULL AS CHAR(50)) AS wcomp_type_code,
                  --    dedType.sort_order,
-			  COALESCE(dedType.deduction_type_id, NULL)  AS sort_order,
+                 dedType.deduction_type_id AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  CAST(0.0000 AS DECIMAL(20, 6)) AS calc_rate,
                  CAST(NULL AS CHAR(50)) AS rate_type,
@@ -186,7 +189,6 @@ AS
         billing.work_state,
         dedType.deduction_type_id
 
-	  
       --  Union Fringes
       INSERT #bea2tx
              (category,
@@ -247,7 +249,7 @@ AS
         billing.calc_by,
         billing.fringe_rate,
         billing.calc_by
-	    PRINT '01'
+
       --  Taxes
       INSERT #bea2tx
              (category,
@@ -502,4 +504,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go 

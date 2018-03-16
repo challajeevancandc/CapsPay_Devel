@@ -1,8 +1,4 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE PROCEDURE [CapsPay].[rp_recoup] @P_Client_Id    VARCHAR(MAX),
+CREATE PROCEDURE [Capspay].[rp_recoup] @P_Client_Id    VARCHAR(MAX),
                                        @P_Invoice_Num_From   VARCHAR(50),-- Recoup Invoice --
                                        @P_Invoice_Num_To     VARCHAR(50),
                                        @P_Invoice1_Num_From  VARCHAR(50),-- Credit Invoice --
@@ -590,4 +586,3 @@ AS
         DROP TABLE #tmpresult
   ----------------------------------------------------------------------------------------------------
   END 
-GO

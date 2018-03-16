@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_bmp] @P_Office                TINYINT,
@@ -843,4 +843,3 @@ AS
         DROP TABLE #tmptotals;
   ----------------------------------------------------------------------------------------------------        
   END
-GO

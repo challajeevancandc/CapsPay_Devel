@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_stt_earnings_ftv_cpas] @P_Eor_Id                    INT,
+CREATE PROCEDURE [CapsPay].[rp_stt_earnings_ftv_cpas] @P_Eor_Id                    INT,
                                                   @P_Invoice_Group_Id_From     BIGINT,
                                                   @P_Invoice_Group_Id_To       BIGINT,
                                                   @P_Invoice_Id_From           BIGINT,

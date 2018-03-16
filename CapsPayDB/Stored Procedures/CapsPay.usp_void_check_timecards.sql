@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_void_check_timecards] (@P_Void_Batch_Id              BIGINT,
@@ -1182,4 +1185,4 @@ AS
       WHERE  tch.batch_id = @P_Void_Batch_Id
   END
 
-GO
+GO 

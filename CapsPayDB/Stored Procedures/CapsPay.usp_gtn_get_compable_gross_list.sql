@@ -1,6 +1,6 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_compable_gross_list] @P_Invoice_Group_Id BIGINT
@@ -944,4 +944,4 @@ AS
       END CATCH
   END
 
-GO
+GO 

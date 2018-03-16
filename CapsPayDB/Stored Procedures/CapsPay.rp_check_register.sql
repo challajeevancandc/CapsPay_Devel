@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_check_register] @P_Office                TINYINT,
                                                @P_Client_Id             VARCHAR(Max),
                                                @P_Project_Id            VARCHAR(Max),
@@ -1373,7 +1369,7 @@ AS
 
             SET @V_Date_Diff= DATEDIFF(Day, @V_Min_Work_Date, @V_Max_Work_Date)
 
-            WHILE @I <= @V_Date_Diff
+           /* WHILE @I <= @V_Date_Diff
               BEGIN
                   INSERT INTO #generic_dates_stuff
                   SELECT DISTINCT
@@ -1386,7 +1382,19 @@ AS
                   WHERE  rownum = @J
 
                   SET @I=@I + 1
-              END
+              END*/
+		    INSERT  INTO #generic_dates_stuff
+                SELECT     DISTINCT
+                        work_date.pay_sheet_id,
+                        tcd.g_date,
+                        DATENAME(DAY, tcd.g_date) AS dt,
+                        MONTH(tcd.g_date) AS dm,
+                        YEAR(tcd.g_date) AS dy
+                FROM    #tmp_pay_sheet_emp_work_dates work_date
+                        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = work_date.pay_sheet_id
+                                                              AND tch.is_deleted = 0
+                        INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                              AND tcd.is_deleted = 0 
 
             SET @I=0
             SET @J=@J + 1
@@ -1891,8 +1899,4 @@ AS
         DROP TABLE #tmp_ps_work_dates
   END;
 
-
-
-
-
-GO
+Go 

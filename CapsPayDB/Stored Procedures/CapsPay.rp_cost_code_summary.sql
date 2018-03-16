@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_summary] @P_Office             VARCHAR(50),
                                                   @P_Client_Id          VARCHAR(Max),
                                                   @P_Project_Id         VARCHAR(Max),
@@ -2209,4 +2205,4 @@ AS
         DROP TABLE #tmp_cc
   END
 
-GO
+Go 
