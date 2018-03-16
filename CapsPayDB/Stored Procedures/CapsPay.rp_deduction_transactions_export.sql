@@ -1,4 +1,4 @@
-ALTER PROCEDURE [CapsPay].[rp_deduction_transactions_export] @P_Office_Id                  VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_export] @P_Office_Id                  VARCHAR(50),
                                                          @P_Project_Id            VARCHAR(50),
                                                          @P_Invoice_Group_Id_From       VARCHAR(50),
                                                          @P_Invoice_Group_Id_To         VARCHAR(50),
