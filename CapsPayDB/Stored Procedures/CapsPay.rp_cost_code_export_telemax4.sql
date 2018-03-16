@@ -727,7 +727,7 @@ AS
   [CapsPay].rpad(isnull(#tresultfinal.tk3_val, ''), 20, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM(
   [CapsPay].rpad(isnull(#tresultfinal.tk4_val, ''), 20, ' ')),
   @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM(RTRIM([CapsPay].rpad(isnull('US', ''), 6, ' '))), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
-  RTRIM(  [CapsPay].rpad(isnull(#tresultfinal.tk2_val, ''), 20, ' ')), @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, concat('', RTRIM([CapsPay].rpad(isnull(#tresultfinal.check_number, ''), 10, ' '))),
+  @Str_Field_Delimiter_Fbeginend,RTRIM(  [CapsPay].rpad(isnull(#tresultfinal.tk2_val, ''), 20, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, concat('', RTRIM([CapsPay].rpad(isnull(#tresultfinal.check_number, ''), 10, ' '))),
   @Str_Field_Delimiter_Fbeginend
   , @Field_Delimiter, [CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresultfinal.net_pay, 0)), 15, ' '), @Field_Delimiter,
   [CapsPay].rpad(isnull(CASE #tresultfinal.has_direct_deposit
@@ -800,10 +800,10 @@ AS
              , @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, RTRIM([CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresult.record_number, 0)), 45, ' ')), @Field_Delimiter, RTRIM(
              [CapsPay].rpad(isnull('0', ''), 45, ' ')), @Field_Delimiter, RTRIM([CapsPay].rpad(isnull('0', ''), 45, ' ')), @Field_Delimiter, [CapsPay].rpad(isnull(' ', ''), 5, ' '), @Field_Delimiter,
              @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(isnull(#tresult.pono, ''), 20, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM(
-             [CapsPay].rpad(isnull(#tresult.tk2_val, ''), 20, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM(
-             [CapsPay].rpad(isnull(#tresult.tk3_val, ''), 20, ' ')),
+             [CapsPay].rpad(isnull(#tresult.tk3_val, ''), 20, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM(
+             [CapsPay].rpad(isnull(#tresult.tk4_val, ''), 20, ' ')),
              @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(isnull('US', ''), 6, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
-             RTRIM(  [CapsPay].rpad(isnull(#tresult.tk2_val, ''), 20, ' ')), @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, concat('', RTRIM([CapsPay].rpad(isnull(#tresult.check_number, ''), 10, ' '))),
+			 @Str_Field_Delimiter_Fbeginend, RTRIM(  [CapsPay].rpad(isnull(#tresult.tk2_val, ''), 20, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, concat('', RTRIM([CapsPay].rpad(isnull(#tresult.check_number, ''), 10, ' '))),
              @Str_Field_Delimiter_Fbeginend
              ,
              @Field_Delimiter, [CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresult.net_pay, 0)), 15, ' '), @Field_Delimiter,
@@ -864,8 +864,8 @@ END, @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeg
 @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, '0', @Field_Delimiter, '0', @Field_Delimiter, '0', @Field_Delimiter, ' ',
 @Field_Delimiter,
 @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
-@Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'US', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, ' ',
-@Field_Delimiter,
+@Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'US', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+@Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
 @Str_Field_Delimiter_Fbeginend, '0', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, '0', @Field_Delimiter, 'FALSE', @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, ' ',
 @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, '0', @Field_Delimiter, ' ', @Field_Delimiter, '0', @Field_Delimiter, ' ', @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '',
 @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '',
