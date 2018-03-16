@@ -20,4 +20,5 @@ public interface InvoiceService {
 	
 	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser) throws Exception;
 	
+	public String checkACHDebitToConfirmOrNot(String invoiceGroups) throws Exception;
 }

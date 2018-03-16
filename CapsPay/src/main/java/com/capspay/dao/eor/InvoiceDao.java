@@ -35,4 +35,5 @@ public interface InvoiceDao {
 	
 	public Integer checkSentToGLOrNot(Long invoiceGroupId);
 
+	public String checkACHDebitToConfirmOrNot(String invoiceGroups);
 }

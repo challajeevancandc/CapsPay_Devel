@@ -113,7 +113,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnPrintReports').enable();
 				me.lookupReference('btnExportReports').enable();
 				me.lookupReference('btnNotes').disable();
-				// me.lookupReference('holdFromGLBtn').disable();
 				me.lookupReference('btnShowErrorWarnings').disable();
 				me.lookupReference('achDebitBtn').disable();
 				me.lookupReference('achDebitApprovedBtn').disable();
@@ -129,7 +128,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 				}
 			}
-
 		}
 	},
 
@@ -244,12 +242,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			// disable the buttons
 			me.enableDisablebuttons(null);
 		});
-
 	},
 
 	populateCheckPrinter : function() {
 		var me = this;
-		// var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var checkPrinterStore = me.getStore('checkPrinterList');
 		checkPrinterStore.getProxy().setExtraParams({
 			'officeId' : officeId,
@@ -260,7 +256,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	populateReportPrinter : function() {
 		var me = this;
-		// var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var reportPrinterStore = me.getStore('reportPrinterList');
 		reportPrinterStore.getProxy().setExtraParams({
 			'officeId' : officeId,
@@ -268,6 +263,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		});
 		reportPrinterStore.load();
 	},
+	
 	populateBankAccount : function() {
 		var me = this;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -278,9 +274,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		bankAccountStore.load();
 	},
 
-	/*
-	 * onInvoiceGroupSelection : function(selModel, selected, eOpts) { var me = this; // to enable buttons on record selection me.enableDisablebuttons(selected); },
-	 */
 	enableDisablebuttons : function(selected) {
 		var me = this;
 		var isRemapFringeAuth = Permission.isUserAuthorized("RemapFringes", null);
@@ -319,20 +312,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('approvedDate').hide();
 		}
 	},
+	
 	onInvoiceOfficeSelect : function(combo, record, eOpts) {
 		// write code here on office selection
 		var me = this;
 		me.lookupReference('officeNameColumn').show();
-		//this.fetchInvoiceList();
-	},
-	/*onInvoiceActiveSelect : function(field, newValue, oldValue, eOpts) {
-		// Write code here on Active select
-		this.fetchInvoiceList();
-	},*/
-	/*onInvoiceAllUsersSelect : function(field, newValue, oldValue, eOpts) {
-		// write code here on all user check box select
-		this.fetchInvoiceList();
-	},*/
+	},	
+	
 	onInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
@@ -342,7 +328,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			me.lookupReference('clientNameColumn').hide();
 		}
-		//me.fetchInvoiceList();
 	},
 	onInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
@@ -352,7 +337,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			me.lookupReference('projectNameColumn').hide();
 		}
-		//me.fetchInvoiceList();
 	},
 	onClearBtnClick : function(btn) {
 		var me = this;
@@ -415,8 +399,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -446,14 +428,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		// pass parent controller to pop up window
 		achDebitNoteController.parentViewController = me;
 	},
-	/*
-	 * onUnFinalizeBtnClick : function(btn){ // write unfinalize code here var me = this; var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data; if (selectedRecord.isChecksPrinted > 0) { Helper.showConfirmation('WARNING: Checks have been printed
-	 * for Invoice Group ' +selectedRecord.invoiceGroupId+ ' Are you sure you want to unfinalize this invoice group'+' ?', 'Confirm', me.unFinalizeInvoice(me)); } else{ me.unFinalizeInvoice(me); } if (selectedRecord.isSentToAccounting > 0) { Helper.showMessage('Invoice Group
-	 * '+selectedRecord.invoiceGroupId+' has been sent to accounting and cannot be unfinalized.'); me.unFinalizeInvoice; } else { return; } },
-	 */
+	
 	onUnFinalizeBtnClick : function(btn) {
 		var me = this;
-		// var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var unfinalizeInvoiceList = [];
 		for (var i = 0; i < selectedRecord.length; i++ ) {
@@ -483,27 +460,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 		});
-		/*
-		 * if (selectedRecord.invoiceGroupId != null) { if (selectedRecord.errors > 0) { Helper.showMessage('', 'Invoice Group status is Errored, UnFinalize request rejected'); } else if (selectedRecord.warnings > 0) { Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to
-		 * unFinalize ' + selectedRecord.invoiceGroupId + ' ?', 'Confirm', me.unFinalizeInvoice); Ext.Msg.show({ title : 'Confirm', msg : 'Invoice Group has Warnings - Are you sure you want to unFinalize ' + selectedRecord.invoiceGroupId + ' ?', buttons : Ext.Msg.YESNO, icon : Ext.Msg.QUESTION, fn :
-		 * function(btn) { if (btn === 'yes') { Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in PreInvoicing.'); me.unFinalizeInvoice(me); me.enableDisablebuttons(null); }
-		 * else { return; } } }); } else if (selectedRecord.isChecksPrinted > 0) { Helper.showConfirmation('WARNING: Checks have been printed for Invoice Group ' + selectedRecord.invoiceGroupId + ' Are you sure you want to unfinalize this invoice group' + ' ?', 'Confirm', me.unFinalizeInvoice);
-		 * Ext.Msg.show({ title : 'Confirm', msg : 'WARNING: Checks have been printed for Invoice Group ' + selectedRecord.invoiceGroupId + ' Are you sure you want to unfinalize this invoice group' + ' ?', buttons : Ext.Msg.YESNO, icon : Ext.Msg.QUESTION, fn : function(btn) { if (btn === 'yes') {
-		 * me.unFinalizeInvoice(me); me.enableDisablebuttons(null); } else { return; } } }); } else { Helper.showConfirmation('Are you sure you want to unFinalize Invoice Group ' + selectedRecord.invoiceGroupId + ' ?', 'Confirm', me.unFinalizeInvoice); Ext.Msg.show({ title : 'Confirm', msg : 'Are
-		 * you sure you want to unFinalize Invoice Group ' + selectedRecord.invoiceGroupId + ' ?', buttons : Ext.Msg.YESNO, icon : Ext.Msg.QUESTION, fn : function(btn) { if (btn === 'yes') { Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for
-		 * unFinalization. When the process is completed the Invoice Group will appear in Invoicing.'); me.unFinalizeInvoice(me); me.enableDisablebuttons(null); } else { return; } } }); } }
-		 */
 	},
 	unFinalizeInvoice : function(unfinalizeInvoiceList) {
 		var me = this;
-		// var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		// if (selectedRecord.invoiceGroupId != null) {
-		// var paramsObject = {
-		// isExecutivePay : selectedRecord.isExecutivePay,
-		// userId : Helper.getLoginUserId(),
-		// procedureReturnCode : 0,
-		// invoiceGroupId : selectedRecord.invoiceGroupId
-		// };
 		// update the due date
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
@@ -566,8 +525,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -640,7 +597,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onAdjustTaxesBtnClick : function(btn) {
 		var me = this;
 		// write Adjust tax code here
-
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		var eorTaxesTab = Ext.ComponentQuery.query('main-eor-invoice-adjusttaxes-eortaxes', tabPanel)[0];
 		if (eorTaxesTab != undefined) {
@@ -660,7 +616,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			'invoiceGroupId' : selectedRecord.invoiceGroupId
 		});
 		eorTaxesStore.load();
-
 	},
 
 	onAdjustBillingBtnClick : function(btn) {
@@ -686,10 +641,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			'invoiceGroupId' : selectedRecord.invoiceGroupId
 		});
 		adjustBillingTypeStore.load();
-		// employeeInquiryViewController.loadEorEmployeeList();
-		/*
-		 * // Open Billing AdjustMent var me = this; Helper.showScreen("AdjustBilling", "AdjustBilling", '', 'main-eor-invoice-adjustBilling', me, '');
-		 */
 	},
 
 	onPrintChecksBtnClick : function(btn) {
@@ -775,8 +726,49 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				return;
 			}
 		}
+		//check whether ACH Debit is confirmed for ACH invoice or not
+		var countInvoiceGroupsInSet = 0;
+		var invoiceGroups = '';
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + selectedRecord[i].get('invoiceGroupId');
+			countInvoiceGroupsInSet++;
+		}
+		var paramsObject = {
+			invoiceGroupIds : invoiceGroups
+		};
+		Ext.Ajax.request({
+			url : 'invoiceController/checkACHDebitToConfirmOrNot',
+			timeout : 6000000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = response.responseText;
+					if (result == 'OKAY TO PRINT CHECKS' && result != null) {
+						me.performPrintCheck(reprintChecks, printJobs, selectedRecord);
+					} else {
+						Helper.showMessage('Information', result, null, Ext.MessageBox.INFO);
+						return false;
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	
+	performPrintCheck : function(reprintChecks, printJobs, selectedRecord) {
+		var me = this;
 		if (reprintChecks) { // only one IG if reprinting checks
-			// me.lookupReference('cmbBankName').setValue(selectedRecord[0].get('bankId'));
 			Ext.Msg.show({
 				title : 'Confirm',
 				msg : 'Checks have already been printed for Invoice Group ' + selectedRecord[0].get('invoiceGroupId') + '.  Are you sure you want to re-print checks?.',
@@ -793,9 +785,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			});
 		} else {
 			var selectionRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
-			/*
-			 * for(var i = 0; i <selectionRecord.length ;i++) { currentForm.invoiceGroupId = selectionRecord[i].get('invoiceGroupId'); printJobs.push(currentForm); }
-			 */
 			// for update status to RUNNING
 			for (var i = 0; i < selectionRecord.length; i++ ) {
 				var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
@@ -844,7 +833,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							title : 'Printing',
 							msg : msg,
 							buttons : Ext.Msg.OK,
-							// icon : Ext.Msg.QUESTION,
 							fn : function(btn) {
 								if (btn === 'ok') {
 									// timeCard will Refresh
@@ -860,9 +848,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 									return;
 								}
 							}
-
 						});
-
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
@@ -874,14 +860,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				failure : function(response) {
 					if (response.responseText) {
 						Ext.Msg.alert('Error', response.responseText);
-					} else {
-						// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 					}
 				}
 			});
 		}
 	},
-
+	
 	showCheckNumWin : function(printJobs, selectedRecord, cmbCheckSortOrder) {
 		var me = this;
 		var checkNumberWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.CheckNumberWindow');
@@ -889,7 +873,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		checkNumberController.printJobs = printJobs;
 		checkNumberController.selectedRecord = selectedRecord;
 		checkNumberController.cmbCheckSortOrder = cmbCheckSortOrder;
-
 		checkNumberController.parentViewController = me;
 	},
 
@@ -950,16 +933,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn) {
 					if (btn === 'yes') {
-						/* me.onPrintBtnClick(); */
 						me.printReportWindow(printJobs);
 					} else {
 						return;
 					}
 				}
-
 			});
 		} else {
-			/* me.onPrintBtnClick(); */
 			me.printReportWindow(printJobs);
 		}
 	},
@@ -970,22 +950,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		printReportController.printJobs = printJobs;
 		printReportController.parentViewController = me;
 	},
-	/*
-	 * onPrintBtnClick : function() { var me = this; var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection(); var officeId = me.lookupReference('cmbInvoiceOffice').getValue(); var printJobs = [];
-	 * 
-	 * for (var i = 0; i < selectedRecord.length; i++ ) { var currentForm = me.lookupReference('invoiceGroupForm').getValues(); currentForm.userId = Helper.getLoginUserId(); currentForm.officeId = officeId; var printCmb = me.lookupReference('cmbReportPrinter'); var printer = { printerId :
-	 * printCmb.getValue(), printerName : printCmb.getRawValue() }; delete currentForm.reportPrinterId; delete currentForm.printerId;
-	 * 
-	 * currentForm.printer = printer;
-	 * 
-	 * var jobs = {}; jobs = currentForm; jobs.eorId = Helper.getEorId(); jobs.clientId = selectedRecord[i].get('clientId'); jobs.projectId = selectedRecord[i].get('projectId'); jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId'); jobs.batchType = selectedRecord[i].get('batchType');
-	 * printJobs.push(jobs); } me.sendAjaxRequestPrintReports('gtnController/printReports', printJobs); },
-	 * 
-	 * sendAjaxRequestPrintReports : function(serviceUrl, printJobs) { var me = this; Ext.Ajax.setTimeout(600000); Ext.Ajax.request({ url : serviceUrl, timeout : 6000000, method : 'POST', headers : { "Accept" : "application/json" }, jsonData : printJobs, success : function(response) { try { // var
-	 * result = Ext.decode(response.responseText); if (response.responseText == 'success') { me.onRefreshBtnClick(); // Helper.showMessage('INFO', 'The following reports have been exported to user directory "'+ Helper.getLoginData().userId +'" in CAPS', null, Ext.MessageBox.ALERT); } } catch (ex) { //
-	 * Hide the progress bar upon success of operation Ext.MessageBox.hide(); if (ex.Message) { Ext.Msg.alert('Status', 'Exception: ' + ex.Message); } } }, failure : function(response) { if (response.responseText) { Ext.Msg.alert('Error', response.responseText); } else { //Ext.Msg.alert('Whoops',
-	 * 'Something wrong happened!'); } } }); },
-	 */
+	
 	onExportReportsBtnClick : function(btn) {
 		// write export report code here
 		var me = this;
@@ -998,9 +963,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow');
 		var exportReportController = exportReportWindow.getController();
-
 		exportReportController.parentViewController = me;
 	},
+	
 	onHoldfromGLBtnClick : function(btn) {
 		// write hold from gl code here
 		var me = this;
@@ -1037,7 +1002,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			timeout : 6000000,
 			method : 'POST',
 			params : paramsObject,
-			// jsonData : formValues,
 			success : function(response) {
 				try {
 					if (isReloadGrid) {
@@ -1087,7 +1051,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			'parentTable' : parentTable
 		});
 		noteStore.load();
-
 		// pass parent controller to pop up window
 		invoicingNoteController.parentViewController = me;
 	},
@@ -1104,12 +1067,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var regenerateReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow');
 		var regenerateReportController = regenerateReportWindow.getController();
 		regenerateReportController.lookupReference('reportGroupCmb').setValue(selectedRecord[0].get('reportGroupId'));
-
 		regenerateReportController.parentViewController = me;
-		// write code here to regenerate report
-		// this.processInvoiceGrp(btn);
-
 	},
+	
 	processInvoiceGrp : function(btn) {
 		var selectedInvoiceGrp = this.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		if (selectedInvoiceGrp.length > 0) {
@@ -1134,7 +1094,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			timeout : 6000000, // 120 seconds
 			method : 'GET',
 			params : paramsObject,
-			// jsonData : formValues,
 			success : function(response) {
 				try {
 					var result = response.responseText;
@@ -1151,14 +1110,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					if (ex.Message) {
 						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
-
 				}
 			},
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
@@ -1180,7 +1136,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			for ( var key in data ) {
 				var hdnVar = $('<input />').attr('name', key).attr('value', data[key]).attr('type', 'hidden');
 				pForm.append(hdnVar);
-
 			}
 
 			setTimeout(function() {
@@ -1211,13 +1166,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		return;
 	},
 
-	/*
-	 * onFinalizeBtnClick : function(btn) { // write code here to finalize var selectedInvoiceGrp = this.lookupReference( 'invoiceGroupListGrid').getSelectionModel() .getSelection(); if (selectedInvoiceGrp.length > 0) { var invoiceGrpId = selectedInvoiceGrp[0].data.idInvoiceGroup;
-	 * this.showConfirmation( 'Are you sure you want to finalize Invoice Group ' + invoiceGrpId + '?', 'Confirm?', this.finalizeInvoiceGrp(invoiceGrpId)); } },
-	 */
-	/*
-	 * finalizeInvoiceGrp : function(invoiceGrpId) { Helper .showMessage( '', "Invoice Group" + invoiceGrpId + " has been submitted for finalization." + " When the process is completed" + " the Invoice Group will appear in Invoicing.", btn, Ext.Msg.INFO); },
-	 */
 	onInvoiceSearchBtnClick : function(btn) {
 		// Add search button click code
 		this.fetchInvoiceList();
@@ -1236,13 +1184,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				errorGrid.down('grid').getStore().loadData(data);
 			}
 		});
-
-		// Add code here for showing the error and warnings
-		// Get the error store and pass that into error window
-		/*
-		 * var errorStore = Helper.getStoreObject( 'invoiceController/getInvoiceErrors', 'CapsPay.model.eor.GtnMessage', null, true); Ext.create( 'CapsPay.view.mainview.eor.errorwin.ErrorWin', { dynamicStore : errorStore });
-		 */
 	},
+	
 	renderInvoiceGroupStatus : function(value, metaData, record, rowIndex, colIndex, store, view) {
 		// renderer for batch status
 		var notes = "";
@@ -1283,7 +1226,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var invoiceListStore = me.getStore('invoiceList');
 
 		if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
-			// invoiceListStore.getProxy().jsonData = true;
 			invoiceListStore.getProxy().setExtraParams({
 				'eorId' : eorId,
 				'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,

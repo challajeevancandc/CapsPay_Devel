@@ -119,4 +119,16 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			throw e;
 		}
 	}
+	
+	@Override
+	public String checkACHDebitToConfirmOrNot(String invoiceGroups) throws Exception {
+		logger.info("InvoiceServiceImpl -> checkACHDebitToConfirmOrNot");
+		String result = "";
+		try {
+			result = invoiceDao.checkACHDebitToConfirmOrNot(invoiceGroups);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return result;
+	}
 }
