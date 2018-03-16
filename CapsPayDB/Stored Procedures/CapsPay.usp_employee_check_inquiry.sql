@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_check_inquiry] @P_Eor_Employee_Id   INT,
                                                         @P_Check_Num         INT,
@@ -303,7 +306,7 @@ AS
                                                          AND ig.is_deleted = 0
                                                          AND ig.is_checks_printed = 1
           INNER JOIN      Capspay.Aa_Bank bank ON bank.bank_id = COALESCE(ig.bank_id, pp.bank_id)
-                                                  -- AND bank.is_deleted = 0
+                                                  AND bank.is_deleted = 0
           INNER JOIN      Pay_sheet_min_max_payment_type ps_mpt ON ps_mpt.pay_sheet_id = pp.pay_sheet_id
           LEFT OUTER JOIN Capspay.Ps_Payment ppr ON pp.ps_payment_reissue_from_id = ppr.ps_payment_id
                                                     AND ppr.is_deleted = 0
@@ -396,4 +399,4 @@ AS
         DROP TABLE #tmp_results
   END
 
-GO
+Go 

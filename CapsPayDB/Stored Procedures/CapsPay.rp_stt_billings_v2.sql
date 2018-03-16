@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_Eor_Id                   TINYINT,
@@ -1388,4 +1391,4 @@ AS
         DROP TABLE #tmpbillingwccostcodes
   END
 
-GO
+Go 

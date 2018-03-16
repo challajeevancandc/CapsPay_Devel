@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_detail] @P_Office_Id             VARCHAR(Max),
                                                  @P_Client_Id             VARCHAR(Max),
@@ -1890,4 +1893,3 @@ AS
       IF OBJECT_ID('tempdb..#tmpCC') IS NOT NULL
         DROP TABLE #tmpcc
   END 
-GO

@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_payroll_summary] @P_Client_Ids         VARCHAR(Max),
                                                 @P_Project_Ids        VARCHAR(Max),
@@ -1139,4 +1142,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go 

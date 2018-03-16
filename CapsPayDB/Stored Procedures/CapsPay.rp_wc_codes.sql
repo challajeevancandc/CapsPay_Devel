@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER OFF
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_wc_codes] @P_Wc_Code_Ids  VARCHAR(MAX),
@@ -93,4 +96,4 @@ AS
         DROP TABLE #tmp_tresult
   END
 
-GO
+GO 

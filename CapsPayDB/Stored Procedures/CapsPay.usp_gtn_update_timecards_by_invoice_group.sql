@@ -246,8 +246,4 @@ AS
         DROP TABLE #zz_pay_card_gl;
   END
 
-
-
-
-
 GO

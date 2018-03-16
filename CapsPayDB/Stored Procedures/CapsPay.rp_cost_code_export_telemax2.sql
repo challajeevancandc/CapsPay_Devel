@@ -19,7 +19,7 @@ AS
       EXEC [CapsPay].[rp_cost_code_export_telemax2]
         @P_Invoice_Number_From = '1000610630',
         @P_Invoice_Number_To = '1000610630',
-        @P_Rpt_Format = 'abc',
+        @P_Rpt_Format = 'CSV',
         @P_User_Id = 707,
         @P_Eor_Id = 1
       
@@ -891,7 +891,5 @@ DROP TABLE #tmpkeys3
 IF OBJECT_ID('tempdb..#tDirectDeposit') IS NOT NULL
 DROP TABLE #tdirectdeposit
 END 
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_telemax2] TO [db_executor]
-GO
 GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_telemax2] TO [db_executor]
 GO

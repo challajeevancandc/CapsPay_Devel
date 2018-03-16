@@ -1,6 +1,6 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_deduction_transactions] @P_Office                  SMALLINT,
@@ -1107,4 +1107,4 @@ AS
         DROP TABLE #tmp_project_id;
   END
 
-GO
+GO 

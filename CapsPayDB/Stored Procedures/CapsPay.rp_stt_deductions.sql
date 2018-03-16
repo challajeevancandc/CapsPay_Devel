@@ -214,8 +214,4 @@ AS
                                 AND @P_Batch_Id_From = @P_Batch_Id_To)))
   END
 
-
-
-
-
 GO

@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_alloc] @P_Timecard_Header_Id BIGINT
@@ -560,8 +563,4 @@ AS
         sort_order
   END
 
-
-
-
-
-GO
+GO 

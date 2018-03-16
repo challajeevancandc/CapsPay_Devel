@@ -1,9 +1,9 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_deduction_liability] @Pcorp                    VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_deduction_liability] @Pcorp                    VARCHAR(50),
                                                     @Pradiobutton             VARCHAR(50),-- All, Regular, Garnishment, Trust
                                                     @Pdeductioncoderange_From VARCHAR(50),
                                                     @Pdeductioncoderange_To   VARCHAR(50),-- Dummy
@@ -863,4 +863,4 @@ AS
         DROP TABLE #tmp_concatenated_state;
   END
 
-GO
+GO 

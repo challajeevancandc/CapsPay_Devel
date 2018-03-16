@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_qtd_tax_withholding] @P_Corp            TINYINT,
                                                    @P_Tax_State       VARCHAR(50),
                                                    @P_Client_Id       VARCHAR(Max),
@@ -1340,5 +1336,3 @@ AS
         DROP TABLE #tmpdetail
   ----------------------------------------------------------------------------------------------------
   END 
-
-GO

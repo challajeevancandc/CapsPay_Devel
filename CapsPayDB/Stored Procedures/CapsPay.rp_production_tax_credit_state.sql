@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_production_tax_credit_state] @P_Res_State          VARCHAR(50),
                                                            @P_Work_State         VARCHAR(50),
                                                            @P_Office             TINYINT,
@@ -1606,4 +1602,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go 

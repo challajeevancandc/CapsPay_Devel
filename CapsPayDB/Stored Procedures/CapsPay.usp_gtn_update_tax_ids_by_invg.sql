@@ -234,8 +234,4 @@ AS
         DROP TABLE #tmp_tc_billing_null_tax_rate;
   END
 
-
-
-
-
 GO

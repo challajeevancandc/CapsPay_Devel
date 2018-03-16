@@ -1113,8 +1113,7 @@ AS
                  GETDATE(),
                  @P_User_Id
           FROM   Capspay.As_Expense_Scale_Rate
-
-          WHERE  Is_Deleted = 0 AND contract_id = @P_Contract_Id_Old
+          WHERE  contract_id = @P_Contract_Id_Old
 
           --------------------------------------------------------------
   --        --Copy Union Holidays
@@ -1145,9 +1144,5 @@ AS
 		THROW;
       END Catch
   END
-
-
-
-
 
 GO

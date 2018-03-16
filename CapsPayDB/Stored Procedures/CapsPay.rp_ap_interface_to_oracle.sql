@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
 
-CREATE PROCEDURE [CapsPay].[rp_ap_interface_to_oracle] (@P_Office_Id_From        INT,
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [capspay].[rp_ap_interface_to_oracle] (@P_Office_Id_From        INT,
                                                        @P_Client_Name_From      VARCHAR(100),
                                                        @P_Client_Name_To        VARCHAR(100),
                                                        @P_Proj_Name_From        VARCHAR(100),
@@ -241,15 +244,6 @@ AS
               GROUP      BY
                 inv_grp.invoice_group_id,
                 inv.invoice_id) AS TabAl
-
---			delete from #tmpkeys where invoice_group_id not in (444785,  444809, 444810, 444843, 444843, 444860, 445053, 445054, 445055, 445056, 445158, 445240, 445244)
---			delete from #tmpkeys where invoice_group_id not in (445538, 445386, 445402, 445407, 445412, 445416, 445442, 445442, 445445, 445482, 445497, 445504, 445514, 445523, 445525, 445528, 445533, 445572, 445573)
---			delete from #tmpkeys where invoice_group_id not in (
---			444744, 444811, 444880, 444909, 445057, 445060, 445062, 445120, 445296, 
---			445623, 445637, 445637, 445648, 445652, 445653, 445673, 445686, 445687,
---			445699, 445700, 445702, 445719, 445721, 445730, 445732, 445744, 445746,
---			445747, 445756, 445770);
-
 
       SELECT DISTINCT
              #tmpkeys.invoice_id,
@@ -1161,7 +1155,7 @@ AS
       UPDATE #rp_invoice
       SET    #rp_invoice.accountmate_db = eor.accountmate_db,
              #rp_invoice.invoice_num = inv.invoice_num,
-             #rp_invoice.ar_date = ig.pay_date,
+             #rp_invoice.ar_date = ps.pay_date,
              #rp_invoice.cc_prodco = cli.cc_prodco,
              #rp_invoice.cc_project = proj.cc_project,
              #rp_invoice.am_customer_num = cli.am_customer_num,
@@ -1178,18 +1172,18 @@ AS
                                                      AND inv.is_deleted = 0
              JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
                                                   AND ba.is_deleted = 0
---             JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
---                                                      AND ps.is_deleted = 0
---             JOIN Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
---                                                             AND tch.is_deleted = 0
+             JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
+                                                      AND ps.is_deleted = 0
+             JOIN Capspay.Tc_Timecard_Header tch (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                             AND tch.is_deleted = 0
              JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
                                                       AND proj.is_deleted = 0
              JOIN Capspay.Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
                                                     AND cli.is_deleted = 0
              JOIN Capspay.Cl_Client_Type ct (Nolock) ON cli.client_type_id = ct.client_type_id
                                                         AND ct.is_deleted = 0
---             JOIN Capspay.Hg_Contract_Type con (Nolock) ON proj.contract_type_id = con.contract_type_id
---                                                           AND con.is_deleted = 0
+             JOIN Capspay.Hg_Contract_Type con (Nolock) ON proj.contract_type_id = con.contract_type_id
+                                                           AND con.is_deleted = 0
              JOIN [CapsPay].Ax_Office office (Nolock) ON ba.office_id = office.office_id
                                                          AND office.is_deleted = 0
              JOIN Capspay.Aa_Eor eor (Nolock) ON eor.eor_id = ig.eor_id
@@ -1501,6 +1495,9 @@ AS
         DROP TABLE #rp_invoice
   END
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_ap_interface_to_oracle] TO [db_executor]
-GO
+Go
+
+GRANT EXECUTE ON [capspay].[rp_ap_interface_to_oracle] TO [db_executor]
+
+Go 
+

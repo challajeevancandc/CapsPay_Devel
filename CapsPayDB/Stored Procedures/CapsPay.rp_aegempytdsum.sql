@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
  CREATE PROCEDURE [CapsPay].[rp_aegempytdsum] @Pclient_From       VARCHAR(50),                                        
                                           @Pproject_From      VARCHAR(50),                                      
                                           @Pinvoicegroup_From VARCHAR(50),
@@ -1539,4 +1535,3 @@ AS
       IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
         DROP TABLE #tmp_project_id
   END 
-GO

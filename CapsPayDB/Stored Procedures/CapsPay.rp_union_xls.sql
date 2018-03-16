@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_union_xls] @pOffice              VARCHAR(50),
                                       @pClient_from           VARCHAR(MAX),
@@ -1322,6 +1325,8 @@ EXEC CapsPay.rp_union_xls
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_union_xls] TO [db_executor]
-GO
+Go
+
+GRANT EXECUTE ON [CapsPay].[rp_union_xls] TO [db_executor]
+
+Go 

@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_employee_search_external] (@P_Ssn       VARCHAR(12),
@@ -97,8 +96,3 @@ AS
       ORDER  BY
         employee_id DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
   END 
-
-
-
-
-GO

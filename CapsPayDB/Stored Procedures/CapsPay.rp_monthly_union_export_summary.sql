@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER OFF
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_monthly_union_export_summary] @P_Office             VARCHAR(50),
@@ -2453,5 +2456,7 @@ AS
   END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_monthly_union_export_summary] TO [db_executor]
-GO
+
+GRANT EXECUTE ON [CapsPay].[rp_monthly_union_export_summary] TO [db_executor]
+
+GO 

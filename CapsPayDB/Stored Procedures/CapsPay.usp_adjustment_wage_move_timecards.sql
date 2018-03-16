@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE  PROCEDURE [CapsPay].[usp_adjustment_wage_move_timecards] (@P_Original_Pay_Sheet_Id BIGINT,
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_adjustment_wage_move_timecards] (@P_Original_Pay_Sheet_Id BIGINT,
                                                                 @P_User_Id               INT,
                                                                 @P_Batch_Notes           VARCHAR(255),
                                                                 @P_Customer_Notes        VARCHAR(255),
@@ -132,7 +135,4 @@ AS
       END Catch
   END
 
-
-
-
-GO
+Go 

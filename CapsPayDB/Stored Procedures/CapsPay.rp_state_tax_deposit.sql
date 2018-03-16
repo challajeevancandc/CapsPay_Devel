@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_state_tax_deposit] 
@@ -3317,4 +3317,3 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO

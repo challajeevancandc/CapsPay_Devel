@@ -1,8 +1,4 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE PROCEDURE [CapsPay].[rp_child_support_garnishment_export] (@P_Client_Id         INT,
+CREATE PROCEDURE Capspay.rp_child_support_garnishment_export (@P_Client_Id         INT,
                                                               @P_Check_Date_From DATE,
                                                               @P_Check_Date_To   DATE,
                                                               @P_Rpt_Format        VARCHAR(10),
@@ -92,4 +88,3 @@ AS
       IF OBJECT_ID('tempdb..#tmp_garnishment') IS NOT NULL
         DROP TABLE #tmp_garnishment
   END 
-GO

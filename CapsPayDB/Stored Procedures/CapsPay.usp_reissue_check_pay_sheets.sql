@@ -1,7 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id BIGINT,
                                                            @P_Pay_Date         DATE,
@@ -1140,4 +1140,3 @@ AS
       END Catch
   END
 
-GO

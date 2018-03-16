@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_checks_voided] @pSummaryLevel   SMALLINT,-- Report Detail level: Detail, Subtotal, Grandtotal
@@ -558,4 +561,3 @@ AS
       IF OBJECT_ID('tempdb..#treport') IS NOT NULL
         DROP TABLE #treport
   END 
-GO

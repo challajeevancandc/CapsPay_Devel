@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER OFF
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 
@@ -1012,7 +1015,8 @@ AS
         @pWorkDate_from,-- work start date
         @pWorkDate_to,
         @pWorkState_from,-- work state
-        @pWorkState_to
+        @pWorkState_to,
+		0
 
 
       INSERT INTO #tEarningsAllGross
@@ -2042,6 +2046,3 @@ AS
   ----------------------------------------------------------------------------------------------------
   
   END
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_monthly_union_720] TO [db_executor]
-GO

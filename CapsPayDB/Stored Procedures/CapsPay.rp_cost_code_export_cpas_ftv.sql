@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_cpas_ftv] @P_Invoice_Number_From BIGINT,
                                                           @P_Invoice_Number_To   BIGINT,
@@ -1132,4 +1135,3 @@ AS
       IF OBJECT_ID('tempdb..#tcostcodes') IS NOT NULL
         DROP TABLE #tcostcodes;
   END 
-GO

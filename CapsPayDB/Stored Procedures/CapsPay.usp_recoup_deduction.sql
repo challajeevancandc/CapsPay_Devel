@@ -1,9 +1,9 @@
-SET QUOTED_IDENTIFIER ON
+SET QUOTED_IDENTIFIER ON;
 GO
-SET ANSI_NULLS ON
+SET ANSI_NULLS ON;
 GO
 
-create PROCEDURE [CapsPay].[usp_recoup_deduction]
+CREATE PROCEDURE [CapsPay].[usp_recoup_deduction]
     (
       @P_Invoice_Group_Id BIGINT,
       @P_User_Id INT
@@ -57,4 +57,4 @@ AS
                 AND eor_ded.is_deleted = 1; 
 
     END;
-GO
+    GO 

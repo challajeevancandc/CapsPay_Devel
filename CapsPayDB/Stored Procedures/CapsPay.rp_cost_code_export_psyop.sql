@@ -324,8 +324,6 @@ AS
         DROP TABLE #tworking
   END
 
-
-
-
-
+GO
+GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_psyop] TO [db_executor]
 GO

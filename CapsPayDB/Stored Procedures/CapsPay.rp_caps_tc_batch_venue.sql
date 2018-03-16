@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE  PROCEDURE [CapsPay].[rp_caps_tc_batch_venue] (@P_Batch_Id           BIGINT = NULL,
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_venue] (@P_Batch_Id           BIGINT = NULL,
                                                      @P_Timecard_Header_Id BIGINT = NULL,
                                                      @P_Only_Flagged       BIT = 0,
                                                      @P_Only_Having_Notes  BIT = 0)
@@ -514,4 +517,4 @@ AS
         tch.timecard_header_id;
   END
 
-GO
+Go 

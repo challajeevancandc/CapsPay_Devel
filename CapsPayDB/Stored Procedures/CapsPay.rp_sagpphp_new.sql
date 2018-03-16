@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
 CREATE PROCEDURE [CapsPay].[rp_sagpphp_new] @P_Office_Id              TINYINT,
                                            @P_Client_Id              VARCHAR(MAX),
                                            @P_Union_Local_Id         VARCHAR(MAX),
@@ -39,7 +42,7 @@ AS
       IF @P_Batch_To IS NULL
         SET @P_Batch_To = @P_Batch_From
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
+      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
         BEGIN
             SET @P_Office_Id = NULL;
             SET @P_Client_Id = NULL;
@@ -97,7 +100,14 @@ AS
 
       SELECT     NULL AS contributionReport,-- Contribution_Report,
                  --NULL AS Hash_Totals,/*Tag*/
-                 unContBenefit.union_code AS [union],-- [Union],
+                 CASE
+                   WHEN un.union_id = 'SAG-AFTRA' THEN
+                     'SAGPH'
+                   WHEN un.union_id = 'AFTRA' THEN
+                     'AFTRHR'
+                   ELSE
+                     un.union_id
+                 END AS [union],-- [Union],
                  CONVERT(DATE, GETDATE()) AS fileDate,-- File_Date,
                  'CAPS' AS payorName,-- Payor_Name,
                  166245 AS payorId,--	Payor_ID,
@@ -128,7 +138,7 @@ AS
                  NULL AS episodeSeason,-- Episode_Season, 
                  NULL AS pilotPresentationStatus,-- [Pilot/Presentation Status],
                  NULL AS tvType,-- TV_Type,
-                 isnull(proj.principal_photo_start_date, pb.work_start_date) AS principalPhotoDate,--Principal_Photo_Date,
+                 ISNULL(proj.principal_photo_start_date, pb.work_start_date) AS principalPhotoDate,--Principal_Photo_Date,
                  NULL AS madeFor,--Made_For,
                  NULL AS length,-- [Length],
                  ig.pay_date AS PPE,
@@ -147,7 +157,7 @@ AS
                  NULL AS productCode,-- Product_Code,
                  proj.proj_name AS commercialTitle,-- Commercial_Title,
                  NULL AS MSC,
-                 isnull(proj.principal_photo_start_date, pb.work_start_date) AS sessionDate,-- Session_Date,
+                 ISNULL(proj.principal_photo_start_date, pb.work_start_date) AS sessionDate,-- Session_Date,
                  NULL AS renegotiatedDate,-- Renegotiated_Date,	
                  NULL AS cyclePeriod,-- Cycle_Period,		
                  NULL AS cyclePeriodUnit,-- Cycle_Period_Unit,	
@@ -218,7 +228,7 @@ AS
                  ps.last_name AS lastName,-- Last_Name,
                  loc.fed_id AS loanOutNumber,-- Loan_Out_Number,
                  loc.corp_name AS loanOutName,-- Loan_Out_Name,
-                 iif(sched_occ.is_talent = 1, 'Principal', 'Background') AS performerType,-- Performer_Type,
+                 IIF(sched_occ.is_talent = 1, 'Principal', 'Background') AS performerType,-- Performer_Type,
                  NULL AS performerCategory,-- Performer_Category,		  
                  NULL AS cameraCode,-- Camera_Code,			  
                  NULL AS useFrom,-- Use_From,				  
@@ -345,7 +355,10 @@ AS
                  AND ig.is_sent_to_accounting = 1
                  AND (cont.contract_name LIKE '%SAG%'
                        OR un.union_id LIKE '%SAG%'
-                       OR un.description LIKE '%SAG%');
+                       OR un.description LIKE '%SAG%'
+                       OR cont.contract_name LIKE '%AFTRA%'
+                       OR un.union_id LIKE '%AFTRA%'
+                       OR un.description LIKE '%AFTRA%');
 
       SELECT     DISTINCT
                  ig.invoice_group_id
@@ -402,8 +415,12 @@ AS
                            AND ps.pay_date <= @P_Checkdate_To))
                  AND ig.is_sent_to_accounting = 1
                  AND (cont.contract_name LIKE '%SAG%'
+                       OR cont.contract_name LIKE '%AFTRA%'
                        OR un.union_id LIKE '%SAG%'
-                       OR un.description LIKE '%SAG%')
+                       OR un.description LIKE '%SAG%'
+				   OR cont.contract_name LIKE '%AFTRA%'
+                       OR un.union_id LIKE '%AFTRA%'
+                       OR un.description LIKE '%AFTRA%')
 
       SELECT @Grosssubject = SUM(earnings_total)
       FROM   (SELECT SUM(tcg.g_gross) AS earnings_total
@@ -415,7 +432,7 @@ AS
               JOIN   #tmp_inv_num inv ON inv.invoice_group_id = ps.invoice_group_id
               WHERE  tcg.is_deleted = 0
               UNION ALL
-              SELECT isnull(SUM(tcg.other_pay_total_gross), 0) AS earnings_total
+              SELECT ISNULL(SUM(tcg.other_pay_total_gross), 0) AS earnings_total
               FROM   CapsPay.Tc_Other_Pay tcg
               JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                        AND tch.is_deleted = 0
@@ -461,4 +478,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_sag_pphp') IS NOT NULL
         DROP TABLE #tmp_sag_pphp
   END; 
+
 GO
+
+

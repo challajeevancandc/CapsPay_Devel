@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_lcdres] @P_Tax_State       VARCHAR(2),-- Tax state    
                                        @P_Check_Date_From VARCHAR(50),-- Deposit Check date
@@ -269,4 +272,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go

@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
+SET QUOTED_IDENTIFIER ON;
 GO
-SET ANSI_NULLS ON
+SET ANSI_NULLS ON;
 GO
 
 CREATE  PROCEDURE [CapsPay].[rp_cost_code_fringe_1]
@@ -251,16 +251,16 @@ exec rp_cost_code_fringe
               work_date_first DATE,
               work_date_last DATE,
               cost_code VARCHAR(100),
-              tk1_val VARCHAR(15),
-              tk2_val VARCHAR(15),
-              tk3_val VARCHAR(15),
-              tk4_val VARCHAR(15),
-              tk5_val VARCHAR(15),
-              tk6_val VARCHAR(15),
-              tk7_val VARCHAR(15),
-              tk8_val VARCHAR(15),
-              tk9_val VARCHAR(15),
-              tk10_val VARCHAR(15),
+              tk1_val VARCHAR(20),
+              tk2_val VARCHAR(20),
+              tk3_val VARCHAR(20),
+              tk4_val VARCHAR(20),
+              tk5_val VARCHAR(20),
+              tk6_val VARCHAR(20),
+              tk7_val VARCHAR(20),
+              tk8_val VARCHAR(20),
+              tk9_val VARCHAR(20),
+              tk10_val VARCHAR(20),
               tk1_val_fringe VARCHAR(20),
               idscheduleoccupation VARCHAR(15),
               occupation VARCHAR(128),
@@ -2893,4 +2893,3 @@ exec rp_cost_code_fringe
 
 
 
-GO

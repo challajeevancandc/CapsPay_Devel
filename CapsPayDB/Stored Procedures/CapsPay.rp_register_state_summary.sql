@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_register_state_summary] @P_Office                 TINYINT,
                                                        @P_Client_Id              VARCHAR(Max),
                                                        @P_Project_Id             VARCHAR(Max),
@@ -701,4 +697,3 @@ AS
       ORDER      BY
         tcg.work_state
   END 
-GO

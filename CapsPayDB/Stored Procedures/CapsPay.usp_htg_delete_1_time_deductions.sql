@@ -3,19 +3,15 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE Procedure [CapsPay].[usp_htg_delete_1_time_deductions] @P_Batch_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_htg_delete_1_time_deductions] @P_Batch_Id BIGINT,
                                                               @P_Tch_Id   BIGINT,
                                                               @P_User_Id  INT
 AS
   BEGIN
-
-       SET Nocount ON;
-	  SET TRANSACTION Isolation Level READ Uncommitted;
-
       IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
         DROP TABLE #tmp_timecard_deduction
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Batch_Id IS NULL
               OR @P_User_Id IS NULL
             RETURN
@@ -27,7 +23,7 @@ AS
                                                                             AND tcha.is_deleted = 0
                                                                             AND tch.batch_id = @P_Batch_Id
                                                                             AND tch.is_deleted = 0
-                                                                            AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                            AND ISNULL(tcha.is_negative_adjustment, 0) = 0
               INNER JOIN      Capspay.Tc_Timecard_Deduction tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                    AND (tcd.timecard_header_id = @P_Tch_Id
                                                                          OR @P_Tch_Id IS NULL)
@@ -50,7 +46,8 @@ AS
                                                     OR un_ded.is_deleted = 1))
                                           OR (pb_ded.batch_deduction_id IS NOT NULL
                                               AND pb_ded.is_deleted = 1))))
-						AND ISNULL(tcha.is_negative_adjustment,0) =0
+						AND ISNULL(tcha.is_negative_adjustment,0) = 0
+						AND tch.Total_Gross >= 0
 
           CREATE INDEX Ix_#tmp_timecard_deduction
             ON #tmp_timecard_deduction(timecard_deduction_id)
@@ -61,18 +58,14 @@ AS
                  updated_by = @P_User_Id
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_timecard_deduction zz ON tc_ded.timecard_deduction_id = zz.timecard_deduction_id
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
 
       IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
         DROP TABLE #tmp_timecard_deduction
   END
-
-
-
-
 
 GO

@@ -1,9 +1,8 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,
+CREATE  PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,
                                                   @P_Report_Id          TINYINT=NULL)
 AS
   BEGIN
@@ -373,7 +372,8 @@ AS
                               WHERE      days.timecard_header_id = @P_Timecard_Header_Id
                                          AND COALESCE(tcg.pay_type_code, '') NOT LIKE 'FR-%'
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
-								 AND ISNULL(tch.Timecard_Type_Id,'') <> 5
+								 AND ISNULL(tch.Timecard_Type_Id,'') <> 5								
+
                               GROUP      BY
                                tch.timecard_header_id,tcg.Timecard_Day_Id,
                                day_date,
@@ -425,9 +425,5 @@ AS
         g_work_zone,
         g_grid_index
   END
-
-
-
-
 
 GO

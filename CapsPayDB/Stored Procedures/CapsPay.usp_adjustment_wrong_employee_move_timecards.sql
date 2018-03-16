@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
+GO
+
+SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
@@ -2955,4 +2958,3 @@ AS
           THROW;
       END CATCH
   END 
-GO

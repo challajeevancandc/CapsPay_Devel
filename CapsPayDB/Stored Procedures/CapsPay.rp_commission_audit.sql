@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_commission_audit] @pOffice            VARCHAR(50),
                                             @pClient_from       VARCHAR(MAX),
                                             @pProject_from      VARCHAR(MAX),
@@ -672,4 +668,4 @@ AS
         DROP TABLE #treport
   END
 
-GO
+Go 

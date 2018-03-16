@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER OFF
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_stt_earnings_ftv] @P_Eor_Id                TINYINT,
@@ -1830,4 +1833,4 @@ AS
       END CATCH
   END
 
-GO
+GO 

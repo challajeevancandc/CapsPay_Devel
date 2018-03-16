@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 -- =============================================
 -- Author:	 Patil
@@ -96,4 +96,3 @@ BEGIN
     ) ytd ON ytd.Eor_Employee_Id = t1.Eor_Employee_Id AND t1.work_period = ytd.work_period
 	
 END
-GO

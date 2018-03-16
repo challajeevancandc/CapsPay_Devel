@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
 
-CREATE  PROCEDURE [CapsPay].[rp_sagpphp_file_summary] @Poffice                  TINYINT,
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_sagpphp_file_summary] @Poffice                  TINYINT,
                                                     @P_Client_Id              VARCHAR(Max),
                                                     @P_Union_Local_Id         VARCHAR(Max),
                                                     @P_Contract_Id            VARCHAR(Max),
@@ -335,7 +338,3 @@ AS
         DROP TABLE #rptfile
   ----------------------------------------------------------------------------------------------------
   END 
-
-
-
-GO

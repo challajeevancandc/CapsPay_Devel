@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -15,7 +14,6 @@ AS
                       Emp.eor_id AS eorId,
                       Emp_m.eor_employee_master_id AS eorEmployeeMasterId,
                       Emp_m.ssn AS ssn,
-					  Emp_m.alternate_employee_id AS alternateEmployeeID,
                       Emp.[status] AS employeeStatus,
                       emp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
                       Emp.term_date AS termDate,

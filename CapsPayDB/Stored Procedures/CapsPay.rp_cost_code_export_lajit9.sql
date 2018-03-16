@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_lajit9] @P_Invoice_Number_From BIGINT,
                                                         @P_Invoice_Number_To   BIGINT,
@@ -691,4 +694,4 @@ AS
         DROP TABLE #tworking
   END
 
-GO
+Go

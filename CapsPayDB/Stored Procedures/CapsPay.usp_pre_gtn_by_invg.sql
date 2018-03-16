@@ -950,7 +950,7 @@ AS
                      INNER JOIN Capspay.Ps_Pay_Sheet ps2 ON ing2.invoice_group_id = ps2.invoice_group_id
                                                             AND ing2.invoice_group_id != @P_Invoice_Group_Id
                                                             AND ps2.is_deleted = 0
-                                                            AND ing2.is_deleted = 0 AND ing2.Is_Finalized=1 AND ing2.Is_Checks_Printed=0
+                                                            AND ing2.is_deleted = 0 
                                                             AND ing2.status = 'Running') psdup ON psdup.Eor_Id = ig.Eor_Id --AND psdup.client_id = ig.client_id
                                                                                                   AND psdup.eor_id = @V_Ig_Eor
                                                                                                   AND psdup.eor_employee_id = ps.eor_employee_id
@@ -967,7 +967,7 @@ AS
                                                     AND @V_Ig_Eor = emp.eor_id
           WHERE      ig.is_deleted = 0
                      AND ig.invoice_group_id = @P_Invoice_Group_Id
-				 AND ig.Is_Executive_Pay = 0 AND ig.Is_Finalized=1 AND ig.Is_Checks_Printed=0
+				 AND ig.Is_Executive_Pay = 0 
           GROUP      BY
             emp.eor_employee_id,
             ig.invoice_group_id,
@@ -1007,7 +1007,7 @@ AS
                                                              AND ps2.is_deleted = 0
                                                              AND ing2.is_deleted = 0
                                                              AND ing2.is_finalized = 1
-                                                             AND ing2.is_checks_printed = 0) psdup ON psdup.Eor_Id = ig.Eor_Id --AND psdup.client_id = ig.client_id
+                                                             AND ing2.is_checks_printed = 0) psdup ON psdup.Eor_Id = ig.Eor_Id AND psdup.client_id = ig.client_id
                                                                                                       AND psdup.eor_id = @V_Ig_Eor
                                                                                                       AND psdup.eor_employee_id = ps.eor_employee_id
           INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id

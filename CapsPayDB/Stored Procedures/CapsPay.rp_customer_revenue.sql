@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_customer_revenue] @P_Corp              TINYINT,
                                                  @P_Office_Id         TINYINT,
@@ -1714,4 +1717,3 @@ AS
         DROP TABLE #tmp_gross_lines
   END
 
-GO

@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_alpha_ded_reg_aeg] @Pinvoicegroup_From VARCHAR(50),
                                                   @Pinvoicegroup_To   VARCHAR(50),
                                                   @Pclient_From       VARCHAR(50),
@@ -771,4 +767,3 @@ AS
       IF OBJECT_ID('tempdb..#tmp_job_id') IS NOT NULL
         DROP TABLE #tmp_job_id
   END 
-GO

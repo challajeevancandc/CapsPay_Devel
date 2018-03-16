@@ -1,15 +1,19 @@
 SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE  PROCEDURE [CapsPay].[usp_reissue_check_timecards] (@P_Reissue_Batch_Id      BIGINT,
-                                                          @P_Original_Pay_Sheet_Id VARCHAR(Max),
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[usp_reissue_check_timecards] (@P_Reissue_Batch_Id      BIGINT,
+                                                          @P_Original_Pay_Sheet_Id VARCHAR(MAX),
                                                           @P_User_Id               INT,
                                                           @P_Batch_Notes           VARCHAR(255),
-                                                          @P_Customer_Notes        VARCHAR(255))
+                                                          @P_Customer_Notes        VARCHAR(255),
+                                                          @P_Is_Pension_Adjustment BIT)
 AS
-    SET Nocount ON;
+    SET NOCOUNT ON;
 
   BEGIN
       IF NOT EXISTS(SELECT 1
@@ -19,7 +23,7 @@ AS
         RETURN;
 
       --Loading pay_sheet parameters into table to query further
-      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(MAX);
 
       CREATE TABLE #tmp_pay_sheet_id
         (
@@ -205,7 +209,7 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      tch.is_deleted = 0
-                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Tk
                   (timecard_header_id,
@@ -266,7 +270,8 @@ AS
                    created_by,
                    created_on,
                    updated_by,
-                   updated_on)
+                   updated_on,
+                   is_pension_adjustment)
       SELECT     DISTINCT
                  tch_new.timecard_header_id AS Timecard_Header_Id,
                  0 AS Is_Negative_Adjustment,
@@ -286,7 +291,8 @@ AS
                  @P_User_Id AS Created_By,
                  GETDATE() AS Created_On,
                  @P_User_Id AS Updated_By,
-                 GETDATE() AS Updated_On
+                 GETDATE() AS Updated_On,
+                 @P_Is_Pension_Adjustment
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
@@ -851,6 +857,8 @@ AS
                    expense_location,
                    project_location_id,
                    is_split,
+                                   Schedule_Occupation_Id ,
+                                   Work_State ,
                    sort_order,
                    is_multiple,
                    is_usage,
@@ -898,6 +906,8 @@ AS
                  tce.expense_location,
                  tce.project_location_id,
                  tce.is_split,
+				 tce.Schedule_Occupation_Id,
+				 tce.Work_State,
                  tce.sort_order,
                  tce.is_multiple,
                  tce.is_usage,
@@ -949,6 +959,8 @@ AS
                    updated_on,
                    updated_by,
                    temp_id,
+				   Schedule_Occupation_Id,
+				   Work_State,
                    sort_order,
                    is_multiple,
                    is_usage,
@@ -992,6 +1004,8 @@ AS
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  tco.timecard_other_pay_id AS Temp_Id,
+				 tco.Schedule_Occupation_Id,
+				 tco.Work_State,
                  sort_order,
                  is_multiple,
                  is_usage,
@@ -1272,7 +1286,7 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      tch.is_deleted = 0
-                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Tk
                   (timecard_header_id,
@@ -1333,7 +1347,8 @@ AS
                    created_by,
                    created_on,
                    updated_by,
-                   updated_on)
+                   updated_on,
+                   is_pension_adjustment)
       SELECT     DISTINCT
                  timecard_header_id AS Timecard_Header_Id,
                  1 AS Is_Negative_Adjustment,
@@ -1353,7 +1368,8 @@ AS
                  @P_User_Id AS Created_By,
                  GETDATE() AS Created_On,
                  @P_User_Id AS Updated_By,
-                 GETDATE() AS Updated_On
+                 GETDATE() AS Updated_On,
+                 @P_Is_Pension_Adjustment
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       WHERE      batch_id = @P_Reissue_Batch_Id
@@ -1916,6 +1932,8 @@ AS
                    expense_location,
                    project_location_id,
                    is_split,
+                                   Schedule_Occupation_Id ,
+                                   Work_State ,
                    sort_order,
                    is_multiple,
                    is_usage,
@@ -1963,6 +1981,8 @@ AS
                  tce.expense_location,
                  tce.project_location_id,
                  tce.is_split,
+				 tce.Schedule_Occupation_Id,
+				 tce.Work_State,
                  tce.sort_order,
                  tce.is_multiple,
                  tce.is_usage,
@@ -2014,6 +2034,8 @@ AS
                    updated_on,
                    updated_by,
                    temp_id,
+				   Schedule_Occupation_Id,
+				   Work_State,
                    sort_order,
                    is_multiple,
                    is_usage,
@@ -2057,6 +2079,8 @@ AS
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  tco.timecard_other_pay_id AS Temp_Id,
+				 tco.Schedule_Occupation_Id,
+				 tco.Work_State,
                  sort_order,
                  is_multiple,
                  is_usage,
@@ -2205,4 +2229,4 @@ AS
       WHERE  tch.batch_id = @P_Reissue_Batch_Id
   END
 
-GO
+GO 

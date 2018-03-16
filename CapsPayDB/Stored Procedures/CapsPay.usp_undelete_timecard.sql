@@ -1,9 +1,12 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-Create PROCEDURE [CapsPay].[usp_undelete_timecard] (@P_Tch_Id   VARCHAR(1000),
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_undelete_timecard] (@P_Tch_Id   VARCHAR(1000),
                                                   @P_User_Id  INT,
                                                   @P_Batch_Id BIGINT,
                                                   @Return     INT Output)
@@ -165,4 +168,4 @@ AS
         DROP TABLE #v_tch_id_list
   END
 
-GO
+Go 

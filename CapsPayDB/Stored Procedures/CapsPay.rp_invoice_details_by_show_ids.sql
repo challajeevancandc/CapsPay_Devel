@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_details_by_show_ids] @P_Office                TINYINT,
                                                             @P_Client_Id             BIGINT,
@@ -591,8 +594,6 @@ AS
                                                  AND cl.is_deleted = 0
               INNER JOIN Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
                                                   AND tcf.is_deleted = 0
-			  INNER JOIN CapsPay.Fr_Fringe_Line fline ON tcf.Fr_Fringe_line_Id = fline.fr_fringe_line_Id
-														and fline.is_bill_to_client = 1
 			  UNION ALL
 			  SELECT	inv.invoice_num AS invoiceNum,
 						pab.tk2_val,
@@ -609,7 +610,7 @@ AS
         t1.tk2_val
 
       SELECT     TOP(1) @V_Client_Id = ig.client_id,
-                        @V_Parent_Client_Id = case when ig.client_id = 10570 then 10570 else cl.client_parent_id end
+                        @V_Parent_Client_Id = cl.client_parent_id
       FROM       #invoice_shows t1
       INNER JOIN Capspay.Pr_Invoice inv ON t1.invoicenum = inv.invoice_num
       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
@@ -659,8 +660,4 @@ AS
         DROP TABLE #invoice_shows
   END
 
-
-
-
-
-GO
+Go 

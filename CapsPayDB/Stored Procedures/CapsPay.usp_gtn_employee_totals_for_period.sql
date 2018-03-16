@@ -1,9 +1,12 @@
 SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period] @P_Invoice_Group_Id   BIGINT,
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[Usp_gtn_employee_totals_for_period] @P_Invoice_Group_Id   BIGINT,
                                                                @P_Timecard_Header_Id BIGINT,
                                                                @P_Eor_Employee_Id    INT,
                                                                @P_Union_Contract_Id  SMALLINT,
@@ -917,4 +920,4 @@ AS
       END Catch
   END
 
-GO
+GO 

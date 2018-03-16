@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_stt_deductions_class] @P_Eor_Id                TINYINT,
                                                     @P_Invoice_Group_Id_From BIGINT,
                                                     @P_Invoice_Group_Id_To   BIGINT,

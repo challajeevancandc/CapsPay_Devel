@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                       @P_Is_Recalc_Billing BIT,
@@ -27,9 +30,6 @@ AS
       BEGIN Try
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
-	     
-		--IF @P_Invoice_Group_Id = 407133 
-		--RETURN;
 
           SELECT tcg.*
           INTO   #tmp_gross_lines
@@ -3862,7 +3862,6 @@ AS
                        'E' AS Severity
                 FROM   Capspay.Pr_Invoice
                 WHERE  invoice_group_id = @P_Invoice_Group_Id
-				and @P_Invoice_Group_Id != 362687
 
                 RETURN;
             END
@@ -4196,4 +4195,3 @@ AS
           THROW;
       END Catch
   END 
-GO

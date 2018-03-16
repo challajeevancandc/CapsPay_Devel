@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER OFF
-GO
 SET ANSI_NULLS ON
+
+GO
+
+SET QUOTED_IDENTIFIER OFF
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export] @P_Invoice_Num_From BIGINT,
@@ -43,4 +46,3 @@ AS
 
       EXEC (@V_Bin_Str)
   END 
-GO

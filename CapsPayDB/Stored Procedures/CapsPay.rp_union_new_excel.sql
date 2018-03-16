@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_union_new_excel] @P_Office              TINYINT,
                                                 @P_Client_Id           VARCHAR(Max),
                                                 @P_Project_Id          VARCHAR(Max),
@@ -2535,4 +2531,3 @@ AS
       IF OBJECT_ID('tempdb..#tmp_fringe_types') IS NOT NULL
         DROP TABLE #tmp_fringe_types
   END 
-GO

@@ -929,7 +929,8 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State_From,
-        @P_Work_State_From
+        @P_Work_State_From,
+		0
 
 
       EXECUTE CapsPay.rp_stt_deductions_v2
@@ -2046,5 +2047,4 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
   ----------------------------------------------------------------------------------------------------
   END 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_monthly_union_export_employee] TO [db_executor]
-GO
+

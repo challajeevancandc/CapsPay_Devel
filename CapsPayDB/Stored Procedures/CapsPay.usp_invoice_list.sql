@@ -1,6 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
@@ -465,4 +466,3 @@ AS
             THROW;
         END CATCH;
     END;
-GO

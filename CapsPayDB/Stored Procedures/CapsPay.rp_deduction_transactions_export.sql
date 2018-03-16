@@ -1,8 +1,4 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE PROCEDURE [CapsPay].[rp_deduction_transactions_export] @P_Office_Id                  VARCHAR(50),
+ALTER PROCEDURE [CapsPay].[rp_deduction_transactions_export] @P_Office_Id                  VARCHAR(50),
                                                          @P_Project_Id            VARCHAR(50),
                                                          @P_Invoice_Group_Id_From       VARCHAR(50),
                                                          @P_Invoice_Group_Id_To         VARCHAR(50),

@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER OFF;
+
 GO
-SET ANSI_NULLS ON
+
+SET ANSI_NULLS ON;
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_labor_distribution] @Poffice            VARCHAR(50),
@@ -1206,4 +1209,3 @@ AS
         DROP TABLE #tmp_project_id;
   ----------------------------------------------------------------------------------------------------	
   END; 
-GO

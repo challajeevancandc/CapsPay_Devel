@@ -48,8 +48,4 @@ AS
         rp.created_on DESC
   END
 
-
-
-
-
 GO

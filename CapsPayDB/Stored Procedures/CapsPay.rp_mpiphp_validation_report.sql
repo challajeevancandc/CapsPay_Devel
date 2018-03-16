@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_mpiphp_validation_report] @P_Check_Date_From DATE,
                                                          @P_Check_Date_To   DATE,
@@ -101,4 +104,4 @@ AS
       WHERE  isnull(t1.rate_group, '') != '';
   END
 
-GO
+Go 

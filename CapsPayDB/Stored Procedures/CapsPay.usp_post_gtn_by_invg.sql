@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON;
+
 GO
-SET ANSI_NULLS ON
+
+SET QUOTED_IDENTIFIER ON;
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id       BIGINT,
@@ -1236,4 +1239,3 @@ AS
           THROW;
       END CATCH;
   END; 
-GO

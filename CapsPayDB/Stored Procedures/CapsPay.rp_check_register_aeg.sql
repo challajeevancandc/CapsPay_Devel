@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[rp_check_register_aeg] @Poffice                  VARCHAR(50),
                                                    @P_Client_Id              VARCHAR(Max),
                                                    @P_Project_Id             VARCHAR(Max),
@@ -1609,4 +1605,3 @@ AS
       IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
         DROP TABLE #tmp_project_id;
   END; 
-GO

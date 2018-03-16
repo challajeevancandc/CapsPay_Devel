@@ -1,7 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_Eor_Employee_Id INT,
                                                                              @P_Pay_Sheet_Id    BIGINT,
                                                                              @P_Chk_Num         INT,
@@ -19,6 +15,12 @@ AS
           DECLARE @V_Pay_Period_Q INT
 
           SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
+
+		IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+		  DROP TABLE #tmp_results;
+
+		IF Object_id('tempdb..#tmp_results1') IS NOT NULL
+          DROP TABLE #tmp_results1;
 
           CREATE TABLE #tmp_results
             (
@@ -188,12 +190,22 @@ AS
                  SUM(dedlimit) AS deductionLimit,
                  SUM(maxcheckdeduct) AS maximumCheckDeduction,
                  vendorno AS vendorNumber
+		  INTO #tmp_results1
           FROM   #tmp_results
           GROUP  BY
             Grouping Sets((eoremployeeid, deductioncode, shortdesc, dedtype, vendorno), (totals))
           ORDER  BY
             eoremployeeid,
             deductioncode
+		UPDATE #tmp_results1
+		SET    amount = amount - isnull((SELECT dedamount
+										 FROM   #tmp_results
+										 WHERE  deductioncode = 'OSET'), 0.00)
+		WHERE  #tmp_Results1.eoremployeeid IS NULL
+
+		SELECT *
+		FROM   #tmp_results1 
+
       END Try
 
       BEGIN Catch

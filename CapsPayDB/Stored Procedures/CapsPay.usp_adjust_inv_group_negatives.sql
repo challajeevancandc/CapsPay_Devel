@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
+GO
+
+SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
@@ -1187,4 +1190,3 @@ AS
       IF OBJECT_ID('tempdb..#zz_wrong_employee_net') IS NOT NULL
         DROP TABLE #zz_wrong_employee_net;
   END 
-GO

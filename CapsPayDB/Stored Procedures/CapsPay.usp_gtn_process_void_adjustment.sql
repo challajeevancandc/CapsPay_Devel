@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
+SET QUOTED_IDENTIFIER ON;
 GO
-SET ANSI_NULLS ON
+SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_process_void_adjustment]
@@ -465,4 +465,3 @@ AS
 ------------------------------------------------------------------------------------------------------------------------------------------------
 
     END; 
-GO

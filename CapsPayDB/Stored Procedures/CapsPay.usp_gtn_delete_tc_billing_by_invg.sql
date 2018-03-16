@@ -82,8 +82,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_timecard_billing') IS NOT NULL
         DROP TABLE #tmp_timecard_billing;
   END 
-
-
-
-
 GO

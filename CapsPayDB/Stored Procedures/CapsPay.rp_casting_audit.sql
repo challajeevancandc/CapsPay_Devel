@@ -1,8 +1,4 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE PROCEDURE [CapsPay].[rp_casting_audit] @P_Office_Id          VARCHAR(50),
+CREATE PROCEDURE Capspay.rp_casting_audit @P_Office_Id          VARCHAR(50),
                                          @P_Client_Id          VARCHAR(Max),
                                          @P_Project_Id         VARCHAR(Max),
                                          @P_Batch_Id_From      BIGINT,
@@ -622,4 +618,4 @@ AS
         DROP TABLE #tmp_project_id
   END
 
-GO
+Go 

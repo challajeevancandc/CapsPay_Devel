@@ -1,6 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+
+GO
+
+SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_approve_batch] (@P_Batch_Id BIGINT)
@@ -66,19 +69,19 @@ AS
              AND tcg.client_prod_job_num_id IS NULL
              AND pb.client_prod_job_num_id IS NOT NULL;
 
-      -- To update pay type sick time accrual
+	  -- To update pay type sick time accrual
       UPDATE tcg
-      SET    tcg.Is_Pay_Type_Sick_Time_Accrual = pt.is_sicktime_accrual,
-             tcg.is_worked_hours = pt.is_worked_hours
+      SET    tcg.Is_Pay_Type_Sick_Time_Accrual = pt.is_sicktime_accrual
       FROM   CapsPay.Tc_Timecard_Gross tcg
              INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tch.is_deleted = 0
-             INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type = IIF(tcg.pay_type IS NULL
+             INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type = iif(tcg.pay_type IS NULL
                                                                      OR tcg.pay_type = '', '---', tcg.pay_type)
                                                   AND pt.is_deleted = 0
              JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                          AND pb.is_deleted = 0
       WHERE  pb.batch_type IN ('Adjustment', 'Reissue-Checks', 'Accr-Payout')
+             AND tcg.is_pay_type_sick_time_accrual = 0
              AND pb.batch_id = @P_Batch_Id
              AND tcg.is_deleted = 0;
 
@@ -164,7 +167,7 @@ AS
                         occ.occupation_id,
                         sched_occ.schedule_occupation_id,
                         sched_occ.occ_code,
-                        ISNULL(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
+                        isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
                         tcg.pay_type,
                         tcg.pay_type_id,
                         tch.eor_employee_id
@@ -221,7 +224,7 @@ AS
              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                     AND sched_occ.is_deleted = 0
              WHERE      tch.is_deleted = 0
-                        AND ISNULL(tch.timecard_type_id, 0) != 5
+                        AND isnull(tch.timecard_type_id, 0) != 5
                         AND tch.batch_id = @P_Batch_Id
               --Other Pay
               UNION ALL
@@ -243,7 +246,7 @@ AS
               INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                      AND sched_occ.is_deleted = 0
               WHERE      tch.is_deleted = 0
-                         AND ISNULL(tch.timecard_type_id, 0) != 5
+                         AND isnull(tch.timecard_type_id, 0) != 5
                          AND tch.batch_id = @P_Batch_Id) AS a
 
       -- #3435
@@ -274,9 +277,9 @@ AS
         tcg.work_state
 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('isNegativeSickTime - Employee(s) - ', sick.ssn, ' has Negative Sick Time balance.') AS error_message,
+      SELECT concat('isNegativeSickTime - Employee(s) - ', sick.ssn, ' has Negative Sick Time balance.') AS error_message,
              1
-      FROM   (SELECT STUFF((SELECT    CONCAT(',', mstr.ssn)
+      FROM   (SELECT STUFF((SELECT    concat(',', mstr.ssn)
                             FROM      #tmp_sick_data tmp
                             LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sickData ON sickData.eor_employee_id = tmp.eor_employee_id
                                                                                            AND sickData.work_state = tmp.work_state
@@ -285,11 +288,11 @@ AS
                                                                      AND emp.is_deleted = 0
                             JOIN      CapsPay.Eo_Eor_Employee_Master mstr ON mstr.eor_employee_master_id = emp.eor_employee_master_id
                                                                              AND mstr.is_deleted = 0
-                            WHERE     (ISNULL(sickData.total_sick_time_availble, 0)
-                                       + ISNULL(sickData.prev_year_sick_time_available, 0)) - (ISNULL(sickData.total_sick_time_taken, 0)
+                            WHERE     (isnull(sickData.total_sick_time_availble, 0)
+                                       + isnull(sickData.prev_year_sick_time_available, 0)) - (isnull(sickData.total_sick_time_taken, 0)
                                                                                                + tmp.sickhours) < 0
                             ORDER     BY
-                             CONCAT(',', mstr.ssn)
+                             concat(',', mstr.ssn)
                             FOR XML PATH('')), 1, 1, '') AS ssn) AS sick
       WHERE  sick.ssn IS NOT NULL
 
@@ -457,7 +460,7 @@ AS
              AND tch.batch_id = @P_Batch_Id
              AND tch.timecard_header_adjusted_from_id IS NULL
              AND LEN(COALESCE(tch.work_period_w, '')) < 6
-             AND ISNULL(tch.timecard_type_id, 0) != 5
+             AND isnull(tch.timecard_type_id, 0) != 5
 
       -- Check for deleted occupations
       IF EXISTS(SELECT 1
@@ -472,13 +475,13 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      CONCAT(CASE
+                      concat(CASE
                                WHEN COALESCE(eo.is_deleted, 0) != 0 THEN
                                  'Timecard Header # '
                                  + CONVERT(VARCHAR, tcg.timecard_header_id)
                                  + ' - the employee-occ: '
                                ELSE
-                                 CONCAT('Timecard Header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' - the schedule-occ ', COALESCE(sched.schedule_code, ''), ' ')
+                                 concat('Timecard Header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' - the schedule-occ ', COALESCE(sched.schedule_code, ''), ' ')
                              END, tcg.occ_code
                                   + ' has been deleted or is not active') AS Compute_Msg,
                       0
@@ -530,7 +533,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      CONCAT('Timecard header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg,
+                      concat('Timecard header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg,
                       0
       FROM            #tmp_gross_lines tcg
       INNER JOIN      Capspay.Tc_Timecard_Gross tcg1 ON tcg1.timecard_header_id = tcg.timecard_header_id
@@ -585,10 +588,10 @@ AS
         END;
 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has invalid contracts.') AS error_message,
+      SELECT concat('Cannot approve batch. Timecard(s) - ', a.tcs, ' has invalid contracts.') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT DISTINCT
-                                   CONCAT(',', tcg.timecard_header_id)
+                                   concat(',', tcg.timecard_header_id)
                             FROM   Capspay.Tc_Timecard_Gross tcg
                             JOIN   Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                                      AND tch.is_deleted = 0
@@ -615,7 +618,7 @@ AS
                                                                WHERE  pb.batch_id = @P_Batch_Id
                                                                       AND clCon.is_deleted = 0)
                             ORDER  BY
-                             CONCAT(',', tcg.timecard_header_id)
+                             concat(',', tcg.timecard_header_id)
                             FOR XML PATH('')), 1, 1, '') AS tcs) AS a
       WHERE  a.tcs IS NOT NULL;
 
@@ -631,7 +634,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 CONCAT('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
+                 concat('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
                  0
       FROM       #tmp_gross_lines tcg
       INNER JOIN Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
@@ -656,10 +659,10 @@ AS
         END;
 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has inactive contracts') AS error_message,
+      SELECT concat('Cannot approve batch. Timecard(s) - ', a.tcs, ' has inactive contracts') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT     DISTINCT
-                                       CONCAT(',', tcg.timecard_header_id)
+                                       concat(',', tcg.timecard_header_id)
                             FROM       Capspay.Tc_Timecard_Header tch
                             INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                         AND tcg.is_deleted = 0
@@ -669,7 +672,7 @@ AS
                                        AND con.is_active = 0
                                        AND tch.is_deleted = 0
                             ORDER      BY
-                             CONCAT(',', tcg.timecard_header_id)
+                             concat(',', tcg.timecard_header_id)
                             FOR XML PATH('')), 1, 1, '') AS tcs) AS a
       WHERE  a.tcs IS NOT NULL;
 
@@ -691,7 +694,7 @@ AS
       INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_id = tch.eor_employee_id
                                                              AND emp_addr.is_deleted = 0
                                                              AND emp_addr.is_latest = 1
-                                                             AND ISNULL(emp_addr.country, '') != 'US'
+                                                             AND isnull(emp_addr.country, '') != 'US'
       INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed emp_fed ON emp_fed.eor_employee_id = tch.eor_employee_id
                                                            AND emp_fed.is_deleted = 0
                                                            AND emp_fed.is_latest = 1
@@ -701,16 +704,16 @@ AS
                                                         AND empm.is_deleted = 0
       WHERE      tch.batch_id = @P_Batch_Id
                  AND tch.is_deleted = 0
-                 AND ISNULL(emp_fed.sui_state, '') = ''
+                 AND isnull(emp_fed.sui_state, '') = ''
                  AND emp.eor_id = 3
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
-             CONCAT('Cannot approve batch - SSN# ', (SELECT STUFF((SELECT DISTINCT
-                                                                          CONCAT(', ', ssn)
+             concat('Cannot approve batch - SSN# ', (SELECT STUFF((SELECT DISTINCT
+                                                                          concat(', ', ssn)
                                                                    FROM   #tmp_employee_id
                                                                    ORDER  BY
-                                                                    CONCAT(', ', ssn)
+                                                                    concat(', ', ssn)
                                                                    FOR XML PATH ('')), 1, 1, '') AS ssn), ' has foreign address and SUI state is not specified.') AS error_message,
              0
       FROM   #tmp_employee_id emp
@@ -727,10 +730,10 @@ AS
 
       -- Check for Pay Below Scale Rates 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has HOURLY NEGOTIATED RATE LESS THAN SCALE RATE') AS error_message,
+      SELECT concat('Cannot approve batch. Timecard(s) - ', a.tcs, ' has HOURLY NEGOTIATED RATE LESS THAN SCALE RATE') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT     DISTINCT
-                                       CONCAT(',', tch.timecard_header_id)
+                                       concat(',', tch.timecard_header_id)
                             FROM       Capspay.Tc_Timecard_Header tch
                             INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                       AND tcd.is_deleted = 0
@@ -739,9 +742,9 @@ AS
                                                                         AND tcg.is_deleted = 0
                             INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
                                                                     AND occ.is_deleted = 0
-                            INNER JOIN Capspay.Em_Project_Employee pe ON pe.project_employee_id = ISNULL(occ.project_employee_id, tcg.project_employee_id)
+                            INNER JOIN Capspay.Em_Project_Employee pe ON pe.project_employee_id = isnull(occ.project_employee_id, tcg.project_employee_id)
                                                                          AND pe.is_deleted = 0
-                            INNER JOIN Capspay.Hg_Scale_Rate sc ON sc.schedule_occupation_id = ISNULL(occ.schedule_occupation_id, tcg.schedule_occupation_id)
+                            INNER JOIN Capspay.Hg_Scale_Rate sc ON sc.schedule_occupation_id = isnull(occ.schedule_occupation_id, tcg.schedule_occupation_id)
                                                                    AND sc.is_deleted = 0
                             INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pe.project_id
                                                                   AND proj.is_deleted = 0
@@ -752,39 +755,39 @@ AS
                                                                 JOIN   Capspay.Em_Occupation occ1 ON occ1.schedule_occupation_id = scalert.schedule_occupation_id
                                                                                                      AND occ.occupation_id = occ1.occupation_id
                                                                                                      AND tcd.g_date >= scalert.effective_date)
-                                       AND ((ISNULL(tcd.g_work_zone, '') != 'Distant'
-                                             AND ISNULL(sc.hourly_scale_rate, 0) > (CASE
+                                       AND ((isnull(tcd.g_work_zone, '') != 'Distant'
+                                             AND isnull(sc.hourly_scale_rate, 0) > (CASE
                                                                                       WHEN tch.timecard_type_id = 1 THEN
-                                                                                        COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
-                                                                                        IIF(tcg.hourly_pay_rate = 0, tcg.g_calc_pay_rate, tcg.hourly_pay_rate),
-                                                                                        IIF(
+                                                                                        COALESCE(iif(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
+                                                                                        iif(tcg.hourly_pay_rate = 0, tcg.g_calc_pay_rate, tcg.hourly_pay_rate),
+                                                                                        iif(
                                                                                         tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate),
                                                                                         0
                                                                                         )
                                                                                       ELSE
-                                                                                        COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
-                                                                                        IIF(tcg.hourly_pay_rate = 0, NULL, tcg.hourly_pay_rate),
-                                                                                        IIF(tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)
+                                                                                        COALESCE(iif(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
+                                                                                        iif(tcg.hourly_pay_rate = 0, NULL, tcg.hourly_pay_rate),
+                                                                                        iif(tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)
                                                                                     END))
-                                             OR (ISNULL(tcd.g_work_zone, '') = 'Distant'
-                                                 AND ISNULL(sc.distant_hourly_scale_rate, 0) > COALESCE(IIF(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
-                                                                                               IIF(tcg.hourly_pay_rate = 0, tcg.hourly_scale_rate, tcg.hourly_pay_rate), IIF(
+                                             OR (isnull(tcd.g_work_zone, '') = 'Distant'
+                                                 AND isnull(sc.distant_hourly_scale_rate, 0) > COALESCE(iif(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
+                                                                                               iif(tcg.hourly_pay_rate = 0, tcg.hourly_scale_rate, tcg.hourly_pay_rate), iif(
                                                                                                tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)))
-                                       AND (ISNULL(proj.is_allow_pay_below_scale, 0) = 0
-                                             OR ISNULL(pe.is_allow_pay_below_scale, 0) = 0)
-                                       AND ISNULL(tch.total_gross, 0) >= 0
+                                       AND (isnull(proj.is_allow_pay_below_scale, 0) = 0
+                                             OR isnull(pe.is_allow_pay_below_scale, 0) = 0)
+                                       AND isnull(tch.total_gross, 0) >= 0
                                        AND tcg.pay_type_code IN ('REG', 'OREG')
                             ORDER      BY
-                             CONCAT(',', tch.timecard_header_id)
+                             concat(',', tch.timecard_header_id)
                             FOR XML PATH('')), 1, 1, '') AS tcs) AS a
       WHERE  a.tcs IS NOT NULL;
 
       -- Check for Pay Below Scale OT Rates 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has NEGOTIATED SCALE OT RATE LESS THAN SCALE OT RATE') AS error_message,
+      SELECT concat('Cannot approve batch. Timecard(s) - ', a.tcs, ' has NEGOTIATED SCALE OT RATE LESS THAN SCALE OT RATE') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT     DISTINCT
-                                       CONCAT(',', tch.timecard_header_id)
+                                       concat(',', tch.timecard_header_id)
                             FROM       Capspay.Tc_Timecard_Header tch
                             INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                       AND tcd.is_deleted = 0
@@ -793,11 +796,11 @@ AS
                                                                         AND tcg.is_deleted = 0
                             INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
                                                                     AND occ.is_deleted = 0
-                            INNER JOIN Capspay.Em_Project_Employee pe ON pe.project_employee_id = ISNULL(occ.project_employee_id, tcg.project_employee_id)
+                            INNER JOIN Capspay.Em_Project_Employee pe ON pe.project_employee_id = isnull(occ.project_employee_id, tcg.project_employee_id)
                                                                          AND pe.is_deleted = 0
                             INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pe.project_id
                                                                   AND proj.is_deleted = 0
-                            INNER JOIN Capspay.Hg_Scale_Rate sc ON sc.schedule_occupation_id = ISNULL(occ.schedule_occupation_id, tcg.schedule_occupation_id)
+                            INNER JOIN Capspay.Hg_Scale_Rate sc ON sc.schedule_occupation_id = isnull(occ.schedule_occupation_id, tcg.schedule_occupation_id)
                                                                    AND sc.is_deleted = 0
                             INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = pe.schedule_id
                                                                     AND sched.is_deleted = 0
@@ -808,18 +811,18 @@ AS
                                                                 JOIN   Capspay.Em_Occupation occ1 ON occ1.schedule_occupation_id = scalert.schedule_occupation_id
                                                                                                      AND occ.occupation_id = occ1.occupation_id
                                                                                                      AND tcd.g_date >= scalert.effective_date)
-                                       AND ((ISNULL(tcd.g_work_zone, '') != 'Distant'
-                                             AND ISNULL(sc.hourly_scale_ot_rate, 0) > COALESCE(IIF(tcd.hourly_ot_rate = 0, NULL, tcd.hourly_ot_rate),
-                                                                                      IIF(tcg.hourly_ot_rate = 0, NULL, tcg.hourly_ot_rate),
-                                                                                      IIF(tch.hourly_ot_rate = 0, NULL, tch.hourly_ot_rate), 0))
-                                             OR (ISNULL(tcd.g_work_zone, '') = 'Distant'
-                                                 AND ISNULL(sc.distant_hourly_scale_ot_rate, 0) > COALESCE(tcd.hourly_ot_rate, tcg.hourly_ot_rate, tch.hourly_ot_rate, 0)))
-                                       AND (ISNULL(proj.is_allow_pay_below_scale, 0) = 0
-                                             OR ISNULL(pe.is_allow_pay_below_scale, 0) = 0)
-                                       AND ISNULL(tch.total_gross, 0) >= 0
+                                       AND ((isnull(tcd.g_work_zone, '') != 'Distant'
+                                             AND isnull(sc.hourly_scale_ot_rate, 0) > COALESCE(iif(tcd.hourly_ot_rate = 0, NULL, tcd.hourly_ot_rate),
+                                                                                      iif(tcg.hourly_ot_rate = 0, NULL, tcg.hourly_ot_rate),
+                                                                                      iif(tch.hourly_ot_rate = 0, NULL, tch.hourly_ot_rate), 0))
+                                             OR (isnull(tcd.g_work_zone, '') = 'Distant'
+                                                 AND isnull(sc.distant_hourly_scale_ot_rate, 0) > COALESCE(tcd.hourly_ot_rate, tcg.hourly_ot_rate, tch.hourly_ot_rate, 0)))
+                                       AND (isnull(proj.is_allow_pay_below_scale, 0) = 0
+                                             OR isnull(pe.is_allow_pay_below_scale, 0) = 0)
+                                       AND isnull(tch.total_gross, 0) >= 0
                                        AND tcg.pay_type_code IN ('REG', 'OREG')
                             ORDER      BY
-                             CONCAT(',', tch.timecard_header_id)
+                             concat(',', tch.timecard_header_id)
                             FOR XML PATH('')), 1, 1, '') AS tcs) AS a
       WHERE  a.tcs IS NOT NULL;
 
@@ -841,4 +844,3 @@ AS
             FROM   @V_Error_Msg
         END;
   END 
-GO

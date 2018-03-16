@@ -87,7 +87,7 @@ AS
                                                    AND cl2.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Tax_Type tax_type ON tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_deleted = 0
-          WHERE           tax.is_deleted = 0 AND tax.tax_type_id IS NOT NULL
+          WHERE           tax.is_deleted = 0
                           --AND tax.line_type = 'T'
                           AND ((@V_Client_Billing_Pool_Id IS NULL
                                 AND cl.client_id = @V_Client_Id)
@@ -119,10 +119,6 @@ AS
           THROW;
       END Catch;
   END;
-
-
-
-
 
 
 GO

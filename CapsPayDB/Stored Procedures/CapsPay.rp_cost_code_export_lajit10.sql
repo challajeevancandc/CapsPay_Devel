@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_lajit10] @P_Invoice_Number_From VARCHAR(50),
                                                          @P_Invoice_Number_To   VARCHAR(50),
@@ -609,4 +612,3 @@ AS
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
   END
-GO

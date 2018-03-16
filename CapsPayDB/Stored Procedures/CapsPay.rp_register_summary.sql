@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_register_summary] @P_Office                 TINYINT,
                                                  @P_Client_Id              VARCHAR(Max),
@@ -883,5 +886,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-
-GO
+Go 

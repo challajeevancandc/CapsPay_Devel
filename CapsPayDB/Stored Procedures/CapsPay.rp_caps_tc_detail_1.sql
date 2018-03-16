@@ -131,8 +131,4 @@ AS
         g_grid_index;
   END
 
-
-
-
-
 GO

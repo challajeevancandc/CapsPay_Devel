@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_datafaction2]  @P_Invoice_Number_From VARCHAR(50),
+CREATE  PROCEDURE [CapsPay].[rp_cost_code_export_datafaction2]  @P_Invoice_Number_From VARCHAR(50),
 															@P_Invoice_Number_To   VARCHAR(50),
 															@P_Rpt_Format       VARCHAR(50),
 															@P_User_Id       BIGINT,
