@@ -64,7 +64,7 @@
 	</pageHeader>
 	<columnHeader>
 		<band height="12" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+			<printWhenExpression><![CDATA[true]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="cd7d28f2-9f42-4b9d-8879-a904b7b845d8" x="0" y="0" width="90" height="11"/>
 				<textElement>
