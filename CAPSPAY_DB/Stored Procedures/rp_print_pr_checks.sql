@@ -3359,8 +3359,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                                          0
                                                                                      )
                            INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-                           --AND frl.is_deleted = 0
-                           /*removed is_deleted=0, because used fringe lines deleted */
+                           AND frl.is_deleted = 0
                            INNER JOIN CapsPay.Fr_Fringe_Type frt ON frt.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
                                                                     AND frt.Is_Deleted = 0;
 
