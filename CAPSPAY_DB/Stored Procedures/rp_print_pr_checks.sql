@@ -252,9 +252,9 @@ AS
                 rec_studio VARCHAR(50) ,
                 work_state VARCHAR(500) ,
                 residence_state VARCHAR(50) ,
-                fed_allowance INT ,
+                fed_allowance VARCHAR(20) ,
                 fed_additional_wh DECIMAL(9, 2) ,
-                state_allowance INT ,
+                state_allowance VARCHAR(20) ,
                 state_additional_wh DECIMAL(9, 2) ,
                 pay_frequency VARCHAR(50) ,
                 recording_city VARCHAR(50) ,
@@ -1913,7 +1913,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                            NULL AS rec_studio ,
                            grs.work_states AS work_state ,
                            emp_addr_res.State AS residence_state ,
-                           eor_w4_fed.Num_Allowances AS fed_allow ,
+                           iif (eor_w4_fed.is_Fwt_Exempt = 1 and eor_w4_fed.Exempt_Expiry >=ps_reprint.pay_date, 'Exempt', convert(varchar(50), eor_w4_fed.Num_Allowances)) AS fed_allowance ,
                            eor_w4_fed.Additional_Wh AS fed_additional_wh ,
                            state_tax.stateTaxItem AS state_allowance ,
                            state_add_wh.stateTaxItem AS state_additional_wh ,
@@ -2411,6 +2411,14 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                       AND #zz_ig_employee_state_w4.w4_key IN ( 'Regular Allowances' ,
                                                                                                'Total Allowances'
                                                                                              );
+		UPDATE #tworking
+		SET    #tworking.state_allowance = 'Exempt'
+		FROM   #tworking t1
+			   INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
+																	   AND w4_state.state = t1.employee_state
+		WHERE  w4_state.internal_param_name = 'Exempt'
+			   AND value = 'true' 
+
 
         --  BUILD CHECK STUB NOTES
         SELECT *
