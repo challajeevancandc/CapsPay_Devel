@@ -63,10 +63,12 @@ SELECT tcg.Timecard_Header_Id ,
        tcg.Project_Location_Id ,
        tcg.Pay_Type_Id ,
        tcg.Location_Id ,
-       tcg.Sick_Time_Hours
+       tcg.Sick_Time_Hours,
+	   tcg.Is_Deleted
 INTO #tcgross
 FROM   CapsPay.Tc_Timecard_Gross tcg
-       JOIN #tmp_tch_id tch ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id;
+       JOIN #tmp_tch_id tch ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+	   WHERE tcg.Is_Deleted=0;
 
 /*2014 and 2015 data has inconsistency in project location id(nulls), impacting the sick time calculation. Below code to map project location id*/
 UPDATE tcg SET tcg.Project_Location_Id=projloc.Project_Location_Id
