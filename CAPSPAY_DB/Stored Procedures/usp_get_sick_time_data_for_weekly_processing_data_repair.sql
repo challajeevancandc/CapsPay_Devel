@@ -50,6 +50,36 @@ AS
         SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
 
+SELECT tcg.Timecard_Header_Id ,
+       tcg.Timecard_Gross_Id ,
+       tcg.Union_Local_Id ,
+       tcg.Work_Start_Date ,
+       tcg.Work_End_Date ,
+       tcg.Schedule_Occupation_Id ,
+       tcg.Pay_Type_Code ,
+       tcg.Actual_Work_Hours ,
+       tcg.G_Hours ,
+       tcg.Work_State ,
+       tcg.Project_Location_Id ,
+       tcg.Pay_Type_Id ,
+       tcg.Location_Id ,
+       tcg.Sick_Time_Hours
+INTO #tcgross
+FROM   CapsPay.Tc_Timecard_Gross tcg
+       JOIN #tmp_tch_id tch ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id;
+
+/*2014 and 2015 data has inconsistency in project location id(nulls), impacting the sick time calculation. Below code to map project location id*/
+UPDATE tcg SET tcg.Project_Location_Id=projloc.Project_Location_Id
+FROM CapsPay.Tc_Timecard_Header tch 
+JOIN #tcgross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+JOIN CapsPay.Su_Location loc ON loc.Location_Id = ISNULL(tcg.Location_Id,tch.Location_Id)
+JOIN CapsPay.Cl_Project_Location projloc ON projloc.Location_Id = loc.Location_Id AND projloc.Project_Id = proj.Project_Id
+WHERE tcg.Project_Location_Id IS NULL AND ISNULL(loc.State,projloc.State)=tcg.Work_State
+AND tch.Is_Deleted=0
+
+
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
 
@@ -119,7 +149,7 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
-      INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN #tcgross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
@@ -198,7 +228,7 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
-      INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN #tcgross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
                                                                   AND YEAR(tcg.work_start_date) = (SELECT CASE
                                                                                                             WHEN iteration = 1
@@ -322,7 +352,7 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
-      INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+      INNER JOIN #tcgross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
