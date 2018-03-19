@@ -87,6 +87,8 @@ SET tcg.Sick_Time_Hours=#tmp.Sick_Time_Hours
 FROM CapsPay.Tc_Timecard_Gross tcg
 JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
 GO
+/*
+/*Not required as the sick time weekly sp takes care the parameters*/
 SELECT tcg.timecard_gross_id
 INTO #tmp_gross_id_sick_zero
 FROM   CapsPay.Pr_Invoice_Group ig
@@ -111,11 +113,11 @@ FROM   CapsPay.Pr_Invoice_Group ig
                                              AND ps.Is_Deleted = 0
 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted=0
 	   
-WHERE  (pt.Is_Sicktime_Accrual = 1 OR pt.pay_type IN ('SICK', '91', '432', '328', '004'))
+WHERE  (pt.Is_Sicktime_Accrual = 0 OR pt.pay_type NOT IN ('SICK', '91', '432', '328', '004'))
        AND ig.Is_Sent_To_Accounting = 1 AND tcg.Sick_Time_Hours!=0
 GO
 UPDATE tcg
 SET tcg.Sick_Time_Hours=0
 FROM   CapsPay.Tc_Timecard_Gross tcg 
 JOIN #tmp_gross_id_sick_zero gis ON tcg.timecard_gross_id=gis.timecard_gross_id
-GO
+GO*/
