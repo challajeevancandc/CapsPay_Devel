@@ -211,6 +211,7 @@ AS
                                                                 AND clsick.sick_time_rule_id = sick.rule_id
                                                                 AND clsick.is_active = 1
                                                                 AND clsick.is_deleted = 0
+                                                                AND clsick.effective_date <= empDetail.lastworkeddate
       LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual empSick ON empSick.eor_employee_id = empDetail.eoremployeeid
                                                                      AND empSick.client_id = empDetail.clientid
                                                                      AND sick.rule_id = empSick.sick_time_rule_id
@@ -384,6 +385,8 @@ AS
                                              aggr.prevyearsicktimeavailable
                                          END) AS prevyearsicktimeavailable,
                  CASE
+                   WHEN ISNULL(sickRule.front_load_hours, 0) > 0 THEN -- Front Load hours
+                     1
                    WHEN ((aggr.totalworkedhours + aggr.prevhours < sickRule.employee_min_work_hours -- min work hours
                            OR aggr.employeeworkdays < sickRule.employee_min_work_days -- min work Days
                            OR DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < sickRule.wait_period_days--Wait period
