@@ -2124,6 +2124,8 @@ public class HtgServiceImpl implements HtgService
 	
 	private void calcNightPremium(HtgNpRuleDetail npDetail, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardDayDto tcd, List<HtgDayPunchData> punchList) {
 		// Check hours worked
+		
+		List<HtgDayPunchData> calculatedPunchList = new ArrayList<HtgDayPunchData>();
 		for (HtgDayPunchData punchData : punchList) {
 			if ((PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType()))
 					&& punchData.getPunchTime().compareTo(BigDecimal.ZERO) != 0) {
@@ -2177,9 +2179,16 @@ public class HtgServiceImpl implements HtgService
 						if (punchData.getMultiplier().compareTo(MULTIPLIER_100X) == 0) {
 							tcd.setNp1xAmount(tcd.getNp1xAmount().add(diff));
 						}
+						
+						if (diff.compareTo(BigDecimal.ZERO) > 0) {
+							calculatedPunchList.add(punchData);
+						}
 					}
 				}
 			}
+		}
+		if (calculatedPunchList != null && !calculatedPunchList.isEmpty()) {
+			tcd.getNpDetails().put(npDetail.getNightPremiumDetailId(), calculatedPunchList);
 		}
 	}
 	

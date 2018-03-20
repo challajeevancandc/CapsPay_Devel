@@ -1,6 +1,7 @@
 package com.capspay.service.timecard.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -23,11 +24,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dao.timecard.OneDaySagTimecardDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.htg.HtgDayPunchData;
+import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.setup.HolidayDateDto;
@@ -88,6 +92,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	
 	@Autowired
 	private ExpenseDao expenseDao;
+	
+	@Autowired
+	private HtgCalculationDao htgCalculationDao;
 	
 	@Autowired
 	FringeDao fringeDao;
@@ -420,6 +427,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			
 			List<TimecardOtherPayDto> timecardOtherPayList = new ArrayList<TimecardOtherPayDto>();
 			BigDecimal totalOtBump = BigDecimal.ZERO;
+			BigDecimal otherPayNp = BigDecimal.ZERO;
 			if (otherPayCodeList != null) {
 				
 				for (String otherPayCode : otherPayCodeList) {
@@ -473,7 +481,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						if (otherPayScaleRateData.getIsAffectsOtRate() == 1) {
 							totalOtBump = totalOtBump.add(timecardDayDto.getBump().add(otherPayScaleRateData.getContractScaleRate())); 
 						}
-						
+						if (otherPayScaleRateData.getIsAffectsNightPremiumForContract() == 1 || otherPayScaleRateData.getIsAffectsNightPremium() == 1) {
+							otherPayNp = otherPayNp.add(timecardDayDto.getBump().add(otherPayScaleRateData.getContractScaleRate()));
+						}
 						timecardOtherPayDto.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
 						timecardHeaderDto.setTotalOtherPay(timecardHeaderDto.getTotalOtherPay().add(timecardOtherPayDto.getOtherPayQuantity()));// change
 						timecardOtherPayDto.setIsSession(otherPayScaleRateData.getIsOtherPay());
@@ -506,6 +516,63 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 							crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().subtract(tcg.getGross()));
 							tcg.setGross((tcg.getMultiplier().divide(new BigDecimal(100), 2)).multiply(newRate.multiply(tcg.getHours()).setScale(2, RoundingMode.HALF_UP)));
 							crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().add(tcg.getGross()));
+						}
+						if (tcg.getPayTypeCode().equalsIgnoreCase("NP") && otherPayNp != null && otherPayNp.compareTo(BigDecimal.ZERO) > 0) {
+							// Get NP details
+							List<HtgNpRuleDetail> npRuleDetails = new ArrayList<HtgNpRuleDetail>();
+							npRuleDetails = htgCalculationDao.getNpRuleDetails(tcdDto.getNpRuleId());
+							BigDecimal hourlyPayRate = tcd.getPayRate().add(otherPayNp).divide(tcd.getGuaranteeHours(), 4, RoundingMode.HALF_UP);
+							BigDecimal tempGross = BigDecimal.ZERO;
+							for (HtgNpRuleDetail npDetail : npRuleDetails) {
+								
+								if (tcd.getNpDetails().containsKey(npDetail.getNightPremiumDetailId())) {
+									
+									List<HtgDayPunchData> calculatedPunchList = tcd.getNpDetails().get(npDetail.getNightPremiumDetailId());
+									
+									for (HtgDayPunchData punchData : calculatedPunchList) {
+										
+										BigDecimal start = BigDecimal.ZERO;
+										BigDecimal end = BigDecimal.ZERO;
+										BigDecimal percentage = npDetail.getPremiumPercentage().add(MULTIPLIER_100X);
+										BigDecimal temp = BigDecimal.ZERO;
+										BigDecimal diff = BigDecimal.ZERO;
+										
+										if (punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) >= 0) {
+											start = punchData.getStartTime();
+										} else {
+											start = npDetail.getWorkDayStartBegin();
+										}
+										
+										if (punchData.getEndTime().compareTo(npDetail.getWorkDayStartEnd()) >= 0) {
+											end = npDetail.getWorkDayStartEnd();
+										} else {
+											end = punchData.getEndTime();
+										}
+										
+										temp = end.subtract(start);
+										
+										if (temp.compareTo(BigDecimal.ZERO) > 0) {
+											if (npDetail.getIsPayAt1xOnly() == 0) {
+												temp = temp.multiply(punchData.getMultiplier()); 
+												temp = temp.divide(MULTIPLIER_100X, 4, RoundingMode.HALF_UP);
+											}
+										}
+										
+										temp = temp.multiply(hourlyPayRate);
+										
+										diff = temp.multiply(percentage).divide(MULTIPLIER_100X, 4, RoundingMode.HALF_UP);
+										diff = diff.subtract(temp);
+										tempGross = tempGross.add(diff);
+										
+										if (punchData.getMultiplier().compareTo(MULTIPLIER_100X) == 0) {
+											tcd.setNp1xAmount(tcd.getNp1xAmount().add(diff));
+										}
+									}
+								}
+							}
+							tcg.setGross(tempGross);
+							tcd.setNpAmount(tempGross);
+							tcg.setPayRate(hourlyPayRate);
 						}
 					}
 				}
