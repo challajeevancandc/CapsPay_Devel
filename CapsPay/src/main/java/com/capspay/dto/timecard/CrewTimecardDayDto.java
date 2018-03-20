@@ -3,7 +3,11 @@ package com.capspay.dto.timecard;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import com.capspay.dto.htg.HtgDayPunchData;
 
 public class CrewTimecardDayDto implements Serializable {
 
@@ -219,6 +223,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private int isCodRuleChangeStartDay = 0;
 	
 	private int priorityDay;
+	private Map<Integer, List<HtgDayPunchData>> npDetails = new HashMap<Integer, List<HtgDayPunchData>>();
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1658,5 +1663,13 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setIsCodRuleChangeStartDay(int isCodRuleChangeStartDay) {
 		this.isCodRuleChangeStartDay = isCodRuleChangeStartDay;
+	}
+
+	public Map<Integer, List<HtgDayPunchData>> getNpDetails() {
+		return npDetails;
+	}
+
+	public void setNpDetails(Map<Integer, List<HtgDayPunchData>> npDetails) {
+		this.npDetails = npDetails;
 	}
 }

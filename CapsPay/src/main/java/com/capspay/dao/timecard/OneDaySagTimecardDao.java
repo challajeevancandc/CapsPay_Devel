@@ -33,7 +33,7 @@ public interface OneDaySagTimecardDao {
 	
 	TimecardOtherPay saveOrUpdateTimecardOtherPay(TimecardOtherPay timecardOtherPay);
 	
-	OtherPayScaleRateData getOtherPayScaleRate(Integer otherPayDefinitionId, Integer contractId);
+//	OtherPayScaleRateData getOtherPayScaleRate(Integer otherPayDefinitionId, Integer contractId);
 	
 	Integer deletePreviousOtherPay(Long timecardHeaderId, Integer updateUser, Long timecardDayId);
 	

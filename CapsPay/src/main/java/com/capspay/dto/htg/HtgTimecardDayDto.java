@@ -3,7 +3,9 @@ package com.capspay.dto.htg;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.timecard.TimecardGrossDto;
 
@@ -147,6 +149,8 @@ public class HtgTimecardDayDto implements Serializable {
 	private String sickOrVacation;
 	private BigDecimal sickOrVacationHours = BigDecimal.ZERO;
 	private BigDecimal totalHours = BigDecimal.ZERO;
+	
+	private Map<Integer, List<HtgDayPunchData>> npDetails = new HashMap<Integer, List<HtgDayPunchData>>();
 	
 
 	public Integer getContractUnionScheduleOccupationId() {
@@ -956,6 +960,14 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setTotalHours(BigDecimal totalHours) {
 		this.totalHours = totalHours;
+	}
+
+	public Map<Integer, List<HtgDayPunchData>> getNpDetails() {
+		return npDetails;
+	}
+
+	public void setNpDetails(Map<Integer, List<HtgDayPunchData>> npDetails) {
+		this.npDetails = npDetails;
 	}
 
 }

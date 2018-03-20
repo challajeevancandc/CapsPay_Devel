@@ -47,7 +47,8 @@ public class OtherPayScaleRateData implements Serializable {
 	private String expenseMask;
 	private String revenueMaskCorp;
 	private String expenseMaskCorp;
-	
+	private Integer isAffectsNightPremium;
+	private Integer isAffectsNightPremiumForContract;
 
 	public BigDecimal getContractScaleRate() {
 		return contractScaleRate;
@@ -351,6 +352,23 @@ public class OtherPayScaleRateData implements Serializable {
 
 	public void setExpenseMaskCorp(String expenseMaskCorp) {
 		this.expenseMaskCorp = expenseMaskCorp;
+	}
+
+	public Integer getIsAffectsNightPremium() {
+		return isAffectsNightPremium;
+	}
+
+	public void setIsAffectsNightPremium(Integer isAffectsNightPremium) {
+		this.isAffectsNightPremium = isAffectsNightPremium;
+	}
+
+	public Integer getIsAffectsNightPremiumForContract() {
+		return isAffectsNightPremiumForContract;
+	}
+
+	public void setIsAffectsNightPremiumForContract(
+			Integer isAffectsNightPremiumForContract) {
+		this.isAffectsNightPremiumForContract = isAffectsNightPremiumForContract;
 	}
 
 }

@@ -223,7 +223,9 @@
 				ppt.Rev_Mask AS revenueMask,
 				ppt.Exp_Mask AS expenseMask,
 				ppt.Rev_Mask_Corp AS revenueMaskCorp,
-				ppt.Exp_Mask_Corp AS expenseMaskCorp
+				ppt.Exp_Mask_Corp AS expenseMaskCorp,
+				ISNULL(other_pay_def.is_affects_night_premium,0) AS isAffectsNightPremium,
+		        ISNULL(other_pay_scale.is_affects_night_premium, 0) AS isAffectsNightPremiumForContract
 		FROM    Capspay.As_Other_Pay_Definition other_pay_def
 		        LEFT OUTER JOIN Capspay.As_Other_Pay_Scale_Rate other_pay_scale ON Other_pay_scale.other_pay_definition_id = Other_pay_def.other_pay_definition_id
 		                                                              AND Other_pay_scale.is_deleted = 0
@@ -301,7 +303,9 @@
 				ppt.Rev_Mask AS revenueMask,
 				ppt.Exp_Mask AS expenseMask,
 				ppt.Rev_Mask_Corp AS revenueMaskCorp,
-				ppt.Exp_Mask_Corp AS expenseMaskCorp
+				ppt.Exp_Mask_Corp AS expenseMaskCorp,
+				ISNULL(aex.is_affects_night_premium,0) AS isAffectsNightPremium,
+		        ISNULL(scale.is_affects_night_premium, 0) AS isAffectsNightPremiumForContract
 		FROM    Capspay.As_other_pay_definition aex
 		        LEFT OUTER JOIN Capspay.As_other_pay_scale_rate scale ON Scale.Other_pay_definition_id = aex.Other_pay_definition_id
 		                                                              AND Scale.Is_deleted = 0
@@ -381,7 +385,8 @@
 		        ppt.Rev_Mask AS revenueMask,
 		        ppt.Exp_Mask AS expenseMask,
 		        ppt.Rev_Mask_Corp AS revenueMaskCorp,
-		        ppt.Exp_Mask_Corp AS expenseMaskCorp
+		        ppt.Exp_Mask_Corp AS expenseMaskCorp,
+		        ISNULL(aex.is_affects_night_premium,0) AS isAffectsNightPremium
 		FROM    Capspay.As_other_pay_definition aex
 		        LEFT JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = aex.Am_pay_code
 		                                              AND ppt.Is_Deleted = 0

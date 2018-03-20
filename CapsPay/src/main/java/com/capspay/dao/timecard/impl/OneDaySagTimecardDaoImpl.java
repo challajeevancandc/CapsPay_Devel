@@ -117,7 +117,7 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		return sessionTemplate.update("oneDaySagTimecardSqlMap.deletePreviousOtherPay", params);
 	}
 	
-	@Override
+	/*@Override
 	public OtherPayScaleRateData getOtherPayScaleRate(Integer otherPayDefinitionId, Integer contractId) {
 		logger.info("OneDaySagTimecardDaoImpl -> getOtherPayScaleRate");
 		
@@ -125,8 +125,8 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		params.put("contractId", contractId);
 		params.put("otherPayDefinitionId", otherPayDefinitionId);
 		
-		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchStatus", params);
-	}
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayScaleRate", params);
+	}*/
 	
 	@Override
 	public OtherPayScaleRateData getBatchOtherPayDefAndAssignment(String otherPayCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer clientId, Integer contractId, Integer contractUnionScheduleId, String contractType, Long batchId) {
