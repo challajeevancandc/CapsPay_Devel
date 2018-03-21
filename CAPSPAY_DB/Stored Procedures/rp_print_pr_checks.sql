@@ -3483,7 +3483,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3495,7 +3495,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3508,7 +3508,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3520,7 +3520,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3560,7 +3560,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3572,7 +3572,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3585,7 +3585,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3597,7 +3597,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3639,7 +3639,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3651,7 +3651,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3664,7 +3664,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3676,7 +3676,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
