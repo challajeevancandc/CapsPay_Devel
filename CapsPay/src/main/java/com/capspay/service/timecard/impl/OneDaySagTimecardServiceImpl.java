@@ -493,7 +493,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				}
 			}
 			
-			if (totalOtBump.compareTo(BigDecimal.ZERO) > 0) {
+			if (totalOtBump.compareTo(BigDecimal.ZERO) > 0 || otherPayNp.compareTo(BigDecimal.ZERO) > 0) {
 				// change the ot rate for each line
 				CrewTimecardDayDto timecadDay = crewTimecardDto.getTimecardDayList().get(0);
 				HtgOtRule otRule = 	htgResultDetails.getOtRules().get(timecadDay.getGridDate());
@@ -510,7 +510,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				if (tcdDto != null) {
 					for (TimecardGrossDto tcg : tcdDto.getTimecardGrossList()) {
 						if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0 && ((tcg.getPayTypeCode().equalsIgnoreCase("REG") && htgResultDetails.getIsSundayDay7() == 0) || tcg.getPayTypeCode().equalsIgnoreCase("OREG")) 
-								&& !(tcdDto.getIsHoliday() == 1 && tcg.getPayTypeCode().equalsIgnoreCase("REG"))) {
+								&& !(tcdDto.getIsHoliday() == 1 && tcg.getPayTypeCode().equalsIgnoreCase("REG")) && totalOtBump.compareTo(BigDecimal.ZERO) > 0) {
 							tcg.setHourlyOtRate(newRate);
 							tcg.setHourlyPayRate(newRate);
 							crewTimecardDto.setTotalGross(crewTimecardDto.getTotalGross().subtract(tcg.getGross()));
