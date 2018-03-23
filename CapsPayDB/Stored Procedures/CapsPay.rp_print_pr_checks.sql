@@ -485,7 +485,8 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                 void_status VARCHAR(1) ,
                 is_holiday SMALLINT ,
                 holiday_accrual_amount DECIMAL(18, 2),
-				pay_type_code VARCHAR(100)
+				fringe_Sub_Type VARCHAR(100),
+				is_Bill_To_Client bit
             );
 
         CREATE INDEX Ix_#tmp_fringe_working_pay_sheet_id
@@ -3325,7 +3326,8 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                             void_status ,
                                             is_holiday ,
                                             holiday_accrual_amount,
-											Pay_Type_Code
+											fringe_Sub_Type,
+											is_Bill_To_Client
                                         )
                     SELECT tcf.Tc_Fringe_Id ,
                            ps.Pay_Sheet_Id ,
@@ -3337,7 +3339,8 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                   ELSE 0
                              END
                            ) AS holiday_accrual_amount,
-						   frl.Pay_Type_Code
+						   frt.fringe_Sub_Type,
+						   frl.is_Bill_To_Client
                     FROM   CapsPay.Tc_Fringe tcf
                            INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Day_Id = tcf.Timecard_Day_Id
                                                                      AND tcd.Is_Deleted = 0
@@ -3356,8 +3359,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                                          0
                                                                                      )
                            INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-                           --AND frl.is_deleted = 0
-                           /*removed is_deleted=0, because used fringe lines deleted */
+                           AND frl.is_deleted = 0
                            INNER JOIN CapsPay.Fr_Fringe_Type frt ON frt.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
                                                                     AND frt.Is_Deleted = 0;
 
@@ -3403,12 +3405,13 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                COUNT(*) AS rec_count
                         FROM   (SELECT pay_sheet_id,
                                        ps_payment_id,
-                                       pay_type_code
+                                       fringe_Sub_Type
                                 FROM   #tmp_fringe_working
+								where is_Bill_To_Client = 1
                                 GROUP  BY
                                  pay_sheet_id,
                                  ps_payment_id,
-                                 pay_type_code)c
+                                 fringe_Sub_Type)c
                         GROUP  BY
                          c.pay_sheet_id,
                          c.ps_payment_id
@@ -3480,7 +3483,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3492,7 +3495,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3505,7 +3508,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3517,7 +3520,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3557,7 +3560,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3569,7 +3572,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3582,7 +3585,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3594,7 +3597,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3636,7 +3639,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3648,7 +3651,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3661,7 +3664,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      ))> CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -3673,7 +3676,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                2
                                                            )
                                                      )),CEILING(ROUND(
-                                                                             ( contributions_rows
+                                                                             ( ISNULL(contributions_rows, 0)
                                                                                / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                              ) ,
                                                                              2
@@ -5291,6 +5294,7 @@ WHERE  void_status = 1
                  employee_middle_initial ,
                  pay_sheet_id ,
                  check_page;
+
         ----------------------------------------------------------------------------------------------------
         -- Temp tables
         IF OBJECT_ID('tempdb..#tmp_filter_pr_invoice_group') IS NOT NULL
