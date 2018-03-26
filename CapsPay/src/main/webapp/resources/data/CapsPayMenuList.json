@@ -5,7 +5,7 @@
 
 {'text':"EOR",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'eor-category',
 	'children':[
-	{'text':"EOR Employees",'leaf':true,'iconCls':"table-icon","xtype":'eor-eoremployee',securableName : "EorEmployee", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
+	{'text':"EOR Employee",'leaf':true,'iconCls':"table-icon","xtype":'eor-eoremployee',securableName : "EorEmployee", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Consolidate",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-consolidate',securableName : "Consolidate", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Pre-Invoice/Audit",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-preinvoiceaudit',securableName : "PreInvAudit", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Invoicing",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-invoice',securableName : "Invoicing", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
