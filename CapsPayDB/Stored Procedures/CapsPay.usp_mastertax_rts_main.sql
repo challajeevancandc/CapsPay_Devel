@@ -12,7 +12,7 @@ CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_main]
 AS
 BEGIN
 /*
-
+select * from zz_tables.sui_601;
 DECLARE @RC int
 DECLARE @P_Quarter_Start_Date datetime = '2018-01-01 00:00:00'
 DECLARE @P_Quarter_End_Date datetime = '2018-03-31 23:59:59'

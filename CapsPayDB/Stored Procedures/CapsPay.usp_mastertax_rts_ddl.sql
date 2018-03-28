@@ -2,6 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
+
 CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_ddl]
 (
 	@P_Quarter_Start_Date DATETIME,
@@ -17,7 +18,15 @@ AS
       SET Quoted_identifier ON
       SET Ansi_padding ON
 
-      /* table for step #2: SUI statistics */
+      /* 
+	declare @P_Quarter_Start_Date DATETIME = '2017-07-01',
+	@P_Quarter_End_Date DATETIME = '2017-09-30',
+	@P_E_Mail_List VARCHAR(MAX) = 'dwayne.bilka@castandcrew.com',
+	@P_User_Id BIGINT = 707
+
+
+    exec [CapsPay].[usp_mastertax_rts_ddl] @P_Quarter_Start_Date, @P_Quarter_End_Date, @P_E_Mail_List, @P_User_Id
+	  */
       IF EXISTS(SELECT 1
                 FROM   Information_schema.Tables
                 WHERE  table_schema = 'zz_tables'
