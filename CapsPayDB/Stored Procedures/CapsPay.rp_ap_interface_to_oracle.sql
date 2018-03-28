@@ -1439,6 +1439,12 @@ select product_line_id, eor_id, client_name from capspay.cl_client where client_
                                          AND c.is_deleted = 0
 			 JOIN Capspay.Ax_Product_Line pl ON COALESCE(p.product_line_id, c.product_line_id) = pl.product_line_id
 
+	  UPDATE CapsPay.Pr_Invoice_Group
+	  SET posted_to_AP = GETDATE()
+	  FROM CapsPay.Pr_Invoice_Group
+	  JOIN #rp_invoice
+	  ON Pr_Invoice_Group.invoice_group_id = #rp_invoice.invoice_group_id;
+
       SELECT accountmate_db,
              invoice_num AS [INVOICE#],
              ar_date,
