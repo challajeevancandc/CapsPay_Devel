@@ -274,7 +274,8 @@ AS
         taxType.tax_type,
         taxType.state,
         eemast.ssn
-
+--  select * from Zz_tables.Sui_Wages_Ytd
+-- truncate table Zz_tables.Sui_Wages_Ytd
       INSERT INTO Zz_tables.Sui_Wages_Ytd
                   (eor_id,
                    mastertax_eor,

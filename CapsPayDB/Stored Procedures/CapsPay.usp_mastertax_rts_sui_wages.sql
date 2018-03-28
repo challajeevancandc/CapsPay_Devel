@@ -8,7 +8,11 @@ CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_sui_wages] (@P_Quarter_Start_Date 
                                                           @P_User_Id            BIGINT)
 AS
   BEGIN
-  /* step #5 */
+  /* step #5 
+  
+  select * from zz_tables.sui_wages
+  exec [CapsPay].[usp_mastertax_rts_sui_wages] '2017-10-01', '2017-12-31 23:59:59', 'dwayne.bilka@castandcrew.com', 707
+  */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -48,7 +52,7 @@ AS
         @Which_Quarter INT;
 
       SET @Eor = NULL;
-      SET @Month1_Start = '2018-01-01'
+      SET @Month1_Start = @P_Quarter_Start_Date
 
       SELECT @Mastercode = mastertax_code
       FROM   [CapsPay].Aa_Eor (Nolock)

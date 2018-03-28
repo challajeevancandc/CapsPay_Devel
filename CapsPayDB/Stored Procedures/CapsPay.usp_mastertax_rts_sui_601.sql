@@ -8,7 +8,11 @@ CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_sui_601] (@P_Quarter_Start_Date DA
                                                         @P_User_Id            BIGINT)
 AS
   BEGIN
-      /* step #9 */
+      /* step #9:   select * from Zz_tables.Sui_601 where state = 'CA' AND suta_taxable_wages != 0; where month_10 != 0 or month_11 != 0 or month_12 != 0 
+	  
+	  exec [CapsPay].[usp_mastertax_rts_sui_601] '2017-10-01', '2017-12-31', 'dwayne.bilka@castandcrew.com', 707
+	  
+	  */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -41,7 +45,7 @@ AS
         @Pay_Year      CHAR(4);
 
       /* ---------------[ begin: set these variables ]------------------- */
-      SET @Month1_Start = @P_Quarter_Start_Date -- set this to the first date of the quarter
+      SET @Month1_Start =@P_Quarter_Start_Date -- set this to the first date of the quarter
       SET @Eor = NULL; -- SET TO NULL to run both Caps and PALLC at the same time
       SET @Work_State = NULL; -- SET TO 'IL' when running Illinois monthly
 
