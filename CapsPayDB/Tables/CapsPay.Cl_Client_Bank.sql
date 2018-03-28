@@ -19,7 +19,8 @@ CREATE TABLE [CapsPay].[Cl_Client_Bank]
 [Prenote_Status_Date] [date] NULL,
 [Bank_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Active] [bit] NULL CONSTRAINT [DF_cl_client_bank_Is_Active] DEFAULT ((1)),
-[Sequence] [int] NULL
+[Sequence] [int] NULL,
+[Restrict_Bank_Project_Id] [int] NULL CONSTRAINT [DF__Cl_Client__Restr__13ACA132] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Bank] ADD CONSTRAINT [PK_cl_client_bank] PRIMARY KEY CLUSTERED  ([Client_Bank_Id]) ON [PRIMARY]
