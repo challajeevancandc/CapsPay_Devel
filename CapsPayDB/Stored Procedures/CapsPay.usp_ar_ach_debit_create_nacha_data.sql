@@ -2,12 +2,12 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[usp_ar_ach_debit_create_nacha_data] (@P_Invoice_Payment_Batch_Id BIGINT, @P_Eor_Id TINYINT)
+CREATE PROCEDURE [CapsPay].[usp_ar_ach_debit_create_nacha_data] (@P_Invoice_Payment_Batch_Id BIGINT, @P_Eor_Id TINYINT, @P_Bank_No VARCHAR(10) = NULL)
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
+	  
       DECLARE @Id BIGINT;
       DECLARE @Batch_Data VARCHAR(Max), @Data       VARCHAR(Max);
       DECLARE @Entry_Addenda_Count BIGINT;
@@ -19,6 +19,7 @@ AS
       DECLARE @Block_Count BIGINT;
       DECLARE @Bank_Id BIGINT;
 	  DECLARE @ach_batch_header_company_id CHAR(10);
+	  DECLARE @is_balanced_file SMALLINT;
       IF OBJECT_ID('tempdb..#ach_data') IS NOT NULL
         DROP TABLE #ach_data;
 
@@ -43,8 +44,10 @@ AS
       IF OBJECT_ID('tempdb..#entry_hash') IS NOT NULL
         DROP TABLE #entry_hash;
 
-
-
+	  IF @P_Bank_No IS NULL
+		SET @P_Bank_No = 'BOFA ACH'
+	  -- use 'BOFA ACH' for online web submissions
+	  -- use 'BOFA ARACH' for SFTP automation
       SELECT inv.invoice_id,
              inv.invoice_num,
              pay.invoice_payment_id,
@@ -122,6 +125,9 @@ AS
 	  
 	  -- SELECT * FROM #ACH_effective;
 
+
+			SELECT 	@is_balanced_file = is_ach_zero_debit FROM CapsPay.Aa_Bank WHERE is_deleted = 0 AND bank_no = @P_Bank_No;
+
             CREATE TABLE #tmpoutput
               (
                  record_order           INT,
@@ -169,7 +175,8 @@ AS
 				   SPACE(1),
                    SUBSTRING(concat(isnull
                              (
-                   [ach_file_header_immediate_destination], ''), SPACE(9)), 1, 9), SUBSTRING(concat(isnull([ach_batch_header_company_id], ''), SPACE(10)), 1, 10),
+                   [ach_file_header_immediate_destination], ''), SPACE(9)), 1, 9), 
+				   CASE WHEN @p_bank_no = 'BOFA ACH' THEN SUBSTRING(concat(isnull([ach_batch_header_company_id], ''), SPACE(10)), 1, 10) ELSE SUBSTRING(concat(isnull([ach_file_header_immediate_origin_name], ''), SPACE(10)), 1, 10) END,
                    SUBSTRING(format(GETDATE(), 'yyMMdd'), 1, 6),
                    SUBSTRING(format(GETDATE(), 'HHmm'), 1, 4), 'A', 
 				   SUBSTRING(concat(isnull([ach_file_header_record_size], '094'), '000'), 1, 3),
@@ -182,13 +189,13 @@ AS
                    CONCAT('0000-00-00', '0', SUBSTRING([ach_file_header_record_type], 1, 1), '0'),
 				   CONVERT(DATETIME, '1799-12-31')
             FROM   Capspay.Aa_Bank
-            WHERE  bank_no = 'BOFA ACH'
+            WHERE  bank_no = @P_Bank_No
                    AND Aa_Bank.eor_id = @P_Eor_Id
                    AND is_deleted = 0;
             SELECT @Bank_Id = bank_id,
 				   @ach_batch_header_company_id = [ach_batch_header_company_id]
             FROM   Capspay.Aa_Bank
-            WHERE  bank_no = 'BOFA ACH'
+            WHERE  bank_no = @P_Bank_No
                    AND Aa_Bank.eor_id = @P_Eor_Id
                    AND is_deleted = 0;
 
@@ -210,7 +217,7 @@ AS
                    CONCAT(FORMAT(#ACH_Effective.payment_effective, 'yyyy-MM-dd'), '0', SUBSTRING([ach_batch_header_record_type], 1, 1), '0') ,
 				   #ACH_effective.payment_effective
             FROM   Capspay.Aa_Bank, #ACH_effective
-            WHERE  bank_no = 'BOFA ACH'
+            WHERE  bank_no = @P_Bank_No
                    AND Aa_Bank.eor_id = @P_Eor_Id
                    AND is_deleted = 0;
 
@@ -250,7 +257,7 @@ AS
 					#ach_data.payment_effective
             FROM   Capspay.Aa_Bank,
                    #ach_data
-            WHERE  Aa_Bank.bank_no = 'BOFA ACH'
+            WHERE  Aa_Bank.bank_no = @P_Bank_No
                    AND Aa_Bank.eor_id = @P_Eor_Id
                    AND Aa_Bank.is_deleted = 0
             ORDER  BY
@@ -280,85 +287,84 @@ AS
 			UPDATE #tmpoutput SET sort_order = CONCAT(sort_order, '0') WHERE record_order = 6;
 
 
-            INSERT INTO #tmpoutput
-                        (record_order,
-                         transaction_code,
-                         bank_route,
-                         invoice_num,
-                         amount,
-                         data,
-                         sort_order,
-						 payment_effective)
-            SELECT SUBSTRING([ach_entry_detail_record_type], 1, 1),
-                   CASE
-                     WHEN #ACH_effective.Net_Entry >= 0
-                          AND isnull(acct_type, 'C') = 'C' THEN
-                       '22'
-                     WHEN #ACH_effective.Net_Entry >= 0
-                          AND LEN(RTRIM(isnull(acct_type, ''))) = 0 THEN
-                       '22'
-                     WHEN #ACH_effective.Net_Entry >= 0
-                          AND acct_type = 'D' THEN
-                       '32'
-                     WHEN #ACH_effective.Net_Entry < 0
-                          AND isnull(acct_type, 'C') = 'C' THEN
-                       '27'
-                     WHEN #ACH_effective.Net_Entry < 0
-                          AND LEN(RTRIM(isnull(acct_type, ''))) = 0 THEN
-                       '27'
-                     WHEN #ACH_effective.Net_Entry < 0
-                          AND acct_type = 'D' THEN
-                       '37'
-                   END,
-                   Aa_Bank.bank_route,
-                   9999999999,
-                   ABS(#ACH_effective.Net_Entry),
-                   concat(SUBSTRING([ach_entry_detail_record_type], 1, 1), SUBSTRING(CASE
-                                                                                       WHEN #ACH_effective.Net_Entry >= 0
-                                                                                            AND isnull(acct_type, 'C') = 'C' THEN
-                                                                                         '22'
-                                                                                       WHEN #ACH_effective.Net_Entry >= 0
-                                                                                            AND LEN(RTRIM(isnull(acct_type, ''))) = 0 THEN
-                                                                                         '22'
-                                                                                       WHEN #ACH_effective.Net_Entry >= 0
-                                                                                            AND acct_type = 'D' THEN
-                                                                                         '32'
-                                                                                       WHEN #ACH_effective.Net_Entry < 0
-                                                                                            AND isnull(acct_type, 'C') = 'C' THEN
-                                                                                         '27'
-                                                                                       WHEN #ACH_effective.Net_Entry < 0
-                                                                                            AND LEN(RTRIM(isnull(acct_type, ''))) = 0 THEN
-                                                                                         '27'
-                                                                                       WHEN #ACH_effective.Net_Entry < 0
-                                                                                            AND acct_type = 'D' THEN
-                                                                                         '37'
-                                                                                     END, 1, 2), SUBSTRING(concat(isnull(Aa_Bank.bank_route, ''), SPACE(10)), 1, 9), SUBSTRING(concat(
-                                                                                                                                                                     isnull(Aa_Bank.bank_account,
-                                                                                                                                                                     ''),
-                                                                                                                                                                               SPACE(20)), 1, 17),
-                   RIGHT(concat('0000000000', REPLACE(format(ABS(#ACH_effective.Net_Entry), '#########0.00'), '.', '')), 10),
-                   SUBSTRING(concat(CONVERT(VARCHAR(15), Aa_Bank.[Ach_Batch_Header_Company_Id]), SPACE(15)), 1,
-                   15
-                   ),
-                   SUBSTRING(concat(REPLACE(Aa_Bank.[ach_batch_header_company_name], 'NEW CAPS LLC', 'CAPS LLC'), SPACE(22)), 1, 22), SUBSTRING(concat([ach_entry_detail_discretionary_data], SPACE(2)), 1, 2),
-                   SUBSTRING(concat(
-                   CONVERT(CHAR(1),
-                   0),
-                             SPACE(1)), 1, 1),
-                   SUBSTRING(concat(SUBSTRING(RTRIM(LTRIM([ach_entry_detail_trace_number])), 1, 8), RIGHT(format(ISNULL(#ACH_effective.addenda_count, 0) + 1, '00000000000'), 7)), 1, 15)),
-                   concat(FORMAT(#ACH_effective.payment_effective, 'yyyy-MM-dd'), '0', SUBSTRING([ach_entry_detail_record_type], 1, 1), '9', SUBSTRING(concat(SUBSTRING(RTRIM(LTRIM([ach_entry_detail_trace_number])), 1, 8),
-																					 RIGHT(format(ISNULL(#ACH_effective.addenda_count, 0) + 1, '00000000000'), 7)),
-                                                                           1, 15)),									  
-				   #ACH_effective.payment_effective
-            FROM   Capspay.Aa_Bank, #ACH_effective
-			-- LEFT JOIN #batch_credits bc ON #ACH_effective.payment_effective = bc.payment_effective
-			-- LEFT JOIN #batch_debits bd ON #ACH_effective.payment_effective = bd.payment_effective
---			LEFT JOIN #addenda_counts ac ON #ACH_effective.payment_effective = ac.payment_effective
---			LEFT JOIN #batch_amount ON #batch_amount.payment_effective = #ACH_effective.payment_effective
-            WHERE  Aa_Bank.bank_no = 'BOFA ACH'
-                   AND Aa_Bank.eor_id = @P_Eor_Id
-                   AND is_deleted = 0;
 
+			IF @is_balanced_file = 1 
+			BEGIN
+				INSERT INTO #tmpoutput
+							(record_order,
+							 transaction_code,
+							 bank_route,
+							 invoice_num,
+							 amount,
+							 data,
+							 sort_order,
+							 payment_effective)
+				SELECT SUBSTRING([ach_entry_detail_record_type], 1, 1),
+					   CASE
+						 WHEN #ACH_effective.Net_Entry >= 0
+							  AND isnull(acct_type, 'C') = 'C' THEN
+						   '22'
+						 WHEN #ACH_effective.Net_Entry >= 0
+							  AND LEN(RTRIM(isnull(acct_type, ''))) = 0 THEN
+						   '22'
+						 WHEN #ACH_effective.Net_Entry >= 0
+							  AND acct_type = 'D' THEN
+						   '32'
+						 WHEN #ACH_effective.Net_Entry < 0
+							  AND isnull(acct_type, 'C') = 'C' THEN
+						   '27'
+						 WHEN #ACH_effective.Net_Entry < 0
+							  AND LEN(RTRIM(isnull(acct_type, ''))) = 0 THEN
+						   '27'
+						 WHEN #ACH_effective.Net_Entry < 0
+							  AND acct_type = 'D' THEN
+						   '37'
+					   END,
+					   Aa_Bank.bank_route,
+					   9999999999,
+					   ABS(#ACH_effective.Net_Entry),
+					   concat(SUBSTRING([ach_entry_detail_record_type], 1, 1), SUBSTRING(CASE
+																						   WHEN #ACH_effective.Net_Entry >= 0
+																								AND isnull(acct_type, 'C') = 'C' THEN
+																							 '22'
+																						   WHEN #ACH_effective.Net_Entry >= 0
+																								AND LEN(RTRIM(isnull(acct_type, ''))) = 0 THEN
+																							 '22'
+																						   WHEN #ACH_effective.Net_Entry >= 0
+																								AND acct_type = 'D' THEN
+																							 '32'
+																						   WHEN #ACH_effective.Net_Entry < 0
+																								AND isnull(acct_type, 'C') = 'C' THEN
+																							 '27'
+																						   WHEN #ACH_effective.Net_Entry < 0
+																								AND LEN(RTRIM(isnull(acct_type, ''))) = 0 THEN
+																							 '27'
+																						   WHEN #ACH_effective.Net_Entry < 0
+																								AND acct_type = 'D' THEN
+																							 '37'
+																						 END, 1, 2), SUBSTRING(concat(isnull(Aa_Bank.bank_route, ''), SPACE(10)), 1, 9), SUBSTRING(concat(
+																																										 isnull(Aa_Bank.bank_account,
+																																										 ''),
+																																												   SPACE(20)), 1, 17),
+					   RIGHT(concat('0000000000', REPLACE(format(ABS(#ACH_effective.Net_Entry), '#########0.00'), '.', '')), 10),
+					   SUBSTRING(concat(CONVERT(VARCHAR(15), Aa_Bank.[Ach_Batch_Header_Company_Id]), SPACE(15)), 1,
+					   15
+					   ),
+					   SUBSTRING(concat(REPLACE(Aa_Bank.[ach_batch_header_company_name], 'NEW CAPS LLC', 'CAPS LLC'), SPACE(22)), 1, 22), SUBSTRING(concat([ach_entry_detail_discretionary_data], SPACE(2)), 1, 2),
+					   SUBSTRING(concat(
+					   CONVERT(CHAR(1),
+					   0),
+								 SPACE(1)), 1, 1),
+					   SUBSTRING(concat(SUBSTRING(RTRIM(LTRIM([ach_entry_detail_trace_number])), 1, 8), RIGHT(format(ISNULL(#ACH_effective.addenda_count, 0) + 1, '00000000000'), 7)), 1, 15)),
+					   concat(FORMAT(#ACH_effective.payment_effective, 'yyyy-MM-dd'), '0', SUBSTRING([ach_entry_detail_record_type], 1, 1), '9', SUBSTRING(concat(SUBSTRING(RTRIM(LTRIM([ach_entry_detail_trace_number])), 1, 8),
+																						 RIGHT(format(ISNULL(#ACH_effective.addenda_count, 0) + 1, '00000000000'), 7)),
+																			   1, 15)),									  
+					   #ACH_effective.payment_effective
+				FROM   Capspay.Aa_Bank, #ACH_effective
+				WHERE  Aa_Bank.bank_no = @P_Bank_No
+					   AND Aa_Bank.eor_id = @P_Eor_Id
+					   AND is_deleted = 0;
+			END
 
 
 
@@ -416,8 +422,6 @@ AS
 
 			UPDATE #batch_amount SET net_entry = ISNULL(total_debit, 0) - ISNULL(total_credit, 0)
 
-			-- SELECT * FROM #batch_amount;
-
             SELECT payment_effective, isnull(COUNT(*), 0)  as addenda_count
 			INTO #addenda_counts
             FROM   #tmpoutput
@@ -426,8 +430,6 @@ AS
 
 			UPDATE #ACH_effective SET #ACH_effective.addenda_count=#addenda_counts.addenda_count  FROM #ACH_effective JOIN #addenda_counts on #ACH_effective.payment_effective = #addenda_counts.payment_effective
 			UPDATE #ACH_effective SET #ACH_effective.net_entry = #batch_amount.net_entry FROM #ACH_effective JOIN #batch_amount on #ACH_effective.payment_effective = #batch_amount.payment_effective
-
-
 
 
             SELECT @Total_Debit = isnull(SUM(isnull(amount, 0)), 0)
@@ -483,7 +485,7 @@ AS
 			LEFT JOIN #batch_credits bc on #ACH_effective.payment_effective = bc.payment_effective
 			LEFT JOIN #batch_debits bd on #ACH_effective.payment_effective = bd.payment_effective
 			LEFT JOIN #addenda_counts ac on #ACH_effective.payment_effective = ac.payment_effective
-            WHERE  bank_no = 'BOFA ACH'
+            WHERE  bank_no = @P_Bank_No
                    AND eor_id = @P_Eor_Id
                    AND is_deleted = 0;
 
@@ -509,13 +511,13 @@ AS
                    999999999999999,
                    concat (SUBSTRING(isnull([ach_file_control_record_type], '9'), 1, 1), SUBSTRING(format(@Batch_Count, '000000'), 1, 6), SUBSTRING(format(@Block_Count, '000000'), 1, 6),
                    SUBSTRING(format(@Entry_Addenda_Count, '00000000'), 1, 8), SUBSTRING(RIGHT(format(@Entry_Hash, '0000000000'), 10), 1, 10),
-                   SUBSTRING(RIGHT(REPLACE(format(@Total_Debit, '0000000000.00'), '.', ''), 12), 1, 12), SUBSTRING(RIGHT(REPLACE(format(@Total_Debit, '0000000000.00'), '.', ''), 12), 1, 12),
+                   SUBSTRING(RIGHT(REPLACE(format(@Total_Debit, '0000000000.00'), '.', ''), 12), 1, 12), SUBSTRING(RIGHT(REPLACE(format(@Total_Credit, '0000000000.00'), '.', ''), 12), 1, 12),
                    SUBSTRING(concat(isnull(
                    [ach_file_control_reserved], ''), SPACE(40)), 1, 39)),
                    CONCAT('9999-99-99', '0', SUBSTRING([ach_file_control_record_type], 1, 1), '0'),
 				   CONVERT(DATETIME, FORMAT(GETDATE(), 'yyyy-MM-dd'))
             FROM   Capspay.Aa_Bank
-            WHERE  bank_no = 'BOFA ACH'
+            WHERE  bank_no = @P_Bank_No
                    AND eor_id = @P_Eor_Id
                    AND is_deleted = 0;
 
@@ -553,10 +555,8 @@ AS
 
 
 
---			SELECT * FROM #tmpoutput order by sort_order;
---			SELECT * FROM #ach_data;
 			PRINT @Batch_Data;
---			SELECT Batch_File_Name, Batch_Data from [CapsPay].[Pr_Invoice_Payment_Batch] where Invoice_Payment_Batch_Id =  @P_Invoice_Payment_Batch_Id AND Is_Deleted = 0
+
 			  IF OBJECT_ID('tempdb..#ach_data') IS NOT NULL
 				DROP TABLE #ach_data;
 
