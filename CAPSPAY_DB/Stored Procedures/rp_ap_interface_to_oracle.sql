@@ -119,7 +119,11 @@ AS
            [eor_employee_garnishment_id]      BIGINT NULL,
            [eor_employee_deduction_id]        BIGINT NULL,
            [tc_fringe_id]                     BIGINT NULL,
-           [invoice_id]                       BIGINT NULL
+           [invoice_id]                       BIGINT NULL,
+		   [project_id]					      BIGINT NULL,
+		   [idproduct_line]					  BIGINT NULL,
+		   [product_line]					  VARCHAR(10) NULL,
+		   [acct_mask]						  VARCHAR(30) NULL
         );
 
       IF @P_Invoice_State IS NULL
@@ -386,7 +390,8 @@ AS
              #rp_invoice.additional_info = LEFT(COALESCE(mtf.[account_number], ''), 50),
              #rp_invoice.state = COALESCE(mtf.[state], ''),
              #rp_invoice.lia_gl_acct = COALESCE(gl.[gl_acct], ''),
-             #rp_invoice.exp_gl_acct = COALESCE(gl.[gl_acct], '')
+             #rp_invoice.exp_gl_acct = COALESCE(gl.[gl_acct], ''),
+			 #rp_invoice.project_id = proj.project_id
       FROM   #rp_invoice (Nolock)
              JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
                                                           AND ig.is_deleted = 0
@@ -587,7 +592,8 @@ AS
                                            , 50),
              #rp_invoice.state = COALESCE(garn.[state], ''),
              #rp_invoice.lia_gl_acct = COALESCE(gt.[gl_acct], ''),
-             #rp_invoice.exp_gl_acct = COALESCE('', '')
+             #rp_invoice.exp_gl_acct = COALESCE('', ''),
+			 #rp_invoice.project_id = proj.project_id
       FROM   #rp_invoice (Nolock)
              JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
                                                           AND ig.is_deleted = 0
@@ -771,7 +777,8 @@ AS
              #rp_invoice.ssn = '',
              #rp_invoice.vendor_no = LEFT(COALESCE('', ''), 15),
              #rp_invoice.vendor_no2 = LEFT(COALESCE('', ''), 15),
-             #rp_invoice.vendor_name2 = LEFT(COALESCE('', ''), 50)
+             #rp_invoice.vendor_name2 = LEFT(COALESCE('', ''), 50),
+			 #rp_invoice.project_id = proj.project_id
       FROM   #rp_invoice (Nolock)
              JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
                                                           AND ig.is_deleted = 0
@@ -995,7 +1002,8 @@ AS
              #rp_invoice.remit_process_center_name = LEFT(office.[process_center_name], 45),
              #rp_invoice.client_type = ct.client_type,
              #rp_invoice.employee_name = '',
-             #rp_invoice.ssn = ''
+             #rp_invoice.ssn = '',
+			 #rp_invoice.project_id = proj.project_id
       FROM   #rp_invoice (Nolock)
              JOIN Capspay.Pr_Invoice_Group ig ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
                                                  AND ig.is_deleted = 0
@@ -1164,7 +1172,8 @@ AS
              #rp_invoice.client_name = LEFT(cli.client_name, 100),
              #rp_invoice.remit_process_center_name = LEFT(office.[process_center_name], 45),
              #rp_invoice.client_type = ct.client_type,
-             #rp_invoice.ssn = ''
+             #rp_invoice.ssn = '',
+			 #rp_invoice.project_id = proj.project_id
       FROM   #rp_invoice (Nolock)
              JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
                                                           AND ig.is_deleted = 0
@@ -1406,14 +1415,35 @@ AS
              JOIN Capspay.Cl_Client c ON l.client_id = c.client_id
                                          AND c.is_deleted = 0
 
+
       UPDATE I
       SET    I.proj_name = p.proj_name,
-             I.cc_project = p.cc_project
+             I.cc_project = p.cc_project,
+			 I.project_id = p.project_id
       FROM   #rp_invoice i
              JOIN #client_proj_list l ON i.invoice_group_id = l.invoice_group_id
                                          AND i.invoice_num = l.invoice_num
              JOIN Capspay.Cl_Project p ON l.project_id = p.project_id
                                           AND p.is_deleted = 0
+
+/* select product_line_id, client_id, proj_name from capspay.cl_project where project_id = 18491										  
+select product_line_id, eor_id, client_name from capspay.cl_client where client_id = 9464 */
+      UPDATE I
+      SET   i.product_line = pl.Product_Line,
+			i.acct_mask = pl.Acct_Mask,
+			i.idproduct_line = pl.Product_Line_Id
+      FROM   #rp_invoice i
+             JOIN Capspay.Cl_Project p ON i.project_id = p.project_id
+                                          AND p.is_deleted = 0
+             JOIN Capspay.Cl_Client c ON p.client_id = c.client_id
+                                         AND c.is_deleted = 0
+			 JOIN Capspay.Ax_Product_Line pl ON COALESCE(p.product_line_id, c.product_line_id) = pl.product_line_id
+
+	  UPDATE CapsPay.Pr_Invoice_Group
+	  SET posted_to_AP = GETDATE()
+	  FROM CapsPay.Pr_Invoice_Group
+	  JOIN #rp_invoice
+	  ON Pr_Invoice_Group.invoice_group_id = #rp_invoice.invoice_group_id;
 
       SELECT accountmate_db,
              invoice_num AS [INVOICE#],
@@ -1440,7 +1470,10 @@ AS
              additional_info,
              state,
              lia_gl_acct,
-             exp_gl_acct
+             exp_gl_acct,
+			 project_id,
+			 idproduct_line,
+			 acct_mask
       FROM   #rp_invoice (Nolock)
       WHERE  isnull(amount, 0) != 0
       ORDER  BY
