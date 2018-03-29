@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBankingInformationModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.client-clientbankinginformation-viewmodel',
-	requires : ['CapsPay.model.client.ClientBankingInformation'],
+	requires : ['CapsPay.model.client.ClientBankingInformation', 'CapsPay.model.client.Projects'],
 	stores : {
 		clientBankingInformationList : {
 			model : 'CapsPay.model.client.ClientBankingInformation',
@@ -31,6 +31,18 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				"accType" : "S",
 				"accTypeDesc" : "SAVINGS"
 			}]
+		},
+
+		restrictedBankProjectComboList : {
+			model : 'CapsPay.model.client.Projects',
+			proxy : {
+				type : 'ajax',
+				url : 'projectController/getProjectHeaderComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
 

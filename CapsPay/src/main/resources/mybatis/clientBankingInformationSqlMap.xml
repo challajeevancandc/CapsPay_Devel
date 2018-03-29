@@ -4,37 +4,43 @@
 
 <mapper namespace="clientBankingInformationSqlMap">
      <select id="getClientBankingInformationList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientBankingInformationDto">
-		SELECT    cb.client_bank_id AS Clientbankinginformationid,
-		          cb.client_id AS Clientid,
-		          cb.is_active AS Isactive,
-		          cb.bank_name AS Bankname,
-		          cb.bank_route AS Bankroute,
-		          cb.bank_acct AS Bankaccount,
-		          cb.acct_type AS Accounttype,
-		          cb.sequence AS Sequence,
-		          cb.limit_amount AS Limitamount,
-		          cb.prenote_status AS Prenotestatus,
-		          cb.prenote_status_date AS Prenotestatusdate,
-		          cb.comments AS Comments,
-		          cb.is_deleted AS Deleted,
-		          cb.update_count AS Updatecount,
-		          cb.updated_on AS Updatedatetime,
-		          cb.updated_by AS Updateuser,
-		          su.user_id AS Userid
-		FROM      capspay.cl_client_bank cb
-		LEFT JOIN capspay.sys_security_user su ON su.security_user_id = cb.updated_by
+		SELECT    cb.client_bank_id AS clientBankingInformationId,
+		          cb.client_id AS clientId,
+		          cb.is_active AS isActive,
+		          cb.bank_name AS bankName,
+		          cb.bank_route AS bankRoute,
+		          cb.bank_acct AS bankAccount,
+		          cb.acct_type AS accountType,
+		          cb.sequence AS sequence,
+		          cb.limit_amount AS limitAmount,
+		          cb.prenote_status AS preNoteStatus,
+		          cb.prenote_status_date AS preNoteStatusDate,
+		          cb.comments AS comments,
+		          cb.is_deleted AS deleted,
+		          cb.update_count AS updateCount,
+		          cb.updated_on AS updateDatetime,
+		          cb.updated_by AS updateUser,
+		          su.user_id AS userId,
+		          cb.restrict_bank_project_id AS restrictBankProjectId,
+		          cp.proj_name AS projectName
+		FROM      capspay.Cl_Client_Bank cb
+		LEFT JOIN capspay.Sys_Security_User su ON su.security_user_id = cb.updated_by
 		                                          AND su.is_deleted = 0
+		LEFT JOIN CapsPay.Cl_Project cp ON cp.client_id = cb.client_id
+		                                   AND cp.project_id = cb.restrict_bank_project_id
+		                                   AND cp.is_deleted = 0
 		WHERE     cb.client_id = #{clientId}
 		          AND cb.is_deleted = 0
-		ORDER     BY  cb.sequence ASC; 
+		ORDER     BY
+		  cb.sequence ASC; 
 
     </select>
     
     <update id="clientACHDebitUpdate" parameterType="java.util.Map">
-	    UPDATE Capspay.Cl_Client
+		UPDATE Capspay.Cl_Client
 		SET    ach_debit_consolidate_to_one_transaction = #{isACHDebitConsolidateToOneTransaction},
 		       ach_debit_special_requirements = #{isACHDebitSpecialRequirements},
 		       ach_debit_notes = #{achDebitNotes}
-		WHERE  client_id = #{clientId}
+		WHERE  client_id = #{clientId} 
     </update>
 </mapper>

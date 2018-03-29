@@ -53,6 +53,9 @@ Ext.define('CapsPay.model.client.ClientBankingInformation', {
 		name : 'updateUser',
 		type : 'int'
 	}, {
+		name : 'restrictBankProjectId',
+		type : 'int'
+	}, {
 		name : 'createDatetime',
 		type : 'date',
 		convert : function(v, record) {
