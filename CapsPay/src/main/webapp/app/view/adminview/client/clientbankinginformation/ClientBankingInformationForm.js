@@ -172,10 +172,26 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 	}, {
 		xtype : 'container',
 		layout : {
-			type : 'hbox',
+			type : 'vbox',
 			pack : 'start'
 		},
 		items : [{
+			xtype : 'combo',
+			selectOnFocus : true,
+			queryMode : 'local',
+			fieldLabel : 'Restrict Bank to this Project',
+			valueField : 'projectId',
+			displayField : 'projectName',
+			minWidth : 525,
+			listConfig : {
+				minWidth : 300
+			},
+			bind : {
+				store : '{restrictedBankProjectComboList}'
+			},
+			reference : 'restrictBankProjectField',
+			name : 'restrictBankProjectId'
+		},{
 			xtype : 'textareafield',
 			fieldLabel : 'Comments',
 			labelWidth : 120,

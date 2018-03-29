@@ -26,6 +26,8 @@ public class ClientBankingInformationDto implements Serializable {
 	private Integer updateUser;
 	private String comments;
 	private String userId;
+	private Integer restrictBankProjectId;
+	private String projectName;
 
 	public Integer getClientBankingInformationId() {
 		return clientBankingInformationId;
@@ -169,6 +171,22 @@ public class ClientBankingInformationDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getRestrictBankProjectId() {
+		return restrictBankProjectId;
+	}
+
+	public void setRestrictBankProjectId(Integer restrictBankProjectId) {
+		this.restrictBankProjectId = restrictBankProjectId;
+	}
+	
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
 	}
 
 }

@@ -15,24 +15,31 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 	initViewModel : function(viewModel) {
 		var me = this;
 		var clientBankingInformationListStore = this.getStore('clientBankingInformationList');
+		var restrictedBankProjectStore = this.getStore('restrictedBankProjectComboList');
 		var consolidateACHDebit = me.lookupReference('consolidateACHDebit');
 		var achDebitProcessing = me.lookupReference('achDebitProcessing');
 		var txtACHDebitNotes = me.lookupReference('txtACHDebitNotes');
 		consolidateACHDebit.setValue(Helper.getCurrentClientData().isACHDebitConsolidateToOneTransaction);
 		achDebitProcessing.setValue(Helper.getCurrentClientData().isACHDebitSpecialRequirements);
 		txtACHDebitNotes.setValue(Helper.getCurrentClientData().achDebitNotes);
-		
+
 		// Populate client list in grid
 		clientBankingInformationListStore.getProxy().setExtraParams({
 			'clientId' : Helper.getClientId()
 		});
 		clientBankingInformationListStore.load();
-		
-		if (!Permission.isUserAuthorized("ClientBanking_ACHDebit_Update",null)) {
+
+		restrictedBankProjectStore.getProxy().setExtraParams({
+			'clientId' : Helper.getClientId(),
+			'isClientUser' : Helper.isClientUser() == true ? 1 : 0
+		});
+		restrictedBankProjectStore.load();
+
+		if (!Permission.isUserAuthorized("ClientBanking_ACHDebit_Update", null)) {
 			me.lookupReference('achSavebtn').disable();
 		}
 	},
-	
+
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
@@ -51,7 +58,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		var me = this;
 		me.resetFormFields(me.lookupReference('clientBankingInformationForm'));
 	},
-	
+
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('clientBankingInformationForm');
@@ -60,6 +67,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			var formFieldValues = me.currentForm.getValues();
 			formFieldValues.clientId = Helper.getClientId();
 			formFieldValues.userId = Helper.getLoginData().userId;
+			formFieldValues.projectName = me.lookupReference('restrictBankProjectField').getRawValue();
 			if (me.isClientBankingValidContent(formFieldValues)) {
 				// update the record
 				if (formFieldValues.clientBankingInformationId != null && formFieldValues.clientBankingInformationId != '') {
@@ -70,7 +78,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			}
 		}
 	},
-	
+
 	onDeleteBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('clientBankingInformationForm');
@@ -80,7 +88,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		selectedRecord.createDatetime = null;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
-	
+
 	isClientBankingValid : function() {
 		var me = this;
 		var bankRouteField = me.lookupReference('bankRouteField');
@@ -108,11 +116,11 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		}
 		return true;
 	},
-	
+
 	isClientBankingValidContent : function(formFieldValues) {
 		var me = this;
 		if (me.checkDuplicate(formFieldValues)) {
-			Helper.showMessage('Payment Alert', "An existing Payment with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated.<br/>Please use a different Bank Account.", null, Ext.MessageBox.INFO);
+			Helper.showMessage('Payment Alert', "An existing Payment with the same Bank Name, Bank Route, Bank Account and Project exists and cannot be duplicated.<br/>Please use a different Bank Account.", null, Ext.MessageBox.INFO);
 			me.lookupReference('bankNameField').focus();
 			return false;
 		}
@@ -126,14 +134,16 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 		if (recordCount > 0) {
 			for (var i = 0; i < recordCount; i++ ) {
 				var record = gridListStore.data.items[i];
-				if ((formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount')) && (record.get('clientBankingInformationId') != formFieldValues.clientBankingInformationId)) {
+				if ((record.get('restrictBankProjectId') > 0 && formFieldValues.restrictBankProjectId != "" && formFieldValues.restrictBankProjectId == record.get('restrictBankProjectId')) 
+						&& (formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount')) 
+						&& (record.get('clientBankingInformationId') != formFieldValues.clientBankingInformationId)) {
 					return true;
 				}
 			}
 		}
 		return false;
 	},
-	
+
 	checkForGreatestLimit : function() {
 		var me = this;
 		var gridListStore = me.lookupReference('clientBankingInformationGrid').getStore();

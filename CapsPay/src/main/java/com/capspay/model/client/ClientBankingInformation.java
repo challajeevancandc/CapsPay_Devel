@@ -69,6 +69,9 @@ public class ClientBankingInformation implements Serializable {
 	
 	@Column(name = "Comments")
 	private String comments;
+	
+	@Column(name = "Restrict_Bank_Project_Id")
+	private Integer restrictBankProjectId;
 
 	public Integer getClientBankingInformationId() {
 		return clientBankingInformationId;
@@ -204,6 +207,14 @@ public class ClientBankingInformation implements Serializable {
 
 	public void setComments(String comments) {
 		this.comments = comments;
+	}
+
+	public Integer getRestrictBankProjectId() {
+		return restrictBankProjectId;
+	}
+
+	public void setRestrictBankProjectId(Integer restrictBankProjectId) {
+		this.restrictBankProjectId = restrictBankProjectId;
 	}
 
 }

@@ -146,6 +146,11 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			dataIndex : 'limitAmount',
 			minWidth : 120,
 			renderer : Ext.util.Format.numberRenderer('0.00')
+		}, {
+			text : 'Restrict Bank to this Project',
+			dataIndex : 'projectName',
+			minWidth : 300,
+			flex : 1
 		}],
 		region : 'center',
 		bind : {
