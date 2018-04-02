@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rp_w2_l4up_2_states" pageWidth="612" pageHeight="792" columnWidth="578" leftMargin="17" rightMargin="17" topMargin="17" bottomMargin="17" uuid="23bb909c-1a61-4df2-aab5-79dd09eb8a44">
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="1064"/>
+	<property name="ireport.y" value="798"/>
 	<parameter name="peor" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -162,31 +162,31 @@ $P{pIsStatic}
 		<variableExpression><![CDATA[$F{er_office_city} + ", " + $F{er_office_state} + "  " + $F{er_office_zip}]]></variableExpression>
 	</variable>
 	<variable name="v_box14a" class="java.lang.String">
-		<variableExpression><![CDATA[$F{box14a_code} + "  " + $F{box14a_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{box14a_code}.trim() + "  " + $F{box14a_amount}]]></variableExpression>
 	</variable>
 	<variable name="v_box14b" class="java.lang.String">
-		<variableExpression><![CDATA[$F{box14b_code} + "  " + $F{box14b_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{box14b_code}.trim() + "  " + $F{box14b_amount}]]></variableExpression>
 	</variable>
 	<variable name="v_box14c" class="java.lang.String">
-		<variableExpression><![CDATA[$F{box14c_code} + "  " + $F{box14c_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{box14c_code}.trim() + "  " + $F{box14c_amount}]]></variableExpression>
 	</variable>
 	<variable name="v_box14d" class="java.lang.String">
-		<variableExpression><![CDATA[$F{box14d_code} + "  " + $F{box14d_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{box14d_code}.trim() + "  " + $F{box14d_amount}]]></variableExpression>
 	</variable>
 	<variable name="v_ee_name" class="java.lang.String">
-		<variableExpression><![CDATA[$F{first_name} + " "  + $F{cinitial} + " "  + $F{last_name}]]></variableExpression>
+		<variableExpression><![CDATA[$F{first_name}.trim() + " "  + $F{cinitial} + " "  + $F{last_name}]]></variableExpression>
 	</variable>
 	<variable name="v_box14e" class="java.lang.String">
-		<variableExpression><![CDATA[$F{box14e_code} + "  " + $F{box14e_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{box14e_code}.trim() + "  " + $F{box14e_amount}]]></variableExpression>
 	</variable>
 	<variable name="v_box14f" class="java.lang.String">
-		<variableExpression><![CDATA[$F{box14f_code} + "  " + $F{box14f_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{box14f_code}.trim() + "  " + $F{box14f_amount}]]></variableExpression>
 	</variable>
 	<variable name="v_box14g" class="java.lang.String">
-		<variableExpression><![CDATA[$F{box14g_code} + "  " + $F{box14g_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{box14g_code}.trim() + "  " + $F{box14g_amount}]]></variableExpression>
 	</variable>
 	<variable name="v_box14h" class="java.lang.String">
-		<variableExpression><![CDATA[$F{box14h_code} + "  " + $F{box14h_amount}]]></variableExpression>
+		<variableExpression><![CDATA[$F{box14h_code}.trim() + "  " + $F{box14h_amount}]]></variableExpression>
 	</variable>
 	<variable name="v_Formatted_SSN" class="java.lang.String">
 		<variableExpression><![CDATA[$F{ssn}.substring(0, 3) + "-" + $F{ssn}.substring(3, 5) + "-" + $F{ssn}.substring(5, 9)]]></variableExpression>
@@ -2878,7 +2878,7 @@ $P{pIsStatic}
 					<printWhenExpression><![CDATA[$F{box14b_amount}.compareTo( BigDecimal.ZERO) > 0]]></printWhenExpression>
 				</reportElement>
 				<textElement>
-					<font size="6"/>
+					<font size="5"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{v_box14b}]]></textFieldExpression>
 			</textField>
