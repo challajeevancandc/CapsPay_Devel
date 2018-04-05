@@ -94,6 +94,24 @@ ALTER TABLE CapsPay.Pa_Batch_Fee ALTER COLUMN Tk8_Val VARCHAR(20)
 ALTER TABLE CapsPay.Pa_Batch_Fee ALTER COLUMN Tk9_Val VARCHAR(20)
 ALTER TABLE CapsPay.Pa_Batch_Fee ALTER COLUMN Tk10_Val VARCHAR(20)
 
+ALTER TABLE CapsPay.Pa_Batch_Expense_Costcode_Mapping ALTER COLUMN Tk6_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Expense_Costcode_Mapping ALTER COLUMN Tk7_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Expense_Costcode_Mapping ALTER COLUMN Tk8_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Expense_Costcode_Mapping ALTER COLUMN Tk9_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Expense_Costcode_Mapping ALTER COLUMN Tk10_Val VARCHAR(20)
+
+ALTER TABLE CapsPay.Pa_Batch_Gross_Costcode_Mapping ALTER COLUMN Tk6_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Gross_Costcode_Mapping ALTER COLUMN Tk7_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Gross_Costcode_Mapping ALTER COLUMN Tk8_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Gross_Costcode_Mapping ALTER COLUMN Tk9_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Gross_Costcode_Mapping ALTER COLUMN Tk10_Val VARCHAR(20)
+
+ALTER TABLE CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping ALTER COLUMN Tk6_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping ALTER COLUMN Tk7_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping ALTER COLUMN Tk8_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping ALTER COLUMN Tk9_Val VARCHAR(20)
+ALTER TABLE CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping ALTER COLUMN Tk10_Val VARCHAR(20)
+
 
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Is_Deleted]
   ON CapsPay.[Tc_Timecard_Billing_Tax] ( timecard_header_id ASC, is_deleted ASC )
