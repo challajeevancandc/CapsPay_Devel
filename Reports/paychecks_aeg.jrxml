@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.500000000000006"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="768"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -149,9 +149,11 @@
 	<field name="rec_studio" class="java.lang.String"/>
 	<field name="work_state" class="java.lang.String"/>
 	<field name="residence_state" class="java.lang.String"/>
-	<field name="fed_allowance" class="java.lang.Integer"/>
+	<field name="fed_allowance" class="java.lang.String"/>
 	<field name="fed_additional_wh" class="java.math.BigDecimal"/>
-	<field name="state_allowance" class="java.lang.Integer"/>
+	<field name="state_allowance" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
 	<field name="state_additional_wh" class="java.math.BigDecimal"/>
 	<field name="pay_frequency" class="java.lang.String"/>
 	<field name="recording_city" class="java.lang.String"/>
@@ -1142,6 +1144,22 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_city} + ", " + $F{bank_state}]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement uuid="a7ef0dde-7074-4c4b-9e66-8be929934b8c" x="4" y="68" width="189" height="11">
+					<printWhenExpression><![CDATA[($F{payment_type}).equals("C") && $F{void_status}.equals(0) ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Check VOID 180 Days From Date of Issue]]></text>
+			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="283bafca-e45d-4a1c-820d-7f10ee44d20e" x="4" y="1" width="189" height="16"/>
 				<textElement verticalAlignment="Top">
