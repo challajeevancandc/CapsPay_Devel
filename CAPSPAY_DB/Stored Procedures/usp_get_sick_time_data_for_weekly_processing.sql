@@ -1558,6 +1558,7 @@ AS
 ||||||| parent of 1066e25979... re 3711 Changes Moving From Stage 
 =======
       LEFT JOIN  #tmp_prev_work_start_date AS prev ON prev.eor_employee_id = t1.eor_employee_id
+<<<<<<< HEAD
 >>>>>>> 1066e25979... re 3711 Changes Moving From Stage 
       LEFT JOIN  (SELECT MIN(wdata.first_worked_date) AS work_start_date,
                          wdata.eor_employee_id,
@@ -1600,6 +1601,31 @@ AS
                                           AND prev.work_state = t1.work_state
                                           AND prev.city = t1.city
 >>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
+||||||| parent of 26b04df8c7... re 3711 Changes Moving From Stage 
+      LEFT JOIN  (SELECT MIN(wdata.first_worked_date) AS work_start_date,
+                         wdata.eor_employee_id,
+                         wdata.client_id,
+                         wdata.work_state,
+                         wdata.city
+                  FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
+                  JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
+                                                              AND wdata.client_id = fdata.client_id
+                                                              AND wdata.work_state = fdata.work_state
+                                                              AND wdata.city = fdata.city
+                                                              AND wdata.is_deleted = 0
+                  GROUP  BY
+                   wdata.eor_employee_id,
+                   wdata.client_id,
+                   wdata.work_state,
+                   wdata.city) AS prev ON prev.eor_employee_id = t1.eor_employee_id
+                                          AND prev.client_id = t1.client_id
+                                          AND prev.work_state = t1.work_state
+                                          AND prev.city = t1.city
+=======
+                                                      AND prev.client_id = t1.client_id
+                                                      AND prev.work_state = t1.work_state
+                                                      AND prev.city = t1.city
+>>>>>>> 26b04df8c7... re 3711 Changes Moving From Stage 
       LEFT JOIN  (SELECT client_id,
                          eor_employee_id,
                          SUM(numberofworkdays) AS numberOfWorkDays,

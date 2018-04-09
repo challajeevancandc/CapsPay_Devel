@@ -3337,7 +3337,6 @@ AS
                        YEAR(ISNULL(@P_Start_Date, @minpaiddate)) - 1,
                        2,
                        0; --sending iteration as 2 by default as the data is of current year
-
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
