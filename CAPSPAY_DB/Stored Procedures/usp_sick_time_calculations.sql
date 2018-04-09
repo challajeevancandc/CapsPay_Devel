@@ -275,7 +275,6 @@ AS
                                                                         AND t1.eor_employee_id = t2.eor_employee_id
                                                                         AND t1.work_state = t2.work_state
                                                                         AND COALESCE(t1.city, '') = COALESCE(t2.city, '')
-                                                                        AND t2.last_worked_date <= t1.last_worked_date
                                                                         AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
                                                                                                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data t4
                                                                                                 WHERE  t4.client_id = t2.client_id
@@ -940,6 +939,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                                            WHEN (sickRule.is_carry_on_rehire = 1
                                                  AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > sickRule.rehired_days) THEN
                                              IIF(aggr.calculated_sick_time > aggr.max_accrual_per_year
@@ -1002,11 +1002,29 @@ AS
                                                 AND (maxreachedemp.total_sick_time_availble
                                                      + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year) THEN
 >>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
+||||||| parent of 1066e25979... re 3711 Changes Moving From Stage 
+                                           WHEN CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg > sickRule.rehired_days) THEN 0 ELSE maxreachedemp.total_sick_time_availble END + IIF( CASE WHEN
+                                                (sickRule.is_carry_on_rehire = 1 AND
+                                                rgp.dg >
+                                                sickRule.rehired_days) THEN 0 ELSE maxreachedemp.prev_year_sick_time_available END < 0, 0, CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg >
+                                                sickRule.rehired_days)
+                                                THEN 0 ELSE
+                                                maxreachedemp.prev_year_sick_time_available END) >= maxreachedemp.max_accrual_per_year THEN
+=======
+                                           WHEN (sickRule.is_carry_on_rehire = 1
+                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > sickRule.rehired_days) THEN
+                                             IIF(aggr.calculated_sick_time > aggr.max_accrual_per_year
+                                                 AND aggr.max_accrual_per_year > 0, aggr.max_accrual_per_year, aggr.calculated_sick_time)
+                                           WHEN aggr.max_accrual_per_year > 0
+                                                AND (maxreachedemp.total_sick_time_availble
+                                                     + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year) THEN
+>>>>>>> 1066e25979... re 3711 Changes Moving From Stage 
                                              0
                                            ELSE
 <<<<<<< HEAD
 <<<<<<< HEAD
                                              CASE
+<<<<<<< HEAD
                                                WHEN aggr.max_accrual_per_year > 0
                                                     AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
 ||||||| parent of b1a41211d3... re #3711 Fixed Client Sick Time Balance Carry over 
@@ -1094,7 +1112,14 @@ AS
                                                WHEN aggr.max_accrual_per_year > 0
                                                     AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
 >>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
+||||||| parent of 1066e25979... re 3711 Changes Moving From Stage 
+                                               WHEN aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+=======
+                                               WHEN aggr.max_accrual_per_year > 0
+                                                    AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+>>>>>>> 1066e25979... re 3711 Changes Moving From Stage 
                                                  0
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -1147,6 +1172,17 @@ AS
                                                     AND (aggr.calculated_sick_time
                                                          + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
 >>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
+||||||| parent of 1066e25979... re 3711 Changes Moving From Stage 
+                                               WHEN sickRule.front_load_hours > 0
+                                                    AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                 IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
+                                               WHEN IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                                    + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+=======
+                                               WHEN aggr.max_accrual_per_year > 0
+                                                    AND (aggr.calculated_sick_time
+                                                         + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+>>>>>>> 1066e25979... re 3711 Changes Moving From Stage 
                                                  IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
                                                                                                                  aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable),
                                                  0)
@@ -1215,6 +1251,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                              AND rgp.dg > sickRule.rehired_days) THEN -- Rehire days
 ||||||| parent of 31911e51fc... re #3711 Fixed rehire Days and Front load scenarios
                              AND DATEDIFF(DAY, aggr.lastworkeddate, GETDATE()) > sickRule.rehired_days
@@ -1234,6 +1271,12 @@ AS
 =======
                              AND rgp.dg > sickRule.rehired_days) THEN -- Rehire days
 >>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
+||||||| parent of 1066e25979... re 3711 Changes Moving From Stage 
+                             AND rgp.dg > sickRule.rehired_days
+                             AND aggr.previs_eligible = 1) THEN -- Rehire days
+=======
+                             AND rgp.dg > sickRule.rehired_days) THEN -- Rehire days
+>>>>>>> 1066e25979... re 3711 Changes Moving From Stage 
                      0
                    ELSE
                      1
@@ -1298,6 +1341,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
              prev_year_sick_time_available = IIF(calcData.isrehire = 0, procData.prev_year_sick_time_available, 0),
              Total_Sick_Time_Availble = IIF(calcData.isrehire = 0, IIF(calcData.max_accrual_per_year > 0
                                                                        AND calcData.max_accrual_per_year < (procData.total_sick_time_availble
@@ -1328,6 +1372,10 @@ AS
 =======
              prev_year_sick_time_available = IIF(calcData.isrehire = 0, procData.prev_year_sick_time_available, 0),
 >>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
+||||||| parent of 1066e25979... re 3711 Changes Moving From Stage 
+=======
+             prev_year_sick_time_available = IIF(calcData.isrehire = 0, procData.prev_year_sick_time_available, 0),
+>>>>>>> 1066e25979... re 3711 Changes Moving From Stage 
              Total_Sick_Time_Availble = IIF(calcData.isrehire = 0, IIF(calcData.max_accrual_per_year > 0
                                                                        AND calcData.max_accrual_per_year < (procData.total_sick_time_availble
                                                                                                             + calcData.totalsicktimeavailable), max_accrual_per_year, (procData.total_sick_time_availble
@@ -1372,6 +1420,7 @@ AS
       SET    Last_Worked_Date = calcData.lastworkeddate,
              Last_Paid_Date = calcData.lastpaiddate,
              Last_Run_Date = GETDATE(),
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
              procData.prev_year_sick_time_available = CASE
@@ -1430,6 +1479,25 @@ AS
                                                                    + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken))
                                                       END,
 >>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
+||||||| parent of 1066e25979... re 3711 Changes Moving From Stage 
+             procData.prev_year_sick_time_available = (procData.prev_year_sick_time_available
+                                                       + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken,
+=======
+             procData.prev_year_sick_time_available = CASE
+                                                        WHEN calcData.isrehire = 1 THEN
+                                                          IIF (sr.is_balance_carry_over = 1
+                                                               AND sr.balance_carry_over_cap > 0
+                                                               AND (calcData.totalsicktimeavailable - calcData.totalsicktimetaken) >= sr.balance_carry_over_cap, sr.balance_carry_over_cap,
+                                                          (calcData.totalsicktimeavailable - calcData.totalsicktimetaken))
+                                                        ELSE
+                                                          IIF (sr.is_balance_carry_over = 1
+                                                               AND sr.balance_carry_over_cap > 0
+                                                               AND ((procData.prev_year_sick_time_available
+                                                                     + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken) >= sr.balance_carry_over_cap, sr.balance_carry_over_cap,
+                                                                 ((procData.prev_year_sick_time_available
+                                                                   + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken))
+                                                      END,
+>>>>>>> 1066e25979... re 3711 Changes Moving From Stage 
              tmp_id = 1
 >>>>>>> d8978f29f0... re #3711 Fixed Client Sick Time Balance Carry over 
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
