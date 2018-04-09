@@ -1,9 +1,6 @@
 SET QUOTED_IDENTIFIER ON
-
 GO
-
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period_for_batch_by_union_ded_eff_date] @P_Batch_Id           BIGINT,
@@ -19,17 +16,139 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-		  IF OBJECT_ID('tempdb..#tmp_gross_by_work_start_date') IS NOT NULL
-		  DROP TABLE #tmp_gross_by_work_start_date
+      IF OBJECT_ID('tempdb..#tmp_gross_by_work_start_date') IS NOT NULL
+        DROP TABLE #tmp_gross_by_work_start_date
 
-		  IF OBJECT_ID('tempdb..#tmp_union_cont_ded') IS NOT NULL
-		  DROP TABLE #tmp_union_cont_ded
+      IF OBJECT_ID('tempdb..#tmp_union_cont_ded') IS NOT NULL
+        DROP TABLE #tmp_union_cont_ded
 
       BEGIN Try
           IF @P_Batch_Id IS NULL
               OR @P_Timecard_Header_Id IS NULL
               OR @P_Eor_Employee_Id IS NULL
             RETURN;
+
+          SELECT *
+          INTO   #tmp_gross_lines
+          FROM   (SELECT     DISTINCT
+                             tch.timecard_header_id,
+                             tcd.timecard_day_id,
+                             cont.contract_id,
+                             un.union_local_id,
+                             isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
+                             tcg.g_gross AS pay_amount,
+                             tcg.g_mult AS multiplier,
+                             tcg.actual_work_hours,
+                             tcg.scale,
+                             tcg.is_taxable,
+                             tcg.is_pensionable AS is_fringeable,
+                             tcg.g_hours AS pay_units,
+                             tcg.hourly_scale_rate,
+                             tcg.benefit_hourly_scale_rate,
+							 tcg.pay_type_id,
+                             tcg.pay_type_code AS Pay_Type_Code,
+                             tcg.is_deleted
+                  FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
+                  INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
+                                                                       AND tcd.is_deleted = 0
+                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                         AND tcg.is_deleted = 0
+                  INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
+                                                                  AND cont.is_deleted = 0
+                  INNER JOIN Capspay.Ax_Union_Local un (Nolock) ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
+                                                                   AND un.is_deleted = 0
+                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
+                             AND tch.is_deleted = 0
+                  UNION ALL
+                  SELECT     DISTINCT
+                             tch.timecard_header_id,
+                             NULL AS timecard_day_id,
+                             cont.contract_id,
+                             un.union_local_id,
+                             tcg.work_start_date AS Work_Start_Date,
+                             tcg.g_gross AS pay_amount,
+                             tcg.g_mult AS multiplier,
+                             tcg.actual_work_hours,
+                             tcg.scale,
+                             tcg.is_taxable,
+                             tcg.is_pensionable AS is_fringeable,
+                             tcg.g_hours AS pay_units,
+                             tcg.hourly_scale_rate,
+                             tcg.benefit_hourly_scale_rate,
+							 tcg.pay_type_id,
+                             tcg.pay_type_code AS Pay_Type_Code,
+                             tcg.is_deleted
+                  FROM       CapsPay.Tc_Timecard_Header tch
+                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                              AND tcg.is_deleted = 0
+                  INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
+                                                                  AND cont.is_deleted = 0
+                  INNER JOIN Capspay.Ax_Union_Local un (Nolock) ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
+                                                                   AND un.is_deleted = 0
+                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
+                             AND tch.is_deleted = 0
+                             AND tcg.timecard_day_id IS NULL
+                  UNION ALL
+                  SELECT     DISTINCT
+                             tch.timecard_header_id,
+                             NULL AS timecard_day_id,
+                             cont.contract_id,
+                             un.union_local_id,
+                             tce.expense_date AS Work_Start_Date,
+                             tce.expense_amount AS pay_amount,
+                             100 AS multiplier,
+                             0 AS actual_work_hours,
+                             tce.scale AS scale,
+                             tce.is_taxable,
+                             tce.is_fringeable AS is_fringeable,
+                             tce.expense_quantity AS pay_units,
+                             0 AS hourly_scale_rate,
+                             0 AS benefit_hourly_scale_rate,
+							 tce.pay_type_id,
+                             exp_def.expense_code AS Pay_Type_Code,
+                             tce.is_deleted
+                  FROM       CapsPay.Tc_Timecard_Header tch
+                  INNER JOIN CapsPay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                                                       AND tce.is_deleted = 0
+                  INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = tch.contract_id
+                                                                  AND cont.is_deleted = 0
+                  INNER JOIN Capspay.Ax_Union_Local un (Nolock) ON un.union_local_id = tch.union_local_id
+                                                                   AND un.is_deleted = 0
+                  INNER JOIN Capspay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.expense_definition_id = tce.expense_definition_id
+                                                                                 AND exp_def.is_deleted = 0
+                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
+                             AND tch.is_deleted = 0
+                  UNION ALL
+                  SELECT     DISTINCT
+                             tch.timecard_header_id,
+                             NULL AS timecard_day_id,
+                             cont.contract_id,
+                             un.union_local_id,
+                             tco.other_pay_date AS Work_Start_Date,
+                             tco.other_pay_total_gross AS pay_amount,
+                             100 AS multiplier,
+                             0 AS actual_work_hours,
+                             tco.scale AS scale,
+                             tco.is_taxable AS is_taxable,
+                             tco.is_fringeable AS is_fringeable,
+                             tco.other_pay_quantity AS pay_units,
+                             0 AS hourly_scale_rate,
+                             0 AS benefit_hourly_scale_rate,
+							 tco.pay_type_id,
+                             other_pay_def.other_pay_code AS Pay_Type_Code,
+                             tco.is_deleted
+                  FROM       CapsPay.Tc_Timecard_Header tch
+                  INNER JOIN CapsPay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                                                         AND tco.is_deleted = 0
+                  INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = tch.contract_id
+                                                                  AND cont.is_deleted = 0
+                  INNER JOIN Capspay.Ax_Union_Local un (Nolock) ON un.union_local_id = tch.union_local_id
+                                                                   AND un.is_deleted = 0
+                  INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ( NOLOCK ) ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
+                                                                                         AND other_pay_def.is_deleted = 0
+                  WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
+                             AND tch.is_deleted = 0) AS tmp_tcg
+
 
           CREATE TABLE #tmp_gross_by_work_start_date
             (
@@ -67,7 +186,7 @@ AS
                           'Taxable Gross' AS wageType,
                           SUM(tcg.pay_amount) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                         AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
@@ -165,7 +284,7 @@ AS
                           'Gross' AS wageType,
                           SUM(tcg.pay_amount) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
@@ -262,7 +381,7 @@ AS
                           'Gross 1X' AS wageType,
                           SUM(tcg.pay_amount) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
@@ -360,7 +479,7 @@ AS
                           'Hours' AS wageType,
                           SUM(tcg.actual_work_hours) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
           INNER JOIN      CapsPay.Pr_Pay_Type ppt ON tcg.pay_type_id = ppt.pay_type_id
                                                      AND ppt.is_deleted = 0
@@ -460,7 +579,7 @@ AS
                           'Hours 1X' AS wageType,
                           SUM(tcg.actual_work_hours) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
@@ -568,7 +687,7 @@ AS
                                   0
                               END) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
@@ -671,7 +790,7 @@ AS
                               SUM(CONVERT(INT, ROUND(COALESCE(tcg.benefit_hourly_scale_rate, 0.00) * tcg.pay_units * tcg.scale, 2)))
                           END AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
@@ -768,7 +887,7 @@ AS
                           'Vac' AS wageType,
                           SUM(tcg.pay_amount) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
                                                         AND (tcg.pay_type_code = 'FR-VAC')
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
@@ -866,7 +985,7 @@ AS
                           'Hol' AS wageType,
                           SUM(tcg.pay_amount) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
                                                         AND (tcg.pay_type_code = 'FR-HOL')
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
@@ -964,7 +1083,7 @@ AS
                           'Days' AS wageType,
                           COUNT(DISTINCT tcg.timecard_day_id) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
@@ -1045,8 +1164,9 @@ AS
                      cont_ded.deduction_type_id,
                      cont_ded.effective_date,
                      REPLACE(lead(cont_ded.effective_date, 1, DATEADD(day, 1, tcg.work_start_date))
-                               OVER(PARTITION BY cont_ded.Deduction_Type_Id
-                                 ORDER BY cont_ded.effective_date,tcg.Work_Start_Date), 'Jan  1 1900 12:00AM', DATEADD(day, 1, tcg.work_start_date)) AS next_Effective_Date--,tcg.Work_Start_Date
+                               OVER(
+                                 PARTITION BY cont_ded.deduction_type_id
+                                 ORDER BY cont_ded.effective_date, tcg.work_start_date), 'Jan  1 1900 12:00AM', DATEADD(day, 1, tcg.work_start_date)) AS next_Effective_Date--,tcg.Work_Start_Date
           INTO       #tmp_union_cont_ded
           FROM       Capspay.Tc_Timecard_Header tch
           INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
@@ -1059,7 +1179,7 @@ AS
           WHERE      tch.batch_id = @P_Batch_Id
                      AND tch.timecard_header_id = @P_Timecard_Header_Id
                      AND tch.is_deleted = 0
-                     AND (ISNULL(@P_Union_Contract_Id,0)=0
+                     AND (isnull(@P_Union_Contract_Id, 0) = 0
                            OR @P_Union_Contract_Id = un_cont.union_contract_id)
                      AND (@P_Union_Local_Id IS NULL
                            OR (COALESCE(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
@@ -1087,12 +1207,11 @@ AS
             tcg.wagetype,
             ded.effective_date
 
-		  IF OBJECT_ID('tempdb..#tmp_gross_by_work_start_date') IS NOT NULL
-		  DROP TABLE #tmp_gross_by_work_start_date
+          IF OBJECT_ID('tempdb..#tmp_gross_by_work_start_date') IS NOT NULL
+            DROP TABLE #tmp_gross_by_work_start_date
 
-		  IF OBJECT_ID('tempdb..#tmp_union_cont_ded') IS NOT NULL
-		  DROP TABLE #tmp_union_cont_ded
-
+          IF OBJECT_ID('tempdb..#tmp_union_cont_ded') IS NOT NULL
+            DROP TABLE #tmp_union_cont_ded
       END Try
 
       BEGIN Catch
@@ -1100,4 +1219,4 @@ AS
       END Catch
   END
 
-GO 
+GO

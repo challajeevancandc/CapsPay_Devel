@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code_bmp] @P_Office_Id              TINYINT,
                                               @P_Client_Id              VARCHAR(Max),
                                               @P_Project_Id             VARCHAR(Max),
@@ -19,7 +23,7 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_bmp] @P_Office_Id              TINYINT,
                                               @P_Eor_Id                 TINYINT,
                                               @P_User_Id                INT,
                                               @P_Report_Id              TINYINT,
-											  @P_Is_Gtn_Process           BIT
+                                              @P_Is_Gtn_Process         BIT
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -30,8 +34,10 @@ AS
       DECLARE @V_Logo_Path VARCHAR(200)
       DECLARE @V_Eor_Name VARCHAR(45)
       DECLARE @Sql NVARCHAR(Max);
+
       IF @P_Is_Gtn_Process IS NULL
-         SET @P_Is_Gtn_Process = 0
+        SET @P_Is_Gtn_Process = 0
+
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
 
@@ -83,11 +89,104 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
-      SELECT *
-      INTO   #tmp_gross_lines
-      FROM   Capspay.Vw_Gross_Lines
-      WHERE  1 = 2
-
+      --SELECT *
+      --INTO   #tmp_gross_lines
+      --FROM   Capspay.Vw_Gross_Lines
+      --WHERE  1 = 2
+      CREATE TABLE #tmp_gross_lines
+        (
+           client_id                   INT,
+           am_customer_num             VARCHAR(15),
+           project_id                  INT,
+           proj_name                   VARCHAR(45),
+           invoice_group_id            BIGINT,
+           invoiced_date               DATE,
+           ssn                         VARCHAR(10),
+           invoice_id                  BIGINT,
+           invoice_num                 BIGINT,
+           batch_id                    BIGINT,
+           timecard_header_id          BIGINT,
+           timecard_day_id             BIGINT,
+           timecard_gross_id           BIGINT,
+           timecard_expense_id         BIGINT,
+           timecard_other_pay_id       BIGINT,
+           project_employee_id         INT,
+           eor_employee_id             INT,
+           contract_id                 INT,
+           union_local_id              INT,
+           union_id                    VARCHAR(20),
+           hire_location_id            SMALLINT,
+           voucher_number              VARCHAR(15),
+           location_id                 SMALLINT,
+           project_location_id         INT,
+           client_prod_job_num_id      INT,
+           occupation_id               INT,
+           schedule_occupation_id      INT,
+           occ_code                    VARCHAR(20),
+           occ_desc                    VARCHAR(255),
+           pay_rate                    DECIMAL(20, 6) DEFAULT 0,
+           hourly_pay_rate             DECIMAL(20, 6) DEFAULT 0,
+           hourly_ot_rate              DECIMAL(20, 6) DEFAULT 0,
+           work_start_date             DATE,
+           work_end_date               DATE,
+           rate_units                  VARCHAR(3),
+           work_state                  VARCHAR(20),
+           tk1_val                     VARCHAR(20),
+           tk2_val                     VARCHAR(20),
+           tk3_val                     VARCHAR(20),
+           tk4_val                     VARCHAR(20),
+           tk5_val                     VARCHAR(20),
+           tk6_val                     VARCHAR(20),
+           tk7_val                     VARCHAR(20),
+           tk8_val                     VARCHAR(20),
+           tk9_val                     VARCHAR(20),
+           tk10_val                    VARCHAR(20),
+           pay_type_code               VARCHAR(50),
+           pay_type                    VARCHAR(20),
+           calc_rate                   DECIMAL(16, 6) DEFAULT 0,
+           multiplier                  DECIMAL(16, 6) DEFAULT 0,
+           pay_units                   DECIMAL(9, 2) DEFAULT 0,
+           pay_amount                  DECIMAL(20, 6) DEFAULT 0,
+           actual_work_hours           DECIMAL(9, 2) DEFAULT 0,
+           pension_hours               DECIMAL(9, 2) DEFAULT 0,
+           hourly_scale_rate           DECIMAL(20, 6) DEFAULT 0,
+           benefit_hourly_scale_rate   DECIMAL(20, 6) DEFAULT 0,
+           sort_order                  INT,
+           pay_type_id                 INT,
+           is_multiple                 BIT,
+           is_usage                    BIT,
+           is_other_pay                BIT,
+           scale                       DECIMAL(16, 4) DEFAULT 0,
+           is_vacation                 BIT,
+           is_holiday                  BIT,
+           is_misc                     BIT,
+           is_expense                  BIT,
+           is_taxable                  BIT,
+           is_compable                 BIT,
+           is_fringeable               BIT,
+           is_commissionable           BIT,
+           is_feesable                 BIT,
+           rev_mask                    VARCHAR(30),
+           exp_mask                    VARCHAR(30),
+           job_gl                      VARCHAR(15),
+           proj_gl                     VARCHAR(15),
+           work_div                    VARCHAR(15),
+           work_dept                   VARCHAR(15),
+           rev_mask_corp               VARCHAR(30),
+           exp_mask_corp               VARCHAR(30),
+           is_supplemental_pay         BIT,
+           geocode                     VARCHAR(40),
+           pay_sheet_id                BIGINT,
+           check_date                  DATE,
+           is_override_pay_amount      BIT,
+           is_deleted                  SMALLINT,
+           update_count                INT,
+           updated_on                  DATE,
+           updated_by                  INT,
+           is_hide_rate                BIT,
+           is_override_sick_time_hours BIT,
+           sick_time_hours             DECIMAL(8, 2) DEFAULT 0
+        )
 
       CREATE TABLE #tmp_client_prod_job_num_id
         (
@@ -517,15 +616,19 @@ AS
       CREATE CLUSTERED INDEX Idx_stt_earnings_idkeys
         ON #stt_earnings (pay_sheet_id, pay_card_id, pay_card_gross_id, timecard_header_id, tk1_val, client_id, project_id, schedule_occupation_id);
 
-	   IF(@P_Invoice_Id_From IS NOT NULL)
-	   BEGIN
-	   SET @P_Invoice_Id_From=(SELECT Invoice_Id FROM CapsPay.Pr_Invoice WHERE Invoice_Num=@P_Invoice_Id_From)
-	   END
+      IF(@P_Invoice_Id_From IS NOT NULL)
+        BEGIN
+            SET @P_Invoice_Id_From=(SELECT invoice_id
+                                    FROM   CapsPay.Pr_Invoice
+                                    WHERE  invoice_num = @P_Invoice_Id_From)
+        END
 
-	   IF(@P_Invoice_Id_To IS NOT NULL)
-	   BEGIN
-	   SET @P_Invoice_Id_To=(SELECT Invoice_Id FROM CapsPay.Pr_Invoice WHERE Invoice_Num=@P_Invoice_Id_To)
-	   END
+      IF(@P_Invoice_Id_To IS NOT NULL)
+        BEGIN
+            SET @P_Invoice_Id_To=(SELECT invoice_id
+                                  FROM   CapsPay.Pr_Invoice
+                                  WHERE  invoice_num = @P_Invoice_Id_To)
+        END
 
       EXECUTE Capspay.rp_stt_earnings_ftv
         @P_Eor_Id,
@@ -550,7 +653,7 @@ AS
         @P_Work_Date_To,
         @P_Work_State,
         @P_Work_State,
-		@P_Is_Gtn_Process
+        @P_Is_Gtn_Process
 
       IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
         DROP TABLE #stt_billings
@@ -1364,7 +1467,7 @@ AS
       WHERE     (@P_Resident_State IS NULL
                   OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                 AND (@P_Client_Prod_Job_Num_Id IS NULL
-                      OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
+                      OR (Cl_Client_Prod_Job_Num.prod_job_num IN (SELECT *
                                                                   FROM   #tmp_client_prod_job_num_id)))
 
       SELECT TOP 0 *
@@ -1790,7 +1893,7 @@ AS
                  AND (@P_Resident_State IS NULL
                        OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
-                       OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
+                       OR (Cl_Client_Prod_Job_Num.prod_job_num IN (SELECT *
                                                                    FROM   #tmp_client_prod_job_num_id)))
 
       UPDATE #stt_fringes
@@ -2198,7 +2301,7 @@ AS
                  AND (@P_Resident_State IS NULL
                        OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
-                       OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
+                       OR (Cl_Client_Prod_Job_Num.prod_job_num IN (SELECT *
                                                                    FROM   #tmp_client_prod_job_num_id)))
 
       /* 2016-06-03 fix tc_fringe */
@@ -2569,7 +2672,7 @@ AS
       LEFT JOIN Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
                                             AND Cc_Overhead_Type.is_deleted = 0
       WHERE     (@P_Client_Prod_Job_Num_Id IS NULL
-                  OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN (SELECT *
+                  OR (Cl_Client_Prod_Job_Num.prod_job_num IN (SELECT *
                                                               FROM   #tmp_client_prod_job_num_id)))
 
       UPDATE #tworking
@@ -2615,11 +2718,11 @@ AS
       SELECT DISTINCT
              invoice_number,
              STUFF((SELECT DISTINCT
-                           concat(',',i.batch_id)
+                           concat(',', i.batch_id)
                     FROM   #tworking i
                     WHERE  i.invoice_number = o.invoice_number
                     ORDER  BY
-                     concat(',',i.batch_id)
+                     concat(',', i.batch_id)
                     FOR Xml Path('')), 1, 1, '') AS inv_batches
       INTO   #tmp_inv_batches
       FROM   #tworking o
@@ -5415,5 +5518,6 @@ AS
 
       IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
         DROP TABLE #stt_fringes2
-  END 
+  END
+
 GO
