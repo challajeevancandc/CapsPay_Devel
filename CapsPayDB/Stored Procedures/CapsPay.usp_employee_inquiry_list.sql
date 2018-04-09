@@ -1,9 +1,6 @@
-SET ANSI_NULLS ON
-
-GO
-
 SET QUOTED_IDENTIFIER ON
-
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,
@@ -157,7 +154,7 @@ AS
                               Pb.batch_id,
                               ISNULL(Tcg.work_start_date, tcd.g_date) AS Work_start_date,
                               ISNULL(Tcg.work_end_date, tcd.g_date) AS Work_end_date,
-                              CONCAT(Loc.loc_code, '-', Loc.zip) AS Location,
+                              CONCAT(Loc.loc_code, '-', proj_loc.zip) AS Location,
                               Cl.client_name,
                               Sched_occ.occ_code,
                               Tcg.pay_type,
@@ -201,7 +198,9 @@ AS
                                                          AND Proj.is_deleted = 0
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id
                                                       AND Cl.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = COALESCE(tcg.location_id, Tcd.location_id, tch.location_id)
+              LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
+                                                                   AND proj_loc.is_deleted = 0
+              INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                                          AND Loc.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, tch.occupation_id)
               -- AND Occ.is_deleted = 0
@@ -265,7 +264,7 @@ AS
                               Pb.batch_id,
                               Tcg.work_start_date AS Work_start_date,
                               Tcg.work_end_date AS Work_end_date,
-                              CONCAT(Loc.loc_code, '-', Loc.zip) AS Location,
+                              CONCAT(Loc.loc_code, '-', proj_loc.zip) AS Location,
                               Cl.client_name,
                               Sched_occ.occ_code,
                               Tcg.pay_type,
@@ -306,7 +305,9 @@ AS
                                                          AND Proj.is_deleted = 0
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id
                                                       AND Cl.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = ISNULL(tcg.location_id, tch.location_id)
+              LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tcg.project_location_id, tch.project_location_id)
+                                                                   AND proj_loc.is_deleted = 0
+              INNER JOIN      Capspay.Su_Location Loc ON Loc.Location_Id = proj_loc.Location_Id
                                                          AND Loc.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
               -- AND Occ.is_deleted = 0
@@ -370,7 +371,7 @@ AS
                               Pb.batch_id,
                               Tce.expense_date AS Work_start_date,
                               Tce.expense_date AS Work_end_date,
-                              CONCAT(Loc.loc_code, '-', Loc.zip) AS Location,
+                              CONCAT(Loc.loc_code, '-', proj_loc.zip) AS Location,
                               Cl.client_name,
                               Sched_occ.occ_code,
                               Exp_def.am_pay_code,
@@ -412,7 +413,9 @@ AS
                                                          AND Proj.is_deleted = 0
               INNER JOIN      Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
                                                       AND Cl.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = ISNULL(Tce.location_id, Tch.location_id)
+              LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
+                                                                   AND proj_loc.is_deleted = 0
+              INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                                          AND Loc.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
               --AND Occ.is_deleted = 0
@@ -479,7 +482,7 @@ AS
                               Pb.batch_id,
                               Tco.other_pay_date AS Work_start_date,
                               Tco.other_pay_date AS Work_end_date,
-                              CONCAT(Loc.loc_code, '-', Loc.zip) AS Location,
+                              CONCAT(Loc.loc_code, '-', proj_loc.zip) AS Location,
                               Cl.client_name,
                               Sched_occ.occ_code,
                               Other_pay_def.am_pay_code,
@@ -521,7 +524,9 @@ AS
                                                          AND Proj.is_deleted = 0
               INNER JOIN      Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
                                                       AND Cl.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location loc ON Loc.location_id = Tch.location_id
+              LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id
+                                                                   AND proj_loc.is_deleted = 0
+              INNER JOIN      Capspay.Su_Location loc ON loc.Location_Id = proj_loc.Location_Id
                                                          AND Loc.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
               --AND Occ.is_deleted = 0
@@ -674,3 +679,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL
         DROP TABLE #tmp_pre_result;
   END 
+GO
