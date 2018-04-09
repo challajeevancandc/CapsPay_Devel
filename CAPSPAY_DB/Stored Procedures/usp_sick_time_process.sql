@@ -7,9 +7,9 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                  @P_Rerun_Start_Date  VARCHAR(100),
-                                                  @P_Rerun_End_Date    VARCHAR(100),
-                                                  @P_SSN               VARCHAR(20)
+                                                   @P_Rerun_Start_Date  VARCHAR(100),
+                                                   @P_Rerun_End_Date    VARCHAR(100),
+                                                   @P_SSN               VARCHAR(20)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -3059,6 +3059,41 @@ AS
             sph.eor_employee_id,
             sph.rule_id;
 
+          SELECT *
+          INTO   #tmp_prev_hours
+          FROM   (SELECT sp.client_id,
+                         sp.rule_id,
+                         ps.eor_employee_id,
+                         sp.total_worked_hours
+                  FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
+                  JOIN   #tmp_paysheet ps ON ps.eor_employee_id = sp.eor_employee_id
+                                             AND ps.client_id = sp.client_id
+                  WHERE  sp.total_worked_hours != 0
+                  UNION ALL
+                  SELECT sp.client_id,
+                         a.rule_id,
+                         a.eor_employee_id,
+                         sp.total_worked_hours
+                  FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sp
+                  JOIN   (SELECT spw.client_id,
+                                 spw.eor_employee_id,
+                                 sr.rule_id,
+                                 MAX(spw.accrual_data_id) AS Accrual_Data_Id
+                          FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data spw
+                          JOIN   #tmp_paysheet ps ON ps.client_id = spw.client_id
+                                                     AND ps.eor_employee_id = spw.eor_employee_id
+                          JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.state = spw.work_state
+                                                                      AND sr.city = spw.city
+                          JOIN   CapsPay.Sick_Time_Accrual_Processed_Data spa ON spa.eor_employee_id = spw.eor_employee_id
+                                                                                 AND spa.client_id = spw.client_id
+                                                                                 AND spa.rule_id = sr.rule_id
+                          WHERE  spa.total_worked_hours = 0
+                                 AND spw.total_worked_hours != 0
+                          GROUP  BY
+                           spw.client_id,
+                           spw.eor_employee_id,
+                           sr.rule_id) AS a ON a.accrual_data_id = sp.accrual_data_id) AS b;
+
           SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,
                  ISNULL(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
                  ISNULL(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
@@ -3093,7 +3128,8 @@ AS
                                                                                             AND (tcg.work_start_date >= map.effective_date)
                   LEFT JOIN  CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                                         AND sickRule.is_deleted = 0
-                                                                        AND sickRule.city = COALESCE(map.city, '')
+                                                                        AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
+                                                                              OR ISNULL(sickRule.city, '') = '')
                                                                         AND sickRule.is_deleted = 0
                                                                         AND sickrule.is_active = 1
                   WHERE      ps.is_deleted = 0
@@ -3105,7 +3141,7 @@ AS
                    ps.eor_employee_id,
                    sickRule.rule_id) cur ON cur.client_id = hist.client_id
                                             AND cur.eor_employee_id = hist.eor_employee_id
-                                            AND cur.rule_id = hist.rule_id;
+                                            AND cur.rule_id = hist.rule_id
 
           DECLARE @yeprocess BIT = 0;
 
@@ -3132,7 +3168,8 @@ AS
                                                                  END <= t2.rehired_days)
                                                                  OR t2.is_carry_on_rehire = 0), (CASE
                                                                                                    WHEN (t1.total_sick_time_availble
-                                                                                                         + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.max_accrual_per_year THEN
+                                                                                                         + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.max_accrual_per_year
+                                                                                                        AND t2.max_accrual_per_year > 0 THEN
                                                                                                      IIF(t2.max_accrual_per_year >= t2.balance_carry_over_cap, t2.balance_carry_over_cap,
                                                                                                      t2.max_accrual_per_year)
                                                                                                    WHEN (t1.total_sick_time_availble
@@ -3182,11 +3219,12 @@ AS
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id
                                                        AND ps.rule_id = sp.rule_id)
                                     AND DATEDIFF(DAY, sp.last_worked_date, ISNULL(IIF(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
+                                    AND sr.is_carry_on_rehire = 1
                                     AND EXISTS(SELECT 1
                                                FROM   capspay.Eo_Eor_Employee emp
                                                JOIN   capspay.Eo_Eor_Employee_Master empm ON emp.eor_employee_master_id = empm.eor_employee_master_id
                                                                                              AND empm.is_deleted = 0
-                                               WHERE  sp.eor_employee_id = emp.eor_employee_id
+                                               WHERE  sp.eor_employee_id = emp.eor_employee_id -- TODO : check this Condition compared to Stage
                                                       AND emp.is_deleted = 0
                                                       AND (@P_SSN IS NULL
                                                             OR empm.ssn = @P_SSN))) AS a ON a.client_id = sickproc.client_id
@@ -3299,6 +3337,7 @@ AS
                        YEAR(ISNULL(@P_Start_Date, @minpaiddate)) - 1,
                        2,
                        0; --sending iteration as 2 by default as the data is of current year
+
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,

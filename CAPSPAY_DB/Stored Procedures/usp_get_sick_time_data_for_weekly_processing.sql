@@ -7,8 +7,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                         @P_Rerun_Start_Date  VARCHAR(100),
-                                                                         @P_Rerun_End_Date    VARCHAR(100)
+                                                                          @P_Rerun_Start_Date  VARCHAR(100),
+                                                                          @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
 
@@ -1548,10 +1548,53 @@ AS
                              AND sheet.pay_date >= '2014-01-01'
                   GROUP      BY
                    ig.client_id) t2 ON t2.client_id = t1.client_id
+<<<<<<< HEAD
       LEFT JOIN  #tmp_prev_work_start_date AS prev ON prev.eor_employee_id = t1.eor_employee_id
                                                       AND prev.client_id = t1.client_id
                                                       AND prev.work_state = t1.work_state
                                                       AND prev.city = t1.city
+||||||| parent of 6fd2750ca1... re 3711 Changes Moving From Stage 
+      LEFT JOIN  (SELECT MIN(wdata.first_worked_date) AS work_start_date,
+                         wdata.eor_employee_id,
+                         wdata.client_id,
+                         wdata.work_state,
+                         wdata.city
+                  FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
+                  JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
+                                                              AND wdata.client_id = fdata.client_id
+                                                              AND wdata.work_state = fdata.work_state
+                                                              AND wdata.city = fdata.city
+                                                              AND wdata.is_deleted = 0
+                  GROUP  BY
+                   wdata.eor_employee_id,
+                   wdata.client_id,
+                   wdata.work_state,
+                   wdata.city) AS prev ON prev.eor_employee_id = t1.eor_employee_id
+                                          AND prev.client_id = t1.client_id
+                                          AND prev.work_state = t1.work_state
+                                          AND prev.city = t1.city
+=======
+      LEFT JOIN  #tmp_prev_work_start_date AS prev ON prev.eor_employee_id = t1.eor_employee_id
+      LEFT JOIN  (SELECT MIN(wdata.first_worked_date) AS work_start_date,
+                         wdata.eor_employee_id,
+                         wdata.client_id,
+                         wdata.work_state,
+                         wdata.city
+                  FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
+                  JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
+                                                              AND wdata.client_id = fdata.client_id
+                                                              AND wdata.work_state = fdata.work_state
+                                                              AND wdata.city = fdata.city
+                                                              AND wdata.is_deleted = 0
+                  GROUP  BY
+                   wdata.eor_employee_id,
+                   wdata.client_id,
+                   wdata.work_state,
+                   wdata.city) AS prev ON prev.eor_employee_id = t1.eor_employee_id
+                                          AND prev.client_id = t1.client_id
+                                          AND prev.work_state = t1.work_state
+                                          AND prev.city = t1.city
+>>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
       LEFT JOIN  (SELECT client_id,
                          eor_employee_id,
                          SUM(numberofworkdays) AS numberOfWorkDays,
@@ -1568,6 +1611,7 @@ AS
                                AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
       WHERE      ee.is_deleted = 0;
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
       UPDATE Wf
@@ -1670,6 +1714,39 @@ AS
                    processed_week_number,
                    total_worked_hours)
 >>>>>>> 31911e51fc... re #3711 Fixed rehire Days and Front load scenarios
+||||||| parent of 6fd2750ca1... re 3711 Changes Moving From Stage 
+      INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   worked_hours,
+                   sick_time_applied_hours,
+                   last_worked_date,
+                   hire_date,
+                   rehire_date,
+                   last_paid_date,
+                   client_employee_count,
+                   employee_work_days,
+                   last_run_date,
+                   is_processed,
+                   first_worked_date,
+                   processed_week_number,
+                   total_worked_hours)
+=======
+      UPDATE Wf
+      SET    wf.first_worked_date = rg.first_start_date
+      FROM   #tmp_weekly_final_data wf
+             JOIN CapsPay.Sick_Time_Accrual_Rule sr ON wf.work_state = sr.state
+                                                       AND ISNULL(wf.city, '') = sr.city
+             JOIN #tmp_for_rehiregapcheck rg ON wf.client_id = rg.client_id
+                                                AND wf.eor_employee_id = rg.eor_employee_id
+                                                AND sr.rule_id = rg.rule_id
+                                                AND sr.is_deleted = 0
+      WHERE  sr.is_carry_on_rehire = 1
+             AND rg.dg > sr.rehired_days
+
+>>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
@@ -1695,6 +1772,7 @@ AS
                                                             AND sickRule.is_active = 1
 <<<<<<< HEAD
                                                             AND sickRule.is_deleted = 0;
+<<<<<<< HEAD
 
       UPDATE Sw
       SET    sw.first_worked_date = prev.work_start_date
@@ -1776,4 +1854,55 @@ AS
              processed_week_number,
              total_worked_hours
       FROM   #tmp_sick_time_accrual_caps_weekly_data;
+||||||| parent of 6fd2750ca1... re 3711 Changes Moving From Stage 
+=======
+
+      UPDATE Sw
+      SET    sw.first_worked_date = prev.work_start_date
+      FROM   #tmp_sick_time_accrual_caps_weekly_data sw
+             JOIN #tmp_prev_work_start_date prev ON prev.client_id = sw.client_id
+                                                    AND prev.eor_employee_id = sw.eor_employee_id
+                                                    AND prev.work_state = sw.work_state
+                                                    AND prev.city = sw.city
+      WHERE  Sw.work_state = 'CA'
+             AND Sw.first_worked_date != prev.work_start_date
+             AND Sw.city = ''
+
+      INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   worked_hours,
+                   sick_time_applied_hours,
+                   last_worked_date,
+                   hire_date,
+                   rehire_date,
+                   last_paid_date,
+                   client_employee_count,
+                   employee_work_days,
+                   last_run_date,
+                   is_processed,
+                   first_worked_date,
+                   processed_week_number,
+                   total_worked_hours)
+      SELECT client_id,
+             eor_employee_id,
+             work_state,
+             city,
+             worked_hours,
+             sick_time_applied_hours,
+             work_end_date,
+             eor_hire_date,
+             rehire_date,
+             pay_date,
+             number_of_employees,
+             numberofworkdays,
+             last_run_date,
+             is_processed,
+             first_worked_date,
+             processed_week_number,
+             total_worked_hours
+      FROM   #tmp_sick_time_accrual_caps_weekly_data;
+>>>>>>> 6fd2750ca1... re 3711 Changes Moving From Stage 
   END; 
