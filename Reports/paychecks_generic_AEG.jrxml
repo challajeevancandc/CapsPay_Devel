@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.6500000000000066"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="336"/>
+	<property name="ireport.y" value="816"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1146,22 +1146,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_city} + ", " + $F{bank_state}]]></textFieldExpression>
 			</textField>
-			<staticText>
-				<reportElement uuid="fe7f4b1e-5c81-4654-9043-734bb11e3153" x="4" y="68" width="189" height="11">
-					<printWhenExpression><![CDATA[($F{payment_type}).equals("C") && $F{void_status}.equals(0) ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
-				</reportElement>
-				<box>
-					<pen lineWidth="0.0"/>
-					<topPen lineWidth="0.0"/>
-					<leftPen lineWidth="0.0"/>
-					<bottomPen lineWidth="0.0"/>
-					<rightPen lineWidth="0.0"/>
-				</box>
-				<textElement verticalAlignment="Top">
-					<font size="7" isBold="false"/>
-				</textElement>
-				<text><![CDATA[Check VOID 180 Days From Date of Issue]]></text>
-			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="5b55ca4a-e35e-4693-81f1-81539a597d1f" x="4" y="1" width="189" height="16"/>
 				<textElement verticalAlignment="Top">
