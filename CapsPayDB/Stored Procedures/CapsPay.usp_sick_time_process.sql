@@ -1283,6 +1283,7 @@ END
             sph.rule_id;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
           CREATE INDEX IX_#tmp_hist_client_eor_employee_id_rule_id_last_worked_date
             ON #tmp_hist(client_id, eor_employee_id, rule_id)
             INCLUDE(Last_Worked_Date)
@@ -1372,6 +1373,44 @@ END
                            sr.rule_id) AS a ON a.accrual_data_id = sp.accrual_data_id) AS b;
 
 >>>>>>> a02213c5d9... re 3714 sick Time Changes Moved to red gate folder
+||||||| parent of 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
+=======
+          SELECT *
+          INTO   #tmp_prev_hours
+          FROM   (SELECT sp.client_id,
+                         sp.rule_id,
+                         ps.eor_employee_id,
+                         sp.total_worked_hours
+                  FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
+                  JOIN   #tmp_paysheet ps ON ps.eor_employee_id = sp.eor_employee_id
+                                             AND ps.client_id = sp.client_id
+                  WHERE  sp.total_worked_hours != 0
+                  UNION ALL
+                  SELECT sp.client_id,
+                         a.rule_id,
+                         a.eor_employee_id,
+                         sp.total_worked_hours
+                  FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sp
+                  JOIN   (SELECT spw.client_id,
+                                 spw.eor_employee_id,
+                                 sr.rule_id,
+                                 MAX(spw.accrual_data_id) AS Accrual_Data_Id
+                          FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data spw
+                          JOIN   #tmp_paysheet ps ON ps.client_id = spw.client_id
+                                                     AND ps.eor_employee_id = spw.eor_employee_id
+                          JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.state = spw.work_state
+                                                                      AND sr.city = spw.city
+                          JOIN   CapsPay.Sick_Time_Accrual_Processed_Data spa ON spa.eor_employee_id = spw.eor_employee_id
+                                                                                 AND spa.client_id = spw.client_id
+                                                                                 AND spa.rule_id = sr.rule_id
+                          WHERE  spa.total_worked_hours = 0
+                                 AND spw.total_worked_hours != 0
+                          GROUP  BY
+                           spw.client_id,
+                           spw.eor_employee_id,
+                           sr.rule_id) AS a ON a.accrual_data_id = sp.accrual_data_id) AS b;
+
+>>>>>>> 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
           SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,
                  ISNULL(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
                  ISNULL(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
@@ -1420,7 +1459,8 @@ END
 ||||||| parent of a02213c5d9... re 3714 sick Time Changes Moved to red gate folder
                   LEFT JOIN  CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                                         AND sickRule.is_deleted = 0
-                                                                        AND sickRule.city = COALESCE(map.city, '')
+                                                                        AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
+                                                                              OR ISNULL(sickRule.city, '') = '')
                                                                         AND sickRule.is_deleted = 0
                                                                         AND sickrule.is_active = 1
 =======
@@ -1459,6 +1499,7 @@ END
                    ps.eor_employee_id,
                    sickRule.rule_id) cur ON cur.client_id = hist.client_id
                                             AND cur.eor_employee_id = hist.eor_employee_id
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -2272,6 +2313,11 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 >>>>>>> 780df50e65... re #3714 #3711 Chnages for Client and Client Employee Sick time
+||||||| parent of 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
+                                            AND cur.rule_id = hist.rule_id;
+=======
+                                            AND cur.rule_id = hist.rule_id
+>>>>>>> 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
 
           DECLARE @yeprocess BIT = 0;
 
@@ -2299,6 +2345,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                                  OR t2.is_carry_on_rehire = 0), (CASE
                                                                                                    WHEN (t1.total_sick_time_availble
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >=
                                                                                                         ISNULL(warncap.max_accrual_per_year, t2.max_accrual_per_year)
                                                                                                         AND ISNULL(warncap.max_accrual_per_year, t2.max_accrual_per_year) > 0 THEN
@@ -2308,6 +2355,12 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                                                                      ISNULL(warncap.max_accrual_per_year, t2.max_accrual_per_year))
 ||||||| parent of a02213c5d9... re 3714 sick Time Changes Moved to red gate folder
                                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.max_accrual_per_year THEN
+||||||| parent of 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
+                                                                                                         + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.max_accrual_per_year THEN
+=======
+                                                                                                         + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.max_accrual_per_year
+                                                                                                        AND t2.max_accrual_per_year > 0 THEN
+>>>>>>> 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
                                                                                                      IIF(t2.max_accrual_per_year >= t2.balance_carry_over_cap, t2.balance_carry_over_cap,
                                                                                                      t2.max_accrual_per_year)
 =======
@@ -2458,15 +2511,20 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                        AND ps.rule_id = sp.rule_id)
                                     AND DATEDIFF(DAY, sp.last_worked_date, ISNULL(IIF(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
 <<<<<<< HEAD
+<<<<<<< HEAD
                                     AND sr.is_carry_on_rehire = 1) AS a ON a.client_id = sickproc.client_id
                                                                            AND a.eor_employee_id = sickproc.eor_employee_id
                                                                            AND a.rule_id = sickproc.rule_id
 ||||||| parent of a02213c5d9... re 3714 sick Time Changes Moved to red gate folder
+||||||| parent of 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
+=======
+                                    AND sr.is_carry_on_rehire = 1
+>>>>>>> 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
                                     AND EXISTS(SELECT 1
                                                FROM   capspay.Eo_Eor_Employee emp
                                                JOIN   capspay.Eo_Eor_Employee_Master empm ON emp.eor_employee_master_id = empm.eor_employee_master_id
                                                                                              AND empm.is_deleted = 0
-                                               WHERE  sp.eor_employee_id = emp.eor_employee_id
+                                               WHERE  sp.eor_employee_id = emp.eor_employee_id -- TODO : check this Condition compared to Stage
                                                       AND emp.is_deleted = 0
                                                       AND (@P_SSN IS NULL
                                                             OR empm.ssn = @P_SSN))) AS a ON a.client_id = sickproc.client_id

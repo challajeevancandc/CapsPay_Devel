@@ -1746,6 +1746,7 @@ AS
                 sick.city,
                 CONVERT(DECIMAL(18, 6), empDetail.emptotalworkedhrs) AS empTotalWorkedHrs,
 <<<<<<< HEAD
+<<<<<<< HEAD
                 empDetail.currentworkdays AS currentWorkDays,
                 ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire,
                 ISNULL(clsick.rehired_days, sick.rehired_days) AS rehired_days,
@@ -1809,6 +1810,36 @@ AS
                                         AND empDetail.eoremployeeid = prev.eor_employee_id
                                         AND empDetail.clientid = prev.client_id
       WHERE     (empDetail.workstate = sick.state
+||||||| parent of 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
+                CONVERT(DECIMAL(18, 6), empDetail.totalworkedhours) AS prevHours,
+                CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours) AS currentSickTimeTaken
+      INTO      #tmp_sick_details
+      FROM      CapsPay.Sick_Time_Accrual_Rule sick
+      JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
+                                                          AND sick.is_deleted = 0
+                                                          AND sick.is_active = 1
+      LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
+                                                                  AND empDetail.eoremployeeid = pData.eor_employee_id
+                                                                  AND empDetail.clientid = pData.client_id
+                                                                  AND pData.is_deleted = 0
+      WHERE     (empDetail.workstate = sick.state
+=======
+                CONVERT(DECIMAL(18, 6), prev.total_worked_hours) AS prevHours,
+                CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours) AS currentSickTimeTaken
+      INTO      #tmp_sick_details
+      FROM      CapsPay.Sick_Time_Accrual_Rule sick
+      JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
+                                                          AND sick.is_deleted = 0
+                                                          AND sick.is_active = 1
+      LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data pData ON pData.rule_id = sick.rule_id
+                                                                  AND empDetail.eoremployeeid = pData.eor_employee_id
+                                                                  AND empDetail.clientid = pData.client_id
+                                                                  AND pData.is_deleted = 0
+      LEFT JOIN #tmp_prev_hours prev ON prev.rule_id = sick.rule_id
+                                        AND empDetail.eoremployeeid = prev.eor_employee_id
+                                        AND empDetail.clientid = prev.client_id
+      WHERE     (empDetail.workstate = sick.state
+>>>>>>> 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
                  AND (empDetail.city = sick.city))
 >>>>>>> a02213c5d9... re 3714 sick Time Changes Moved to red gate folder
                 AND sick.is_deleted = 0
@@ -2430,6 +2461,7 @@ AS
                  END AS totalworkedhours,
                  CONVERT(DECIMAL(18, 6), CASE
 <<<<<<< HEAD
+<<<<<<< HEAD
                                            WHEN (sickRule.is_carry_on_rehire = 1
                                                  AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > sickRule.rehired_days) THEN
                                              IIF(aggr.calculated_sick_time > aggr.max_accrual_per_year
@@ -2454,12 +2486,30 @@ AS
                                                 AND (maxreachedemp.total_sick_time_availble
                                                      + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year) THEN
 >>>>>>> a02213c5d9... re 3714 sick Time Changes Moved to red gate folder
+||||||| parent of 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
+                                           WHEN CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg > sickRule.rehired_days) THEN 0 ELSE maxreachedemp.total_sick_time_availble END + IIF( CASE WHEN
+                                                (sickRule.is_carry_on_rehire = 1 AND
+                                                rgp.dg >
+                                                sickRule.rehired_days) THEN 0 ELSE maxreachedemp.prev_year_sick_time_available END < 0, 0, CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg >
+                                                sickRule.rehired_days)
+                                                THEN 0 ELSE
+                                                maxreachedemp.prev_year_sick_time_available END) >= maxreachedemp.max_accrual_per_year THEN
+=======
+                                           WHEN (sickRule.is_carry_on_rehire = 1
+                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > sickRule.rehired_days) THEN
+                                             IIF(aggr.calculated_sick_time > aggr.max_accrual_per_year
+                                                 AND aggr.max_accrual_per_year > 0, aggr.max_accrual_per_year, aggr.calculated_sick_time)
+                                           WHEN aggr.max_accrual_per_year > 0
+                                                AND (maxreachedemp.total_sick_time_availble
+                                                     + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year) THEN
+>>>>>>> 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
                                              0
                                            ELSE
                                              CASE
                                                WHEN aggr.max_accrual_per_year > 0
                                                     AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
                                                  0
+<<<<<<< HEAD
 <<<<<<< HEAD
                                                WHEN sickRule.front_load_hours > 0
                                                     AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
@@ -2478,6 +2528,17 @@ AS
                                                     AND (aggr.calculated_sick_time
                                                          + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
 >>>>>>> a02213c5d9... re 3714 sick Time Changes Moved to red gate folder
+||||||| parent of 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
+                                               WHEN sickRule.front_load_hours > 0
+                                                    AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                 IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
+                                               WHEN IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                                    + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+=======
+                                               WHEN aggr.max_accrual_per_year > 0
+                                                    AND (aggr.calculated_sick_time
+                                                         + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+>>>>>>> 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
                                                  IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
                                                                                                                  aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable),
                                                  0)
@@ -2537,6 +2598,7 @@ AS
                                          END) AS prevyearsicktimeavailable,
                  CASE
 <<<<<<< HEAD
+<<<<<<< HEAD
                    WHEN ISNULL(sickRule.front_load_hours, 0) > 0 THEN -- Front Load hours
                      1
                    WHEN ((sickRule.employee_min_work_hours > 0
@@ -2560,6 +2622,20 @@ AS
                           OR DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < sickRule.wait_period_days--Wait period
                         )
 >>>>>>> a02213c5d9... re 3714 sick Time Changes Moved to red gate folder
+||||||| parent of 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
+                   WHEN ((aggr.totalworkedhours + aggr.prevhours < sickRule.employee_min_work_hours -- min work hours
+                           OR aggr.employeeworkdays < sickRule.employee_min_work_days -- min work Days
+                           OR DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < sickRule.wait_period_days--Wait period
+                         )
+                         AND aggr.previs_eligible = 0)
+=======
+                   WHEN ISNULL(sickRule.front_load_hours, 0) > 0 THEN -- Front Load hours
+                     1
+                   WHEN (aggr.totalworkedhours + aggr.prevhours < sickRule.employee_min_work_hours -- min work hours
+                          OR aggr.employeeworkdays < sickRule.employee_min_work_days -- min work Days
+                          OR DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < sickRule.wait_period_days--Wait period
+                        )
+>>>>>>> 65b7af96a5... re 3714 sick Time Changes Moved to red gate folder
                          OR ((sickRule.is_carry_on_rehire = 1)
                              AND rgp.dg > sickRule.rehired_days) THEN -- Rehire days
                      0
