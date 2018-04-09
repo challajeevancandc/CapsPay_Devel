@@ -14,8 +14,171 @@ AS
           -- exec capspay.usp_batch_audit 78469, 0
           SELECT *
           INTO   #tmp_gross_lines
-          FROM   Capspay.Vw_gross_lines
-          WHERE  Batch_id = @P_Batch_Id
+          FROM   (SELECT        DISTINCT
+								tch.timecard_header_id AS Timecard_header_id,
+								tcg.timecard_gross_id AS Timecard_gross_id,
+								loc.location_id AS Location_id,
+								occ.occupation_id AS Occupation_id,
+								sched_occ.schedule_occupation_id AS Schedule_occupation_id,
+								isnull(tcg.work_start_date, tcd.g_date) AS Work_start_date,
+								COALESCE(tcg.pay_rate, tcd.pay_rate, tch.pay_rate) AS pay_rate,
+								sched_occ.[description] AS Occ_desc,
+								sched_occ.occ_code AS Occ_code,
+								COALESCE(tcg.tk1_val, tcd.tk1_val, tch_tk.tk1_val) AS tk1_val,
+								COALESCE(tcg.tk2_val, tcd.tk2_val, tch_tk.tk2_val) AS tk2_val,
+								COALESCE(tcg.tk3_val, tcd.tk3_val, tch_tk.tk3_val) AS tk3_val,
+								COALESCE(tcg.tk4_val, tcd.tk4_val, tch_tk.tk4_val) AS tk4_val,
+								COALESCE(tcg.tk5_val, tcd.tk5_val, tch_tk.tk5_val) AS tk5_val,
+								tcg.g_mult AS Multiplier,
+								tcg.pay_type_code AS Pay_type_code,
+								tcg.g_calc_pay_rate AS Calc_rate,
+								tcg.g_hours AS pay_units,
+								tcg.g_gross AS pay_amount,
+								tcg.is_deleted
+				FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
+				LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
+																				   AND tch_tk.is_deleted = 0
+				INNER JOIN      CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
+																		  AND tcd.is_deleted = 0
+				INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+																			AND tcg.is_deleted = 0
+				INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
+																		AND occ.is_deleted = 0
+				INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+																					   AND sched_occ.is_deleted = 0
+				LEFT JOIN       Capspay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
+																				   AND proj_loc.is_deleted = 0
+				INNER JOIN      Capspay.Su_Location loc ( NOLOCK ) ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
+																	  AND loc.is_deleted = 0
+				INNER JOIN      CapsPay.Pa_Batch pb ( NOLOCK ) ON pb.batch_id = tch.batch_id
+																  AND pb.is_deleted = 0
+				WHERE           pb.batch_id = @P_Batch_Id
+								AND tch.is_deleted = 0
+				UNION ALL
+				SELECT          DISTINCT
+								tch.timecard_header_id AS Timecard_header_id,
+								tcg.timecard_gross_id AS Timecard_gross_id,
+								loc.location_id AS Location_id,
+								occ.occupation_id AS Occupation_id,
+								sched_occ.schedule_occupation_id AS Schedule_occupation_id,
+								tcg.work_start_date AS Work_start_date,
+								tcg.pay_rate AS Pay_rate,
+								sched_occ.[description] AS Occ_desc,
+								sched_occ.occ_code AS Occ_code,
+								COALESCE(tcg.tk1_val, tch_tk.tk1_val) AS tk1_val,
+								COALESCE(tcg.tk2_val, tch_tk.tk2_val) AS tk2_val,
+								COALESCE(tcg.tk3_val, tch_tk.tk3_val) AS tk3_val,
+								COALESCE(tcg.tk4_val, tch_tk.tk4_val) AS tk4_val,
+								COALESCE(tcg.tk5_val, tch_tk.tk5_val) AS tk5_val,
+								tcg.g_mult AS Multiplier,
+								tcg.pay_type_code AS Pay_type_code,
+								tcg.g_calc_pay_rate AS Calc_rate,
+								tcg.g_hours AS pay_units,
+								tcg.g_gross AS pay_amount,
+								tcg.is_deleted
+				FROM            CapsPay.Tc_Timecard_Header tch
+				LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
+																				   AND tch_tk.is_deleted = 0
+				INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
+															   AND tcd.is_deleted = 0
+				INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+																 AND tcg.is_deleted = 0
+				INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
+																		AND occ.is_deleted = 0
+				INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+																					   AND sched_occ.is_deleted = 0
+				LEFT JOIN       Capspay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
+																				   AND proj_loc.is_deleted = 0
+				INNER JOIN      Capspay.Su_Location loc ( NOLOCK ) ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
+																	  AND loc.is_deleted = 0
+				INNER JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+													   AND pb.is_deleted = 0
+				WHERE           pb.batch_id = @P_Batch_Id
+								AND tch.is_deleted = 0
+								AND tcg.timecard_day_id IS NULL
+				UNION ALL
+				SELECT          DISTINCT
+								tce.timecard_header_id AS Timecard_header_id,
+								NULL AS Timecard_gross_id,
+								loc.location_id AS Location_id,
+								occ.occupation_id AS Occupation_id,
+								sched_occ.schedule_occupation_id AS Schedule_occupation_id,
+								tce.expense_date AS Work_start_date,
+								tce.expense_rate AS Pay_rate,
+								sched_occ.[description] AS Occ_desc,
+								sched_occ.occ_code AS Occ_code,
+								COALESCE(tce.tk1_val, tch_tk.tk1_val) AS tk1_val,
+								COALESCE(tce.tk2_val, tch_tk.tk2_val) AS tk2_val,
+								COALESCE(tce.tk3_val, tch_tk.tk3_val) AS tk3_val,
+								COALESCE(tce.tk4_val, tch_tk.tk4_val) AS tk4_val,
+								COALESCE(tce.tk5_val, tch_tk.tk5_val) AS tk5_val,
+								100 AS Multiplier,
+								exp_def.expense_code AS Pay_type_code,
+								tce.expense_rate AS calc_rate,
+								tce.expense_quantity AS pay_units,
+								tce.expense_amount AS pay_amount,
+								tce.is_deleted
+				FROM            CapsPay.Tc_Timecard_Header tch
+				LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
+																				   AND tch_tk.is_deleted = 0
+				INNER JOIN      CapsPay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+														  AND tce.is_deleted = 0
+				INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = tch.occupation_id
+																		AND occ.is_deleted = 0
+				INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+																					   AND sched_occ.is_deleted = 0
+				LEFT JOIN       Capspay.Cl_Project_Location proj_loc (Nolock) ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
+																				 AND proj_loc.is_deleted = 0
+				INNER JOIN      Capspay.Su_Location loc (Nolock) ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
+																	AND loc.is_deleted = 0
+				INNER JOIN      Capspay.As_Expense_Definition exp_def ( NOLOCK ) ON exp_def.expense_definition_id = tce.expense_definition_id
+																					AND exp_def.is_deleted = 0
+				INNER JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+													   AND pb.is_deleted = 0
+				WHERE           pb.batch_id = @P_Batch_Id
+								AND tch.is_deleted = 0
+				UNION ALL
+				SELECT          DISTINCT
+								tco.timecard_header_id AS Timecard_header_id,
+								NULL AS Timecard_gross_id,
+								loc.location_id AS Location_id,
+								occ.occupation_id AS Occupation_id,
+								sched_occ.schedule_occupation_id AS Schedule_occupation_id,
+								tco.other_pay_date AS Work_start_date,
+								tco.other_pay_rate AS Pay_rate,
+								sched_occ.[description] AS Occ_desc,
+								sched_occ.occ_code AS Occ_code,
+								COALESCE(tco.tk1_val, tch_tk.tk1_val) AS tk1_val,
+								COALESCE(tco.tk2_val, tch_tk.tk2_val) AS tk2_val,
+								COALESCE(tco.tk3_val, tch_tk.tk3_val) AS tk3_val,
+								COALESCE(tco.tk4_val, tch_tk.tk4_val) AS tk4_val,
+								COALESCE(tco.tk5_val, tch_tk.tk5_val) AS tk5_val,
+								100 AS Multiplier,
+								other_pay_def.other_pay_code AS Pay_type_code,
+								tco.other_pay_rate AS calc_rate,
+								tco.other_pay_quantity AS pay_units,
+								tco.other_pay_total_gross AS pay_amount,
+								tco.is_deleted
+				FROM            CapsPay.Tc_Timecard_Header tch
+				LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
+																				   AND tch_tk.is_deleted = 0
+				INNER JOIN      CapsPay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+															AND tco.is_deleted = 0
+				INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = tch.occupation_id
+																		AND occ.is_deleted = 0
+				INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+																					   AND sched_occ.is_deleted = 0
+				LEFT JOIN       Capspay.Cl_Project_Location proj_loc (Nolock) ON proj_loc.project_location_id = tch.project_location_id
+																				 AND proj_loc.is_deleted = 0
+				INNER JOIN      Capspay.Su_Location loc (Nolock) ON loc.location_id = proj_loc.location_id
+																	AND loc.is_deleted = 0
+				INNER JOIN      Capspay.As_Other_Pay_Definition other_pay_def ( NOLOCK ) ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
+																							AND other_pay_def.is_deleted = 0
+				INNER JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+													   AND pb.is_deleted = 0
+				WHERE           pb.batch_id = @P_Batch_Id
+								AND tch.is_deleted = 0) AS tmp_tcg
+
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(Timecard_header_id)
