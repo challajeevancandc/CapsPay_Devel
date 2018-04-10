@@ -27,9 +27,9 @@ CREATE TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping]
 [Updated_By] [int] NULL,
 [Contract_Type_Id] [smallint] NULL,
 [Budget_Type_Id] [tinyint] NULL
-)
+) ON [PRIMARY]
 GO
-ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] ADD CONSTRAINT [PK_Pa_Batch_Other_Pay_Costcode_Mapping] PRIMARY KEY CLUSTERED  ([Batch_Other_Pay_Costcode_Mapping_Id])
+ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] ADD CONSTRAINT [PK_Pa_Batch_Other_Pay_Costcode_Mapping] PRIMARY KEY CLUSTERED  ([Batch_Other_Pay_Costcode_Mapping_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Other_Pay_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Other_Pay_Costcode_Mapping_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
