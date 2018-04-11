@@ -11,6 +11,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                        @P_Rerun_Start_Date  VARCHAR(100),
                                                        @P_Rerun_End_Date    VARCHAR(100)
 ||||||| parent of f806484955... re #3711 changes For Client Sick time Rule
@@ -47,6 +48,13 @@ CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VAR
                                                         @P_Rerun_Start_Date  VARCHAR(100),
                                                         @P_Rerun_End_Date    VARCHAR(100)
 >>>>>>> 61cc685dfd... re #3711 Changed Code for Max accrual Per year
+||||||| parent of bd4729fe5d... re 3711 changes for hot fixes
+                                                        @P_Rerun_Start_Date  VARCHAR(100),
+                                                        @P_Rerun_End_Date    VARCHAR(100)
+=======
+                                                       @P_Rerun_Start_Date  VARCHAR(100),
+                                                       @P_Rerun_End_Date    VARCHAR(100)
+>>>>>>> bd4729fe5d... re 3711 changes for hot fixes
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1125,6 +1133,7 @@ AS
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                WHEN sickRule.front_load_hours > 0
                                                     AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
                                                  IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
@@ -1179,15 +1188,29 @@ AS
                                                WHEN IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
                                                     + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
 =======
+||||||| parent of bd4729fe5d... re 3711 changes for hot fixes
+=======
+                                               WHEN sickRule.front_load_hours > 0
+                                                    AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                 IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
+>>>>>>> bd4729fe5d... re 3711 changes for hot fixes
                                                WHEN aggr.max_accrual_per_year > 0
+<<<<<<< HEAD
                                                     AND (aggr.calculated_sick_time
                                                          + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
 >>>>>>> 1066e25979... re 3711 Changes Moving From Stage 
+||||||| parent of bd4729fe5d... re 3711 changes for hot fixes
+                                                    AND (aggr.calculated_sick_time
+                                                         + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+=======
+                                                    AND IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                                        + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+>>>>>>> bd4729fe5d... re 3711 changes for hot fixes
                                                  IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
                                                                                                                  aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable),
                                                  0)
                                                ELSE
-                                                 aggr.calculated_sick_time
+                                                 IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
                                              END
                                          END) AS totalsicktimeavailable,
                  /* CONVERT(DECIMAL(18, 6), CASE
