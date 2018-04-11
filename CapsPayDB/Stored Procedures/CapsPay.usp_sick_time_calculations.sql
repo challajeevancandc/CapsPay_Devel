@@ -7,8 +7,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                        @P_Rerun_Start_Date  VARCHAR(100),
-                                                        @P_Rerun_End_Date    VARCHAR(100)
+                                                       @P_Rerun_Start_Date  VARCHAR(100),
+                                                       @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -369,14 +369,17 @@ AS
                                                WHEN aggr.max_accrual_per_year > 0
                                                     AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
                                                  0
+                                               WHEN sickRule.front_load_hours > 0
+                                                    AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                 IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
                                                WHEN aggr.max_accrual_per_year > 0
-                                                    AND (aggr.calculated_sick_time
-                                                         + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+                                                    AND IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                                        + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
                                                  IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
                                                                                                                  aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable),
                                                  0)
                                                ELSE
-                                                 aggr.calculated_sick_time
+                                                 IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
                                              END
                                          END) AS totalsicktimeavailable,
                  /* CONVERT(DECIMAL(18, 6), CASE
