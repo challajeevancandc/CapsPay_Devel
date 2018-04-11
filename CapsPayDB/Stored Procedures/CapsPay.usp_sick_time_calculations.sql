@@ -37,8 +37,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                        @P_Rerun_Start_Date  VARCHAR(100),
-                                                        @P_Rerun_End_Date    VARCHAR(100)
+                                                       @P_Rerun_Start_Date  VARCHAR(100),
+                                                       @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -594,6 +594,7 @@ AS
         sick.workstate,
         sick.city;
 
+<<<<<<< HEAD
       SELECT    aggr.employeeaccrualid,
                 aggr.eoremployeeid,
                 aggr.clientId,
@@ -637,6 +638,316 @@ AS
                                             END
                                         END) AS totalsicktimeavailable,
                 CASE
+||||||| parent of bb0cd4f550... re 3711 changes for hot fixes
+      SELECT     aggr.employeeaccrualid,
+                 aggr.eoremployeeid,
+                 aggr.clientid,
+                 aggr.rule_id,
+                 aggr.workstate,
+                 aggr.city,
+                 CASE
+                   WHEN (sickRule.is_carry_on_rehire = 1
+                         AND DATEDIFF(DAY, aggr.prevworkeddate, aggr.lastworkeddate) > sickRule.rehired_days) THEN
+                     CAST(aggr.emptotalworkedhrs AS DECIMAL(10, 2))
+                   ELSE
+                     aggr.totalworkedhours
+                 END AS totalworkedhours,
+                 CONVERT(DECIMAL(18, 6), CASE
+                                           WHEN (sickRule.is_carry_on_rehire = 1
+                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > sickRule.rehired_days) THEN
+                                             IIF(aggr.calculated_sick_time > aggr.max_accrual_per_year
+                                                 AND aggr.max_accrual_per_year > 0, aggr.max_accrual_per_year, aggr.calculated_sick_time)
+                                           WHEN aggr.max_accrual_per_year > 0
+                                                AND (maxreachedemp.total_sick_time_availble
+                                                     + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year) THEN
+                                             0
+                                           ELSE
+                                             CASE
+                                               WHEN aggr.max_accrual_per_year > 0
+                                                    AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+                                                 0
+                                               WHEN aggr.max_accrual_per_year > 0
+                                                    AND (aggr.calculated_sick_time
+                                                         + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+                                                 IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
+                                                                                                                 aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable),
+                                                 0)
+                                               ELSE
+                                                 aggr.calculated_sick_time
+                                             END
+                                         END) AS totalsicktimeavailable,
+                 /* CONVERT(DECIMAL(18, 6), CASE
+                                            WHEN CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg > sickRule.rehired_days) THEN 0 ELSE maxreachedemp.total_sick_time_availble END + IIF( CASE WHEN
+                                                 (sickRule.is_carry_on_rehire = 1 AND
+                                                 rgp.dg >
+                                                 sickRule.rehired_days) THEN 0 ELSE maxreachedemp.prev_year_sick_time_available END < 0, 0, CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg >
+                                                 sickRule.rehired_days)
+                                                 THEN 0 ELSE
+                                                 maxreachedemp.prev_year_sick_time_available END) >= maxreachedemp.max_accrual_per_year THEN
+                                              0
+                                            ELSE
+                                              CASE
+                                                WHEN aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+                                                  0
+                                                WHEN sickRule.front_load_hours > 0
+                                                     AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                  IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
+                                                WHEN IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                                     + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+                                                  IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
+                                                                                                                  aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable),
+                                                  0)
+                                                ELSE
+                                                  IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                              END
+                                          END) AS totalsicktimeavailable,*/
+                 CASE
+                   WHEN (sickRule.is_carry_on_rehire = 1
+                         AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > sickRule.rehired_days) THEN
+                     aggr.currentworkdays
+                   ELSE
+                     aggr.employeeworkdays
+                 END AS employeeworkdays,
+                 aggr.lastworkeddate,
+                 aggr.lastpaiddate,
+                 CONVERT(DECIMAL(18, 6), CASE
+                                           WHEN (sickRule.is_carry_on_rehire = 1
+                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > sickRule.rehired_days) THEN
+                                             currentsicktimetaken
+                                           ELSE
+                                             totalsicktimetaken
+                                         END) AS totalsicktimetaken,
+                 sickRule.max_accrual_per_year,
+                 currenttotal,
+                 CONVERT(DECIMAL(18, 6), CASE
+                                           WHEN (sickRule.is_carry_on_rehire = 1
+                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > sickRule.rehired_days) THEN
+                                             0
+                                           ELSE
+                                             aggr.prevyearsicktimeavailable
+                                         END) AS prevyearsicktimeavailable,
+                 CASE
+                   WHEN ISNULL(sickRule.front_load_hours, 0) > 0 THEN -- Front Load hours
+                     1
+                   WHEN (aggr.totalworkedhours + aggr.prevhours < sickRule.employee_min_work_hours -- min work hours
+                          OR aggr.employeeworkdays < sickRule.employee_min_work_days -- min work Days
+                          OR DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < sickRule.wait_period_days--Wait period
+                        )
+                         OR ((sickRule.is_carry_on_rehire = 1)
+                             AND rgp.dg > sickRule.rehired_days) THEN -- Rehire days
+                     0
+                   ELSE
+                     1
+                 END AS isEligible,
+                 0 AS partialHours,
+                 CASE
+                   WHEN (sickRule.is_carry_on_rehire = 1
+                         AND rgp.dg > sickRule.rehired_days) THEN
+                     1
+                   ELSE
+                     0
+                 END AS isRehire
+      INTO       #tmp_final_data
+      FROM       #tmp_aagrt aggr
+      JOIN       CapsPay.Sick_Time_Accrual_Rule rle ON rle.rule_id = aggr.rule_id
+                                                       AND rle.is_deleted = 0
+                                                       AND rle.is_deleted = 0
+                                                       AND rle.is_active = 1
+      LEFT JOIN  #tmp_for_rehiregapcheck rgp ON aggr.eoremployeeid = rgp.eor_employee_id
+                                                AND rgp.client_id = aggr.clientid
+                                                AND aggr.rule_id = rgp.rule_id
+      INNER JOIN #tmp_sick_time_details sickRule ON sickRule.clientid = aggr.clientid
+                                                    AND sickRule.eoremployeeid = aggr.eoremployeeid
+                                                    AND sickRule.workstate = aggr.workstate
+                                                    AND sickRule.city = aggr.city
+      LEFT JOIN  (SELECT DISTINCT
+                         sp.client_id,
+                         sp.eor_employee_id,
+                         sp.rule_id,
+                         sp.total_sick_time_availble,
+                         sp.total_sick_time_taken,
+                         sp.prev_year_sick_time_available,
+                         sr.max_accrual_per_year
+                  FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sp
+                  JOIN   (SELECT sph.client_id,
+                                 sph.eor_employee_id,
+                                 sph.rule_id,
+                                 MAX(sph.processeed_history_id) AS Processeed_History_Id
+                          FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
+                          WHERE  YEAR(sph.last_worked_date) = (SELECT CASE
+                                                                        WHEN iteration = 1
+                                                                             AND prev_data = 1 THEN
+                                                                          preyear
+                                                                        ELSE
+                                                                          curyear
+                                                                      END
+                                                               FROM   #tmpyear)
+                          GROUP  BY
+                           sph.client_id,
+                           sph.eor_employee_id,
+                           sph.rule_id) AS a ON a.processeed_history_id = sp.processeed_history_id
+                  JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sp.rule_id
+                                                              AND sr.is_deleted = 0
+                                                              AND sr.is_active = 1) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
+                                                                                                        AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
+                                                                                                        AND maxreachedemp.rule_id = aggr.rule_id;
+=======
+      SELECT     aggr.employeeaccrualid,
+                 aggr.eoremployeeid,
+                 aggr.clientid,
+                 aggr.rule_id,
+                 aggr.workstate,
+                 aggr.city,
+                 CASE
+                   WHEN (sickRule.is_carry_on_rehire = 1
+                         AND DATEDIFF(DAY, aggr.prevworkeddate, aggr.lastworkeddate) > sickRule.rehired_days) THEN
+                     CAST(aggr.emptotalworkedhrs AS DECIMAL(10, 2))
+                   ELSE
+                     aggr.totalworkedhours
+                 END AS totalworkedhours,
+                 CONVERT(DECIMAL(18, 6), CASE
+                                           WHEN (sickRule.is_carry_on_rehire = 1
+                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > sickRule.rehired_days) THEN
+                                             IIF(aggr.calculated_sick_time > aggr.max_accrual_per_year
+                                                 AND aggr.max_accrual_per_year > 0, aggr.max_accrual_per_year, aggr.calculated_sick_time)
+                                           WHEN aggr.max_accrual_per_year > 0
+                                                AND (maxreachedemp.total_sick_time_availble
+                                                     + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year) THEN
+                                             0
+                                           ELSE
+                                             CASE
+                                               WHEN aggr.max_accrual_per_year > 0
+                                                    AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+                                                 0
+                                               WHEN sickRule.front_load_hours > 0
+                                                    AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                 IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
+                                               WHEN aggr.max_accrual_per_year > 0
+                                                    AND IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                                        + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+                                                 IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
+                                                                                                                 aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable),
+                                                 0)
+                                               ELSE
+                                                 IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                             END
+                                         END) AS totalsicktimeavailable,
+                 /* CONVERT(DECIMAL(18, 6), CASE
+                                            WHEN CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg > sickRule.rehired_days) THEN 0 ELSE maxreachedemp.total_sick_time_availble END + IIF( CASE WHEN
+                                                 (sickRule.is_carry_on_rehire = 1 AND
+                                                 rgp.dg >
+                                                 sickRule.rehired_days) THEN 0 ELSE maxreachedemp.prev_year_sick_time_available END < 0, 0, CASE WHEN (sickRule.is_carry_on_rehire = 1 AND rgp.dg >
+                                                 sickRule.rehired_days)
+                                                 THEN 0 ELSE
+                                                 maxreachedemp.prev_year_sick_time_available END) >= maxreachedemp.max_accrual_per_year THEN
+                                              0
+                                            ELSE
+                                              CASE
+                                                WHEN aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+                                                  0
+                                                WHEN sickRule.front_load_hours > 0
+                                                     AND sickRule.front_load_hours < aggr.max_accrual_per_year THEN
+                                                  IIF(aggr.prevyearsicktimeavailable > 0, (sickRule.front_load_hours - aggr.prevyearsicktimeavailable), sickRule.front_load_hours)
+                                                WHEN IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                                     + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+                                                  IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable, IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year,
+                                                                                                                  aggr.max_accrual_per_year - aggr.prevyearsicktimeavailable),
+                                                  0)
+                                                ELSE
+                                                  IIF(sickRule.front_load_hours > 0, sickRule.front_load_hours, aggr.calculated_sick_time)
+                                              END
+                                          END) AS totalsicktimeavailable,*/
+                 CASE
+                   WHEN (sickRule.is_carry_on_rehire = 1
+                         AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > sickRule.rehired_days) THEN
+                     aggr.currentworkdays
+                   ELSE
+                     aggr.employeeworkdays
+                 END AS employeeworkdays,
+                 aggr.lastworkeddate,
+                 aggr.lastpaiddate,
+                 CONVERT(DECIMAL(18, 6), CASE
+                                           WHEN (sickRule.is_carry_on_rehire = 1
+                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > sickRule.rehired_days) THEN
+                                             currentsicktimetaken
+                                           ELSE
+                                             totalsicktimetaken
+                                         END) AS totalsicktimetaken,
+                 sickRule.max_accrual_per_year,
+                 currenttotal,
+                 CONVERT(DECIMAL(18, 6), CASE
+                                           WHEN (sickRule.is_carry_on_rehire = 1
+                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > sickRule.rehired_days) THEN
+                                             0
+                                           ELSE
+                                             aggr.prevyearsicktimeavailable
+                                         END) AS prevyearsicktimeavailable,
+                 CASE
+                   WHEN ISNULL(sickRule.front_load_hours, 0) > 0 THEN -- Front Load hours
+                     1
+                   WHEN (aggr.totalworkedhours + aggr.prevhours < sickRule.employee_min_work_hours -- min work hours
+                          OR aggr.employeeworkdays < sickRule.employee_min_work_days -- min work Days
+                          OR DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < sickRule.wait_period_days--Wait period
+                        )
+                         OR ((sickRule.is_carry_on_rehire = 1)
+                             AND rgp.dg > sickRule.rehired_days) THEN -- Rehire days
+                     0
+                   ELSE
+                     1
+                 END AS isEligible,
+                 0 AS partialHours,
+                 CASE
+                   WHEN (sickRule.is_carry_on_rehire = 1
+                         AND rgp.dg > sickRule.rehired_days) THEN
+                     1
+                   ELSE
+                     0
+                 END AS isRehire
+      INTO       #tmp_final_data
+      FROM       #tmp_aagrt aggr
+      JOIN       CapsPay.Sick_Time_Accrual_Rule rle ON rle.rule_id = aggr.rule_id
+                                                       AND rle.is_deleted = 0
+                                                       AND rle.is_deleted = 0
+                                                       AND rle.is_active = 1
+      LEFT JOIN  #tmp_for_rehiregapcheck rgp ON aggr.eoremployeeid = rgp.eor_employee_id
+                                                AND rgp.client_id = aggr.clientid
+                                                AND aggr.rule_id = rgp.rule_id
+      INNER JOIN #tmp_sick_time_details sickRule ON sickRule.clientid = aggr.clientid
+                                                    AND sickRule.eoremployeeid = aggr.eoremployeeid
+                                                    AND sickRule.workstate = aggr.workstate
+                                                    AND sickRule.city = aggr.city
+      LEFT JOIN  (SELECT DISTINCT
+                         sp.client_id,
+                         sp.eor_employee_id,
+                         sp.rule_id,
+                         sp.total_sick_time_availble,
+                         sp.total_sick_time_taken,
+                         sp.prev_year_sick_time_available,
+                         sr.max_accrual_per_year
+                  FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sp
+                  JOIN   (SELECT sph.client_id,
+                                 sph.eor_employee_id,
+                                 sph.rule_id,
+                                 MAX(sph.processeed_history_id) AS Processeed_History_Id
+                          FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
+                          WHERE  YEAR(sph.last_worked_date) = (SELECT CASE
+                                                                        WHEN iteration = 1
+                                                                             AND prev_data = 1 THEN
+                                                                          preyear
+                                                                        ELSE
+                                                                          curyear
+                                                                      END
+                                                               FROM   #tmpyear)
+                          GROUP  BY
+                           sph.client_id,
+                           sph.eor_employee_id,
+                           sph.rule_id) AS a ON a.processeed_history_id = sp.processeed_history_id
+                  JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sp.rule_id
+                                                              AND sr.is_deleted = 0
+                                                              AND sr.is_active = 1) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
+                                                                                                        AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
+                                                                                                        AND maxreachedemp.rule_id = aggr.rule_id;
+>>>>>>> bb0cd4f550... re 3711 changes for hot fixes
 
                   WHEN ((rle.is_carry_on_rehire = 1)
                                  AND rgp.dg > rle.rehired_days) THEN
