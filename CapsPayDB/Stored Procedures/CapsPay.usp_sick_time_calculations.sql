@@ -249,7 +249,7 @@ AS
              END AS Calculated_Sick_Time,
              CONVERT(DECIMAL(18, 6), MAX(t1.totalsicktimeavailable))
              + CONVERT(DECIMAL(18, 6), MAX(t1.prevyearsicktimeavailable)) AS Current_Total,
-             IIF(t1.max_accrual_per_year > 0, t1.max_accrual_per_year, t1.max_accrual_per_year) AS max_accrual_per_year,
+             t1.max_accrual_per_year AS max_accrual_per_year,
              t1.rule_id,
              t1.eoremployeeid,
              CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) AS workedhours,
@@ -263,7 +263,7 @@ AS
       GROUP  BY
         t1.eoremployeeid,
         t1.clientid,
-        IIF(t1.max_accrual_per_year > 0, t1.max_accrual_per_year, t1.max_accrual_per_year),
+        t1.max_accrual_per_year,
         t1.rule_id,
         t1.workstate,
         t1.city;
@@ -362,7 +362,7 @@ AS
                                                  AND aggr.max_accrual_per_year > 0, aggr.max_accrual_per_year, aggr.calculated_sick_time)
                                            WHEN aggr.max_accrual_per_year > 0
                                                 AND (maxreachedemp.total_sick_time_availble
-                                                     + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year) THEN
+                                                     + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= aggr.max_accrual_per_year) THEN
                                              0
                                            ELSE
                                              CASE
