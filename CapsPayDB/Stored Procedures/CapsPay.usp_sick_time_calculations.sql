@@ -493,12 +493,18 @@ AS
              CONVERT(DECIMAL(18, 6), MAX(t1.totalsicktimeavailable))
              + CONVERT(DECIMAL(18, 6), MAX(t1.prevyearsicktimeavailable)) AS Current_Total,
 <<<<<<< HEAD
+<<<<<<< HEAD
              IIF(t1.clientmax_accrual_per_year > 0, t1.clientmax_accrual_per_year, t1.max_accrual_per_year) AS max_accrual_per_year,
 ||||||| parent of e132a1ddf5... re #3711 Eligibility Changes
              IIF(t1.max_accrual_per_year > 0, t1.max_accrual_per_year, t1.max_accrual_per_year) AS max_accrual_per_year,
 =======
              t1.max_accrual_per_year AS max_accrual_per_year,
 >>>>>>> e132a1ddf5... re #3711 Eligibility Changes
+||||||| parent of 1ba0eb5625... re #3711 Eligibility Changes
+             IIF(t1.max_accrual_per_year > 0, t1.max_accrual_per_year, t1.max_accrual_per_year) AS max_accrual_per_year,
+=======
+             t1.max_accrual_per_year AS max_accrual_per_year,
+>>>>>>> 1ba0eb5625... re #3711 Eligibility Changes
              t1.rule_id,
              t1.eoremployeeid,
              CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) AS workedhours,
@@ -514,12 +520,18 @@ AS
         t1.eoremployeeid,
         t1.clientid,
 <<<<<<< HEAD
+<<<<<<< HEAD
         t1.clientmax_accrual_per_year,
 ||||||| parent of e132a1ddf5... re #3711 Eligibility Changes
         IIF(t1.max_accrual_per_year > 0, t1.max_accrual_per_year, t1.max_accrual_per_year),
 =======
         t1.max_accrual_per_year,
 >>>>>>> e132a1ddf5... re #3711 Eligibility Changes
+||||||| parent of 1ba0eb5625... re #3711 Eligibility Changes
+        IIF(t1.max_accrual_per_year > 0, t1.max_accrual_per_year, t1.max_accrual_per_year),
+=======
+        t1.max_accrual_per_year,
+>>>>>>> 1ba0eb5625... re #3711 Eligibility Changes
         t1.rule_id,
         t1.max_accrual_per_year,
         t1.workstate,
