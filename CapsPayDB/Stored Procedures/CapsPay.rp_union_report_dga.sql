@@ -1338,7 +1338,6 @@ AS
                     END) AS employer_health_amount,
                 SUM(CASE
                       WHEN fringe_type_description LIKE '%training trust%'
-                            OR fringe_type_description LIKE '%admin%'
                             OR fringe_type_description LIKE 'DIVERSITY' THEN
                         fringe_amount
                       ELSE
