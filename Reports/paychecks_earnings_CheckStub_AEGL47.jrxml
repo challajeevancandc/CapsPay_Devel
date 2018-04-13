@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="7e6db9ac-f471-476e-a3ad-8f996068978c">
 	<property name="ireport.zoom" value="2.143588810000006"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="45"/>
+	<property name="ireport.y" value="141"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -217,14 +217,14 @@
 			<staticText>
 				<reportElement uuid="ad2f1d25-8d77-4952-acb2-02a9d948ef78" x="0" y="0" width="34" height="10"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isBold="true"/>
+					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
 				<text><![CDATA[Available]]></text>
 			</staticText>
 			<textField>
 				<reportElement uuid="667c2f1c-c15c-4b2d-99e9-f51cb4bfcd5c" x="34" y="0" width="99" height="10"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isBold="true" isItalic="false" isUnderline="false"/>
+					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + "hrs" : ""]]></textFieldExpression>
 			</textField>
@@ -234,14 +234,14 @@
 			<staticText>
 				<reportElement uuid="99346a4b-3409-43f4-b01f-c7d00cfe2a2b" x="0" y="0" width="34" height="10"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isBold="true"/>
+					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
 				<text><![CDATA[Accrued ]]></text>
 			</staticText>
 			<textField>
 				<reportElement uuid="dda4cb57-8a62-4982-9888-16d590d318aa" x="34" y="0" width="99" height="10"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isBold="true"/>
+					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{accrued_hours} != null ? $F{accrued_hours} + "hrs" : ""]]></textFieldExpression>
 			</textField>
