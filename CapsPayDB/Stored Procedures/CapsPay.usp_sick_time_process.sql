@@ -813,8 +813,13 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                    AND hist.eor_employee_id = t1.eor_employee_id
 =======
                                                    AND hist.eor_employee_id = t1.eor_employee_id
+<<<<<<< HEAD
                                                    AND hist.rule_id = t1.rule_id
 >>>>>>> 2b985b8be2... re 3711 3714 Eligibility Changes
+||||||| parent of 64c343931e... re 3711 3714 Eligibility Changes
+=======
+                                                   AND hist.rule_id = t1.rule_id
+>>>>>>> 64c343931e... re 3711 3714 Eligibility Changes
                                                    AND t2.is_deleted = 0
                                                    AND t1.is_deleted = 0;
 
