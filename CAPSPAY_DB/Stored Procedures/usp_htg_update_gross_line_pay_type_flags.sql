@@ -28,8 +28,6 @@ AS
                                              AND pb.is_deleted = 0
                  JOIN CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
                                                AND cp.is_deleted = 0
-                 JOIN CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
-                                              AND cc.is_deleted = 0
           WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
                  AND pb.batch_id = @P_Batch_Id
                  AND tch.is_sick_time_accrual = 0
