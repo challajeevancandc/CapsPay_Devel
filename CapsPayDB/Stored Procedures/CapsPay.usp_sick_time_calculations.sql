@@ -37,8 +37,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                       @P_Rerun_Start_Date  VARCHAR(100),
-                                                       @P_Rerun_End_Date    VARCHAR(100)
+                                                        @P_Rerun_Start_Date  VARCHAR(100),
+                                                        @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -756,9 +756,12 @@ AS
                  CASE
                    WHEN ISNULL(sickRule.front_load_hours, 0) > 0 THEN -- Front Load hours
                      1
-                   WHEN (aggr.totalworkedhours + aggr.prevhours < sickRule.employee_min_work_hours -- min work hours
-                          OR aggr.employeeworkdays < sickRule.employee_min_work_days -- min work Days
-                          OR DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < sickRule.wait_period_days--Wait period
+                   WHEN ((sickRule.employee_min_work_hours > 0
+                          AND aggr.totalworkedhours + aggr.prevhours < sickRule.employee_min_work_hours) -- min work hours
+                          OR (sickRule.employee_min_work_days > 0
+                              AND aggr.employeeworkdays < sickRule.employee_min_work_days) -- min work Days
+                          OR (sickRule.wait_period_days > 0
+                              AND DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < sickRule.wait_period_days)--Wait period
                         )
                          OR ((sickRule.is_carry_on_rehire = 1)
                              AND rgp.dg > sickRule.rehired_days) THEN -- Rehire days

@@ -807,7 +807,14 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                                   AND pt.client_id = t1.client_id
                                                                   AND pt.rule_id = t1.rule_id
                        LEFT JOIN #tmp_hist hist ON hist.client_id = t1.client_id
+<<<<<<< HEAD
                                                    AND hist.eor_employee_id = t1.eor_employee_id AND hist.rule_id = t1.rule_id
+||||||| parent of 2b985b8be2... re 3711 3714 Eligibility Changes
+                                                   AND hist.eor_employee_id = t1.eor_employee_id
+=======
+                                                   AND hist.eor_employee_id = t1.eor_employee_id
+                                                   AND hist.rule_id = t1.rule_id
+>>>>>>> 2b985b8be2... re 3711 3714 Eligibility Changes
                                                    AND t2.is_deleted = 0
                                                    AND t1.is_deleted = 0;
 
@@ -823,7 +830,8 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                              WHERE  NOT EXISTS (SELECT 1
                                                 FROM   #tmp_for_rehiregapcheck ps
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id
-                                                       AND ps.rule_id = sp.rule_id)
+                                                       AND ps.rule_id = sp.rule_id
+                                                       AND ps.client_id = sp.client_id)
                                     AND DATEDIFF(DAY, sp.last_worked_date, ISNULL(IIF(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
                                     AND sr.is_carry_on_rehire = 1) AS a ON a.client_id = sickproc.client_id
                                                                            AND a.eor_employee_id = sickproc.eor_employee_id
