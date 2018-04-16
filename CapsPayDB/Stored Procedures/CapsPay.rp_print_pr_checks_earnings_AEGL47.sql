@@ -1,16 +1,8 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-SET ANSI_NULLS ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_earnings_AEGL47] @P_Pay_Sheet_Id              BIGINT,
-                                                         @P_Is_Separate_Expense_Check BIT,
-                                                         @P_Void_Status               INT,
-                                                         @P_Return_Rows               BIGINT,
-                                                         @P_Check_Page                BIGINT
+                                                                @P_Is_Separate_Expense_Check BIT,
+                                                                @P_Void_Status               INT,
+                                                                @P_Return_Rows               BIGINT,
+                                                                @P_Check_Page                BIGINT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -38,6 +30,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
+      IF OBJECT_ID('tempdb..#total_accrual') IS NOT NULL
+        DROP TABLE #total_accrual
+
       ----------------------------------------------------------------------------------------------------
       SELECT *
       INTO   #tmp_gross_lines
@@ -53,8 +48,8 @@ AS
                              Tcg.is_taxable,
                              Un.union_id,
                              Sched_occ.[description] AS Occ_desc,
-                             isnull(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
-                             isnull(Tcg.work_end_date, Tcd.g_date) AS Work_end_date,
+                             ISNULL(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
+                             ISNULL(Tcg.work_end_date, Tcd.g_date) AS Work_end_date,
                              Tcg.work_state,
                              COALESCE(Tcg.tk1_val, Tcd.tk1_val, Tch_tk.tk1_val) AS Tk1_val,
                              Tcg.g_calc_pay_rate AS Calc_rate,
@@ -74,7 +69,7 @@ AS
              --   AND occ.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                                     AND Sched_occ.is_deleted = 0
-             INNER JOIN      Capspay.Ax_Union_Local un ( NOLOCK ) ON Un.union_local_id = isnull(Tcg.union_local_id, Tch.union_local_id)
+             INNER JOIN      Capspay.Ax_Union_Local un ( NOLOCK ) ON Un.union_local_id = ISNULL(Tcg.union_local_id, Tch.union_local_id)
                                                                      AND Un.is_deleted = 0
              INNER JOIN      Capspay.Cl_Project_Location proj_loc (NOLOCK) ON Proj_loc.project_location_id = COALESCE(Tcg.project_location_id, Tcd.project_location_id, Tch.project_location_id)
              INNER JOIN      Capspay.Su_Location loc (NOLOCK) ON Loc.location_id = COALESCE(Proj_loc.location_id, Tcd.location_id)
@@ -112,9 +107,9 @@ AS
              --AND occ.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ( NOLOCK ) ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                                     AND Sched_occ.is_deleted = 0
-             INNER JOIN      Capspay.Ax_Union_Local un ( NOLOCK ) ON Un.union_local_id = isnull(Tcg.union_local_id, Tch.union_local_id)
+             INNER JOIN      Capspay.Ax_Union_Local un ( NOLOCK ) ON Un.union_local_id = ISNULL(Tcg.union_local_id, Tch.union_local_id)
                                                                      AND Un.is_deleted = 0
-             INNER JOIN      Capspay.Cl_Project_Location proj_loc (NOLOCK) ON Proj_loc.project_location_id = isnull(Tcg.project_location_id, Tch.project_location_id)
+             INNER JOIN      Capspay.Cl_Project_Location proj_loc (NOLOCK) ON Proj_loc.project_location_id = ISNULL(Tcg.project_location_id, Tch.project_location_id)
              INNER JOIN      Capspay.Su_Location loc (NOLOCK) ON Loc.location_id = Proj_loc.location_id
                                                                  AND Loc.is_deleted = 0
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON Tch_tk.timecard_header_id = Tch.timecard_header_id
@@ -141,14 +136,14 @@ AS
                              Tce.expense_rate AS Calc_rate,
                              Tce.expense_quantity AS Pay_units,
                              Tce.expense_amount AS Pay_amount,
-                             iif(Tce.is_fringeable = 1, iif(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
+                             IIF(Tce.is_fringeable = 1, IIF(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
                              scale AS Scale,
                              Tch.pay_sheet_id,
                              0 AS Is_hide_rate
              FROM            Capspay.Tc_Timecard_Header tch ( NOLOCK )
              INNER JOIN      Capspay.Tc_Expense tce ( NOLOCK ) ON Tce.timecard_header_id = Tch.timecard_header_id
                                                                   AND Tce.is_deleted = 0
-             INNER JOIN      Capspay.Cl_Project_Location proj_loc ( NOLOCK ) ON Proj_loc.project_location_id = isnull(Tce.project_location_id, Tch.project_location_id)
+             INNER JOIN      Capspay.Cl_Project_Location proj_loc ( NOLOCK ) ON Proj_loc.project_location_id = ISNULL(Tce.project_location_id, Tch.project_location_id)
              INNER JOIN      Capspay.Su_Location loc ( NOLOCK ) ON Loc.location_id = COALESCE(Tce.location_id, Proj_loc.location_id, Tch.location_id)
                                                                    AND Loc.is_deleted = 0
              INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = Tch.occupation_id
@@ -160,7 +155,7 @@ AS
                                                                                 AND Tch_tk.is_deleted = 0
              WHERE           Tch.is_deleted = 0
                              AND Tch.pay_sheet_id = @P_Pay_Sheet_Id
-                             AND isnull(Tch.timecard_type_id, 0) != 5
+                             AND ISNULL(Tch.timecard_type_id, 0) != 5
               --Other Pay
               UNION ALL
               SELECT          NULL AS Timecard_gross_id,
@@ -180,7 +175,7 @@ AS
                               Tco.other_pay_rate AS Calc_rate,
                               Tco.other_pay_quantity AS Pay_units,
                               Tco.other_pay_total_gross AS Pay_amount,
-                              iif(Tco.is_fringeable = 1, iif(Tco.other_pay_quantity = 0, 1.0, Tco.other_pay_quantity), 0) AS Pension_hours,
+                              IIF(Tco.is_fringeable = 1, IIF(Tco.other_pay_quantity = 0, 1.0, Tco.other_pay_quantity), 0) AS Pension_hours,
                               scale AS Scale,
                               Tch.pay_sheet_id,
                               0 AS Is_hide_rate
@@ -199,7 +194,7 @@ AS
                                                                                  AND Tch_tk.is_deleted = 0
               WHERE           Tch.is_deleted = 0
                               AND Tch.pay_sheet_id = @P_Pay_Sheet_Id
-                              AND isnull(Tch.timecard_type_id, 0) != 5) AS A;
+                              AND ISNULL(Tch.timecard_type_id, 0) != 5) AS A;
 
       CREATE INDEX Ix_#tmp_gross_lines_batch_id
         ON #tmp_gross_lines(batch_id)
@@ -242,7 +237,7 @@ AS
            work_state1              VARCHAR(50),
            city1                    VARCHAR(100),
            hours1                   DECIMAL(8, 2),
-           accrued_hours              DECIMAL(8, 2)
+           accrued_hours            DECIMAL(8, 2)
         )
 
       CREATE TABLE #taccrual
@@ -252,7 +247,7 @@ AS
            work_state          VARCHAR(50),
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
-		   accrued_hours       DECIMAL(8, 2),
+           accrued_hours       DECIMAL(8, 2),
            row_num             INT
         )
 
@@ -262,8 +257,16 @@ AS
            work_state          VARCHAR(50),
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
-		   accrued_hours       DECIMAL(8, 2),
+           accrued_hours       DECIMAL(8, 2),
            rule_id             INT
+        )
+
+      CREATE TABLE #total_accrual
+        (
+           client_id           BIGINT,
+           eor_employee_id     BIGINT,
+           rule_id             INT,
+           total_accrued_hours DECIMAL(8, 2)
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -314,7 +317,7 @@ AS
                  Tcg.union_id AS Union_number,
                  Loc.loc_code AS Work_state,
                  Szip.city AS City,
-                 concat(RTRIM(Tcg.occ_desc), '-', Pt.description) AS Earnings_description,
+                 CONCAT(RTRIM(Tcg.occ_desc), '-', Pt.description) AS Earnings_description,
                  '' AS Tk1_name,
                  '' AS Tk1_val,
                  Tcg.pay_units AS Units,
@@ -346,7 +349,7 @@ AS
                                                        AND Tk_set.is_deleted = 0
       LEFT JOIN  Capspay.Su_Location loc ON Tcg.location_id = Loc.location_id
                                             AND Loc.is_deleted = 0
-      LEFT JOIN Capspay.Cl_Project_Location ploc ON Ploc.project_id = Ig.project_id
+      LEFT JOIN  Capspay.Cl_Project_Location ploc ON Ploc.project_id = Ig.project_id
                                                      AND Ploc.project_location_id = Tcg.project_location_id
                                                      AND Ploc.is_deleted = 0
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
@@ -354,7 +357,7 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
       WHERE      (@P_Pay_Sheet_Id = Tcg.pay_sheet_id)
                  AND (@P_Void_Status IS NULL
-                       OR @P_Void_Status = isnull(Tcha.is_void_check, 0))
+                       OR @P_Void_Status = ISNULL(Tcha.is_void_check, 0))
                  AND (@P_Is_Separate_Expense_Check IS NULL
                        OR (@P_Is_Separate_Expense_Check = 1
                            AND (Tcg.is_expense = 1
@@ -371,7 +374,7 @@ AS
                tk1_val = Cost_group_detail.description
         FROM   #tworking
                INNER JOIN Capspay.Cc_Cost_Code cost_code ON Cost_code.eor_id = #tworking.eor_id
-                                                            AND isnull(Cost_code.tk1_val, '') = isnull(#tworking.pay_card_gross_tk1_val, '')
+                                                            AND ISNULL(Cost_code.tk1_val, '') = ISNULL(#tworking.pay_card_gross_tk1_val, '')
                                                             AND Cost_code.is_deleted = 0
                INNER JOIN Capspay.Cc_Cost_Group cost_group ON Cost_group.eor_id = #tworking.eor_id
                                                               AND Cost_group.cost_group_id = #tworking.cost_group_id
@@ -389,13 +392,13 @@ AS
                    work_state,
                    city,
                    hours,
-				   accrued_hours,
+                   accrued_hours,
                    rule_id)
       SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
                  Stapd.work_state,
                  Stapd.city,
-                 SUM((iif(((Stapd.prev_year_sick_time_available
-                            + Stapd.total_sick_time_availble) > isnull(Sick.available_balance_cap, 0.00)
+                 SUM((IIF(((Stapd.prev_year_sick_time_available
+                            + Stapd.total_sick_time_availble) > ISNULL(Sick.available_balance_cap, 0.00)
                            AND Sick.available_balance_cap != 0), Sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
                                                                                                                            + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
                  SUM(Stapd.total_sick_time_availble),
@@ -413,21 +416,24 @@ AS
                   INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = Stapd.eor_employee_id
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
                                                             AND Ig.client_id = Stapd.client_id
-				  INNER JOIN Capspay.cl_client cl ON ig.client_id = cl.client_id AND cl.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+                                                     AND cl.is_deleted = 0
                   WHERE      Sheet.is_deleted = 0
                              AND Ig.is_deleted = 0
                              AND Stapd.is_deleted = 0
-							 AND Am_Customer_Num='AEGL47'
+                             AND am_customer_num = 'AEGL47'
                              AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
                              AND Stapd.last_paid_date < Sheet.pay_date
                              AND Sickrule.is_show_on_check_stub = 1
                              AND Stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
-                                                      FROM   #tworking) AND Stapd.work_state = 'WA'
+                                                      FROM   #tworking)
+                             AND Stapd.work_state = 'WA'
                              AND (Stapd.city IN (SELECT DISTINCT
                                                         city
                                                  FROM   #tworking)
-                                   OR Stapd.city = '') AND Stapd.city = 'SEATTLE'
+                                   OR Stapd.city = '')
+                             AND Stapd.city = 'SEATTLE'
                   GROUP      BY
                    Sheet.eor_employee_id,
                    Ig.client_id,
@@ -436,30 +442,122 @@ AS
                    Stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
                                         AND Stapd.is_eligible = 1
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
-                                                        AND isnull(Sick.city, '') = isnull(Stapd.city, '')
+                                                        AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
         Stapd.rule_id
 
+      INSERT INTO #total_accrual
+                  (client_id,
+                   eor_employee_id,
+                   rule_id,
+                   total_accrued_hours)
+      SELECT *
+      FROM   (SELECT client_id,
+                     eor_employee_id,
+                     rule_id,
+                     SUM(total_sick_time_availble) AS total_Sick_Time_Availble
+              FROM   (SELECT     hr.client_id,
+                                 hr.eor_employee_id,
+                                 hr.rule_id,
+                                 SUM(hr.total_sick_time_availble) AS Total_Sick_Time_Availble
+                      FROM       CapsPay.Sick_Time_Accrual_Processed_History_Data_Revised hr
+                      INNER JOIN Capspay.Sick_Time_Accrual_Rule sickrule ON Sickrule.rule_id = hr.rule_id
+                                                                            AND Sickrule.is_deleted = 0
+                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = hr.eor_employee_id
+                      INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
+                                                                AND Ig.client_id = hr.client_id
+                      INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+                                                         AND cl.is_deleted = 0
+                      WHERE      Sheet.is_deleted = 0
+                                 AND Ig.is_deleted = 0
+                                 AND hr.is_deleted = 0
+                                 AND am_customer_num = 'AEGL47'
+                                 AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
+                                 AND hr.last_paid_date < Sheet.pay_date
+                                 AND hr.last_run_date = '2018-04-07'
+                                 AND Sickrule.is_show_on_check_stub = 1
+                                 AND hr.work_state IN (SELECT DISTINCT
+                                                              SUBSTRING(work_state, 0, 3)
+                                                       FROM   #tworking)
+                                 AND hr.work_state = 'WA'
+                                 AND (hr.city IN (SELECT DISTINCT
+                                                         city
+                                                  FROM   #tworking)
+                                       OR hr.city = '')
+                                 AND hr.city = 'SEATTLE'
+                      GROUP      BY
+                        hr.client_id,
+                        hr.eor_employee_id,
+                        hr.rule_id
+                      UNION ALL
+                      SELECT hd.client_id,
+                             hd.eor_employee_id,
+                             hd.rule_id,
+                             hd.total_sick_time_availble
+                      FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data hd
+                      JOIN   (SELECT     hdata.client_id,
+                                         hdata.eor_employee_id,
+                                         hdata.rule_id,
+                                         MAX(hdata.processeed_history_id) AS Processeed_History_Id
+                              FROM       CapsPay.Sick_Time_Accrual_Processed_History_Data hdata
+                              INNER JOIN Capspay.Sick_Time_Accrual_Rule sickrule ON Sickrule.rule_id = hdata.rule_id
+                                                                                    AND Sickrule.is_deleted = 0
+                              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = hdata.eor_employee_id
+                              INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
+                                                                        AND Ig.client_id = hdata.client_id
+                              INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+                                                                 AND cl.is_deleted = 0
+                              WHERE      Sheet.is_deleted = 0
+                                         AND Ig.is_deleted = 0
+                                         AND hdata.is_deleted = 0
+                                         AND am_customer_num = 'AEGL47'
+                                         AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
+                                         AND hdata.last_paid_date < Sheet.pay_date
+                                         AND hdata.last_run_date > '2018-04-07'
+                                         AND Sickrule.is_show_on_check_stub = 1
+                                         AND hdata.work_state IN (SELECT DISTINCT
+                                                                         SUBSTRING(work_state, 0, 3)
+                                                                  FROM   #tworking)
+                                         AND hdata.work_state = 'WA'
+                                         AND (hdata.city IN (SELECT DISTINCT
+                                                                    city
+                                                             FROM   #tworking)
+                                               OR hdata.city = '')
+                                         AND hdata.city = 'SEATTLE'
+                              GROUP      BY
+                               hdata.client_id,
+                               hdata.eor_employee_id,
+                               hdata.rule_id) AS a ON a.processeed_history_id = hd.processeed_history_id) AS a
+              GROUP  BY
+               client_id,
+               eor_employee_id,
+               rule_id) AS tot_accured
+
+      UPDATE #taccrual2
+      SET    accrued_hours = t1.total_accrued_hours
+      FROM   #taccrual2 taccrual
+             JOIN #total_accrual t1 ON t1.rule_id = taccrual.rule_id
+
       INSERT INTO #taccrual
                   (employee_accrual_id,
                    work_state,
                    city,
                    hours,
-				   accrued_hours)
+                   accrued_hours)
       SELECT employee_accrual_id,
              work_state,
              city,
              hours,
-			 accrued_hours
+             accrued_hours
       FROM   #taccrual2
       ORDER  BY
         work_state
 
       UPDATE #taccrual
-      SET    row_num = iif((table_id % 3) != 0, table_id % 3, 3)
+      SET    row_num = IIF((table_id % 3) != 0, table_id % 3, 3)
 
       IF EXISTS(SELECT 1
                 FROM   #taccrual)
@@ -485,14 +583,13 @@ AS
                    city1,
                    hours1,
                    accrued_hours)
-      SELECT          1,
-                      A1.work_state,
-                      A1.city,
-                      A1.hours,
-                      A1.accrued_hours
+      SELECT 1,
+             A1.work_state,
+             A1.city,
+             A1.hours,
+             A1.accrued_hours
+      FROM   #taccrual a1
 
-      FROM            #taccrual a1
-      
       SET @V_Check_Page = CASE
                             WHEN @P_Check_Page IS NULL
                                   OR @P_Check_Page < 1 THEN
@@ -527,12 +624,35 @@ AS
              hours1,
              accrued_hours
       FROM   #tworking
-	  WHERE is_accrual = 0 OR (is_accrual = 1 AND (pay_date IS NOT NULL OR work_state1 IS NOT NULL)) --AND work_state1='WA' and city1='SEATTLE'
+      WHERE  is_accrual = 0
+              OR (is_accrual = 1
+                  AND (pay_date IS NOT NULL
+                        OR work_state1 IS NOT NULL)) --AND work_state1='WA' and city1='SEATTLE'
       ORDER  BY
         is_accrual,
         work_start_date,
         timecard_gross_id
-	 OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
- 
+      OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
+	  ----------------------------------------------------------------------------------------------------
+      -- Temp tables      
+      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+        DROP TABLE #tworking
+
+      IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
+        DROP TABLE #taccrual
+
+      IF OBJECT_ID('tempdb..#tAccrual2') IS NOT NULL
+        DROP TABLE #taccrual2
+
+      IF OBJECT_ID('tempdb..#tAccrual3') IS NOT NULL
+        DROP TABLE #taccrual3
+
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
+
+      IF OBJECT_ID('tempdb..#total_accrual') IS NOT NULL
+        DROP TABLE #total_accrual
+
+      ----------------------------------------------------------------------------------------------------
   END
-GO 
+
