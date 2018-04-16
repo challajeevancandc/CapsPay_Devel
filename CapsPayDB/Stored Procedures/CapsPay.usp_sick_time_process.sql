@@ -315,6 +315,7 @@ AS
                                                                   AND pt.rule_id = t1.rule_id
                        LEFT JOIN #tmp_hist hist ON hist.client_id = t1.client_id
                                                    AND hist.eor_employee_id = t1.eor_employee_id
+                                                   AND hist.rule_id = t1.rule_id
                                                    AND t2.is_deleted = 0
                                                    AND t1.is_deleted = 0
                 WHERE  EXISTS(SELECT 1
@@ -340,7 +341,8 @@ AS
                              WHERE  NOT EXISTS (SELECT 1
                                                 FROM   #tmp_for_rehiregapcheck ps
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id
-                                                       AND ps.rule_id = sp.rule_id)
+                                                       AND ps.rule_id = sp.rule_id
+                                                       AND ps.client_id = sp.client_id)
                                     AND DATEDIFF(DAY, sp.last_worked_date, ISNULL(IIF(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
                                     AND sr.is_carry_on_rehire = 1
                                     AND EXISTS(SELECT 1
@@ -460,6 +462,7 @@ AS
                        YEAR(ISNULL(@P_Start_Date, @minpaiddate)) - 1,
                        2,
                        0; --sending iteration as 2 by default as the data is of current year
+
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
