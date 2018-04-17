@@ -1,10 +1,3 @@
-;
-
-Go
-
-;
-
-Go
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
@@ -107,4 +100,3 @@ AS
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
       WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
   END;
-GO
