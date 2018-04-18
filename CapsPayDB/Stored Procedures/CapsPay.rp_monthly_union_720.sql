@@ -834,7 +834,8 @@ AS
         @pWorkDate_from,
         @pWorkDate_to,
         @pWorkState_from,
-        @pWorkState_to
+        @pWorkState_to,
+		0
 
 
       INSERT INTO #tEarnings
