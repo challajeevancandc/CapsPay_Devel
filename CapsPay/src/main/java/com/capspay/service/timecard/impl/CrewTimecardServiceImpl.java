@@ -434,7 +434,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// update pay codes from payment type mapping setup
 			timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 			// update sick time hours for previous tc, if 1 pay unit on same date
-			/*timecardIoService.updateSickTimeHours(crewTimecardDto.getTimecardHeaderId());*/
+			timecardIoService.updateSickTimeHours(crewTimecardDto.getTimecardHeaderId());
 			int dayRange = 6;
 			
 			if (StringUtils.isBlank(crewTimecardDto.getTimecardType())  || crewTimecardDto.getTimecardType().startsWith("1D")) {

@@ -90,7 +90,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 			if (oneDaySagHeaderDto != null) {
 				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 				// update sick time hours for previous tc, if 1 pay unit on same date
-				/*timecardIoService.updateSickTimeHours(oneDaySagHeaderDto.getTimecardHeaderId());*/
+				timecardIoService.updateSickTimeHours(oneDaySagHeaderDto.getTimecardHeaderId());
 				Boolean result = false;
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
