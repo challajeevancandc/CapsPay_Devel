@@ -6,7 +6,7 @@ SET ANSI_NULLS ON
 
 GO
 
-create PROCEDURE [CapsPay].[rp_print_pr_checks_pai] @P_Eor_Id                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_pai] @P_Eor_Id                TINYINT,
                                                    @P_User_Id               INT,
                                                    @P_Client_Id             VARCHAR(MAX),
                                                    @P_Invoice_Group_Id_From BIGINT,
@@ -3177,7 +3177,6 @@ END
 IF (@V_Counter <= @V_Max_Counter)
 BEGIN
 
-	  
       WHILE (@V_Counter <= @V_Max_Counter)
         BEGIN
             INSERT INTO #tworking
@@ -3411,7 +3410,7 @@ BEGIN
                    earnings_rows,
 				   contributions_rows ,
                    check_pages_total,
-                   @V_Counter+1,
+                   @V_Counter,
                    split_payments_flag,
                    direct_deposit_memo_amount,
                    note_vacation_paid,
@@ -3432,16 +3431,27 @@ BEGIN
             FROM   #tworkingclone t
 			JOIN #empiteration er ON er.eor_employee_id = t.eor_employee_id
             WHERE  check_pages_total >= @V_Counter AND er.rownum=@fr
-                     --AND ISNULL(split_payments_flag, 0) != 1;
-					 ORDER BY payment_type,ps_payment_id DESC offset 0 rows FETCH next 1 row only
+                     AND ISNULL(split_payments_flag, 0) != 1;
+					 
 					 
 
             SET @V_Counter = @V_Counter + 1;
         END;
 	END
 	
-ELSE IF (@V_Counter > @V_Max_Counter)
-        BEGIN
+ELSE IF (   (   SELECT COUNT(*)
+                                FROM   #tworking t
+                                       JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                                WHERE  ei.rownum = @fr
+                            ) < (   SELECT MAX(check_pages_total)
+                                    FROM   #tworking t
+                                           JOIN #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                                    WHERE  ei.rownum = @fr
+                                )
+                        ) AND ( @V_Counter <= @V_Max_Counter )
+						BEGIN
+                    WHILE ( @V_Counter <= @V_Max_Counter )
+                        BEGIN
             INSERT INTO #tworking
                         (idclient,
                          invoice_group_id,
@@ -3673,7 +3683,7 @@ ELSE IF (@V_Counter > @V_Max_Counter)
                    earnings_rows,
 				   contributions_rows ,
                    check_pages_total,
-                   @V_Counter+1,
+                   @V_Counter,
                    split_payments_flag,
                    direct_deposit_memo_amount,
                    note_vacation_paid,
@@ -3695,38 +3705,270 @@ ELSE IF (@V_Counter > @V_Max_Counter)
 			JOIN #empiteration er ON er.eor_employee_id = t.eor_employee_id
             WHERE  check_pages_total >= @V_Counter AND er.rownum=@fr
                      --AND ISNULL(split_payments_flag, 0) != 1;
-ORDER BY t.payment_type,ps_payment_id DESC OFFSET 0 ROWS FETCH NEXT IIF(@V_Counter>@V_Max_Counter,@V_Max_Counter,100) ROWS ONLY;
+--ORDER BY t.payment_type,ps_payment_id DESC OFFSET 0 ROWS FETCH NEXT IIF(@V_Counter>@V_Max_Counter,@V_Max_Counter,100) ROWS ONLY;
             SET @V_Counter = @V_Counter + 1;
-        END;
-		SET @fr=@fr+1
+        END
+		END
+		ELSE IF (@V_Counter>@V_Max_Counter)
+						BEGIN
+						                            INSERT INTO #tworking (   idclient ,
+                                                      invoice_group_id ,
+                                                      finalized_date ,
+                                                      pay_sheet_id ,
+                                                      ps_payment_id ,
+                                                      payment_number ,
+                                                      void_status ,
+                                                      separate_expense_check_flag ,
+                                                      employer_name ,
+                                                      employer_fed_id ,
+                                                      employer_address1 ,
+                                                      employer_address2 ,
+                                                      employer_city ,
+                                                      employer_state ,
+                                                      employer_zip ,
+                                                      office_phone ,
+                                                      department ,
+                                                      is_pay_to_agent ,
+                                                      idagent ,
+                                                      agent_name ,
+                                                      agent_address1 ,
+                                                      agent_address2 ,
+                                                      agent_city ,
+                                                      agent_state ,
+                                                      agent_zip ,
+                                                      eor_employee_id ,
+                                                      employee_number ,
+                                                      employee_last_name ,
+                                                      employee_first_name ,
+                                                      employee_middle_initial ,
+                                                      employee_name ,
+                                                      employee_address1 ,
+                                                      employee_address2 ,
+                                                      employee_city ,
+                                                      employee_state ,
+                                                      employee_zip ,
+                                                      social_security ,
+                                                      employee_type ,
+                                                      employee_fed_id ,
+                                                      employee_corp_name ,
+                                                      employee_corp_address1 ,
+                                                      employee_corp_address2 ,
+                                                      employee_corp_city ,
+                                                      employee_corp_state ,
+                                                      employee_corp_zip ,
+                                                      home_division ,
+                                                      home_department ,
+                                                      pay_period_start ,
+                                                      pay_period_end ,
+                                                      check_pay_period_override ,
+                                                      bank_id ,
+                                                      bank_name ,
+                                                      bank_city ,
+                                                      bank_state ,
+                                                      bank_route ,
+                                                      bank_fraction ,
+                                                      bank_account ,
+                                                      payment_type ,
+                                                      check_date ,
+                                                      check_number ,
+                                                      check_amount ,
+                                                      check_amount_words ,
+                                                      direct_deposit_amount ,
+                                                      check_stub_notes ,
+                                                      print_check_date ,
+                                                      print_check_amount ,
+                                                      current_taxable ,
+                                                      current_nontaxable ,
+                                                      current_earnings ,
+                                                      current_deductions ,
+                                                      net_pay ,
+                                                      ytd_taxable ,
+                                                      ytd_nontaxable ,
+                                                      ytd_earnings ,
+                                                      ytd_deductions ,
+                                                      ytd_net_pay ,
+                                                      customer_name ,
+                                                      job_number ,
+                                                      batch_number ,
+                                                      job_type ,
+                                                      job_name ,
+                                                      job_client ,
+                                                      client_job_number ,
+                                                      marital_status_fed ,
+                                                      marital_status_state ,
+                                                      rec_studio ,
+                                                      work_state ,
+                                                      residence_state ,
+                                                      fed_allowance ,
+                                                      fed_additional_wh ,
+                                                      state_allowance ,
+                                                      state_additional_wh ,
+                                                      pay_frequency ,
+                                                      recording_city ,
+                                                      payment_memo_line ,
+                                                      office_memo_line ,
+                                                      production_company_memo ,
+                                                      div_dept_memo ,
+                                                      void_watermark_text ,
+                                                      earnings_total_units ,
+                                                      earnings_total_pen_units ,
+                                                      earnings_total_amount ,
+                                                      deduction_rows ,
+                                                      earnings_rows ,
+													  contributions_rows ,
+                                                      check_pages_total ,
+                                                      check_page ,
+                                                      split_payments_flag ,
+                                                      direct_deposit_memo_amount ,
+                                                      note_vacation_paid ,
+                                                      note_holiday_paid ,
+                                                      micr_line,
+                                                      is_features,
+                                                      is_corp,
+                                                      employee_mail_address1,
+                                                      employee_mail_address2,
+                                                      employee_mail_city,
+                                                      employee_mail_state,
+                                                      employee_mail_zip,
+                                                      is_paperless,
+                                                      billing_client_name,
+                                                      work_site_employer_address ,
+                                                      productioncompany ,
+                                                      controlling_employer_address
+                                                  )
+                                        SELECT idclient ,
+                                               invoice_group_id ,
+                                               finalized_date ,
+                                               pay_sheet_id ,
+                                               ps_payment_id ,
+                                               payment_number ,
+                                               void_status ,
+                                               separate_expense_check_flag ,
+                                               employer_name ,
+                                               employer_fed_id ,
+                                               employer_address1 ,
+                                               employer_address2 ,
+                                               employer_city ,
+                                               employer_state ,
+                                               employer_zip ,
+                                               office_phone ,
+                                               department ,
+                                               is_pay_to_agent ,
+                                               idagent ,
+                                               agent_name ,
+                                               agent_address1 ,
+                                               agent_address2 ,
+                                               agent_city ,
+                                               agent_state ,
+                                               agent_zip ,
+                                               t.eor_employee_id ,
+                                               employee_number ,
+                                               employee_last_name ,
+                                               employee_first_name ,
+                                               employee_middle_initial ,
+                                               employee_name ,
+                                               employee_address1 ,
+                                               employee_address2 ,
+                                               employee_city ,
+                                               employee_state ,
+                                               employee_zip ,
+                                               social_security ,
+                                               employee_type ,
+                                               employee_fed_id ,
+                                               employee_corp_name ,
+                                               employee_corp_address1 ,
+                                               employee_corp_address2 ,
+                                               employee_corp_city ,
+                                               employee_corp_state ,
+                                               employee_corp_zip ,
+                                               home_division ,
+                                               home_department ,
+                                               pay_period_start ,
+                                               pay_period_end ,
+                                               check_pay_period_override ,
+                                               bank_id ,
+                                               bank_name ,
+                                               bank_city ,
+                                               bank_state ,
+                                               bank_route ,
+                                               bank_fraction ,
+                                               bank_account ,
+                                               payment_type ,
+                                               check_date ,
+                                               check_number ,
+                                               check_amount ,
+                                               check_amount_words ,
+                                               direct_deposit_amount ,
+                                               check_stub_notes ,
+                                               print_check_date ,
+                                               print_check_amount ,
+                                               current_taxable ,
+                                               current_nontaxable ,
+                                               current_earnings ,
+                                               current_deductions ,
+                                               net_pay ,
+                                               ytd_taxable ,
+                                               ytd_nontaxable ,
+                                               ytd_earnings ,
+                                               ytd_deductions ,
+                                               ytd_net_pay ,
+                                               customer_name ,
+                                               job_number ,
+                                               batch_number ,
+                                               job_type ,
+                                               job_name ,
+                                               job_client ,
+                                               client_job_number ,
+                                               marital_status_fed ,
+                                               marital_status_state ,
+                                               rec_studio ,
+                                               work_state ,
+                                               residence_state ,
+                                               fed_allowance ,
+                                               fed_additional_wh ,
+                                               state_allowance ,
+                                               state_additional_wh ,
+                                               pay_frequency ,
+                                               recording_city ,
+                                               payment_memo_line ,
+                                               office_memo_line ,
+                                               production_company_memo ,
+                                               div_dept_memo ,
+                                               void_watermark_text ,
+                                               earnings_total_units ,
+                                               earnings_total_pen_units ,
+                                               earnings_total_amount ,
+                                               deduction_rows ,
+                                               earnings_rows ,
+											   contributions_rows ,
+                                               check_pages_total ,
+                                               @V_Counter ,
+                                               split_payments_flag ,
+                                               direct_deposit_memo_amount ,
+                                               note_vacation_paid ,
+                                               note_holiday_paid ,
+                                               micr_line,
+                                               is_features,
+                                               is_corp,
+                                               employee_mail_address1,
+                                               employee_mail_address2,
+                                               employee_mail_city,
+                                               employee_mail_state,
+                                               employee_mail_zip,
+                                               is_paperless,
+                                               billing_client_name,
+                                               work_site_employer_address ,
+                                               productioncompany ,
+                                               controlling_employer_address
+                                        FROM   #tworkingclone t
+										JOIN #empiteration er ON er.eor_employee_id = t.eor_employee_id
+                                        WHERE  check_pages_total >= @V_Counter AND er.rownum=@fr
+										ORDER BY t.payment_type OFFSET 0 ROWS FETCH NEXT IIF(@V_Counter>@V_Max_Counter,@V_Max_Counter,100) ROWS ONLY;
+						END
+
+		SET @fr=@fr+1;
 		END
 		
-		
-		UPDATE t SET t.check_page=t.check_pages_total
-        FROM #tworking t
-        JOIN (
-        SELECT pay_sheet_id,idtable
-        FROM #tworking
-        WHERE check_pages_total<check_page) AS a ON a.idtable = t.idtable AND a.pay_sheet_id = t.pay_sheet_id
-
-		UPDATE st SET st.check_page=a.rownum
-		FROM #tworking st
-		JOIN (SELECT t.idtable,pay_sheet_id,ROW_NUMBER()OVER(PARTITION BY t.pay_sheet_id ORDER BY payment_number) AS rownum
-		FROM #tworking t
-		WHERE EXISTS(
-		SELECT it.check_page,it.pay_sheet_id,it.check_pages_total,COUNT(*) AS c FROM #tworking it
-		WHERE it.pay_sheet_id=t.pay_sheet_id
-		GROUP BY it.check_page,it.pay_sheet_id,it.check_pages_total
-		HAVING COUNT(*)>1)) AS a ON a.pay_sheet_id = st.pay_sheet_id AND a.idtable = st.idtable
-
-		UPDATE t
-		SET check_pages_total=a.maxpage
-		FROM #tworking t
-		JOIN (SELECT pay_sheet_id,MAX(check_page) AS maxpage
-		FROM #tworking
-		WHERE check_page>check_pages_total AND split_payments_flag=1
-		GROUP BY pay_sheet_id) AS a ON a.pay_sheet_id = t.pay_sheet_id
-
       -- Build MICR Line
       UPDATE #tworking
       SET    micr_line = concat(RIGHT(REPLICATE(' ', 18)
