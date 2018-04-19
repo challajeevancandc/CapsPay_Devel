@@ -108,7 +108,7 @@ public class HourTimecardController extends ErrorHandlingController {
 					timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 				}
 				// update sick time hours for previous tc, if 1 pay unit on same date
-				/*timecardIoService.updateSickTimeHours(hourTimecardDto.getTimecardHeaderId());*/
+				timecardIoService.updateSickTimeHours(hourTimecardDto.getTimecardHeaderId());
 				// Calculating Deductions
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				if (error != null && !error.isEmpty()) {
