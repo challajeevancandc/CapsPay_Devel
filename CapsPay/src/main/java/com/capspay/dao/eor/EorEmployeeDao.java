@@ -58,6 +58,8 @@ public interface EorEmployeeDao {
 	
 	Integer selectNonCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId);
 	
+	Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId);
+	
 	EorEmployeeMaster saveOrUpdateEorEmployeeMaster(EorEmployeeMaster eorEmployeeMaster);
 	
 	EorEmployeeData saveOrUpdateEorEmployeeData(EorEmployeeData eorEmployeeData);
