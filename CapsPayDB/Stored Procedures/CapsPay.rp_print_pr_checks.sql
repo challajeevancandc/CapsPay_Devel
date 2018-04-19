@@ -2533,7 +2533,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                                                #tworking.check_amount
                                                            )
                                             END
-                                          );
+                                          )WHERE  payment_type = 'C';
             END;
 
         --To Get Deduction Row Count
@@ -4661,7 +4661,8 @@ WHERE  void_status = 1
                                         ) ,
                                         1 ,
                                         NULL)
-                WHERE  payment_type = 'D'
+                WHERE  void_status = 1
+                       OR payment_type = 'D'
                        AND payment_number != (   SELECT   TOP 1 MIN(tc.payment_number)
                                                  FROM     #tworkingclone4 tc
                                                  WHERE    pay_sheet_id = tc.pay_sheet_id
