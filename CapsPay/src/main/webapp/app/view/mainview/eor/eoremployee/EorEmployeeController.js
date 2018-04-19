@@ -519,7 +519,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				rfLookIRSStatus.enable();
 			}
 		}
-
 	},
 
 	checkIsEmployeePaidOrNot : function(isEmployeePaid) {
@@ -699,7 +698,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 						} else {
-
 							var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName') + ' : ' + selectedRecord.get('ssn').substring(0, 3) + '-' + selectedRecord.get('ssn').substring(3, 5) + '-' + selectedRecord.get('ssn').substring(5, 9);
 							txtSSN.setValue('');
 							me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
@@ -735,7 +733,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			Ext.log.error(this.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
-
 	},
 
 	onReloadEmployeeBtnClick : function() {
@@ -827,7 +824,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -951,7 +947,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
 					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
 						txtAlternateID.setDisabled(false);
-					} else {
+					} else if (!Permission.getIsMasterAdmin()) {
 						txtAlternateID.setDisabled(true);
 					}
 					if (eorEmployeeDataRecord.get('mailingCountry') == null || eorEmployeeDataRecord.get('mailingCountry') == "") {

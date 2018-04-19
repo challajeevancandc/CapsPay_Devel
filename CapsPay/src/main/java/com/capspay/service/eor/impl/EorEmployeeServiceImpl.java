@@ -180,12 +180,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setMessage(corpName + " corporation for Employee " + eorEmployeeDataDto.getSsn() + " is already in use.");
 					existingFedId = 0;
 //					eorEmployeeDataDto.setpUpdateCount(-1);
-
 				}
 			}
 			if (existingFedId == 0 || existingFedId == 1) {
-
 				Boolean ssnExists = null;
+				Boolean alternateIDExists = null;
 				// duplicate SSN can exist if only one is active
 				// When inserting corps, bypass check when status is not active.
 				// non-corps get checked anyway.
@@ -207,15 +206,23 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 				}
 
+				if (!eorEmployeeDataDto.getEmployeeStatus().equals("A")) {
+					alternateIDExists = false;
+				} else {
+					alternateIDExists = (Integer) this.eorEmployeeDao.selectAlternateIDExists(eorEmployeeDataDto.getAlternateEmployeeID(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId()) == 0 ? false : true;
+				}
+				String type = "as an Employee ";
+				String addOn = "";
+				if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
+					type = "as an active CORP ";
+					addOn = "Only one corp can be active at a time.";
+				}
 				if (ssnExists != null && ssnExists) {
-					String type = "as an Employee ";
-					String addOn = "";
-					if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
-						type = "as an active CORP ";
-						addOn = "Only one corp can be active at a time.";
-					}
-//					eorEmployeeDataDto.setpUpdateCount(-1);
 					eorEmployeeDataDto.setMessage("SSN " + eorEmployeeDataDto.getSsn() + " already exists " + type + "and cannot be duplicated. " + addOn);
+					return eorEmployeeDataDto;
+				}
+				if (alternateIDExists != null && alternateIDExists) {
+					eorEmployeeDataDto.setMessage("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists " + type + "and cannot be duplicated. " + addOn);
 					return eorEmployeeDataDto;
 				}
 				if (StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {

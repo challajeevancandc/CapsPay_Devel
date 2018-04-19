@@ -138,13 +138,25 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 
     @Override
     public Integer selectNonCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId) {
-		logger.info("EorEmployeeDaoImpl -> selectCorpSSNExists");
+		logger.info("EorEmployeeDaoImpl -> selectNonCorpSSNExists");
 		int ssnExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("ssn", ssn);
 		params.put("eorEmployeeId", eorEmployeeId);
 		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectNonCorpSSNExists", params);
+		return ssnExists;
+    }
+    
+    @Override
+    public Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> selectAlternateIDExists");
+		int ssnExists;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("alternateEmployeeID", alternateEmployeeID);
+		params.put("eorEmployeeId", eorEmployeeId);
+		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectAlternateIDExists", params);
 		return ssnExists;
     }
 
