@@ -205,24 +205,24 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						ssnExists = (Integer) this.eorEmployeeDao.selectNonCorpSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId()) == 0 ? false : true;
 					}
 				}
-
 				if (!eorEmployeeDataDto.getEmployeeStatus().equals("A")) {
 					alternateIDExists = false;
-				} else {
+				} else if (!eorEmployeeDataDto.getAlternateEmployeeID().isEmpty()) {
 					alternateIDExists = (Integer) this.eorEmployeeDao.selectAlternateIDExists(eorEmployeeDataDto.getAlternateEmployeeID(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId()) == 0 ? false : true;
 				}
-				String type = "as an Employee ";
-				String addOn = "";
-				if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
-					type = "as an active CORP ";
-					addOn = "Only one corp can be active at a time.";
-				}
+				
 				if (ssnExists != null && ssnExists) {
+					String type = "as an Employee ";
+					String addOn = "";
+					if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
+						type = "as an active CORP ";
+						addOn = "Only one corp can be active at a time.";
+					}
 					eorEmployeeDataDto.setMessage("SSN " + eorEmployeeDataDto.getSsn() + " already exists " + type + "and cannot be duplicated. " + addOn);
 					return eorEmployeeDataDto;
 				}
 				if (alternateIDExists != null && alternateIDExists) {
-					eorEmployeeDataDto.setMessage("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists " + type + "and cannot be duplicated. " + addOn);
+					eorEmployeeDataDto.setMessage("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists as an Employee and cannot be duplicated.");
 					return eorEmployeeDataDto;
 				}
 				if (StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
