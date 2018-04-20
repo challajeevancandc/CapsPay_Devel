@@ -480,7 +480,8 @@ with all NULL parameters and it takes a long time if this code isn't here*/
            is_holiday             SMALLINT,
            holiday_accrual_amount DECIMAL(18, 2),
 		   fringe_Sub_Type VARCHAR(100),
-		   is_Bill_To_Client bit
+		   is_Bill_To_Client bit,
+		   is_display_employer_contributions bit
 
         );
 
@@ -2868,7 +2869,8 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                    is_holiday,
                    holiday_accrual_amount,
 				   fringe_Sub_Type,
-				   is_Bill_To_Client)
+				   is_Bill_To_Client,
+				   is_display_employer_contributions)
       SELECT     tcf.tc_fringe_id,
                  ps.pay_sheet_id,
                  #tworking.ps_payment_id,
@@ -2881,7 +2883,9 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                       0
                   END) AS holiday_accrual_amount,
 				  frt.fringe_Sub_Type,
-				  frl.is_Bill_To_Client
+				  frl.is_Bill_To_Client,
+				  conr.is_display_employer_contributions
+
       FROM       Capspay.Tc_Fringe tcf
       INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                 AND tcd.is_deleted = 0
@@ -2900,7 +2904,15 @@ with all NULL parameters and it takes a long time if this code isn't here*/
       AND frl.is_deleted = 0
       /*removed is_deleted=0, because used fringe lines deleted */
       INNER JOIN Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
-                                               AND frt.is_deleted = 0;
+                                               AND frt.is_deleted = 0 
+	  INNER JOIN   CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.schedule_occupation_id = tcf.schedule_occupation_id
+                                                         AND schedocc.is_deleted = 0
+       INNER JOIN   CapsPay.Hg_Schedule sched ON sched.schedule_id = schedocc.schedule_id
+                                           AND sched.is_deleted = 0
+       INNER JOIN   CapsPay.Hg_Union_Contract uncont ON uncont.union_contract_id = sched.union_contract_id
+                                                  AND uncont.is_deleted = 0
+       INNER JOIN   CapsPay.Hg_Contract conr ON conr.contract_id = uncont.contract_id and conr.is_deleted = 0
+
 
       UPDATE #tworking
       SET    note_vacation_paid = 'Pay'
@@ -2946,7 +2958,7 @@ with all NULL parameters and it takes a long time if this code isn't here*/
                                        ps_payment_id,
                                        fringe_Sub_Type
                                 FROM   #tmp_fringe_working
-								where is_Bill_To_Client = 1
+								where is_Bill_To_Client = 1 AND is_display_employer_contributions=1
                                 GROUP  BY
                                  pay_sheet_id,
                                  ps_payment_id,
