@@ -25,7 +25,7 @@ AS
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @V_Is_Prod INT = 1;
-      DECLARE @V_Earnings_Rows_Per_Page INT = 20;
+      DECLARE @V_Earnings_Rows_Per_Page INT = 18;
       DECLARE @V_Deduction_Rows_Per_Page INT = 20;
       DECLARE @V_Max_Counter INT;
       DECLARE @V_Counter INT;
@@ -3083,7 +3083,7 @@ AS
                 OR note_holiday_paid != 'None';
 
       -- Update check pages
-      SET @V_Earnings_Rows_Per_Page = 20;
+      SET @V_Earnings_Rows_Per_Page = 18;
       SET @V_Deduction_Rows_Per_Page = 20;
 
       UPDATE #tworking
@@ -4075,21 +4075,6 @@ AS
              employee_zip = employee_mail_zip
       WHERE  is_corp = 1
              AND is_pay_to_agent = 0;
-
-      -- select pay_sheet_id from capspay.tc_timecard_header where timecard_header_id in (5169321, 5169345) and is_deleted = 0;
-      UPDATE #tworking
-      SET    current_taxable = current_taxable + 25,
-             current_earnings = current_earnings + 25,
-             net_pay = net_pay + 25
-      WHERE  pay_sheet_id = 4802829
-             AND check_number = 800200350;
-
-      UPDATE #tworking
-      SET    current_taxable = 720,
-             current_earnings = 720,
-             net_pay = 646.86,
-             earnings_total_amount = 720
-      WHERE  pay_sheet_id = 4854521;
 
       IF @P_Show_Dd_Details = 0
         UPDATE #tworking
