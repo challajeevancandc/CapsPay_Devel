@@ -1,0 +1,1 @@
+UPDATE CapsPay.Cl_Client SET is_Negative_Sick_Time_Warning = 1 WHERE Is_Deleted = 0
