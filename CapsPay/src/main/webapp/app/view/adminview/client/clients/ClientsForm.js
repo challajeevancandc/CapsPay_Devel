@@ -742,6 +742,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					fieldLabel : "Warn Negative Sick Time",
 					name : 'isNegativeSickTimeWarning',
 					reference : 'negativeSickTimeWarningChkBox',
+					checked : true,
 					maxWidth : 190
 				}, {
 					xtype : 'checkbox',
