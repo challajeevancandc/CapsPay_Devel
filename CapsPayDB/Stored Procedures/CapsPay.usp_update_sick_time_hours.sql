@@ -1,14 +1,11 @@
-SET Ansi_nulls ON;
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 
-Go
-
-SET Quoted_identifier ON;
-
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_update_sick_time_hours] @P_Timecard_Header_Id BIGINT
 AS
-    SET Nocount ON;
+    SET NOCOUNT ON;
 
   BEGIN
       IF OBJECT_ID('tempdb..#tmp_gross_sick_time_hours') IS NOT NULL
@@ -95,4 +92,6 @@ AS
              AND tch.is_sick_time_processed = 0
              AND tcg.work_start_date = g_sick.work_start_date
              AND tcg.work_end_date = g_sick.work_end_date
-  END; 
+  END;
+
+GO 

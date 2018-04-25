@@ -1,8 +1,5 @@
-SET ANSI_NULLS ON
-
-GO
-
 SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 
 GO
 
@@ -28,8 +25,6 @@ AS
       );
 
       BEGIN TRY
-          BEGIN TRAN sick;
-
           IF OBJECT_ID('tempdb..#tmp_emp_weekly_work_details') IS NOT NULL
             DROP TABLE #tmp_emp_weekly_work_details;
 
@@ -87,9 +82,6 @@ AS
              AND @P_Rerun_End_Date != '0'
              AND @P_Rerun_End_Date != ''
             SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
-
-          SET @P_SSN=IIF((@P_SSN = ''
-                           OR @P_SSN = ' '), NULL, @P_SSN);
 
       /*below if condition is for rerunning invoice groups and date range, required*/
           --IF (@P_Invoice_Group_Ids IS NULL
@@ -149,8 +141,6 @@ AS
                                 AND (ps.pay_date BETWEEN FORMAT(@P_Start_Date, 'yyyy-MM-dd') AND FORMAT(@P_End_Date, 'yyyy-MM-dd')))))
                      AND ps.is_deleted = 0
                      AND invg.is_sent_to_accounting = 1
-                     AND (@P_SSN IS NULL
-                           OR ps.ssn = @P_SSN)
           UNION ALL
           SELECT     DISTINCT
                      ps.pay_sheet_id,
@@ -167,8 +157,6 @@ AS
                                              FROM   #tmp_invg_id)
                      AND ps.is_deleted = 0
                      AND invg.is_sent_to_accounting = 1
-                     AND (@P_SSN IS NULL
-                           OR ps.ssn = @P_SSN)
 
           SELECT sph.client_id,
                  sph.eor_employee_id,
@@ -253,18 +241,14 @@ AS
                                                                         AND sickRule.is_deleted = 0
                                                                         AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
                                                                               OR ISNULL(sickRule.city, '') = '')
-                                                                        AND sickRule.is_deleted = 0
-                                                                        AND sickrule.is_active = 1
                   WHERE      ps.is_deleted = 0
                              AND ig.is_sent_to_accounting = 1
-                             AND (@P_SSN IS NULL
-                                   OR ps.ssn = @P_SSN)
                   GROUP      BY
                    ig.client_id,
                    ps.eor_employee_id,
                    sickRule.rule_id) cur ON cur.client_id = hist.client_id
                                             AND cur.eor_employee_id = hist.eor_employee_id
-                                            AND cur.rule_id = hist.rule_id
+                                            AND cur.rule_id = hist.rule_id;
 
           DECLARE @yeprocess BIT = 0;
 
@@ -308,24 +292,13 @@ AS
                        total_sick_time_taken = 0
                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
                        INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.rule_id
-                                                                       AND t2.is_deleted = 0
-                                                                       AND t2.is_active = 1
                        LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.eor_employee_id = t1.eor_employee_id
                                                                   AND pt.client_id = t1.client_id
                                                                   AND pt.rule_id = t1.rule_id
                        LEFT JOIN #tmp_hist hist ON hist.client_id = t1.client_id
                                                    AND hist.eor_employee_id = t1.eor_employee_id
-                                                   AND hist.rule_id = t1.rule_id
                                                    AND t2.is_deleted = 0
-                                                   AND t1.is_deleted = 0
-                WHERE  EXISTS(SELECT 1
-                              FROM   capspay.Eo_Eor_Employee emp
-                              JOIN   capspay.Eo_Eor_Employee_Master empm ON emp.eor_employee_master_id = empm.eor_employee_master_id
-                                                                            AND empm.is_deleted = 0
-                              WHERE  t1.eor_employee_id = emp.eor_employee_id
-                                     AND emp.is_deleted = 0
-                                     AND (@P_SSN IS NULL
-                                           OR empm.ssn = @P_SSN))
+                                                   AND t1.is_deleted = 0;
 
                 UPDATE sickproc
                 SET    sickproc.Is_Eligible = 0
@@ -336,25 +309,14 @@ AS
                                     sp.rule_id
                              FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
                              JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sp.rule_id
-                                                                         AND sr.is_deleted = 0
-                                                                         AND sr.is_active = 1
                              WHERE  NOT EXISTS (SELECT 1
                                                 FROM   #tmp_for_rehiregapcheck ps
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id
-                                                       AND ps.rule_id = sp.rule_id
-                                                       AND ps.client_id = sp.client_id)
+                                                       AND ps.rule_id = sp.rule_id)
                                     AND DATEDIFF(DAY, sp.last_worked_date, ISNULL(IIF(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
-                                    AND sr.is_carry_on_rehire = 1
-                                    AND EXISTS(SELECT 1
-                                               FROM   capspay.Eo_Eor_Employee emp
-                                               JOIN   capspay.Eo_Eor_Employee_Master empm ON emp.eor_employee_master_id = empm.eor_employee_master_id
-                                                                                             AND empm.is_deleted = 0
-                                               WHERE  sp.eor_employee_id = emp.eor_employee_id -- TODO : check this Condition compared to Stage
-                                                      AND emp.is_deleted = 0
-                                                      AND (@P_SSN IS NULL
-                                                            OR empm.ssn = @P_SSN))) AS a ON a.client_id = sickproc.client_id
-                                                                                            AND a.eor_employee_id = sickproc.eor_employee_id
-                                                                                            AND a.rule_id = sickproc.rule_id
+                                    AND sr.is_carry_on_rehire = 1) AS a ON a.client_id = sickproc.client_id
+                                                                           AND a.eor_employee_id = sickproc.eor_employee_id
+                                                                           AND a.rule_id = sickproc.rule_id
                 WHERE  sickproc.is_eligible = 1;
             END;
 
@@ -487,14 +449,11 @@ AS
           FROM   CapsPay.Tc_Timecard_Header tch
                  JOIN #tmp_tch_id ptc ON ptc.timecard_header_id = tch.timecard_header_id
           WHERE  tch.is_deleted = 0;
-
-          COMMIT TRAN sick;
       END TRY
 
       BEGIN CATCH
-          IF @@TRANCOUNT > 0
-            ROLLBACK TRAN sick;
-
           THROW;
       END CATCH;
-  END; 
+  END;
+
+GO 
