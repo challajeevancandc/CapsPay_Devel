@@ -1,11 +1,36 @@
+<<<<<<< HEAD
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_update_sick_time_hours] @P_Batch_Id BIGINT
+||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
+SET Ansi_nulls ON;
+
+Go
+
+SET Quoted_identifier ON;
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_update_sick_time_hours] @P_Timecard_Header_Id BIGINT
+=======
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[usp_update_sick_time_hours] @P_Timecard_Header_Id BIGINT
+>>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
 AS
+<<<<<<< HEAD
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
+    SET Nocount ON;
+=======
+    SET NOCOUNT ON;
+>>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
 
   BEGIN
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
@@ -95,8 +120,50 @@ AS
              AND g_hours <= 1;
 
       UPDATE tcg
+<<<<<<< HEAD
       SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
       FROM   CapsPay.Tc_Timecard_Gross tcg
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
       WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
   END;
+||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
+      SET    Tcg.Sick_Time_Hours = tcg.g_hours
+      FROM   #tmp_gross_sick_time_hours g_sick
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.eor_employee_id = g_sick.eor_employee_id
+             INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                         AND tcg.is_deleted = 0
+             INNER JOIN Capspay.Eo_Eor_Employee eor ON eor.eor_employee_id = tch.eor_employee_id
+                                                       AND eor.is_deleted = 0
+             INNER JOIN Capspay.Hg_Schedule_Occupation schocc ON schocc.schedule_occupation_id = tcg.schedule_occupation_id
+                                                                 AND schocc.is_deleted = 0
+                                                                 AND ((schocc.description LIKE '%EXEMPT%'
+                                                                       AND schocc.description NOT LIKE '%NON-EXEMPT%')
+                                                                       OR (eor.eor_id = 3))
+      WHERE  tch.is_deleted = 0
+             AND tcg.is_pay_type_sick_time_accrual = 1
+             AND tch.is_sick_time_processed = 0
+             AND tcg.work_start_date = g_sick.work_start_date
+             AND tcg.work_end_date = g_sick.work_end_date
+  END; 
+=======
+      SET    Tcg.Sick_Time_Hours = tcg.g_hours
+      FROM   #tmp_gross_sick_time_hours g_sick
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.eor_employee_id = g_sick.eor_employee_id
+             INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                         AND tcg.is_deleted = 0
+             INNER JOIN Capspay.Eo_Eor_Employee eor ON eor.eor_employee_id = tch.eor_employee_id
+                                                       AND eor.is_deleted = 0
+             INNER JOIN Capspay.Hg_Schedule_Occupation schocc ON schocc.schedule_occupation_id = tcg.schedule_occupation_id
+                                                                 AND schocc.is_deleted = 0
+                                                                 AND ((schocc.description LIKE '%EXEMPT%'
+                                                                       AND schocc.description NOT LIKE '%NON-EXEMPT%')
+                                                                       OR (eor.eor_id = 3))
+      WHERE  tch.is_deleted = 0
+             AND tcg.is_pay_type_sick_time_accrual = 1
+             AND tch.is_sick_time_processed = 0
+             AND tcg.work_start_date = g_sick.work_start_date
+             AND tcg.work_end_date = g_sick.work_end_date
+  END;
+
+GO 
+>>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
