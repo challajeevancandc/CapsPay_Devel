@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
@@ -11,6 +12,16 @@ SET QUOTED_IDENTIFIER ON;
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+SET ANSI_NULLS ON;
+
+GO
+
+SET QUOTED_IDENTIFIER ON;
+=======
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
 
 GO
 <<<<<<< HEAD
@@ -665,8 +676,8 @@ AS
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                          @P_Rerun_Start_Date  VARCHAR(100),
-                                                                          @P_Rerun_End_Date    VARCHAR(100)
+                                                                                      @P_Rerun_Start_Date  VARCHAR(100),
+                                                                                      @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
 
@@ -707,6 +718,45 @@ AS
          AND @P_Rerun_End_Date != ''
         SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
+      SELECT tcg.timecard_header_id,
+             tcg.timecard_gross_id,
+             tcg.union_local_id,
+             tcg.work_start_date,
+             tcg.work_end_date,
+             tcg.schedule_occupation_id,
+             tcg.pay_type_code,
+             tcg.actual_work_hours,
+             tcg.g_hours,
+             tcg.work_state,
+             tcg.project_location_id,
+             tcg.pay_type_id,
+             tcg.location_id,
+             tcg.sick_time_hours,
+             tcg.is_deleted
+      INTO   #tcgross
+      FROM   CapsPay.Tc_Timecard_Gross tcg
+      JOIN   #tmp_tch_id tch ON tcg.timecard_header_id = tch.timecard_header_id
+      JOIN   CapsPay.Tc_Timecard_Header tcho ON tcho.timecard_header_id = tcg.timecard_header_id
+                                                AND tcho.is_deleted = 0
+      WHERE  tcg.is_deleted = 0
+             AND tcho.is_sick_time_processed = 0;
+
+      /*2014 and 2015 data has inconsistency in project location id(nulls), impacting the sick time calculation. Below code to map project location id*/
+      UPDATE Tcg
+      SET    tcg.project_location_id = projloc.project_location_id
+      FROM   CapsPay.Tc_Timecard_Header tch
+             JOIN #tcgross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                  AND tcg.is_deleted = 0
+             JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                         AND pb.is_deleted = 0
+             JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
+                                             AND proj.is_deleted = 0
+             JOIN CapsPay.Su_Location loc ON loc.location_id = ISNULL(tcg.location_id, tch.location_id)
+             JOIN CapsPay.Cl_Project_Location projloc ON projloc.location_id = loc.location_id
+                                                         AND projloc.project_id = proj.project_id
+      WHERE  Tcg.project_location_id IS NULL
+             AND ISNULL(loc.state, projloc.state) = Tcg.work_state
+             AND tch.is_deleted = 0
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
@@ -733,8 +783,8 @@ AS
                         AND (tcg.g_hours = 1
                               OR tcg.g_hours = -1)
                         AND ((hso.description LIKE '%EXEMPT%'
-						AND hso.description NOT LIKE '%NON EXEMPT%')
-						OR sheet.eor_id=3) THEN
+                              AND hso.description NOT LIKE '%NON EXEMPT%')
+                              OR sheet.eor_id = 3) THEN
                      tcg.g_hours * 8
                    WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
                      tcg.g_hours
@@ -750,8 +800,8 @@ AS
                         AND (tcg.g_hours = 1
                               OR tcg.g_hours = -1)
                         AND ((hso.description LIKE '%EXEMPT%'
-						AND hso.description NOT LIKE '%NON EXEMPT%')
-						OR sheet.eor_id=3) THEN
+                              AND hso.description NOT LIKE '%NON EXEMPT%')
+                              OR sheet.eor_id = 3) THEN
                      tcg.g_hours * 8
                    ELSE
                      tcg.g_hours
@@ -777,8 +827,8 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
-      INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                  AND tcg.is_deleted = 0
+      INNER JOIN #tcgross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                 AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project cpl ON cpl.project_id = pb.project_id
@@ -1174,16 +1224,16 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
-      INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                  AND tcg.is_deleted = 0
-                                                                  AND YEAR(tcg.work_start_date) = (SELECT CASE
-                                                                                                            WHEN iteration = 1
-                                                                                                                 AND prev_data = 1 THEN
-                                                                                                              preyear
-                                                                                                            ELSE
-                                                                                                              curyear
-                                                                                                          END
-                                                                                                   FROM   #tmpyear)
+      INNER JOIN #tcgross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                 AND tcg.is_deleted = 0
+                                                 AND YEAR(tcg.work_start_date) = (SELECT CASE
+                                                                                           WHEN iteration = 1
+                                                                                                AND prev_data = 1 THEN
+                                                                                             preyear
+                                                                                           ELSE
+                                                                                             curyear
+                                                                                         END
+                                                                                  FROM   #tmpyear)
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project cpl ON cpl.project_id = pb.project_id
@@ -1298,8 +1348,8 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
-      INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                  AND tcg.is_deleted = 0
+      INNER JOIN #tcgross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                 AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project cpl ON cpl.project_id = pb.project_id
@@ -1337,7 +1387,7 @@ AS
                                    WHERE  is_active = 1
                                           AND is_deleted = 0);
 
-	/*Below Update statement is to fix for exempt employees if pay units more than one on the same day*/
+      /*Below Update statement is to fix for exempt employees if pay units more than one on the same day*/
       UPDATE T
       SET    t.worked_hours = T.woe_worked_hours,
              t.total_worked_hours = T.woe_total_worked_hours
@@ -1470,6 +1520,38 @@ AS
         t1.work_state,
         t1.city;
 
+      IF EXISTS(SELECT 1
+                FROM   #tmp_final_data tcf
+                JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tcf.timecard_header_id
+                                                                     AND tcha.is_deleted = 0
+                WHERE  ISNULL(tcha.is_negative_adjustment, 0) = 1)
+        BEGIN
+            UPDATE Zf
+            SET    work_end_date = a.work_end_date
+            FROM   #zz_hourly_cards_list_final zf
+                   JOIN (SELECT     tcf.client_id,
+                                    tcf.eor_employee_id,
+                                    MAX(tcf.work_end_date) AS Work_End_Date,
+                                    tcf.work_state,
+                                    tcf.city
+                         FROM       #tmp_final_data tcf
+                         LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tcf.timecard_header_id
+                                                                                  AND tcha.is_deleted = 0
+                         INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON COALESCE(t2.city, '') = COALESCE(tcf.city, '')
+                                                                         AND tcf.work_state = t2.state
+                                                                         AND t2.is_deleted = 0
+                                                                         AND t2.is_active = 1
+                         WHERE      ISNULL(tcha.is_negative_adjustment, 0) = 0
+                         GROUP      BY
+                          tcf.client_id,
+                          tcf.eor_employee_id,
+                          tcf.work_state,
+                          tcf.city) AS a ON a.client_id = zf.client_id
+                                            AND a.eor_employee_id = zf.eor_employee_id
+                                            AND a.work_state = zf.work_state
+                                            AND ISNULL(a.city, '') = ISNULL(zf.city, '')
+        END
+
       IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
         DROP TABLE #employee_work_days;
 
@@ -1518,6 +1600,14 @@ AS
                  AND ig.is_sent_to_accounting = 1
                  AND sheet.pay_date >= '2014-01-01'
                  AND tcg.work_start_date >= '2014-01-01'
+                 AND YEAR(tcg.work_start_date) = (SELECT CASE
+                                                           WHEN iteration = 1
+                                                                AND prev_data = 1 THEN
+                                                             preyear
+                                                           ELSE
+                                                             curyear
+                                                         END
+                                                  FROM   #tmpyear)
       GROUP      BY
         ig.client_id,
         sheet.eor_employee_id,
@@ -1530,6 +1620,25 @@ AS
 
       SET @V_Week_number = (SELECT DATEPART(wk, (SELECT MIN(pay_date)
                                                  FROM   #zz_hourly_cards_list_final)));
+
+      SELECT MIN(wdata.first_worked_date) AS work_start_date,
+             wdata.eor_employee_id,
+             wdata.client_id,
+             wdata.work_state,
+             wdata.city
+      INTO   #tmp_prev_work_start_date
+      FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
+      JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
+                                                  AND wdata.client_id = fdata.client_id
+                                                  AND wdata.work_state = fdata.work_state
+                                                  AND (wdata.city = fdata.city
+                                                        OR wdata.city = '')
+                                                  AND wdata.is_deleted = 0
+      GROUP  BY
+        wdata.eor_employee_id,
+        wdata.client_id,
+        wdata.work_state,
+        wdata.city;
 
       SELECT     DISTINCT
                  t1.client_id,
@@ -1558,25 +1667,10 @@ AS
                              AND sheet.pay_date >= '2014-01-01'
                   GROUP      BY
                    ig.client_id) t2 ON t2.client_id = t1.client_id
-      LEFT JOIN  (SELECT MIN(wdata.first_worked_date) AS work_start_date,
-                         wdata.eor_employee_id,
-                         wdata.client_id,
-                         wdata.work_state,
-                         wdata.city
-                  FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
-                  JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
-                                                              AND wdata.client_id = fdata.client_id
-                                                              AND wdata.work_state = fdata.work_state
-                                                              AND wdata.city = fdata.city
-                                                              AND wdata.is_deleted = 0
-                  GROUP  BY
-                   wdata.eor_employee_id,
-                   wdata.client_id,
-                   wdata.work_state,
-                   wdata.city) AS prev ON prev.eor_employee_id = t1.eor_employee_id
-                                          AND prev.client_id = t1.client_id
-                                          AND prev.work_state = t1.work_state
-                                          AND prev.city = t1.city
+      LEFT JOIN  #tmp_prev_work_start_date AS prev ON prev.eor_employee_id = t1.eor_employee_id
+                                                      AND prev.client_id = t1.client_id
+                                                      AND prev.work_state = t1.work_state
+                                                      AND prev.city = t1.city
       LEFT JOIN  (SELECT client_id,
                          eor_employee_id,
                          SUM(numberofworkdays) AS numberOfWorkDays,
@@ -1602,25 +1696,9 @@ AS
                                                 AND wf.eor_employee_id = rg.eor_employee_id
                                                 AND sr.rule_id = rg.rule_id
                                                 AND sr.is_deleted = 0
+      WHERE  sr.is_carry_on_rehire = 1
+             AND rg.dg > sr.rehired_days
 
-      INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
-                  (client_id,
-                   eor_employee_id,
-                   work_state,
-                   city,
-                   worked_hours,
-                   sick_time_applied_hours,
-                   last_worked_date,
-                   hire_date,
-                   rehire_date,
-                   last_paid_date,
-                   client_employee_count,
-                   employee_work_days,
-                   last_run_date,
-                   is_processed,
-                   first_worked_date,
-                   processed_week_number,
-                   total_worked_hours)
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
@@ -1629,7 +1707,7 @@ AS
                  t1.sick_time_applied_hours,
                  t1.work_end_date,
                  t1.eor_hire_date,
-                 NULL AS rehire_date,
+                 CONVERT(DATE, NULL) AS rehire_date,
                  t1.pay_date,
                  t1.number_of_employees,
                  t1.numberofworkdays,
@@ -1638,12 +1716,14 @@ AS
                  t1.first_worked_date,
                  t1.processed_week_number,
                  t1.total_worked_hours
+      INTO       #tmp_sick_time_accrual_caps_weekly_data
       FROM       #tmp_weekly_final_data t1
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = t1.work_state
                                                             AND (ISNULL(sickRule.city, '') = ISNULL(t1.city, '')
                                                                   OR ISNULL(sickRule.city, '') = '')
                                                             AND sickRule.is_active = 1
                                                             AND sickRule.is_deleted = 0;
+<<<<<<< HEAD
   END; 
 =======
                                                            ELSE
@@ -2247,3 +2327,58 @@ AS
 
 GO 
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+  END; 
+=======
+
+      UPDATE Sw
+      SET    sw.first_worked_date = prev.work_start_date
+      FROM   #tmp_sick_time_accrual_caps_weekly_data sw
+             JOIN #tmp_prev_work_start_date prev ON prev.client_id = sw.client_id
+                                                    AND prev.eor_employee_id = sw.eor_employee_id
+                                                    AND prev.work_state = sw.work_state
+                                                    AND prev.city = sw.city
+      WHERE  Sw.work_state = 'CA'
+             AND Sw.first_worked_date != prev.work_start_date
+             AND Sw.city = ''
+
+      INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   worked_hours,
+                   sick_time_applied_hours,
+                   last_worked_date,
+                   hire_date,
+                   rehire_date,
+                   last_paid_date,
+                   client_employee_count,
+                   employee_work_days,
+                   last_run_date,
+                   is_processed,
+                   first_worked_date,
+                   processed_week_number,
+                   total_worked_hours)
+      SELECT client_id,
+             eor_employee_id,
+             work_state,
+             city,
+             worked_hours,
+             sick_time_applied_hours,
+             work_end_date,
+             eor_hire_date,
+             rehire_date,
+             pay_date,
+             number_of_employees,
+             numberofworkdays,
+             last_run_date,
+             is_processed,
+             first_worked_date,
+             processed_week_number,
+             total_worked_hours
+      FROM   #tmp_sick_time_accrual_caps_weekly_data;
+  END;
+
+GO 
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes

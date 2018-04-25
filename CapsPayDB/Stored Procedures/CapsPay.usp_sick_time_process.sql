@@ -160,6 +160,7 @@ AS
                      AND ps.is_deleted = 0
                      AND invg.is_sent_to_accounting = 1
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 IF OBJECT_ID('tempdb..#tmp_sick_accrual_rule') IS NOT NULL
 DROP TABLE #tmp_sick_accrual_rule
@@ -432,6 +433,11 @@ END
                            OR ps.ssn = @P_SSN)
 =======
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+                     AND (@P_SSN IS NULL
+                           OR ps.ssn = @P_SSN)
+=======
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
 
           SELECT sph.client_id,
                  sph.eor_employee_id,
@@ -526,16 +532,23 @@ END
                              AND ig.is_sent_to_accounting = 1 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
                              AND ig.is_sent_to_accounting = 1
+<<<<<<< HEAD
                              AND (@P_SSN IS NULL
                                    OR ps.ssn = @P_SSN)
 =======
                              AND ig.is_sent_to_accounting = 1
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+                             AND (@P_SSN IS NULL
+                                   OR ps.ssn = @P_SSN)
+=======
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                   GROUP      BY
                    ig.client_id,
                    ps.eor_employee_id,
                    sickRule.rule_id) cur ON cur.client_id = hist.client_id
                                             AND cur.eor_employee_id = hist.eor_employee_id
+<<<<<<< HEAD
 <<<<<<< HEAD
                                             AND cur.rule_id = hist.rule_id;
 
@@ -762,6 +775,11 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
 =======
                                             AND cur.rule_id = hist.rule_id;
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+                                            AND cur.rule_id = hist.rule_id
+=======
+                                            AND cur.rule_id = hist.rule_id;
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
 
           DECLARE @yeprocess BIT = 0;
 
@@ -826,11 +844,17 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
 					   LEFT JOIN #tmp_client_cap warncap ON warncap.Client_Id = t1.Client_Id AND warncap.Rule_Id = t1.rule_id					   
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
                        INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.rule_id
+<<<<<<< HEAD
                                                                        AND t2.is_deleted = 0
                                                                        AND t2.is_active = 1
 =======
                        INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.rule_id
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+                                                                       AND t2.is_deleted = 0
+                                                                       AND t2.is_active = 1
+=======
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                        LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.eor_employee_id = t1.eor_employee_id
                                                                   AND pt.client_id = t1.client_id
                                                                   AND pt.rule_id = t1.rule_id
@@ -839,6 +863,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                    AND hist.eor_employee_id = t1.eor_employee_id AND hist.rule_id = t1.rule_id
 ||||||| parent of 2b985b8be2... re 3711 3714 Eligibility Changes
                                                    AND hist.eor_employee_id = t1.eor_employee_id
+<<<<<<< HEAD
 =======
                                                    AND hist.eor_employee_id = t1.eor_employee_id
 <<<<<<< HEAD
@@ -853,6 +878,10 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                    AND hist.rule_id = t1.rule_id
 =======
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+                                                   AND hist.rule_id = t1.rule_id
+=======
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                                                    AND t2.is_deleted = 0
                                                    AND t1.is_deleted = 0;
 
@@ -868,11 +897,17 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                              JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
                              JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sp.rule_id
+<<<<<<< HEAD
                                                                          AND sr.is_deleted = 0
                                                                          AND sr.is_active = 1
 =======
                              JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sp.rule_id
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+                                                                         AND sr.is_deleted = 0
+                                                                         AND sr.is_active = 1
+=======
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                              WHERE  NOT EXISTS (SELECT 1
                                                 FROM   #tmp_for_rehiregapcheck ps
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id
@@ -1073,6 +1108,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                  JOIN #tmp_tch_id ptc ON ptc.timecard_header_id = tch.timecard_header_id
           WHERE  tch.is_deleted = 0;
 <<<<<<< HEAD
+<<<<<<< HEAD
 		IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
 		DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
 
@@ -1086,11 +1122,17 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
           COMMIT TRAN sick;
 =======
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+
+          COMMIT TRAN sick;
+=======
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
       END TRY
 
       BEGIN CATCH
           THROW;
       END CATCH;
+<<<<<<< HEAD
 <<<<<<< HEAD
   END;
 
@@ -1101,3 +1143,10 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
 
 GO 
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+  END; 
+=======
+  END;
+
+GO 
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes

@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
@@ -9,6 +10,14 @@ SET QUOTED_IDENTIFIER ON;
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+=======
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
 GO
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations_data_repair]
     @P_Invoice_Group_Ids VARCHAR(MAX) ,
@@ -346,6 +355,7 @@ AS
                                          AND t2.city = t1.city;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
         UPDATE empwd
         SET    empwd.lastWorkedDate = a.lastWorkedDate
         FROM   (   SELECT   intdata.clientId ,
@@ -379,6 +389,20 @@ AS
 	WHERE empwd.lastWorkedDate != a.lastWorkedDate
 
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+=======
+	UPDATE empwd SET empwd.lastWorkedDate=a.lastWorkedDate
+	FROM (
+	SELECT intdata.clientId,intdata.eorEmployeeId,intdata.workState,intdata.city,MAX(intdata.lastWorkedDate) AS lastWorkedDate
+	FROM #tmp_int_data intdata
+	GROUP BY intdata.clientId,intdata.eorEmployeeId,intdata.workState,intdata.city) AS a
+	JOIN #tmp_emp_weekly_work_details empwd ON empwd.clientId = a.clientId
+	AND empwd.eorEmployeeId = a.eorEmployeeId
+	AND empwd.workState = a.workState
+	AND empwd.city = a.city
+	WHERE empwd.lastWorkedDate != a.lastWorkedDate
+
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
         IF OBJECT_ID('tempdb..#tmp_sick_time_details') IS NOT NULL
             DROP TABLE #tmp_sick_time_details;
 
@@ -471,11 +495,17 @@ AS
                empDetail.firstWorkedDate AS firstWorkedDate ,
                CONVERT(DECIMAL(18, 6), empDetail.empTotalWorkedHrs) AS empTotalWorkedHrs ,
 <<<<<<< HEAD
+<<<<<<< HEAD
                CONVERT(DECIMAL(18, 6), prev.Total_Worked_Hours) AS prevHours ,
                CONVERT(DECIMAL(18, 6), empDetail.sickTimeAppliedHours) AS currentSickTimeTaken,
 			   empDetail.rehireDate
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
                CONVERT(DECIMAL(18, 6), empDetail.totalWorkedHours) AS prevHours ,
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+               CONVERT(DECIMAL(18, 6), empDetail.totalWorkedHours) AS prevHours ,
+=======
+               CONVERT(DECIMAL(18, 6), prev.Total_Worked_Hours) AS prevHours,
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                CONVERT(DECIMAL(18, 6), empDetail.sickTimeAppliedHours) AS currentSickTimeTaken
 =======
                CONVERT(DECIMAL(18, 6), prev.Total_Worked_Hours) AS prevHours,
@@ -489,6 +519,7 @@ AS
                                                                            AND empDetail.clientId = pData.Client_Id
                                                                            AND pData.is_deleted = 0
 <<<<<<< HEAD
+<<<<<<< HEAD
                LEFT JOIN #tmp_prev_hours prev ON prev.Rule_Id = sick.Rule_Id
                                                  AND empDetail.eorEmployeeId = prev.Eor_Employee_Id
                                                  AND empDetail.clientId = prev.Client_Id
@@ -498,6 +529,12 @@ AS
                                                                   AND empDetail.eoremployeeid = prev.eor_employee_id
                                                                   AND empDetail.clientid = prev.client_id
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+=======
+      LEFT JOIN #tmp_prev_hours prev ON prev.rule_id = sick.rule_id
+                                                                  AND empDetail.eoremployeeid = prev.eor_employee_id
+                                                                  AND empDetail.clientid = prev.client_id
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
         WHERE  (   empDetail.workState = sick.State
                    AND ( empDetail.city = sick.City )
                )
@@ -575,11 +612,9 @@ AS
                totalWorkedHours ,
                CONVERT(
                           DECIMAL(18, 6) ,
-                          CASE WHEN maxreachedemp.Total_Sick_Time_Availble
-                                    + IIF(
-                                          maxreachedemp.prev_year_sick_time_available < 0 ,
-                                          0 ,
-                                          maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.Max_Accrual_Per_Year THEN
+                          CASE WHEN aggr.max_accrual_per_year > 0
+										  AND (maxreachedemp.total_sick_time_availble
+                                               + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >= maxreachedemp.max_accrual_per_year) THEN
                                    0
                                ELSE
                                    CASE /*WHEN ( rle.Is_Carry_On_Rehire = 1
@@ -598,6 +633,7 @@ AS
                                          / Accrual_Min_Hours
                                        ) * Accrual_Rate,
                                        0)*/
+<<<<<<< HEAD
                                         WHEN aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
 =======
                         CAST(aggr.empTotalWorkedHrs AS DECIMAL(10, 2))
@@ -629,7 +665,13 @@ AS
                                        0)*/
                                         WHEN aggr.max_accrual_per_year > 0 AND aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+                                        WHEN aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+=======
+                                        WHEN aggr.max_accrual_per_year > 0 AND aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                                             0
+<<<<<<< HEAD
 <<<<<<< HEAD
                                           ELSE
                                             CASE
@@ -659,6 +701,13 @@ AS
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
                                         WHEN aggr.Calculated_Sick_Time
                                              + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+                                        WHEN aggr.Calculated_Sick_Time
+                                             + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year THEN
+=======
+                                        WHEN aggr.max_accrual_per_year > 0 AND (aggr.Calculated_Sick_Time
+                                             + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year) THEN
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                                             /*aggr.max_accrual_per_year*/
                                             IIF(
                                                 aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable ,
@@ -764,17 +813,9 @@ AS
                CASE WHEN (   (   totalWorkedHours + prevHours < rle.Employee_Min_Work_Hours -- min work hours
                                  OR aggr.employeeWorkDays < rle.Employee_Min_Work_Days -- min work Days
                                  OR DATEDIFF(DAY, firstWorkedDate, GETDATE()) < rle.Wait_Period_Days --Wait period
-                             )
-                             AND prevIs_Eligible = 0
-                         )
-                         OR (   ( rle.Is_Carry_On_Rehire = 1 )
-                                AND DATEDIFF(
-                                                DAY ,
-                                                aggr.lastWorkedDate,
-                                                GETDATE()
-                                            ) > rle.Rehired_Days
-                                AND aggr.prevIs_Eligible = 1
-                            ) THEN -- Rehire days
+                             ))
+                        OR ((rle.is_carry_on_rehire = 1)
+                            AND rgp.dg > rle.rehired_days) THEN -- Rehire days
 
                         0
                     ELSE 1
@@ -915,8 +956,13 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
 =======
                Total_Sick_Time_Availble = IIF(calcData.isRehire=0, procData.Total_Sick_Time_Availble+calcData.totalsicktimeavailable,calcData.totalsicktimeavailable) ,
                Total_Sick_Time_Taken = IIF(calcData.isRehire=0, procData.Total_Sick_Time_Taken+calcData.totalsicktimetaken ,calcData.totalsicktimetaken),
+<<<<<<< HEAD
 			   prev_year_sick_time_available = IIF(calcData.isrehire = 0, procData.prev_year_sick_time_available, 0),
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+=======
+			   prev_year_sick_time_available = IIF(calcData.isrehire = 0, procData.prev_year_sick_time_available, 0),
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                Last_Worked_Date = calcData.lastWorkedDate ,
                Last_Paid_Date = calcData.lastPaidDate ,
                Num_Worked_Days = calcData.employeeworkdays ,
@@ -945,6 +991,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                               );
         SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 /*Partial Houors 1**********************************************************************************************************************************/
 UPDATE procData SET procData.Total_Sick_Time_Availble=IIF(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available+procData.partial_hours<=ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year),procData.Total_Sick_Time_Availble+procData.partial_hours,
@@ -1073,6 +1120,44 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)))
                                                                          )*/
                tmp_id = 1 /*,
                procData.partial_hours = 0*/
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+        UPDATE procData
+        SET    Last_Worked_Date = calcData.lastWorkedDate ,
+               Last_Paid_Date = calcData.lastPaidDate ,
+               Last_Run_Date = GETDATE() ,
+               procData.prev_year_sick_time_available = ( procData.prev_year_sick_time_available
+                                                          + calcData.totalsicktimeavailable
+                                                        )
+                                                        - calcData.totalsicktimetaken ,
+                          /*+ ISNULL(
+                                                                             (( calcData.partialHours
+                                                                                * CONVERT(
+                                                                                             DECIMAL(18, 6) ,
+                                                                                             sr.Accrual_Rate
+                                                                                         )
+                                                                              )
+                                                                              / CONVERT(
+                                                                                           DECIMAL(18, 6) ,
+                                                                                           sr.Accrual_Min_Hours
+                                                                                       )
+                                                                             ) ,
+                                                                             0
+                                                                         )*/
+               tmp_id = 1 /*,
+               procData.partial_hours = 0*/
+=======
+      UPDATE procData
+      SET    Last_Worked_Date = calcData.lastworkeddate,
+             Last_Paid_Date = calcData.lastpaiddate,
+             Last_Run_Date = GETDATE(),
+               procData.prev_year_sick_time_available = CASE
+                                                        WHEN calcData.isrehire = 1 THEN
+                                                          IIF (sr.is_balance_carry_over = 1 AND sr.balance_carry_over_cap > 0 AND (calcData.totalsicktimeavailable - calcData.totalsicktimetaken) >= sr.balance_carry_over_cap, sr.balance_carry_over_cap, (calcData.totalsicktimeavailable - calcData.totalsicktimetaken))
+                                                        ELSE
+                                                          IIF (sr.is_balance_carry_over = 1 AND sr.balance_carry_over_cap > 0 AND ((procData.prev_year_sick_time_available + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken) >= sr.balance_carry_over_cap, sr.balance_carry_over_cap, ((procData.prev_year_sick_time_available + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken))
+                                                      END,
+             tmp_id = 1
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
         FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
                JOIN #tmp_final_data calcData ON procData.Employee_Accrual_Id = calcData.employeeaccrualid
                                                 AND calcData.employeeaccrualid IS NOT NULL
@@ -1230,23 +1315,15 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)))
                            GETDATE() ,
                            employeeworkdays ,
                            isEligible ,
-                           CASE WHEN EXISTS (   SELECT 1
-                                                FROM   #tmpyear
-                                                WHERE  iteration = 1
-                                                       AND prev_data = 1
-                                            ) THEN
-                                    ISNULL(prevyearsicktimeavailable, 0)
-                                    + ISNULL(totalsicktimeavailable, 0)
-                                    + ISNULL(
-                                                (( sickRule.partialHours
-                                                   * sr.Accrual_Rate
-                                                 )
-                                                 / sr.Accrual_Min_Hours
-                                                ) ,
-                                                0
-                                            )
-                                ELSE prevyearsicktimeavailable
-                           END AS prevyearsicktimeavailable ,
+                CASE
+                  WHEN EXISTS (SELECT 1
+                               FROM   #tmpyear
+                               WHERE  iteration = 1
+                                      AND prev_data = 1) THEN
+                   IIF (sr.is_balance_carry_over = 1 AND sr.balance_carry_over_cap > 0 AND (sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken) >= sr.balance_carry_over_cap, sr.balance_carry_over_cap, (sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken))
+                  ELSE
+                    prevyearsicktimeavailable
+                END AS prevyearsicktimeavailable,
                            /*CASE WHEN EXISTS (   SELECT 1
                                                 FROM   #tmpyear
                                                 WHERE  iteration = 1

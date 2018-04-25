@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
@@ -6,12 +7,14 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_update_sick_time_hours] @P_Batch_Id BIGINT
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
 SET Ansi_nulls ON;
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+SET Ansi_nulls ON;
+=======
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
 
-Go
-
-SET Quoted_identifier ON;
-
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_update_sick_time_hours] @P_Timecard_Header_Id BIGINT
 =======
@@ -24,6 +27,7 @@ CREATE PROCEDURE [CapsPay].[usp_update_sick_time_hours] @P_Timecard_Header_Id BI
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
 AS
 <<<<<<< HEAD
+<<<<<<< HEAD
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 ||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
@@ -31,6 +35,11 @@ AS
 =======
     SET NOCOUNT ON;
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+    SET Nocount ON;
+=======
+    SET NOCOUNT ON;
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
 
   BEGIN
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
@@ -144,6 +153,7 @@ AS
              AND tch.is_sick_time_processed = 0
              AND tcg.work_start_date = g_sick.work_start_date
              AND tcg.work_end_date = g_sick.work_end_date
+<<<<<<< HEAD
   END; 
 =======
       SET    Tcg.Sick_Time_Hours = tcg.g_hours
@@ -167,3 +177,10 @@ AS
 
 GO 
 >>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
+||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
+  END; 
+=======
+  END;
+
+GO 
+>>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
