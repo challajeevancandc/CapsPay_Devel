@@ -11,12 +11,12 @@ AS
       DECLARE @V_Check_Page BIGINT
       DECLARE @V_Return_Rows BIGINT
       DECLARE @V_Offset BIGINT
-      DECLARE @V_Sql VARCHAR(8000)
+      DECLARE @V_Sql NVARCHAR(4000);
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables      
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking
+      IF OBJECT_ID('tempdb..#tworking1') IS NOT NULL
+        DROP TABLE #tworking1
 
       IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
         DROP TABLE #taccrual
@@ -27,12 +27,12 @@ AS
       IF OBJECT_ID('tempdb..#tAccrual3') IS NOT NULL
         DROP TABLE #taccrual3
 
-      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-        DROP TABLE #tmp_gross_lines
+      IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
+        DROP TABLE #tmp_gross_lines1
 
       ----------------------------------------------------------------------------------------------------
       SELECT *
-      INTO   #tmp_gross_lines
+      INTO   #tmp_gross_lines1
       FROM   (
              --Gross
              SELECT          Tcg.timecard_gross_id,
@@ -193,23 +193,24 @@ AS
                               AND Tch.pay_sheet_id = @P_Pay_Sheet_Id
                               AND ISNULL(Tch.timecard_type_id, 0) != 5) AS A;
 
-      CREATE INDEX Ix_#tmp_gross_lines_batch_id
-        ON #tmp_gross_lines(batch_id)
+      CREATE INDEX Ix_#tmp_gross_lines1_batch_id
+        ON #tmp_gross_lines1(batch_id)
 
-      CREATE INDEX Ix_#tmp_gross_lines_pay_type_id
-        ON #tmp_gross_lines(pay_type_id)
+      CREATE INDEX Ix_#tmp_gross_lines1_pay_type_id
+        ON #tmp_gross_lines1(pay_type_id)
 
-      CREATE INDEX Ix_#tmp_gross_lines_location_id
-        ON #tmp_gross_lines(location_id)
+      CREATE INDEX Ix_#tmp_gross_lines1_location_id
+        ON #tmp_gross_lines1(location_id)
 
-      CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
-        ON #tmp_gross_lines(timecard_header_id)
+      CREATE INDEX Ix_#tmp_gross_lines1_timecard_header_id
+        ON #tmp_gross_lines1(timecard_header_id)
 
-      CREATE INDEX Ix_#tmp_gross_lines_pay_sheet_id
-        ON #tmp_gross_lines(pay_sheet_id)
+      CREATE INDEX Ix_#tmp_gross_lines1_pay_sheet_id
+        ON #tmp_gross_lines1(pay_sheet_id)
 
-      CREATE TABLE #tworking
+      CREATE TABLE #tworking1
         (
+           id                       INT IDENTITY,
            pay_sheet_id             BIGINT,
            timecard_gross_id        BIGINT,
            work_start_date          DATE,
@@ -274,12 +275,12 @@ AS
                    rate,
                    earnings_amount,
                    is_hide_rate
-            FROM   #tworking
+            FROM   #tworking1
 
             RETURN
         END
 
-      INSERT INTO #tworking
+      INSERT INTO #tworking1
                   (pay_sheet_id,
                    timecard_gross_id,
                    work_start_date,
@@ -323,7 +324,7 @@ AS
                  Cl.cost_group_id,
                  Tcg.tk1_val AS Pay_card_gross_tk1_val,
                  Tcg.is_hide_rate
-      FROM       #tmp_gross_lines tcg
+      FROM       #tmp_gross_lines1 tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = Tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_id = Pa_Batch.invoice_id
@@ -356,20 +357,20 @@ AS
                                     AND Tcg.is_taxable = 0)))
 
       IF EXISTS(SELECT 1
-                FROM   #tworking
+                FROM   #tworking1
                 WHERE  client_check_stub_detail = 'dailycc')
-        UPDATE #tworking
+        UPDATE #tworking1
         SET    tk1_name = 'Event',
                tk1_val = Cost_group_detail.description
-        FROM   #tworking
-               INNER JOIN Capspay.Cc_Cost_Code cost_code ON Cost_code.eor_id = #tworking.eor_id
-                                                            AND ISNULL(Cost_code.tk1_val, '') = ISNULL(#tworking.pay_card_gross_tk1_val, '')
+        FROM   #tworking1
+               INNER JOIN Capspay.Cc_Cost_Code cost_code ON Cost_code.eor_id = #tworking1.eor_id
+                                                            AND ISNULL(Cost_code.tk1_val, '') = ISNULL(#tworking1.pay_card_gross_tk1_val, '')
                                                             AND Cost_code.is_deleted = 0
-               INNER JOIN Capspay.Cc_Cost_Group cost_group ON Cost_group.eor_id = #tworking.eor_id
-                                                              AND Cost_group.cost_group_id = #tworking.cost_group_id
+               INNER JOIN Capspay.Cc_Cost_Group cost_group ON Cost_group.eor_id = #tworking1.eor_id
+                                                              AND Cost_group.cost_group_id = #tworking1.cost_group_id
                                                               AND Cost_group.acct_type = Cost_code.acct_type
                                                               AND Cost_group.is_deleted = 0
-               INNER JOIN Capspay.Cc_Cat_Type cat_type ON Cat_type.eor_id = #tworking.eor_id
+               INNER JOIN Capspay.Cc_Cat_Type cat_type ON Cat_type.eor_id = #tworking1.eor_id
                                                           AND Cat_type.is_deleted = 0
                INNER JOIN Capspay.Cc_Cost_Group_Detail cost_group_detail ON Cost_group_detail.cost_group_id = Cost_group.cost_group_id
                                                                             AND Cost_group_detail.cost_code_id = Cost_code.cost_code_id
@@ -420,11 +421,11 @@ AS
                              AND Sickrule.is_show_on_check_stub = 1
                              AND Stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
-                                                      FROM   #tworking)
+                                                      FROM   #tworking1)
                              AND Stapd.work_state = 'WA'
                              AND (Stapd.city IN (SELECT DISTINCT
                                                         city
-                                                 FROM   #tworking)
+                                                 FROM   #tworking1)
                                    OR Stapd.city = '')
                              AND Stapd.city = 'SEATTLE'
                   GROUP      BY
@@ -463,13 +464,13 @@ AS
       IF EXISTS(SELECT 1
                 FROM   #taccrual)
         BEGIN
-            INSERT INTO #tworking
+            INSERT INTO #tworking1
                         (is_accrual)
             SELECT 1
             UNION ALL
             SELECT 1;
 
-            INSERT INTO #tworking
+            INSERT INTO #tworking1
                         (is_accrual,
                          pay_date)
             SELECT 1,
@@ -478,7 +479,7 @@ AS
             WHERE  pay_sheet_id = @P_Pay_Sheet_Id
         END
 
-      INSERT INTO #tworking
+      INSERT INTO #tworking1
                   (is_accrual,
                    work_state1,
                    city1,
@@ -506,6 +507,30 @@ AS
                            END
       SET @V_Offset = (@V_Check_Page - 1) * @V_Return_Rows;
 
+      CREATE TABLE #tresults
+        (
+           id                   INT IDENTITY,
+           work_start_date      DATE,
+           work_end_date        DATE,
+           union_number         VARCHAR(50),
+           work_state           VARCHAR(20),
+           earnings_description VARCHAR(128),
+           tk1_name             VARCHAR(50),
+           tk1_val              VARCHAR(250),
+           units                DECIMAL(18, 2),
+           pen_units            DECIMAL(18, 2),
+           rate                 DECIMAL(20, 6),
+           earnings_amount      DECIMAL(20, 6),
+           is_hide_rate         SMALLINT,
+           is_accrual           TINYINT DEFAULT '0',
+           pay_date             DATE,
+           work_state1          VARCHAR(50),
+           city1                VARCHAR(100),
+           hours1               DECIMAL(8, 2),
+           accrued_hours        DECIMAL(8, 2)
+        );
+
+      INSERT INTO #tresults
       SELECT work_start_date,
              work_end_date,
              union_number,
@@ -524,15 +549,18 @@ AS
              city1,
              hours1,
              accrued_hours
-      FROM   #tworking
+      FROM   #tworking1
       WHERE  is_accrual = 0
               OR (is_accrual = 1
                   AND (pay_date IS NOT NULL
-                        OR work_state1 IS NOT NULL)) --AND work_state1='WA' and city1='SEATTLE'
+                        OR work_state1 IS NOT NULL))
       ORDER  BY
         is_accrual,
         work_start_date,
         timecard_gross_id
-     OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
-  END
+	 OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
+      SET @V_Sql = 'Select * From #tresults'
 
+      EXEC sp_executesql
+        @Statement = @V_Sql;
+  END 
