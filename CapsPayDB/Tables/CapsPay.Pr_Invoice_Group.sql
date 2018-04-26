@@ -45,6 +45,39 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [ACH_Debit_Date] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__ACH_D__2D176D7A] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE TRIGGER [CapsPay].[trgPr_Invoice_Group_Is_ACH_Debit] ON [CapsPay].[Pr_Invoice_Group]
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+	IF UPDATE(Is_Checks_Printed) OR UPDATE(Is_DD_Created)
+	BEGIN
+		UPDATE CapsPay.Pr_Invoice_Group
+			SET Is_ACH_Debit = 1,
+				ACH_Debit_Date = GETDATE()
+		FROM inserted
+		JOIN capspay.pr_invoice_group ig
+			ON inserted.invoice_group_id = ig.invoice_group_id
+			AND ig.is_deleted = 0
+			AND inserted.is_deleted = 0
+			AND inserted.Is_ACH_Debit = 0
+			AND (inserted.Is_Checks_Printed = 1 OR inserted.Is_Dd_Created = 1)
+		JOIN capspay.cl_client cli
+		ON inserted.client_id = cli.client_id
+		AND inserted.is_deleted = 0
+		AND cli.is_deleted = 0
+		JOIN capspay.cl_project proj
+		ON cli.client_id = proj.client_id
+		AND proj.is_deleted = 0
+		AND COALESCE(CASE WHEN LEN(RTRIM(LTRIM(proj.Credit_Terms)))=0 THEN NULL ELSE proj.Credit_terms END, cli.credit_terms) = 'COD ACH'
+	END
+END
+
+GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] ADD CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED  ([Invoice_Group_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Is_Finalized_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Client_Id], [Is_Finalized], [Is_Deleted]) INCLUDE ([Eor_Id], [Is_Executive_Pay], [Pay_Date], [Project_Id]) ON [PRIMARY]
