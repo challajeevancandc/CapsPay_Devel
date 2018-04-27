@@ -148,9 +148,9 @@
 	<field name="rec_studio" class="java.lang.String"/>
 	<field name="work_state" class="java.lang.String"/>
 	<field name="residence_state" class="java.lang.String"/>
-	<field name="fed_allowance" class="java.lang.Integer"/>
+	<field name="fed_allowance" class="java.lang.String"/>
 	<field name="fed_additional_wh" class="java.math.BigDecimal"/>
-	<field name="state_allowance" class="java.lang.Integer"/>
+	<field name="state_allowance" class="java.lang.String"/>
 	<field name="state_additional_wh" class="java.math.BigDecimal"/>
 	<field name="pay_frequency" class="java.lang.String"/>
 	<field name="recording_city" class="java.lang.String"/>
