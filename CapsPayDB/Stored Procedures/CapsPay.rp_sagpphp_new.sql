@@ -1,28 +1,29 @@
 SET ANSI_NULLS ON
+
 GO
 
 SET QUOTED_IDENTIFIER ON
+
 GO
 
-
 CREATE PROCEDURE [CapsPay].[rp_sagpphp_new] @P_Office_Id              TINYINT,
-                                           @P_Client_Id              VARCHAR(MAX),
-                                           @P_Union_Local_Id         VARCHAR(MAX),
-                                           @P_Contract_Id            VARCHAR(MAX),
-                                           @P_Project_Id             VARCHAR(MAX),
-                                           @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
-                                           @P_Invoice_From           BIGINT,
-                                           @P_Invoice_To             BIGINT,
-                                           @P_Batch_From             BIGINT,
-                                           @P_Batch_To               BIGINT,
-                                           @P_Invoicedate_From       DATE,
-                                           @P_Invoicedate_To         DATE,
-                                           @P_Checkdate_From         DATE,
-                                           @P_Checkdate_To           DATE,
-                                           @P_Period_End_Date        DATE,
-                                           @P_Rptfmt                 VARCHAR(50),
-                                           @P_User_Id                BIGINT,
-                                           @P_Eor_Id                 TINYINT
+                                            @P_Client_Id              VARCHAR(MAX),
+                                            @P_Union_Local_Id         VARCHAR(MAX),
+                                            @P_Contract_Id            VARCHAR(MAX),
+                                            @P_Project_Id             VARCHAR(MAX),
+                                            @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
+                                            @P_Invoice_From           BIGINT,
+                                            @P_Invoice_To             BIGINT,
+                                            @P_Batch_From             BIGINT,
+                                            @P_Batch_To               BIGINT,
+                                            @P_Invoicedate_From       DATE,
+                                            @P_Invoicedate_To         DATE,
+                                            @P_Checkdate_From         DATE,
+                                            @P_Checkdate_To           DATE,
+                                            @P_Period_End_Date        VARCHAR(10),
+                                            @P_Rptfmt                 VARCHAR(50),
+                                            @P_User_Id                BIGINT,
+                                            @P_Eor_Id                 TINYINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -35,6 +36,11 @@ AS
       DECLARE @Totalnumberpayments BIGINT;
       DECLARE @Grosssubject DECIMAL(18, 2);
       DECLARE @Grossamountpaid DECIMAL(18, 2);
+      DECLARE @V_VarDate VARCHAR(10);
+
+      SET @V_VarDate = SUBSTRING(@P_Period_End_Date, 0, 3) + '-'
+                       + SUBSTRING(@P_Period_End_Date, 3, 2) + '-'
+                       + SUBSTRING(@P_Period_End_Date, 5, 4);
 
       IF @P_Invoice_To IS NULL
         SET @P_Invoice_To = @P_Invoice_From
@@ -418,7 +424,7 @@ AS
                        OR cont.contract_name LIKE '%AFTRA%'
                        OR un.union_id LIKE '%SAG%'
                        OR un.description LIKE '%SAG%'
-				   OR cont.contract_name LIKE '%AFTRA%'
+                       OR cont.contract_name LIKE '%AFTRA%'
                        OR un.union_id LIKE '%AFTRA%'
                        OR un.description LIKE '%AFTRA%')
 
@@ -477,8 +483,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_sag_pphp') IS NOT NULL
         DROP TABLE #tmp_sag_pphp
-  END; 
+  END;
 
-GO
-
-
+GO 
