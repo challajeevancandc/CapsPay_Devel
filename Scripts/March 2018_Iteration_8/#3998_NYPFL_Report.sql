@@ -100,3 +100,11 @@ INSERT INTO CapsPay.Rp_Report_Param (   Report_Id ,
 SELECT @reportid,Param_Id,ROW_NUMBER()OVER(ORDER BY Param_Id) AS rownum,NULL,NULL,NULL,NULL,0,NULL,0,0,GETDATE(),10347
 FROM CapsPay.Rp_Param
 WHERE (Param_Id IN (1,9,51) OR Param_Name LIKE '%pOptOutEmployeesOnly%')
+
+
+UPDATE rppar SET rppar.Default_Sql='SELECT ''false'' AS paramDefaultValue'
+FROM CapsPay.Rp_Param par
+JOIN CapsPay.Rp_Report_Param rppar ON rppar.Param_Id = par.Param_Id AND rppar.Is_Deleted=0
+JOIN CapsPay.Rp_Report rpt ON rpt.Report_Id = rppar.Report_Id AND rpt.Is_Deleted=0
+WHERE rpt.Report_Name='New York Paid Family Leave Eligibility Report'
+AND par.Param_Name='pOptOutEmployeesOnly'
