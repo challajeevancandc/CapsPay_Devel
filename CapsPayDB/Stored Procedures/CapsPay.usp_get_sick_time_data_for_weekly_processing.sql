@@ -7,8 +7,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                          @P_Rerun_Start_Date  VARCHAR(100),
-                                                                          @P_Rerun_End_Date    VARCHAR(100)
+                                                                         @P_Rerun_Start_Date  VARCHAR(100),
+                                                                         @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
 
@@ -618,6 +618,7 @@ AS
                eor_employee_id) AS mr ON mr.eor_employee_id = t.eor_employee_id
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
+             AND t.rehired_days > 0
              AND t.is_worked_hours = 1;
 
       UPDATE T
