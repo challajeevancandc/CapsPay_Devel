@@ -312,7 +312,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						fieldLabel : 'Alternate ID',
 						maxWidth : 210,
 						maxLength : 10,
-						minLength : 10,
 						vtype : 'alphanum',
 						reference : 'txtAlternateID',
 						name : 'alternateEmployeeID',
