@@ -6,7 +6,7 @@ SET ANSI_NULLS ON
 
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                         @P_Rerun_Start_Date  VARCHAR(100),
                                                         @P_Rerun_End_Date    VARCHAR(100)
 AS
@@ -438,7 +438,7 @@ AS
       SET    Total_Worked_Hours = IIF(calcData.isrehire = 1, calcData.totalworkedhours, procData.total_worked_hours
                                                                                         + calcData.totalworkedhours),
              Total_Sick_Time_Availble = IIF(calcData.isrehire = 0, IIF((procData.total_sick_time_availble
-                                                                   + calcData.totalsicktimeavailable)> calcData.Max_Accrual_Per_Year,calcData.Max_Accrual_Per_Year,procData.total_sick_time_availble
+                                                                   + calcData.totalsicktimeavailable)> calcData.Max_Accrual_Per_Year AND calcData.Max_Accrual_Per_Year>0,calcData.Max_Accrual_Per_Year,procData.total_sick_time_availble
                                                                    + calcData.totalsicktimeavailable), calcData.totalsicktimeavailable),
              Total_Sick_Time_Taken = IIF(calcData.isrehire = 0, procData.total_sick_time_taken
                                                                 + calcData.totalsicktimetaken, calcData.totalsicktimetaken),
