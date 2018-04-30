@@ -91,7 +91,6 @@ AS
       EXEC sp_executesql
         @Sql;
 
-      /*Read union*/
       CREATE TABLE #tmp_union_id
         (
            union_local_id VARCHAR(20)
@@ -103,6 +102,39 @@ AS
 
       EXEC sp_executesql
         @Sql;
+
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_contract_id
+        (
+           contract_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_contract_id Select '
+               + REPLACE(@P_Contract_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
 
       SELECT     NULL AS contributionReport,-- Contribution_Report,
                  --NULL AS Hash_Totals,/*Tag*/
@@ -303,17 +335,20 @@ AS
       INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = uncont.contract_id
                                              AND cont.is_deleted = 0
                                              AND (@P_Contract_Id IS NULL
-                                                   OR (cont.contract_id IN (@P_Contract_Id)))
+                                                   OR (cont.contract_id IN (SELECT *
+                                                                            FROM   #tmp_contract_id)))
       INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = uncont.union_local_id
                                               AND un.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                             AND proj.is_deleted = 0
                                             AND (@P_Project_Id IS NULL
-                                                  OR (proj.project_id IN (@P_Project_Id)))
+                                                  OR (proj.project_id IN (SELECT *
+                                                                          FROM   #tmp_project_id)))
       INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                          AND cl.is_deleted = 0
                                          AND (@P_Client_Id IS NULL
-                                               OR (cl.client_id IN (@P_Client_Id)))
+                                               OR (cl.client_id IN (SELECT *
+                                                                    FROM   #tmp_client_id)))
       LEFT JOIN  Capspay.Cl_Client_Benefit_Grp cbg ON cbg.client_id = cl.client_id
                                                       AND cbg.is_deleted = 0
       LEFT JOIN  Capspay.Cc_Benefit_Group bg ON bg.benefit_group_id = cbg.benefit_group_id
@@ -325,9 +360,9 @@ AS
       LEFT JOIN  Capspay.Hg_Union_Contract_Benefit_Group unContBenefit ON unCont.union_contract_id = unContBenefit.union_contract_id
                                                                           AND unContBenefit.is_deleted = 0
                                                                           AND unContBenefit.benefit_group_id = (SELECT TOP ( 1 ) benefit_group_id
-                                                                                                                FROM   Capspay.Cc_Benefit_Group
-                                                                                                                WHERE  benefit_group = 'SAGPPHP'
-                                                                                                                       AND is_deleted = 0)
+                                                                                                                 FROM   Capspay.Cc_Benefit_Group
+                                                                                                                 WHERE  benefit_group = 'SAGPPHP'
+                                                                                                                            AND is_deleted = 0)
       INNER JOIN Capspay.Ax_Office ofc ON ofc.office_id = ig.office_id
                                           AND ofc.is_deleted = 0
       WHERE      ig.is_deleted = 0
@@ -335,14 +370,17 @@ AS
                  AND (@P_Office_Id IS NULL
                        OR ofc.office_id = @P_Office_Id)
                  AND (@P_Client_Id IS NULL
-                       OR (cl.client_id IN (@P_Client_Id)))
+                       OR (cl.client_id IN (SELECT *
+                                            FROM   #tmp_client_id)))
                  AND (@P_Contract_Id IS NULL
-                       OR (cont.contract_id IN (@P_Contract_Id)))
+                       OR (cont.contract_id IN (SELECT *
+                                                FROM   #tmp_contract_id)))
                  AND (@P_Union_Local_Id IS NULL
                        OR (un.union_id IN (SELECT *
                                            FROM   #tmp_union_id)))
                  AND (@P_Project_Id IS NULL
-                       OR (proj.project_id IN (@P_Project_Id)))
+                       OR (proj.project_id IN (SELECT *
+                                               FROM   #tmp_project_id)))
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
                        OR (proj.job_number IN (SELECT *
                                                FROM   #tmp_client_prod_job_num_id)))
@@ -389,21 +427,25 @@ AS
       INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = uncont.contract_id
                                              AND cont.is_deleted = 0
                                              AND (@P_Contract_Id IS NULL
-                                                   OR (cont.contract_id IN (@P_Contract_Id)))
+                                                   OR (cont.contract_id IN (SELECT *
+                                                                            FROM   #tmp_contract_id)))
       INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = uncont.union_local_id
                                               AND un.is_deleted = 0
       WHERE      tcg.is_deleted = 0
                  AND (@P_Office_Id IS NULL
                        OR ig.office_id = @P_Office_Id)
                  AND (@P_Client_Id IS NULL
-                       OR (ig.client_id IN (@P_Client_Id)))
+                       OR (ig.client_id IN (SELECT *
+                                            FROM   #tmp_client_id)))
                  AND (@P_Contract_Id IS NULL
-                       OR (cont.contract_id IN (@P_Contract_Id)))
+                       OR (cont.contract_id IN (SELECT *
+                                                FROM   #tmp_contract_id)))
                  AND (@P_Union_Local_Id IS NULL
                        OR (un.union_id IN (SELECT *
                                            FROM   #tmp_union_id)))
                  AND (@P_Project_Id IS NULL
-                       OR (proj.project_id IN (@P_Project_Id)))
+                       OR (proj.project_id IN (SELECT *
+                                               FROM   #tmp_project_id)))
                  AND (@P_Client_Prod_Job_Num_Id IS NULL
                        OR (proj.job_number IN (SELECT *
                                                FROM   #tmp_client_prod_job_num_id)))
