@@ -481,6 +481,7 @@ AS
                eor_employee_id) AS mr ON mr.eor_employee_id = t.eor_employee_id
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
+			 AND t.rehired_days > 0
              AND t.is_worked_hours = 1;
 
       UPDATE T
