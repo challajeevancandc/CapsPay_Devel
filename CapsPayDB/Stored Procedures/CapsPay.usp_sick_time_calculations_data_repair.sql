@@ -335,7 +335,7 @@ AS
                CONVERT(
                           DECIMAL(18, 6) ,
                           CASE WHEN ( rle.is_carry_on_rehire = 1
-                                      ANDDATEDIFF(
+                                      AND DATEDIFF(
                                                      DAY ,
                                                      aggr.prevworkeddate,
                                                      ISNULL(
@@ -433,7 +433,7 @@ AS
                CONVERT(
                           DECIMAL(18, 6) ,
                           CASE WHEN ( rle.Is_Carry_On_Rehire = 1
-                                      ANDDATEDIFF(
+                                      AND DATEDIFF(
                                                      DAY ,
                                                      aggr.prevWorkedDate,
                                                      ISNULL(
@@ -450,7 +450,7 @@ AS
                CONVERT(
                           DECIMAL(18, 6) ,
                           CASE WHEN ( rle.Is_Carry_On_Rehire = 1
-                                      ANDDATEDIFF(
+                                      AND DATEDIFF(
                                                      DAY ,
                                                      aggr.prevWorkedDate,
                                                      ISNULL(
