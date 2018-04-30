@@ -4299,16 +4299,16 @@ AS
             UPDATE #tworking
             SET    dont_print = IIF((earnings_rows <= @V_Earnings_Rows_Per_Page
                                      AND deduction_rows <= @V_Deduction_Rows_Per_Page), 1, NULL)
-            WHERE  void_status = 1
-                    OR payment_type = 'D'
+            WHERE  (void_status = 1
+                    OR (payment_type = 'D'
                        AND payment_number != (SELECT TOP 1 MIN(tc.payment_number)
                                               FROM   #tworkingclone4 tc
                                               WHERE  pay_sheet_id = tc.pay_sheet_id
                                                      AND tc.void_status <> '1'
                                                      AND tc.payment_type = 'D'
-                                              --AND tc.split_payments_flag!=1
+                                              AND tc.split_payments_flag!=1
                                               GROUP  BY
-                                               tc.pay_sheet_id);
+                                               tc.pay_sheet_id)));
         END;
       ELSE
         BEGIN
