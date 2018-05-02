@@ -93,12 +93,14 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('oneDaySagVoucherForm').reset();
 		me.lookupReference('textIdReference').setValue(null);
 		me.lookupReference('totalsGrid').getStore().removeAll();
+		me.lookupReference('txtSSN').focus();
 	},
 	
 	onRetainTimesForNextTimecardBtnClick : function() {
 		var me = this;
 		me.lookupReference('employeeDetailPanel').show();
 		me.lookupReference('oneDaySagVoucherForm').disable();
+		me.lookupReference('oneDaySagVoucherForm').reset();
 		me.timecardHeaderId = null;
 		me.lookupReference('employeeInformationForm').reset();
 		me.lookupReference('totalsGrid').getStore().removeAll();
@@ -106,6 +108,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('textIdReference').setValue(null);
 		me.lookupReference('txtEstimatedGross').setValue(0);
 		me.requestType = "CopyTimesNewEmployee";
+		me.lookupReference('txtSSN').focus();
 	},
 	
 	onDuplicateEmployeeToFollowingdayBtnClick : function(btn) {
@@ -423,7 +426,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				Ext.MessageBox.hide();
 				if (eorEmployeeCheckSearchStore.getCount() == 0) {
 					eorEmployeeSearchWindow.destroy();
-					Helper.showMessage('No Employee', 'No Employee with this SSN ' + ssn + '.', null, Ext.MessageBox.ERROR);
+					Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
 					me.lookupReference('txtSSN').focus();
 				} else if (eorEmployeeCheckSearchStore.getCount() == 1) {
 					var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
