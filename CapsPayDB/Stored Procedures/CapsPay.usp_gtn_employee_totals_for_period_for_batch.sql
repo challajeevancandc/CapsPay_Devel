@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period_for_batch] @P_Batch_Id           BIGINT,
@@ -43,6 +46,7 @@ AS
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
                   INNER JOIN CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                         AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                          AND tcg.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
                                                                   AND cont.is_deleted = 0
@@ -133,7 +137,6 @@ AS
                                                                                          AND other_pay_def.is_deleted = 0
                   WHERE      tch.timecard_header_id = @P_Timecard_Header_Id
                              AND tch.is_deleted = 0) AS tmp_tcg
-
 
           SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
@@ -1115,4 +1118,4 @@ AS
       END Catch
   END
 
-GO
+GO 

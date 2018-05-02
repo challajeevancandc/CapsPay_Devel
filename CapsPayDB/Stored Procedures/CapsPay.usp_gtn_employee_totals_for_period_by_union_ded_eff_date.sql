@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period_by_union_ded_eff_date] @P_Invoice_Group_Id   BIGINT,
@@ -51,6 +54,7 @@ AS
                   INNER JOIN CapsPay.Tc_Timecard_Day tcd ( NOLOCK ) ON tch.timecard_header_id = tcd.timecard_header_id
                                                                        AND tcd.is_deleted = 0
                   INNER JOIN CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                         AND tcg.timecard_day_id = tcd.timecard_day_id
                                                                          AND tcg.is_deleted = 0
                   INNER JOIN Capspay.Hg_Contract cont (Nolock) ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
                                                                   AND cont.is_deleted = 0
@@ -1206,4 +1210,4 @@ AS
       END CATCH
   END
 
-GO
+GO 
