@@ -102,11 +102,10 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 	}
 	
 	@Override
-	public int checkDDGeneratedOrNot(String checkNumbers, String psPaymentIds) {
+	public int checkDDGeneratedOrNot(String checkNumbers) {
 		logger.info("DirectDepositAutomationDaoImpl -> checkDDGeneratedOrNot");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("checkNumbers", checkNumbers);
-		params.put("psPaymentIds", psPaymentIds);
 		return sessionTemplate.selectOne("directDepositAutomationSqlMap.checkDDGeneratedOrNot", params);
 	}
 }
