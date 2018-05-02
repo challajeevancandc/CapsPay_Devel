@@ -323,8 +323,9 @@ AS
       LEFT JOIN  CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
                                                             AND sickRule.city = COALESCE(map.city, '')
-      WHERE      pt.is_sicktime_accrual = 1
-                 AND cpl.is_sick_time_accrual = 1
+      JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cpl.Client_Id AND cl.Is_Deleted=0
+	  WHERE      pt.is_sicktime_accrual = 1
+                 AND cl.is_sick_time_accrual = 1
                  AND tch.timecard_type_id != 5
                  AND YEAR(tcg.work_start_date) = (SELECT CASE
                                                            WHEN iteration = 1
@@ -409,9 +410,10 @@ AS
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
                                                             AND sickRule.city = COALESCE(map.city, '')
+      JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cpl.Client_Id AND cl.Is_Deleted=0
       WHERE      tch.timecard_type_id = 5
                  AND pt.is_sicktime_accrual = 1
-                 AND cpl.is_sick_time_accrual = 1
+                 AND cl.is_sick_time_accrual = 1
                  AND YEAR(tcg.work_start_date) = (SELECT CASE
                                                            WHEN iteration = 1
                                                                 AND prev_data = 1 THEN
@@ -518,8 +520,9 @@ AS
       INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
                                                             AND sickRule.is_deleted = 0
                                                             AND sickRule.city = COALESCE(map.city, '')
+      JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cpl.Client_Id AND cl.Is_Deleted=0
       WHERE      pt.pay_type IN ('SICK', '91', '432', '328', '004')
-                 AND cpl.is_sick_time_accrual = 1
+                 AND cl.is_sick_time_accrual = 1
                  AND YEAR(tcg.work_start_date) = (SELECT CASE
                                                            WHEN iteration = 1
                                                                 AND prev_data = 1 THEN
