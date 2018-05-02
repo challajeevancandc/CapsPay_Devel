@@ -18,6 +18,13 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIController', {
 		clientCoiListStore.load();
 	},
 	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('clientCOIGrid').getStore().clearFilter();
+		me.resetFormFields(me.lookupReference('clientCOIForm'));
+		me.populateClientCoiList();
+	},
+	
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('clientCOIForm');

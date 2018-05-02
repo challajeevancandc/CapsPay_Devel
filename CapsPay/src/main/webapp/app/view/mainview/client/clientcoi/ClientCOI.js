@@ -42,25 +42,25 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOI', {
 		}, {
 			text : 'Policy Holder/Broker',
 			flex : 1,
-			maxWidth : 200,
+			minWidth : 200,
 			dataIndex : 'policyHolderBroker',
 			filterField : true
 		}, {
 			text : 'GL Expiration Date',
 			flex : 1,
-			maxWidth : 200,
+			minWidth : 200,
 			dataIndex : 'glExpirationDate',
 			filterField : true
 		}, {
 			text : 'Auto Expiration Date',
 			flex : 1,
-			maxWidth : 200,
+			minWidth : 200,
 			dataIndex : 'autoExpirationDate',
 			filterField : true
 		}, {
 			text : 'Umbrella Expiration Date',
 			flex : 1,
-			maxWidth : 200,
+			minWidth : 200,
 			dataIndex : 'umbrellaExpirationDate',
 			filterField : true
 		}],
