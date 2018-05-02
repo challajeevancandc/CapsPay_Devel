@@ -116,13 +116,16 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 		
 		if (directDepositData != null) {
 			String checkNumbers = "";
+			String psPaymentIds = "";
 			for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
 				if (checkNumbers.length() > 0) {
 					checkNumbers += ",";
+					psPaymentIds += ",";
 				}
 				checkNumbers += directDepositAutomationDto.getCheckNumber().toString();
+				psPaymentIds += directDepositAutomationDto.getPsPaymentId().toString();
 			}
-			int isDDGenerated = directDepositAutomationDao.checkDDGeneratedOrNot(checkNumbers);
+			int isDDGenerated = directDepositAutomationDao.checkDDGeneratedOrNot(checkNumbers, psPaymentIds);
 			if (isDDGenerated == 1) {
 				directDepositAutomation.setErrorMessage("DD is already being generated for some Check Numbers.");
 				return directDepositAutomation;
