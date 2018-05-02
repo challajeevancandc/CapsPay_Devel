@@ -46,6 +46,15 @@ public class ClientCoiServiceImpl extends ConcurrencyControllServiceUtility impl
 				clientCoi = getEntityById(ClientCoi.class, clientCoiDto.getClientCoiId());
 				checkConcurrencyControl(clientCoi.getUpdateCount(), clientCoiDto.getUpdateCount());
 			}
+			if (clientCoiDto.getGlExpirationDate().isEmpty()) {
+				clientCoiDto.setGlExpirationDate(null);
+			}
+			if (clientCoiDto.getAutoExpirationDate().isEmpty()) {
+				clientCoiDto.setAutoExpirationDate(null);
+			}
+			if (clientCoiDto.getUmbrellaExpirationDate().isEmpty()) {
+				clientCoiDto.setUmbrellaExpirationDate(null);
+			}
 			BeanUtils.copyProperties(clientCoiDto, clientCoi);
 			if (clientCoi.getClientCoiId() == null || clientCoi.getClientCoiId() < 1) {
 				clientCoi.setClientCoiId(null);
