@@ -409,7 +409,7 @@ AS
                                                               rle.max_accrual_per_year
                                                           )
                                                     - ( aggr.prevyearsicktimeavailable
-                                                        + sprocess.Total_Sick_Time_Availble
+                                                        + ISNULL(sprocess.Total_Sick_Time_Availble,0)
                                                       )),
                                                 0)
                                         ELSE aggr.calculated_sick_time

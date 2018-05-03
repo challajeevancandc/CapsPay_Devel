@@ -341,7 +341,7 @@ AS
                                                 maxreachedemp.max_accrual_per_year,
                                                 rle.max_accrual_per_year),
                                                 ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) -
-                                                (aggr.prevyearsicktimeavailable+sprocess.Total_Sick_Time_Availble)), 0)
+                                                (aggr.prevyearsicktimeavailable+ISNULL(sprocess.Total_Sick_Time_Availble,0))), 0)
                                               ELSE
                                                 aggr.calculated_sick_time
                                             END
