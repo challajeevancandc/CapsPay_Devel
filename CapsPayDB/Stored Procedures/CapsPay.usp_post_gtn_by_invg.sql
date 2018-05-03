@@ -30,6 +30,16 @@ AS
       DECLARE @V_Show_Id_Xxxxx INT= 0;
       DECLARE @V_Batch_Type VARCHAR(20)= 'CREW';
       DECLARE @V_Corp_Has_401k INT = 0;
+      DECLARE @V_Reissue_Batch BIT = 0;
+
+      SELECT TOP 1 @V_Reissue_Batch = 1
+      FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+      JOIN   CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.invoice_group_id = ig.invoice_group_id
+                                                     AND inv.is_deleted = 0
+      JOIN   CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.invoice_id = inv.invoice_id
+                                                  AND pb.is_deleted = 0
+      WHERE  ig.invoice_group_id = @P_Invoice_Group_Id
+             AND pb.batch_type = 'Reissue-Checks'
 
       IF @P_IsAdjust_Taxes_Billing IS NULL
         SET @P_IsAdjust_Taxes_Billing = 0;
@@ -576,7 +586,8 @@ AS
                 LEFT JOIN  #tmp_employee_wc_billed t2 ON T2.eor_employee_id = T1.eor_employee_id
                                                          AND T2.work_state = T1.work_state
                 WHERE      Emp.is_deleted = 0
-                           AND T2.work_state IS NULL;
+                           AND T2.work_state IS NULL
+                           AND @V_Reissue_Batch = 0;
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 
