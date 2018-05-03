@@ -62,7 +62,7 @@ IF NOT EXISTS(SELECT *
                     'Benefit Group Id',-- Param_Prompt - varchar(255)
                     'GENERICTEXT',-- Param_Type - varchar(100)
                     'java.lang.String',-- Param_Java_Type - varchar(100)
-                    'Benefit_Group_Id',-- Filter - varchar(255)
+                    NULL,-- Filter - varchar(255)
                     NULL,-- Source_Sql - varchar(4000)
                     NULL,-- Source_Table - varchar(50)
                     NULL,-- Source_Display_Value - varchar(50)
