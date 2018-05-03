@@ -79,7 +79,7 @@ FROM   CapsPay.Tc_Timecard_Gross tcg
 WHERE  tcg.is_deleted = 0
 
 UPDATE tch
-SET    is_sicktime_accrual = 1
+SET    tch.Is_Sick_Time_Accrual = 1
 FROM   CapsPay.Tc_Timecard_Header tch
        JOIN (SELECT DISTINCT
                     timecard_header_id
@@ -159,9 +159,7 @@ GO
 DECLARE @V_Last_Run_Date VARCHAR(100)
 
 SET @V_Last_Run_Date = (SELECT MAX(last_run_date)
-                        FROM   CapsPay.Sick_Time_Accrual_Processed_Data
-                        ORDER  BY
-                         employee_accrual_id DESC)
+                        FROM   CapsPay.Sick_Time_Accrual_Processed_Data)
 
 DECLARE @V_Ssn_List VARCHAR(MAX);
 
