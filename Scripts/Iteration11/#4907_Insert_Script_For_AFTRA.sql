@@ -37,7 +37,7 @@ IF NOT EXISTS(SELECT *
 
 IF NOT EXISTS(SELECT *
               FROM   CapsPay.Rp_Param
-              WHERE  param_name = 'pBenefitGroupId'
+              WHERE  param_name = 'pBenefitGroup'
                      AND is_deleted = 0)
   BEGIN
       INSERT INTO CapsPay.Rp_Param
@@ -58,7 +58,7 @@ IF NOT EXISTS(SELECT *
                    update_count,
                    updated_on,
                    updated_by)
-      VALUES      ( 'pBenefitGroupId',-- Param_Name - varchar(50)
+      VALUES      ( 'pBenefitGroup',-- Param_Name - varchar(50)
                     'Benefit Group Id',-- Param_Prompt - varchar(255)
                     'GENERICTEXT',-- Param_Type - varchar(100)
                     'java.lang.String',-- Param_Java_Type - varchar(100)
@@ -136,7 +136,7 @@ IF NOT EXISTS(SELECT *
                    updated_by)
       VALUES      ( 698,-- Report_Id - int
                     100,-- Param_Id - smallint
-                    13,-- Display_Order - smallint
+                    22,-- Display_Order - smallint
                     NULL,-- Param_Code - varchar(255)
                     NULL,-- Param_Prompt - varchar(255)
                     NULL,-- Source_Sql - varchar(4000)

@@ -1,33 +1,33 @@
 CREATE PROCEDURE [CapsPay].[rp_sagpphp] @Poffice                  TINYINT,
-                                       @P_Client_Id              VARCHAR(Max),
-                                       @P_Union_Local_Id         VARCHAR(Max),
-                                       @P_Contract_Id            VARCHAR(Max),
-                                       @P_Project_Id             VARCHAR(Max),
-                                       @P_Client_Prod_Job_Num_Id VARCHAR(Max),
-                                       @P_Invoice_From           BIGINT,
-                                       @P_Invoice_To             BIGINT,
-                                       @P_Batch_From             BIGINT,
-                                       @P_Batch_To               BIGINT,
-                                       @P_Invoicedate_From       DATE,
-                                       @P_Invoicedate_To         DATE,
-                                       @P_Checkdate_From         DATE,
-                                       @P_Checkdate_To           DATE,
-                                       @P_Period_End_Date        DATE,
-                                       @P_Rptfmt                 VARCHAR(50),
-                                       @P_User_Id                BIGINT,
-                                       @P_Eor_Id                 TINYINT
+                                        @P_Client_Id              VARCHAR(MAX),
+                                        @P_Union_Local_Id         VARCHAR(MAX),
+                                        @P_Contract_Id            VARCHAR(MAX),
+                                        @P_Project_Id             VARCHAR(MAX),
+                                        @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
+                                        @P_Invoice_From           BIGINT,
+                                        @P_Invoice_To             BIGINT,
+                                        @P_Batch_From             BIGINT,
+                                        @P_Batch_To               BIGINT,
+                                        @P_Invoicedate_From       DATE,
+                                        @P_Invoicedate_To         DATE,
+                                        @P_Checkdate_From         DATE,
+                                        @P_Checkdate_To           DATE,
+                                        @P_Period_End_Date        DATE,
+                                        @P_Benefit_Group          VARCHAR(100),
+                                        @P_Rptfmt                 VARCHAR(50),
+                                        @P_User_Id                BIGINT,
+                                        @P_Eor_Id                 TINYINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       -- Development
       DECLARE @V_Field_Delimiter VARCHAR(8000)
       DECLARE @V_Benefit_Group_Id VARCHAR(8000)
-      DECLARE @V_Benefit_Group VARCHAR(8000)
-      DECLARE @Sql NVARCHAR(Max);
+      DECLARE @Sql NVARCHAR(MAX);
 
-      IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
+      IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
         BEGIN
             SET @Poffice = NULL
             SET @P_Client_Id = NULL
@@ -61,11 +61,10 @@ AS
         SET @P_Period_End_Date = GETDATE()
 
       SET @V_Benefit_Group_Id = CAST(0 AS VARCHAR(8000))
-      SET @V_Benefit_Group = 'SAGPPHP'
-      SET @V_Benefit_Group_Id =(SELECT TOP(1) benefit_group_id
-                                FROM   Capspay.Cc_Benefit_Group
-                                WHERE  benefit_group = @V_Benefit_Group
-                                       AND is_deleted = 0)
+      SET @V_Benefit_Group_Id = ISNULL((SELECT TOP(1) benefit_group_id
+                                        FROM   Capspay.Cc_Benefit_Group
+                                        WHERE  benefit_group = @P_Benefit_Group
+                                               AND is_deleted = 0), 0)
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
@@ -196,31 +195,31 @@ AS
                  MAX(pb.work_start_date) AS Work_Start_Date,
                  ps.pay_sheet_id,
                  fr.timecard_header_id,
-                 isnull(MAX(unLocal.union_local_id), 0) AS idUnionLocal,
-                 isnull(COALESCE(fr.schedule_occupation_id, tcd.schedule_occupation_id), 0) AS idScheduleOccupation,
+                 ISNULL(MAX(unLocal.union_local_id), 0) AS idUnionLocal,
+                 ISNULL(COALESCE(fr.schedule_occupation_id, tcd.schedule_occupation_id), 0) AS idScheduleOccupation,
                  MAX(ig.pay_date) AS payroll_end_date,
-                 isnull(CONVERT(VARCHAR, MAX(unContBenefit.union_code)), '') AS union_code,
-                 SUM(isnull(fr.fringe_quantity, 0)) AS gross_wages,
-                 isnull(CASE
+                 ISNULL(CONVERT(VARCHAR, MAX(unContBenefit.union_code)), '') AS union_code,
+                 SUM(ISNULL(fr.fringe_quantity, 0)) AS gross_wages,
+                 ISNULL(CASE
                           WHEN MAX(lu.description) = '%' THEN
                             (fr.fringe_rate * 100)
                           ELSE
                             fr.fringe_rate
                         END, 0) AS fringe_rate,
                  SPACE(20) AS production_code,
-                 isnull(CONVERT(VARCHAR, MAX(hgScheduleOcc.occ_code)), '') AS occ_code,
+                 ISNULL(CONVERT(VARCHAR, MAX(hgScheduleOcc.occ_code)), '') AS occ_code,
                  MAX(tcd.g_date) AS work_date,
                  CASE
-                   WHEN isnull(SUM(tcd.hourly_pay_rate), 0.00) != 0 THEN
+                   WHEN ISNULL(SUM(tcd.hourly_pay_rate), 0.00) != 0 THEN
                      SUM(tcd.hourly_pay_rate)
-                   WHEN isnull(SUM(tcd.pay_rate), 0.00) != 0 THEN
+                   WHEN ISNULL(SUM(tcd.pay_rate), 0.00) != 0 THEN
                      SUM(tcd.pay_rate)
-                   WHEN isnull(SUM(tch.hourly_pay_rate), 0.00) != 0 THEN
+                   WHEN ISNULL(SUM(tch.hourly_pay_rate), 0.00) != 0 THEN
                      SUM(tch.hourly_pay_rate)
                    ELSE
                      SUM(tch.pay_rate)
                  END AS hourlypay_rate,
-                 SUM(isnull(fr.fringe_amount, 0)) AS fringe_amount,
+                 SUM(ISNULL(fr.fringe_amount, 0)) AS fringe_amount,
                  MAX(unContBenefit.benefit_group_id) AS idbenefit_group
       INTO       #fringe_data
       FROM       Capspay.Ps_Pay_Sheet ps
@@ -314,24 +313,24 @@ AS
                    idbenefit_group,
                    idclient,
                    idproject)
-      SELECT     isnull(CONVERT(VARCHAR, MAX(#fringe_Data.production_code)), '') AS bene_employer_code,
-                 isnull(CONVERT(VARCHAR, COALESCE(MAX(proj.principal_photo_start_date), MAX(#fringe_Data.work_start_date))), '') AS photo_start_date,
-                 isnull(CONVERT(VARCHAR, (MAX(#fringe_Data.payroll_end_date))), '') AS payroll_end_date,
+      SELECT     ISNULL(CONVERT(VARCHAR, MAX(#fringe_Data.production_code)), '') AS bene_employer_code,
+                 ISNULL(CONVERT(VARCHAR, COALESCE(MAX(proj.principal_photo_start_date), MAX(#fringe_Data.work_start_date))), '') AS photo_start_date,
+                 ISNULL(CONVERT(VARCHAR, (MAX(#fringe_Data.payroll_end_date))), '') AS payroll_end_date,
                  '',
-                 isnull(emp.ssn, ''),
-                 isnull(MAX(emp.last_name), ''),
-                 isnull(MAX(emp.first_name), ''),
-                 isnull(MAX(emp.middle_initial), ''),
-                 isnull(CONVERT(VARCHAR, loan_out.fed_id), ''),
-                 isnull(MAX(loan_out.corp_name), ''),
+                 ISNULL(emp.ssn, ''),
+                 ISNULL(MAX(emp.last_name), ''),
+                 ISNULL(MAX(emp.first_name), ''),
+                 ISNULL(MAX(emp.middle_initial), ''),
+                 ISNULL(CONVERT(VARCHAR, loan_out.fed_id), ''),
+                 ISNULL(MAX(loan_out.corp_name), ''),
                  #fringe_Data.union_code,
                  '',
-                 SUM(isnull(#fringe_Data.gross_wages, 0)),
+                 SUM(ISNULL(#fringe_Data.gross_wages, 0)),
                  #fringe_Data.fringe_rate,
                  '',
                  '1',
-                 isnull(proj.proj_name, ''),
-                 isnull(CONVERT(VARCHAR, proj.job_number), ''),
+                 ISNULL(proj.proj_name, ''),
+                 ISNULL(CONVERT(VARCHAR, proj.job_number), ''),
                  '',
                  '',
                  /* 2014-10-28: remove cartesian product */
@@ -369,7 +368,7 @@ AS
       -- *D            AND loan_out.Deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON ps.eor_employee_address_res_id = eor_emp_addr.eor_employee_address_id
       -- *D            AND eor_emp_addr.Deleted = 0
-      WHERE      office.office_id = isnull(@Poffice, office.office_id)
+      WHERE      office.office_id = ISNULL(@Poffice, office.office_id)
                  AND (@P_Client_Id IS NULL
                        OR (cli.client_id IN (SELECT client_id
                                              FROM   #tmp_client_id)))
@@ -397,10 +396,10 @@ AS
       /* 2014-10-28: cartesian product fix */
       UPDATE #tmpdata
       SET    bene_employer_code = COALESCE(pbg.benefit_grp_id, cbg.benefit_grp_id),
-             prod_length = isnull(CONVERT(VARCHAR, pbg.picture_length), ''),
-             other_rate = isnull(CONVERT(VARCHAR, pbg.other_rate), ''),
-             project_type = isnull(CONVERT(VARCHAR, cbp.benefit_project), ''),
-             project_subtype = isnull(CONVERT(VARCHAR, csbp.benefit_sub_project), '')
+             prod_length = ISNULL(CONVERT(VARCHAR, pbg.picture_length), ''),
+             other_rate = ISNULL(CONVERT(VARCHAR, pbg.other_rate), ''),
+             project_type = ISNULL(CONVERT(VARCHAR, cbp.benefit_project), ''),
+             project_subtype = ISNULL(CONVERT(VARCHAR, csbp.benefit_sub_project), '')
       FROM   #tmpdata
              LEFT JOIN Capspay.Cl_Client_Benefit_Grp cbg ON #tmpdata.idclient = cbg.client_id
                                                             AND cbg.benefit_group_id = @V_Benefit_Group_Id
@@ -421,8 +420,8 @@ AS
               output_record)
       SELECT 2 AS record_order,
              ssn AS record_sort_field,
-             concat(Capspay.rpad(bene_employer_code, 6, ' '), @V_Field_Delimiter, Capspay.rpad(format(photo_start_date, 'yyyyMMdd'), 8, ' '), @V_Field_Delimiter,
-             Capspay.rpad(format(payroll_end_date, 'yyyyMMdd'), 8, ' '), @V_Field_Delimiter, Capspay.rpad('', 5, ' '), @V_Field_Delimiter, Capspay.rpad(ssn, 9, ' '), @V_Field_Delimiter,
+             CONCAT(Capspay.rpad(bene_employer_code, 6, ' '), @V_Field_Delimiter, Capspay.rpad(FORMAT(photo_start_date, 'yyyyMMdd'), 8, ' '), @V_Field_Delimiter,
+             Capspay.rpad(FORMAT(payroll_end_date, 'yyyyMMdd'), 8, ' '), @V_Field_Delimiter, Capspay.rpad('', 5, ' '), @V_Field_Delimiter, Capspay.rpad(ssn, 9, ' '), @V_Field_Delimiter,
              Capspay.rpad(last_name, 17, ' '), @V_Field_Delimiter, Capspay.rpad(first_name, 10, ' '), @V_Field_Delimiter, Capspay.rpad(middle_name, 1, ' '), @V_Field_Delimiter,
              Capspay.rpad(fedid, 9, ' '),
              @V_Field_Delimiter, Capspay.rpad(corp_name, 20, ' '), @V_Field_Delimiter, Capspay.rpad(union_code, 2, ' '), @V_Field_Delimiter, '3', @V_Field_Delimiter,
