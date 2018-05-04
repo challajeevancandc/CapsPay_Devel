@@ -2271,8 +2271,7 @@ AS
                                            #tworking.direct_deposit_split
                                          ELSE
                                            CONCAT('Net Check: ', #tworking.check_amount)
-                                       END)
-            WHERE  payment_type = 'C';
+                                       END);
         END;
 
       --To Get Deduction Row Count
@@ -4306,7 +4305,7 @@ AS
                                               WHERE  pay_sheet_id = tc.pay_sheet_id
                                                      AND tc.void_status <> '1'
                                                      AND tc.payment_type = 'D'
-                                              AND tc.split_payments_flag!=1
+                                              --AND tc.split_payments_flag!=1
                                               GROUP  BY
                                                tc.pay_sheet_id)));
         END;
