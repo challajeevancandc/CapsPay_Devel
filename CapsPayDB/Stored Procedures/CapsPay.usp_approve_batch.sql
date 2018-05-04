@@ -1,9 +1,6 @@
-SET ANSI_NULLS ON
-
-GO
-
 SET QUOTED_IDENTIFIER ON
-
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_approve_batch] (@P_Batch_Id BIGINT)
@@ -12,14 +9,14 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
-      DECLARE @V_Cpjn_Id INT
-      DECLARE @V_Eor_Id INT
+      DECLARE @V_Cpjn_Id INT;
+      DECLARE @V_Eor_Id INT;
       DECLARE @V_Error_Msg TABLE
         (
            id            INT IDENTITY,
            error_message VARCHAR(MAX),
            iswarning     BIT DEFAULT 0
-        )
+        );
 
       -- Automatic match of timecards if possible
       IF OBJECT_ID('tempdb..#zz_tch_employees') IS NOT NULL
@@ -32,10 +29,10 @@ AS
         DROP TABLE #zz_eor_employees;
 
       IF OBJECT_ID('tempdb..#tmp_employee_id') IS NOT NULL
-        DROP TABLE #tmp_employee_id
+        DROP TABLE #tmp_employee_id;
 
       IF OBJECT_ID('tempdb..#tmp_sick_data') IS NOT NULL
-        DROP TABLE #tmp_sick_data
+        DROP TABLE #tmp_sick_data;
 
       -- To check Batch is in Open or not
       INSERT INTO @V_Error_Msg
@@ -45,14 +42,14 @@ AS
               FROM   Capspay.Pa_Batch
               WHERE  batch_id = @P_Batch_Id
                      AND is_deleted = 0
-                     AND batch_status NOT IN ('Open', 'Submitted', 'InReview')) AS a
+                     AND batch_status NOT IN ('Open', 'Submitted', 'InReview')) AS a;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -69,7 +66,7 @@ AS
              AND tcg.client_prod_job_num_id IS NULL
              AND pb.client_prod_job_num_id IS NOT NULL;
 
-	  -- To update pay type sick time accrual
+      -- To update pay type sick time accrual
       UPDATE tcg
       SET    tcg.Is_Pay_Type_Sick_Time_Accrual = pt.is_sicktime_accrual
       FROM   CapsPay.Tc_Timecard_Gross tcg
@@ -86,9 +83,9 @@ AS
              AND tcg.is_deleted = 0;
 
       SELECT     @V_Eor_Id = cl.eor_id
-      FROM       Capspay.Cl_Client cl WITH (NOLOCK)
-      INNER JOIN Capspay.Cl_Project cp WITH (NOLOCK) ON cp.client_id = cl.client_id
-      INNER JOIN Capspay.Pa_Batch pb WITH (NOLOCK) ON pb.project_id = cp.project_id
+      FROM       Capspay.Cl_Client cl WITH ( NOLOCK )
+      INNER JOIN Capspay.Cl_Project cp WITH ( NOLOCK ) ON cp.client_id = cl.client_id
+      INNER JOIN Capspay.Pa_Batch pb WITH ( NOLOCK ) ON pb.project_id = cp.project_id
       WHERE      cl.is_deleted = 0
                  AND cp.is_deleted = 0
                  AND pb.is_deleted = 0
@@ -247,7 +244,7 @@ AS
                                                                      AND sched_occ.is_deleted = 0
               WHERE      tch.is_deleted = 0
                          AND isnull(tch.timecard_type_id, 0) != 5
-                         AND tch.batch_id = @P_Batch_Id) AS a
+                         AND tch.batch_id = @P_Batch_Id) AS a;
 
       -- #3435
       SELECT SUM(tcg.g_hours) AS sickhours,
@@ -274,7 +271,7 @@ AS
       GROUP  BY
         tcg.timecard_header_id,
         tch.eor_employee_id,
-        tcg.work_state
+        tcg.work_state;
 
       INSERT INTO @V_Error_Msg
       SELECT concat('isNegativeSickTime - Employee(s) - ', sick.ssn, ' has Negative Sick Time balance.') AS error_message,
@@ -294,7 +291,7 @@ AS
                             ORDER     BY
                              concat(',', mstr.ssn)
                             FOR XML PATH('')), 1, 1, '') AS ssn) AS sick
-      WHERE  sick.ssn IS NOT NULL
+      WHERE  sick.ssn IS NOT NULL;
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
@@ -304,14 +301,14 @@ AS
               FROM   Capspay.Tc_Timecard_Header
               WHERE  batch_id = @P_Batch_Id
                      AND is_deleted = 0
-                     AND is_calc_error = 1) AS a
+                     AND is_calc_error = 1) AS a;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -327,12 +324,12 @@ AS
                  AND tch.is_deleted = 0
                  AND COALESCE(tch.total_gross, 0) = 0;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -347,12 +344,12 @@ AS
                    OR eor_employee_id = 0)
              AND is_deleted = 0;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -372,7 +369,7 @@ AS
                                  AND pb.batch_type = 'Reissue-Checks') a
               WHERE  -- tgross <> 0 OR 
                (tccount IS NOT NULL
-                AND a.tccount % 2 > 0)) AS b
+                AND a.tccount % 2 > 0)) AS b;
 
       --SELECT @V_Cpjn_Id = MAX(client_prod_job_num_id)
       --FROM   #tmp_gross_lines
@@ -409,15 +406,15 @@ AS
                  AND tch.is_deleted = 0
                  AND emp_type.employee_type LIKE 'NRA%'
                  AND ((emp.nra_expiry_date IS NULL)
-                       OR (emp.nra_expiry_date < tcg.work_start_date))
+                       OR (emp.nra_expiry_date < tcg.work_start_date));
 
       -- Check for bad status
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -434,17 +431,17 @@ AS
       WHERE           tch.is_deleted = 0
                       AND tch.batch_id = @P_Batch_Id
                       AND ((emp.is_deleted = 1)
-                            OR (emp.status NOT IN('A', 'T'))
+                            OR (emp.status NOT IN ('A', 'T'))
                             OR (COALESCE(corp.is_deleted, 0) = 1)
-                            OR (COALESCE(corp.is_active, 1) != 1))
+                            OR (COALESCE(corp.is_active, 1) != 1));
 
       -- Check for timecards with bad work periods(or no work periods)
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -460,15 +457,15 @@ AS
              AND tch.batch_id = @P_Batch_Id
              AND tch.timecard_header_adjusted_from_id IS NULL
              AND LEN(COALESCE(tch.work_period_w, '')) < 6
-             AND isnull(tch.timecard_type_id, 0) != 5
+             AND isnull(tch.timecard_type_id, 0) != 5;
 
       -- Check for deleted occupations
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -492,15 +489,15 @@ AS
       LEFT OUTER JOIN Capspay.Em_Occupation eo ON tcg.occupation_id = eo.occupation_id
       WHERE           ((COALESCE(so.is_deleted, 0) != 0)
                         OR (COALESCE(so.is_active, 0) != 1)
-                        OR (COALESCE(eo.is_deleted, 0) != 0))
+                        OR (COALESCE(eo.is_deleted, 0) != 0));
 
       -- Check for bad Corporation Info
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -513,20 +510,20 @@ AS
       FROM            #tmp_gross_lines tcg
       INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
                                                      AND emp.employee_type_id = 2
-                                                     AND emp.status IN('A', 'T')
+                                                     AND emp.status IN ('A', 'T')
                                                      AND emp.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp corp ON emp.eor_loan_out_corp_id = corp.eor_loan_out_corp_id
       INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                               AND emp_m.is_deleted = 0
-      WHERE           corp.corp_name IS NULL
+      WHERE           corp.corp_name IS NULL;
 
       -- Check for unmapped pay-types 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -543,15 +540,15 @@ AS
       WHERE           tcg1.g_gross > 0
                       AND (COALESCE(tcg.pay_type, '') = ''
                             OR COALESCE(pt.pay_type_id, 0) = 0
-                            OR COALESCE(pt.pay_type, '') = '---')
+                            OR COALESCE(pt.pay_type, '') = '---');
 
       -- Check for Employees with more than 1 Deduction with the Net Zero option
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -574,15 +571,15 @@ AS
         tch.eor_employee_id,
         tch.timecard_header_id
       HAVING
-        COUNT(DISTINCT tc_ded.timecard_deduction_id) > 1
+        COUNT(DISTINCT tc_ded.timecard_deduction_id) > 1;
 
       -- Check Occupations and Corporations
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -599,22 +596,22 @@ AS
                             WHERE  tch.batch_id = @P_Batch_Id
                                    AND tcg.is_deleted = 0
                                    AND tcg.contract_id NOT IN (SELECT cp.contract_id
-                                                               FROM   Capspay.Cl_Project_Contract cp WITH (NOLOCK)
-                                                               JOIN   Capspay.Cl_Project proj WITH (NOLOCK) ON proj.project_id = cp.project_id
-                                                                                                               AND proj.is_deleted = 0
-                                                               JOIN   Capspay.Pa_Batch pb WITH (NOLOCK) ON pb.project_id = proj.project_id
-                                                                                                           AND pb.is_deleted = 0
+                                                               FROM   Capspay.Cl_Project_Contract cp WITH ( NOLOCK )
+                                                               JOIN   Capspay.Cl_Project proj WITH ( NOLOCK ) ON proj.project_id = cp.project_id
+                                                                                                                 AND proj.is_deleted = 0
+                                                               JOIN   Capspay.Pa_Batch pb WITH ( NOLOCK ) ON pb.project_id = proj.project_id
+                                                                                                             AND pb.is_deleted = 0
                                                                WHERE  pb.batch_id = @P_Batch_Id
                                                                       AND cp.is_deleted = 0
                                                                UNION ALL
                                                                SELECT clCon.contract_id
-                                                               FROM   Capspay.Cl_Client_Contract clCon WITH (NOLOCK)
-                                                               JOIN   Capspay.Cl_Client cc WITH (NOLOCK) ON cc.client_id = clCon.client_id
-                                                                                                            AND cc.is_deleted = 0
-                                                               JOIN   Capspay.Cl_Project cp WITH (NOLOCK) ON cp.client_id = cc.client_id
-                                                                                                             AND cp.is_deleted = 0
-                                                               JOIN   Capspay.Pa_Batch pb WITH (NOLOCK) ON pb.project_id = cp.project_id
-                                                                                                           AND pb.is_deleted = 0
+                                                               FROM   Capspay.Cl_Client_Contract clCon WITH ( NOLOCK )
+                                                               JOIN   Capspay.Cl_Client cc WITH ( NOLOCK ) ON cc.client_id = clCon.client_id
+                                                                                                              AND cc.is_deleted = 0
+                                                               JOIN   Capspay.Cl_Project cp WITH ( NOLOCK ) ON cp.client_id = cc.client_id
+                                                                                                               AND cp.is_deleted = 0
+                                                               JOIN   Capspay.Pa_Batch pb WITH ( NOLOCK ) ON pb.project_id = cp.project_id
+                                                                                                             AND pb.is_deleted = 0
                                                                WHERE  pb.batch_id = @P_Batch_Id
                                                                       AND clCon.is_deleted = 0)
                             ORDER  BY
@@ -622,12 +619,12 @@ AS
                             FOR XML PATH('')), 1, 1, '') AS tcs) AS a
       WHERE  a.tcs IS NOT NULL;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -646,14 +643,14 @@ AS
                                                    AND occ.is_allowed_for_corp = 0
                                                    AND etype.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                         AND emp_m.is_deleted = 0
+                                                         AND emp_m.is_deleted = 0;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -676,12 +673,12 @@ AS
                             FOR XML PATH('')), 1, 1, '') AS tcs) AS a
       WHERE  a.tcs IS NOT NULL;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -705,7 +702,7 @@ AS
       WHERE      tch.batch_id = @P_Batch_Id
                  AND tch.is_deleted = 0
                  AND isnull(emp_fed.sui_state, '') = ''
-                 AND emp.eor_id = 3
+                 AND emp.eor_id = 3;
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
@@ -714,16 +711,16 @@ AS
                                                                    FROM   #tmp_employee_id
                                                                    ORDER  BY
                                                                     concat(', ', ssn)
-                                                                   FOR XML PATH ('')), 1, 1, '') AS ssn), ' has foreign address and SUI state is not specified.') AS error_message,
+                                                                   FOR XML PATH('')), 1, 1, '') AS ssn), ' has foreign address and SUI state is not specified.') AS error_message,
              0
-      FROM   #tmp_employee_id emp
+      FROM   #tmp_employee_id emp;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
@@ -771,8 +768,8 @@ AS
                                                                                     END))
                                              OR (isnull(tcd.g_work_zone, '') = 'Distant'
                                                  AND isnull(sc.distant_hourly_scale_rate, 0) > COALESCE(iif(tcd.hourly_pay_rate = 0, NULL, tcd.hourly_pay_rate),
-                                                                                               iif(tcg.hourly_pay_rate = 0, tcg.hourly_scale_rate, tcg.hourly_pay_rate), iif(
-                                                                                               tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)))
+                                                                                               iif(tcg.hourly_pay_rate = 0, tcg.hourly_scale_rate, tcg.hourly_pay_rate),
+                                                                                               iif(tch.hourly_pay_rate = 0, NULL, tch.hourly_pay_rate), 0)))
                                        AND (isnull(proj.is_allow_pay_below_scale, 0) = 0
                                              OR isnull(pe.is_allow_pay_below_scale, 0) = 0)
                                        AND isnull(tch.total_gross, 0) >= 0
@@ -826,21 +823,29 @@ AS
                             FOR XML PATH('')), 1, 1, '') AS tcs) AS a
       WHERE  a.tcs IS NOT NULL;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 0)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
 
             RETURN;
         END;
 
-      IF EXISTS(SELECT 1
-                FROM   @V_Error_Msg
-                WHERE  iswarning = 1)
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 1)
         BEGIN
             SELECT error_message
-            FROM   @V_Error_Msg
+            FROM   @V_Error_Msg;
         END;
-  END 
+
+      IF NOT EXISTS (SELECT 1
+                     FROM   @V_Error_Msg
+                     WHERE  iswarning = 1)
+        BEGIN
+            EXEC CapsPay.usp_update_sick_time_hours @P_Batch_Id;
+        END;
+  END;
+GO
