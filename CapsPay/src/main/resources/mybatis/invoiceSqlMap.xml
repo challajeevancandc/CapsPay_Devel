@@ -43,6 +43,7 @@
 		                                                            AND cl.is_deleted = 0
 		                      WHERE     ig.invoice_group_id IN (${invoiceGroups})
 		                                AND ig.is_finalized = 1
+		                                AND ISNULL(ba.batch_type,'') NOT IN ('Adjustment','Reissue-Checks')
 		                                AND ig.is_sent_to_accounting = 0
 		                                AND ( ig.is_ach_debit = 0
 		                                      AND CASE WHEN LEN(LTRIM(RTRIM(ISNULL(proj.credit_terms,
