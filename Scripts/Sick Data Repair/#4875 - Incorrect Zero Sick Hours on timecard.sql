@@ -1,5 +1,3 @@
-USE Caps_Pay_Payroll_Test
-GO
 IF OBJECT_ID('tempdb..#tmp_impcated_gross_ids') IS NOT NULL
     DROP TABLE #tmp_impcated_gross_ids;
 
