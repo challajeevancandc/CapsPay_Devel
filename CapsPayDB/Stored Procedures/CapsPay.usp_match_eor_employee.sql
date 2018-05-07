@@ -3,6 +3,7 @@ CREATE PROCEDURE [CapsPay].[usp_match_eor_employee]
     @P_Old_Project_Employee_Id INT,
     @P_Old_Client_Employee_Id INT,
     @P_New_Project_Employee_Id INT,
+	@P_Timecard_Header_Id BIGINT,
     @P_User_Id INT
 AS
     BEGIN
@@ -159,6 +160,7 @@ AS
 				                                              AND tchadj.Is_Deleted=0 AND tchadj.Is_Negative_Adjustment=0
         WHERE   emp.Employee_Id = @P_Old_Client_Employee_Id
 				AND tch.Batch_Id = @P_Batch_Id
+				AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
                 AND emp.Is_Deleted = 0;
 
      -- update other Timecards with old Client Emp
@@ -171,8 +173,8 @@ AS
                                      );
 
         UPDATE  CapsPay.Tc_Timecard_Header
-        SET     Eor_Employee_Id = @V_Eor_Employee_Id,
-		        Project_Employee_Id = @P_New_Project_Employee_Id
+        SET     Eor_Employee_Id = @V_Eor_Employee_Id
+		        --Project_Employee_Id = @P_New_Project_Employee_Id
         FROM    CapsPay.Tc_Timecard_Header tch
 		        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcj ON tcj.Timecard_Header_Id = tch.Timecard_Header_Id
 				                                                    AND tcj.Is_Negative_Adjustment=0 AND tcj.Is_Deleted=0
