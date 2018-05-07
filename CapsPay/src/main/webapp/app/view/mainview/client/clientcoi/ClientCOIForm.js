@@ -15,14 +15,6 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults : {
-		labelWidth : 150,
-		anchor : '100%',
-		labelSeparator : ''
-	},
-	defaults : {
-		xtype : 'datefield'
-	},
 	items : [{
 		xtype : 'customtextfield',
 		fieldLabel : 'Client COI Id',
@@ -34,33 +26,61 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 		hidden : true,
 		name : 'updateCount'
 	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'Policy Holder/Broker',
-		maxWidth : 260,
-		maxLength : 300,
-		allowBlank : false,
-		name : 'policyHolderBroker'
-	}, {
-		fieldLabel : 'GL Expiration Date',
-		maxWidth : 260,
-		format : Helper.getDefaultDateFormat(),
-		name : 'glExpirationDate'
-	}, {
-		fieldLabel : 'Auto Expiration Date',
-		maxWidth : 260,
-		format : Helper.getDefaultDateFormat(),
-		name : 'autoExpirationDate'
-	}, {
-		fieldLabel : 'Umbrella Expiration Date',
-		maxWidth : 260,
-		format : Helper.getDefaultDateFormat(),
-		name : 'umbrellaExpirationDate'
+		xtype : 'container',
+		defaults : {
+			width : '100%'
+		},
+		layout : {
+			type : 'hbox',
+			align : 'stretch'
+		},
+		items : [{
+			xtype : 'customtextarea',
+			fieldLabel : 'Policy Holder/Broker',
+			labelWidth : 120,
+			maxWidth : 420,
+			width : '100%',
+			maxLength : 300,
+			allowBlank : false,
+			reference : 'txtPolicyHolderBroker',
+			name : 'policyHolderBroker'
+		}, {
+			xtype : 'fieldcontainer',
+			margin : '0 0 0 20',
+			defaults : {
+				xtype : 'datefield',
+				labelWidth : 140,
+				width : '100%'
+			},
+			layout : {
+				type : 'vbox',
+				align : 'stretch',
+				pack : 'start'
+			},
+			items : [{
+				fieldLabel : 'GL Expiration Date',
+				maxWidth : 260,
+				format : Helper.getDefaultDateFormat(),
+				name : 'glExpirationDate'
+			}, {
+				fieldLabel : 'Auto Expiration Date',
+				maxWidth : 260,
+				format : Helper.getDefaultDateFormat(),
+				name : 'autoExpirationDate'
+			}, {
+				fieldLabel : 'Umbrella Expiration Date',
+				maxWidth : 260,
+				format : Helper.getDefaultDateFormat(),
+				name : 'umbrellaExpirationDate'
+			}]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '5 5 0 0',
+		padding : '10 5 0 0',
 		items : [{
 			xtype : 'displayfield',
+			labelWidth : 120,
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
