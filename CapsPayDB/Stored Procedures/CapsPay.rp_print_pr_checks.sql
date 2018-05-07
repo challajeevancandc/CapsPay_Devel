@@ -3354,7 +3354,8 @@ AS
                  ORDER BY eor_employee_id ) AS rownum
       INTO   #empiteration
       FROM   (SELECT DISTINCT
-                     eor_employee_id
+                     eor_employee_id,
+					 pay_sheet_id
               FROM   #tworking) AS a;
 
       DECLARE @fr INT = 1;
@@ -3366,11 +3367,11 @@ AS
             SET @V_Max_Counter = IIF(@P_Is_Bmp = 0
                                      AND @P_Is_Features_Checks = 0, (SELECT MAX(check_pages_total)
                                                                      FROM   #tworking t
-                                                                     JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                                                                     JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                                                      WHERE  ISNULL(split_payments_flag, 0) = 0
                                                                             AND ei.rownum = @fr), (SELECT MAX(check_pages_total) - IIF(MAX(t.split_payments_flag) = 1, COUNT(t.check_page), 0)
                                                                                                    FROM   #tworking t
-                                                                                                   JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                                                                                                   JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                                                                                                               AND ei.rownum = @fr
                                                                                                    GROUP  BY
                                                                                                     t.pay_sheet_id));
@@ -3379,7 +3380,7 @@ AS
               BEGIN
                   SET @V_Max_Counter=(SELECT MAX(check_pages_total) - IIF(MAX(t.split_payments_flag) = 1, COUNT(t.check_page), 0)
                                       FROM   #tworking t
-                                      JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                                      JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                                                  AND ei.rownum = @fr
                                       GROUP  BY
                                        t.pay_sheet_id)
@@ -3522,7 +3523,7 @@ AS
                         SELECT idclient,
                                invoice_group_id,
                                finalized_date,
-                               pay_sheet_id,
+                               t.pay_sheet_id,
                                ps_payment_id,
                                payment_number,
                                void_status,
@@ -3645,6 +3646,7 @@ AS
                                controlling_employer_address
                         FROM   #tworkingclone t
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
+						 AND er.pay_sheet_id=t.pay_sheet_id
                         WHERE  check_pages_total >= @V_Counter
                                AND er.rownum = @fr
                                AND ISNULL(split_payments_flag, 0) != 1;
@@ -3655,9 +3657,10 @@ AS
             ELSE IF ((SELECT COUNT(*)
                  FROM   #tworking t
                  JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+				  AND ei.pay_sheet_id=t.pay_sheet_id
                  WHERE  ei.rownum = @fr) < (SELECT MAX(check_pages_total)
                                             FROM   #tworking t
-                                            JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
+                                            JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                             WHERE  ei.rownum = @fr))
                AND (@V_Counter <= @V_Max_Counter)
               BEGIN
@@ -3791,7 +3794,7 @@ AS
                         SELECT idclient,
                                invoice_group_id,
                                finalized_date,
-                               pay_sheet_id,
+                               t.pay_sheet_id,
                                ps_payment_id,
                                payment_number,
                                void_status,
@@ -3913,7 +3916,7 @@ AS
                                productioncompany,
                                controlling_employer_address
                         FROM   #tworkingclone t
-                        JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
+                        JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                         WHERE  check_pages_total >= @V_Counter
                                AND er.rownum = @fr
 
@@ -4050,7 +4053,7 @@ AS
                   SELECT idclient,
                          invoice_group_id,
                          finalized_date,
-                         pay_sheet_id,
+                         t.pay_sheet_id,
                          ps_payment_id,
                          payment_number,
                          void_status,
@@ -4172,7 +4175,7 @@ AS
                          productioncompany,
                          controlling_employer_address
                   FROM   #tworkingclone t
-                  JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
+                  JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                   WHERE  check_pages_total >= @V_Counter
                          AND er.rownum = @fr
                   ORDER  BY
