@@ -464,7 +464,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					// TODO: check occupation already exists for this project employee
 				}
 			}
-			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, oldProjectEmployeeDto.getClientEmployeeId(), newProjectEmployeeId, updateUser);
+			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, oldProjectEmployeeDto.getClientEmployeeId(), newProjectEmployeeId, timecardHeaderId, updateUser);
 			
 		} catch (Exception e) {
 			e.printStackTrace();

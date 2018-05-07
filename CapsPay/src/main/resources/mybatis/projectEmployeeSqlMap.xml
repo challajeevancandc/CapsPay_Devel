@@ -190,6 +190,6 @@
     </select>
     
     <update id="matchNewEmployee" parameterType="java.util.Map">
-    	EXEC [CapsPay].[usp_match_eor_employee] #{batchId}, #{oldProjectEmployeeId}, #{oldClientEmployeeId}, #{newProjectEmployeeId}, #{updateUser};
+    	EXEC [CapsPay].[usp_match_eor_employee] #{batchId}, #{oldProjectEmployeeId}, #{oldClientEmployeeId}, #{newProjectEmployeeId}, #{timecardHeaderId}, #{updateUser};
     </update>
 </mapper>
