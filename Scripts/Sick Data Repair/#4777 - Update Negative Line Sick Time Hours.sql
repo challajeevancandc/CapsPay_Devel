@@ -19,7 +19,7 @@ FROM   CapsPay.Ps_Pay_Sheet ps
 	   AND -1*tcgo.G_Hours=tcg.G_Hours AND tcgo.Pay_Type_Id = tcg.Pay_Type_Id
 WHERE   ig.Is_Sent_To_Accounting = 1
        AND pb.Batch_Type IN ( 'Adjustment', 'Reissue-Checks' )
-       AND tch.Timecard_Type_Id = 5
+       --AND tch.Timecard_Type_Id = 5
 	   AND tcha.Is_Negative_Adjustment=1
 	   AND tcg.Sick_Time_Hours!=-1*tcgo.Sick_Time_Hours
 
