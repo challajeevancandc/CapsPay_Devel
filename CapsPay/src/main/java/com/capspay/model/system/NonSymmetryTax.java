@@ -147,6 +147,30 @@ public class NonSymmetryTax implements Serializable {
 	
 	@Column(name = "Is_Based_On_Worked_Hours")
 	private Integer isBasedOnWorkedHours;
+	
+	@Column(name = "Flat_Cap_D", precision = 9, scale = 2)
+	private BigDecimal flatCapDaily;
+	
+	@Column(name = "Flat_Cap_W", precision = 9, scale = 2)
+	private BigDecimal flatCapWeekly;
+	
+	@Column(name = "Flat_Cap_Bw", precision = 9, scale = 2)
+	private BigDecimal flatCapBiWeekly;
+	
+	@Column(name = "Flat_Cap_Sm", precision = 9, scale = 2)
+	private BigDecimal flatCapSemiMonthly;
+	
+	@Column(name = "Flat_Cap_M", precision = 9, scale = 2)
+	private BigDecimal flatCapMonthly;
+	
+	@Column(name = "Flat_Cap_Q", precision = 9, scale = 2)
+	private BigDecimal flatCapQuarterly;
+	
+	@Column(name = "Flat_Cap_Sa", precision = 9, scale = 2)
+	private BigDecimal flatCapSemiAnnual;
+	
+	@Column(name = "Flat_Cap_A", precision = 9, scale = 2)
+	private BigDecimal flatCapAnnual;
 
 	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
@@ -492,6 +516,70 @@ public class NonSymmetryTax implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public BigDecimal getFlatCapDaily() {
+		return flatCapDaily;
+	}
+
+	public void setFlatCapDaily(BigDecimal flatCapDaily) {
+		this.flatCapDaily = flatCapDaily;
+	}
+
+	public BigDecimal getFlatCapWeekly() {
+		return flatCapWeekly;
+	}
+
+	public void setFlatCapWeekly(BigDecimal flatCapWeekly) {
+		this.flatCapWeekly = flatCapWeekly;
+	}
+
+	public BigDecimal getFlatCapBiWeekly() {
+		return flatCapBiWeekly;
+	}
+
+	public void setFlatCapBiWeekly(BigDecimal flatCapBiWeekly) {
+		this.flatCapBiWeekly = flatCapBiWeekly;
+	}
+
+	public BigDecimal getFlatCapSemiMonthly() {
+		return flatCapSemiMonthly;
+	}
+
+	public void setFlatCapSemiMonthly(BigDecimal flatCapSemiMonthly) {
+		this.flatCapSemiMonthly = flatCapSemiMonthly;
+	}
+
+	public BigDecimal getFlatCapMonthly() {
+		return flatCapMonthly;
+	}
+
+	public void setFlatCapMonthly(BigDecimal flatCapMonthly) {
+		this.flatCapMonthly = flatCapMonthly;
+	}
+
+	public BigDecimal getFlatCapQuarterly() {
+		return flatCapQuarterly;
+	}
+
+	public void setFlatCapQuarterly(BigDecimal flatCapQuarterly) {
+		this.flatCapQuarterly = flatCapQuarterly;
+	}
+
+	public BigDecimal getFlatCapSemiAnnual() {
+		return flatCapSemiAnnual;
+	}
+
+	public void setFlatCapSemiAnnual(BigDecimal flatCapSemiAnnual) {
+		this.flatCapSemiAnnual = flatCapSemiAnnual;
+	}
+
+	public BigDecimal getFlatCapAnnual() {
+		return flatCapAnnual;
+	}
+
+	public void setFlatCapAnnual(BigDecimal flatCapAnnual) {
+		this.flatCapAnnual = flatCapAnnual;
 	}
 
 }
