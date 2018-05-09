@@ -359,9 +359,11 @@ AS
                                                 AND tt.is_deleted = 0
       LEFT JOIN  Capspay.Hg_Union_Contract_Benefit_Group unContBenefit ON unCont.union_contract_id = unContBenefit.union_contract_id
                                                                           AND unContBenefit.is_deleted = 0
-                                                                          AND unContBenefit.benefit_group_id = (SELECT TOP ( 1 ) benefit_group_id
+                                                                          AND unContBenefit.benefit_group_id IN (SELECT DISTINCT
+                                                                                                                        benefit_group_id
                                                                                                                  FROM   Capspay.Cc_Benefit_Group
                                                                                                                  WHERE  benefit_group = 'SAGPPHP'
+                                                                                                                         OR benefit_group = 'AFTRA'
                                                                                                                             AND is_deleted = 0)
       INNER JOIN Capspay.Ax_Office ofc ON ofc.office_id = ig.office_id
                                           AND ofc.is_deleted = 0
