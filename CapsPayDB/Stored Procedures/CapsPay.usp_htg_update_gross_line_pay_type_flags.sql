@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_update_gross_line_pay_type_flags] @P_Timecard_Header_Id BIGINT,
@@ -17,7 +20,20 @@ AS
         END;
 
       BEGIN TRY
-       
+          UPDATE tch
+          SET    tch.Is_Sick_Time_Accrual = 1
+          FROM   CapsPay.Tc_Timecard_Header tch
+                 INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                   AND pb.is_deleted = 0
+                 INNER JOIN CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
+                                                     AND cp.is_deleted = 0
+                 INNER JOIN CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
+                                                    AND cc.is_deleted = 0
+          WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+                 AND pb.batch_id = @P_Batch_Id
+                 AND tch.is_sick_time_accrual = 0
+                 AND cc.is_sick_time_accrual = 1
+
           --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross
           SET    Tc_timecard_gross.pay_type = pay.sugm_pay_type
@@ -302,5 +318,6 @@ AS
       BEGIN CATCH
           THROW;
       END CATCH
-  END 
-GO
+  END
+
+GO 
