@@ -48,14 +48,12 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [Updated_On] [datetime] NULL CONSTRAINT [DF_Vi_Interface_Timecard_Updated_On] DEFAULT (getdate()),
 [Updated_By] [int] NOT NULL,
 [Is_Deduction] [bit] NULL CONSTRAINT [DF_Vi_Interface_Timecard_Is_Deduction] DEFAULT ((0)),
-[Timecard_Header_Id] [bigint] NULL,
-[Alternate_Employee_ID] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Timecard_Header_Id] [bigint] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] ADD CONSTRAINT [PK__Vi_Inter__70E15BF3302FB361] PRIMARY KEY CLUSTERED  ([Interface_Timecard_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Vi_Interface_Timecard_Alternate_Employee_Id] ON [CapsPay].[Vi_Interface_Timecard] ([Alternate_Employee_ID]) ON [PRIMARY]
-GO
+
 CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Timecard_Interface_Batch_Id] ON [CapsPay].[Vi_Interface_Timecard] ([Interface_Batch_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Vi_Interface_Timecard_Interface_Batch_Id_Is_Deleted] ON [CapsPay].[Vi_Interface_Timecard] ([Interface_Batch_Id], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num], [Contract_Id], [Contract_Name], [Cost_Code], [Earnings_Code], [Interface_Timecard_Id], [Job_Gl], [Meal1_In], [Meal1_Out], [Meal2_In], [Meal2_Out], [Misc_Amount], [Msg], [Num_100_Hrs], [Num_150_Hrs], [Num_200_Hrs], [Num_Oth_Hrs], [Oth_Multiplier], [Paid_Rate], [Pay_Period], [Per_Diem_Amount], [Performance_Type], [Project_Gl], [Scale_Rate], [Ssn], [Status], [Time_In], [Time_Out], [Union_Code], [Week_Start_Date], [Work_Address_1], [Work_City], [Work_Country], [Work_Department], [Work_Division], [Work_End_Date], [Work_Start_Date], [Work_State], [Work_Units], [Work_Zip], [Worker_Comp_Type]) ON [PRIMARY]
