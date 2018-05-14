@@ -12,6 +12,112 @@ AS
 
     BEGIN
 
+
+        IF EXISTS (   SELECT 1
+                      FROM   #tmp_paysheet ps
+                             LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = ps.client_id
+                                                                     AND rg.Eor_Employee_Id = ps.eor_employee_id
+                      WHERE  rg.Eor_Employee_Id IS NULL
+                  )
+            BEGIN
+
+                SELECT DISTINCT ps.client_id ,
+                       ps.eor_employee_id
+                INTO   #tmp_first_time_working_employees
+                FROM   #tmp_paysheet ps
+                       LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = ps.client_id
+                                                               AND rg.Eor_Employee_Id = ps.eor_employee_id
+                WHERE  rg.Eor_Employee_Id IS NULL;
+
+
+
+                INSERT INTO #tmp_for_rehiregapcheck
+                            SELECT ISNULL(cur.Client_Id, hist.Client_Id) AS Client_Id ,
+                                   ISNULL(
+                                             cur.Eor_Employee_Id ,
+                                             hist.Eor_Employee_Id
+                                         ) AS Eor_Employee_Id ,
+                                   ISNULL(
+                                             cur.first_start_date ,
+                                             CONVERT(DATE, GETDATE())
+                                         ) AS first_start_date ,
+                                   hist.Last_Worked_Date ,
+                                   cur.Rule_Id ,
+                                   ISNULL(
+                                             DATEDIFF(
+                                                         DAY ,
+                                                         hist.Last_Worked_Date,
+                                                         ISNULL(
+                                                                   cur.first_start_date ,
+                                                                   CONVERT(
+                                                                              DATE ,
+                                                                              GETDATE()
+                                                                          )
+                                                               )
+                                                     ) ,
+                                             0
+                                         ) AS dg
+                            FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data AS hist
+                                   JOIN #tmp_first_time_working_employees ftwe ON ftwe.Client_Id = hist.Client_Id
+                                                                                  AND ftwe.Eor_Employee_Id = hist.Eor_Employee_Id
+                                   JOIN CapsPay.Sick_Time_Accrual_Rule swsr ON swsr.City = hist.City
+                                                                               AND hist.Work_State = swsr.State
+                                   JOIN (   SELECT   ig.Client_Id ,
+                                                     ps.Eor_Employee_Id ,
+                                                     sickRule.Rule_Id ,
+                                                     MIN(tcg.Work_Start_Date) AS first_start_date
+                                            FROM     CapsPay.Ps_Pay_Sheet ps
+                                                     JOIN #tmp_paysheet sheet ON ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                                                     JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+                                                                                         AND ig.Is_Deleted = 0
+                                                     JOIN #tmp_first_time_working_employees ftwe ON ftwe.Client_Id = ig.Client_Id
+                                                                                                    AND ftwe.Eor_Employee_Id = sheet.Eor_Employee_Id
+                                                     JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                                                                            AND tch.Is_Deleted = 0
+                                                     JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                                           AND tcg.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
+                                                                                       AND pb.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Cl_Project cpl ON cpl.Project_Id = pb.Project_Id
+                                                                                          AND cpl.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Project_Employee_Id = tch.Project_Employee_Id
+                                                                                                   AND epe.Is_Deleted = 0
+                                                     INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.Project_Id = epe.Project_Id
+                                                                                                                   AND loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
+                                                                                                                   AND loc.Is_Deleted = 0
+                                                     LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.State = loc.State
+                                                                                                                              AND loc.Zip
+                                                                                                                              BETWEEN map.zip_from AND map.zip_to
+                                                                                                                              AND ( tcg.Work_Start_Date >= map.effective_date )
+                                                     LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = tcg.Work_State
+                                                                                                          AND sickRule.Is_Deleted = 0
+                                                                                                          AND (   ISNULL(
+                                                                                                                            sickRule.City ,
+                                                                                                                            ''
+                                                                                                                        ) = ISNULL(
+                                                                                                                                      map.City ,
+                                                                                                                                      ''
+                                                                                                                                  )
+                                                                                                                  OR ISNULL(
+                                                                                                                               sickRule.City ,
+                                                                                                                               ''
+                                                                                                                           ) = ''
+                                                                                                              )
+                                            WHERE    ps.Is_Deleted = 0
+                                                     AND ig.Is_Sent_To_Accounting = 1
+                                            GROUP BY ig.Client_Id ,
+                                                     ps.Eor_Employee_Id ,
+                                                     sickRule.Rule_Id
+                                        ) cur ON cur.Client_Id = hist.Client_Id
+                                                 AND cur.Eor_Employee_Id = hist.Eor_Employee_Id
+                                                 AND cur.Rule_Id = swsr.Rule_Id;
+
+
+            END;
+
+
+
+
         DECLARE @V_Row_Count INT = 0;
         DECLARE @V_Week_number INT = 0;
 
@@ -409,7 +515,10 @@ AS
                                                               rle.max_accrual_per_year
                                                           )
                                                     - ( aggr.prevyearsicktimeavailable
-                                                        + ISNULL(sprocess.Total_Sick_Time_Availble,0)
+                                                        + ISNULL(
+                                                                    sprocess.Total_Sick_Time_Availble ,
+                                                                    0
+                                                                )
                                                       )),
                                                 0)
                                         ELSE aggr.calculated_sick_time
@@ -517,7 +626,7 @@ AS
                                                         AND aggr.Rule_Id = rgp.Rule_Id
                LEFT JOIN (   SELECT DISTINCT sp.Client_Id ,
                                     sp.Eor_Employee_Id ,
-                                    sp.Rule_Id ,
+                                    sp.rule_id ,
                                     sp.Total_Sick_Time_Availble ,
                                     sp.Total_Sick_Time_Taken ,
                                     sp.prev_year_sick_time_available ,
@@ -540,10 +649,10 @@ AS
                                                       sph.Eor_Employee_Id ,
                                                       sph.rule_id
                                          ) AS a ON a.Processeed_History_Id = sp.Processeed_History_Id
-                                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.Rule_Id
+                                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id
                          ) AS maxreachedemp ON maxreachedemp.Client_Id = aggr.clientId
                                                AND maxreachedemp.Eor_Employee_Id = aggr.eorEmployeeId
-                                               AND maxreachedemp.Rule_Id = aggr.Rule_Id;
+                                               AND maxreachedemp.rule_id = aggr.rule_id;
 
         -- Update Existing Processed Data
         UPDATE procData
