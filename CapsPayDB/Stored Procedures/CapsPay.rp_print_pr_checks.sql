@@ -4369,7 +4369,7 @@ AS
         FROM   #tworking
                INNER JOIN (SELECT     idtable
                            FROM       #tworking
-                           INNER JOIN CapsPay.Ps_Payment payment ON payment.pay_sheet_id = #tworking.pay_sheet_id
+                           INNER JOIN CapsPay.Ps_Payment payment ON payment.ps_payment_id = #tworking.ps_payment_id
                                                                     AND payment.is_deleted = 0
                            INNER JOIN CapsPay.Eo_Eor_Employee_Payment empPayment ON empPayment.eor_employee_id = #tworking.eor_employee_id
                                                                                     AND payment.bank_name = empPayment.bank_name

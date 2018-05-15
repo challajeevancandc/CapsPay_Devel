@@ -4497,7 +4497,27 @@ AS
 
             SET @J = @J + 1
         END
+            UPDATE T
+      SET    check_page = a.row_num
+      FROM   #tworking t
+             JOIN (SELECT idtable,
+                          ROW_NUMBER()
+                            OVER (
+                              PARTITION BY pay_sheet_id, eor_employee_id
+                              ORDER BY IIF(@P_Is_Features_Checks = 1, IIF( payment_type = 'D', 1, 2), CONVERT( VARCHAR, payment_number )) ) row_num
+                   FROM   #tworking
+                   WHERE  ISNULL(dont_print, 0) = 0) a ON a.idtable = t.idtable;
 
+      UPDATE Tmp
+      SET    check_pages_total = maxpage.check_page
+      FROM   #tworking tmp
+             JOIN (SELECT t.pay_sheet_id,
+                          MAX(t.check_page) AS check_page
+                   FROM   #tworking t
+                   WHERE  ISNULL(t.dont_print, 0) = 0
+                   GROUP  BY
+                    t.pay_sheet_id) AS maxpage ON maxpage.pay_sheet_id = tmp.pay_sheet_id
+      WHERE  Tmp.check_pages_total < maxpage.check_page;
       UPDATE #tworking
       SET    is_lastpage = 1
       FROM   #tworking
