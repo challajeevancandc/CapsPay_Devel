@@ -2942,7 +2942,7 @@ AS
                         EXEC CapsPay.rp_print_pr_checks_earnings_bmp
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
-                          @P_Void_Status = @earn_void_status,-- int
+                          @P_Void_Status = 0,-- int
                           @P_Return_Rows = 10000,-- bigint
                           @P_Check_Page = 1; -- bigint
                     END;
@@ -2977,7 +2977,7 @@ AS
                         EXEC CapsPay.rp_print_pr_checks_features_earnings
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
-                          @P_Void_Status = @earn_void_status,-- int
+                          @P_Void_Status = 0,-- int
                           @P_Return_Rows = 10000,-- bigint
                           @P_Check_Page = 1; -- bigint
                     END;
@@ -3034,7 +3034,7 @@ AS
                         EXEC CapsPay.rp_print_pr_checks_earnings
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
-                          @P_Void_Status = @earn_void_status,-- int
+                          @P_Void_Status = 0,-- int
                           @P_Return_Rows = 10000,-- bigint
                           @P_Check_Page = 1; -- bigint
                     END
@@ -3076,7 +3076,7 @@ AS
       SET @elist = 1;
 
       WHILE (@elist <= (SELECT COUNT(*)
-                        FROM   #paysheetlistforearningrows))
+                        FROM   #paysheetlistforearningrows where void_status = 0))
         BEGIN
             SELECT @earn_pay_sheet_id = pay_sheet_id,
                    @earn_is_sep_exp_check = separate_expense_check_flag,
@@ -3095,7 +3095,7 @@ AS
             EXEC CapsPay.rp_print_pr_checks_deductions
               @P_Pay_Sheet_Id = @earn_pay_sheet_id,
               @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,
-              @P_Void_Status = @earn_void_status,
+              @P_Void_Status = 0,
               @P_Return_Rows = 100000,
               @P_Check_Page = 1,
               @P_Column = 1,
