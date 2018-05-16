@@ -425,6 +425,7 @@ AS
 
 
 
+
         /*Below Update statement is to fix for exempt employees if pay units more than one on the same day*/
         UPDATE t
         SET    t.worked_hours = t.woe_worked_hours ,
@@ -441,8 +442,6 @@ AS
                               AND a.Work_Start_Date = t.Work_Start_Date
         WHERE  t.is_exempt = 1
                AND t.woe_worked_hours != t.worked_hours;
-
-
 
         -- Hard code for warner brothers
         UPDATE #zz_hourly_cards_list
@@ -523,6 +522,51 @@ AS
         FROM   #tmp_final_data t
                INNER JOIN #empmaxrecord e ON t.Eor_Employee_Id = e.Eor_Employee_Id
         WHERE  t.rownum < e.rownum;
+
+        IF EXISTS (   SELECT 1
+                      FROM   #tmp_final_data
+                      WHERE  is_delete = 1
+                  )
+            BEGIN
+                UPDATE rg
+                SET    rg.first_start_date = a.first_worked_date ,
+                       rg.last_worked_date = a.last_worked_date
+                FROM   #tmp_for_rehiregapcheck rg
+                       JOIN (   SELECT DISTINCT fld.Client_Id ,
+                                       fld.Eor_Employee_Id ,
+                                       sr.Rule_Id ,
+                                       (   SELECT MIN(ifld.prev_work_end_date)
+                                           FROM   #tmp_final_data ifld
+                                           WHERE  sr.State = ifld.Work_State
+                                                  AND sr.City = ifld.city
+                                                  AND ifld.Eor_Employee_Id = fld.Eor_Employee_Id
+                                                  AND ifld.Client_Id = fld.Client_Id
+                                                  AND ifld.is_delete = 1
+                                       ) AS last_worked_date ,
+                                       (   SELECT MIN(ifld.Work_Start_Date)
+                                           FROM   #tmp_final_data ifld
+                                           WHERE  sr.State = ifld.Work_State
+                                                  AND sr.City = ifld.city
+                                                  AND ifld.Eor_Employee_Id = fld.Eor_Employee_Id
+                                                  AND ifld.Client_Id = fld.Client_Id
+                                                  AND ifld.is_delete = 0
+                                       ) AS first_worked_date
+                                FROM   #tmp_final_data fld
+                                       JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State = fld.Work_State
+                                                                                 AND sr.City = fld.city
+                            ) AS a ON a.Client_Id = rg.Client_Id
+                                      AND a.Eor_Employee_Id = rg.Eor_Employee_Id
+                                      AND a.Rule_Id = rg.Rule_Id
+                WHERE  (   a.first_worked_date != ISNULL(
+                                                            rg.first_start_date ,
+                                                            ''
+                                                        )
+                           OR a.last_worked_date != ISNULL(
+                                                              rg.last_worked_date ,
+                                                              ''
+                                                          )
+                       );
+            END;
 
         IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
             DROP TABLE #zz_hourly_cards_list_final;
@@ -662,6 +706,8 @@ AS
                  tcg.Work_End_Date ,
                  tcg.Work_State ,
                  zip.City;
+
+
 
         SET @V_Week_number = ( SELECT DATEPART(
                                                   wk ,
