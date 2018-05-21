@@ -1128,7 +1128,6 @@ AS
       GROUP      BY
         ded.pay_sheet_id,
         IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0); --	YTD tables
-
       CREATE TABLE #ytd_grs
         (
            pay_sheet_id            BIGINT,
@@ -2673,6 +2672,7 @@ AS
                                               OR separate_expense_check_flag = 0) -- Don't print any deductions if it is a seperate expense check
                                 );
 
+      --select * from #
       -- To Get Earnings Row Count 
       INSERT INTO #tmp_earnings_working
                   (pay_sheet_id,
@@ -2799,37 +2799,36 @@ AS
                      check_page
               FROM   #tworking) AS a;
 
-      IF OBJECT_ID('tempdb..#bmpfeaturesearnings') IS NOT NULL
-        DROP TABLE #bmpfeaturesearnings;
+      IF OBJECT_ID('tempdb..#tearnings') IS NOT NULL
+        DROP TABLE #tearnings;
 
-      CREATE TABLE #bmpfeaturesearnings
+      CREATE TABLE #tearnings
         (
-           id                   INT,
-           work_start_date      DATE,
-           work_end_date        DATE,
-           union_number         VARCHAR(50),
-           work_state           VARCHAR(20),
-           sort_order           SMALLINT,
-           earnings_description VARCHAR(128),
-           tk1_name             VARCHAR(50),
-           tk1_val              VARCHAR(250),
-           units                DECIMAL(18, 2),
-           pen_units            DECIMAL(18, 2),
-           rate                 DECIMAL(20, 6),
-           is_hide_rate         SMALLINT,
-           earnings_amount      DECIMAL(20, 6),
-           is_accrual           TINYINT DEFAULT '0',
-           pay_date             DATE,
-           work_state1          VARCHAR(50),
-           city1                VARCHAR(100),
-           hours1               DECIMAL(8, 2),
-           work_state2          VARCHAR(50),
-           city2                VARCHAR(100),
-           hours2               DECIMAL(8, 2),
-           work_state3          VARCHAR(50),
-           city3                VARCHAR(100),
-           hours3               DECIMAL(8, 2),
-           paysheetid           INT
+           id                       INT,
+           work_start_date          DATE,
+           work_end_date            DATE,
+           union_number             VARCHAR(50),
+           work_state               VARCHAR(20),
+           city                     VARCHAR(20),
+           earnings_description     VARCHAR(100),
+           tk1_name                 VARCHAR(50),
+           tk1_val                  VARCHAR(250),
+           units                    DECIMAL(18, 2),
+           pen_units                DECIMAL(18, 2),
+           rate                     DECIMAL(18, 6),
+           earnings_amount          DECIMAL(18, 2),
+           client_check_stub_detail VARCHAR(15),
+           eor_id                   BIGINT,
+           cost_group_id            BIGINT,
+           pay_card_gross_tk1_val   VARCHAR(20),
+           is_hide_rate             TINYINT DEFAULT '0',
+           is_accrual               TINYINT DEFAULT '0',
+           pay_date                 DATE,
+           work_state1              VARCHAR(50),
+           city1                    VARCHAR(100),
+           hours1                   DECIMAL(8, 2),
+           accrued_hours            DECIMAL(8, 2),
+           paysheetid               INT
         );
 
       DECLARE @elist INT = 1;
@@ -2839,8 +2838,8 @@ AS
       DECLARE @earn_return_rows SMALLINT;
       DECLARE @earn_check_page INT;
 
-      IF (@P_Is_Bmp = 1
-           OR @P_Is_Features_Checks = 1)
+      IF (@P_Is_Bmp = 0
+           OR @P_Is_Features_Checks = 0)
         BEGIN
             WHILE (@elist <= (SELECT COUNT(*)
                               FROM   #paysheetlistforearningrows))
@@ -2853,78 +2852,37 @@ AS
                   FROM   #paysheetlistforearningrows
                   WHERE  rownum = @elist;
 
-                  IF (@P_Is_Bmp = 1)
+                  IF (@P_Is_Bmp = 0)
                     BEGIN
-                        INSERT INTO #bmpfeaturesearnings
+                        INSERT INTO #tearnings
                                     (id,
                                      work_start_date,
                                      work_end_date,
                                      union_number,
                                      work_state,
-                                     sort_order,
                                      earnings_description,
                                      tk1_name,
                                      tk1_val,
                                      units,
                                      pen_units,
                                      rate,
-                                     is_hide_rate,
                                      earnings_amount,
+                                     is_hide_rate,
                                      is_accrual,
                                      pay_date,
                                      work_state1,
                                      city1,
                                      hours1,
-                                     work_state2,
-                                     city2,
-                                     hours2,
-                                     work_state3,
-                                     city3,
-                                     hours3)
-                        EXEC CapsPay.rp_print_pr_checks_earnings_bmp
+                                     accrued_hours)
+                        EXEC CapsPay.rp_print_pr_checks_earnings_AEGL47
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
-                          @P_Void_Status = @earn_void_status,-- int
-                          @P_Return_Rows = 10000,-- bigint
-                          @P_Check_Page = 1; -- bigint
-                    END;
-                  ELSE
-                    BEGIN
-                        INSERT INTO #bmpfeaturesearnings
-                                    (id,
-                                     work_start_date,
-                                     work_end_date,
-                                     union_number,
-                                     work_state,
-                                     sort_order,
-                                     earnings_description,
-                                     tk1_name,
-                                     tk1_val,
-                                     units,
-                                     pen_units,
-                                     rate,
-                                     is_hide_rate,
-                                     earnings_amount,
-                                     is_accrual,
-                                     pay_date,
-                                     work_state1,
-                                     city1,
-                                     hours1,
-                                     work_state2,
-                                     city2,
-                                     hours2,
-                                     work_state3,
-                                     city3,
-                                     hours3)
-                        EXEC CapsPay.rp_print_pr_checks_features_earnings
-                          @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
-                          @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
-                          @P_Void_Status = @earn_void_status,-- int
-                          @P_Return_Rows = 10000,-- bigint
+                          @P_Void_Status = 0,-- int
+                          @P_Return_Rows = 1000,-- bigint
                           @P_Check_Page = 1; -- bigint
                     END;
 
-                  UPDATE #bmpfeaturesearnings
+                  UPDATE #tearnings
                   SET    paysheetid = @earn_pay_sheet_id
                   WHERE  paysheetid IS NULL;
 
@@ -2938,15 +2896,14 @@ AS
              JOIN (SELECT t.pay_sheet_id,
                           COUNT(DISTINCT er.id) AS er
                    FROM   #tworking t
-                   JOIN   #bmpfeaturesearnings er ON t.pay_sheet_id = er.paysheetid
-                   WHERE  er.is_accrual = 0
+                   JOIN   #tearnings er ON t.pay_sheet_id = er.paysheetid
                    GROUP  BY
                     t.pay_sheet_id) AS a ON a.pay_sheet_id = tp.pay_sheet_id;
 
       SET @elist = 1;
 
       WHILE (@elist <= (SELECT COUNT(*)
-                        FROM   #paysheetlistforearningrows))
+                        FROM   #paysheetlistforearningrows WHERE void_status = 0))
         BEGIN
             SELECT @earn_pay_sheet_id = pay_sheet_id,
                    @earn_is_sep_exp_check = separate_expense_check_flag,
@@ -2965,7 +2922,7 @@ AS
             EXEC CapsPay.rp_print_pr_checks_deductions
               @P_Pay_Sheet_Id = @earn_pay_sheet_id,
               @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,
-              @P_Void_Status = @earn_void_status,
+              @P_Void_Status = 0,
               @P_Return_Rows = 100000,
               @P_Check_Page = 1,
               @P_Column = 1,
@@ -4732,5 +4689,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
         DROP TABLE #tmp_gross_ytd_lines_ps;
   ----------------------------------------------------------------------------------------------------
-  END;
-
+  END; 
