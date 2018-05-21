@@ -1323,12 +1323,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		});
 		lookupEmployeeSearchStore.load(function(records, operation, success) {
 			if (success) {
+				var txtSSN = me.lookupReference('txtSSN');
+				var txtLastName = me.lookupReference('txtLastName');
+				var txtFirstName = me.lookupReference('txtFirstName');
+				
 				if (lookupEmployeeSearchStore.getCount() == 1) {
 					var selectedRecord = lookupEmployeeSearchStore.getAt(0);
-					me.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
-					me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
-					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-
+					txtLastName.setValue(selectedRecord.get('lastName'));
+					txtFirstName.setValue(selectedRecord.get('firstName'));
+					txtSSN.setValue(selectedRecord.get('ssn'));
 					/*if (selectedRecord.get('clientId') && selectedRecord.get('clientId') == Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue()) {
 						me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
 					}*/
@@ -1337,11 +1340,18 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('txtEorEmployeeTypeId').setValue(selectedRecord.get('employeeTypeId'));
 					me.checkProjectEmployeeExistOrNot(selectedRecord, lookupEmployeeSearchViewController);
 					// lookupEmployeeSearchWindow.destroy();
+				} else if (lookupEmployeeSearchStore.getCount() == 0) {
+					lookupEmployeeSearchWindow.destroy();
+					if (txtSSN.getValue() != null && txtSSN.getValue() != '') {
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (txtLastName.getValue() != null && txtLastName.getValue() != '') {
+						Helper.showMessage('No Employee', 'No Employee with this Last Name ' + txtLastName.getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (txtFirstName.getValue() != null && txtFirstName.getValue() != '') {
+						Helper.showMessage('No Employee', 'No Employee with this First Name ' + txtFirstName.getValue() + '.', null, Ext.MessageBox.ERROR);
+					}
 				}
 			}
 		});
-		// }
-		// }
 		// pass parent controller to pop up window
 		lookupEmployeeSearchViewController.parentViewController = me;
 	},
@@ -1385,7 +1395,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {

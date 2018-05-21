@@ -62,6 +62,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
 						me.parentViewController.lookupReference('txtEorEmployeeTypeId').setValue(selectedRecord.get('employeeTypeId'));
 						me.parentViewController.checkProjectEmployeeExistOrNot(selectedRecord, me);
 						// me.getView().destroy();
+					} else if (lookupEmployeeSearchStore.getCount() == 0) {
+						var txtSSN = me.lookupReference('txtSSN');
+						var txtLastName = me.lookupReference('txtLastName');
+						var txtFirstName = me.lookupReference('txtFirstName');
+						if (txtSSN.getValue() != null && txtSSN.getValue() != "") {
+							Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (txtLastName.getValue() != null && txtLastName.getValue() != "") {
+							Helper.showMessage('No Employee', 'No Employee with this Last Name ' + txtLastName.getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (txtFirstName.getValue() != null && txtFirstName.getValue() != "") {
+							Helper.showMessage('No Employee', 'No Employee with this First Name ' + txtFirstName.getValue() + '.', null, Ext.MessageBox.ERROR);
+						}
 					}
 				}
 			});
