@@ -4299,7 +4299,8 @@ AS
       IF @P_Show_Dd_Details = 1
         BEGIN
             UPDATE #tworking
-                SET    dont_print = 1
+                   SET    dont_print = iif (void_status = 1, 1,IIF((earnings_rows <= @V_Earnings_Rows_Per_Page
+                                     AND deduction_rows <= @V_Deduction_Rows_Per_Page), 1, NULL))
             WHERE  (void_status = 1
                     OR (payment_type = 'D'
                        AND payment_number != (SELECT TOP 1 MIN(tc.payment_number)
