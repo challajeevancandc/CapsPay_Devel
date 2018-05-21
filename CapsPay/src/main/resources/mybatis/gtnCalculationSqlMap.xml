@@ -626,4 +626,13 @@
 		        WHERE     timecard_header_id = #{timecardHeaderId}
 		                  AND non.tax_type_id =  #{taxTypeId})a 
 	 </select>
+	 
+	 <select id="getEmployeeBillingTaxFlatList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		 EXEC CapsPay.usp_employee_billing_tax_flat_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}, #{payFrequency};
+	 </select>
+	 
+	 <select id="getEmployeeEorTaxFlatList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		 EXEC CapsPay.usp_employee_eor_tax_flat_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}, #{payFrequency};
+	 </select>	 
+	 
 </mapper>

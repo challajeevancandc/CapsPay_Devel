@@ -254,6 +254,7 @@ public class GtnGrossData implements Serializable {
 	private Map<String, GtnGrossYtdData> qtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
 	private Map<String, GtnGrossYtdData> mtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
 	private Map<String, GtnGrossYtdData> currentPayGrossList = new HashMap<String, GtnGrossYtdData>();
+	private Map<String, GtnYtdTaxGrossDto> eorBillingTaxFlatList = new HashMap<String, GtnYtdTaxGrossDto>();
 
 	private TreeMap<String, DeductionDto> preTaxDeductions;
 	private TreeMap<String, DeductionDto> postTaxDeductions;
@@ -2108,6 +2109,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setPrevNYPFLAmount(BigDecimal prevNYPFLAmount) {
 		this.prevNYPFLAmount = prevNYPFLAmount;
+	}
+
+	public Map<String, GtnYtdTaxGrossDto> getEorBillingTaxFlatList() {
+		return eorBillingTaxFlatList;
+	}
+
+	public void setEorBillingTaxFlatList(Map<String, GtnYtdTaxGrossDto> eorBillingTaxFlatList) {
+		this.eorBillingTaxFlatList = eorBillingTaxFlatList;
 	}
 	
 }
