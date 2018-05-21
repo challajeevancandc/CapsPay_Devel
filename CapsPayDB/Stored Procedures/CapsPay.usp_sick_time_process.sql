@@ -107,6 +107,8 @@ AS
                is_sick_time_processed BIT
             );
 
+			CREATE INDEX IX_#tmp_tch_id ON #tmp_tch_id(timecard_header_id,invoice_group_id) INCLUDE(is_sick_time_processed)
+
           DECLARE @V_Day_Number INT = 0;
 
           SET @V_Day_Number = DATEPART(DAYOFYEAR, GETDATE());
@@ -132,7 +134,7 @@ AS
                      invg.eor_id,
                      0 AS is_sick_time_processed
           FROM       CapsPay.Ps_Pay_Sheet ps
-          INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+          INNER LOOP JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                       AND invg.is_deleted = 0
           WHERE      (@P_Invoice_Group_Ids IS NULL
                       AND ((@P_Start_Date IS NULL
@@ -151,7 +153,7 @@ AS
                      invg.eor_id,
                      0 AS is_sick_time_processed
           FROM       CapsPay.Ps_Pay_Sheet ps
-          INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+          INNER LOOP JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                       AND invg.is_deleted = 0
           WHERE      ps.invoice_group_id IN (SELECT *
                                              FROM   #tmp_invg_id)
@@ -163,12 +165,14 @@ AS
                  sph.rule_id,
                  MAX(sph.last_worked_date) AS Last_Worked_Date
           INTO   #tmp_hist
-          FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
+          FROM   CapsPay.Sick_Time_Accrual_Processed_Data sph
           WHERE  sph.is_deleted = 0
           GROUP  BY
             sph.client_id,
             sph.eor_employee_id,
             sph.rule_id;
+
+			CREATE INDEX IX_#tmp_hist_client_eor_employee_id_rule_id_last_worked_date ON #tmp_hist(Client_Id,Eor_Employee_Id,rule_id) INCLUDE(Last_Worked_Date)
 
           SELECT *
           INTO   #tmp_prev_hours
@@ -289,7 +293,23 @@ AS
                                                                                                  END), 0),
                        total_worked_hours = 0,
                        total_sick_time_availble = 0,
-                       total_sick_time_taken = 0
+                       total_sick_time_taken = 0,
+					   Is_Eligible=IIF(((CASE
+                                                                   WHEN pt.dg IS NULL
+                                                                        AND YEAR(hist.last_worked_date) = YEAR(GETDATE()) - 1 THEN
+                                                                     DATEDIFF(DAY, hist.last_worked_date, CONVERT(DATE, GETDATE()))
+                                                                   ELSE
+                                                                     ISNULL(pt.dg, t2.rehired_days + 1)
+                                                                 END > t2.rehired_days)
+                                                                 and t2.is_carry_on_rehire = 1),0,Is_Eligible),
+					   Num_Worked_Days=IIF(((CASE
+                                                                   WHEN pt.dg IS NULL
+                                                                        AND YEAR(hist.last_worked_date) = YEAR(GETDATE()) - 1 THEN
+                                                                     DATEDIFF(DAY, hist.last_worked_date, CONVERT(DATE, GETDATE()))
+                                                                   ELSE
+                                                                     ISNULL(pt.dg, t2.rehired_days + 1)
+                                                                 END > t2.rehired_days)
+                                                                 and t2.is_carry_on_rehire = 1),0,Num_Worked_Days)
                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
                        INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.rule_id
                        LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.eor_employee_id = t1.eor_employee_id
