@@ -215,14 +215,14 @@
 		<band height="10">
 			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
 			<staticText>
-				<reportElement uuid="ad2f1d25-8d77-4952-acb2-02a9d948ef78" x="0" y="0" width="120" height="10"/>
+				<reportElement uuid="ad2f1d25-8d77-4952-acb2-02a9d948ef78" x="0" y="0" width="100" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
-				<text><![CDATA[Accrued Hours Since Last Pay Period:]]></text>
+				<text><![CDATA[Accrued Hours Last Pay Period:]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="667c2f1c-c15c-4b2d-99e9-f51cb4bfcd5c" x="122" y="0" width="99" height="10"/>
+				<reportElement uuid="667c2f1c-c15c-4b2d-99e9-f51cb4bfcd5c" x="101" y="0" width="99" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
 				</textElement>
