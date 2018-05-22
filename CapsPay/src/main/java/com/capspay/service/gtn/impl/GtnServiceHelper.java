@@ -824,6 +824,7 @@ public class GtnServiceHelper {
 							BigDecimal tmpTax = BigDecimal.ZERO;
 							tax = calculatedOn.compareTo(BigDecimal.ZERO) > 0 ? nonSymmetryTax.getTaxRate() : BigDecimal.ZERO;
 							GtnYtdTaxGrossDto gtnTaxGrossDto = gtnData.getEorBillingTaxFlatList().get(nonSymmetryTax.getTaxType());
+							
 							if (nonSymmetryTax.getFlatCapDaily().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_DAY)) {
 								
 								if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapDaily().compareTo(tax) <= 0) {
@@ -831,7 +832,7 @@ public class GtnServiceHelper {
 									tax = tax.subtract(tmpTax);
 								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
 									tax = BigDecimal.ZERO;
-								} else if (nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getAmount().add(tax)) > 1) {
+								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getAmount().add(tax)) > 1) {
 									tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapDaily());
 									tax = tax.subtract(tmpTax);
 								}
