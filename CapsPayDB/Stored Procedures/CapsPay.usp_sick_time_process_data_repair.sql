@@ -35,20 +35,21 @@ AS
 
       CREATE TABLE #emp
         (
-           eor_employee_id BIGINT
+           eor_employee_id BIGINT PRIMARY KEY
         );
 
-      SET @Sql = 'INSERT INTO #emp SELECT emp.Eor_Employee_Id
+      SET @Sql = 'INSERT INTO #emp SELECT distinct emp.Eor_Employee_Id
 FROM CapsPay.Eo_Eor_Employee emp
 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 WHERE empm.SSN IN (' + @P_SSN + ')';
+
 
       EXEC sys.sp_executesql
         @Sql;
 
       CREATE TABLE #tmp_client_id
         (
-           client_id BIGINT
+           client_id BIGINT PRIMARY KEY
         );
 
       SET @Sql = 'INSERT INTO #tmp_client_id Select '
@@ -208,6 +209,8 @@ WHERE empm.SSN IN (' + @P_SSN + ')';
                is_sick_time_processed BIT
             );
 
+			CREATE INDEX IX_#tmp_tch_id ON #tmp_tch_id(timecard_header_id,invoice_group_id) INCLUDE(is_sick_time_processed)
+
           DECLARE @V_Day_Number INT = 0;
 
           SET @V_Day_Number = DATEPART(DAYOFYEAR, GETDATE());
@@ -233,7 +236,7 @@ WHERE empm.SSN IN (' + @P_SSN + ')';
                      invg.eor_id,
                      0 AS is_sick_time_processed
           FROM       CapsPay.Ps_Pay_Sheet ps
-          INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+          INNER LOOP JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                       AND invg.is_deleted = 0
           WHERE      (@P_Invoice_Group_Ids IS NULL
                       AND ((@P_Start_Date IS NULL
@@ -282,6 +285,8 @@ WHERE empm.SSN IN (' + @P_SSN + ')';
             sph.client_id,
             sph.eor_employee_id,
             sph.rule_id;
+
+			CREATE INDEX IX_#tmp_hist_client_eor_employee_id_rule_id_last_worked_date ON #tmp_hist(Client_Id,Eor_Employee_Id,rule_id) INCLUDE(Last_Worked_Date)
 
           SELECT *
           INTO   #tmp_prev_hours
@@ -400,7 +405,23 @@ WHERE empm.SSN IN (' + @P_SSN + ')';
                                                                                                  END), 0),
                        total_worked_hours = 0,
                        total_sick_time_availble = 0,
-                       total_sick_time_taken = 0
+                       total_sick_time_taken = 0,
+					   Is_Eligible=IIF(((CASE
+                                                                   WHEN pt.dg IS NULL
+                                                                        AND YEAR(hist.last_worked_date) = YEAR(GETDATE()) - 1 THEN
+                                                                     DATEDIFF(DAY, hist.last_worked_date, CONVERT(DATE, GETDATE()))
+                                                                   ELSE
+                                                                     ISNULL(pt.dg, t2.rehired_days + 1)
+                                                                 END > t2.rehired_days)
+                                                                 and t2.is_carry_on_rehire = 1),0,Is_Eligible),
+					   Num_Worked_Days=IIF(((CASE
+                                                                   WHEN pt.dg IS NULL
+                                                                        AND YEAR(hist.last_worked_date) = YEAR(GETDATE()) - 1 THEN
+                                                                     DATEDIFF(DAY, hist.last_worked_date, CONVERT(DATE, GETDATE()))
+                                                                   ELSE
+                                                                     ISNULL(pt.dg, t2.rehired_days + 1)
+                                                                 END > t2.rehired_days)
+                                                                 and t2.is_carry_on_rehire = 1),0,Num_Worked_Days)
                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
                        INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.rule_id
                        LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.eor_employee_id = t1.eor_employee_id
@@ -519,6 +540,8 @@ WHERE empm.SSN IN (' + @P_SSN + ')';
                iteration INT,
                prev_data BIT
             );
+
+			CREATE INDEX IX_#tmpyear_iteration ON #tmpyear(iteration) INCLUDE(curyear,preyear,prev_data)
 
           IF (@V_Prev_Data = 1)
             BEGIN
