@@ -249,35 +249,12 @@ AS
                  tcg.pay_type_code,
                  tcg.actual_work_hours,
                  CASE
-                   WHEN (tcg.work_start_date >= sickRule.effective_date)
-                        AND (tch.rate_units = 'H'
-                              OR hso.description NOT LIKE '%EXEMPT%') THEN
-                     tcg.g_hours
-                   WHEN (tcg.work_start_date >= sickRule.effective_date)
-                        AND (tch.rate_units = 'D'
-                              OR tch.rate_units = 'W')
-                        AND (tcg.g_hours = 1
-                              OR tcg.g_hours = -1)
-                        AND hso.description LIKE '%EXEMPT%' THEN
-                     tcg.g_hours * 8
                    WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
-                     tcg.g_hours
+                     tcg.Sick_Time_Hours
                    ELSE
                      0
                  END AS worked_hours,
-                 CASE
-                   WHEN (tch.rate_units = 'H'
-                          OR hso.description NOT LIKE '%EXEMPT%') THEN
-                     tcg.g_hours
-                   WHEN (tch.rate_units = 'D'
-                          OR tch.rate_units = 'W')
-                        AND (tcg.g_hours = 1
-                              OR tcg.g_hours = -1)
-                        AND hso.description LIKE '%EXEMPT%' THEN
-                     tcg.g_hours * 8
-                   ELSE
-                     tcg.g_hours
-                 END AS total_worked_hours,
+                 tcg.Sick_Time_Hours AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
                  loc.zip,
@@ -546,25 +523,25 @@ AS
                                    WHERE  is_active = 1
                                           AND is_deleted = 0);
 
-      /*Below Update statement is to fix for exempt employees if pay units more than one on the same day*/
-        UPDATE t
-        SET    t.worked_hours = t.woe_worked_hours ,
-               t.total_worked_hours = t.woe_total_worked_hours
-        FROM   #zz_hourly_cards_list t
-               JOIN (   SELECT   Eor_Employee_Id ,
-                                 Work_Start_Date,is_adjustment
-                        FROM     #zz_hourly_cards_list
-                        WHERE    is_exempt = 1
-                        GROUP BY Eor_Employee_Id ,
-                                 Work_Start_Date,
-								 is_adjustment
-                        HAVING   COUNT(*) > 1
-                    ) AS a ON a.Eor_Employee_Id = t.Eor_Employee_Id
-                              AND a.Work_Start_Date = t.Work_Start_Date
-							  AND a.is_adjustment = t.is_adjustment
+      --/*Below Update statement is to fix for exempt employees if pay units more than one on the same day*/
+      --  UPDATE t
+      --  SET    t.worked_hours = t.woe_worked_hours ,
+      --         t.total_worked_hours = t.woe_total_worked_hours
+      --  FROM   #zz_hourly_cards_list t
+      --         JOIN (   SELECT   Eor_Employee_Id ,
+      --                           Work_Start_Date,is_adjustment
+      --                  FROM     #zz_hourly_cards_list
+      --                  WHERE    is_exempt = 1
+      --                  GROUP BY Eor_Employee_Id ,
+      --                           Work_Start_Date,
+						--		 is_adjustment
+      --                  HAVING   COUNT(*) > 1
+      --              ) AS a ON a.Eor_Employee_Id = t.Eor_Employee_Id
+      --                        AND a.Work_Start_Date = t.Work_Start_Date
+						--	  AND a.is_adjustment = t.is_adjustment
 							  
-        WHERE  t.is_exempt = 1
-               AND t.woe_worked_hours != t.worked_hours;
+      --  WHERE  t.is_exempt = 1
+      --         AND t.woe_worked_hours != t.worked_hours;
 
       -- Hard code for warner brothers
       UPDATE #zz_hourly_cards_list

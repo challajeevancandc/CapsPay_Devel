@@ -104,43 +104,12 @@ AS
                tcg.Work_End_Date ,
                tcg.Schedule_Occupation_Id ,
                tcg.Pay_Type_Code ,
-               tcg.Actual_Work_Hours ,
+               tcg.Actual_Work_Hours ,			   
                CASE WHEN ( tcg.Work_Start_Date >= sickRule.Effective_Date )
-                         AND (   tch.Rate_Units = 'H'
-                                 OR hso.Description NOT LIKE '%EXEMPT%'
-                             ) THEN tcg.G_Hours
-                    WHEN ( tcg.Work_Start_Date >= sickRule.Effective_Date )
-                         AND (   tch.Rate_Units = 'D'
-                                 OR tch.Rate_Units = 'W'
-                             )
-                         AND (   tcg.G_Hours = 1
-                                 OR tcg.G_Hours = -1
-                             )
-                         AND (   (   hso.Description LIKE '%EXEMPT%'
-                                     AND hso.Description NOT LIKE '%NON EXEMPT%'
-                                 )
-                                 OR sheet.Eor_Id = 3
-                             ) THEN tcg.G_Hours * 8
-                    WHEN ( tcg.Work_Start_Date >= sickRule.Effective_Date ) THEN
-                        tcg.G_Hours
+                          THEN ISNULL(tcg.Sick_Time_Hours,0)
                     ELSE 0
                END AS worked_hours ,
-               CASE WHEN (   tch.Rate_Units = 'H'
-                             OR hso.Description NOT LIKE '%EXEMPT%'
-                         ) THEN tcg.G_Hours
-                    WHEN (   tch.Rate_Units = 'D'
-                             OR tch.Rate_Units = 'W'
-                         )
-                         AND (   tcg.G_Hours = 1
-                                 OR tcg.G_Hours = -1
-                             )
-                         AND (   (   hso.Description LIKE '%EXEMPT%'
-                                     AND hso.Description NOT LIKE '%NON EXEMPT%'
-                                 )
-                                 OR sheet.Eor_Id = 3
-                             ) THEN tcg.G_Hours * 8
-                    ELSE tcg.G_Hours
-               END AS total_worked_hours ,
+               ISNULL(tcg.Sick_Time_Hours,0) AS total_worked_hours ,
                COALESCE(tcg.Location_Id, tch.Location_Id) AS location_id ,
                COALESCE(map.City, '') AS city ,
                loc.Zip ,
@@ -429,23 +398,23 @@ AS
 
 
 
-        /*Below Update statement is to fix for exempt employees if pay units more than one on the same day*/
-        UPDATE t
-        SET    t.worked_hours = t.woe_worked_hours ,
-               t.total_worked_hours = t.woe_total_worked_hours
-        FROM   #zz_hourly_cards_list t
-               JOIN (   SELECT   Eor_Employee_Id ,
-                                 Work_Start_Date,is_adjustment
-                        FROM     #zz_hourly_cards_list
-                        WHERE    is_exempt = 1
-                        GROUP BY Eor_Employee_Id ,
-                                 Work_Start_Date,is_adjustment
-                        HAVING   COUNT(*) > 1
-                    ) AS a ON a.Eor_Employee_Id = t.Eor_Employee_Id
-                              AND a.Work_Start_Date = t.Work_Start_Date
-							  AND a.is_adjustment = t.is_adjustment
-        WHERE  t.is_exempt = 1
-               AND t.woe_worked_hours != t.worked_hours;
+        --/*Below Update statement is to fix for exempt employees if pay units more than one on the same day*/
+        --UPDATE t
+        --SET    t.worked_hours = t.woe_worked_hours ,
+        --       t.total_worked_hours = t.woe_total_worked_hours
+        --FROM   #zz_hourly_cards_list t
+        --       JOIN (   SELECT   Eor_Employee_Id ,
+        --                         Work_Start_Date,is_adjustment
+        --                FROM     #zz_hourly_cards_list
+        --                WHERE    is_exempt = 1
+        --                GROUP BY Eor_Employee_Id ,
+        --                         Work_Start_Date,is_adjustment
+        --                HAVING   COUNT(*) > 1
+        --            ) AS a ON a.Eor_Employee_Id = t.Eor_Employee_Id
+        --                      AND a.Work_Start_Date = t.Work_Start_Date
+							 -- AND a.is_adjustment = t.is_adjustment
+        --WHERE  t.is_exempt = 1
+        --       AND t.woe_worked_hours != t.worked_hours;
 
         -- Hard code for warner brothers
         UPDATE #zz_hourly_cards_list
