@@ -375,7 +375,10 @@ AS
                     Ig.Ach_debit_approve_by AS Achdebitapprovedby,
                     Ach_user.User_id AS Achdebitapprovedbyuser,
 					ISNULL(client_ach.isCodAchClient, 0) AS isCodAchClient,						
-					IIF(Igachnotes.Num_of_notes>0,1,0) AS Achdebitnotes
+					IIF(Igachnotes.Num_of_notes>0,1,0) AS Achdebitnotes,
+					FORMAT(Checks_Printed_On, 'yyyy-MM-dd') AS datePrinted,
+					FORMAT(Checks_Printed_On, 'HH:mm') AS timePrinted
+					--DATEPART(, Checks_Printed_On) AS timePrinted
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0

@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
-import com.capspay.model.gtn.BankCheckNumber;
 import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.PrinterAudit;
 
@@ -41,4 +40,6 @@ public interface CheckPrintDao {
 	GtnCheckPrintingDto getInvoiceGroupDetailsById(Long invoiceGroupId);
 
 	void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
+	
+	void updateChecksPrintedDate(List<Long> invoiceGroupIds);
 }

@@ -3,6 +3,7 @@ package com.capspay.controller.gtn;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
@@ -117,10 +118,12 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
+		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		for (PrintJobDto printJobDto : printJobs) {
 			printJobDto.setPrintType(PrintType.CHECK);
+			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 		}
-
+		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = checkPrintService.printChecks(printJobs);
 		logger.info("Re-generating Reports after checks printed");
 		for (PrintJobDto job : printJobs) {

@@ -572,4 +572,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			gtnCheckPrintingDto.setStatus(status);
 		}
 	}
+	
+	public void updateChecksPrintedDate(List<Long> invoiceGroupIds) {
+		checkPrintDao.updateChecksPrintedDate(invoiceGroupIds);
+	}
 }

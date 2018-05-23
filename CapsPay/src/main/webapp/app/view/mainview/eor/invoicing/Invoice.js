@@ -526,6 +526,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			text : 'ACH Debit Notes',
 			width : 120,
 			dataIndex : 'achDebitNotes'
+		},
+		{
+			text : 'Date Printed',
+			width : 120,
+			dataIndex : 'datePrinted'
+		},
+		{
+			text : 'Time Printed',
+			width : 120,
+			dataIndex : 'timePrinted'
 		}],
 		bind : {
 			store : '{invoiceList}'
