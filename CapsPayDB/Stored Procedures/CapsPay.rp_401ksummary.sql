@@ -276,7 +276,7 @@ AS
                  proj.project_id AS Project_id,
                  proj.proj_name AS Proj_Name,
                  sheet.eor_employee_id AS eor_employee_id,
-                 sheet.project_employee_id AS Project_employee_id,
+                 tch.project_employee_id AS Project_employee_id,
                  pb.batch_id AS Batch_id,
                  tch.timecard_header_id,
                  ig.pay_date AS pay_date,
