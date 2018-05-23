@@ -42,7 +42,8 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Posted_To_AR] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2A3B00CF] DEFAULT (NULL),
 [Posted_To_AP] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2B2F2508] DEFAULT (NULL),
 [Posted_To_IPR] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Poste__2C234941] DEFAULT (NULL),
-[ACH_Debit_Date] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__ACH_D__2D176D7A] DEFAULT (NULL)
+[ACH_Debit_Date] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__ACH_D__2D176D7A] DEFAULT (NULL),
+[Checks_Printed_On] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Check__39D24A1A] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
@@ -76,7 +77,6 @@ BEGIN
 		AND COALESCE(CASE WHEN LEN(RTRIM(LTRIM(proj.Credit_Terms)))=0 THEN NULL ELSE proj.Credit_terms END, cli.credit_terms) = 'COD ACH'
 	END
 END
-
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] ADD CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED  ([Invoice_Group_Id]) ON [PRIMARY]
 GO
