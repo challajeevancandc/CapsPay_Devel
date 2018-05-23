@@ -654,6 +654,9 @@ AS
                                                AND maxreachedemp.Eor_Employee_Id = aggr.eorEmployeeId
                                                AND maxreachedemp.rule_id = aggr.rule_id;
 
+CREATE INDEX IX_#tmp_final_data_employeeaccrualid ON #tmp_final_data(employeeaccrualid)
+CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
+
         -- Update Existing Processed Data
         UPDATE procData
         SET    Total_Worked_Hours = IIF(calcData.isRehire = 1 ,
