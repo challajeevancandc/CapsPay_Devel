@@ -134,5 +134,13 @@ Ext.define('CapsPay.model.eor.Invoice', {
 	}, {
 		name : 'achDebitNotes ',
 		type : 'int'
+	},
+	{
+		name : 'datePrinted ',
+		type : 'string'
+	},
+	{
+		name : 'timePrinted ',
+		type : 'string'
 	}]
 });

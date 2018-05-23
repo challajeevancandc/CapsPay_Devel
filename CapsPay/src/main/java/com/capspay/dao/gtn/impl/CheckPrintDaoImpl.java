@@ -125,5 +125,11 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		logger.info("CheckPrintDaoImpl -> updateInvoiceGroup");
 		sessionTemplate.update("checkPrintSqlMap.updateInvoiceGroupsForCheck", checkPrintingDtos);
 	}
+	
+	@Override
+	public void updateChecksPrintedDate(List<Long> invoiceGroupIds) {
+		logger.info("CheckPrintDaoImpl -> updateInvoiceGroup");
+		sessionTemplate.update("checkPrintSqlMap.updateChecksPrintedDate", invoiceGroupIds);
+	}
 
 }

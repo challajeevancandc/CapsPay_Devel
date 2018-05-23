@@ -71,7 +71,10 @@ public class PreInvoiceAuditDto implements Serializable {
 	private int isCodAchClient;
 	private String achDebitApprovedByUser;
 	private int achDebitNotes;
-
+	
+	private String datePrinted;
+	private String timePrinted;
+	
 	public Integer getOfficeId() {
 		return officeId;
 	}
@@ -510,6 +513,22 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setAchDebitNotes(int achDebitNotes) {
 		this.achDebitNotes = achDebitNotes;
+	}
+
+	public String getDatePrinted() {
+		return datePrinted;
+	}
+
+	public void setDatePrinted(String datePrinted) {
+		this.datePrinted = datePrinted;
+	}
+
+	public String getTimePrinted() {
+		return timePrinted;
+	}
+
+	public void setTimePrinted(String timePrinted) {
+		this.timePrinted = timePrinted;
 	}
 
 }

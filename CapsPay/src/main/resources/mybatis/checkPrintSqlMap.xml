@@ -191,5 +191,13 @@
 			WHERE invoice_group_id = #{ig.invoiceGroupId}
 		</foreach>
 	</update>
+
+	<update id="updateChecksPrintedDate" parameterType="java.util.List">
+		<foreach collection="list" item="invoiceGroupId" separator=";">
+			UPDATE CapsPay.Pr_Invoice_Group
+			SET Checks_Printed_On = GETDATE()
+			WHERE Invoice_Group_Id = #{invoiceGroupId}
+		</foreach>
+	</update>
 	
 </mapper>
