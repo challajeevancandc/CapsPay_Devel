@@ -294,7 +294,8 @@ AS
                              AND hso.Description NOT LIKE '%NON EXEMPT%'
                          ) THEN 1
                     ELSE 0
-               END AS is_exempt
+               END AS is_exempt,
+			   CASE WHEN pb.Batch_Type IN ('Adjustment','Reissue-Checks') THEN 1 ELSE 0 END is_adjustment			   
       INTO       #zz_hourly_cards_list
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
@@ -376,7 +377,8 @@ AS
                                          AND hso.Description NOT LIKE '%NON EXEMPT%'
                                      ) THEN 1
                                 ELSE 0
-                           END AS is_exempt
+                           END AS is_exempt,
+				CASE WHEN pb.Batch_Type IN ('Adjustment','Reissue-Checks') THEN 1 ELSE 0 END is_adjustment
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -498,7 +500,8 @@ AS
                                          OR sheet.Eor_Id = 3
                                      ) THEN 1
                                 ELSE 0
-                           END is_exempt
+                           END is_exempt,
+				CASE WHEN pb.Batch_Type IN ('Adjustment','Reissue-Checks') THEN 1 ELSE 0 END is_adjustment
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -549,14 +552,17 @@ AS
                t.total_worked_hours = t.woe_total_worked_hours
         FROM   #zz_hourly_cards_list t
                JOIN (   SELECT   Eor_Employee_Id ,
-                                 Work_Start_Date
+                                 Work_Start_Date,is_adjustment
                         FROM     #zz_hourly_cards_list
                         WHERE    is_exempt = 1
                         GROUP BY Eor_Employee_Id ,
-                                 Work_Start_Date
+                                 Work_Start_Date,
+								 is_adjustment
                         HAVING   COUNT(*) > 1
                     ) AS a ON a.Eor_Employee_Id = t.Eor_Employee_Id
                               AND a.Work_Start_Date = t.Work_Start_Date
+							  AND a.is_adjustment = t.is_adjustment
+							  
         WHERE  t.is_exempt = 1
                AND t.woe_worked_hours != t.worked_hours;
 
