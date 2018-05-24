@@ -85,7 +85,19 @@ AS
                  emp.eor_loan_out_corp_id,
                  emp.is_pay_to_agent,
                  emp.agent_id,
-                 emp.pay_frequency,
+                 CASE
+                   WHEN tch.pay_freq = 'Bi-Weekly' THEN
+                     'BW'
+                   WHEN tch.pay_freq = 'Monthly' THEN
+                     'M'
+                   WHEN tch.pay_freq = 'Semi-Mthly' THEN
+                     'SM'
+                   WHEN tch.pay_freq = 'Weekly'
+                         OR tch.pay_freq = 'W' THEN
+                     'W'
+                   ELSE
+                     emp.pay_frequency
+                 END,
                  emp_m.last_name,
                  emp_m.first_name,
                  emp_m.middle_initial,
