@@ -530,11 +530,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		{
 			text : 'Date Printed',
 			width : 120,
+			hidden : true,
 			dataIndex : 'datePrinted'
 		},
 		{
 			text : 'Time Printed',
 			width : 120,
+			hidden : true,
 			dataIndex : 'timePrinted'
 		}],
 		bind : {
