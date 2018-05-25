@@ -13,14 +13,13 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 	bodyPadding : '5 10 5 10',
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',// ,
+		layout : 'anchor',
 		labelWidth : 130
 	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
 		fieldLabel : 'Project Benefit Grp Id',
-		// anchor : '30%',
 		hidden : true,
 		name : 'projectBenefitGroupId'
 	}, {
@@ -29,11 +28,9 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		name : 'updateCount'
 	},
 	/* end hidden field */
-
 	{
 		xtype : 'fieldcontainer',
 		anchor : '100%',
-		// maxWidth:500,
 		layout : 'hbox',
 		items : [{
 			xtype : 'combo',
@@ -102,7 +99,6 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		queryMode : 'local',
 		name : 'benefitProjectId',
 		reference : 'benefitProjectListCmb'
-
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -117,6 +113,23 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		queryMode : 'local',
 		name : 'benefitSubProjectId',
 		reference : 'benefitSubProjectListCmb'
+	}, {
+		xtype : 'combo',
+		selectOnFocus : true,
+		fieldLabel : 'XML Contract Type',
+		bind : {
+			store : '{xmlContractTypeList}'
+		},
+		listConfig : {
+			minWidth : 200
+		},
+		maxWidth : 250,
+		valueField : 'xmlContractTypeId',
+		displayField : 'xmlContractTypeName',
+		width : '25%',
+		queryMode : 'local',
+		name : 'xmlContractTypeId',
+		reference : 'xmlContractTypeCmb'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
@@ -139,7 +152,5 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		}]
-	}
-
-	]
+	}]
 });

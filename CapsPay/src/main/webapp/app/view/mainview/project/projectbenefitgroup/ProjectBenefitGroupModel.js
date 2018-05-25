@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroupModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.project-projectbenefitgroup-viewmodel',
-	requires : ['CapsPay.model.project.ProjectBenefitGroup'],
+	requires : ['CapsPay.model.project.ProjectBenefitGroup', 'CapsPay.model.setup.XMLContractType'],
 	stores : {
 		projectBenefitGroupList : {
 			model : 'CapsPay.model.project.ProjectBenefitGroup',
@@ -34,7 +34,20 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				}
 			}
 		},
-
+		
+		xmlContractTypeList : {
+			model : 'CapsPay.model.setup.XMLContractType',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectBenefitGroupController/getXMLContractTypeList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		benefitProjectList : {
 			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
@@ -67,5 +80,4 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			}
 		}
 	}
-
 });

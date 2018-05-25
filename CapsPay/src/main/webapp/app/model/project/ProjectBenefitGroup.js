@@ -55,6 +55,11 @@ Ext.define('CapsPay.model.project.ProjectBenefitGroup', {
 	}, {
 		name : 'description',
 		type : 'string'
+	}, {
+		name : 'xmlContractTypeId',
+		type : 'int'
+	}, {
+		name : 'xmlContractTypeName',
+		type : 'string'
 	}]
-
 });

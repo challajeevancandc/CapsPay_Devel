@@ -25,6 +25,8 @@ public class ProjectBenefitGroupDto implements Serializable {
 	private Integer updateUser;
 	private String userId;
 	private String description;
+	private Integer xmlContractTypeId;
+	private String xmlContractTypeName;
 
 	public Integer getProjectBenefitGroupId() {
 		return projectBenefitGroupId;
@@ -168,6 +170,22 @@ public class ProjectBenefitGroupDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public Integer getXmlContractTypeId() {
+		return xmlContractTypeId;
+	}
+
+	public void setXmlContractTypeId(Integer xmlContractTypeId) {
+		this.xmlContractTypeId = xmlContractTypeId;
+	}
+
+	public String getXmlContractTypeName() {
+		return xmlContractTypeName;
+	}
+
+	public void setXmlContractTypeName(String xmlContractTypeName) {
+		this.xmlContractTypeName = xmlContractTypeName;
 	}
 
 }

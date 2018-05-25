@@ -5,7 +5,6 @@
 <mapper namespace="projectBenefitGroupSqlMap">
   
     <select id="getProjectBenefitGroupList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectBenefitGroupDto">
-		
 		SELECT  t1.project_benefit_grp_id AS projectBenefitGroupId,
 		        t1.project_id AS projectId,
 		        t1.benefit_group_id AS benefitGroupId,
@@ -18,16 +17,18 @@
 		        bpm.benefit_project_id AS benefitProjectId,
 		        bspm.benefit_sub_project AS benefitSubProject,
 		        bspm.benefit_sub_project_id AS benefitSubProjectId,
-		        t1.updated_on AS updateDatetime,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 			    t1.updated_on AS updateDatetime,
-		        su.user_id AS userId
+		        su.user_id AS userId,
+		        t1.sag_xml_contract_type_id AS xmlContractTypeId,
+				sxct.sag_xml_contract_type_name AS xmlContractTypeName
 		FROM    capspay.cl_project_benefit_grp t1
 				LEFT JOIN capspay.cl_benefit_project_mapping bpm ON t1.benefit_project_id = bpm.benefit_project_id AND bpm.is_deleted = 0
 				LEFT JOIN capspay.cl_benefit_sub_project_mapping bspm ON t1.benefit_sub_project_id = bspm.benefit_sub_project_id AND bspm.is_deleted = 0
 		        INNER JOIN capspay.cc_benefit_group bg ON t1.benefit_group_id = bg.benefit_group_id AND bg.is_deleted = 0
+		        LEFT JOIN capspay.sag_xml_contract_type sxct ON sxct.sag_xml_contract_type_id = t1.sag_xml_contract_type_id AND sxct.is_deleted = 0
 		        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by 
 		WHERE   t1.is_deleted = 0
 		        AND t1.project_id = #{projectId}
@@ -36,5 +37,11 @@
 		        bspm.benefit_sub_project
     </select>
     
+    <select id="getXMLContractTypeList" resultType="com.capspay.dto.combo.XMLContractTypeComboDto">
+    	SELECT sxcl.sag_xml_contract_type_id AS xmlContractTypeId,
+		       sxcl.sag_xml_contract_type_name AS xmlContractTypeName
+		FROM   CapsPay.Sag_Xml_Contract_Type sxcl
+		WHERE  sxcl.is_deleted = 0;
+    </select>
 </mapper>
 
