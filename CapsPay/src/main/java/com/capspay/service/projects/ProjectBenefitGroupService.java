@@ -2,6 +2,7 @@ package com.capspay.service.projects;
 
 import java.util.List;
 
+import com.capspay.dto.combo.XMLContractTypeComboDto;
 import com.capspay.dto.projects.ProjectBenefitGroupDto;
 
 public interface ProjectBenefitGroupService {
@@ -10,4 +11,5 @@ public interface ProjectBenefitGroupService {
 	
 	public ProjectBenefitGroupDto saveOrUpdateProjectBenefitGroup(ProjectBenefitGroupDto projectBenefitGroupDto) throws Exception;
 
+	public List<XMLContractTypeComboDto> getXMLContractTypeList() throws Exception;
 }

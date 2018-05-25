@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.projects.ProjectBenefitGroupDao;
+import com.capspay.dto.combo.XMLContractTypeComboDto;
 import com.capspay.dto.projects.ProjectBenefitGroupDto;
 import com.capspay.model.projects.ProjectBenefitGroup;
 
@@ -37,6 +38,12 @@ public class ProjectBenefitGroupDaoImpl implements ProjectBenefitGroupDao {
 		logger.info("ProjectBenefitGroupDaoImpl -> saveOrUpdateProjectBenefitGroup");
 		return entityManager.merge(projectBenefitGroup);
 	}
+	
+	@Override
+	public List<XMLContractTypeComboDto> getXMLContractTypeList() {
+		logger.info("ProjectBenefitGroupDaoImpl -> getXMLContractTypeList");
+		return sessionTemplate.selectList("projectBenefitGroupSqlMap.getXMLContractTypeList");
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -45,6 +52,4 @@ public class ProjectBenefitGroupDaoImpl implements ProjectBenefitGroupDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-
 }

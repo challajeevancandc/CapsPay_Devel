@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.ProjectBenefitGroupDao;
+import com.capspay.dto.combo.XMLContractTypeComboDto;
 import com.capspay.dto.projects.ProjectBenefitGroupDto;
 import com.capspay.model.projects.ProjectBenefitGroup;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -41,16 +42,17 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 		logger.info("ProjectBenefitGroupServiceImpl -> saveOrUpdateProjectBenefitGroup");
 		try {
 			ProjectBenefitGroup projectBenefitGroup = new ProjectBenefitGroup();
-						//Concurrency Control
+			//Concurrency Control
 			if (projectBenefitGroupDto.getProjectBenefitGroupId() != null && projectBenefitGroupDto.getProjectBenefitGroupId() > 0) {
 				projectBenefitGroup = getEntityById(ProjectBenefitGroup.class, projectBenefitGroupDto.getProjectBenefitGroupId());
 				checkConcurrencyControl(projectBenefitGroup.getUpdateCount(), projectBenefitGroupDto.getUpdateCount());
 			}
-						//Save/Update/Delete
+			//Save/Update/Delete
 			BeanUtils.copyProperties(projectBenefitGroupDto, projectBenefitGroup);
 			if (projectBenefitGroupDto.getProjectBenefitGroupId() == null || projectBenefitGroupDto.getProjectBenefitGroupId() < 1) {
 				projectBenefitGroup.setProjectBenefitGroupId(null);
 				projectBenefitGroup.setUpdateCount(0);
+				projectBenefitGroup.setCreateDatetime(new Date());
 			} else {
 				projectBenefitGroup.setUpdateCount(projectBenefitGroupDto.getUpdateCount() + 1);
 			}
@@ -64,6 +66,9 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 			if (projectBenefitGroup.getBenefitSubProjectId() == null || projectBenefitGroup.getBenefitSubProjectId() == 0) {
 				projectBenefitGroup.setBenefitSubProjectId(null);
 			}
+			if (projectBenefitGroup.getXmlContractTypeId() == null || projectBenefitGroup.getXmlContractTypeId() == 0) {
+				projectBenefitGroup.setXmlContractTypeId(null);
+			}
 			projectBenefitGroup = this.projectBenefitGroupDao.saveOrUpdateProjectBenefitGroup(projectBenefitGroup);
 			BeanUtils.copyProperties(projectBenefitGroup, projectBenefitGroupDto);
 			return projectBenefitGroupDto;
@@ -72,5 +77,15 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 			throw e;
 		}
 	}
-
+	
+	@Override
+	public List<XMLContractTypeComboDto> getXMLContractTypeList() throws Exception {
+		logger.info("ProjectBenefitGroupServiceImpl -> getXMLContractTypeList");
+		try {
+			return this.projectBenefitGroupDao.getXMLContractTypeList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }

@@ -80,6 +80,15 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			dataIndex : 'benefitSubProject',
 			minWidth : 150
 		}, {
+			text : 'XML Contract Type',
+			dataIndex : 'xmlContractTypeName',
+			minWidth : 200
+		}, {
+			text : 'XMLContractTypeId',
+			dataIndex : 'xmlContractTypeId',
+			hidden : true,
+			minWidth : 100
+		}, {
 			text : 'BenefitGroupId',
 			dataIndex : 'benefitGroupId',
 			hidden : true,

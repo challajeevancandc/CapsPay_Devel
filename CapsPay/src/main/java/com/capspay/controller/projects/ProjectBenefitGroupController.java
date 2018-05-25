@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.XMLContractTypeComboDto;
 import com.capspay.dto.projects.ProjectBenefitGroupDto;
 import com.capspay.service.projects.ProjectBenefitGroupService;
 
@@ -29,7 +30,6 @@ public class ProjectBenefitGroupController extends ErrorHandlingController {
 	List<ProjectBenefitGroupDto> getProjectBenefitGroupList(@RequestParam Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupController -> getProjectBenefitGroupList");
 		return this.projectBenefitGroupService.getProjectBenefitGroupList(projectId);
-		
 	}
 	
 	@RequestMapping(value = "/projectBenefitGroupController/saveOrUpdateProjectBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -37,8 +37,12 @@ public class ProjectBenefitGroupController extends ErrorHandlingController {
 	ProjectBenefitGroupDto saveOrUpdateProjectBenefitGroup(@RequestBody ProjectBenefitGroupDto projectBenefitGroupDto) throws Exception {
 		logger.info("ProjectBenefitGroupController -> saveOrUpdateProjectBenefitGroup");
 		return projectBenefitGroupService.saveOrUpdateProjectBenefitGroup(projectBenefitGroupDto);
-		
 	}
 	
+	@RequestMapping(value = "/projectBenefitGroupController/getXMLContractTypeList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<XMLContractTypeComboDto> getXMLContractTypeList() throws Exception {
+		logger.info("ProjectBenefitGroupController -> getXMLContractTypeList");
+		return this.projectBenefitGroupService.getXMLContractTypeList();
+	}
 }
-

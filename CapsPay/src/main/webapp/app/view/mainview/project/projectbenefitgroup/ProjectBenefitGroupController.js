@@ -23,6 +23,12 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			});
 			projectBenefitGroupListStore.load();
 		}
+		
+		if (!Permission.getIsMasterAdmin()) {
+			if (!Permission.isUserAuthorized('ClProjectBenefitGroup_XML_Contract_Type', null)) {
+				me.lookupReference('xmlContractTypeCmb').disable();
+			}
+		}
 	},
 	onBenefitGroupSelect : function(field, newValue, oldValue) {
 		var me = this;
@@ -43,14 +49,27 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		if (me.lookupReference('benefitGroupCmb').getSelectedRecord() != undefined) {
 			formFieldValues.description = me.lookupReference('benefitGroupCmb').getSelectedRecord().get('description');
 		}
+		formFieldValues.xmlContractTypeId = me.lookupReference('xmlContractTypeCmb').getValue();
+		formFieldValues.xmlContractTypeName = me.lookupReference('xmlContractTypeCmb').getRawValue();
 		formFieldValues.benefitProject = me.lookupReference('benefitProjectListCmb').getRawValue();
 		formFieldValues.benefitSubProject = me.lookupReference('benefitSubProjectListCmb').getRawValue();
-		if (me.currentForm.isValid()) {
+		formFieldValues.userId = Helper.getLoginData().userId;
+		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.projectBenefitGroupId != null && formFieldValues.projectBenefitGroupId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	
+	isValidContent : function() {
+		var me = this;
+		var benefitGroupCmb = me.lookupReference('benefitGroupCmb').getRawValue();
+		if ((benefitGroupCmb == "SAGPPHP" || benefitGroupCmb == "AFTRA") && Ext.isEmpty(me.lookupReference('xmlContractTypeCmb').getValue())) {
+			Helper.showMessage("Error", "'XML CONTRACT TYPE' must be chosen for SAGPPHP or AFTRA benefit group", null, Ext.MessageBox.ERROR);
+			return false;
+		}
+		return true;
 	}
 });

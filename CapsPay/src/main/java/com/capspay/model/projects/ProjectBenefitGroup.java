@@ -25,16 +25,13 @@ public class ProjectBenefitGroup implements Serializable {
 	private Integer projectId;
 
 	@Column(name = "Benefit_Group_Id")
-	private Integer benefitGroupId; // Should be int
+	private Integer benefitGroupId;
 
-/*	@Column(name = "zz_benefit_grp")
-	private String benefitGroup;
-*/
 	@Column(name = "Benefit_Grp_Id")
-	private String benefitGrpId; // Should be Long/Int
+	private String benefitGrpId;
 
 	@Column(name = "Picture_Length")
-	private String pictureLength; // Should be int
+	private String pictureLength;
 
 	@Column(name = "Other_Rate")
 	private String otherRate;
@@ -50,24 +47,11 @@ public class ProjectBenefitGroup implements Serializable {
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
+	
+	@Column(name = "Sag_Xml_Contract_Type_Id")
+	private Integer xmlContractTypeId;
 
-	public Integer getBenefitProjectId() {
-		return benefitProjectId;
-	}
-
-	public void setBenefitProjectId(Integer benefitProjectId) {
-		this.benefitProjectId = benefitProjectId;
-	}
-
-	public Integer getBenefitSubProjectId() {
-		return benefitSubProjectId;
-	}
-
-	public void setBenefitSubProjectId(Integer benefitSubProjectId) {
-		this.benefitSubProjectId = benefitSubProjectId;
-	}
-
-	@Column(name = "Created_On")
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "Updated_On")
@@ -100,14 +84,6 @@ public class ProjectBenefitGroup implements Serializable {
 		this.benefitGroupId = benefitGroupId;
 	}
 
-	/*public String getBenefitGroup() {
-		return benefitGroup;
-	}
-
-	public void setBenefitGroup(String benefitGroup) {
-		this.benefitGroup = benefitGroup;
-	}
-*/
 	public String getBenefitGrpId() {
 		return benefitGrpId;
 	}
@@ -132,6 +108,22 @@ public class ProjectBenefitGroup implements Serializable {
 		this.otherRate = otherRate;
 	}
 
+	public Integer getBenefitProjectId() {
+		return benefitProjectId;
+	}
+
+	public void setBenefitProjectId(Integer benefitProjectId) {
+		this.benefitProjectId = benefitProjectId;
+	}
+
+	public Integer getBenefitSubProjectId() {
+		return benefitSubProjectId;
+	}
+
+	public void setBenefitSubProjectId(Integer benefitSubProjectId) {
+		this.benefitSubProjectId = benefitSubProjectId;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -146,6 +138,14 @@ public class ProjectBenefitGroup implements Serializable {
 
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
+	}
+
+	public Integer getXmlContractTypeId() {
+		return xmlContractTypeId;
+	}
+
+	public void setXmlContractTypeId(Integer xmlContractTypeId) {
+		this.xmlContractTypeId = xmlContractTypeId;
 	}
 
 	public Date getCreateDatetime() {
@@ -171,5 +171,4 @@ public class ProjectBenefitGroup implements Serializable {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-
 }
