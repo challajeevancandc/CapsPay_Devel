@@ -89,6 +89,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	onInputNextTimecardBtnClick : function() {
 		var me = this;
 		me.lookupReference('employeeDetailPanel').show();
+		me.lookupReference('txtSSN').reset();
 		me.lookupReference('oneDaySagVoucherForm').disable();
 		me.lookupReference('oneDaySagVoucherForm').reset();
 		me.lookupReference('textIdReference').setValue(null);
@@ -99,6 +100,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	onRetainTimesForNextTimecardBtnClick : function() {
 		var me = this;
 		me.lookupReference('employeeDetailPanel').show();
+		me.lookupReference('txtSSN').reset();
 		me.lookupReference('oneDaySagVoucherForm').disable();
 		me.lookupReference('oneDaySagVoucherForm').reset();
 		me.timecardHeaderId = null;
