@@ -832,7 +832,7 @@ public class GtnServiceHelper {
 									tax = tax.subtract(tmpTax);
 								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
 									tax = BigDecimal.ZERO;
-								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getAmount().add(tax)) > 1) {
+								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
 									tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapDaily());
 									tax = tax.subtract(tmpTax);
 								}
@@ -852,7 +852,7 @@ public class GtnServiceHelper {
 									tax = tax.subtract(tmpTax);
 								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
 									tax = BigDecimal.ZERO;
-								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 1) {
+								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
 									tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapBiWeekly());
 									tax = tax.subtract(tmpTax);
 								}
@@ -862,7 +862,7 @@ public class GtnServiceHelper {
 									tax = tax.subtract(tmpTax);
 								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
 									tax = BigDecimal.ZERO;
-								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 1) {
+								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
 									tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapMonthly());
 									tax = tax.subtract(tmpTax);
 								}
@@ -872,7 +872,7 @@ public class GtnServiceHelper {
 									tax = tax.subtract(tmpTax);
 								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
 									tax = BigDecimal.ZERO;
-								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 1) {
+								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
 									tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiMonthly());
 									tax = tax.subtract(tmpTax);
 								}
@@ -882,7 +882,7 @@ public class GtnServiceHelper {
 									tax = tax.subtract(tmpTax);
 								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
 									tax = BigDecimal.ZERO;
-								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 1) {
+								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
 									tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
 									tax = tax.subtract(tmpTax);
 								}
@@ -892,7 +892,7 @@ public class GtnServiceHelper {
 									tax = tax.subtract(tmpTax);
 								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
 									tax = BigDecimal.ZERO;
-								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 1) {
+								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
 									tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapQuarterly());
 									tax = tax.subtract(tmpTax);
 								}
@@ -902,7 +902,7 @@ public class GtnServiceHelper {
 									tax = tax.subtract(tmpTax);
 								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
 									tax = BigDecimal.ZERO;
-								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 1) {
+								} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
 									tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
 									tax = tax.subtract(tmpTax);
 								}
