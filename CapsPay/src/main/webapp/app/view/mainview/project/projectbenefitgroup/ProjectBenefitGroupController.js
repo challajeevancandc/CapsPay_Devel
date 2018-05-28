@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		
 		if (!Permission.getIsMasterAdmin()) {
 			if (!Helper.isInternalUser()) {
-				me.lookupReference('xmlContractTypeCmb').disable();
+				me.lookupReference('xmlContractTypeCmb').hide();
 			} else if (!Permission.isUserAuthorized('ClProjectBenefitGroup_XML_Contract_Type', null)) {
 				me.lookupReference('xmlContractTypeCmb').disable();
 			}
