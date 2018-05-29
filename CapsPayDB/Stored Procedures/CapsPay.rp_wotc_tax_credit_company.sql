@@ -6,79 +6,51 @@ SET Quoted_identifier ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_wotc_tax_credit_company] (@P_Office                TINYINT,
-                                                         @P_Client_Id             VARCHAR(Max),
-                                                         @P_Project_Id            VARCHAR(Max),
-                                                         @P_Invoice_Group_Id_From BIGINT,
-                                                         @P_Invoice_Group_Id_To   BIGINT,
-                                                         @P_Invoice_Num_From      BIGINT,
-                                                         @P_Invoice_Num_To        BIGINT,
-                                                         @P_Batch_From            BIGINT,
-                                                         @P_Batch_To              BIGINT,
-                                                         @P_Ssn_From              VARCHAR(10),
-                                                         @P_Ssn_To                VARCHAR(10),
-                                                         @P_Invoice_Date_From     DATE,
-                                                         @P_Invoice_Date_To       DATE,
-                                                         @P_Work_Date_From        DATE,
-                                                         @P_Work_Date_To          DATE,
-                                                         @P_Check_Date_From       DATE,
-                                                         @P_Check_Date_To         DATE,
-                                                         @P_Aggregate_By          VARCHAR(50),
-                                                         @P_Order_By              VARCHAR(50),
-                                                         @P_Eor_Id                TINYINT,
-                                                         @P_User_Id               INT)
+CREATE PROCEDURE [CapsPay].[rp_wotc_tax_credit_company] (@P_Invoice_Number_From BIGINT,
+                                                        @P_Invoice_Number_To   BIGINT,
+                                                        @P_Rpt_Format          VARCHAR(50),
+                                                        @P_User_Id             INT,
+                                                        @P_Eor_Id              TINYINT
+)
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
+DECLARE @P_Office TINYINT
+	,@P_Client_Id VARCHAR(Max)
+	,@P_Project_Id VARCHAR(Max)
+	,@P_Invoice_Group_Id_From BIGINT
+	,@P_Invoice_Group_Id_To BIGINT
+	,@P_Batch_From BIGINT
+	,@P_Batch_To BIGINT
+	,@P_Ssn_From VARCHAR(10)
+	,@P_Ssn_To VARCHAR(10)
+	,@P_Invoice_Date_From DATE
+	,@P_Invoice_Date_To DATE
+	,@P_Work_Date_From DATE
+	,@P_Work_Date_To DATE
+	,@P_Check_Date_From DATE
+	,@P_Check_Date_To DATE
+	,@P_Aggregate_By VARCHAR(50)
+	,@P_Order_By VARCHAR(50)
+
   /*
   
-  DECLARE @RC int
-  DECLARE @P_Office tinyint
-  DECLARE @P_Client_Id varchar(max) = '12276'
-  DECLARE @P_Project_Id varchar(max)
-  DECLARE @P_Invoice_Group_Id_From bigint
-  DECLARE @P_Invoice_Group_Id_To bigint
-  DECLARE @P_Invoice_Num_From bigint = 1000755589
-  DECLARE @P_Invoice_Num_To bigint = 1000755589
-  DECLARE @P_Batch_From bigint
-  DECLARE @P_Batch_To bigint
-  DECLARE @P_Ssn_From varchar(10)
-  DECLARE @P_Ssn_To varchar(10)
-  DECLARE @P_Invoice_Date_From date
-  DECLARE @P_Invoice_Date_To date
-  DECLARE @P_Work_Date_From date
-  DECLARE @P_Work_Date_To date
-  DECLARE @P_Check_Date_From date
-  DECLARE @P_Check_Date_To date
-  DECLARE @P_Aggregate_By varchar(50) = 'INVOICE'
-  DECLARE @P_Order_By varchar(50) = 'SSN'
+  DECLARE @RC INT
+  DECLARE @P_Invoice_Number_From bigint = 1000755589
+  DECLARE @P_Invoice_Number_To bigint = 1000755589
   DECLARE @P_Eor_Id tinyint = 1
   DECLARE @P_User_Id int = 707
+  DECLARE @P_Rpt_Format VARCHAR(50) = 'TXT'
   
   EXECUTE @RC = [CapsPay].[rp_wotc_tax_credit_company] 
-     @P_Office
-    ,@P_Client_Id
-    ,@P_Project_Id
-    ,@P_Invoice_Group_Id_From
-    ,@P_Invoice_Group_Id_To
-    ,@P_Invoice_Num_From
-    ,@P_Invoice_Num_To
-    ,@P_Batch_From
-    ,@P_Batch_To
-    ,@P_Ssn_From
-    ,@P_Ssn_To
-    ,@P_Invoice_Date_From
-    ,@P_Invoice_Date_To
-    ,@P_Work_Date_From
-    ,@P_Work_Date_To
-    ,@P_Check_Date_From
-    ,@P_Check_Date_To
-    ,@P_Aggregate_By
-    ,@P_Order_By
-    ,@P_Eor_Id
-    ,@P_User_Id
+     @P_Invoice_Number_From = @P_Invoice_Number_From
+    ,@P_Invoice_Number_To = @P_Invoice_Number_to
+	,@P_Rpt_Format = @P_Rpt_Format
+    ,@P_User_Id = @P_User_Id
+    ,@P_Eor_Id = @P_Eor_Id
+
   GO
   
   
@@ -130,8 +102,8 @@ AS
             SET @P_Project_Id = NULL;
             SET @P_Invoice_Group_Id_From = NULL;
             SET @P_Invoice_Group_Id_To = NULL;
-            SET @P_Invoice_Num_From = NULL;
-            SET @P_Invoice_Num_To = NULL;
+            SET @P_Invoice_Number_From = NULL;
+            SET @P_Invoice_Number_To = NULL;
             SET @P_Batch_From = 58808;
             SET @P_Batch_To = 58808;
             SET @P_Ssn_From = NULL;
@@ -348,8 +320,8 @@ AS
       WHERE      ig.eor_id = @P_Eor_Id
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
-                 AND (@P_Invoice_Num_From IS NULL
-                       OR (inv.invoice_num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To))
+                 AND (@P_Invoice_Number_From IS NULL
+                       OR (inv.invoice_num BETWEEN @P_Invoice_Number_From AND @P_Invoice_Number_To))
                  AND (@P_Batch_From IS NULL
                        OR (pb.batch_id BETWEEN @P_Batch_From AND @P_Batch_To))
                  AND (@P_Ssn_From IS NULL
@@ -372,8 +344,8 @@ AS
                  AND (ig.is_sent_to_accounting = 1
                        OR ((@P_Invoice_Group_Id_From IS NOT NULL
                             AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
-                            OR (@P_Invoice_Num_From IS NOT NULL
-                                AND @P_Invoice_Num_From = @P_Invoice_Num_To)
+                            OR (@P_Invoice_Number_From IS NOT NULL
+                                AND @P_Invoice_Number_From = @P_Invoice_Number_To)
                             OR (@P_Batch_From IS NOT NULL
                                 AND @P_Batch_From = @P_Batch_To)))
                  AND ig.is_deleted = 0
@@ -625,9 +597,16 @@ AS
            hourlyrate,
            '|', employmenttype, '|', LTRIM(paycode), '|', LTRIM(applicantid), '|', wagetype)
     FROM   #employeepayroll
+	
+	INSERT INTO #output (file_type, file_location, file_name, sort_order, data) 
+	select '' as file_type, '' as file_location, '' as file_name, '0' as sort_order, CONCAT('file_type', char(9), 'file_location', char(9), 'file_name', char(9), 'data') as data
+	
 
-    SELECT *
-    FROM   #output;
+    SELECT CASE WHEN sort_order = 0 THEN data ELSE LTRIM(RTRIM(CONCAT(file_type, char(9), file_location, char(9), file_name, char(9), REPLACE(data, char(9), ' ')))) end 
+	 as output,
+		file_type, file_location, file_name, sort_order, data
+    FROM   #output
+	ORDER BY sort_order;
 
     --  cleanup
     IF OBJECT_ID('tempdb..#tmpCRKeys') IS NOT NULL
