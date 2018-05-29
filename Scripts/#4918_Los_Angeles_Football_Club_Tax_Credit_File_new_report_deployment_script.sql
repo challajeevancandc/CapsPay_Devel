@@ -3,33 +3,13 @@ DECLARE @Report_Id BigInt;
 -- TICKET #4918 add new Export for Los Angeles Football Club (wotc) export report
 --
 -- Deployment script:  copy parameters and options used in the LAFCWOTC format
---
-IF EXISTS(SELECT 1 FROM CapsPay.Ax_Disk_Format WHERE Disk_Format = 'LAFCWOTC' AND Is_Deleted = 0)
-	BEGIN
-		PRINT 'Not adding: LAFCWOTC already exists in Ax_Disk_Format';
-	END
-ELSE
-	BEGIN
-		INSERT INTO [CapsPay].[Ax_Disk_Format]
-				   ([Disk_Format]
-				   ,[Is_Deleted]
-				   ,[Update_Count]
-				   ,[Updated_On]
-				   ,[Updated_By]
-				   ,[Am_Customer_Num])
-			 VALUES
-				   ('LAFCWOTC'
-				   ,0
-				   ,0
-				   ,'2018-05-29 01:02:03'
-				   ,707
-				   ,'');
-	END
+-- update capspay.rp_report set is_deleted = 1 where report_id = 1037;
+-- update capspay.rp_report_param set is_deleted = 1 where report_id = 1037;
+-- select * from capspay.rp_report where report_code like '%wotc%' and is_deleted = 0
+-- SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_EXPORT_LAFCWOTC' AND Is_Deleted = 0;
+-- select * from capspay.rp_report_param where report_id = 1038;
 
-
-
-
-IF EXISTS(SELECT 1 FROM CapsPay.rp_report WHERE report_code = 'TJ_COST_CODE_EXPORT_LAFCWOTC' AND Is_Deleted = 0)
+IF EXISTS(SELECT 1 FROM CapsPay.rp_report WHERE report_code = 'TJ_EXPORT_LAFCWOTC' AND Is_Deleted = 0)
 BEGIN
 	PRINT 'Not adding: LAFCWOTC already exists in rp_report';
 END
@@ -57,8 +37,8 @@ BEGIN
 			   ,[Is_Database_Connection]
 			   ,[Report_Formats]
 			   ,[Sproc])
-	select 'TJ_COST_CODE_EXPORT_LAFCWOTC'
-			   ,'Cost Code Export (LAFCWOTC)'
+	select 'TJ_EXPORT_LAFCWOTC'
+			   ,'Los Angeles Football Club WOTC Export (LAFCWOTC)'
 			   ,0
 			   ,0
 			   ,'CLIENTDISK'
@@ -79,8 +59,9 @@ BEGIN
 			   ,'wotc'
 			   ,'rp_wotc_tax_credit_company';
 END
-SELECT @report_id = Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_COST_CODE_EXPORT_LAFCWOTC' AND Is_Deleted = 0;
-IF @Report_Id IS NOT NULL AND EXISTS (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_LAFCWOTC' AND Is_Deleted = 0)
+SELECT @report_id = Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_EXPORT_LAFCWOTC' AND Is_Deleted = 0;
+PRINT CONCAT('Report Id is: ', CONVERT(VARCHAR(MAX), @report_id));
+IF @Report_Id IS NOT NULL 
 AND NOT EXISTS (SELECT Report_Id FROM [CapsPay].[rp_report_param] WHERE Report_id = @Report_Id AND Is_Deleted = 0)
 BEGIN
 		   INSERT INTO [CapsPay].[rp_report_param]
