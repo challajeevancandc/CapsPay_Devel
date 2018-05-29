@@ -276,7 +276,7 @@ AS
                  proj.project_id AS Project_id,
                  proj.proj_name AS Proj_Name,
                  sheet.eor_employee_id AS eor_employee_id,
-                 tch.project_employee_id AS Project_employee_id,
+
                  pb.batch_id AS Batch_id,
                  tch.timecard_header_id,
                  ig.pay_date AS pay_date,
@@ -330,35 +330,36 @@ AS
       SELECT DISTINCT
              client_name AS Client_Name,
              proj_name AS Proj_Name,
-             project_employee_id
+
+			 Timecard_Header_Id
       INTO   #tblkeys
       FROM   #tblperiodkeys
 
-      SELECT *
+      SELECT DISTINCT *
       INTO   #tmp_gross_work_end_dates
       FROM   (SELECT     tch.timecard_header_id,
                          tcg.work_end_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN #tblkeys ON #tblkeys.project_employee_id = tch.project_employee_id
+              INNER JOIN #tblkeys ON #tblkeys.timecard_header_id = tch.timecard_header_id
               INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tcg.is_deleted = 0
               UNION ALL
               SELECT     tch.timecard_header_id,
                          tce.expense_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN #tblkeys ON #tblkeys.project_employee_id = tch.project_employee_id
+              INNER JOIN #tblkeys ON #tblkeys.timecard_header_id = tch.timecard_header_id
               INNER JOIN Capspay.Tc_Expense tce ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tce.is_deleted = 0
               UNION ALL
               SELECT     tch.timecard_header_id,
                          tco.other_pay_date
               FROM       Capspay.Tc_Timecard_Header tch
-              INNER JOIN #tblkeys ON #tblkeys.project_employee_id = tch.project_employee_id
+              INNER JOIN #tblkeys ON #tblkeys.timecard_header_id = tch.timecard_header_id
               INNER JOIN Capspay.Tc_Other_Pay tco ON tch.timecard_header_id = tco.timecard_header_id
                                                      AND tco.is_deleted = 0) AS a
 
-      CREATE INDEX Idx_tblkeys_project_employee_id
-        ON #tblkeys(project_employee_id)
+      CREATE INDEX Idx_tblkeys_Timecard_Header_Id
+        ON #tblkeys(Timecard_Header_Id)
 
       --	employee deductions
       SELECT     #tblkeys.client_name AS Client_Name,
@@ -366,12 +367,14 @@ AS
                  tch.timecard_header_id,
                  eor_emp.eor_employee_id AS eor_employee_id,
                  emp_m.ssn AS SSN,
-                 tch.project_employee_id AS Project_employee_id,
+
                  concat('xxx-xx-', SUBSTRING(emp_m.ssn, 6, 4)) AS SSN_masked,
                  concat((isnull(concat(emp_m.last_name, ', '), '')), isnull(emp_m.first_name, ''), (isnull(concat(' ', emp_m.middle_initial), ''))) AS employee_name,
                  loan_out.fed_id AS fed_id,
                  loan_out.corp_name AS corp_name,
-                 tcg.work_end_date AS due_date,
+                 (SELECT MAX(tcg.work_end_date)
+				 From #tmp_gross_work_end_dates tcg
+				 where tcg.Timecard_Header_Id=tch.timecard_header_id) AS due_date,
                  ded_class.description AS x401_type,
                  ded_type.description AS x401_description,
                  SUM(CASE
@@ -390,9 +393,8 @@ AS
                  SUM(isnull(deduction.amount, 0)) AS x401YTD_amount
       INTO       #tbltx
       FROM       #tblkeys
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tblkeys.project_employee_id = tch.project_employee_id
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tblkeys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN #tmp_gross_work_end_dates tcg ON tcg.timecard_header_id = tch.timecard_header_id
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee eor_emp ON sheet.eor_employee_id = eor_emp.eor_employee_id
@@ -428,17 +430,16 @@ AS
         tch.timecard_header_id,
         eor_emp.eor_employee_id,
         emp_m.ssn,
-        tch.project_employee_id,
+
         concat('xxx-xx-', SUBSTRING(emp_m.ssn, 6, 4)),
         concat((isnull(concat(emp_m.last_name, ', '), '')), isnull(emp_m.first_name, ''), (isnull(concat(' ', emp_m.middle_initial), ''))),
         loan_out.fed_id,
         loan_out.corp_name,
-        tcg.work_end_date,
         ded_class.description,
         ded_type.description
 
-      CREATE INDEX Idx_tbltx_project_employee_id
-        ON #tbltx(project_employee_id)
+      CREATE INDEX Idx_tbltx_Timecard_Header_Id
+        ON #tbltx(Timecard_Header_Id)
 
       --	---------------------
       --	employer contrib
@@ -449,12 +450,14 @@ AS
                  tch.timecard_header_id,
                  eor_emp.eor_employee_id AS eor_employee_id,
                  emp_m.ssn AS SSN,
-                 tch.project_employee_id AS Project_employee_id,
+
                  concat('xxx-xx-', SUBSTRING(emp_m.ssn, 6, 4)) AS SSN_masked,
                  concat((isnull(concat(emp_m.last_name, ', '), '')), isnull(emp_m.first_name, ''), (isnull(concat(' ', emp_m.middle_initial), ''))) AS employee_name,
                  loan_out.fed_id AS fed_id,
                  loan_out.corp_name AS corp_name,
-                 tcg.work_end_date AS due_date,
+                 (SELECT MAX(tcg.work_end_date)
+				 From #tmp_gross_work_end_dates tcg
+				 where tcg.Timecard_Header_Id=tch.timecard_header_id) AS due_date,
                  '401K' AS x401_type,
                  frType.description AS x401_description,
                  SUM(CASE
@@ -472,9 +475,8 @@ AS
                  SUM(isnull(billing.fringe_quantity, 0)) AS x401YTD_quantity,
                  SUM(isnull(billing.fringe_amount, 0)) AS x401YTD_amount
       FROM       #tblkeys
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tblkeys.project_employee_id = tch.project_employee_id
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #tblkeys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN #tmp_gross_work_end_dates tcg ON tcg.timecard_header_id = tch.timecard_header_id
       INNER JOIN Capspay.Tc_Fringe billing ON tch.timecard_header_id = billing.timecard_header_id
                                               AND billing.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id
@@ -509,12 +511,11 @@ AS
         tch.timecard_header_id,
         eor_emp.eor_employee_id,
         emp_m.ssn,
-        tch.project_employee_id,
+
         concat('xxx-xx-', SUBSTRING(emp_m.ssn, 6, 4)),
         concat((isnull(concat(emp_m.last_name, ', '), '')), isnull(emp_m.first_name, ''), (isnull(concat(' ', emp_m.middle_initial), ''))),
         loan_out.fed_id,
         loan_out.corp_name,
-        tcg.work_end_date,
         frType.description
 
       --	YTD headers and amount
@@ -528,7 +529,7 @@ AS
              #tbltx2.timecard_header_id,
              #tbltx2.eor_employee_id,
              #tbltx2.ssn,
-             #tbltx2.project_employee_id,
+
              #tbltx2.ssn_masked,
              #tbltx2.employee_name,
              #tbltx2.fed_id,
