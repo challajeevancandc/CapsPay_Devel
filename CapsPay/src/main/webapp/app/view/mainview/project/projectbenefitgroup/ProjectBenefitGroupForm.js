@@ -129,6 +129,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		width : '25%',
 		queryMode : 'local',
 		name : 'xmlContractTypeId',
+		disabled : true,
 		reference : 'xmlContractTypeCmb'
 	}, {
 		xtype : 'container',
