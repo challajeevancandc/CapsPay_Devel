@@ -432,8 +432,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					me.lookupReference('txtSSN').focus();
 				} else if (eorEmployeeCheckSearchStore.getCount() == 1) {
 					var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
-					// populate the defaults for this employee
-					me.getSagTimecardDefaultsSettingBySsn(selectedRecord, eorEmployeeSearchWindow);
+					var ssn = me.lookupReference('txtSSN').getValue();
+					ssn = ssn.replace(/-/g, "");
+					if (selectedRecord.get('ssn') != ssn) {
+						eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
+					} else {
+						// populate the defaults for this employee
+						me.getSagTimecardDefaultsSettingBySsn(selectedRecord, eorEmployeeSearchWindow);
+					}
 				}
 			}
 		});
