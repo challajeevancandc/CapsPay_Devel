@@ -201,6 +201,11 @@ Ext.define('CapsPay.model.project.Batches', {
 	}, {
 		name : 'batchIdTo',
 		type : 'int'
+	}, {
+		name : 'submittedDate',
+		type : 'string'
+	}, {
+		name : 'arrivalDate',
+		type : 'string'
 	}]
-
 });
