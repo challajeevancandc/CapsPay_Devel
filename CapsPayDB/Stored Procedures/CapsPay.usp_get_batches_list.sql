@@ -114,7 +114,9 @@ AS
                       Pb.updated_on AS Updatedatetime,
                       Pb.is_etc_batch AS Isetcbatch,
                       Pb.is_reviewed AS Isreviewed,
-                      Pb.is_cfwt_exempt AS Iscfwtexempt
+                      Pb.is_cfwt_exempt AS Iscfwtexempt,
+					  format(Pb.Submitted_Date_Time, 'yyyy-MM-dd hh:mm:ss') AS submittedDate,
+					  format(Pb.Arrival_Date_Time, 'yyyy-MM-dd hh:mm:ss') AS arrivalDate
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
                                                              AND Psr.is_deleted = 0
