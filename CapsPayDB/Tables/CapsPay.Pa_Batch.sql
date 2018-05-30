@@ -49,7 +49,9 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Is_Reviewed] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Reviewed] DEFAULT ((0)),
 [Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF_Pa_Batch_Is_Cfwt_Exempt] DEFAULT ((0)),
 [Project_Special_Rule_Id] [smallint] NULL,
-[Source] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Source] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Arrival_Date_Time] [datetime] NULL CONSTRAINT [DF__Pa_Batch__Arriva__472C4538] DEFAULT (NULL),
+[Submitted_Date_Time] [datetime] NULL CONSTRAINT [DF__Pa_Batch__Submit__48206971] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
