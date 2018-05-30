@@ -10,7 +10,45 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.project-batches-viewctrl',
 	requires : ['CapsPay.view.common.signatory.SignatorySearchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow'],
-
+	isChangeSubmit : 1,
+	isChangeArrival : 1,
+	
+	getCurrentTime : function() {
+		var hours = new Date().getHours();
+		var min = new Date().getMinutes();
+		var sec = new Date().getSeconds();
+		if (hours.length == 1) {
+			hours = "0" + hours;
+		}
+		if (min.length == 1) {
+			min = "0" + min;
+		}
+		if (sec.length == 1) {
+			sec = "0" + sec;
+		}
+		return hours + ":" + min + ":" + sec;
+	},
+	
+	changeSubmittedDate : function(cmb, record, eOpts) {
+		var me = this;
+		if (me.isChangeSubmit == 1) {
+			var selectedDate = cmb.getRawValue();
+			var date = selectedDate.substring(0, 10);
+			me.lookupReference("txtSubmittedDate").setValue(date + " " + me.getCurrentTime());
+		}
+		me.isChangeSubmit = 1;
+	},
+	
+	changeArrivalDate : function(cmb, record, eOpts) {
+		var me = this;
+		if (me.isChangeArrival = 1) {
+			var selectedDate = cmb.getRawValue();
+			var date = selectedDate.substring(0, 10);
+			me.lookupReference("txtArrivalDate").setValue(date + " " + me.getCurrentTime());
+		}
+		me.isChangeArrival = 1;
+	},
+	
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
 		var me = this;
@@ -238,6 +276,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		if (Helper.isClientUser()) {
 			me.lookupReference('txtDueDate').hide();
+			me.lookupReference('txtSubmittedDate').hide();
+			me.lookupReference('txtArrivalDate').hide();
 			me.lookupReference('tbDeleteBtn').hide();
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 
@@ -752,6 +792,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('cbIsCfwtExempt').setValue(Helper.getCurrentProjectData().isCFWTExempt);
 		}
 		me.lookupReference('BatchTypeCmb').enable();
+		
+		me.lookupReference('txtSubmittedDate').enable();
+		me.lookupReference('txtArrivalDate').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
@@ -860,6 +903,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 			me.currentForm = me.lookupReference('batchesForm');
 			// load record in form
+			if (!Ext.isEmpty(me.lookupReference('txtSubmittedDate').getValue())){
+				me.isChangeSubmit = 0;
+			}
+			if (!Ext.isEmpty(me.lookupReference('txtArrivalDate').getValue())){
+				me.isChangeArrival = 0;
+			}
+			
 			me.currentForm.loadRecord(selectedRecord);
 
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
@@ -867,13 +917,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('BatchTypeCmb').enable();
 			}
-			// if ((selectedRecord.get('batchStatus') != null) && Helper.isOpen(selectedRecord.get('batchStatus'))) {
+			
 			if (selectedRecord.get('notes') > 0) {
 				me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
 			} else {
 				me.lookupReference('txtNoteMessage').setText('');
 			}
-			// }
+			
+			if (selectedRecord.get('isEtcBatch') == 1) {
+				me.lookupReference('txtSubmittedDate').disable();
+				me.lookupReference('txtArrivalDate').disable();
+			} else {
+				me.lookupReference('txtSubmittedDate').enable();
+				me.lookupReference('txtArrivalDate').enable();
+			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
@@ -893,14 +950,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			});
 			batchDefaultStore.load(function(records, operation, success) {
 				if (success) {
-
 					if (records.length > 0) {
 						var shootDays = batchDefaultStore.getCount();
 						me.lookupReference('shootDaysCmb').setValue(shootDays);
-						// var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
-						// rowEditing.cancelEdit();
-						//
-						// rowEditing.startEdit(0, 0);
 					}
 				}
 			});
@@ -910,13 +962,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onClearBtnClick : function() {
 		var me = this;
 		me.resetFormData(true);
-		/*me.resetFormFields(me.lookupReference('batchesForm'));
-		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
-		me.lookupReference('shootDaysCmb').reset();
-		me.enableOrDisableButtons(false, true, true, true, true, true);
-		me.setShootDateField();
-		me.setFieldValues();*/
-
 	},
 
 	onRefreshBtnClick : function(btn) {
@@ -1081,6 +1126,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.dueDate = batchesForm1.dueDate;
 		formValues.payDate = me.lookupReference('payDate').getValue();
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
+		formValues.submittedDate = batchesForm1.submittedDate;
+		formValues.arrivalDate = batchesForm1.arrivalDate;
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
 			formValues.locationId = locationCmb.getSelectedRecord().get('locationId');

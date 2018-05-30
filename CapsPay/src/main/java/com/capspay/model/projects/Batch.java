@@ -170,6 +170,12 @@ public class Batch implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Submitted_Date_Time")
+	private String submittedDate;
+	
+	@Column(name = "Arrival_Date_Time")
+	private String arrivalDate;
 
 	public Long getBatchId() {
 		return batchId;
@@ -570,5 +576,20 @@ public class Batch implements Serializable {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
+	
+	public String getSubmittedDate() {
+		return submittedDate;
+	}
 
+	public void setSubmittedDate(String submittedDate) {
+		this.submittedDate = submittedDate;
+	}
+
+	public String getArrivalDate() {
+		return arrivalDate;
+	}
+
+	public void setArrivalDate(String arrivalDate) {
+		this.arrivalDate = arrivalDate;
+	}
 }

@@ -183,10 +183,36 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				fieldLabel : 'Created',
 				labelWidth : 60,
 				margin : '0 0 0 10',
-				// width : '20%',
-				// maxWidth : 170,
+				width : '20%',
+				maxWidth : 140,
 				reference : 'payDate',
 				name : 'payDate'
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'Submitted Date and Time',
+				labelWidth : 90,
+				margin : '0 0 0 10',
+				width : '30%',
+				maxWidth : 235,
+				format : 'Y-m-d H:i:s',
+				reference : 'txtSubmittedDate',
+				name : 'submittedDate',
+				listeners : {
+					change : 'changeSubmittedDate'
+				}
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'Arrival Date and Time',
+				labelWidth : 80,
+				margin : '0 0 0 10',
+				width : '30%',
+				maxWidth : 230,
+				format : 'Y-m-d H:i:s',
+				reference : 'txtArrivalDate',
+				name : 'arrivalDate',
+				listeners : {
+					change : 'changeArrivalDate'
+				}
 			}]
 		}, {
 			xtype : 'fieldcontainer',

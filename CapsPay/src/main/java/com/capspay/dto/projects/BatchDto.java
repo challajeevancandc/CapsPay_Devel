@@ -77,6 +77,8 @@ public class BatchDto implements Serializable {
 	private String checksPrinted;
 	private String sentToAccounting;
 	private Integer isAdjustment;
+	private String submittedDate;
+	private String arrivalDate;
 
 	private List<BatchDefaultDto> batchDefaultDtoList;
 
@@ -565,6 +567,22 @@ public class BatchDto implements Serializable {
 		this.isAdjustment = isAdjustment;
 	}
 
+	public String getSubmittedDate() {
+		return submittedDate;
+	}
+
+	public void setSubmittedDate(String submittedDate) {
+		this.submittedDate = submittedDate;
+	}
+
+	public String getArrivalDate() {
+		return arrivalDate;
+	}
+
+	public void setArrivalDate(String arrivalDate) {
+		this.arrivalDate = arrivalDate;
+	}
+	
 	public List<BatchDefaultDto> getBatchDefaultDtoList() {
 		return batchDefaultDtoList;
 	}
