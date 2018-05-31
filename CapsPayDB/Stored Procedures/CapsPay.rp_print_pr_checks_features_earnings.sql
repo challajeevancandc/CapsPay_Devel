@@ -1,3 +1,7 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
                                                                    @P_Is_Separate_Expense_Check BIT,
                                                                    @P_Void_Status               INT,
@@ -451,7 +455,7 @@ AS
                                                           AND tcg.timecard_expense_id IS NOT NULL
       LEFT JOIN  Capspay.Su_Location Loc ON Tcg.location_id = Loc.location_id
                                             AND Loc.is_deleted = 0
-      LEFT JOIN Capspay.Cl_Project_Location Ploc ON Ploc.project_id = Ig.project_id
+      INNER JOIN Capspay.Cl_Project_Location Ploc ON Ploc.project_id = Ig.project_id
                                                      AND Ploc.project_location_id = tcg.project_location_id
                                                      AND ploc.is_deleted = 0
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = Ploc.state
@@ -849,4 +853,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO 
+GO
