@@ -102,7 +102,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('employeeDetailPanel').show();
 		me.lookupReference('txtSSN').reset();
 		me.lookupReference('oneDaySagVoucherForm').disable();
-		me.lookupReference('oneDaySagVoucherForm').reset();
 		me.timecardHeaderId = null;
 		me.lookupReference('employeeInformationForm').reset();
 		me.lookupReference('totalsGrid').getStore().removeAll();
