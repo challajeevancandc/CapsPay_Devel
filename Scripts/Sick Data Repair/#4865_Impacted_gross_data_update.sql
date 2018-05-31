@@ -3,7 +3,7 @@ IF OBJECT_ID('tempdb..#tmp_aggrt') IS NOT NULL
 
 IF OBJECT_ID('tempdb..#tmp_impacted_tcg') IS NOT NULL
   DROP TABLE #tmp_impacted_tcg;
-
+  
 SELECT     tcg.work_start_date,
            ps.eor_employee_id,
            ps.ssn,
@@ -31,10 +31,12 @@ JOIN       CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                       AND ps.is_deleted = 0
 JOIN       CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                           AND ig.is_deleted = 0
+LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
 WHERE      tcg.is_deleted = 0
            AND ig.is_sent_to_accounting = 1
-           AND tcg.work_state IN (SELECT state
-                                  FROM   CapsPay.Sick_Time_Accrual_Rule)
+		   --AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+           --AND tcg.work_state IN (SELECT state
+           --                       FROM   CapsPay.Sick_Time_Accrual_Rule)
            AND ((hso.[description] LIKE '%EXEMPT%'
                  AND hso.[description] NOT LIKE '%NON EXEMPT%')
                  OR cc.eor_id = 3)
@@ -42,7 +44,7 @@ GROUP      BY
   tcg.work_start_date,
   ps.eor_employee_id,
   ps.ssn,
-  cc.client_id,
+  /*cc.client_id,*/ISNULL(tcha.Is_Negative_Adjustment,0),
   cc.eor_id
 HAVING
   SUM(tcg.g_hours) > 1
