@@ -41,7 +41,11 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				me.lookupReference('xmlContractTypeCmb').disable();
 				me.lookupReference('xmlContractTypeCmb').reset();
 			} else {
-				me.lookupReference('xmlContractTypeCmb').enable();
+				if (!Permission.isUserAuthorized('ClProjectBenefitGroup_XML_Contract_Type', null)) {
+					me.lookupReference('xmlContractTypeCmb').disable();
+				} else {
+					me.lookupReference('xmlContractTypeCmb').enable();
+				}
 			}
 		}
 	},
