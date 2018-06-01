@@ -282,14 +282,14 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 							// It is calculated based on work period
 							
-							List<GtnGarnishmentWorkPeriod> garnishmentWorkPerildList = gtnCalculationService.getGarnishmentWorkPeriodList(invoiceGroupId, garnishmentDto.getEorEmployeeId(), garnishmentDto.getEorEmployeeGarnishmentId());
+							List<GtnGarnishmentWorkPeriod> garnishmentWorkPeriodList = gtnCalculationService.getGarnishmentWorkPeriodList(invoiceGroupId, garnishmentDto.getEorEmployeeId(), garnishmentDto.getEorEmployeeGarnishmentId());
 							
-							BigDecimal subNetAmount = netAmount.divide(new BigDecimal(garnishmentWorkPerildList.size()), RoundingMode.HALF_UP);
+							BigDecimal subNetAmount = netAmount.divide((garnishmentWorkPeriodList == null || garnishmentWorkPeriodList.isEmpty() ? BigDecimal.ONE : new BigDecimal(garnishmentWorkPeriodList.size())), RoundingMode.HALF_UP);
 							
-							BigDecimal decimalAmount = netAmount.subtract(subNetAmount.multiply(new BigDecimal(garnishmentWorkPerildList.size())));
+							BigDecimal decimalAmount = netAmount.subtract(subNetAmount.multiply(new BigDecimal(garnishmentWorkPeriodList.size())));
 
 							
-							for (GtnGarnishmentWorkPeriod gtnGarnishmentWorkPeriod : garnishmentWorkPerildList) {
+							for (GtnGarnishmentWorkPeriod gtnGarnishmentWorkPeriod : garnishmentWorkPeriodList) {
 								BigDecimal garnishmentAmount = BigDecimal.ZERO;
 								BigDecimal creditAmount = BigDecimal.ZERO;
 								
