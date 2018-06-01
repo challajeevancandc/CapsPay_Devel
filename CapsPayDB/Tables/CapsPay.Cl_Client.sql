@@ -1,7 +1,7 @@
 CREATE TABLE [CapsPay].[Cl_Client]
 (
 [Client_Id] [int] NOT NULL IDENTITY(10912, 1) NOT FOR REPLICATION,
-[Client_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Client_Name] [varchar] (150) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tracking_Key_Set_Id] [smallint] NULL,
 [Wcomp_Type_Code] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [User_Id_Prefix] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
