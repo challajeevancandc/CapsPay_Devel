@@ -629,6 +629,21 @@ AS
                                AND t1.work_state = t3.work_state
                                AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
       WHERE      ee.is_deleted = 0;
+	  
+	  UPDATE rg SET rg.first_start_date=zf.work_start_date,rg.dg=DATEDIFF(DAY,rg.last_worked_date,zf.work_start_date)
+	  FROM #tmp_for_rehiregapcheck rg
+	  JOIN #zz_hourly_cards_list_final zf ON zf.Client_Id=rg.client_id
+	  AND zf.Eor_Employee_Id=rg.Eor_Employee_Id
+	  JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=zf.Work_State AND sr.City=zf.city
+	  AND sr.Rule_Id=rg.rule_id
+	  WHERE YEAR(first_start_date)!=(SELECT CASE
+                                                           WHEN iteration = 1
+                                                                AND prev_data = 1 THEN
+                                                             preyear
+                                                           ELSE
+                                                             curyear
+                                                         END
+                                                  FROM   #tmpyear)
 
       UPDATE Wf
       SET    wf.first_worked_date = rg.first_start_date
