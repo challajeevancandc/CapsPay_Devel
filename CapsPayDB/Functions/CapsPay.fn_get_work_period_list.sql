@@ -1,8 +1,6 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
-
 GO
-
 -- =============================================
 -- Author:		Patil
 -- Create date:  08/09/2016
@@ -36,7 +34,7 @@ AS
                      WHEN @P_Pay_Frequence = 'W' THEN
                        DATEPART(Yyyy, @V_Date) * 100 + DATEPART(Wk, @V_Date)
                      WHEN @P_Pay_Frequence = 'BW' THEN
-                       IIF(DATEPART(WEEK, @V_Start_Date) % 2 = 0, DATEPART(Yyyy, @V_Date) * 100 + FLOOR(DATEPART(Wk, @V_Date) / 2) + DATEPART(Wk, @V_Date) % 2, NULL)
+                       IIF(DATEPART(WEEK, @V_Start_Date) % 2 = 1, DATEPART(Yyyy, @V_Date) * 100 + FLOOR(DATEPART(Wk, @V_Date) / 2) + DATEPART(Wk, @V_Date) % 2, NULL)
                      WHEN @P_Pay_Frequence = 'SM' THEN
                        DATEPART(Yyyy, @V_Date) * 100 + CASE
                                                          WHEN DATEPART(Dd, @V_Date) <= 15 THEN
@@ -60,5 +58,5 @@ AS
 
       RETURN
   END
+GO
 
-GO 
