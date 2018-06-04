@@ -13,42 +13,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	isChangeSubmit : 1,
 	isChangeArrival : 1,
 	
-	getCurrentTime : function() {
-		var hours = new Date().getHours();
-		var min = new Date().getMinutes();
-		var sec = new Date().getSeconds();
-		if (hours.length == 1) {
-			hours = "0" + hours;
-		}
-		if (min.length == 1) {
-			min = "0" + min;
-		}
-		if (sec.length == 1) {
-			sec = "0" + sec;
-		}
-		return hours + ":" + min + ":" + sec;
-	},
-	
-	changeSubmittedDate : function(cmb, record, eOpts) {
-		var me = this;
-		if (me.isChangeSubmit == 1) {
-			var selectedDate = cmb.getRawValue();
-			var date = selectedDate.substring(0, 10);
-			me.lookupReference("txtSubmittedDate").setValue(date + " " + me.getCurrentTime());
-		}
-		me.isChangeSubmit = 1;
-	},
-	
-	changeArrivalDate : function(cmb, record, eOpts) {
-		var me = this;
-		if (me.isChangeArrival = 1) {
-			var selectedDate = cmb.getRawValue();
-			var date = selectedDate.substring(0, 10);
-			me.lookupReference("txtArrivalDate").setValue(date + " " + me.getCurrentTime());
-		}
-		me.isChangeArrival = 1;
-	},
-	
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
 		var me = this;
@@ -903,12 +867,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 			me.currentForm = me.lookupReference('batchesForm');
 			// load record in form
-			if (!Ext.isEmpty(me.lookupReference('txtSubmittedDate').getValue())){
-				me.isChangeSubmit = 0;
-			}
-			if (!Ext.isEmpty(me.lookupReference('txtArrivalDate').getValue())){
-				me.isChangeArrival = 0;
-			}
 			
 			me.currentForm.loadRecord(selectedRecord);
 

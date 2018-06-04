@@ -196,10 +196,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				maxWidth : 235,
 				format : 'Y-m-d H:i:s',
 				reference : 'txtSubmittedDate',
-				name : 'submittedDate',
-				listeners : {
-					change : 'changeSubmittedDate'
-				}
+				name : 'submittedDate'
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Arrival Date and Time',
@@ -209,10 +206,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				maxWidth : 230,
 				format : 'Y-m-d H:i:s',
 				reference : 'txtArrivalDate',
-				name : 'arrivalDate',
-				listeners : {
-					change : 'changeArrivalDate'
-				}
+				name : 'arrivalDate'
 			}]
 		}, {
 			xtype : 'fieldcontainer',
