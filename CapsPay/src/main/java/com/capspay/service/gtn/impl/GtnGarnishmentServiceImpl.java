@@ -298,6 +298,9 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									// Already paid for this period. Take full amount.
 									if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
 										garnishmentAmount = subNetAmount;
+										if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(garnishmentDto.getFinalAmount()) <= 0) {
+											garnishmentAmount = garnishmentDto.getFinalAmount().subtract(gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount());
+										}
 									} else {
 										// If subnet is less than the due amount. apply garnishment on net amount
 										// handled specially for monthly garnishment
