@@ -34,6 +34,14 @@ AS
                  AND tch.is_sick_time_accrual = 0
                  AND cc.is_sick_time_accrual = 1
 
+          UPDATE tch
+          SET    tch.Pay_Freq = emp.pay_frequency
+          FROM   CapsPay.Tc_Timecard_Header tch
+                 JOIN CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+                                                     AND emp.is_deleted = 0
+          WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+                 AND tch.timecard_type_id IN (1, 5)
+
           --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross
           SET    Tc_timecard_gross.pay_type = pay.sugm_pay_type

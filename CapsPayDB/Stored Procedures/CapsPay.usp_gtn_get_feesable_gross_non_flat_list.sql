@@ -9,8 +9,8 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_gross_non_flat_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
@@ -24,7 +24,7 @@ AS
            is_paperless  SMALLINT
         )
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
@@ -40,7 +40,7 @@ AS
                                  COALESCE(proj_loc.location_id, tcd.location_id) AS Location_Id,
                                  tcg.schedule_occupation_id,
                                  COALESCE(tcg.pay_rate, tcd.pay_rate, tch.pay_rate) AS pay_rate,
-                                 isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
+                                 ISNULL(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
                                  COALESCE(tcg.tk1_val, tcd.tk1_val, tch_tk.tk1_val) AS tk1_val,
                                  COALESCE(tcg.tk2_val, tcd.tk2_val, tch_tk.tk2_val) AS tk2_val,
                                  COALESCE(tcg.tk3_val, tcd.tk3_val, tch_tk.tk3_val) AS tk3_val,
@@ -138,7 +138,7 @@ AS
                                                                               AND tch.is_deleted = 0
                  INNER JOIN      CapsPay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                       AND tce.is_deleted = 0
-                 LEFT JOIN       CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
+                 LEFT JOIN       CapsPay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
                                                                                     AND proj_loc.is_deleted = 0
                  INNER JOIN      CapsPay.Ax_Union_Local un ( NOLOCK ) ON un.union_local_id = tch.union_local_id
                                                                          AND un.is_deleted = 0
@@ -148,7 +148,7 @@ AS
                                                                                     AND tch_tk.is_deleted = 0
                  WHERE           inv.is_deleted = 0
                                  AND inv.invoice_group_id = @P_Invoice_Group_Id
-                                 AND isnull(tch.timecard_type_id, 0) != 5
+                                 AND ISNULL(tch.timecard_type_id, 0) != 5
                   --Other Pay
                   UNION ALL
                   SELECT          inv.invoice_group_id,
@@ -189,7 +189,7 @@ AS
                                                                                      AND tch_tk.is_deleted = 0
                   WHERE           inv.is_deleted = 0
                                   AND inv.invoice_group_id = @P_Invoice_Group_Id
-                                  AND isnull(tch.timecard_type_id, 0) != 5) AS a
+                                  AND ISNULL(tch.timecard_type_id, 0) != 5) AS a
 
           ----
           ---- Client Level
@@ -203,28 +203,37 @@ AS
                                   emp_m.last_name AS lastName,
                                   emp_m.first_name AS firstName,
                                   emp_type.employee_type AS employeeType,
-                                  emp.pay_frequency AS payFrequency,
+                                  IIF(ps.pay_frequency IS NULL
+                                       OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) AS payFrequency,
                                   pb.batch_id AS batchId,
                                   pb.work_start_date AS startOfWeek,
                                   tcg.timecard_header_id AS timecardHeaderId,
                                   invoice_sheet_id AS invoiceSheetId,
                                   YEAR(pb.work_start_date) AS workYear,
                                   CASE
-                                    WHEN emp.pay_frequency = 'D' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                                       work_period_d
-                                    WHEN emp.pay_frequency = 'W' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                                       work_period_w
-                                    WHEN emp.pay_frequency = 'BW' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                                       work_period_bw
-                                    WHEN emp.pay_frequency = 'SM' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                                       work_period_sm
-                                    WHEN emp.pay_frequency = 'M' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                                       work_period_m
-                                    WHEN emp.pay_frequency = 'Q' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                                       work_period_q
-                                    WHEN emp.pay_frequency = 'SA' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                                       work_period_sa
-                                    WHEN emp.pay_frequency = 'A' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                                       work_period_a
                                     ELSE
                                       work_period_w
@@ -337,47 +346,47 @@ AS
                                   SUM(tcg.actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
-                  FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
-                  INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
+                  FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
+                  INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ig.invoice_group_id = ps.invoice_group_id
                                                                            AND ps.is_deleted = 0
                                                                            AND ig.invoice_group_id = @P_Invoice_Group_Id
-                  INNER JOIN      Capspay.Pr_Invoice inv WITH (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                  INNER JOIN      Capspay.Pr_Invoice inv WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
                                                                           AND inv.is_deleted = 0
-                  INNER JOIN      Capspay.Pa_Batch pb WITH (Nolock) ON pb.invoice_id = inv.invoice_id
+                  INNER JOIN      Capspay.Pa_Batch pb WITH (NOLOCK) ON pb.invoice_id = inv.invoice_id
                                                                        AND pb.is_deleted = 0
-                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs WITH (Nolock) ON inv.invoice_id = ivs.invoice_id
+                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs WITH (NOLOCK) ON inv.invoice_id = ivs.invoice_id
                                                                                 AND ps.eor_employee_id = ivs.eor_employee_id
                                                                                 AND ivs.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
+                  INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                                   AND tch.batch_id = pb.batch_id
                                                                                   AND tch.project_employee_id = ivs.project_employee_id
                                                                                   AND tch.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Project proj WITH (Nolock) ON pb.project_id = proj.project_id
+                  INNER JOIN      Capspay.Cl_Project proj WITH (NOLOCK) ON pb.project_id = proj.project_id
                                                                            AND proj.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
+                  INNER JOIN      Capspay.Cl_Client cl WITH (NOLOCK) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      #tmp_tcg tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                  INNER JOIN      #tmp_tcg tcg WITH (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_feesable = 1
                                                                 --AND tcg.is_deleted = 0
                                                                 AND tcg.invoice_group_id = @P_Invoice_Group_Id
-                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
+                  INNER JOIN      Capspay.Su_Location loc WITH (NOLOCK) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
-                  INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
+                  INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON tch.eor_employee_id = emp.eor_employee_id
                                                                                AND cl.eor_id = emp.eor_id
                                                                                AND emp.is_deleted = 0
-                  INNER JOIN      Capspay.Aa_Employee_Type emp_type WITH (Nolock) ON emp.employee_type_id = emp_type.employee_type_id
+                  INNER JOIN      Capspay.Aa_Employee_Type emp_type WITH (NOLOCK) ON emp.employee_type_id = emp_type.employee_type_id
                                                                                      AND emp_type.is_deleted = 0
-                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (Nolock) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                                                                                             AND sched_occ.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Client_Fee cl_fee WITH (Nolock) ON cl_fee.client_id = cl.client_id
+                  INNER JOIN      Capspay.Cl_Client_Fee cl_fee WITH (NOLOCK) ON cl_fee.client_id = cl.client_id
                                                                                 AND cl_fee.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Pa_Batch_Fee pb_fee WITH (Nolock) ON pb.batch_id = pb_fee.batch_id
+                  LEFT OUTER JOIN Capspay.Pa_Batch_Fee pb_fee WITH (NOLOCK) ON pb.batch_id = pb_fee.batch_id
                                                                                AND cl_fee.fee_type_id = pb_fee.fee_type_id
                                                                                AND pb_fee.is_flat_fee_for_batch = 0
                                                                                AND pb_fee.is_deleted = 0
-                  INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (Nolock) ON cl_fee.fee_type_id = fee_type.fee_type_id
+                  INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (NOLOCK) ON cl_fee.fee_type_id = fee_type.fee_type_id
                                                                                 AND ((fee_type.is_calc_on_gross_taxable = 1
                                                                                       AND tcg.timecard_expense_id IS NULL
                                                                                       AND tcg.is_taxable = 1)
@@ -399,25 +408,25 @@ AS
                                                                                       OR (fee_type.fee_employee_type = 'Non-Corporate'
                                                                                           AND emp_type.employee_type != 'Corp'))
                                                                                 AND fee_type.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Cf_Fee_Wcomp wc_fee WITH (Nolock) ON wc_fee.work_comp_type = sched_occ.wcomp_type_code
+                  LEFT OUTER JOIN Capspay.Cf_Fee_Wcomp wc_fee WITH (NOLOCK) ON wc_fee.work_comp_type = sched_occ.wcomp_type_code
                                                                                AND wc_fee.fee_type_id = cl_fee.fee_type_id
                                                                                AND wc_fee.fee_type_id = fee_type.fee_type_id
                                                                                AND wc_fee.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (Nolock) ON cl_fee.fee_type_id = fee_loc.fee_type_id
+                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (NOLOCK) ON cl_fee.fee_type_id = fee_loc.fee_type_id
                                                                                      AND fee_loc.client_id = cl.client_id
                                                                                      AND fee_loc.location_id = tcg.location_id
                                                                                      AND fee_loc.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc_default WITH (Nolock) ON cl_fee.fee_type_id = fee_loc_Default.fee_type_id
+                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc_default WITH (NOLOCK) ON cl_fee.fee_type_id = fee_loc_Default.fee_type_id
                                                                                              AND fee_loc_Default.client_id IS NULL
                                                                                              AND fee_loc_Default.location_id = tcg.location_id
                                                                                              AND fee_loc_Default.is_deleted = 0
                                                                                              AND fee_loc.fee_type_id IS NULL
-                  INNER JOIN      Capspay.Hg_Schedule sch WITH (Nolock) ON sched_occ.schedule_id = sch.schedule_id
+                  INNER JOIN      Capspay.Hg_Schedule sch WITH (NOLOCK) ON sched_occ.schedule_id = sch.schedule_id
                                                                            AND sch.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
-                                  AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                   AND ((wc_fee.work_comp_type IS NOT NULL
                                         AND fee_type.is_exclude_wcomp = 0) ---- Ticket --2347 - Add Exclude WC Type
                                         OR (wc_fee.work_comp_type IS NULL
@@ -426,7 +435,7 @@ AS
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND pb_fee.fee_type_id IS NULL
                                   AND (fee_type.union_local_id IS NULL
-                                        OR isnull(tcg.union_local_id, tch.union_local_id) = fee_type.union_local_id)
+                                        OR ISNULL(tcg.union_local_id, tch.union_local_id) = fee_type.union_local_id)
                                   AND ((fee_type.is_based_on_location = 0)
                                         OR ((fee_loc.location_id = tcg.location_id)
                                             AND ((fee_type.is_based_on_location = 1
@@ -445,28 +454,37 @@ AS
                     emp_m.last_name,
                     emp_m.first_name,
                     emp_type.employee_type,
-                    emp.pay_frequency,
+                    IIF(ps.pay_frequency IS NULL
+                         OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency),
                     pb.batch_id,
                     pb.work_start_date,
                     tcg.timecard_header_id,
                     invoice_sheet_id,
                     YEAR(pb.work_start_date),
                     CASE
-                      WHEN emp.pay_frequency = 'D' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                         work_period_d
-                      WHEN emp.pay_frequency = 'W' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                         work_period_w
-                      WHEN emp.pay_frequency = 'BW' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                         work_period_bw
-                      WHEN emp.pay_frequency = 'SM' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                         work_period_sm
-                      WHEN emp.pay_frequency = 'M' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                         work_period_m
-                      WHEN emp.pay_frequency = 'Q' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                         work_period_q
-                      WHEN emp.pay_frequency = 'SA' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                         work_period_sa
-                      WHEN emp.pay_frequency = 'A' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                         work_period_a
                       ELSE
                         work_period_w
@@ -549,28 +567,37 @@ AS
                                   emp_m.last_name AS lastName,
                                   emp_m.first_name AS firstName,
                                   emp_type.employee_type AS employeeType,
-                                  emp.pay_frequency AS payFrequency,
+                                  IIF(ps.pay_frequency IS NULL
+                                       OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) AS payFrequency,
                                   pb.batch_id AS batchId,
                                   pb.work_start_date AS startOfWeek,
                                   tcg.timecard_header_id AS timecardHeaderId,
                                   invoice_sheet_id AS invoiceSheetId,
                                   YEAR(pb.work_start_date) AS workYear,
                                   CASE
-                                    WHEN emp.pay_frequency = 'D' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                                       work_period_d
-                                    WHEN emp.pay_frequency = 'W' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                                       work_period_w
-                                    WHEN emp.pay_frequency = 'BW' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                                       work_period_bw
-                                    WHEN emp.pay_frequency = 'SM' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                                       work_period_sm
-                                    WHEN emp.pay_frequency = 'M' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                                       work_period_m
-                                    WHEN emp.pay_frequency = 'Q' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                                       work_period_q
-                                    WHEN emp.pay_frequency = 'SA' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                                       work_period_sa
-                                    WHEN emp.pay_frequency = 'A' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                                       work_period_a
                                     ELSE
                                       work_period_w
@@ -683,46 +710,46 @@ AS
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
-                  FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
-                  INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
+                  FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
+                  INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ig.invoice_group_id = ps.invoice_group_id
                                                                            AND ig.invoice_group_id = @P_Invoice_Group_Id
                                                                            AND ps.is_deleted = 0
-                  INNER JOIN      Capspay.Pr_Invoice inv WITH (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                  INNER JOIN      Capspay.Pr_Invoice inv WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
                                                                           AND inv.is_deleted = 0
-                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs WITH (Nolock) ON inv.invoice_id = ivs.invoice_id
+                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs WITH (NOLOCK) ON inv.invoice_id = ivs.invoice_id
                                                                                 AND ps.eor_employee_id = ivs.eor_employee_id
                                                                                 AND ivs.is_deleted = 0
-                  INNER JOIN      Capspay.Pa_Batch pb WITH (Nolock) ON pb.invoice_id = inv.invoice_id
+                  INNER JOIN      Capspay.Pa_Batch pb WITH (NOLOCK) ON pb.invoice_id = inv.invoice_id
                                                                        AND pb.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
+                  INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                                   AND pb.batch_id = tch.batch_id
                                                                                   AND tch.project_employee_id = ivs.project_employee_id
                                                                                   AND tch.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Project proj WITH (Nolock) ON pb.project_id = proj.project_id
+                  INNER JOIN      Capspay.Cl_Project proj WITH (NOLOCK) ON pb.project_id = proj.project_id
                                                                            AND proj.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
+                  INNER JOIN      Capspay.Cl_Client cl WITH (NOLOCK) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      #tmp_tcg tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                  INNER JOIN      #tmp_tcg tcg WITH (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_feesable = 1
                   --AND tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
+                  INNER JOIN      Capspay.Su_Location loc WITH (NOLOCK) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
-                  INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
+                  INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON tch.eor_employee_id = emp.eor_employee_id
                                                                                AND cl.eor_id = emp.eor_id
                                                                                AND emp.is_deleted = 0
-                  INNER JOIN      Capspay.Aa_Employee_Type emp_type WITH (Nolock) ON emp.employee_type_id = emp_type.employee_type_id
+                  INNER JOIN      Capspay.Aa_Employee_Type emp_type WITH (NOLOCK) ON emp.employee_type_id = emp_type.employee_type_id
                                                                                      AND emp_type.is_deleted = 0
-                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (Nolock) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                                                                                             AND sched_occ.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Client_Fee cl_fee WITH (Nolock) ON cl_fee.client_id = cl.client_id
+                  INNER JOIN      Capspay.Cl_Client_Fee cl_fee WITH (NOLOCK) ON cl_fee.client_id = cl.client_id
                                                                                 AND cl_fee.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Pa_Batch_Fee pb_fee WITH (Nolock) ON pb.batch_id = pb_fee.batch_id
+                  LEFT OUTER JOIN Capspay.Pa_Batch_Fee pb_fee WITH (NOLOCK) ON pb.batch_id = pb_fee.batch_id
                                                                                AND cl_fee.fee_type_id = pb_fee.fee_type_id
                                                                                AND pb_fee.is_flat_fee_for_batch = 0
                                                                                AND pb_fee.is_deleted = 0
-                  INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (Nolock) ON cl_fee.fee_type_id = fee_type.fee_type_id
+                  INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (NOLOCK) ON cl_fee.fee_type_id = fee_type.fee_type_id
                                                                                 AND ((fee_type.is_calc_on_gross_taxable = 1
                                                                                       AND tcg.timecard_expense_id IS NULL
                                                                                       AND tcg.is_taxable = 1)
@@ -744,21 +771,21 @@ AS
                                                                                       OR (fee_type.fee_employee_type = 'Non-Corporate'
                                                                                           AND emp_type.employee_type != 'Corp'))
                                                                                 AND fee_type.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (Nolock) ON cl_fee.fee_type_id = fee_loc.fee_type_id
+                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (NOLOCK) ON cl_fee.fee_type_id = fee_loc.fee_type_id
                                                                                      AND fee_loc.client_id = cl.client_id
                                                                                      AND fee_loc.location_id = tcg.location_id
                                                                                      AND fee_loc.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc_Default WITH (Nolock) ON cl_fee.fee_type_id = fee_loc_Default.fee_type_id
+                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc_Default WITH (NOLOCK) ON cl_fee.fee_type_id = fee_loc_Default.fee_type_id
                                                                                              AND fee_loc_Default.client_id IS NULL
                                                                                              AND fee_loc_Default.location_id = tcg.location_id
                                                                                              AND fee_loc_Default.is_deleted = 0
                                                                                              AND fee_loc.fee_type_id IS NULL
-                  INNER JOIN      Capspay.Hg_Schedule sch WITH (Nolock) ON sched_occ.schedule_id = sch.schedule_id
+                  INNER JOIN      Capspay.Hg_Schedule sch WITH (NOLOCK) ON sched_occ.schedule_id = sch.schedule_id
                                                                            AND sch.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
-                                  AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                   AND ig.is_deleted = 0
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND pb_fee.fee_type_id IS NULL
@@ -782,28 +809,37 @@ AS
                     emp_m.last_name,
                     emp_m.first_name,
                     emp_type.employee_type,
-                    emp.pay_frequency,
+                    IIF(ps.pay_frequency IS NULL
+                         OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency),
                     pb.batch_id,
                     pb.work_start_date,
                     tcg.timecard_header_id,
                     invoice_sheet_id,
                     YEAR(pb.work_start_date),
                     CASE
-                      WHEN emp.pay_frequency = 'D' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                         work_period_d
-                      WHEN emp.pay_frequency = 'W' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                         work_period_w
-                      WHEN emp.pay_frequency = 'BW' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                         work_period_bw
-                      WHEN emp.pay_frequency = 'SM' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                         work_period_sm
-                      WHEN emp.pay_frequency = 'M' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                         work_period_m
-                      WHEN emp.pay_frequency = 'Q' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                         work_period_q
-                      WHEN emp.pay_frequency = 'SA' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                         work_period_sa
-                      WHEN emp.pay_frequency = 'A' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                         work_period_a
                       ELSE
                         work_period_w
@@ -868,28 +904,37 @@ AS
                                   emp_m.last_name AS lastName,
                                   emp_m.first_name AS firstName,
                                   emp_type.employee_type AS employeeType,
-                                  emp.pay_frequency AS payFrequency,
+                                  IIF(ps.pay_frequency IS NULL
+                                       OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) AS payFrequency,
                                   pb.batch_id AS batchId,
                                   pb.work_start_date AS startOfWeek,
                                   tcg.timecard_header_id AS timecardHeaderId,
                                   invoice_sheet_id AS invoiceSheetId,
                                   YEAR(pb.work_start_date) AS workYear,
                                   CASE
-                                    WHEN emp.pay_frequency = 'D' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                                       work_period_d
-                                    WHEN emp.pay_frequency = 'W' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                                       work_period_w
-                                    WHEN emp.pay_frequency = 'BW' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                                       work_period_bw
-                                    WHEN emp.pay_frequency = 'SM' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                                       work_period_sm
-                                    WHEN emp.pay_frequency = 'M' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                                       work_period_m
-                                    WHEN emp.pay_frequency = 'Q' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                                       work_period_q
-                                    WHEN emp.pay_frequency = 'SA' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                                       work_period_sa
-                                    WHEN emp.pay_frequency = 'A' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                                       work_period_a
                                     ELSE
                                       work_period_w
@@ -991,44 +1036,44 @@ AS
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
-                  FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
-                  INNER JOIN      Capspay.Pr_Invoice inv WITH (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                  FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
+                  INNER JOIN      Capspay.Pr_Invoice inv WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
                                                                           AND ig.invoice_group_id = @P_Invoice_Group_Id
                                                                           AND inv.is_deleted = 0
-                  INNER JOIN      Capspay.Pa_Batch pb WITH (Nolock) ON pb.invoice_id = inv.invoice_id
+                  INNER JOIN      Capspay.Pa_Batch pb WITH (NOLOCK) ON pb.invoice_id = inv.invoice_id
                                                                        AND pb.is_deleted = 0
-                  INNER JOIN      Capspay.Pa_Batch_Fee pb_fee WITH (Nolock) ON pb.batch_id = pb_fee.batch_id
+                  INNER JOIN      Capspay.Pa_Batch_Fee pb_fee WITH (NOLOCK) ON pb.batch_id = pb_fee.batch_id
                                                                                AND pb_fee.is_flat_fee_for_batch = 0
                                                                                AND pb_fee.is_deleted = 0
-                  INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
+                  INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ig.invoice_group_id = ps.invoice_group_id
                                                                            AND ig.invoice_group_id = @P_Invoice_Group_Id
                                                                            AND ps.is_deleted = 0
-                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs WITH (Nolock) ON inv.invoice_id = ivs.invoice_id
+                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs WITH (NOLOCK) ON inv.invoice_id = ivs.invoice_id
                                                                                 AND ps.eor_employee_id = ivs.eor_employee_id
                                                                                 AND ivs.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
+                  INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                                   AND tch.project_employee_id = ivs.project_employee_id
                                                                                   AND tch.is_deleted = 0
                                                                                   AND tch.batch_id = pb.batch_id
                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Project proj WITH (Nolock) ON pb.project_id = proj.project_id
+                  INNER JOIN      Capspay.Cl_Project proj WITH (NOLOCK) ON pb.project_id = proj.project_id
                                                                            AND proj.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
+                  INNER JOIN      Capspay.Cl_Client cl WITH (NOLOCK) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      #tmp_tcg tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                  INNER JOIN      #tmp_tcg tcg WITH (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_feesable = 1
                   --AND tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
+                  INNER JOIN      Capspay.Su_Location loc WITH (NOLOCK) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
-                  INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
+                  INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON tch.eor_employee_id = emp.eor_employee_id
                                                                                AND cl.eor_id = emp.eor_id
                                                                                AND emp.is_deleted = 0
-                  INNER JOIN      Capspay.Aa_Employee_Type emp_type WITH (Nolock) ON emp.employee_type_id = emp_type.employee_type_id
+                  INNER JOIN      Capspay.Aa_Employee_Type emp_type WITH (NOLOCK) ON emp.employee_type_id = emp_type.employee_type_id
                                                                                      AND emp_type.is_deleted = 0
-                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (Nolock) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                                                                                             AND sched_occ.is_deleted = 0
-                  INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (Nolock) ON pb_fee.fee_type_id = fee_type.fee_type_id
+                  INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (NOLOCK) ON pb_fee.fee_type_id = fee_type.fee_type_id
                                                                                 AND ((fee_type.is_calc_on_gross_taxable = 1
                                                                                       AND tcg.timecard_expense_id IS NULL
                                                                                       AND tcg.is_taxable = 1)
@@ -1050,25 +1095,25 @@ AS
                                                                                       OR (fee_type.fee_employee_type = 'Non-Corporate'
                                                                                           AND emp_type.employee_type != 'Corp'))
                                                                                 AND fee_type.is_deleted = 0
-                  LEFT JOIN       Capspay.Cf_Fee_Wcomp wc_fee WITH (Nolock) ON wc_fee.work_comp_type = sched_occ.wcomp_type_code
+                  LEFT JOIN       Capspay.Cf_Fee_Wcomp wc_fee WITH (NOLOCK) ON wc_fee.work_comp_type = sched_occ.wcomp_type_code
                                                                                AND wc_fee.fee_type_id = pb_fee.fee_type_id
                                                                                AND wc_fee.fee_type_id = fee_type.fee_type_id
                                                                                AND wc_fee.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (Nolock) ON pb_fee.fee_type_id = fee_loc.fee_type_id
+                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (NOLOCK) ON pb_fee.fee_type_id = fee_loc.fee_type_id
                                                                                      AND fee_loc.client_id = cl.client_id
                                                                                      AND fee_loc.location_id = tcg.location_id
                                                                                      AND fee_loc.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc_Default WITH (Nolock) ON pb_fee.fee_type_id = fee_loc_Default.fee_type_id
+                  LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc_Default WITH (NOLOCK) ON pb_fee.fee_type_id = fee_loc_Default.fee_type_id
                                                                                              AND fee_loc_Default.client_id IS NULL
                                                                                              AND fee_loc_Default.location_id = tcg.location_id
                                                                                              AND fee_loc_Default.is_deleted = 0
                                                                                              AND fee_loc.fee_type_id IS NULL
-                  INNER JOIN      Capspay.Hg_Schedule sched WITH (Nolock) ON sched_occ.schedule_id = sched.schedule_id
+                  INNER JOIN      Capspay.Hg_Schedule sched WITH (NOLOCK) ON sched_occ.schedule_id = sched.schedule_id
                                                                              AND sched.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
-                                  AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                   AND ((wc_fee.work_comp_type IS NOT NULL
                                         AND fee_type.is_exclude_wcomp = 0) ---- Ticket --2347 - Add Exclude WC Type
                                         OR (wc_fee.work_comp_type IS NULL
@@ -1095,28 +1140,37 @@ AS
                     emp_m.last_name,
                     emp_m.first_name,
                     emp_type.employee_type,
-                    emp.pay_frequency,
+                    IIF(ps.pay_frequency IS NULL
+                         OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency),
                     pb.batch_id,
                     pb.work_start_date,
                     tcg.timecard_header_id,
                     invoice_sheet_id,
                     YEAR(pb.work_start_date),
                     CASE
-                      WHEN emp.pay_frequency = 'D' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                         work_period_d
-                      WHEN emp.pay_frequency = 'W' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                         work_period_w
-                      WHEN emp.pay_frequency = 'BW' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                         work_period_bw
-                      WHEN emp.pay_frequency = 'SM' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                         work_period_sm
-                      WHEN emp.pay_frequency = 'M' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                         work_period_m
-                      WHEN emp.pay_frequency = 'Q' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                         work_period_q
-                      WHEN emp.pay_frequency = 'SA' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                         work_period_sa
-                      WHEN emp.pay_frequency = 'A' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                         work_period_a
                       ELSE
                         work_period_w
@@ -1174,28 +1228,37 @@ AS
                                   emp_m.last_name AS lastName,
                                   emp_m.first_name AS firstName,
                                   emp_type.employee_type AS employeeType,
-                                  emp.pay_frequency AS payFrequency,
+                                  IIF(ps.pay_frequency IS NULL
+                                       OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) AS payFrequency,
                                   pb.batch_id AS batchId,
                                   pb.work_start_date AS startOfWeek,
                                   tcg.timecard_header_id AS timecardHeaderId,
                                   invoice_sheet_id AS invoiceSheetId,
                                   YEAR(pb.work_start_date) AS workYear,
                                   CASE
-                                    WHEN emp.pay_frequency = 'D' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                                       work_period_d
-                                    WHEN emp.pay_frequency = 'W' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                                       work_period_w
-                                    WHEN emp.pay_frequency = 'BW' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                                       work_period_bw
-                                    WHEN emp.pay_frequency = 'SM' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                                       work_period_sm
-                                    WHEN emp.pay_frequency = 'M' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                                       work_period_m
-                                    WHEN emp.pay_frequency = 'Q' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                                       work_period_q
-                                    WHEN emp.pay_frequency = 'SA' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                                       work_period_sa
-                                    WHEN emp.pay_frequency = 'A' THEN
+                                    WHEN IIF(ps.pay_frequency IS NULL
+                                              OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                                       work_period_a
                                     ELSE
                                       work_period_w
@@ -1297,43 +1360,43 @@ AS
                                   SUM(actual_work_hours) AS sumFeesableHours,
                                   SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
-                  FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
-                  INNER JOIN      Capspay.Pr_Invoice inv WITH (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
+                  FROM            Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
+                  INNER JOIN      Capspay.Pr_Invoice inv WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
                                                                           AND ig.invoice_group_id = @P_Invoice_Group_Id
                                                                           AND inv.is_deleted = 0
-                  INNER JOIN      Capspay.Pa_Batch pb WITH (Nolock) ON inv.invoice_id = pb.invoice_id
+                  INNER JOIN      Capspay.Pa_Batch pb WITH (NOLOCK) ON inv.invoice_id = pb.invoice_id
                                                                        AND pb.is_deleted = 0
-                  INNER JOIN      Capspay.Pa_Batch_Fee pb_fee WITH (Nolock) ON pb.batch_id = pb_fee.batch_id
+                  INNER JOIN      Capspay.Pa_Batch_Fee pb_fee WITH (NOLOCK) ON pb.batch_id = pb_fee.batch_id
                                                                                AND pb_fee.is_flat_fee_for_batch = 0
                                                                                AND pb_fee.is_deleted = 0
-                  INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
+                  INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ig.invoice_group_id = ps.invoice_group_id
                                                                            AND ps.is_deleted = 0
-                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs WITH (Nolock) ON inv.invoice_id = ivs.invoice_id
+                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs WITH (NOLOCK) ON inv.invoice_id = ivs.invoice_id
                                                                                 AND ps.eor_employee_id = ivs.eor_employee_id
                                                                                 AND ivs.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON tch.batch_id = pb.batch_id
+                  INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.batch_id = pb.batch_id
                                                                                   AND ps.pay_sheet_id = tch.pay_sheet_id
                                                                                   AND tch.project_employee_id = ivs.project_employee_id
                                                                                   AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha WITH (Nolock) ON tcha.timecard_header_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK) ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                               AND tcha.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Project proj WITH (Nolock) ON pb.project_id = proj.project_id
+                  INNER JOIN      Capspay.Cl_Project proj WITH (NOLOCK) ON pb.project_id = proj.project_id
                                                                            AND proj.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
+                  INNER JOIN      Capspay.Cl_Client cl WITH (NOLOCK) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      #tmp_tcg tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                  INNER JOIN      #tmp_tcg tcg WITH (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_feesable = 1
                   --AND tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
+                  INNER JOIN      Capspay.Su_Location loc WITH (NOLOCK) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
-                  INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
+                  INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON tch.eor_employee_id = emp.eor_employee_id
                                                                                AND cl.eor_id = emp.eor_id
                                                                                AND emp.is_deleted = 0
-                  INNER JOIN      Capspay.Aa_Employee_Type emp_type WITH (Nolock) ON emp.employee_type_id = emp_type.employee_type_id
+                  INNER JOIN      Capspay.Aa_Employee_Type emp_type WITH (NOLOCK) ON emp.employee_type_id = emp_type.employee_type_id
                                                                                      AND emp_type.is_deleted = 0
-                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (Nolock) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                                                                                             AND sched_occ.is_deleted = 0
-                  INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (Nolock) ON pb_fee.fee_type_id = fee_type.fee_type_id
+                  INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (NOLOCK) ON pb_fee.fee_type_id = fee_type.fee_type_id
                                                                                 AND ((fee_type.is_calc_on_gross_taxable = 1
                                                                                       AND tcg.timecard_expense_id IS NULL
                                                                                       AND tcg.is_taxable = 1)
@@ -1371,7 +1434,7 @@ AS
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
                                   AND ig.is_deleted = 0
-                                  AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND (fee_type.union_local_id IS NULL
                                         OR tcg.union_local_id = fee_type.union_local_id)
@@ -1393,28 +1456,37 @@ AS
                     emp_m.last_name,
                     emp_m.first_name,
                     emp_type.employee_type,
-                    emp.pay_frequency,
+                    IIF(ps.pay_frequency IS NULL
+                         OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency),
                     pb.batch_id,
                     pb.work_start_date,
                     tcg.timecard_header_id,
                     invoice_sheet_id,
                     YEAR(pb.work_start_date),
                     CASE
-                      WHEN emp.pay_frequency = 'D' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                         work_period_d
-                      WHEN emp.pay_frequency = 'W' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                         work_period_w
-                      WHEN emp.pay_frequency = 'BW' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                         work_period_bw
-                      WHEN emp.pay_frequency = 'SM' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                         work_period_sm
-                      WHEN emp.pay_frequency = 'M' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                         work_period_m
-                      WHEN emp.pay_frequency = 'Q' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                         work_period_q
-                      WHEN emp.pay_frequency = 'SA' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                         work_period_sa
-                      WHEN emp.pay_frequency = 'A' THEN
+                      WHEN IIF(ps.pay_frequency IS NULL
+                                OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                         work_period_a
                       ELSE
                         work_period_w
@@ -1472,7 +1544,7 @@ AS
           SET    is_paperless = result.is_paperless
           FROM   #tpaperlessemp emp
                  INNER JOIN (SELECT     papemp.eoremployeeid,
-                                        MIN(iif(payment.is_paperless_check_stub = 1, 1, 0)) AS is_paperless
+                                        MIN(IIF(payment.is_paperless_check_stub = 1, 1, 0)) AS is_paperless
                              FROM       #tpaperlessemp papemp
                              INNER JOIN Capspay.Eo_Eor_Employee emp ON papemp.eoremployeeid = emp.eor_employee_id
                              INNER JOIN Capspay.Eo_Eor_Employee_Payment payment ON papemp.eoremployeeid = payment.eor_employee_id
@@ -1510,11 +1582,11 @@ AS
             tk4value,
             tk5value,
             accountid;
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
 GO 

@@ -1,26 +1,25 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON
 
-Go
+GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 
-Go
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjustment_wage_move_timecards] (@P_Original_Pay_Sheet_Id BIGINT,
-                                                                @P_User_Id               INT,
-                                                                @P_Batch_Notes           VARCHAR(255),
-                                                                @P_Customer_Notes        VARCHAR(255),
-                                                                @P_Eor_Employee_Id_To    INT)
+                                                                 @P_User_Id               INT,
+                                                                 @P_Batch_Notes           VARCHAR(255),
+                                                                 @P_Customer_Notes        VARCHAR(255),
+                                                                 @P_Eor_Employee_Id_To    INT)
 AS
-    SET Nocount ON;
+    SET NOCOUNT ON;
 
   BEGIN
-      BEGIN Try
+      BEGIN TRY
           DECLARE @V_Eor_Employee_Id_From INT=(SELECT TOP 1 eor_employee_id
             FROM   Capspay.Ps_Pay_Sheet
             WHERE  pay_sheet_id = @P_Original_Pay_Sheet_Id)
-          
-		DECLARE @V_Last_Name VARCHAR(100)
+          DECLARE @V_Last_Name VARCHAR(100)
           DECLARE @V_First_Name VARCHAR(100)
           DECLARE @V_Middle_Initial VARCHAR(100)
           DECLARE @V_Payee VARCHAR(300)
@@ -41,7 +40,7 @@ AS
           SELECT @V_Last_Name = Emp_m.last_name,
                  @V_First_Name = Emp_m.first_name,
                  @V_Middle_Initial = emp_m.middle_initial,
-                 @V_Payee = concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
+                 @V_Payee = CONCAT(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
                  @V_Ssn = Emp_m.ssn,
                  @V_Email = Emp_m.email
           FROM   Capspay.Eo_Eor_Employee_Master emp_m
@@ -56,10 +55,14 @@ AS
                  @V_Agent_Id = emp.agent_id,
                  @V_Agent_Commission = emp.agent_commission,
                  @V_Term_Date = emp.term_date,
-                 @V_Pay_Frequency = emp.pay_frequency
+                 @V_Pay_Frequency = IIF(ps.pay_frequency IS NULL
+                                         OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency)
           FROM   Capspay.Eo_Eor_Employee emp
+          JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
+                                            AND ps.is_deleted = 0
           WHERE  Emp.eor_employee_id = @P_Eor_Employee_Id_To
                  AND Emp.is_deleted = 0
+                 AND ps.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
           SELECT @V_State_W4_Effective_Date = MAX(Emp.effective_date)
           FROM   Capspay.Eo_Eor_Employee_W4_State emp
@@ -86,53 +89,53 @@ AS
                  AND is_deleted = 0
                  AND is_latest = 1
 
-          UPDATE Cl_emp
-          SET    Cl_emp.First_name = @V_First_Name,
-                 Cl_emp.Last_name = @V_Last_Name,
-                 Cl_emp.Ssn = @V_Ssn,
-                 Cl_emp.Email = @V_Email,
-                 Cl_emp.Update_count = cl_emp.update_count + 1,
-                 Cl_emp.Updated_on = GETDATE(),
-                 Cl_emp.Updated_by = @P_User_Id,
-			  cl_emp.Eor_Employee_Id=@P_Eor_Employee_Id_To
+          UPDATE cl_emp
+          SET    cl_emp.First_name = @V_First_Name,
+                 cl_emp.Last_name = @V_Last_Name,
+                 cl_emp.Ssn = @V_Ssn,
+                 cl_emp.Email = @V_Email,
+                 cl_emp.Update_count = cl_emp.update_count + 1,
+                 cl_emp.Updated_on = GETDATE(),
+                 cl_emp.Updated_by = @P_User_Id,
+                 cl_emp.Eor_Employee_Id = @P_Eor_Employee_Id_To
           FROM   Capspay.Em_Employee cl_emp
-          WHERE  Cl_emp.eor_employee_id = @V_Eor_Employee_Id_From
-                 AND Cl_emp.is_deleted = 0
+          WHERE  cl_emp.eor_employee_id = @V_Eor_Employee_Id_From
+                 AND cl_emp.is_deleted = 0
 
-          UPDATE Tch
-          SET    Tch.Eor_employee_id = @P_Eor_Employee_Id_To,
-                 Tch.Update_count = Tch.update_count + 1,
-                 Tch.Updated_on = GETDATE(),
-                 Tch.Updated_by = @P_User_Id
+          UPDATE tch
+          SET    tch.Eor_employee_id = @P_Eor_Employee_Id_To,
+                 tch.Update_count = Tch.update_count + 1,
+                 tch.Updated_on = GETDATE(),
+                 tch.Updated_by = @P_User_Id
           FROM   Capspay.Tc_Timecard_Header tch
-          WHERE  Tch.eor_employee_id = @V_Eor_Employee_Id_From
+          WHERE  tch.eor_employee_id = @V_Eor_Employee_Id_From
                  AND Tch.is_deleted = 0
 
-          UPDATE Ps
-          SET    Ps.Eor_employee_id = @P_Eor_Employee_Id_To,
-                 Ps.Employee_type_id = @V_Employee_Type_Id,
-                 Ps.Ssn = @V_Ssn,
-                 Ps.Eor_Loan_Out_Corp_Id = @V_Eor_Loan_Out_Corp_Id,
-                 Ps.Is_Pay_To_Agent = @V_Is_Pay_To_Agent,
-                 Ps.Agent_Id = @V_Agent_Id,
-                 Ps.Pay_Frequency = @V_Pay_Frequency,
-                 Ps.Last_Name = @V_Last_Name,
-                 Ps.First_Name = @V_First_Name,
-                 Ps.Middle_Initial = @V_Middle_Initial,
-                 Ps.Payee = @V_Payee,
-                 Ps.Eor_Employee_Address_Res_Id = @V_Eor_Employee_Address_Res_Id,
-                 Ps.Eor_Employee_Address_Mail_Id = @V_Eor_Employee_Address_Mail_Id,
-                 Ps.Eor_Employee_W4_Fed_Id = @V_Eor_Employee_W4_Fed_Id,
-                 Ps.Update_count = Ps.update_count + 1,
-                 Ps.Updated_on = GETDATE(),
-                 Ps.Updated_by = @P_User_Id
-          FROM   Capspay.Ps_Pay_Sheet Ps
-          WHERE  Ps.eor_employee_id = @V_Eor_Employee_Id_From
-      END Try
+          UPDATE ps
+          SET    ps.Eor_employee_id = @P_Eor_Employee_Id_To,
+                 ps.Employee_type_id = @V_Employee_Type_Id,
+                 ps.Ssn = @V_Ssn,
+                 ps.Eor_Loan_Out_Corp_Id = @V_Eor_Loan_Out_Corp_Id,
+                 ps.Is_Pay_To_Agent = @V_Is_Pay_To_Agent,
+                 ps.Agent_Id = @V_Agent_Id,
+                 ps.Pay_Frequency = @V_Pay_Frequency,
+                 ps.Last_Name = @V_Last_Name,
+                 ps.First_Name = @V_First_Name,
+                 ps.Middle_Initial = @V_Middle_Initial,
+                 ps.Payee = @V_Payee,
+                 ps.Eor_Employee_Address_Res_Id = @V_Eor_Employee_Address_Res_Id,
+                 ps.Eor_Employee_Address_Mail_Id = @V_Eor_Employee_Address_Mail_Id,
+                 ps.Eor_Employee_W4_Fed_Id = @V_Eor_Employee_W4_Fed_Id,
+                 ps.Update_count = Ps.update_count + 1,
+                 ps.Updated_on = GETDATE(),
+                 ps.Updated_by = @P_User_Id
+          FROM   Capspay.Ps_Pay_Sheet ps
+          WHERE  ps.eor_employee_id = @V_Eor_Employee_Id_From
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-Go 
+GO 
