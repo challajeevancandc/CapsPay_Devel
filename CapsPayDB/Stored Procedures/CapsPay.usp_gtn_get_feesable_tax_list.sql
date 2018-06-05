@@ -1,15 +1,18 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_tax_list] @P_Invoice_Group_Id INT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
@@ -17,28 +20,37 @@ AS
                           eoremp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
                           etype.employee_type AS employeeType,
-                          eoremp.pay_frequency AS payFrequency,
+                          IIF(ps.pay_frequency IS NULL
+                               OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) AS payFrequency,
                           pb.batch_id AS batchId,
                           pb.work_start_date AS startOfWeek,
                           tch.timecard_header_id AS timecardHeaderId,
                           invoice_sheet_id AS invoiceSheetId,
                           YEAR(pb.work_start_date) AS workYear,
                           CASE
-                            WHEN eoremp.pay_frequency = 'D' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'D' THEN
                               work_period_d
-                            WHEN eoremp.pay_frequency = 'W' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'W' THEN
                               work_period_w
-                            WHEN eoremp.pay_frequency = 'BW' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                               work_period_bw
-                            WHEN eoremp.pay_frequency = 'SM' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                               work_period_sm
-                            WHEN eoremp.pay_frequency = 'M' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'M' THEN
                               work_period_m
-                            WHEN eoremp.pay_frequency = 'Q' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                               work_period_q
-                            WHEN eoremp.pay_frequency = 'SA' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                               work_period_sa
-                            WHEN eoremp.pay_frequency = 'A' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'A' THEN
                               work_period_a
                             ELSE
                               work_period_w
@@ -183,10 +195,10 @@ AS
                                                           AND ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
-												AND tch.Project_Employee_Id = ivs.Project_Employee_Id 
+                                                            AND tch.project_employee_id = ivs.project_employee_id
           INNER JOIN      Capspay.Tc_Timecard_Billing_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
                                                                  AND tax.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id                                                                        
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -216,42 +228,51 @@ AS
                                                         AND pbFee.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = eoremp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
-          WHERE 	ig.invoice_group_id = @P_Invoice_Group_Id
-					AND ISNULL(tcha.is_negative_adjustment,0) = 0 
-                    AND ig.is_deleted = 0
-                    AND tax.is_deleted = 0
-                    AND ((pbFee.rate IS NOT NULL
-                            AND pbFee.rate > 0)
-                             OR (pbFee.rate IS NULL
+          WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+                          AND ig.is_deleted = 0
+                          AND tax.is_deleted = 0
+                          AND ((pbFee.rate IS NOT NULL
+                                AND pbFee.rate > 0)
+                                OR (pbFee.rate IS NULL
                                     AND ((ftype.rate > 0)
-                                         OR (clfee.rate > 0))))
+                                          OR (clfee.rate > 0))))
           GROUP           BY
             ftype.fee_type_id,
             eoremp.eor_employee_id,
             emp_m.ssn,
             etype.employee_type,
-            eoremp.pay_frequency,
+            IIF(ps.pay_frequency IS NULL
+                 OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency),
             pb.batch_id,
             pb.work_start_date,
             tch.timecard_header_id,
             invoice_sheet_id,
             YEAR(pb.work_start_date),
             CASE
-              WHEN eoremp.pay_frequency = 'D' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'D' THEN
                 work_period_d
-              WHEN eoremp.pay_frequency = 'W' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'W' THEN
                 work_period_w
-              WHEN eoremp.pay_frequency = 'BW' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                 work_period_bw
-              WHEN eoremp.pay_frequency = 'SM' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                 work_period_sm
-              WHEN eoremp.pay_frequency = 'M' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'M' THEN
                 work_period_m
-              WHEN eoremp.pay_frequency = 'Q' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                 work_period_q
-              WHEN eoremp.pay_frequency = 'SA' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                 work_period_sa
-              WHEN eoremp.pay_frequency = 'A' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency) = 'A' THEN
                 work_period_a
               ELSE
                 work_period_w
@@ -293,18 +314,17 @@ AS
             feetypeid,
             eoremployeeid,
             ssn,
-            eoremp.pay_frequency,
+            IIF(ps.pay_frequency IS NULL
+                 OR ps.pay_frequency = '', eoremp.pay_frequency, ps.pay_frequency),
             etype.employee_type,
             pb.batch_id,
             pb.work_start_date,
             tch.timecard_header_id
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-
-
-GO
+GO 

@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_taxable_gross_list] @P_Invoice_Group_Id BIGINT,
@@ -170,7 +173,8 @@ AS
                           emp_m.last_name AS lastName,
                           emp_m.first_name AS firstName,
                           emp_m.middle_initial AS middleInitial,
-                          COALESCE(emp.pay_frequency, 'W') AS payFrequency,
+                          IIF(ps.pay_frequency IS NULL
+                               OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) AS payFrequency,
                           emp_type.employee_type_id AS employeeTypeId,
                           emp_type.employee_type AS employeeType,
                           tch.is_cfwt_exempt AS isCfwExempt,
@@ -194,21 +198,29 @@ AS
                           tcg.work_start_date AS workStartDate,
                           tcg.work_end_date AS workEndDate,
                           CASE
-                            WHEN emp.pay_frequency = 'D' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                               work_period_d
-                            WHEN emp.pay_frequency = 'W' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                               work_period_w
-                            WHEN emp.pay_frequency = 'BW' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                               work_period_bw
-                            WHEN emp.pay_frequency = 'SM' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                               work_period_sm
-                            WHEN emp.pay_frequency = 'M' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                               work_period_m
-                            WHEN emp.pay_frequency = 'Q' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                               work_period_q
-                            WHEN emp.pay_frequency = 'SA' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                               work_period_sa
-                            WHEN emp.pay_frequency = 'A' THEN
+                            WHEN IIF(ps.pay_frequency IS NULL
+                                      OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                               work_period_a
                             ELSE
                               work_period_w
@@ -335,7 +347,8 @@ AS
             emp_m.last_name,
             emp_m.first_name,
             emp_m.middle_initial,
-            COALESCE(emp.pay_frequency, 'W'),
+            IIF(ps.pay_frequency IS NULL
+                 OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency),
             emp_type.employee_type_id,
             emp_type.employee_type,
             tch.is_cfwt_exempt,
@@ -359,21 +372,29 @@ AS
             tcg.work_start_date,
             tcg.work_end_date,
             CASE
-              WHEN emp.pay_frequency = 'D' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
                 work_period_d
-              WHEN emp.pay_frequency = 'W' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
                 work_period_w
-              WHEN emp.pay_frequency = 'BW' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
                 work_period_bw
-              WHEN emp.pay_frequency = 'SM' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
                 work_period_sm
-              WHEN emp.pay_frequency = 'M' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
                 work_period_m
-              WHEN emp.pay_frequency = 'Q' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
                 work_period_q
-              WHEN emp.pay_frequency = 'SA' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
                 work_period_sa
-              WHEN emp.pay_frequency = 'A' THEN
+              WHEN IIF(ps.pay_frequency IS NULL
+                        OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
                 work_period_a
               ELSE
                 work_period_w
@@ -432,4 +453,4 @@ AS
       END CATCH
   END
 
-GO
+GO 

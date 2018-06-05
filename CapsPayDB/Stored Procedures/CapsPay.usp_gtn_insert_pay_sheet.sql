@@ -86,17 +86,26 @@ AS
                  emp.is_pay_to_agent,
                  emp.agent_id,
                  CASE
-                   WHEN tch.pay_freq = 'Bi-Weekly' THEN
-                     'BW'
-                   WHEN tch.pay_freq = 'Monthly' THEN
-                     'M'
-                   WHEN tch.pay_freq = 'Semi-Mthly' THEN
-                     'SM'
-                   WHEN tch.pay_freq = 'Weekly'
-                         OR tch.pay_freq = 'W' THEN
-                     'W'
-                   ELSE
+                   WHEN (SELECT COUNT(DISTINCT tch_pf.pay_freq)
+                         FROM   CapsPay.Tc_Timecard_Header tch_pf
+                         WHERE  tch.batch_id = tch.batch_id
+                                AND tch_pf.is_deleted = 0
+                                AND tch.eor_employee_id = tch_pf.eor_employee_id) > 1 THEN
                      emp.pay_frequency
+                   ELSE
+                     (CASE
+                        WHEN tch.pay_freq = 'Bi-Weekly' THEN
+                          'BW'
+                        WHEN tch.pay_freq = 'Monthly' THEN
+                          'M'
+                        WHEN tch.pay_freq = 'Semi-Mthly' THEN
+                          'SM'
+                        WHEN tch.pay_freq = 'Weekly'
+                              OR tch.pay_freq = 'W' THEN
+                          'W'
+                        ELSE
+                          emp.pay_frequency
+                      END)
                  END,
                  emp_m.last_name,
                  emp_m.first_name,
