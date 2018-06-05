@@ -1564,6 +1564,22 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						isValid = false;
 						Helper.showMessage(parameterPrompt + ' Error', 'From date is more recent than the To date.', null, Ext.MessageBox.ALERT);
 						break;
+					} else if (me.lookupReference('cmbReportList').getSelection().get('reportCode') == 'TJ_401KSUM' && me.lookupReference('toDate' + i).getValue() != null) {
+						var fromDate = new Date(me.lookupReference('fromDate' + i).getValue());
+						var toDate = new Date(me.lookupReference('toDate' + i).getValue());
+						var fromYear = fromDate.getFullYear();
+						var toYear = toDate.getFullYear();
+						var yearCount = toYear - fromYear;
+						var dayCount = 0;
+						while (toDate >= fromDate) {
+							dayCount++;
+							fromDate.setDate(fromDate.getDate() + 1);
+						}
+						if (yearCount >= 1 && dayCount > 365) {
+							isValid = false;
+							Helper.showMessage(parameterPrompt + ' Error', 'Please enter a date range within the same year.', null, Ext.MessageBox.ALERT);
+							break;
+						}
 					} else {
 						isValid = true;
 					}
