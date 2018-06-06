@@ -761,6 +761,33 @@ AS
                                                          END
                                                   FROM   #tmpyear)
 
+        UPDATE org
+        SET    org.last_worked_date = a.Last_Worked_Date ,
+               org.dg = DATEDIFF(DAY, a.Last_Worked_Date, org.first_start_date)
+        FROM   #tmp_for_rehiregapcheck org
+               JOIN (   SELECT   sw.Client_Id ,
+                                 sw.Eor_Employee_Id ,
+                                 sr.Rule_Id ,
+                                 MAX(sw.Last_Worked_Date) AS Last_Worked_Date
+                        FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
+                                 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.City = sw.City
+                                                                           AND sr.State = sw.Work_State
+                                 JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = sw.Client_Id
+                                                                    AND rg.Eor_Employee_Id = sw.Eor_Employee_Id
+                                                                    AND rg.Rule_Id = sr.Rule_Id
+                        WHERE    sw.Last_Worked_Date != rg.Last_Worked_Date
+                                 AND NOT EXISTS (   SELECT 1
+                                                    FROM   #tmpyear
+                                                    WHERE  iteration = 1
+                                                           AND prev_data = 1
+                                                )
+                        GROUP BY sw.Client_Id ,
+                                 sw.Eor_Employee_Id ,
+                                 sr.Rule_Id
+                    ) AS a ON org.client_id = a.Client_Id
+                              AND org.eor_employee_id = a.Eor_Employee_Id
+                              AND org.rule_id = a.Rule_Id;
+
         UPDATE wf
         SET    wf.first_worked_date = rg.first_start_date
         FROM   #tmp_weekly_final_data wf
