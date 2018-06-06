@@ -20,9 +20,9 @@ WHERE  ig.Is_Sent_To_Accounting = 1
        AND tcg.G_Hours != 0
        AND pt.Is_Sicktime_Accrual = 1
        AND cl.Is_Sick_Time_Accrual=1
-       AND tcg.Work_State IN (   SELECT State
-                                 FROM   CapsPay.Sick_Time_Accrual_Rule
-                             );
+       --AND tcg.Work_State IN (   SELECT State
+       --                          FROM   CapsPay.Sick_Time_Accrual_Rule
+       --                      );
 
 
 UPDATE tch SET tch.Is_Sick_Time_Accrual=1
