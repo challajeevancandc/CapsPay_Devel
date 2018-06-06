@@ -53,7 +53,9 @@ public class DepartmentServiceImpl extends ConcurrencyControllServiceUtility imp
 				department = getEntityById(Department.class, departmentDto.getSecurityDepartmentId());
 				checkConcurrencyControl(department.getUpdateCount(), departmentDto.getUpdateCount());
 			}
-			
+			if (departmentDto.getSupervisorUserId() == null || departmentDto.getSupervisorUserId() < 1) {
+				departmentDto.setSupervisorUserId(null);
+			}
 			if (departmentDto.getSecurityDepartmentId() == null || departmentDto.getSecurityDepartmentId() < 1) {
 				departmentDto.setSecurityDepartmentId(null);
 				departmentDto.setUpdateCount(0);
