@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			allowBlank : false,
 			labelWidth : 130,
 			anchor : '70%',
-			maxWidth : 600,
+			maxWidth : 580,
 			maxLength : 255,
 			name : 'batchDescription'
 		}, {
@@ -171,10 +171,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Due Date',
-				labelWidth : 90,
+				labelWidth : 70,
 				margin : '0 0 0 10',
 				width : '30%',
-				maxWidth : 200,
+				maxWidth : 180,
 				format : Helper.getDefaultDateFormat(),
 				reference : 'txtDueDate',
 				name : 'dueDate'
@@ -182,7 +182,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Created',
 				labelWidth : 60,
-				margin : '0 0 0 10',
+				margin : '0 0 0 15',
 				width : '20%',
 				maxWidth : 140,
 				reference : 'payDate',
@@ -191,19 +191,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				xtype : 'datefield',
 				fieldLabel : 'Submitted Date and Time',
 				labelWidth : 90,
-				margin : '0 0 0 10',
+				margin : '0 0 0 0',
 				width : '30%',
-				maxWidth : 235,
+				maxWidth : 240,
 				format : 'Y-m-d H:i:s',
 				reference : 'txtSubmittedDate',
 				name : 'submittedDate'
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Arrival Date and Time',
-				labelWidth : 80,
+				labelWidth : 70,
 				margin : '0 0 0 10',
 				width : '30%',
-				maxWidth : 230,
+				maxWidth : 220,
 				format : 'Y-m-d H:i:s',
 				reference : 'txtArrivalDate',
 				name : 'arrivalDate'
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Pay Premium Overtime',
-				labelWidth : 180,
+				labelWidth : 160,
 				margin : '0 0 0 10',
 				// width : '35%',
 				// maxWidth : 200,
