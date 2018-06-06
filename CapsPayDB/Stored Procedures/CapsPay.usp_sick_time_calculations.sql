@@ -457,13 +457,18 @@ AS
                     1
                 END AS isEligible,
                 0 AS partialHours,
-                CASE
-                  WHEN (rle.is_carry_on_rehire = 1
-                        AND rgp.dg > rle.rehired_days) THEN
-                    1
-                  ELSE
-                    0
-                END AS isRehire
+               CASE WHEN (   rle.Is_Carry_On_Rehire = 1
+                             AND DATEDIFF(
+                                             DAY ,
+                                             aggr.prevWorkedDate,
+                                             ISNULL(
+                                                       rgp.first_start_date ,
+                                                       lastWorkedDate
+                                                   )
+                                         ) > rle.Rehired_Days
+                         ) THEN 1
+                    ELSE 0
+               END AS isRehire
       INTO      #tmp_final_data
       FROM      #tmp_aagrt aggr
       JOIN      CapsPay.Sick_Time_Accrual_Rule rle ON rle.rule_id = aggr.rule_id
