@@ -145,6 +145,7 @@
 	
 	{'text':"Users",'leaf':true,'iconCls':"table-icon",'xtype':'security-users',securableName : "SysSecurityUser", categoryName : 'security-category', isHelpFile : true},
 	{'text':"Roles",'leaf':true,'iconCls':"table-icon",'xtype':'security-roles',securableName : "SysSecurityRole", categoryName : 'security-category', isHelpFile : true},
+	{'text':"Departments",'leaf':true,'iconCls':"table-icon",'xtype':'security-departments',securableName : "SysSecurityDepartment", categoryName : 'security-category', isHelpFile : false},
 
 	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager',securableName : "RpReportManager", categoryName : 'report-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':'main-reports-submitreport',securableName : "RpReportSub1", categoryName : 'report-category', isEorHeaderDependent : true, isHelpFile : false},

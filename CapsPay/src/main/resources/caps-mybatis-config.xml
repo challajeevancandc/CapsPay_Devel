@@ -183,6 +183,7 @@
 		<mapper resource="mybatis/clientEmployeeSickTimeAccrualSqlMap.xml"/>
 		<mapper resource="mybatis/clientCoiSqlMap.xml"/>
 		<mapper resource="mybatis/clientRebatesSqlMap.xml"/>
+		<mapper resource="mybatis/departmentSqlMap.xml"/>
 		
 	</mappers>
 	

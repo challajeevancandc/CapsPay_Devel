@@ -188,6 +188,7 @@ Ext.define('CapsPay.Application', {
 			    /* Security Views*/
               'CapsPay.view.adminview.security.roles.Roles',
               'CapsPay.view.adminview.security.users.Users',
+              'CapsPay.view.adminview.security.departments.Departments',
 			  /*EOR detail view*/
               'CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
               'CapsPay.view.adminview.eor.glaccount.GLAccount',
