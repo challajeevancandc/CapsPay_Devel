@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="departmentSqlMap">
+
+	<select id="getDepartmentList" resultType="com.capspay.dto.security.DepartmentDto">
+		SELECT     dep.security_department_id AS securityDepartmentId,
+		           dep.security_user_id AS securityUserId,
+		           sec_user.user_id AS securityUserName,
+		           dep.department_name AS departmentName,
+		           dep.supervisor_user_id AS supervisorUserId,
+		           sup.user_id AS supervisorUserName,
+		           dep.title_id AS titleId,
+		           st.title_name AS titleName,
+		           dep.is_deleted AS deleted,
+		           dep.update_count AS updateCount,
+		           dep.updated_on AS updateDatetime,
+		           dep.updated_by AS updateUser,
+		           sys.user_id AS userId
+		FROM       CapsPay.Sys_Security_Department dep
+		INNER JOIN CapsPay.Sys_Security_User sec_user ON sec_user.security_user_id = dep.security_user_id
+		                                                 AND sec_user.is_deleted = 0
+		LEFT JOIN  CapsPay.Sys_Security_User sup ON sup.security_user_id = dep.supervisor_user_id
+		                                            AND sup.is_deleted = 0
+		INNER JOIN CapsPay.Sys_Security_Titles st ON st.title_id = dep.title_id
+		INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = dep.updated_by
+		                                            AND sys.is_deleted = 0
+		WHERE      dep.is_deleted = 0;
+	</select>
+	
+	<select id="getUserNameList" resultType="com.capspay.dto.combo.UserNameComboDto">
+		SELECT  sys.security_user_id AS securityUserId,
+		        sys.user_id AS securityUserName
+		FROM    CapsPay.Sys_Security_User sys
+		WHERE   sys.is_deleted = 0
+		        AND sys.is_active = 1
+		        AND sys.client_id IS NULL
+		ORDER BY sys.user_id,
+		        sys.security_user_id;
+	</select>
+	
+	<select id="getSupervisorList" resultType="com.capspay.dto.combo.SupervisorComboDto">
+		SELECT     sup.security_user_id AS supervisorUserId,
+		           sys.user_id AS supervisorUserName
+		FROM       CapsPay.Sys_Security_Department sup
+		INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = sup.security_user_id
+		                                            AND sys.is_deleted = 0
+		INNER JOIN CapsPay.Sys_Security_Titles st ON st.title_id = sup.title_id
+		WHERE      sup.is_deleted = 0
+		           AND st.title_name IN ('Supervisor', 'Manager', 'Director', 'VP', 'SVP');
+	</select>
+	
+	<select id="getSupervisorFilterList" resultType="com.capspay.dto.combo.SupervisorComboDto">
+		WITH childlist
+		     AS (SELECT security_user_id,
+		                supervisor_user_id
+		         FROM   CapsPay.Sys_Security_Department
+		         WHERE  supervisor_user_id = #{securityUserId}
+		         UNION ALL
+		         SELECT sd.security_user_id,
+		                sd.supervisor_user_id
+		         FROM   childlist c
+		         JOIN   CapsPay.Sys_Security_Department sd ON c.security_user_id = sd.supervisor_user_id)
+		SELECT     sup.security_user_id AS supervisorUserId,
+		           sys.user_id AS supervisorUserName
+		FROM       CapsPay.Sys_Security_Department sup
+		INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = sup.security_user_id
+		                                            AND sys.is_deleted = 0
+		INNER JOIN CapsPay.Sys_Security_Titles st ON st.title_id = sup.title_id
+		WHERE      sup.is_deleted = 0
+		           AND st.title_name IN ('Supervisor', 'Manager', 'Director', 'VP', 'SVP')
+		           AND NOT EXISTS (SELECT 1
+		                           FROM   childlist cd
+		                           JOIN   CapsPay.Sys_Security_Department sd ON sd.security_user_id = cd.security_user_id
+		                           JOIN   CapsPay.Sys_Security_User usr ON usr.security_user_id = cd.security_user_id
+		                           WHERE  sd.security_user_id = sup.security_user_id)
+		           AND sup.security_user_id != #{securityUserId};
+	</select>
+	
+	<select id="getTitleList" resultType="com.capspay.dto.combo.TitleComboDto">
+		SELECT  st.title_id AS titleId,
+		        st.title_name AS titleName
+		FROM    CapsPay.Sys_Security_Titles st
+		ORDER BY st.title_name;
+	</select>
+	
+	<select id="checkSecurityUserInUse" resultType="java.lang.Integer">
+		SELECT COUNT(supervisor_user_id)
+		FROM   CapsPay.Sys_Security_Department
+		WHERE  is_deleted = 0
+		       AND supervisor_user_id = #{securityUserId}
+	</select>
+
+</mapper>

@@ -174,7 +174,8 @@
 {'text':"Security",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'security-category',
 	'children':[
 	{'text':"Users",'leaf':true,'iconCls':"table-icon",'xtype':'security-users',securableName : "SysSecurityUser", categoryName : 'security-category', isHelpFile : true},
-	{'text':"Roles",'leaf':true,'iconCls':"table-icon",'xtype':'security-roles',securableName : "SysSecurityRole", categoryName : 'security-category', isHelpFile : true}
+	{'text':"Roles",'leaf':true,'iconCls':"table-icon",'xtype':'security-roles',securableName : "SysSecurityRole", categoryName : 'security-category', isHelpFile : true},
+	{'text':"Departments",'leaf':true,'iconCls':"table-icon",'xtype':'security-departments',securableName : "SysSecurityDepartment", categoryName : 'security-category', isHelpFile : false}
 	]
 },
 {'text':"Reports",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'report-category',
