@@ -5,6 +5,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[rp_aeg401k] @P_Office_From       VARCHAR(50),-- office 
                                        @P_Office_To         VARCHAR(50),-- office 
+									   @P_Client_Parent_Id  VARCHAR(Max),-- Parent Client
                                        @P_Client_Id         VARCHAR(Max),-- Customer or Client Number
                                        @P_Invoice_From      VARCHAR(50),-- Invoice number
                                        @P_Invoice_To        VARCHAR(50),-- Invoice number
@@ -21,45 +22,15 @@ CREATE PROCEDURE [CapsPay].[rp_aeg401k] @P_Office_From       VARCHAR(50),-- offi
 
                                        -- Regular parameters
                                        @P_Sort_By           VARCHAR(50),-- Sort by
+									   @P_Aggregate_By      VARCHAR(50),
                                        @P_Eor               BIGINT,-- peor
                                        @P_User_Id           BIGINT,-- User running report
                                        @P_Print_Params      SMALLINT -- Report parameters
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
-
   BEGIN
-      -- --------------------------------------------------------------------------------
-      -- Target DB:   CAPS_PAY_PAYROLL
-      --
-      -- Description: Returns aeg 401K deductions for employees
-      --
-      -- Params:      see above.
-      --
-      -- Test: 
-  /*capspay.rp_aeg401k 
-  NULL, -- pOffice_from VARCHAR(50),      
-  NULL, -- pOffice_to VARCHAR(50),        
-  '9064,10292,10570,10582,10699', -- pClient_Id VARCHAR(50),      
-  NULL, -- pInvoice_from   VARCHAR(50),   
-  NULL, -- pInvoice_to   VARCHAR(50),     
-  NULL, -- pJob_from   VARCHAR(50),       
-  NULL, -- pJob_to VARCHAR(50),           
-  NULL, -- pBatch_from VARCHAR(50),       
-  NULL, -- pBatch_to VARCHAR(50),         
-  NULL, -- pInvoiceDate_from   VARCHAR(50)
-  NULL, -- pInvoiceDate_TO   VARCHAR(50), 
-  NULL, -- pDueDate_from VARCHAR(50),     
-  NULL, -- pDueDate_to VARCHAR(50),       
-  '2016-01-05', -- pCheckDate_from VARCHAR(50),   
-  '2016-01-06', -- pCheckDate_to VARCHAR(50),     
-  NULL, -- pSortBy VARCHAR(50),           
-  1, -- peor    BIGINT,                
-  1, -- pUserId BIGINT,                
-  1 -- pPrintParams SMALLINT  */
-      --
-      -- SET @P_Eor = 1;
-      -- Development
+    
       DECLARE @V_Param_Str VARCHAR(8000) --VARBINARY(8000)
       IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
         BEGIN
@@ -82,6 +53,13 @@ AS
             SET @P_Eor = '1'
             SET @P_User_Id = '8'
         END
+		
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+		      IF OBJECT_ID('tempdb..#tmp_client_parent_id') IS NOT NULL
+        DROP TABLE #tmp_client_parent_id
+		   IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
 
       DECLARE @V_Sql NVARCHAR(Max);
 
@@ -92,6 +70,14 @@ AS
 
       SET @V_Sql='INSERT INTO #tmp_client_id Select '
                  + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+				       CREATE TABLE #tmp_client_parent_id
+        (
+           client_parent_id INT
+        )
+
+      SET @V_Sql='INSERT INTO #tmp_client_parent_id Select '
+                 + REPLACE(@P_Client_Parent_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @V_Sql
@@ -192,7 +178,8 @@ AS
             ELSE
               SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
-
+		      IF @P_Aggregate_By IS NOT NULL
+        SET @V_Param_Str = CONCAT(@V_Param_Str, 'Aggregate By: ', @P_Aggregate_By, ';    ')
       IF @P_Sort_By IS NOT NULL
         SET @V_Param_Str = concat(@V_Param_Str, 'Sort By: ', @P_Sort_By)
       ELSE
@@ -336,6 +323,9 @@ AS
                       AND (@P_Client_Id IS NULL
                             OR (Clc.client_id IN (SELECT *
                                                   FROM   #tmp_client_id)))
+					  AND (@P_Client_Parent_Id IS NULL
+                            OR (Clc.client_parent_id IN (SELECT *
+                                                  FROM   #tmp_client_parent_id)))
                       AND pri.invoice_num BETWEEN isnull(@P_Invoice_From, pri.invoice_num) AND isnull(@P_Invoice_To, pri.invoice_num)
                       AND clp.job_number BETWEEN isnull(@P_Job_From, clp.job_number) AND isnull(@P_Job_To, clp.job_number)
                       AND pab.batch_id BETWEEN isnull(@P_Batch_From, pab.batch_id) AND isnull(@P_Batch_To, pab.batch_id)
@@ -579,9 +569,11 @@ AS
       CREATE TABLE #tfinal
         (
            cjobno         VARCHAR(50),
-           cinvno         VARCHAR(20),
+           cinvno         VARCHAR(MAX),
+		   aggregate_by   VARCHAR(20),
+		   aggregate_by_value VARCHAR(200),
            ccompany       VARCHAR(100),
-           cjobname       VARCHAR(50),
+           cjobname       NVARCHAR(MAX),
            cpono          VARCHAR(50),
            lastworkdate   DATE,
            checkdate      DATE,
@@ -610,9 +602,12 @@ AS
            paramstr       VARCHAR(255)
         )
 
+
       INSERT INTO #tfinal
                   (cjobno,
                    cinvno,
+				   aggregate_by,
+				   aggregate_by_value,
                    ccompany,
                    cjobname,
                    cpono,
@@ -641,10 +636,51 @@ AS
                    am_ccompany,
                    am_ctitle,
                    paramstr)
-      SELECT     tw.cjobno,
-                 tw.invoice_num AS cinvno,
-                 tw.ccompany,
-                 tw.cjobname,
+     SELECT     tw.cjobno,
+                 CASE WHEN @P_Aggregate_By ='Client' OR @P_Aggregate_By ='Project'  THEN
+                 STUFF((SELECT DISTINCT
+                           CONCAT(',', itcg.invoice_num)
+                    FROM   #tworking itcg
+                    WHERE  itcg.ccompany = tw.ccompany
+                    ORDER  BY
+                     CONCAT(',', itcg.invoice_num)
+                    FOR XML PATH('')), 1, 1, '')
+					WHEN @P_Aggregate_By = 'Employee' OR @P_Aggregate_By ='CPJN'  THEN
+					''
+					ELSE tw.invoice_num END
+					AS cinvno,
+				 @P_Aggregate_By AS aggregate_by,
+                 CASE
+                   WHEN @P_Aggregate_By = 'Invoice' THEN
+                     CONVERT(VARCHAR, tw.invoice_num)
+					 WHEN @P_Aggregate_By = 'Client' THEN
+					 CONVERT(VARCHAR, tw.ccompany)
+                   WHEN @P_Aggregate_By = 'CPJN' THEN
+                     ISNULL(CONVERT(VARCHAR, tw.cjobno), '')
+                   WHEN @P_Aggregate_By = 'Project' THEN
+                     tw.cjobname
+					    WHEN @P_Aggregate_By = 'Employee' THEN
+                     ''
+                   ELSE
+                     CONVERT(VARCHAR, tw.invoice_num)
+                 END AS aggregate_by_value,
+                  CASE
+                   WHEN @P_Aggregate_By = 'Employee' THEN
+				   ''
+				   ELSE tw.ccompany END AS ccompany ,
+				 --tw.cjobname,
+				 CASE WHEN @P_Aggregate_By ='Client' THEN
+                 STUFF((SELECT DISTINCT
+                           CONCAT(',', itcg.cjobname)
+                    FROM   #tworking itcg
+                    WHERE  itcg.ccompany = tw.ccompany
+                    ORDER  BY
+                     CONCAT(',', itcg.cjobname)
+                    FOR XML PATH('')), 1, 1, '')
+					WHEN @P_Aggregate_By ='Employee' THEN
+					''
+					ELSE tw.cjobname END
+					 AS cjobname,
                  tw.cpono,-- Added 7/25/2012
                  tMaxWork.most_recent AS lastWorkDate,
                  tap.check_date AS CheckDate,
@@ -687,13 +723,18 @@ AS
                   project_id) tMaxWork ON tw.ideor_employee = tMaxWork.eor_employee_id
                                           AND tw.idclient = tMaxWork.client_id
                                           AND tw.idproject = tMaxWork.project_id
-
       SELECT *
       FROM   #tfinal
       ORDER  BY
-        cjobno,
-        cempname,
-        cinvno
+        CASE WHEN @P_Aggregate_By ='Invoice' THEN cinvno 
+		WHEN @P_Aggregate_By='Client' THEN ccompany
+		WHEN @P_Aggregate_By='CPJN' THEN cjobno
+		WHEN @P_Aggregate_By='Project' THEN cjobname
+		ELSE ssn END 
+  END
+
+GO
+
 
       IF OBJECT_ID('tempdb..#tAmountsProj') IS NOT NULL
         DROP TABLE #tamountsproj
