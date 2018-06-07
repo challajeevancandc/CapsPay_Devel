@@ -649,7 +649,6 @@ AS
                    Ig.client_id,
                    work_state,
                    Stapd.city,
-                   stapd.last_worked_date,
                    stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
                                         AND Stapd.is_eligible = 1
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON sick.rule_id = Stapd.rule_id
