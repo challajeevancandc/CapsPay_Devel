@@ -499,9 +499,9 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								if (totalRemainingSupportGarnishment.add(totalSupportGarnishment).compareTo(totalMaxSupportGarnishment) > 0) {
 									totalRemainingSupportGarnishment = totalMaxSupportGarnishment.subtract(totalSupportGarnishment);
 								}
-								// Support
+								// Support -- Commented As per comment on #3252 - 2017-10-11 20:37 by Sara
 								// Iterate calculated garnishment and reassign garnishment amount
-								for (GtnPsDeductionDto employeeGarnishment : employeeGarnishments) { 
+								/*for (GtnPsDeductionDto employeeGarnishment : employeeGarnishments) { 
 									if (employeeGarnishment.getGarnishmentTypeId() == prevGarnishmentTypeId											
 											&& eorEmployeeId.equals(employeeGarnishment.getEorEmployeeId())
 											&& employeeGarnishment.getRemainingAmount().compareTo(BigDecimal.ZERO) > 0) {
@@ -519,7 +519,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 											break;
 										}
 									}
-								}
+								}*/
 							} else if (prevGarnishmentTypeId == 4 && totalRemainingStateGarnishment.compareTo(BigDecimal.ZERO) > 0) {
 								// State
 							} else if (prevGarnishmentTypeId == 3 && totalRemainingOtherGarnishment.compareTo(BigDecimal.ZERO) > 0) {
