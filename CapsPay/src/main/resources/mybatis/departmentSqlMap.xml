@@ -21,6 +21,8 @@
 		FROM       CapsPay.Sys_Security_Department dep
 		INNER JOIN CapsPay.Sys_Security_User sec_user ON sec_user.security_user_id = dep.security_user_id
 		                                                 AND sec_user.is_deleted = 0
+		                                                 AND sec_user.Is_Active = 1
+														 AND sec_user.Client_Id IS NULL
 		LEFT JOIN  CapsPay.Sys_Security_User sup ON sup.security_user_id = dep.supervisor_user_id
 		                                            AND sup.is_deleted = 0
 		INNER JOIN CapsPay.Sys_Security_Titles st ON st.title_id = dep.title_id
