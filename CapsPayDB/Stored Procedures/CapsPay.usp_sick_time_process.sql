@@ -183,7 +183,9 @@ AS
                  cl.eor_id,
                  0 AS IsCalculated,
                  0 AS SickTimeHours,
-                 pt.is_sicktime_accrual
+                 pt.is_sicktime_accrual,
+				 isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
+				 tch.Timecard_Header_Adjusted_From_Id
       INTO       #tmp
       FROM       CapsPay.Pa_Batch pb
       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
@@ -205,7 +207,6 @@ AS
                                                                AND tcha.is_deleted = 0
       WHERE      (pt.is_sicktime_accrual = 1
                    OR pt.pay_type IN ('SICK', '91', '432', '328', '004'))
-                 AND isnull(tcha.is_negative_adjustment, 0) = 0
                  AND pb.is_deleted = 0
                  AND tch.is_sick_time_processed = 0
 
@@ -214,7 +215,7 @@ AS
       INTO   #tmp_emp_greater_1_pay
       FROM   #tmp
       WHERE  (isexempt = 1
-               OR eor_id = 3)
+               OR eor_id = 3) AND is_negative_adjustment=0
       GROUP  BY
         eor_employee_id,
         work_start_date
@@ -224,7 +225,7 @@ AS
       UPDATE #tmp
       SET    sick_time_hours = g_hours,
              iscalculated = 1
-      WHERE  isexempt = 0
+      WHERE  isexempt = 0  AND is_negative_adjustment=0
              AND eor_id != 3;
 
       UPDATE #tmp
@@ -234,7 +235,7 @@ AS
              JOIN #tmp_emp_greater_1_pay ON #tmp_Emp_Greater_1_Pay.eor_employee_id = #tmp.eor_employee_id
                                             AND #tmp_Emp_Greater_1_Pay.work_start_date = #tmp.work_start_date
       WHERE  (isexempt = 1
-               OR eor_id = 3)
+               OR eor_id = 3)  AND is_negative_adjustment=0
              AND iscalculated = 0;
 
       UPDATE #tmp
@@ -244,8 +245,14 @@ AS
       FROM   #tmp
       WHERE  (isexempt = 1
                OR eor_id = 3)
-             AND iscalculated = 0
+             AND iscalculated = 0 AND is_negative_adjustment=0
              AND g_hours <= 1;
+
+		UPDATE neg SET neg.Sick_Time_Hours=-1*orig.Sick_Time_Hours
+		FROM #tmp neg
+		JOIN #tmp orig ON neg.Timecard_Header_Adjusted_From_Id=orig.Timecard_Header_Id
+		WHERE neg.is_negative_adjustment=1
+		AND -1*neg.Sick_Time_Hours!=orig.Sick_Time_Hours
 
       UPDATE tcg
       SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
