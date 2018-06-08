@@ -88,7 +88,7 @@ AS
                  CASE
                    WHEN (SELECT COUNT(DISTINCT tch_pf.pay_freq)
                          FROM   CapsPay.Tc_Timecard_Header tch_pf
-                         WHERE  tch.batch_id = tch.batch_id
+                         WHERE  tch_pf.batch_id = tch.batch_id
                                 AND tch_pf.is_deleted = 0
                                 AND tch.eor_employee_id = tch_pf.eor_employee_id) > 1 THEN
                      emp.pay_frequency
