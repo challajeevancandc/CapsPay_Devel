@@ -15,7 +15,6 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-
       DECLARE @SWGV_field_delimiter VARCHAR(10)
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
@@ -240,6 +239,10 @@ AS
 	  UPDATE #tworking SET overhead_type = 'HAND' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(handling_fee,0) != 0) OR fringe_code like '%hf%')
 	  UPDATE #tworking SET overhead_type = 'PHW' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(phw,0) != 0) OR fringe_code in ('WC'))
 	  UPDATE #tworking SET overhead_type = 'REIMB' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(reimbursable_amount,0) != 0))
+	  UPDATE #tworking SET overhead_type = '401' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ISNULL(overhead_type_description, '') LIKE '%401%' AND fringe_code in ('DEDUCTION')
+	  UPDATE #tworking SET overhead_type = 'TRANSIT' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND (ISNULL(overhead_type_description, '') LIKE '%TRANSIT%' OR ISNULL(overhead_type_description, '') LIKE '%COMMUT%') AND fringe_code in ('DEDUCTION')
+	  UPDATE #tworking SET overhead_type = 'MEDICAL' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND (ISNULL(overhead_type_description, '') LIKE '%MEDICAL%' OR ISNULL(overhead_type_description, '') LIKE '%VISI%' OR ISNULL(overhead_type_description, '') LIKE '%DENT%' OR ISNULL(overhead_type_description, '') LIKE '%PRE%' OR ISNULL(overhead_type_description, '') LIKE '%POS%') AND fringe_code in ('DEDUCTION')
+	  UPDATE #tworking SET overhead_type = 'DEDUCTION' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = ''  AND fringe_code in ('DEDUCTION')
 
       INSERT INTO #tResult
                   (record_type,
@@ -405,7 +408,10 @@ AS
 	  UPDATE #tresult SET gl_code_debit = '11-000-457.' WHERE overhead_type = 'WC' AND am_customer_num = 'VARI01';
 	  UPDATE #tresult SET gl_code_debit = '11-000-456.' WHERE overhead_type = 'HAND' AND am_customer_num = 'VARI01';
 	  UPDATE #tresult SET gl_code_debit = '11-000-441.' WHERE overhead_type = 'REIMB' AND am_customer_num = 'VARI01';
-	  UPDATE #tresult SET gl_code_debit = '11-000-401.' WHERE overhead_type = 'COMMUTER BENEFITS AND 401K DEDUCTIONS' AND am_customer_num = 'VARI01';
+	  UPDATE #tresult SET gl_code_debit = '11-000-401.' WHERE overhead_type = '401' AND am_customer_num = 'VARI01';
+	  UPDATE #tresult SET gl_code_debit = '11-000-401.' WHERE overhead_type = 'TRANSIT' AND am_customer_num = 'VARI01';
+	  UPDATE #tresult SET gl_code_debit = '11-000-441.' WHERE overhead_type = 'MEDICAL' AND am_customer_num = 'VARI01';
+	  UPDATE #tresult SET gl_code_debit = '11-000-401.' WHERE overhead_type = 'DEDUCTION' AND am_customer_num = 'VARI01';
 
 
       UPDATE #tResult
@@ -548,6 +554,7 @@ AS
       ORDER  BY
         record_order,
         rec_id
+
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tResult
