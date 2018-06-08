@@ -550,13 +550,8 @@ AS
                  zip.City AS city
         INTO     #employee_work_days
         FROM     CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
-                 INNER JOIN #tmp_paysheet ps ON ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                 INNER JOIN #zz_hourly_cards_list_final t1 ON t1.Eor_Employee_Id = sheet.Eor_Employee_Id
+                 INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
                  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-                 INNER JOIN (   SELECT DISTINCT Client_Id ,
-                                       Work_State
-                                FROM   #zz_hourly_cards_list_final
-                            ) tf1 ON tf1.Client_Id = ig.Client_Id
                  INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
                                                                               AND tch.Is_Sick_Time_Processed = 0
                  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -582,13 +577,13 @@ AS
                  AND ig.Is_Sent_To_Accounting = 1
                  AND sheet.Pay_Date >= '2014-01-01'
                  AND tcg.Work_Start_Date >= '2014-01-01'
-                 AND YEAR(tcg.Work_Start_Date) = (   SELECT CASE WHEN iteration = 1
-                                                                      AND prev_data = 1 THEN
-                                                                     preyear
-                                                                 ELSE curyear
-                                                            END
-                                                     FROM   #tmpyear
-                                                 )
+                 --AND YEAR(tcg.Work_Start_Date) = (   SELECT CASE WHEN iteration = 1
+                 --                                                     AND prev_data = 1 THEN
+                 --                                                    preyear
+                 --                                                ELSE curyear
+                 --                                           END
+                 --                                    FROM   #tmpyear
+                 --                                )
         GROUP BY ig.Client_Id ,
                  sheet.Eor_Employee_Id ,
                  tch.Batch_Id ,
