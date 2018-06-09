@@ -14,6 +14,7 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
+
       -- Update Rehire days gap from weekly data
       IF EXISTS (SELECT    1
                  FROM      #tmp_paysheet ps
@@ -31,6 +32,13 @@ AS
             WHERE     rg.eor_employee_id IS NULL;
 
             INSERT INTO #tmp_for_rehiregapcheck
+			SELECT a.Client_Id,
+                   a.Eor_Employee_Id,
+                   MIN(a.first_start_date) AS first_start_date,
+                   MAX(a.last_worked_date) AS last_worked_date,
+                   a.rule_id,
+                   0 AS dg
+			FROM (			
             SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,
                    ISNULL(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
                    ISNULL(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
@@ -79,8 +87,13 @@ AS
                      ps.eor_employee_id,
                      sickRule.rule_id) cur ON cur.client_id = hist.client_id
                                               AND cur.eor_employee_id = hist.eor_employee_id
-                                              AND cur.rule_id = swsr.rule_id;
+                                              AND cur.rule_id = swsr.rule_id) AS a
+											  GROUP BY a.Client_Id,
+                   a.Eor_Employee_Id,
+                   a.rule_id;
+				   UPDATE #tmp_for_rehiregapcheck SET dg=DATEDIFF(DAY,last_worked_date,first_start_date)
         END;
+
       DECLARE @V_Row_Count INT = 0;
       DECLARE @V_Week_number INT = 0;
 
@@ -161,6 +174,8 @@ AS
                                                  FROM   #tmpyear)
       ORDER     BY
         t1.eor_employee_id;
+
+		
 
       SET @V_Week_number = (SELECT MIN(processed_week_number)
                             FROM   #tmp_int_data);
@@ -507,7 +522,6 @@ AS
                  JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sp.rule_id) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
                                                                                                           AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
                                                                                                           AND maxreachedemp.rule_id = aggr.rule_id;
-
 CREATE INDEX IX_#tmp_final_data_employeeaccrualid ON #tmp_final_data(employeeaccrualid)
 CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
       -- Update Existing Processed Data
