@@ -94,8 +94,8 @@ AS
                 IF @P_Invoice_Date_From IS NOT NULL
                     SET @P_Pay_Year = YEAR(@P_Invoice_Date_From);
 
-                IF @P_Pay_Year IS NULL
-                    SET @P_Pay_Year = YEAR(GETDATE());
+                --IF @P_Pay_Year IS NULL
+                --    SET @P_Pay_Year = YEAR(GETDATE());
             END;
 
         IF @P_Sort_By IS NULL
@@ -292,8 +292,8 @@ AS
         IF @P_Invoice_Date_From IS NULL
            AND @P_Check_Date_From IS NULL --	full year 
             BEGIN
-                SET @V_Mindate = CONCAT(@P_Pay_Year, '-01-01 00:00:00');
-                SET @V_Maxdate = CONCAT(@P_Pay_Year, '-12-31 23:59:59');
+                SET @V_Mindate = CONCAT(ISNULL(@P_Pay_Year,YEAR(GETDATE())), '-01-01 00:00:00');
+                SET @V_Maxdate = CONCAT(ISNULL(@P_Pay_Year,YEAR(GETDATE())), '-12-31 23:59:59');
             END;
 
         IF OBJECT_ID('tempdb..#tblPeriodKeys') IS NOT NULL
@@ -364,6 +364,7 @@ AS
                    AND ig.Is_Sent_To_Accounting = 1
                    AND ig.Eor_Id = @P_Eor;
 
+				   
         -- keys
         SELECT DISTINCT cl.Client_Id AS Client_id ,
                CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
@@ -377,7 +378,7 @@ AS
                tch.Timecard_Header_Id ,
                ig.Pay_Date AS pay_date ,
                1 AS is_in_period
-        INTO   #tblperiodkeys
+        INTO   #tblperiodkeys		
         FROM   CapsPay.Tc_Timecard_Header tch
                INNER JOIN CapsPay.Pa_Batch pb ON tch.Batch_Id = pb.Batch_Id
                                                  AND pb.Is_Deleted = 0
@@ -539,7 +540,7 @@ AS
                  LEFT JOIN CapsPay.Eo_Eor_Employee_Deduction emp_ded ON deduction.Eor_Employee_Deduction_Id = emp_ded.Eor_Employee_Deduction_Id
                                                                         AND emp_ded.Is_Deleted = 0
         WHERE    ig.Pay_Date <= @V_Maxdate
-                 AND @P_Pay_Year = YEAR(ig.Pay_Date)
+                 --AND @P_Pay_Year = YEAR(ig.Pay_Date)
                  AND ded_class.Deduction_Class_Id IN ( 2, 3, 5, 6 )
                  AND ig.Is_Sent_To_Accounting = 1
                  AND ig.Eor_Id = @P_Eor
@@ -564,7 +565,10 @@ AS
 
         --	employee ytd deductions
         INSERT INTO #tbltx
-                    SELECT   cl.Client_Name AS Client_Name ,
+                    SELECT   CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
+                        clAddr.Production_Company
+                    ELSE cl.Client_Name
+               END AS Client_Name ,
                              proj.Proj_Name AS Proj_Name ,
                              tch.Timecard_Header_Id ,
                              eor_emp.Eor_Employee_Id AS eor_employee_id ,
@@ -625,17 +629,25 @@ AS
                                                                        AND ig.Is_Deleted = 0
                              LEFT JOIN CapsPay.Eo_Eor_Employee_Deduction emp_ded ON deduction.Eor_Employee_Deduction_Id = emp_ded.Eor_Employee_Deduction_Id
                                                                                     AND emp_ded.Is_Deleted = 0
-                             INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id
-                                                                AND cl.Is_Deleted = 0
-                             INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = ig.Project_Id
+                             INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                                    AND proj.Is_Deleted = 0
+                             INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
+                                                                AND cl.Is_Deleted = 0
+							 LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr ON cl.Client_Id = clAddr.Client_Id
+																					AND clAddr.Addr_Type = 'P'
+																					AND clAddr.Is_Deleted = 0
                     WHERE    ig.Pay_Date <= @V_Maxdate
                              AND tch.Is_Deleted = 0
-                             AND @P_Pay_Year = YEAR(ig.Pay_Date)
+                             AND (ISNULL(@P_Pay_Year,YEAR(GETDATE())) = YEAR(ig.Pay_Date)
+							 AND (@P_Pay_Year IS NULL OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys)))
                              AND ded_class.Deduction_Class_Id IN ( 2, 3, 5, 6 )
                              AND ig.Is_Sent_To_Accounting = 1
+							 
                              AND ig.Eor_Id = @P_Eor
-                    GROUP BY cl.Client_Name ,
+                    GROUP BY CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
+                        clAddr.Production_Company
+                    ELSE cl.Client_Name
+               END ,
                              proj.Proj_Name ,
                              tch.Timecard_Header_Id ,
                              eor_emp.Eor_Employee_Id ,
@@ -740,7 +752,7 @@ AS
                                  AND frLine.Is_Pay_To_Employee = 0
                              )
                              AND ig.Pay_Date <= @V_Maxdate
-                             AND @P_Pay_Year = YEAR(ig.Pay_Date)
+                             --AND @P_Pay_Year = YEAR(ig.Pay_Date)
                              AND ig.Is_Sent_To_Accounting = 1
                              AND ig.Eor_Id = @P_Eor
                     GROUP BY #tblkeys.Client_Name ,
@@ -776,7 +788,10 @@ AS
         --	employer ytd contrib
         --	---------------------
         INSERT INTO #tbltx
-                    SELECT   cl.Client_Name AS Client_Name ,
+                    SELECT   CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
+                        clAddr.Production_Company
+                    ELSE cl.Client_Name
+               END AS Client_Name ,
                              proj.Proj_Name AS Proj_Name ,
                              tch.Timecard_Header_Id ,
                              eor_emp.Eor_Employee_Id AS eor_employee_id ,
@@ -835,19 +850,26 @@ AS
                                                                   AND inv.Is_Deleted = 0
                              INNER JOIN CapsPay.Pr_Invoice_Group ig ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
                                                                        AND ig.Is_Deleted = 0
-                             INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id
-                                                                AND cl.Is_Deleted = 0
-                             INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = ig.Project_Id
+                             INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                                    AND proj.Is_Deleted = 0
+                             INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cl.Client_Id
+                                                                AND cl.Is_Deleted = 0
+               LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr ON cl.Client_Id = clAddr.Client_Id
+                                                                     AND clAddr.Addr_Type = 'P'
+                                                                     AND clAddr.Is_Deleted = 0
                     WHERE    (   frType.Is_401K = 1
                                  AND frLine.Is_Pay_To_Employee = 0
                              )
                              AND ig.Pay_Date <= @V_Maxdate
                              AND tch.Is_Deleted = 0
-                             AND @P_Pay_Year = YEAR(ig.Pay_Date)
+                             AND (ISNULL(@P_Pay_Year,YEAR(GETDATE())) = YEAR(ig.Pay_Date)
+							 AND (@P_Pay_Year IS NULL OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys)))
                              AND ig.Is_Sent_To_Accounting = 1
                              AND ig.Eor_Id = @P_Eor
-                    GROUP BY cl.Client_Name ,
+                    GROUP BY CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
+                        clAddr.Production_Company
+                    ELSE cl.Client_Name
+               END ,
                              proj.Proj_Name ,
                              tch.Timecard_Header_Id ,
                              eor_emp.Eor_Employee_Id ,
@@ -1129,6 +1151,7 @@ AS
 
         IF OBJECT_ID('tempdb..#tblTxSum') IS NOT NULL
             DROP TABLE #tbltxsum;
+
     END;
 
 GO
