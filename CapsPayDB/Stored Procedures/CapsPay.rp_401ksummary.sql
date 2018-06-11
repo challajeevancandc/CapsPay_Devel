@@ -104,7 +104,7 @@ AS
         --  -----------------------------------
         --  Parameter/criteria string
         --  -----------------------------------
-        SET @V_Param_Str = '';
+        SET @V_Param_Str = 'Parameters used to run this ';
 
         IF @P_Client_Id IS NOT NULL
             BEGIN
