@@ -1579,6 +1579,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 							isValid = false;
 							Helper.showMessage(parameterPrompt + ' Error', 'Please enter a date range within the same year.', null, Ext.MessageBox.ALERT);
 							break;
+						} else {
+							isValid = true;
 						}
 					} else {
 						isValid = true;
