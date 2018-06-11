@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tjaeg401k" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="720" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="6d4538eb-b118-46b1-8010-90151064be26">
 	<property name="ireport.zoom" value="1.6500000000000012"/>
-	<property name="ireport.x" value="242"/>
-	<property name="ireport.y" value="44"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -55,9 +55,9 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pParent_Client" class="java.lang.String"/>
-	<parameter name="pAggregate_By" class="java.lang.String"/>
+	<parameter name="pAggregateBy" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_aeg401k $P{pOffice_from},$P{pParent_Client}, $P{pClient_from}, $P{pInvoice_from}, $P{pInvoice_to},$P{pJob_from},$P{pBatch_from},$P{pBatch_to},$P{pInvoiceDate_from}, $P{pInvoiceDate_to},$P{pDueDate_from},$P{pDueDate_to},$P{pCheckDate_from},$P{pCheckDate_to},$P{pSortBy},$P{pAggregate_By},$P{peor},$P{pUserId}, $P{pPrintParams}]]>
+		<![CDATA[EXEC capspay.rp_aeg401k $P{pOffice_from},$P{pParent_Client}, $P{pClient_from}, $P{pInvoice_from}, $P{pInvoice_to},$P{pJob_from},$P{pBatch_from},$P{pBatch_to},$P{pInvoiceDate_from}, $P{pInvoiceDate_to},$P{pDueDate_from},$P{pDueDate_to},$P{pCheckDate_from},$P{pCheckDate_to},$P{pSortBy},$P{pAggregateBy},$P{peor},$P{pUserId}, $P{pPrintParams}]]>
 	</queryString>
 	<field name="cjobno" class="java.lang.String"/>
 	<field name="cinvno" class="java.lang.String"/>
