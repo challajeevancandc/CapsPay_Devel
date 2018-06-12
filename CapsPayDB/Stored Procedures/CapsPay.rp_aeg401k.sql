@@ -67,6 +67,9 @@ AS
       SET @V_Sql='INSERT INTO #tmp_client_id Select '
                  + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
 
+      EXEC sp_executesql
+        @V_Sql
+
       CREATE TABLE #tmp_client_parent_id
         (
            client_parent_id INT
