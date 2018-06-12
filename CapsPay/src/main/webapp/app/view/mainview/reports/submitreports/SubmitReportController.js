@@ -1569,13 +1569,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						var toDate = new Date(me.lookupReference('toDate' + i).getValue());
 						var fromYear = fromDate.getFullYear();
 						var toYear = toDate.getFullYear();
-						var yearCount = toYear - fromYear;
-						var dayCount = 0;
-						while (toDate >= fromDate) {
-							dayCount++;
-							fromDate.setDate(fromDate.getDate() + 1);
-						}
-						if (yearCount >= 1 && dayCount > 365) {
+						if (fromYear != toYear) {
 							isValid = false;
 							Helper.showMessage(parameterPrompt + ' Error', 'Please enter a date range within the same year.', null, Ext.MessageBox.ALERT);
 							break;
