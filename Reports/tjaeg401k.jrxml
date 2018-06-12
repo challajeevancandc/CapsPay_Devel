@@ -54,10 +54,10 @@
 	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pParent_Client" class="java.lang.String"/>
+	<parameter name="pParent_Client_from" class="java.lang.String"/>
 	<parameter name="pAggregateBy" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_aeg401k $P{pOffice_from},$P{pParent_Client}, $P{pClient_from}, $P{pInvoice_from}, $P{pInvoice_to},$P{pJob_from},$P{pBatch_from},$P{pBatch_to},$P{pInvoiceDate_from}, $P{pInvoiceDate_to},$P{pDueDate_from},$P{pDueDate_to},$P{pCheckDate_from},$P{pCheckDate_to},$P{pSortBy},$P{pAggregateBy},$P{peor},$P{pUserId}, $P{pPrintParams}]]>
+		<![CDATA[EXEC capspay.rp_aeg401k $P{pOffice_from},$P{pParent_Client_from}, $P{pClient_from}, $P{pInvoice_from}, $P{pInvoice_to},$P{pJob_from},$P{pBatch_from},$P{pBatch_to},$P{pInvoiceDate_from}, $P{pInvoiceDate_to},$P{pDueDate_from},$P{pDueDate_to},$P{pCheckDate_from},$P{pCheckDate_to},$P{pSortBy},$P{pAggregateBy},$P{peor},$P{pUserId}, $P{pPrintParams}]]>
 	</queryString>
 	<field name="cjobno" class="java.lang.String"/>
 	<field name="cinvno" class="java.lang.String"/>
