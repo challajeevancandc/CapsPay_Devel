@@ -1699,7 +1699,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private int getAnnualPeriods(String payFrequency) {
 		
 		if ("D".equals(payFrequency)) {
-			return 365;
+			return 260;
 		} else if ("W".equals(payFrequency)) {
 			return 52;
 		}  else if ("BW".equals(payFrequency)) {
