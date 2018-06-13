@@ -462,7 +462,7 @@ AS
                          OR rle.wait_period_days > 0)
                        AND (((aggr.totalworkedhours + aggr.prevhours < rle.employee_min_work_hours) -- min work hours
                               OR (aggr.employeeworkdays < rle.employee_min_work_days) -- min work Days
-                              OR (DATEDIFF(DAY, ISNULL(rgp.first_start_date,aggr.firstworkeddate), GETDATE()) < rle.wait_period_days)--Wait period
+                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < rle.wait_period_days)--Wait period
                             )
                              OR ((rle.is_carry_on_rehire = 1)
                                  AND rgp.dg > rle.rehired_days)) THEN -- Rehire days

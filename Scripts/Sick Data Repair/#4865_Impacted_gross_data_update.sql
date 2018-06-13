@@ -44,7 +44,7 @@ GROUP      BY
   tcg.work_start_date,
   ps.eor_employee_id,
   ps.ssn,
-  /*cc.client_id,*/ISNULL(tcha.Is_Negative_Adjustment,0),
+  cc.client_id,ISNULL(tcha.Is_Negative_Adjustment,0),
   cc.eor_id
 HAVING
   SUM(tcg.g_hours) > 1

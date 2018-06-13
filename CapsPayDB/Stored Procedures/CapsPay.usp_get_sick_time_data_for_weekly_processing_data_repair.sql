@@ -272,57 +272,10 @@ AS
                            tcg.Schedule_Occupation_Id ,
                            tcg.Pay_Type_Code ,
                            tcg.Actual_Work_Hours ,
-                           CASE WHEN (   (   hso.Description LIKE '%EXEMPT%'
-                                             AND hso.Description NOT LIKE '%NON EXEMPT%'
-                                         )
-                                         OR sheet.Eor_Id = 3
-                                     )
-                                     AND ( tcg.Work_Start_Date >= sickRule.Effective_Date ) THEN
-                           ( CASE WHEN DATEDIFF(
-                                                   DAY ,
-                                                   tcg.Work_Start_Date,
-                                                   tcg.Work_End_Date
-                                               ) > 0
-                                       AND tcg.G_Hours = 1 THEN
-                                      tcg.G_Hours * 8
-                                      * ( DATEDIFF(
-                                                      DAY ,
-                                                      tcg.Work_Start_Date,
-                                                      tcg.Work_End_Date
-                                                  ) + 1
-                                        )
-                                  WHEN tcg.G_Hours <= 1 THEN tcg.G_Hours * 8
-                                  ELSE tcg.G_Hours
-                             END
-                           )
-                                WHEN ( tcg.Work_Start_Date >= sickRule.Effective_Date ) THEN
-                                    tcg.G_Hours
-                                ELSE 0
-                           END AS worked_hours ,
-                           CASE WHEN (   (   hso.Description LIKE '%EXEMPT%'
-                                             AND hso.Description NOT LIKE '%NON EXEMPT%'
-                                         )
-                                         OR sheet.Eor_Id = 3
-                                     ) THEN
-                           ( CASE WHEN DATEDIFF(
-                                                   DAY ,
-                                                   tcg.Work_Start_Date,
-                                                   tcg.Work_End_Date
-                                               ) > 0
-                                       AND tcg.G_Hours = 1 THEN
-                                      tcg.G_Hours * 8
-                                      * ( DATEDIFF(
-                                                      DAY ,
-                                                      tcg.Work_Start_Date,
-                                                      tcg.Work_End_Date
-                                                  ) + 1
-                                        )
-                                  WHEN tcg.G_Hours <= 1 THEN tcg.G_Hours * 8
-                                  ELSE tcg.G_Hours
-                             END
-                           )
-                                ELSE tcg.G_Hours
-                           END AS total_worked_hours ,
+                           CASE WHEN tcg.Work_Start_Date >= sickRule.Effective_Date THEN tcg.Sick_Time_Hours
+                                  ELSE 0
+                             END AS worked_hours ,
+                           tcg.Sick_Time_Hours AS total_worked_hours ,
                            COALESCE(tcg.Location_Id, tch.Location_Id) AS location_id ,
                            COALESCE(map.City, '') AS city ,
                            loc.Zip ,
@@ -749,29 +702,39 @@ AS
                                                          END
                                                   FROM   #tmpyear)
 
+		;WITH lwdcheck
+		AS(SELECT   sw.Client_Id ,
+                    sw.Eor_Employee_Id ,
+                    sr.Rule_Id ,
+                    MAX(sw.Last_Worked_Date) AS Last_Worked_Date
+        FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
+                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.City = sw.City
+                                                            AND sr.State = sw.Work_State
+                    JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = sw.Client_Id
+                                                    AND rg.Eor_Employee_Id = sw.Eor_Employee_Id
+                                                    AND rg.Rule_Id = sr.Rule_Id
+													GROUP BY sw.Client_Id ,
+                    sw.Eor_Employee_Id ,
+                    sr.Rule_Id )
+
         UPDATE org
         SET    org.last_worked_date = a.Last_Worked_Date ,
                org.dg = DATEDIFF(DAY, a.Last_Worked_Date, org.first_start_date)
         FROM   #tmp_for_rehiregapcheck org
                JOIN (   SELECT   sw.Client_Id ,
                                  sw.Eor_Employee_Id ,
-                                 sr.Rule_Id ,
-                                 MAX(sw.Last_Worked_Date) AS Last_Worked_Date
-                        FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
-                                 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.City = sw.City
-                                                                           AND sr.State = sw.Work_State
+                                 sw.Rule_Id ,
+                                 sw.Last_Worked_Date AS Last_Worked_Date
+                        FROM     lwdcheck sw
                                  JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = sw.Client_Id
                                                                     AND rg.Eor_Employee_Id = sw.Eor_Employee_Id
-                                                                    AND rg.Rule_Id = sr.Rule_Id
+                                                                    AND rg.Rule_Id = sw.Rule_Id
                         WHERE    sw.Last_Worked_Date != rg.Last_Worked_Date
                                  AND NOT EXISTS (   SELECT 1
                                                     FROM   #tmpyear
                                                     WHERE  iteration = 1
                                                            AND prev_data = 1
                                                 )
-                        GROUP BY sw.Client_Id ,
-                                 sw.Eor_Employee_Id ,
-                                 sr.Rule_Id
                     ) AS a ON org.client_id = a.Client_Id
                               AND org.eor_employee_id = a.Eor_Employee_Id
                               AND org.rule_id = a.Rule_Id;

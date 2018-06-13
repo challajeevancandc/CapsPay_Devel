@@ -555,7 +555,7 @@ AS
                                      OR ( aggr.employeeworkdays < rle.employee_min_work_days ) -- min work Days
                                      OR ( DATEDIFF(
                                                       DAY ,
-                                                      ISNULL(rgp.first_start_date,aggr.firstworkeddate),
+                                                      aggr.firstworkeddate,
                                                       GETDATE()
                                                   ) < rle.wait_period_days
                                         ) --Wait period
