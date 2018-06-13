@@ -215,7 +215,7 @@ AS
       INTO   #tmp_emp_greater_1_pay
       FROM   #tmp
       WHERE  (isexempt = 1
-               OR eor_id = 3) AND is_negative_adjustment=0
+               OR eor_id = 3) --AND is_negative_adjustment=0
       GROUP  BY
         eor_employee_id,
         work_start_date
@@ -225,7 +225,7 @@ AS
       UPDATE #tmp
       SET    sick_time_hours = g_hours,
              iscalculated = 1
-      WHERE  isexempt = 0  AND is_negative_adjustment=0
+      WHERE  isexempt = 0  --AND is_negative_adjustment=0
              AND eor_id != 3;
 
       UPDATE #tmp
@@ -235,7 +235,7 @@ AS
              JOIN #tmp_emp_greater_1_pay ON #tmp_Emp_Greater_1_Pay.eor_employee_id = #tmp.eor_employee_id
                                             AND #tmp_Emp_Greater_1_Pay.work_start_date = #tmp.work_start_date
       WHERE  (isexempt = 1
-               OR eor_id = 3)  AND is_negative_adjustment=0
+               OR eor_id = 3)  --AND is_negative_adjustment=0
              AND iscalculated = 0;
 
       UPDATE #tmp
@@ -245,7 +245,7 @@ AS
       FROM   #tmp
       WHERE  (isexempt = 1
                OR eor_id = 3)
-             AND iscalculated = 0 AND is_negative_adjustment=0
+             AND iscalculated = 0 --AND is_negative_adjustment=0
              AND g_hours <= 1;
 
 		UPDATE neg SET neg.Sick_Time_Hours=-1*orig.Sick_Time_Hours
