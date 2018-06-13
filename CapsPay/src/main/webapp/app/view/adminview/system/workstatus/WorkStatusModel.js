@@ -89,10 +89,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusModel', {
 			}, {
 				"dayType" : "WORK",
 				"dayTypeDescription" : "WORK     - Work Day"
-			}
-			// ...
-			]
+			}]
 		}
 	}
-
 });

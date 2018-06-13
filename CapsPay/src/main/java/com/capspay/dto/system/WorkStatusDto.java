@@ -14,6 +14,8 @@ public class WorkStatusDto implements Serializable {
 	private String workStatus;
 	private String workStatusDescription;
 	private String workStatusOrder;
+	private Integer isHideFromInternalUsers;
+	private Integer isHideFromExternalUsers;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -74,6 +76,22 @@ public class WorkStatusDto implements Serializable {
 
 	public void setWorkStatusOrder(String workStatusOrder) {
 		this.workStatusOrder = workStatusOrder;
+	}
+
+	public Integer getIsHideFromInternalUsers() {
+		return isHideFromInternalUsers;
+	}
+
+	public void setIsHideFromInternalUsers(Integer isHideFromInternalUsers) {
+		this.isHideFromInternalUsers = isHideFromInternalUsers;
+	}
+
+	public Integer getIsHideFromExternalUsers() {
+		return isHideFromExternalUsers;
+	}
+
+	public void setIsHideFromExternalUsers(Integer isHideFromExternalUsers) {
+		this.isHideFromExternalUsers = isHideFromExternalUsers;
 	}
 
 	public Integer getDeleted() {

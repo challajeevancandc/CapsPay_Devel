@@ -58,7 +58,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
 	public @ResponseBody
-	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
+	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardDefaultsSettingBySsn");
 		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
@@ -66,7 +66,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		List<TimecardOccupationComboDto> occupationList = new ArrayList<TimecardOccupationComboDto>();
 		try {
 			oneDaySagHeaderDto = this.oneDaySagTimecardService.getTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId, timecardType);
-			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), EMPTY_STRING);
+			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), EMPTY_STRING, isInternalUser);
 			oneDaySagHeaderDto.setWorkStatusList(workStatusComboDtoList);
 			unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
 			oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);
@@ -129,7 +129,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
-	OneDaySagHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
+	OneDaySagHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardHeaderDetail");
 		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
@@ -138,7 +138,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		try {
 			oneDaySagHeaderDto = oneDaySagTimecardService.getTimecardHeaderDetail(timecardHeaderId, timecardType);
 			if (oneDaySagHeaderDto != null) {
-				workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), EMPTY_STRING);
+				workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), EMPTY_STRING, isInternalUser);
 				oneDaySagHeaderDto.setWorkStatusList(workStatusComboDtoList);
 				unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
 				oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);

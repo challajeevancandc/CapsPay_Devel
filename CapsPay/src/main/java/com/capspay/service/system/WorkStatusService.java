@@ -19,5 +19,5 @@ public interface WorkStatusService {
 
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception;
 
-	List<WorkStatusComboDto> getWorkStatusComboListByUnionId( String contractType, String unionId) throws Exception;
+	List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception;
 }

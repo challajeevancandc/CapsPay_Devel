@@ -13,6 +13,8 @@
 		        ct.contract_type AS contractType,
 		        t1.contract_type_id AS conrtracttypeId,
 		        t1.union_local_id AS unionLocalId,
+		        t1.is_hide_from_internal_users AS isHideFromInternalUsers,
+				t1.is_hide_from_external_users AS isHideFromExternalUsers,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        t1.updated_on AS updateDatetime,
@@ -121,6 +123,12 @@
 				AND (ct.contract_type = #{contractType} OR #{contractType} = '')
 				AND (COALESCE(ul.UNION_ID, '0') = #{unionId}
 	            OR (COALESCE(ul.UNION_ID, '0') !=  #{unionId} AND COALESCE(ul.UNION_ID, '0') = '0'))
+	            <if test="isInternalUser == 1">
+	            	AND t1.is_Hide_From_Internal_Users = 0
+		        </if>
+		        <if test="isInternalUser == 0">
+	            	AND t1.is_Hide_From_External_Users = 0
+		        </if>
       	ORDER BY 
       	t1.Work_Status_Order,
       	t1.work_status_desc;
@@ -138,6 +146,12 @@
 		        AND ct.Is_Deleted = 0
 		        AND ct.Contract_Type = #{contractType}
 		        AND ISNULL(t1.union_local_id, 0) = 0
+		        <if test="isInternalUser == 1">
+	            	AND t1.is_Hide_From_Internal_Users = 0
+		        </if>
+		        <if test="isInternalUser == 0">
+	            	AND t1.is_Hide_From_External_Users = 0
+		        </if>
 		ORDER BY t1.Work_Status_Desc;
     </select>
     

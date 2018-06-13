@@ -92,12 +92,13 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	}
 	
 	@Override
-	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId) {
+	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByUnionId");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractType", contractType);
 		params.put("unionId", unionId);
+		params.put("isInternalUser", isInternalUser);
 		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByUnionId", params);
 		if(workStatusComboDtoList.size() == 0 && unionId.length() > 0) {
 			workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListWithNoUnion", contractType);

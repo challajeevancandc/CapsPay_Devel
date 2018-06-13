@@ -33,7 +33,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.timecardHeaderId = timecardHeaderId;
 		var storeObject = Helper.getStoreObject('oneDaySagTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.OneDaySagTimecard', {
 			'timecardHeaderId' : timecardHeaderId,
-			'timecardType' : timecardType
+			'timecardType' : timecardType,
+			'isInternalUser' : Helper.isInternalUser() ? 1 : 0
 		}, false);
 		storeObject.load(function(records, operation, success) {
 			if (success) {
@@ -62,7 +63,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				'ssn' : selectedRecord.get('ssn'),
 				'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
 				'timecardHeaderId' : null,
-				'timecardType' : Helper.getTimecardType()
+				'timecardType' : Helper.getTimecardType(),
+				'isInternalUser' : Helper.isInternalUser() ? 1 : 0
 			};
 			var storeObject = Helper.getStoreObject("oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.OneDaySagTimecard', extraParams, false);
 			storeObject.load(function(records, operation, success) {
@@ -714,6 +716,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			'isHRCSchedules' : 0
 		});
 		jobTitleStore.load();
+		me.loadWorkStatus(unionId);
 	},
 
 	loadWorkStatus : function(unionId) {
@@ -721,7 +724,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		var workStatusStore = me.getStore('workStatusComboList');
 		workStatusStore.getProxy().setExtraParams({
 			'contractType' : Helper.getCurrentProjectData().contractType,
-			'unionId' : unionId
+			'unionId' : unionId,
+			'isInternalUser' : Helper.isInternalUser() ? 1 : 0
 		});
 		workStatusStore.load();
 	},
