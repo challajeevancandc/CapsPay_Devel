@@ -1,0 +1,1 @@
+UPDATE CapsPay.Rp_Param SET Source_Table='cl_project', Filter='cl_project.Project_Id' WHERE Param_Name='pProject'
