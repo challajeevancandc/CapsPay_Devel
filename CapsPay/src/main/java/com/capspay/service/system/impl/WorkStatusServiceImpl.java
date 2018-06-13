@@ -40,13 +40,6 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	public List<WorkStatusDto> getWorkStatusList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusList");
 		try {
-			/*List<WorkStatus> workStatusList = workStatusDao.getWorkStatusList(contractType, unionLocalId);
-			List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
-			for (WorkStatus workStatus : workStatusList) {
-				WorkStatusDto workStatusDto = new WorkStatusDto();
-				BeanUtils.copyProperties(workStatus, workStatusDto);
-				workStatusDtoList.add(workStatusDto);
-			}*/
 			return workStatusDao.getWorkStatusList(contractType, unionLocalId);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -182,13 +175,13 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId) throws Exception {
+	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByUnionId");
 		try {
 			if (contractType == null || contractType.isEmpty()) {
 				contractType = ApplicationConstants.EMPTY_STRING;
 			}
-			return this.workStatusDao.getWorkStatusComboListByUnionId(contractType, unionId);
+			return this.workStatusDao.getWorkStatusComboListByUnionId(contractType, unionId, isInternalUser);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

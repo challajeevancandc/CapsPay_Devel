@@ -96,6 +96,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 		formFieldValues.contractTypeId = contractTypeCmb.getValue();
 		formFieldValues.unionLocalId = unionLocalCmb.getValue();
 		formFieldValues.contractType = contractTypeCmb.getRawValue();
+		formFieldValues.userId = Helper.getLoginData().userId;
 		// update the record
 		if (formFieldValues.workStatusId != null && formFieldValues.workStatusId != '') {
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -114,8 +115,5 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		/*
-		 * if (refreshBtn != undefined) { refreshBtn.setDisabled(true); }
-		 */
 	}
 });

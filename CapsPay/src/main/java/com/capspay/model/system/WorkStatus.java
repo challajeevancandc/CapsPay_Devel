@@ -42,6 +42,12 @@ public class WorkStatus implements Serializable {
 	@Column(name = "Work_Status_Order")
 	private String workStatusOrder;
 
+	@Column(name = "Is_Hide_From_Internal_Users")
+	private Integer isHideFromInternalUsers;
+	
+	@Column(name = "Is_Hide_From_External_Users")
+	private Integer isHideFromExternalUsers;
+	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
@@ -100,6 +106,22 @@ public class WorkStatus implements Serializable {
 
 	public void setWorkStatusOrder(String workStatusOrder) {
 		this.workStatusOrder = workStatusOrder;
+	}
+
+	public Integer getIsHideFromInternalUsers() {
+		return isHideFromInternalUsers;
+	}
+
+	public void setIsHideFromInternalUsers(Integer isHideFromInternalUsers) {
+		this.isHideFromInternalUsers = isHideFromInternalUsers;
+	}
+
+	public Integer getIsHideFromExternalUsers() {
+		return isHideFromExternalUsers;
+	}
+
+	public void setIsHideFromExternalUsers(Integer isHideFromExternalUsers) {
+		this.isHideFromExternalUsers = isHideFromExternalUsers;
 	}
 
 	public Integer getDeleted() {

@@ -2494,7 +2494,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 														var workStatusStore = me.getStore('workStatusComboList');
 														workStatusStore.getProxy().setExtraParams({
 															'contractType' : contractType,
-															'unionId' : record == null ? '' : record.get('unionId')
+															'unionId' : record == null ? '' : record.get('unionId'),
+															'isInternalUser' : Helper.isInternalUser() ? 1 : 0
 														});
 														workStatusStore.load(function(records, operation, success) {
 															if (success) {
@@ -2712,7 +2713,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var workStatusStore = me.getStore('workStatusComboList');
 			workStatusStore.getProxy().setExtraParams({
 				'contractType' : contractType,
-				'unionId' : unionId
+				'unionId' : unionId,
+				'isInternalUser' : Helper.isInternalUser() ? 1 : 0
 			});
 			workStatusStore.load();
 		}

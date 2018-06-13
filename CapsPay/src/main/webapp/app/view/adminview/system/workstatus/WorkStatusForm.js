@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 	xtype : 'system-workstatusform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 10 5 10',
 	defaults : {
 		xtype : 'customtextfield',
 		layout : 'anchor'
@@ -35,27 +35,69 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 	},
 	/* end */
 	{
-		fieldLabel : 'Status shown in list',
-		maxLength : 20,
-		maxWidth : 300,
-		allowBlank : false,
-		name : 'workStatusDescription'
+		xtype : 'container',
+		anchor : '80%',
+		layout : 'hbox',
+		defaults : {
+			labelSeparator : '',
+			margin : '0 0 5 0'
+		},
+		items : [{
+			xtype : 'customtextfield',
+			fieldLabel : 'Status shown in list',
+			width : '50%',
+			maxLength : 20,
+			maxWidth : 300,
+			name : 'workStatusDescription'
+		}, {
+			xtype : 'tbspacer',
+			maxWidth : 50,
+			width : 50
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Hide From External Users',
+			margin : '0 0 0 10',
+			width : '50%',
+			maxWidth : 150,
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'isHideFromExternalUsers'
+		}]
 	}, {
-		xtype : 'combobox',
-		fieldLabel : 'Internal Status Code',
-		selectOnFocus : true,
-		bind : {
-			store : '{dayTypeComboList}'
+		xtype : 'container',
+		anchor : '80%',
+		layout : 'hbox',
+		defaults : {
+			labelSeparator : '',
+			margin : '0 0 5 0'
 		},
-		valueField : 'dayType',
-		displayField : 'dayTypeDescription',
-		listConfig : {
-			minWidth : 300
-		},
-		queryMode : 'local',
-		allowBlank : false,
-		maxWidth : 350,
-		name : 'workStatus'
+		items : [{
+			xtype : 'combobox',
+			fieldLabel : 'Internal Status Code',
+			selectOnFocus : true,
+			bind : {
+				store : '{dayTypeComboList}'
+			},
+			valueField : 'dayType',
+			displayField : 'dayTypeDescription',
+			listConfig : {
+				minWidth : 300
+			},
+			queryMode : 'local',
+			allowBlank : false,
+			width : '50%',
+			maxWidth : 350,
+			name : 'workStatus'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Hide From Internal Users',
+			margin : '0 0 0 10',
+			width : '50%',
+			maxWidth : 150,
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'isHideFromInternalUsers'
+		}]
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Sort Order',

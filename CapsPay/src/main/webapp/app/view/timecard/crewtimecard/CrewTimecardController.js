@@ -1061,7 +1061,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var workStatusStore = me.getStore('workStatusComboList');
 		workStatusStore.getProxy().setExtraParams({
 			'contractType' : Helper.getCurrentProjectData().contractType,
-			'unionId' : unionId
+			'unionId' : unionId,
+			'isInternalUser' : Helper.isInternalUser() ? 1 : 0
 		});
 		workStatusStore.load();
 	},

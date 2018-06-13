@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,7 +32,7 @@ public class WorkStatusController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusDto> getWorkStatusList( String contractType,  Integer unionLocalId) throws Exception {
+	List<WorkStatusDto> getWorkStatusList(String contractType,  Integer unionLocalId) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusList");
 		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
 		try {
@@ -72,11 +71,11 @@ public class WorkStatusController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByUnionId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId) throws Exception {
+	List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByUnionId");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		try {
-			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(contractType, unionId);
+			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(contractType, unionId, isInternalUser);
 		} catch (Exception e) {
 			throw e;
 		}
