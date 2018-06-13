@@ -111,13 +111,15 @@ AS
                 SET @V_Param_Str = CONCAT(
                                              @V_Param_Str ,
                                              'Client: ' ,
-                                             @P_Client_Id
+                                              (SELECT STUFF((SELECT DISTINCT
+                                                                                                   CONCAT(';', icl.am_customer_num)
+                                                                                            FROM   Capspay.Cl_Client icl
+                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
+                                                                                            ORDER  BY
+                                                                                             CONCAT(';', icl.am_customer_num)
+                                                                                            FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    '
                                          );
-            --IF @Pclient_To IS NOT NULL
-            --   AND @Pclient_To != @P_Client_Id
-            --  SET @V_Param_Str = concat(@V_Param_Str, ' to ', @Pclient_To, ';    ')
-            --ELSE
-            --  SET @V_Param_Str = concat(@V_Param_Str, ';    ')
+
             END;
 
         IF @P_Project_Id IS NOT NULL
@@ -125,13 +127,15 @@ AS
                 SET @V_Param_Str = CONCAT(
                                              @V_Param_Str ,
                                              'Project: ' ,
-                                             @P_Project_Id
+                                             (SELECT DISTINCT
+                                                                                      STUFF((SELECT DISTINCT
+                                                                                                    CONCAT(';', icl.proj_name)
+                                                                                             FROM   Capspay.Cl_Project icl
+                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
+                                                                                             ORDER  BY
+                                                                                              CONCAT(';', icl.proj_name)
+                                                                                             FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    '
                                          );
-            --IF @Pproject_To IS NOT NULL
-            --   AND @Pproject_To != @P_Project_Id
-            --  SET @V_Param_Str = concat(@V_Param_Str, ' to ', @Pproject_To, ';    ')
-            --ELSE
-            --  SET @V_Param_Str = concat(@V_Param_Str, ';    ')
             END;
 
         IF @P_Invoice_From IS NOT NULL
@@ -1130,7 +1134,6 @@ AS
                  END ,
                  employee_name ,
                  SSN;
-
         IF OBJECT_ID('tempdb..#tblPeriodKeys') IS NOT NULL
             DROP TABLE #tblperiodkeys;
 
