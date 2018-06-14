@@ -17,15 +17,15 @@ AS
 
 /*
 
-EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000482199',
-	@P_Invoice_Number_To  = '1000482199',
-	@P_Rpt_Format = 'TXT',
+EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000759403',
+	@P_Invoice_Number_To  = '1000759403',
+	@P_Rpt_Format = 'CSV',
 	@P_User_Id = 707,
 	@P_Eor_Id = 1; 
 
-  EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000572428',
-  	@P_Invoice_Number_To = '1000572428',
-  	@P_Rpt_Format = 'TXT',
+  EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000759986',
+  	@P_Invoice_Number_To = '1000759986',
+  	@P_Rpt_Format = 'CSV',
   	@P_User_Id = '707',
   	@P_Eor_Id = 1;
 
@@ -65,7 +65,12 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
            lcdigits                    VARCHAR(10),
            segment1                    VARCHAR(10),
            cattype                     VARCHAR(10),
-           gl_code                     VARCHAR(50)
+           gl_code                     VARCHAR(50),
+		   client_id				   BIGINT,
+		   am_customer_num			   VARCHAR(20),
+		   gl_code_debit               VARCHAR(50),
+		   gl_code_credit			   VARCHAR(50),
+		   overhead_type			   VARCHAR(10)
         )
 
       CREATE TABLE #tExport
@@ -240,6 +245,18 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
         NULL,
         @P_Eor_Id
 
+
+	  UPDATE #tworking SET overhead_type = 'EARNINGS' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND (((ISNULL(earnings_amount,0) != 0) AND ((ISNULL(reimbursable_amount,0) = 0))) OR (ISNULL(vacation_paid,0) != 0) OR (ISNULL(holiday_paid,0) != 0) OR record_type = 'EARNINGS')
+	  UPDATE #tworking SET overhead_type = 'TAX' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ( (ISNULL(fica,0) + ISNULL(medicare,0) + ISNULL(fui,0) + ISNULL(sui,0) + ISNULL(other_tax,0) != 0) OR fringe_code in ('FICA', 'FUI', 'SUI', 'MED'))
+	  UPDATE #tworking SET overhead_type = 'WC' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(wc,0) != 0) OR fringe_code in ('WC'))
+	  UPDATE #tworking SET overhead_type = 'HAND' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(handling_fee,0) != 0) OR fringe_code like '%hf%')
+	  UPDATE #tworking SET overhead_type = 'PHW' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(phw,0) != 0) OR fringe_code in ('WC'))
+	  UPDATE #tworking SET overhead_type = 'REIMB' WHERE ISNULL(reimbursable_amount,0) != 0
+	  UPDATE #tworking SET overhead_type = '401' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ISNULL(overhead_type_description, '') LIKE '%401%' AND fringe_code in ('DEDUCTION')
+	  UPDATE #tworking SET overhead_type = 'TRANSIT' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND (ISNULL(overhead_type_description, '') LIKE '%TRANSIT%' OR ISNULL(overhead_type_description, '') LIKE '%COMMUT%') AND fringe_code in ('DEDUCTION')
+	  UPDATE #tworking SET overhead_type = 'MEDICAL' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND (ISNULL(overhead_type_description, '') LIKE '%MEDICAL%' OR ISNULL(overhead_type_description, '') LIKE '%VISI%' OR ISNULL(overhead_type_description, '') LIKE '%DENT%' OR ISNULL(overhead_type_description, '') LIKE '%PRE%' OR ISNULL(overhead_type_description, '') LIKE '%POS%') AND fringe_code in ('DEDUCTION')
+	  UPDATE #tworking SET overhead_type = 'DEDUCTION' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = ''  AND fringe_code in ('DEDUCTION')
+
       INSERT INTO #tResult
                   (record_type,
                    po_number,
@@ -258,7 +275,12 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
                    cvouchno,
                    lcdigits,
                    segment1,
-                   cattype)
+                   cattype,
+				   client_id,
+				   am_customer_num,
+				   gl_code_debit,
+				   gl_code_credit,
+				   overhead_type)
       SELECT record_type,
              po_number,
              invoice_number,
@@ -306,7 +328,12 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
                 ELSE
                   '000'
               END) AS segment1,
-             cattype
+             cattype,
+			 #tWorking.idClient,
+			 ISNULL(cl_client.Am_Customer_Num, SPACE(20)),
+             CONCAT('11', '-000-120.'),
+             CONCAT('11', '-000-401.'),
+			 overhead_type
       FROM   #tWorking
              LEFT JOIN [CapsPay].cl_client
                     ON cl_client.Client_Id = #tWorking.idClient
@@ -316,6 +343,30 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
                     ON eo_eor_employee_master.Eor_Employee_Master_Id = eo_eor_employee.Eor_Employee_Master_Id
 
 
+
+	  /* ticket #5012 */
+  	  UPDATE #tResult SET overhead_type = '' WHERE am_customer_num != 'RCKT01';
+
+	  /* ticket #5009 #5010 #5011  */
+	  SELECT tk1, 
+		  cattype,
+		  employee_number,
+		  client_id
+	  INTO #tcat_e_i
+	  FROM #tresult 
+	  WHERE am_customer_num  IN ('DUMM01', 'SOME01', 'IMPE05')
+		AND cattype IN ('E', 'I') 
+		AND record_type = 'EARNINGS';
+
+	  UPDATE #tresult
+	  SET #tresult.tk1 = t2.tk1
+	  FROM #tresult t1
+	  JOIN #tcat_e_i t2 
+		ON t1.client_id = t2.client_id 
+		AND t1.employee_number = t2.employee_number 
+		AND t1.cattype = t2.cattype 
+		AND t1.record_type != 'EARNINGS';
+
       UPDATE #tResult
       SET    gl_code = (CASE
                           WHEN cattype = 'C'
@@ -324,6 +375,8 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
                           WHEN cattype = 'C'
                                AND tk1 = '863' THEN
                             'G-863'
+						  WHEN LEN(ISNULL(cattype, '')) = 0 THEN
+						  	tk1
                           ELSE
                             cattype + '-' + tk1
                         END)
@@ -355,7 +408,8 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
         cvouchno,
         lcdigits,
         gl_code,
-        segment1
+        segment1,
+		overhead_type
 
       --	tk1,
       INSERT INTO #tResultFinal
@@ -384,7 +438,8 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
         cvouchno,
         lcdigits,
         gl_code,
-        segment1
+        segment1,
+		overhead_type
 
       INSERT #tExport
              (record_order,
@@ -436,6 +491,7 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
         record_order,
         rec_id
 
+
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tResult
 
@@ -447,6 +503,10 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tWorking
+
+	  IF OBJECT_ID('tempdb..#tcat_e_i') IS NOT NULL
+		DROP TABLE #tcat_e_i
+
   END
 
 GO
