@@ -1,26 +1,31 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+
+GO
+
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_Eor_Employee_Id INT,
-                                                                             @P_Pay_Sheet_Id    BIGINT,
-                                                                             @P_Chk_Num         INT,
-                                                                             @P_All_Chk_Dates   INT,
-                                                                             @P_Chk_Date_From   DATE,
-                                                                             @P_Chk_Date_To     DATE,
-                                                                             @P_Tax_Year        INT,
-                                                                             @P_Quarter         INT -- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
+                                                                            @P_Pay_Sheet_Id    BIGINT,
+                                                                            @P_Chk_Num         INT,
+                                                                            @P_All_Chk_Dates   INT,
+                                                                            @P_Chk_Date_From   DATE,
+                                                                            @P_Chk_Date_To     DATE,
+                                                                            @P_Tax_Year        INT,
+                                                                            @P_Quarter         INT -- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
-      BEGIN Try
+      BEGIN TRY
           DECLARE @V_Pay_Period_Q INT
 
-          SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
+          SET @V_Pay_Period_Q=CONCAT(@P_Tax_Year, FORMAT(@P_Quarter, '00'))
 
-		IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
-		  DROP TABLE #tmp_results;
+          IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+            DROP TABLE #tmp_results;
 
-		IF Object_id('tempdb..#tmp_results1') IS NOT NULL
-          DROP TABLE #tmp_results1;
+          IF OBJECT_ID('tempdb..#tmp_results1') IS NOT NULL
+            DROP TABLE #tmp_results1;
 
           CREATE TABLE #tmp_results
             (
@@ -35,7 +40,8 @@ AS
                maxytdgross    DECIMAL(18, 2),
                dedlimit       DECIMAL(18, 2),
                maxcheckdeduct DECIMAL(18, 2),
-               vendorno       VARCHAR(20)
+               vendorno       VARCHAR(20),
+               is_credit      BIT
             )
 
           INSERT INTO #tmp_results
@@ -50,10 +56,12 @@ AS
                           0 AS maximumYtdGross,
                           0 AS deductionLimit,
                           0 AS maximumCheckDeduction,
-                          COALESCE(vendor.am_vendor_no, '') AS vendorNumber
+                          COALESCE(vendor.am_vendor_no, '') AS vendorNumber,
+                          0 AS is_credit
           FROM            Capspay.Ps_Deduction ded
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_id
-                                                     AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
+                                                     AND (@P_Eor_Employee_Id IS NULL
+                                                           OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                      AND ps.is_deleted = 0
                                                      AND ded.is_deleted = 0
                                                      AND (@P_Pay_Sheet_Id IS NULL
@@ -75,7 +83,56 @@ AS
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
-						  AND (@P_Chk_Num IS NULL OR ps.Check_Number=@P_Chk_Num)
+                          AND (@P_Chk_Num IS NULL
+                                OR ps.check_number = @P_Chk_Num)
+          GROUP           BY
+            garn_type.garnishment_type,
+            garn_type.garnishment_type_description,
+            COALESCE(vendor.am_vendor_no, ''),
+            ps.eor_employee_id
+
+          INSERT INTO #tmp_results
+          SELECT          'Totals' AS Totals,
+                          ps.eor_employee_id AS eoremployeeid,
+                          garn_type.garnishment_type AS deductionCode,
+                          garn_type.garnishment_type_description AS shortDescription,
+                          '' AS type,
+                          -SUM(ded.amount) AS amount,
+                          SUM(COALESCE(eor_gar.amt_due, 0)) AS total,
+                          0 AS minimumYtdGross,
+                          0 AS maximumYtdGross,
+                          0 AS deductionLimit,
+                          0 AS maximumCheckDeduction,
+                          COALESCE(vendor.am_vendor_no, '') AS vendorNumber,
+                          1 AS is_credit
+          FROM            Capspay.Eo_Eor_Employee_Garnishment_Credit ded
+          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.eor_employee_id = ded.eor_employee_id
+                                                     AND ps.invoice_group_id = ded.invoice_group_id
+                                                     AND (@P_Eor_Employee_Id IS NULL
+                                                           OR ps.eor_employee_id = @P_Eor_Employee_Id)
+                                                     AND ps.is_deleted = 0
+                                                     AND ded.is_deleted = 0
+                                                     AND (@P_Pay_Sheet_Id IS NULL
+                                                           OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
+          INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
+                                                         AND ig.is_checks_printed = 1
+                                                         AND ig.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment eor_gar ON ded.eor_employee_garnishment_id = eor_gar.eor_employee_garnishment_id
+                                                                         AND eor_gar.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = eor_gar.garnishment_type_id
+                                                                   AND garn_type.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Pr_Vendor vendor ON vendor.pr_vendor_id = eor_gar.pr_vendor_id
+                                                      AND vendor.is_deleted = 0
+          WHERE           (@P_All_Chk_Dates = 1
+                            OR (@P_Chk_Date_From IS NULL
+                                 OR ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                          AND (1900 > @P_Tax_Year
+                                OR @P_Tax_Year IS NULL
+                                OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
+                                    AND (@P_Quarter = 5
+                                          OR ps.pay_period_q = @V_Pay_Period_Q)))
+                          AND (@P_Chk_Num IS NULL
+                                OR ps.check_number = @P_Chk_Num)
           GROUP           BY
             garn_type.garnishment_type,
             garn_type.garnishment_type_description,
@@ -85,8 +142,8 @@ AS
           INSERT INTO #tmp_results
           SELECT          'Totals' AS Totals,
                           ps.eor_employee_id,
-                          concat('MTF ', mtf.state) AS deductionCode,
-                          concat('Minor Trust ', mtf.state) AS shortDesc,
+                          CONCAT('MTF ', mtf.state) AS deductionCode,
+                          CONCAT('Minor Trust ', mtf.state) AS shortDesc,
                           mtf.state AS dedType,
                           SUM(ded.amount) AS dedAmount,
                           0 AS dedTotal,
@@ -94,10 +151,12 @@ AS
                           0 AS maxYtdGross,
                           0 AS dedLimit,
                           0 AS maxCheckDeduct,
-                          COALESCE(vendor.am_vendor_no, '') AS vendorNo
+                          COALESCE(vendor.am_vendor_no, '') AS vendorNo,
+                          0 AS is_credit
           FROM            Capspay.Ps_Deduction ded
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_id
-                                                     AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
+                                                     AND (@P_Eor_Employee_Id IS NULL
+                                                           OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                      AND ps.is_deleted = 0
                                                      AND ded.is_deleted = 0
                                                      AND (@P_Pay_Sheet_Id IS NULL
@@ -118,10 +177,11 @@ AS
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
-						 AND (@P_Chk_Num IS NULL OR ps.Check_Number=@P_Chk_Num)
+                          AND (@P_Chk_Num IS NULL
+                                OR ps.check_number = @P_Chk_Num)
           GROUP           BY
-            concat('MTF ', mtf.[state]),
-            concat('Minor Trust ', mtf.[state]),
+            CONCAT('MTF ', mtf.[state]),
+            CONCAT('Minor Trust ', mtf.[state]),
             mtf.state,
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id,
@@ -139,12 +199,14 @@ AS
                           SUM(COALESCE(eor_ded.cap_ytd_amt, uc_ded.cap_ytd_amt, 0)) AS maxYtdGross,
                           0 AS dedLimit,
                           SUM(COALESCE(eor_ded.cap_check_amt, uc_ded.cap_check_amt, 0)) AS maxCheckDeduct,
-                          COALESCE(epv.am_vendor_no, upv.am_vendor_no, '') AS vendorNo
+                          COALESCE(epv.am_vendor_no, upv.am_vendor_no, '') AS vendorNo,
+                          0 AS is_credit
           FROM            Capspay.Tc_Timecard_Deduction tc_ded
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                     AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
+                                                     AND (@P_Eor_Employee_Id IS NULL
+                                                           OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                      AND ps.is_deleted = 0
                                                      AND (@P_Pay_Sheet_Id IS NULL
                                                            OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
@@ -168,7 +230,8 @@ AS
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
-						 AND (@P_Chk_Num IS NULL OR ps.Check_Number=@P_Chk_Num)
+                          AND (@P_Chk_Num IS NULL
+                                OR ps.check_number = @P_Chk_Num)
           GROUP           BY
             ded_type.deduction_type,
             ded_type.short_description,
@@ -189,28 +252,30 @@ AS
                  SUM(maxytdgross) AS maximumYtdGross,
                  SUM(dedlimit) AS deductionLimit,
                  SUM(maxcheckdeduct) AS maximumCheckDeduction,
-                 vendorno AS vendorNumber
-		  INTO #tmp_results1
+                 vendorno AS vendorNumber,
+                 is_credit
+          INTO   #tmp_results1
           FROM   #tmp_results
           GROUP  BY
-            Grouping Sets((eoremployeeid, deductioncode, shortdesc, dedtype, vendorno), (totals))
+            GROUPING SETS((eoremployeeid, deductioncode, shortdesc, dedtype,
+              vendorno, is_credit), (totals))
           ORDER  BY
             eoremployeeid,
             deductioncode
-		UPDATE #tmp_results1
-		SET    amount = amount - isnull((SELECT dedamount
-										 FROM   #tmp_results
-										 WHERE  deductioncode = 'OSET'), 0.00)
-		WHERE  #tmp_Results1.eoremployeeid IS NULL
 
-		SELECT *
-		FROM   #tmp_results1 
+          UPDATE #tmp_results1
+          SET    amount = amount - ISNULL((SELECT dedamount
+                                           FROM   #tmp_results
+                                           WHERE  deductioncode = 'OSET'), 0.00)
+          WHERE  #tmp_Results1.eoremployeeid IS NULL
 
-      END Try
+          SELECT *
+          FROM   #tmp_results1
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-GO
+GO 
