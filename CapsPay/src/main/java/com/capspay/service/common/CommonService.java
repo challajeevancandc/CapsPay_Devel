@@ -11,7 +11,7 @@ public interface CommonService {
 
 	List<CountryDto> getCountryList(String filterParam);
 
-	List<StateDto> getStateList(String filterParam);
+	List<StateDto> getStateList(Integer isEorGarnishment);
 
 	List<DeductionClassComboDto> getDeductionClassComboList(String filterParam);
 	

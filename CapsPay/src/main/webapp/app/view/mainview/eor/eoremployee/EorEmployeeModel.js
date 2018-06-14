@@ -1695,6 +1695,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		// for State combo list
+		stateList : {
+			model : 'CapsPay.model.common.State',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/eorGarnishmentStateList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
 	}
