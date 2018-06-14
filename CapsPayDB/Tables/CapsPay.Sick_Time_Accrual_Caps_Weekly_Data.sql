@@ -18,7 +18,8 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data]
 [is_deleted] [bit] NOT NULL CONSTRAINT [DF__Sick_Time__is_de__2A3B00CF] DEFAULT ((0)),
 [first_worked_date] [date] NULL,
 [processed_week_number] [int] NULL,
-[total_worked_hours] [decimal] (18, 6) NOT NULL CONSTRAINT [DF__Sick_Time__total__2B2F2508] DEFAULT ((0))
+[total_worked_hours] [decimal] (18, 6) NOT NULL CONSTRAINT [DF__Sick_Time__total__2B2F2508] DEFAULT ((0)),
+[Total_Worked_Days] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ADD CONSTRAINT [PK_Sick_Time_Accrual_Caps_Weekly_Data] PRIMARY KEY CLUSTERED  ([Accrual_Data_Id]) ON [PRIMARY]
