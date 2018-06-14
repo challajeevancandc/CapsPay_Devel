@@ -5,7 +5,6 @@ GO
 SET ANSI_NULLS ON;
 
 GO
-
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
     @P_Invoice_Group_Ids VARCHAR(MAX) ,
     @P_Rerun_Start_Date VARCHAR(100) ,
