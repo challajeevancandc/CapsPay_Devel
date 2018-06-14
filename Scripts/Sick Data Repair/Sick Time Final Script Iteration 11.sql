@@ -1,3 +1,11 @@
+
+-------------------------------------------------------------------------------------------
+ALTER TABLE CapsPay.Sick_Time_Accrual_Caps_Weekly_Data ADD Total_Worked_Days INT NULL
+GO
+UPDATE CapsPay.Sick_Time_Accrual_Caps_Weekly_Data SET Total_Worked_Days=Employee_Work_Days
+GO
+-------------------------------------------------------------------------------------------
+
 IF OBJECT_ID('tempdb..#tmp_impcated_gross_ids') IS NOT NULL
     DROP TABLE #tmp_impcated_gross_ids;
 
