@@ -566,23 +566,30 @@ AS
                  tcg.Work_State ,
                  tcg.Work_Start_Date ,
                  tcg.Work_End_Date ,
+                 CASE WHEN tch.Is_Sick_Time_Processed=0 THEN CASE WHEN ISNULL(MAX(tcha.Timecard_Header_Adjustment_Id), 0) != 0 THEN
+                 ( DATEDIFF(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) + 1 )
+                 * -1
+                      ELSE
+                          DATEDIFF(DAY, tcg.Work_Start_Date, tcg.Work_End_Date)
+                          + 1
+                 END ELSE 0 END AS numberOfWorkDays ,
                  CASE WHEN ISNULL(MAX(tcha.Timecard_Header_Adjustment_Id), 0) != 0 THEN
                  ( DATEDIFF(DAY, tcg.Work_Start_Date, tcg.Work_End_Date) + 1 )
                  * -1
                       ELSE
                           DATEDIFF(DAY, tcg.Work_Start_Date, tcg.Work_End_Date)
                           + 1
-                 END AS numberOfWorkDays ,
+                 END AS totalNumberOfWorkDays ,
                  zip.City AS city
         INTO     #employee_work_days
         FROM     CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
                  INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
                  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                  INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                                                                              AND tch.Is_Sick_Time_Processed = 0
+                                                                              --AND tch.Is_Sick_Time_Processed = 0
                  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                          AND tcha.Is_Deleted = 0
-                                                                         AND tcha.Is_Negative_Adjustment = 1
+                                                                         --AND tcha.Is_Negative_Adjustment = 1
                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                  INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
                                                                                AND loc.Is_Deleted = 0
@@ -603,6 +610,13 @@ AS
                  AND ig.Is_Sent_To_Accounting = 1
                  AND sheet.Pay_Date >= '2014-01-01'
                  AND tcg.Work_Start_Date >= '2014-01-01'
+                 --AND YEAR(tcg.Work_Start_Date) = (   SELECT CASE WHEN iteration = 1
+                 --                                                     AND prev_data = 1 THEN
+                 --                                                    preyear
+                 --                                                ELSE curyear
+                 --                                           END
+                 --                                    FROM   #tmpyear
+                 --                                )
         GROUP BY ig.Client_Id ,
                  sheet.Eor_Employee_Id ,
                  tch.Batch_Id ,
@@ -611,8 +625,6 @@ AS
                  tcg.Work_End_Date ,
                  tcg.Work_State ,
                  zip.City;
-
-
 
         SET @V_Week_number = ( SELECT DATEPART(
                                                   wk ,
@@ -652,6 +664,7 @@ AS
                t1.pay_date ,
                t2.number_of_employees ,
                COALESCE(t3.numberOfWorkDays, 0) AS numberOfWorkDays ,
+			   COALESCE(t3.totalNumberOfWorkDays, 0) AS totalNumberOfWorkDays ,			   
                ISNULL(prev.work_start_date, t1.work_start_date) AS first_worked_date ,
                @V_Week_number AS Processed_Week_Number ,
                t1.total_worked_hours
@@ -674,6 +687,7 @@ AS
                LEFT JOIN (   SELECT   client_id ,
                                       eor_employee_id ,
                                       SUM(numberOfWorkDays) AS numberOfWorkDays ,
+									  SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays ,
                                       work_state ,
                                       city
                              FROM     #employee_work_days
@@ -763,6 +777,7 @@ AS
                t1.pay_date ,
                t1.number_of_employees ,
                t1.numberOfWorkDays ,
+			   t1.totalNumberOfWorkDays ,
                FORMAT(GETDATE(), 'yyyy-MM-dd') AS last_run_date ,
                0 AS is_processed ,
                t1.first_worked_date ,
@@ -813,7 +828,7 @@ AS
                                                                    Is_Processed ,
                                                                    first_worked_date ,
                                                                    processed_week_number ,
-                                                                   total_worked_hours
+                                                                   total_worked_hours,Total_Worked_Days
                                                                )
                     SELECT Client_Id ,
                            Eor_Employee_Id ,
@@ -831,7 +846,7 @@ AS
                            is_processed ,
                            first_worked_date ,
                            Processed_Week_Number ,
-                           total_worked_hours
+                           total_worked_hours,totalNumberOfWorkDays
                     FROM   #tmp_sick_time_accrual_caps_weekly_data;
     END;
 

@@ -136,7 +136,8 @@ AS
                  t1.Employee_Work_Days AS currentWorkDays ,
                  ROW_NUMBER() OVER ( ORDER BY t1.Eor_Employee_Id ,
                                               t1.Client_Id
-                                   ) AS rowNumber
+                                   ) AS rowNumber,
+								   t1.Total_Worked_Days AS Total_Worked_Days
         INTO     #tmp_int_data
         FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data t1
                  LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule t3 ON t1.Client_Id = t3.Client_Id
@@ -181,7 +182,7 @@ AS
                  SUM(CONVERT(DECIMAL(18, 6), workedHours)) AS workedHours ,
                  SUM(CONVERT(DECIMAL(18, 6), empTotalWorkedHrs)) AS empTotalWorkedHrs ,
                  SUM(CONVERT(DECIMAL(18, 6), sickTimeAppliedHours)) AS sickTimeAppliedHours ,
-                 MAX(employeeWorkDays) AS employeeWorkDays ,
+                 MAX(Total_Worked_Days) AS employeeWorkDays ,
                  MAX(CONVERT(DECIMAL(18, 6), totalWorkedHours)) AS totalWorkedHours ,
                  MAX(CONVERT(DECIMAL(18, 6), totalSickTimeAvailable)) AS totalSickTimeAvailable ,
                  MAX(CONVERT(DECIMAL(18, 6), prevYearSickTimeAvailable)) AS prevYearSickTimeAvailable ,
@@ -639,16 +640,29 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                                         calcData.totalworkedhours,
                                         procData.Total_Worked_Hours
                                         + calcData.totalworkedhours) ,
-               Total_Sick_Time_Availble = IIF(calcData.isrehire = 0 ,
-                                              IIF(
-                                                  ( procData.Total_Sick_Time_Availble
-                                                    + calcData.totalsicktimeavailable
-                                                  ) > calcData.Max_Accrual_Per_Year
-                                                  AND calcData.Max_Accrual_Per_Year > 0 ,
-                                                  calcData.Max_Accrual_Per_Year,
-                                                  procData.Total_Sick_Time_Availble
-                                                  + calcData.totalsicktimeavailable),
-                                              calcData.totalsicktimeavailable) ,
+		   Total_Sick_Time_Availble = IIF(calcData.isRehire = 0 ,
+										  IIF(
+											  ( procData.Total_Sick_Time_Availble
+												+ calcData.totalsicktimeavailable
+												+ prevyearsicktimeavailable
+											  ) > calcData.Max_Accrual_Per_Year
+											  AND calcData.Max_Accrual_Per_Year > 0
+											  AND ( procData.Total_Sick_Time_Availble
+													+ calcData.totalsicktimeavailable
+												  ) < calcData.Max_Accrual_Per_Year ,
+											  procData.Total_Sick_Time_Availble+(calcData.Max_Accrual_Per_Year-
+											  ( procData.Total_Sick_Time_Availble
+												+ prevyearsicktimeavailable
+											  )),
+											  IIF(
+												  ( procData.Total_Sick_Time_Availble
+													+ calcData.totalsicktimeavailable
+												  ) > calcData.Max_Accrual_Per_Year
+												  AND calcData.Max_Accrual_Per_Year > 0 ,
+												  calcData.Max_Accrual_Per_Year,
+												  procData.Total_Sick_Time_Availble
+												  + calcData.totalsicktimeavailable)),
+										  calcData.totalsicktimeavailable) ,
                Total_Sick_Time_Taken = IIF(calcData.isRehire = 0 ,
                                            procData.Total_Sick_Time_Taken
                                            + calcData.totalsicktimetaken,
