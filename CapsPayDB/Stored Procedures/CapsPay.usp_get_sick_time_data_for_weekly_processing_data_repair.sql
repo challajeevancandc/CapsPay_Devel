@@ -619,7 +619,7 @@ AS
                  --                                )
         GROUP BY ig.Client_Id ,
                  sheet.Eor_Employee_Id ,
-                 tch.Batch_Id ,
+                 tch.Batch_Id ,tch.Is_Sick_Time_Processed,
                  tch.Timecard_Header_Id ,
                  tcg.Work_Start_Date ,
                  tcg.Work_End_Date ,
