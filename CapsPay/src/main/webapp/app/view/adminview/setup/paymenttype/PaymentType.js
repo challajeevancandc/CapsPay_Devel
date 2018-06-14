@@ -13,8 +13,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 	viewModel : {
 		type : 'setup-paymenttype-viewmodel'
 	},
-	// added property to get the grid object and form
-	// dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'paymentTypeGrid',
 	formReference : 'paymentTypeForm',
 	// End
@@ -27,13 +26,11 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
-		// this model name property is used to add column level filter based
-		// upon model data type
+		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.setup.PaymentType',
 		enablePaging : {
 			storeName : '{setupPaymentTypeList}'
 		},
-		// titleText : 'Payment Type Maintenance',
 		reference : 'paymentTypeGrid',
 		columns : [{
 			xtype : 'rownumberer',
@@ -265,19 +262,16 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			text : 'Update User',
 			minWidth : 130,
 			hidden : true,
-			// flex : 1,
 			dataIndex : 'updateUser'
 		}, {
 			text : 'updateDateTime',
 			minWidth : 130,
 			hidden : true,
-			// flex : 1,
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
 			hidden : true,
-			// flex : 1,
 			dataIndex : 'updateCount'
 		}],
 		bind : {
