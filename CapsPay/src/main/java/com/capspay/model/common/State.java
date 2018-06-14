@@ -26,8 +26,11 @@ public class State implements Serializable {
 	
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@Column(name = "Pr_Tax_States_Id")
+	private Integer taxStateId;
+	
 	@Column(name = "State_Num")
-	private Integer id;
+	private String stateNum;
 	
 	@Column(name = "State_Code")
 	private String state;
@@ -37,13 +40,21 @@ public class State implements Serializable {
 	
 	@Column(name = "Is_Default_Fed_W4")
 	private int isDefaultFedW4;
-		
-	public Integer getId() {
-		return id;
+
+	public Integer getTaxStateId() {
+		return taxStateId;
 	}
 
-	public void setId(Integer id) {
-		this.id = id;
+	public void setTaxStateId(Integer taxStateId) {
+		this.taxStateId = taxStateId;
+	}
+
+	public String getStateNum() {
+		return stateNum;
+	}
+
+	public void setStateNum(String stateNum) {
+		this.stateNum = stateNum;
 	}
 
 	public String getState() {
@@ -55,7 +66,7 @@ public class State implements Serializable {
 	}
 
 	public String getName() {
-		return this.state+" - "+name;
+		return this.state + " - " + name;
 	}
 
 	public void setName(String name) {
@@ -69,5 +80,6 @@ public class State implements Serializable {
 	public void setIsDefaultFedW4(int isDefaultFedW4) {
 		this.isDefaultFedW4 = isDefaultFedW4;
 	}
+		
  
 }

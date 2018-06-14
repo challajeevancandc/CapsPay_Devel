@@ -3,12 +3,11 @@ package com.capspay.service.common.impl;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.DeductionClassComboDto;
@@ -17,7 +16,6 @@ import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
-import com.capspay.model.common.State;
 import com.capspay.service.common.CommonService;
 
 /**
@@ -51,17 +49,9 @@ public class CommonServiceImpl implements CommonService {
 	}
 
 	@Override
-	public List<StateDto> getStateList(String filterParam) {
-		List<State> stateList = commonDao.getStateList(filterParam);
-		List<StateDto> stateDtoList = new ArrayList<StateDto>();
-		for (State state : stateList) {
-			StateDto stateDto = new StateDto();
-			stateDto.setId(state.getId());
-			stateDto.setState(state.getState());
-			stateDto.setName(state.getName());
-			stateDtoList.add(stateDto);
-		}
-		return stateDtoList;
+	public List<StateDto> getStateList(Integer isEorGarnishment) {
+		List<StateDto> stateList = commonDao.getStateList(isEorGarnishment);
+		return stateList;
 	}
 
 	@Override

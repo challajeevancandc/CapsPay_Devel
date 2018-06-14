@@ -14,9 +14,9 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
+import com.capspay.dto.common.StateDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
-import com.capspay.model.common.State;
 
 @Repository
 @SuppressWarnings("unchecked")
@@ -54,10 +54,10 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	 */
 
 	@Override
-	public List<State> getStateList(String filterParam) {
-		List<State> stateList = new ArrayList<State>();
+	public List<StateDto> getStateList(Integer isEorGarnishment) {
+		List<StateDto> stateList = new ArrayList<StateDto>();
 		try {
-			stateList = this.entityManager.createNamedQuery(State.GET_STATE_LIST).getResultList();
+			stateList = sessionTemplate.selectList("employeeTypeComboSqlMap.getStateList", isEorGarnishment);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

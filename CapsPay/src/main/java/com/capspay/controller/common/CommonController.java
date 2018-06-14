@@ -66,7 +66,7 @@ public class CommonController extends ErrorHandlingController {
 		List<StateDto> stateDtoList = null;
 		try {
 			logger.info("CommonController -> getStateList");
-			stateDtoList = this.commonService.getStateList(filterParam);
+			stateDtoList = this.commonService.getStateList(0);
 		} catch (Exception e) {
 		}
 
@@ -113,6 +113,19 @@ public class CommonController extends ErrorHandlingController {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	@RequestMapping(value = "/commonController/eorGarnishmentStateList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<StateDto> getEorGarnishmentStateList() {
+		List<StateDto> stateDtoList = null;
+		try {
+			logger.info("CommonController -> getEorGarnishmentStateList");
+			stateDtoList = this.commonService.getStateList(1);
+		} catch (Exception e) {
+		}
+
+		return stateDtoList;
 	}
 
 	public void setCommonService(CommonService commonService) {

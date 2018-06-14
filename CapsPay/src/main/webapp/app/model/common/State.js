@@ -6,11 +6,17 @@
 
 Ext.define('CapsPay.model.common.State', {
 	extend : 'Ext.data.Model',
-	fields : [{
-		name : 'name'
+	fields : [ {
+		name : 'taxStateId',
+		type : 'int'
 	}, {
-		name : 'id'
+		name : 'name',
+		type : 'string'
 	}, {
-		name : 'state'
-	}]
+		name : 'stateNum',
+		type : 'string'
+	}, {
+		name : 'state',
+		type : 'string'
+	} ]
 });
