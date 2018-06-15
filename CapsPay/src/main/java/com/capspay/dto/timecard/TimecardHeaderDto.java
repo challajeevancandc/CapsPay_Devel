@@ -92,6 +92,7 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer contractUnionId;
 	private Integer contractUnionScheduleId;
 	private Integer clientEmployeeId;
+	private Date createDatetime;
 
 	List<HourTimecardGrossDto> hourTimecardGrossList;
 	
@@ -752,6 +753,14 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setTimecardHeaderOverridenFromId(Long timecardHeaderOverridenFromId) {
 		this.timecardHeaderOverridenFromId = timecardHeaderOverridenFromId;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
 	}
 
 }

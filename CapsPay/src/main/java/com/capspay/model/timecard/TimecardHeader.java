@@ -153,6 +153,9 @@ public class TimecardHeader implements Serializable {
 
     @Column(name = "Updated_On")
 	private Date updateDatetime;
+    
+    @Column(name = "Created_On")
+	private Date createDatetime;
 
     @Column(name = "Updated_By")
 	private Integer updateUser;
@@ -699,6 +702,14 @@ public class TimecardHeader implements Serializable {
 
 	public void setTimecardHeaderOverridenFromId(Long timecardHeaderOverridenFromId) {
 		this.timecardHeaderOverridenFromId = timecardHeaderOverridenFromId;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
 	}
 
 }

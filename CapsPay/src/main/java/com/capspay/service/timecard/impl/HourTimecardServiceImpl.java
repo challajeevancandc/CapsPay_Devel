@@ -135,6 +135,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		TimecardGrossDto timecardGrossDto = new TimecardGrossDto();
 		TimecardGross timecardGross = new TimecardGross();
 		hourTimecardDto.setUpdateDatetime(DateUtil.getCurrentDate());
+		
 		ClientEmployee clientEmployee = new ClientEmployee();
 		ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 		ProjectEmployee projectEmployee = new ProjectEmployee();
@@ -273,6 +274,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardHeaderDto.getTimecardHeaderId() == null || timecardHeaderDto.getTimecardHeaderId() < 1) {
 					timecardHeaderDto.setTimecardHeaderId(null);
 					timecardHeaderDto.setCreatedBy(hourTimecardDto.getUpdateUser());
+					timecardHeaderDto.setCreateDatetime(new Date());
 					timecardHeaderDto.setUpdateCount(0);
 				} else {
 					timecardHeaderDto.setUpdateCount(hourTimecardDto.getUpdateCount() + 1);
