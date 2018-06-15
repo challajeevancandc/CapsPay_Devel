@@ -210,6 +210,9 @@ AS
                  AND pb.is_deleted = 0
                  AND tch.is_sick_time_processed = 0
 
+/*below condition only when there are exempt batches in the filtered data*/
+IF EXISTS(SELECT 1 FROM #tmp WHERE IsExempt=1)
+BEGIN
       SELECT eor_employee_id,
              work_start_date
       INTO   #tmp_emp_greater_1_pay
@@ -248,17 +251,22 @@ AS
              AND iscalculated = 0 --AND is_negative_adjustment=0
              AND g_hours <= 1;
 
-		UPDATE neg SET neg.Sick_Time_Hours=-1*orig.Sick_Time_Hours
+		UPDATE neg SET neg.Sick_Time_Hours=-1*tcgo.Sick_Time_Hours
 		FROM #tmp neg
-		JOIN #tmp orig ON neg.Timecard_Header_Adjusted_From_Id=orig.Timecard_Header_Id
+       JOIN CapsPay.Tc_Timecard_Header tcho ON neg.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
+	   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+	   JOIN CapsPay.Tc_Timecard_Gross tcgo ON tcgo.Timecard_Header_Id = tcho.Timecard_Header_Id AND tcgo.Is_Deleted=0
+	   AND tcgo.Work_Start_Date = tcg.Work_Start_Date AND tcgo.Work_End_Date = neg.Work_End_Date
+	   AND -1*tcgo.G_Hours=neg.G_Hours AND tcgo.Pay_Type_Id = neg.Pay_Type_Id
 		WHERE neg.is_negative_adjustment=1
-		AND -1*neg.Sick_Time_Hours!=orig.Sick_Time_Hours
+		AND -1*tcgo.Sick_Time_Hours!=neg.Sick_Time_Hours
 
       UPDATE tcg
       SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
       FROM   CapsPay.Tc_Timecard_Gross tcg
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
       WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
+END
 -----------------------------------------------------------------------------------------------------
 
           SELECT sph.client_id,
