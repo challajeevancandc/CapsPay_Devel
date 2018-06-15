@@ -841,11 +841,6 @@ AS
             FROM   @V_Error_Msg;
         END;
 
-      IF NOT EXISTS (SELECT 1
-                     FROM   @V_Error_Msg
-                     WHERE  iswarning = 1)
-        BEGIN
             EXEC CapsPay.usp_update_sick_time_hours @P_Batch_Id;
-        END;
   END;
 GO
