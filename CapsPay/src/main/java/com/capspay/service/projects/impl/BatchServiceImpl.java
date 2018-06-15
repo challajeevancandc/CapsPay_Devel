@@ -203,6 +203,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batch.setDeleted(0);
 					batch.setUpdateDatetime(new Date());
 					batch.setCreateDatetime(new Date());
+					batch.setCreatedUser(batchDto.getCreatedUser());
 					batch = batchDao.saveOrUpdateBatch(batch);
 					
 					if (batch.getBatchId() > 0) {

@@ -67,7 +67,9 @@ public class BatchDto implements Serializable {
 	private Date updateDatetime;
 	private Date createDatetime;
 	private Integer updateUser;
+	private Integer createdUser;
 	private String userId;
+	private String createdBy;
 
 	private String officeAbbreviation;
 	private String projectName;
@@ -621,6 +623,22 @@ public class BatchDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public Integer getCreatedUser() {
+		return createdUser;
+	}
+
+	public void setCreatedUser(Integer createdUser) {
+		this.createdUser = createdUser;
+	}
+
+	public String getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(String createdBy) {
+		this.createdBy = createdBy;
 	}
 
 }

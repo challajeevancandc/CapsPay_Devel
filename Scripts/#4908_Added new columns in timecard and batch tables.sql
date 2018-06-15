@@ -1,0 +1,2 @@
+ALTER TABLE CapsPay.Pa_Batch ADD Created_By INT DEFAULT NULL
+ALTER TABLE CapsPay.Tc_Timecard_Header ADD Created_On DATETIME DEFAULT NULL

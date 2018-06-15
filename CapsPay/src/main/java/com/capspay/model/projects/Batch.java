@@ -171,6 +171,9 @@ public class Batch implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 	
+	@Column(name = "Created_By")
+	private Integer createdUser;
+	
 	@Column(name = "Submitted_Date_Time")
 	private String submittedDate;
 	
@@ -592,4 +595,13 @@ public class Batch implements Serializable {
 	public void setArrivalDate(String arrivalDate) {
 		this.arrivalDate = arrivalDate;
 	}
+
+	public Integer getCreatedUser() {
+		return createdUser;
+	}
+
+	public void setCreatedUser(Integer createdUser) {
+		this.createdUser = createdUser;
+	}
+	
 }
