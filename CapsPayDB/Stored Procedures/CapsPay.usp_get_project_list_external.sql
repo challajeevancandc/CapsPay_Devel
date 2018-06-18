@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_project_list_external] (@P_Client_Id    INT,
@@ -177,6 +177,7 @@ AS
                       COALESCE(Proj.credit_terms, '') AS Creditterms,
                       Proj.garnishment_work_week AS Garnishmentworkweek,
 					  Proj.is_allow_special_character_tk_values AS isAllowSpecialCharacterTKValues,
+					  proj.CC_Project AS ccProjectNumber,
                       NULL AS Offsetrecordcount,
                       '01-details' AS Detail_type
       INTO            #project_list
@@ -554,6 +555,7 @@ SELECT DISTINCT projectLocationId1
              '' AS Creditterms,
              0 AS Garnishmentworkweek,
 			 0 AS isAllowSpecialCharacterTKValues,
+			 '' AS ccProjectNumber,
              COUNT(DISTINCT projectid) AS Offsetrecordcount,
              '02-Totals' AS Detail_type,
 		   0 AS isPL1InUse,
@@ -577,3 +579,4 @@ SELECT DISTINCT projectLocationId1
         DROP TABLE #tmp_results;
   END;
 
+GO
