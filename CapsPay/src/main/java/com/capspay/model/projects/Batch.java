@@ -171,7 +171,7 @@ public class Batch implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 	
-	@Column(name = "Created_By")
+	@Column(name = "Created_By", updatable = false)
 	private Integer createdUser;
 	
 	@Column(name = "Submitted_Date_Time")

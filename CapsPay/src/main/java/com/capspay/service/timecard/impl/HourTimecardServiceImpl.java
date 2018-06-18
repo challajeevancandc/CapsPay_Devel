@@ -274,7 +274,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardHeaderDto.getTimecardHeaderId() == null || timecardHeaderDto.getTimecardHeaderId() < 1) {
 					timecardHeaderDto.setTimecardHeaderId(null);
 					timecardHeaderDto.setCreatedBy(hourTimecardDto.getUpdateUser());
-					timecardHeaderDto.setCreateDatetime(new Date());
 					timecardHeaderDto.setUpdateCount(0);
 				} else {
 					timecardHeaderDto.setUpdateCount(hourTimecardDto.getUpdateCount() + 1);
@@ -397,6 +396,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 					timecardHeader.setTimecardTypeId(null);
 				}
+				timecardHeader.setCreateDatetime(new Date());
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
