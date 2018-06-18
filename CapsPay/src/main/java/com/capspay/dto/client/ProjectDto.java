@@ -142,6 +142,7 @@ public class ProjectDto implements Serializable {
 	private Integer isPL4InUse;
 
 	private Integer isAllowSpecialCharacterTKValues;
+	private String ccProjectNumber;
 	private String message;
 	private Integer offsetRecordCount;
 
@@ -1129,4 +1130,11 @@ public class ProjectDto implements Serializable {
 		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
 	}
 
+	public String getCcProjectNumber() {
+		return ccProjectNumber;
+	}
+
+	public void setCcProjectNumber(String ccProjectNumber) {
+		this.ccProjectNumber = ccProjectNumber;
+	}
 }

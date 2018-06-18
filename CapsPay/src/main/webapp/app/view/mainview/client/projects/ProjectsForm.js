@@ -1028,7 +1028,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				labelWidth : 140,
 				width : '25%',
 				maxWidth : 250,
-				margin : '5 0 0 0',
 				reference : 'txtSignatoryNumber',
 				name : 'signatoryNumber'
 			}, {
@@ -1036,15 +1035,25 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				iconCls : 'magnifier-icon',
 				cls : 'searchButton',
 				tooltip : 'Find Signatory',
-				margin : '5 0 0 5',
+				margin : '0 0 0 5',
 				listeners : {
 					click : 'onFindSignatoryBtnClick'
 				}
 			}, {
+				xtype : 'textfield',
+				fieldLabel : 'CC Project Number',
+				labelWidth : 90,
+				labelAlign : 'right',
+				width : '25%',
+				margin : '-3 0 0 4',
+				maxWidth : 200,
+				readOnly : true,
+				name : 'ccProjectNumber'
+			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'blank',
-				width : '30%',
-				maxWidth : 270,
+				width : '20%',
+				maxWidth : 70,
 				margin : '0 0 0 10',
 				cls : 'displayfieldCls',
 				labelStyle : 'visibility:hidden;'
@@ -1056,7 +1065,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				width : '20%',
-				margin : '0 0 0 13',
+				margin : '0 0 0 10',
 				reference : 'isAllowSpecialCharacterTKValues',
 				name : 'isAllowSpecialCharacterTKValues'
 			}]
