@@ -175,9 +175,10 @@ AS
                       t2.is_sick_time_accrual AS isSickTimeAccrualForClient,
                       COALESCE(df.disk_format_id, '') AS diskFormatId,
                       COALESCE(t1.credit_terms, '') AS creditTerms,
-				  t1.garnishment_work_week AS garnishmentWorkWeek,
-				  t1.is_allow_special_character_tk_values AS isAllowSpecialCharacterTKValues,
-                      NULL AS offsetRecordCount,
+					  t1.garnishment_work_week AS garnishmentWorkWeek,
+					  t1.is_allow_special_character_tk_values AS isAllowSpecialCharacterTKValues,
+                      t1.CC_Project AS ccProjectNumber,
+					  NULL AS offsetRecordCount,
                       '01-details' AS detail_type
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
@@ -542,14 +543,15 @@ AS
              0 AS isSickTimeAccrualForClient,
              0 AS diskFormatId,
              '' AS creditTerms,
-		   0 AS garnishmentWorkWeek,
-		   0 AS isAllowSpecialCharacterTKValues,
+			 0 AS garnishmentWorkWeek,
+			 0 AS isAllowSpecialCharacterTKValues,
+			 '' AS ccProjectNumber,
              COUNT(DISTINCT projectid) AS offsetRecordCount,
              '02-Totals' AS detail_type,
-		   0 AS isPL1InUse,
-		   0 AS isPL2InUse,
-		   0 AS isPL3InUse,
-		   0 AS isPL4InUse
+			 0 AS isPL1InUse,
+			 0 AS isPL2InUse,
+			 0 AS isPL3InUse,
+			 0 AS isPL4InUse
       FROM   #tmp_pre_results;
 
       SELECT *
