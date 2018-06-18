@@ -463,77 +463,19 @@ AS
                                                                      );
             END;
 
-        IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
-            DROP TABLE #employee_work_days;
 
-			SELECT client_id ,
-				   eor_employee_id ,
-				   Batch_Id ,
-				   Timecard_Header_Id ,
-				   Work_State ,
-				   Work_Start_Date ,
-				   Work_End_Date ,
-				   SUM(CASE WHEN Is_Sick_Time_Processed = 0 THEN
-							CASE WHEN is_negative_line = 1 THEN
-				   ( DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1 ) * -1
-								 ELSE DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1
-							END
-						ELSE 0
-				   END) AS numberOfWorkDays ,
-				   SUM(CASE WHEN is_negative_line = 1 THEN
-				   ( DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1 ) * -1
-						ELSE DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1
-				   END) AS totalNumberOfWorkDays ,
-				   city
-			INTO   #employee_work_days
-			FROM   (   SELECT DISTINCT ig.Client_Id AS client_id ,
-							  sheet.Eor_Employee_Id AS eor_employee_id ,
-							  tch.Batch_Id ,
-							  tch.Timecard_Header_Id ,
-							  tcg.Work_State ,
-							  IIF(pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' ), NULL,tcg.Work_Start_Date) AS Work_Start_Date ,
-							  IIF(pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' ), NULL,tcg.Work_End_Date) AS Work_End_Date ,
-							  ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_line ,
-							  zip.City AS city ,
-							  tch.Is_Sick_Time_Processed
-					   FROM   CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
-							  INNER JOIN #tmp_paysheet ps ON ps.Eor_Employee_Id = sheet.Eor_Employee_Id
-							  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-							  INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-							  --AND tch.Is_Sick_Time_Processed = 0
-							  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-																					  AND tcha.Is_Deleted = 0
-							  --AND tcha.Is_Negative_Adjustment = 1
-							  INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-							  INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
-							  INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
-																							AND loc.Is_Deleted = 0
-							  INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = tcg.Work_State
-																					AND sickRule.Is_Deleted = 0
-							  LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.State = loc.State
-																					   AND (   loc.Zip
-																					   BETWEEN zip.zip_from AND zip.zip_to
-																							   OR ISNULL(
-																											zip.City ,
-																											''
-																										) = ''
-																						   )
-					   WHERE  sheet.Is_Deleted = 0
-							  AND ig.Is_Deleted = 0
-							  AND tch.Is_Deleted = 0
-							  AND tcg.Is_Deleted = 0
-							  AND ig.Is_Sent_To_Accounting = 1
-							  AND sheet.Pay_Date >= '2014-01-01'
-							  AND tcg.Work_Start_Date >= '2014-01-01'
-				   ) AS a
-					GROUP BY Client_Id ,
-							 Eor_Employee_Id ,
-							 Batch_Id ,
-							 Timecard_Header_Id ,
-							 Work_Start_Date ,
-							 Work_End_Date ,
-							 Work_State ,
-							 City;
+
+
+		UPDATE ed
+		SET    ed.Prev_Work_End_Date = a.pwe
+		FROM   #employee_work_days ed
+			   JOIN (   SELECT * ,
+							   LAG(Work_End_Date) OVER ( ORDER BY Work_End_Date ) AS pwe
+						FROM   #employee_work_days
+					) AS a ON a.Timecard_Header_Id = ed.Timecard_Header_Id
+							  AND a.Work_Start_Date = ed.Work_Start_Date
+							  AND a.Work_End_Date = ed.Work_End_Date;
+
 
         SET @V_Week_number = ( SELECT DATEPART(
                                                   wk ,
@@ -561,6 +503,8 @@ AS
                  wdata.Client_Id ,
                  wdata.Work_State ,
                  wdata.City;
+
+
 
 ;WITH empdays
 AS(SELECT   client_id ,
@@ -690,6 +634,9 @@ AS(SELECT   client_id ,
                                                   AND sr.Is_Deleted = 0
         WHERE  sr.Is_Carry_On_Rehire = 1
                AND rg.dg > sr.Rehired_Days;
+
+IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
+DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
 
         SELECT t1.Client_Id ,
                t1.Eor_Employee_Id ,

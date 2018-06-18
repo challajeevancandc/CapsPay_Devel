@@ -1,7 +1,7 @@
 IF OBJECT_ID('tempdb..#impacted_employees') IS NOT NULL
 DROP TABLE #impacted_employees
 
-SELECT DISTINCT ps.Ssn,tch.Timecard_Header_Id,ig.Client_Id
+SELECT DISTINCT ps.Ssn,tch.Timecard_Header_Id,ig.Client_Id,tcg.Timecard_Gross_Id,ps.Eor_Employee_Id
 INTO #impacted_employees
 FROM   CapsPay.Ps_Pay_Sheet ps
        JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -36,27 +36,121 @@ JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Adjusted_From_Id = ic
 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ic.Client_Id AND cl.Is_Deleted=0
 WHERE ISNULL(cl.Is_Sick_Time_Accrual,0)=0 AND ISNULL(tch.Is_Sick_Time_Accrual,0)=1
 	   
-UPDATE tcg SET tcg.Sick_Time_Hours=-1*tcgo.Sick_Time_Hours
+IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
+    DROP TABLE #tmp;
+
+SELECT tch.Timecard_Header_Id ,
+       tcg.Timecard_Gross_Id ,
+       tcg.G_Hours ,
+       tcg.Pay_Type_Id ,
+       tcg.Sick_Time_Hours ,
+       CASE WHEN (   (   sched_occ.Description LIKE '%exempt%'
+                         AND sched_occ.Description NOT LIKE '%non-exempt%'
+                     )
+                     OR cl.Eor_Id = 3
+                 ) THEN 1
+            ELSE 0
+       END IsExempt ,
+       tcg.Work_Start_Date ,
+       tcg.Work_End_Date ,
+       tch.Eor_Employee_Id ,
+       cl.Eor_Id ,
+       0 AS IsCalculated ,
+       0 AS SickTimeHours ,
+       pt.Is_Sicktime_Accrual,
+	   ISNULL(tcha.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
+	   tch.Timecard_Header_Adjusted_From_Id
+INTO   #tmp
 FROM   CapsPay.Ps_Pay_Sheet ps
-       JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                                              AND tch.Is_Deleted = 0
-       JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-                                             AND tcg.Is_Deleted = 0
-       JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-                                           AND ig.Is_Deleted = 0
-       JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
-                                   AND pb.Is_Deleted = 0
-       JOIN CapsPay.Tc_Timecard_Header tcho ON tch.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
-	   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
-	   JOIN CapsPay.Tc_Timecard_Gross tcgo ON tcgo.Timecard_Header_Id = tcho.Timecard_Header_Id AND tcgo.Is_Deleted=0
-	   AND tcgo.Work_Start_Date = tcg.Work_Start_Date AND tcgo.Work_End_Date = tcg.Work_End_Date
-	   AND -1*tcgo.G_Hours=tcg.G_Hours AND tcgo.Pay_Type_Id = tcg.Pay_Type_Id
-WHERE   ig.Is_Sent_To_Accounting = 1
-       AND pb.Batch_Type IN ( 'Adjustment', 'Reissue-Checks' )
-       --AND tch.Timecard_Type_Id = 5
-	   AND tcha.Is_Negative_Adjustment=1
-	   AND (tcg.Sick_Time_Hours!=-1*tcgo.Sick_Time_Hours
-	   AND NOT (tcg.Sick_Time_Hours=0 AND tcgo.Sick_Time_Hours=0))
+JOIN (SELECT DISTINCT Eor_Employee_Id FROM #impacted_employees) tcgid ON tcgid.Eor_Employee_Id=ps.Eor_Employee_Id
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+
+INNER JOIN CapsPay.Pa_Batch pb ON tch.Batch_Id = pb.Batch_Id
+                                                    AND pb.Is_Deleted = 0
+	   JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+	   INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                 AND tcd.Is_Deleted = 0
+       INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                   AND tcg.Is_Deleted = 0
+                                                   AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+       
+	   INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+                                             AND proj.Is_Deleted = 0
+       INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
+                                          AND cl.Is_Deleted = 0
+       INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+                                            AND pt.Is_Deleted = 0
+       INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.Schedule_Occupation_Id = ISNULL(
+                                                                                                           tcg.Schedule_Occupation_Id ,
+                                                                                                           tcd.Schedule_Occupation_Id
+                                                                                                       )
+       LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                               AND tcha.Is_Deleted = 0
+WHERE  ig.Is_Sent_To_Accounting=1 AND (   pt.Is_Sicktime_Accrual = 1
+           OR pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' )
+       )
+       --AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+       AND pb.Is_Deleted = 0
+
+SELECT   Eor_Employee_Id ,
+         Work_Start_Date
+INTO     #tmp_emp_greater_1_pay
+FROM     #tmp
+WHERE    (   IsExempt = 1
+             OR Eor_Id = 3
+         )
+GROUP BY Eor_Employee_Id ,
+         Work_Start_Date
+HAVING   SUM(G_Hours) > 1;
+
+UPDATE #tmp
+SET    Sick_Time_Hours = G_Hours ,
+       IsCalculated = 1
+WHERE  IsExempt = 0
+       AND Eor_Id != 3;
+
+UPDATE #tmp
+SET    Sick_Time_Hours = G_Hours ,
+       IsCalculated = 1
+FROM   #tmp
+       JOIN #tmp_emp_greater_1_pay ON #tmp_emp_greater_1_pay.Eor_Employee_Id = #tmp.Eor_Employee_Id
+                                      AND #tmp_emp_greater_1_pay.Work_Start_Date = #tmp.Work_Start_Date
+WHERE  (   IsExempt = 1
+           OR Eor_Id = 3
+       )
+       AND IsCalculated = 0;
+
+UPDATE #tmp
+SET    Sick_Time_Hours = G_Hours * 8
+                         * IIF(Work_Start_Date != Work_End_Date ,
+                               DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
+                               1) ,
+       IsCalculated = 1
+FROM   #tmp
+WHERE  (   IsExempt = 1
+           OR Eor_Id = 3
+       )
+       AND IsCalculated = 0
+       AND G_Hours <= 1;
+
+UPDATE neg
+SET    neg.Sick_Time_Hours = -1 * tcgo.Sick_Time_Hours
+FROM   #tmp neg
+		JOIN CapsPay.Tc_Timecard_Header tcho ON neg.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
+		JOIN CapsPay.Tc_Timecard_Gross tcgo ON tcgo.Timecard_Header_Id = tcho.Timecard_Header_Id
+												AND tcgo.Is_Deleted = 0
+												AND tcgo.Work_Start_Date = neg.Work_Start_Date
+												AND tcgo.Work_End_Date = neg.Work_End_Date
+												AND -1 * tcgo.G_Hours = neg.G_Hours
+												AND tcgo.Pay_Type_Id = neg.Pay_Type_Id
+WHERE  neg.Is_Negative_Adjustment = 1
+		AND -1 * tcgo.Sick_Time_Hours != neg.Sick_Time_Hours;
+
+UPDATE tcg
+SET    tcg.Sick_Time_Hours = #tmp.Sick_Time_Hours
+FROM   CapsPay.Tc_Timecard_Gross tcg
+       JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+WHERE  tcg.Sick_Time_Hours != #tmp.Sick_Time_Hours;
 
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL , -- varchar(max)
                                                @P_Rerun_Start_Date = '01/01/2014' ,  -- varchar(100)

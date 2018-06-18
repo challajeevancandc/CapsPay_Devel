@@ -17,18 +17,24 @@ AS
       -- Update Rehire days gap from weekly data
       IF EXISTS (SELECT    1
                  FROM      #tmp_paysheet ps
+				 JOIN CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw ON sw.Client_Id=ps.client_id
+				 AND sw.Eor_Employee_Id=ps.eor_employee_id
+				 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=sw.Work_State AND sr.City=sw.City AND sr.Is_Deleted=0 AND sr.Is_Active=1
                  LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.client_id = ps.client_id
-                                                         AND rg.eor_employee_id = ps.eor_employee_id
+                                                         AND rg.eor_employee_id = ps.eor_employee_id AND rg.rule_id=sr.Rule_Id
                  WHERE     rg.eor_employee_id IS NULL)
         BEGIN
             SELECT    DISTINCT
                       ps.client_id,
                       ps.eor_employee_id
             INTO      #tmp_first_time_working_employees
-            FROM      #tmp_paysheet ps
-            LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.client_id = ps.client_id
-                                                    AND rg.eor_employee_id = ps.eor_employee_id
-            WHERE     rg.eor_employee_id IS NULL;
+                 FROM      #tmp_paysheet ps
+				 JOIN CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw ON sw.Client_Id=ps.client_id
+				 AND sw.Eor_Employee_Id=ps.eor_employee_id
+				 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=sw.Work_State AND sr.City=sw.City AND sr.Is_Deleted=0 AND sr.Is_Active=1
+                 LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.client_id = ps.client_id
+                                                         AND rg.eor_employee_id = ps.eor_employee_id AND rg.rule_id=sr.Rule_Id
+                 WHERE     rg.eor_employee_id IS NULL;
 
             INSERT INTO #tmp_for_rehiregapcheck
 			SELECT a.Client_Id,
@@ -36,7 +42,8 @@ AS
                    MIN(a.first_start_date) AS first_start_date,
                    MAX(a.last_worked_date) AS last_worked_date,
                    a.rule_id,
-                   0 AS dg
+                   0 AS dg,
+				   1 AS is_new
 			FROM (			
             SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,
                    ISNULL(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
@@ -87,11 +94,102 @@ AS
                      sickRule.rule_id) cur ON cur.client_id = hist.client_id
                                               AND cur.eor_employee_id = hist.eor_employee_id
                                               AND cur.rule_id = swsr.rule_id) AS a
+											  WHERE NOT EXISTS(SELECT 1
+											  FROM #tmp_for_rehiregapcheck nrg
+											  WHERE a.Client_Id=nrg.client_id
+											  AND a.Eor_Employee_Id=nrg.eor_employee_id
+											  AND a.Rule_Id=nrg.rule_id)
 											  GROUP BY a.Client_Id,
                    a.Eor_Employee_Id,
                    a.rule_id;
-				   UPDATE #tmp_for_rehiregapcheck SET dg=DATEDIFF(DAY,last_worked_date,first_start_date)
+				   UPDATE #tmp_for_rehiregapcheck SET dg=DATEDIFF(DAY,last_worked_date,first_start_date) WHERE is_new=1
         END;
+
+				SELECT   a.client_id ,
+						 a.eor_employee_id ,
+						 a.Work_State ,
+						 a.City ,
+						 a.Rule_Id ,
+						 a.Rehired_Days ,
+						 a.Is_Carry_On_Rehire ,
+						 MIN(a.minworkstartdate) AS minworkstartdate ,
+						 MAX(a.Prev_Work_End_Date) AS Prev_Work_End_Date
+				INTO     #tmp_emp_min_prev_date
+				FROM     (   SELECT empd.client_id ,
+									empd.eor_employee_id ,
+									empd.Work_State ,
+									empd.City ,
+									sr.Rule_Id ,
+									sr.Rehired_Days ,
+									sr.Is_Carry_On_Rehire ,
+									empd.Work_Start_Date AS minworkstartdate ,
+									ISNULL(empd.Prev_Work_End_Date,empd.Work_End_Date) AS Prev_Work_End_Date
+							 FROM   #employee_work_days empd
+							 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON empd.work_state=sr.State AND empd.city=sr.City
+							 WHERE  YEAR(Work_Start_Date) = (   SELECT DISTINCT curyear
+																FROM   #tmpyear
+																WHERE  iteration = 2
+															)
+									AND sr.Is_Carry_On_Rehire = 1
+									AND DATEDIFF(
+													DAY ,
+													empd.Prev_Work_End_Date,
+													empd.Work_Start_Date
+												) > sr.Rehired_Days
+						 ) AS a
+				GROUP BY a.client_id ,
+						 a.eor_employee_id ,
+						 a.Work_State ,
+						 a.City ,
+						 a.Rule_Id ,
+						 a.Rehired_Days ,
+						 a.Is_Carry_On_Rehire;
+								 
+
+		UPDATE rg
+		SET    rg.first_start_date = a.minworkstartdate ,
+			   dg = DATEDIFF(DAY, a.Prev_Work_End_Date, a.minworkstartdate) ,
+			   rg.last_worked_date = a.Prev_Work_End_Date
+		FROM   #tmp_for_rehiregapcheck rg
+			   JOIN #tmp_emp_min_prev_date AS a ON a.Rule_Id = rg.rule_id
+							  AND a.client_id = rg.client_id
+							  AND a.eor_employee_id = rg.eor_employee_id
+							  AND rg.is_new = 1
+							  AND (   rg.first_start_date != a.minworkstartdate
+									  OR rg.last_worked_date != a.Prev_Work_End_Date
+								  );
+
+		UPDATE osw
+		SET    osw.Total_Worked_Days = osw.Employee_Work_Days ,
+			   osw.first_worked_date = mp.minworkstartdate ,
+			   osw.Rehire_Date = mp.minworkstartdate
+		FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data osw
+			   JOIN (   SELECT   sw.Client_Id ,
+								 sw.Eor_Employee_Id ,
+								 sr.Rule_Id ,
+								 MAX(sw.Accrual_Data_Id) AS Accrual_Data_Id ,
+								 MAX(   CASE WHEN (   ( sr.Is_Carry_On_Rehire = 1 )
+													  AND rg.dg > sr.Rehired_Days
+												  ) THEN 1
+											 ELSE 0
+										END
+									) is_rehire
+						FROM     #tmp_for_rehiregapcheck rg
+								 JOIN CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw ON sw.Client_Id = rg.Client_Id
+																					   AND sw.Eor_Employee_Id = rg.Eor_Employee_Id
+								 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State = sw.Work_State
+																		   AND sr.City = sw.City
+																		   AND sr.Is_Deleted = 0
+																		   AND sr.Is_Active = 1
+						GROUP BY sw.Client_Id ,
+								 sw.Eor_Employee_Id ,
+								 sr.Rule_Id
+					) AS a ON a.Accrual_Data_Id = osw.Accrual_Data_Id
+			   LEFT JOIN #tmp_emp_min_prev_date mp ON mp.Work_State = osw.Work_State
+													  AND mp.City = osw.City
+													  AND mp.Client_Id = osw.Client_Id
+													  AND mp.Eor_Employee_Id = osw.Eor_Employee_Id
+		WHERE  a.is_rehire = 1;
 
       DECLARE @V_Row_Count INT = 0;
       DECLARE @V_Week_number INT = 0;
@@ -336,7 +434,8 @@ AS
                 empDetail.firstworkeddate AS firstWorkedDate,
                 CONVERT(DECIMAL(18, 6), empDetail.emptotalworkedhrs) AS empTotalWorkedHrs,
                 CONVERT(DECIMAL(18, 6), prev.total_worked_hours) AS prevHours,
-                CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours) AS currentSickTimeTaken
+                CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours) AS currentSickTimeTaken,
+				empDetail.rehireDate
       INTO      #tmp_sick_details
       FROM      CapsPay.Sick_Time_Accrual_Rule sick
       JOIN      #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
@@ -375,7 +474,8 @@ AS
              SUM(sick.emptotalworkedhrs) AS empTotalWorkedHrs,
              MAX(tmp.currentworkdays) AS currentWorkDays,
              MAX(sick.currentsicktimetaken) AS currentSickTimeTaken,
-             MAX(sick.prevhours) AS prevHours
+             MAX(sick.prevhours) AS prevHours,
+			 MAX(sick.rehireDate) AS rehireDate
       INTO   #tmp_aagrt
       FROM   #tmp_sick_details sick
       JOIN   #tmp_variables tmp ON tmp.eoremployeeid = sick.eoremployeeid
@@ -387,6 +487,7 @@ AS
         sick.rule_id,
         sick.workstate,
         sick.city;
+
 
       SELECT    aggr.employeeaccrualid,
                 eoremployeeid,
@@ -432,8 +533,9 @@ AS
                                             END
                                         END) AS totalsicktimeavailable,
                 CASE
-                  WHEN (rle.is_carry_on_rehire = 1
-                        AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > rle.rehired_days) THEN
+
+                  WHEN ((rle.is_carry_on_rehire = 1)
+                                 AND rgp.dg > rle.rehired_days) THEN
                     currentworkdays
                   ELSE
                     employeeworkdays
@@ -482,7 +584,10 @@ AS
                                          ) > rle.Rehired_Days
                          ) THEN 1
                     ELSE 0
-               END AS isRehire
+               END AS isRehire,
+			                  CASE WHEN ((rle.is_carry_on_rehire = 1)
+                                 AND rgp.dg > rle.rehired_days
+                         ) THEN aggr.rehireDate ELSE NULL END AS rehireDate
       INTO      #tmp_final_data
       FROM      #tmp_aagrt aggr
       JOIN      CapsPay.Sick_Time_Accrual_Rule rle ON rle.rule_id = aggr.rule_id
@@ -524,6 +629,8 @@ AS
                                                                                                           AND maxreachedemp.rule_id = aggr.rule_id;
 CREATE INDEX IX_#tmp_final_data_employeeaccrualid ON #tmp_final_data(employeeaccrualid)
 CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
+
+
 
       -- Update Existing Processed Data
 	UPDATE procData
@@ -570,7 +677,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
 		   partial_hours = 0 ,
 		   rule_id = calcData.Rule_Id ,
 		   processed_week_number = @V_Week_number ,
-		   tmp_id = 1
+		   tmp_id = 1,procData.Rehire_Date=ISNULL(calcData.rehireDate,procData.Rehire_Date)
 	FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
 		   JOIN #tmp_final_data calcData ON procData.Employee_Accrual_Id = calcData.employeeaccrualid
 											AND calcData.employeeaccrualid IS NOT NULL
@@ -610,7 +717,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
              Num_Worked_Days = calcData.employeeworkdays,
              Last_Run_Date = GETDATE(),
              Is_Eligible = calcData.iseligible,
-             tmp_id = 1
+             tmp_id = 1,procData.Rehire_Date=ISNULL(calcData.rehireDate,procData.Rehire_Date)
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                               AND calcData.employeeaccrualid IS NOT NULL
@@ -684,7 +791,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                 END AS totalsicktimetaken,
                 sickRule.lastworkeddate,
                 sickRule.lastpaiddate,
-                NULL,
+                sickRule.rehireDate,
                 GETDATE(),
                 employeeworkdays,
                 iseligible,
@@ -710,6 +817,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                 0 AS partialHours,
                 sickRule.rule_id,
                 @V_Week_number,
+				
                 1
       FROM      #tmp_final_data sickRule
       LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sickRule.rule_id
@@ -745,7 +853,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
              totalsicktimetaken AS totalsicktimetaken,
              lastworkeddate,
              lastpaiddate,
-             NULL,
+             sickRule.rehireDate,
              GETDATE(),
              employeeworkdays,
              iseligible,
@@ -814,7 +922,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                    total_sick_time_taken,
                    last_worked_date,
                    last_paid_date,
-                   rehire_date,
+                   sp.Rehire_Date,
                    last_run_date,
                    num_worked_days,
                    is_eligible,
@@ -839,7 +947,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
             SET    tmp_id = NULL
             WHERE  tmp_id = 1
                    AND is_deleted = 0;
-        END;
+        END;	
   END;
 
 GO 
