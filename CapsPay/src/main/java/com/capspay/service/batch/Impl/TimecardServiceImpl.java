@@ -669,7 +669,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 			timecardHeader.setTimecardTypeId(null);
 		}
-		
+		timecardHeader.setCreateDatetime(new Date());
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
 

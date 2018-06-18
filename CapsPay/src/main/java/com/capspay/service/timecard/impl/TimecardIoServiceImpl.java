@@ -197,6 +197,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 			timecardHeader.setTimecardTypeId(null);
 		}
+		timecardHeader.setCreateDatetime(new Date());
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1 && crewTimecardDto.getIsMinWageError() == 0) {

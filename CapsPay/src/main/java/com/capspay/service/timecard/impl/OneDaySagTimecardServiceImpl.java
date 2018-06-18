@@ -748,6 +748,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 				timecardHeader.setTimecardTypeId(null);
 			}
+			timecardHeader.setCreateDatetime(new Date());
 			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 			oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 			BeanUtils.copyProperties(timecardHeader, oneDaySagHeaderDto);

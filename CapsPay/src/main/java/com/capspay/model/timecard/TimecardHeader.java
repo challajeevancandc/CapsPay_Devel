@@ -154,7 +154,7 @@ public class TimecardHeader implements Serializable {
     @Column(name = "Updated_On")
 	private Date updateDatetime;
     
-    @Column(name = "Created_On")
+    @Column(name = "Created_On" , updatable = false)
 	private Date createDatetime;
 
     @Column(name = "Updated_By")

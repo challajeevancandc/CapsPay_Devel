@@ -590,7 +590,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 						timecardHeader.setTimecardTypeId(null);
 					}
-					
+					timecardHeader.setCreateDatetime(new Date());
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 					
 					// save TC expenses from project Employee
