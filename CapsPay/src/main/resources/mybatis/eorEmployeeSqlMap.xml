@@ -152,22 +152,25 @@
     </select>
     
     <select id="getEorEmployeeClientRehireList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeClientRehireDto">
-    	 SELECT DISTINCT t2.client_id        AS clientId,
-		                 CONCAT(t2.client_name,' - ',t2.am_customer_num) AS clientName,
-		                 t2.client_name AS clName,
-		                 t2.am_customer_num  AS amCustomerNum,
-		                 t3.client_hire_date AS clientHireDate,
-		                 t3.rehire_date      AS rehireDate
-		 FROM   capspay.cl_client t2
-		        LEFT JOIN capspay.eo_eor_employee_client_rehire t3
-		               ON t2.client_id = t3.client_id
-		                  AND t3.eor_employee_id = #{eorEmployeeId}
-		                  AND t3.is_deleted = 0
-		 WHERE  t2.is_deleted = 0
-		        AND t2.eor_id = #{eorId}
-		        AND ( t2.client_id = #{clientId}
-		               OR #{clientId} = 0 )
-		 ORDER  BY t2.client_name ASC;
+    	SELECT    DISTINCT
+		          t2.client_id AS clientId,
+		          CONCAT(t2.client_name, ' - ', t2.am_customer_num) AS clientName,
+		          t2.client_name AS clName,
+		          t2.am_customer_num AS amCustomerNum,
+		          t3.client_hire_date AS clientHireDate,
+		          t3.rehire_date AS rehireDate,
+		          t3.client_term_date_1 AS clientTermDate1,
+		          t3.client_term_date_2 AS clientTermDate2
+		FROM      capspay.Cl_Client t2
+		LEFT JOIN capspay.Eo_Eor_Employee_Client_Rehire t3 ON t2.client_id = t3.client_id
+		                                                      AND t3.eor_employee_id = #{eorEmployeeId}
+		                                                      AND t3.is_deleted = 0
+		WHERE     t2.is_deleted = 0
+		          AND t2.eor_id = #{eorId}
+		          AND (t2.client_id = #{clientId}
+		                OR #{clientId} = 0)
+		ORDER     BY
+		  t2.client_name ASC;
     </select>
     
     <select id="selectCorpSSNExists" parameterType="java.util.Map" resultType="java.lang.Integer">

@@ -325,9 +325,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeeDataDto.getRehireDate().equals(EMPTY_STRING)) {
 						eorEmployeeDataDto.setRehireDate(null);
 					}
+					if (eorEmployeeDataDto.getClientTermDate1().equals(EMPTY_STRING)) {
+						eorEmployeeDataDto.setClientTermDate1(null);
+					}
+					if (eorEmployeeDataDto.getClientTermDate2().equals(EMPTY_STRING)) {
+						eorEmployeeDataDto.setClientTermDate2(null);
+					}
 					int eorEmployeeClientRehireId = this.eorEmployeeDao.getEorEmployeeClientRehireExisting(eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getEorEmployeeId());
 					if (eorEmployeeClientRehireId == 0) {
-						if (eorEmployeeDataDto.getRehireDate() != null || eorEmployeeDataDto.getClientHireDate() != null) {
+						if (eorEmployeeDataDto.getRehireDate() != null || eorEmployeeDataDto.getClientHireDate() != null || eorEmployeeDataDto.getClientTermDate1() != null || eorEmployeeDataDto.getClientTermDate2() != null) {
 							// insert
 							BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeClientRehire);
 							eorEmployeeClientRehire.setEorEmployeeClientRehireId(null);
@@ -337,7 +343,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 						}
 					} else {
-						if (eorEmployeeDataDto.getRehireDate() != null || eorEmployeeDataDto.getClientHireDate() != null) {
+						if (eorEmployeeDataDto.getRehireDate() != null || eorEmployeeDataDto.getClientHireDate() != null || eorEmployeeDataDto.getClientTermDate1() != null || eorEmployeeDataDto.getClientTermDate2() != null) {
 							// delete & update
 							this.eorEmployeeDao.deleteEorEmployeeClientRehire(eorEmployeeClientRehireId);
 							// update

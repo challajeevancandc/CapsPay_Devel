@@ -47,6 +47,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private String clientName;
 	private String clientHireDate;
 	private String rehireDate;
+	private String clientTermDate1;
+	private String clientTermDate2;
 	private Integer isSsnVerified;
 	private Integer deleted;
 	private Integer employeeDeleted;
@@ -434,6 +436,22 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setRehireDate(String rehireDate) {
 		this.rehireDate = rehireDate;
+	}
+
+	public String getClientTermDate1() {
+		return clientTermDate1;
+	}
+
+	public void setClientTermDate1(String clientTermDate1) {
+		this.clientTermDate1 = clientTermDate1;
+	}
+
+	public String getClientTermDate2() {
+		return clientTermDate2;
+	}
+
+	public void setClientTermDate2(String clientTermDate2) {
+		this.clientTermDate2 = clientTermDate2;
 	}
 
 	public Integer getIsSsnVerified() {
