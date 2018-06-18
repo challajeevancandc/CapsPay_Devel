@@ -337,6 +337,8 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'isAllowSpecialCharacterTKValues',
 		type : 'int'
+	}, {
+		name : 'ccProjectNumber',
+		type : 'string'
 	}]
-
 });
