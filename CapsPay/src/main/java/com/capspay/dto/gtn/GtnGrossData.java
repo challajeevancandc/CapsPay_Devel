@@ -292,6 +292,8 @@ public class GtnGrossData implements Serializable {
 	// For calculated 
 	private List<GtnCalculatedTaxData> calculatedTaxList = new ArrayList<GtnCalculatedTaxData>();
 	
+	private List<GtnCalculatedTaxData> calculatedFlatTaxList = new ArrayList<GtnCalculatedTaxData>();
+	
 	private BigDecimal futaSubjectWages = BigDecimal.ZERO;  
 	private BigDecimal additionalFuta = BigDecimal.ZERO;
 	private BigDecimal additionalSutaWages = BigDecimal.ZERO;
@@ -2117,6 +2119,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setEorBillingTaxFlatList(Map<String, GtnYtdTaxGrossDto> eorBillingTaxFlatList) {
 		this.eorBillingTaxFlatList = eorBillingTaxFlatList;
+	}
+
+	public List<GtnCalculatedTaxData> getCalculatedFlatTaxList() {
+		return calculatedFlatTaxList;
+	}
+
+	public void setCalculatedFlatTaxList(List<GtnCalculatedTaxData> calculatedFlatTaxList) {
+		this.calculatedFlatTaxList = calculatedFlatTaxList;
 	}
 	
 }
