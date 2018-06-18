@@ -33,6 +33,12 @@ public class EorEmployeeClientRehire implements Serializable {
 	@Column(name = "Rehire_Date")
 	private String rehireDate;
 	
+	@Column(name = "Client_Term_Date_1")
+	private String clientTermDate1;
+	
+	@Column(name = "Client_Term_Date_2")
+	private String clientTermDate2;
+	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
@@ -80,6 +86,22 @@ public class EorEmployeeClientRehire implements Serializable {
 
 	public void setRehireDate(String rehireDate) {
 		this.rehireDate = rehireDate;
+	}
+
+	public String getClientTermDate1() {
+		return clientTermDate1;
+	}
+
+	public void setClientTermDate1(String clientTermDate1) {
+		this.clientTermDate1 = clientTermDate1;
+	}
+
+	public String getClientTermDate2() {
+		return clientTermDate2;
+	}
+
+	public void setClientTermDate2(String clientTermDate2) {
+		this.clientTermDate2 = clientTermDate2;
 	}
 
 	public Integer getDeleted() {
