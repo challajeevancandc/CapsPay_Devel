@@ -1156,7 +1156,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						maxWidth : 220,
 						margin : '0 0 0 10',
 						bind : {
-							store : '{stateList}'
+							store : '{eorGarnishmentStateList}'
 						},
 						listConfig : {
 							minWidth : 200
