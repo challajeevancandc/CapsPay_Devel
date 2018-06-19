@@ -680,7 +680,8 @@ DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
                                           sr.Is_Carry_On_Rehire = 1
                                           AND rg.dg > sr.Rehired_Days ,
                                           sw.first_worked_date,
-                                          prev.work_start_date)
+										  IIF(sw.first_worked_date<prev.work_start_date,sw.first_worked_date,
+                                          prev.work_start_date))
         FROM   #tmp_sick_time_accrual_caps_weekly_data sw
                JOIN #tmp_prev_work_start_date prev ON prev.Client_Id = sw.Client_Id
                                                       AND prev.Eor_Employee_Id = sw.Eor_Employee_Id
