@@ -15,10 +15,12 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 /*
 Test Case
-
+SELECT * FROM capspay.pa_batch where batch_id = 715805
+select invoice_num from capspay.pr_invoice where invoice_id = 490469
+-- was 1000767970
 DECLARE @RC int
-DECLARE @P_Invoice_From varchar(50) = '1000767970'
-DECLARE @P_Invoice_To bigint = '1000767970'
+DECLARE @P_Invoice_From varchar(50) = '1000774046'
+DECLARE @P_Invoice_To bigint = '1000767'
 DECLARE @P_Rpt_Fmt varchar(50) = 'CSV'
 DECLARE @P_User_Id bigint = 707
 DECLARE @P_Eor bigint = 1
@@ -368,9 +370,9 @@ ELSE
 
    SELECT
    invoice_number,
-	work_date,
-	pono,
-	cattype,
+	min(work_date) as work_date,
+	min(pono) as pono,
+	min(cattype) as cattype,
 	tk1_val,
 	tk2_val,
 	tk3_val,
@@ -385,12 +387,12 @@ ELSE
 	formatted_social_security,
 	masked_social_security,
 	employee_name,
-	rate,
+	MIN(rate) as rate,
 	SUM(earnings_units) AS earnings_units,
 	SUM(overtime_amount) AS overtime_amount,
 	SUM(earnings_amount) AS earnings_amount,
 	SUM(transaction_amount) AS transaction_amount,
-	check_number,
+	MAX(check_number) AS check_number,
 	check_date,
 	employee_address1,
 	employee_address2,
@@ -404,18 +406,18 @@ ELSE
 	SUM(wc) AS wc,
 	SUM(handling_fee) AS handling_fee,
 	SUM(phw) AS phw,
-	week_ending_date,
-	check_week_ending_date,
+	min(week_ending_date) as week_ending_date,
+	min(check_week_ending_date) as check_week_ending_date,
 	client_name,
 	project_name
    INTO #tResultTemp FROM #tResult
    WHERE #tResult.record_type = 'EARNINGS'
    GROUP BY
-   invoice_number,work_date,pono,cattype,tk1_val,tk2_val,tk3_val,tk4_val,
+   invoice_number,tk1_val,tk2_val,tk3_val,tk4_val,
    tk5_val,tk6_val,tk7_val,tk8_val,tk9_val,tk10_val,social_security,formatted_social_security,
-   masked_social_security,employee_name,rate,check_number,
+   masked_social_security,employee_name,
    check_date,employee_address1,employee_address2,employee_city,employee_state,
-   employee_zip,week_ending_date,check_week_ending_date, client_name, project_name;
+   employee_zip,client_name, project_name;
 
    SELECT
    #tResultTemp.invoice_number,
@@ -547,6 +549,9 @@ ELSE
    ORDER BY #tResult.invoice_number,#tResult.formatted_social_security,#tResult.fringe_code, 
    #tResult.cattype--,#tResult.tk1_val,#tResult.work_date
    
+   UPDATE #tResultFinal1 SET tk1_val = 'PD1903', tk1_val_fringe = 'PD1903'
+
+
    /* 2018.06.18 */
    INSERT #tExport(record_order, data_record)
    SELECT
@@ -554,16 +559,15 @@ ELSE
    CONCAT(
  	ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk1_val),''),@P_Field_Delimiter,
 	ISNULL(CONVERT(VARCHAR,SUM(ISNULL(#tResultFinal1.transaction_amount, 0))),''),@P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,'PAYROLL FRINGES'),''),@P_Field_Delimiter,
+	ISNULL(CONVERT(VARCHAR,'PAYROLL FRINGES'),''), '-', ISNULL(CONVERT(VARCHAR,#tResultFinal1.employee_name),''), @P_Field_Delimiter,
 	ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk2_val),''),@P_Field_Delimiter,
 	ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk3_val),''),@P_Field_Delimiter,
 	'' ) 
    FROM #tResultFinal1
-   GROUP BY #tResultFinal1.tk1_val_fringe,
-	#tResultFinal1.tk1_val, #tResultFinal1.tk2_val, #tResultFinal1.tk3_val,
+   GROUP BY #tResultFinal1.tk1_val, #tResultFinal1.tk2_val, #tResultFinal1.tk3_val,
 	#tResultFinal1.tk4_val, #tResultFinal1.tk5_val, #tResultFinal1.tk6_val,
 	#tResultFinal1.tk7_val,	#tResultFinal1.tk8_val, #tResultFinal1.tk9_val,
-	#tResultFinal1.tk10_val
+	#tResultFinal1.tk10_val, #tResultFinal1.employee_name
    HAVING SUM(ISNULL(#tResultFinal1.transaction_amount, 0))  != 0
    ORDER BY #tResultFinal1.tk1_val, #tResultFinal1.tk2_val, #tResultFinal1.tk3_val,
 	#tResultFinal1.tk4_val, #tResultFinal1.tk5_val, #tResultFinal1.tk6_val,
