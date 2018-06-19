@@ -20,11 +20,13 @@
 		SELECT pr_tax_states_id AS taxStateId,
 		       state_num AS stateNum,
 		       state_code AS state,
-		       state_name AS NAME,
+		       state_name AS name,
 		       is_default_fed_w4 AS isDefaultFedW4
 		FROM   CapsPay.Pr_Tax_States
 		WHERE  is_deleted = 0
 		       AND (ISNULL(#{isEorGarnishment}, 0) = 1
-		             OR state_code != 'NYM') 
+		             OR state_code != 'NYM')
+		ORDER  BY
+		  name  
     </select>
 </mapper>

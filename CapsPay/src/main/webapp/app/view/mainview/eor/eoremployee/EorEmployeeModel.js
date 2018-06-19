@@ -1697,7 +1697,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}
 		},
 		// for State combo list
-		stateList : {
+		eorGarnishmentStateList : {
 			model : 'CapsPay.model.common.State',
 			autoLoad : true,
 			proxy : {

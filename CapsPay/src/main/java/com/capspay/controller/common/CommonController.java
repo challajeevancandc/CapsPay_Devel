@@ -118,9 +118,9 @@ public class CommonController extends ErrorHandlingController {
 	@RequestMapping(value = "/commonController/eorGarnishmentStateList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<StateDto> getEorGarnishmentStateList() {
+		logger.info("CommonController -> getEorGarnishmentStateList");
 		List<StateDto> stateDtoList = null;
 		try {
-			logger.info("CommonController -> getEorGarnishmentStateList");
 			stateDtoList = this.commonService.getStateList(1);
 		} catch (Exception e) {
 		}
