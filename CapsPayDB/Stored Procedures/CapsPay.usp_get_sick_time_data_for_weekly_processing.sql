@@ -505,21 +505,34 @@ AS
                  wdata.City;
 
 
-
-;WITH empdays
-AS(SELECT   client_id ,
-                                      eor_employee_id ,
-                                      CASE WHEN YEAR(Work_Start_Date)=(   SELECT DISTINCT CASE WHEN iteration = 1
-                                                              AND prev_data = 1 THEN
-                                                             preyear
-                                                         ELSE curyear
-                                                    END
-                                             FROM   #tmpyear
-                                         ) THEN numberOfWorkDays ELSE 0 END AS numberOfWorkDays ,
-									  totalNumberOfWorkDays AS totalNumberOfWorkDays ,
-                                      work_state ,
-                                      city
-                             FROM     #employee_work_days)
+		SELECT   client_id ,
+				 eor_employee_id ,
+				 work_state ,
+				 city ,
+				 SUM(a.numberOfWorkDays) AS numberOfWorkDays ,
+				 SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
+		INTO     #empdays
+		FROM     (   SELECT client_id ,
+							eor_employee_id ,
+							CASE WHEN YEAR(Work_Start_Date) = (   SELECT DISTINCT CASE WHEN iteration = 1
+																							AND prev_data = 1 THEN
+																						   preyear
+																					   ELSE
+																						   curyear
+																				  END
+																  FROM   #tmpyear
+															  ) THEN numberOfWorkDays
+								 ELSE 0
+							END AS numberOfWorkDays ,
+							totalNumberOfWorkDays AS totalNumberOfWorkDays ,
+							work_state ,
+							city
+					 FROM   #employee_work_days
+				 ) AS a
+		GROUP BY client_id ,
+				 eor_employee_id ,
+				 work_state ,
+				 city;
 
         SELECT DISTINCT t1.Client_Id ,
                t1.Eor_Employee_Id ,
@@ -552,18 +565,7 @@ AS(SELECT   client_id ,
                                                               AND prev.Client_Id = t1.Client_Id
                                                               AND prev.Work_State = t1.Work_State
                                                               AND prev.City = t1.city
-               LEFT JOIN (  SELECT   client_id ,
-                                      eor_employee_id ,
-                                      SUM(numberOfWorkDays) AS numberOfWorkDays ,
-									  SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays ,
-                                      work_state ,
-                                      city
-                             FROM     empdays
-                             GROUP BY client_id ,
-                                      eor_employee_id ,
-                                      work_state ,
-                                      city
-                         ) t3 ON t3.Client_Id = t1.Client_Id
+               LEFT JOIN #empdays t3 ON t3.Client_Id = t1.Client_Id
                                  AND t3.eor_employee_id = t1.Eor_Employee_Id
                                  AND t1.Work_State = t3.Work_State
                                  AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
@@ -635,8 +637,8 @@ AS(SELECT   client_id ,
         WHERE  sr.Is_Carry_On_Rehire = 1
                AND rg.dg > sr.Rehired_Days;
 
-IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
-DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
+		IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
+		DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
 
         SELECT t1.Client_Id ,
                t1.Eor_Employee_Id ,
@@ -694,6 +696,13 @@ DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
         WHERE  sw.Work_State = 'CA'
                AND sw.first_worked_date != prev.work_start_date
                AND sw.City = '';
+
+		UPDATE sw SET sw.totalNumberOfWorkDays=empd.totalNumberOfWorkDays
+		FROM #tmp_sick_time_accrual_caps_weekly_data sw
+		JOIN #empdays empd ON sw.Client_Id=empd.Client_Id
+		AND sw.Eor_Employee_Id=empd.Eor_Employee_Id AND sw.Work_State=empd.work_state AND sw.City=empd.city
+		WHERE  empd.city='' AND sw.Work_State='CA'
+		AND sw.totalNumberOfWorkDays!=empd.totalNumberOfWorkDays
 
         INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data (   Client_Id ,
                                                                    Eor_Employee_Id ,
