@@ -79,7 +79,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				select : 'onUnionLocalSelect'
 			}
 		}],
-
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40
@@ -170,9 +169,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			hidden : true,
 			renderer : Ext.util.Format.numberRenderer('0.000000'),
 			flex : 1
-		},
-
-		{
+		}, {
 			text : 'Prem Cap Day 6',
 			dataIndex : 'premiumCapForDay6',
 			minWidth : 100,
@@ -206,9 +203,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			minWidth : 100,
 			hidden : true,
 			flex : 1
-		},
-
-		{
+		}, {
 			text : 'Gold Time Paid Gap Interval',
 			dataIndex : 'goldTimePaidGap',
 			minWidth : 200,
@@ -464,7 +459,5 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		header : false,
 		permissionType : 'HgSchedule',
 		reference : 'contractUnionScheduleForm'
-	}
-
-	]
+	}]
 });

@@ -120,6 +120,9 @@ public class Contract implements Serializable {
 	
 	@Column(name = "Is_Display_Employer_Contributions")
 	private Integer isDisplayEmployerContributions;
+	
+	@Column(name = "Is_Hide_Unpaid_Travel")
+	private Integer isHideUnpaidTravel;
 
 	public Integer getContractId() {
 		return contractId;
@@ -352,6 +355,14 @@ public class Contract implements Serializable {
 
 	public void setIsDisplayEmployerContributions(Integer isDisplayEmployerContributions) {
 		this.isDisplayEmployerContributions = isDisplayEmployerContributions;
+	}
+
+	public Integer getIsHideUnpaidTravel() {
+		return isHideUnpaidTravel;
+	}
+
+	public void setIsHideUnpaidTravel(Integer isHideUnpaidTravel) {
+		this.isHideUnpaidTravel = isHideUnpaidTravel;
 	}
 
 }

@@ -242,6 +242,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					crewTimecardDto.setEmployeeId(crewTimecardHeaderDto.getEmployeeId());
 					crewTimecardDto.setFullAddress(crewTimecardHeaderDto.getFullAddress());
 					crewTimecardDto.setCorporationName(crewTimecardHeaderDto.getCorporationName());
+					crewTimecardDto.setIsHideUnpaidTravel(crewTimecardHeaderDto.getIsHideUnpaidTravel());
 					crewTimecardDto.setUnionId(crewTimecardHeaderDto.getUnionId());
 					crewTimecardDto.setContractUnionId(crewTimecardHeaderDto.getContractUnionId());
 					crewTimecardDto.setOccupationId(crewTimecardHeaderDto.getOccupationId());

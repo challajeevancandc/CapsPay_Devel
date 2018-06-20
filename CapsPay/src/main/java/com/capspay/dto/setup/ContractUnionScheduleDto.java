@@ -72,6 +72,7 @@ public class ContractUnionScheduleDto implements Serializable {
 	private String message = "";
 	private String userId;
 	private Integer timeCardTypeId;
+	private Integer isHideUnpaidTravel;
 
 	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
@@ -583,6 +584,14 @@ public class ContractUnionScheduleDto implements Serializable {
 
 	public void setIsShowDailyRate(Integer isShowDailyRate) {
 		this.isShowDailyRate = isShowDailyRate;
+	}
+
+	public Integer getIsHideUnpaidTravel() {
+		return isHideUnpaidTravel;
+	}
+
+	public void setIsHideUnpaidTravel(Integer isHideUnpaidTravel) {
+		this.isHideUnpaidTravel = isHideUnpaidTravel;
 	}
 
 }

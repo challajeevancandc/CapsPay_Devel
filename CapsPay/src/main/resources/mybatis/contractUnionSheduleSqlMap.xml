@@ -62,6 +62,7 @@
 		        t1.is_disallow_hourly_guarantee AS isDisallowPayHourlyGuaranteesOnTimeCard,
 		        t1.is_hide_drive_time AS isHideDriveTime,
 		        t1.is_show_daily_rate AS isShowDailyRate,
+		        t1.is_hide_unpaid_travel AS isHideUnpaidTravel,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_on AS updateDatetime,

@@ -17,7 +17,7 @@ public class UnionComboDto implements Serializable {
 	private Integer isNonUnion;
 	private Integer isAllowOtPremium;
 	private Integer isHideDriveTime;
-
+	private Integer isHideUnpaidTravel;
 	
 	public Integer getUnionLocalId() {
 		return unionLocalId;
@@ -98,7 +98,13 @@ public class UnionComboDto implements Serializable {
 	public void setIsHideDriveTime(Integer isHideDriveTime) {
 		this.isHideDriveTime = isHideDriveTime;
 	}
-	
-	
+
+	public Integer getIsHideUnpaidTravel() {
+		return isHideUnpaidTravel;
+	}
+
+	public void setIsHideUnpaidTravel(Integer isHideUnpaidTravel) {
+		this.isHideUnpaidTravel = isHideUnpaidTravel;
+	}	
 
 }

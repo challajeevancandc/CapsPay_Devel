@@ -129,6 +129,7 @@
 		        so.Description AS description ,
 		        so.Description AS jobTitle,
 		        s.Is_Hide_Drive_Time AS isHideDriveTime,
+		        s.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
 		        s.Is_Exempt_Ind AS isExemptIndicator
 		FROM    CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK) 
 		        INNER JOIN CapsPay.Hg_Schedule s  WITH (NOLOCK) ON so.Schedule_Id = s.Schedule_Id AND s.Is_Deleted = 0
