@@ -110,6 +110,7 @@ AS
                           COALESCE(sched.is_stay_on_day7_until_break, 0) AS isStayOnDay7UntilBreak,
                           COALESCE(sched.is_one_idle_breaks_wk, 0) AS isOneIdleBreaksWeek,
                           COALESCE(sched.is_hide_drive_time, 0) AS isHideDriveTime,
+						  IIF(cont.is_hide_unpaid_travel = 1 OR sched.is_hide_unpaid_travel = 1, 1, 0) AS isHideUnpaidTravel,
                           COALESCE(sched_occ.is_calc_prod_fee, 0) AS isCalcProdFee,
                           CASE
                             WHEN (COALESCE(tch_tc_type.timecard_type, '') != 'HRC') THEN
