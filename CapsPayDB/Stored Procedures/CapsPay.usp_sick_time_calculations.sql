@@ -565,9 +565,7 @@ AS
                        AND (((aggr.totalworkedhours + aggr.prevhours < rle.employee_min_work_hours) -- min work hours
                               OR (aggr.employeeworkdays < rle.employee_min_work_days) -- min work Days
                               OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < rle.wait_period_days)--Wait period
-                            )
-                             OR ((rle.is_carry_on_rehire = 1)
-                                 AND rgp.dg > rle.rehired_days)) THEN -- Rehire days
+                            )) THEN -- Rehire days
                     0
                   ELSE
                     1
@@ -629,9 +627,6 @@ AS
                                                                                                           AND maxreachedemp.rule_id = aggr.rule_id;
 CREATE INDEX IX_#tmp_final_data_employeeaccrualid ON #tmp_final_data(employeeaccrualid)
 CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
-
-
-
       -- Update Existing Processed Data
 	UPDATE procData
 	SET    Total_Worked_Hours = IIF(calcData.isRehire = 1 ,
@@ -816,8 +811,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                 END ,*/
                 0 AS partialHours,
                 sickRule.rule_id,
-                @V_Week_number,
-				
+                @V_Week_number,				
                 1
       FROM      #tmp_final_data sickRule
       LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sickRule.rule_id
