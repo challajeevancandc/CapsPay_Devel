@@ -28,7 +28,8 @@ CREATE TABLE [CapsPay].[Hg_Contract]
 [Is_Sick_Time_Accrual] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Si__5EC3D7A7] DEFAULT ((1)),
 [Is_Active] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Ac__716C97C7] DEFAULT ((1)),
 [Is_Apply_Producers_Week] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Ap__5372208C] DEFAULT ((0)),
-[Is_Display_Employer_Contributions] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Di__150AD9BF] DEFAULT ((0))
+[Is_Display_Employer_Contributions] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Di__150AD9BF] DEFAULT ((0)),
+[Is_Hide_Unpaid_Travel] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Hi__7C9431B0] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Contract] ADD CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED  ([Contract_Id]) ON [PRIMARY]

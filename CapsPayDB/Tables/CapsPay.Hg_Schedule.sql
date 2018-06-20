@@ -60,7 +60,8 @@ CREATE TABLE [CapsPay].[Hg_Schedule]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Timecard_Type_Id] [tinyint] NULL,
-[is_show_daily_rate] [bit] NOT NULL CONSTRAINT [DF__Hg_Schedu__is_sh__360BDAD7] DEFAULT ((0))
+[is_show_daily_rate] [bit] NOT NULL CONSTRAINT [DF__Hg_Schedu__is_sh__360BDAD7] DEFAULT ((0)),
+[Is_Hide_Unpaid_Travel] [bit] NOT NULL CONSTRAINT [DF__Hg_Schedu__Is_Hi__7D8855E9] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Schedule] ADD CONSTRAINT [PK_Hg_Schedule] PRIMARY KEY CLUSTERED  ([Schedule_Id]) ON [PRIMARY]
