@@ -2753,6 +2753,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			if (timecardHeaderRecord.get('isHideUnpaidTravel') == 1) {
 				me.lookupReference('unpaidTravelButton').hide();
+				me.lookupReference('unPaidTravelHoursFromColumn').setHidden(true);
+				me.lookupReference('unPaidTravelHoursToColumn').setHidden(true);
 			} else {
 				me.lookupReference('unpaidTravelButton').show();
 			}
@@ -3824,6 +3826,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 				if (record.get('isHideUnpaidTravel') == 1) {
 					me.lookupReference('unpaidTravelButton').hide();
+					me.lookupReference('unPaidTravelHoursFromColumn').setHidden(true);
+					me.lookupReference('unPaidTravelHoursToColumn').setHidden(true);
 				} else {
 					me.lookupReference('unpaidTravelButton').show();
 				}
@@ -3994,6 +3998,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (unionLocal) {
 			if (unionLocal.get('isHideUnpaidTravel') == 1 || record.get('isHideUnpaidTravel') == 1) {
 				me.lookupReference('unpaidTravelButton').hide();
+				me.lookupReference('unPaidTravelHoursFromColumn').setHidden(true);
+				me.lookupReference('unPaidTravelHoursToColumn').setHidden(true);
 			} else {
 				me.lookupReference('unpaidTravelButton').show();
 			}
