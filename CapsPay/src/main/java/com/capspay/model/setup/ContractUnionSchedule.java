@@ -189,6 +189,9 @@ public class ContractUnionSchedule implements Serializable {
 	
 	@Column(name = "Is_Show_Daily_Rate")
 	private Integer isShowDailyRate;
+	
+	@Column(name = "Is_Hide_Unpaid_Travel")
+	private Integer isHideUnpaidTravel;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -693,6 +696,14 @@ public class ContractUnionSchedule implements Serializable {
 
 	public void setIsShowDailyRate(Integer isShowDailyRate) {
 		this.isShowDailyRate = isShowDailyRate;
+	}
+
+	public Integer getIsHideUnpaidTravel() {
+		return isHideUnpaidTravel;
+	}
+
+	public void setIsHideUnpaidTravel(Integer isHideUnpaidTravel) {
+		this.isHideUnpaidTravel = isHideUnpaidTravel;
 	}
 
 }

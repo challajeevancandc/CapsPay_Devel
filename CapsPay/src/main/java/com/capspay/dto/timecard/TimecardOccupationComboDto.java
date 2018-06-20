@@ -17,6 +17,8 @@ public class TimecardOccupationComboDto implements Serializable {
 	
 	private Integer isHideDriveTime;
 	
+	private Integer isHideUnpaidTravel;
+	
 	private Integer occupationId;
 	
 	private Long projectEmployeeId;
@@ -78,6 +80,14 @@ public class TimecardOccupationComboDto implements Serializable {
 
 	public void setIsHideDriveTime(Integer isHideDriveTime) {
 		this.isHideDriveTime = isHideDriveTime;
+	}
+
+	public Integer getIsHideUnpaidTravel() {
+		return isHideUnpaidTravel;
+	}
+
+	public void setIsHideUnpaidTravel(Integer isHideUnpaidTravel) {
+		this.isHideUnpaidTravel = isHideUnpaidTravel;
 	}
 
 	public Integer getOccupationId() {

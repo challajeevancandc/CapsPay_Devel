@@ -199,8 +199,8 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
-	}
-
-	]
-
+	}, {
+		name : 'isHideUnpaidTravel',
+		type : 'int'
+	}]
 });

@@ -221,6 +221,9 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			}, {
 				fieldLabel : 'Display Employer Contributions',
 				name : 'isDisplayEmployerContributions'
+			}, {
+				fieldLabel : 'Hide Unpaid Travel on Timecard',
+				name : 'isHideUnpaidTravel'
 			}]
 		}]
 	}, {

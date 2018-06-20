@@ -2750,7 +2750,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.populateHeaderDetails(crewTimecardData, timecardHeaderRecord);
 			// setting tracking key fields for non commercial and venue card
 			me.setTrackingKeysFields(timecardHeaderRecord);
-
+			
+			if (timecardHeaderRecord.get('isHideUnpaidTravel') == 1) {
+				me.lookupReference('unpaidTravelButton').hide();
+			} else {
+				me.lookupReference('unpaidTravelButton').show();
+			}
 			/*
 			 * if (timecardHeaderRecord.get('clientType') != "COMMERCIAL" || timecardHeaderRecord.get('clientType') != "VENUE") { if (timecardHeaderRecord.get('tk1Allow') == 1 ) { me.lookupReference('tk1Name').setFieldLabel(timecardHeaderRecord.get('tk1Name'));
 			 * me.lookupReference('tk1Name').setValue(timecardHeaderRecord.get('tk1Value')); me.lookupReference('tk1Name').show(); } else { me.lookupReference('tk1Name').hide(); } if (timecardHeaderRecord.get('tk2Allow') == 1 ) {
@@ -3817,7 +3822,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.lookupReference('scaleOTRateField').setValue();
 					me.lookupReference('scaleOTRateField').hide();
 				}
-
+				if (record.get('isHideUnpaidTravel') == 1) {
+					me.lookupReference('unpaidTravelButton').hide();
+				} else {
+					me.lookupReference('unpaidTravelButton').show();
+				}
 			}
 
 			me.checkAndSetRateUnits();
@@ -3979,6 +3988,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				 */
 			} else {
 				me.lookupReference('hideDriveTimeButton').show();
+			}
+		}
+		var unionLocal = me.lookupReference('unionLocalCombo').getSelectedRecord();
+		if (unionLocal) {
+			if (unionLocal.get('isHideUnpaidTravel') == 1 || record.get('isHideUnpaidTravel') == 1) {
+				me.lookupReference('unpaidTravelButton').hide();
+			} else {
+				me.lookupReference('unpaidTravelButton').show();
 			}
 		}
 	},

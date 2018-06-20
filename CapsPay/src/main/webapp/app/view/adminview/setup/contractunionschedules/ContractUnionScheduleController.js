@@ -80,7 +80,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			me.lookupReference('cbPayLD').disable();
 			me.lookupReference('cbPayLD').setValue("");
 		}
-
 	},
 	// Based on combo slection some checkbox is enable and disabled
 	onTimeCardTypeComboSelect : function(cmb, record, eOpts) {
@@ -153,7 +152,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				'contractUnionId' : contractUnionCmb.getValue()
 			});
 			contractUnionScheduleStore.load();
-
 			// Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 			if (saveBtn) {

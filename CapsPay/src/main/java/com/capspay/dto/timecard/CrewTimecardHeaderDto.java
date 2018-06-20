@@ -327,6 +327,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private int isContractUnionHoliday = 0;
 
 	private int isHideDriveTime = 0;
+	
+	private int isHideUnpaidTravel = 0;
 
 	private int isCalcProdFee = 0;
 
@@ -1673,6 +1675,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsHideDriveTime(int isHideDriveTime) {
 		this.isHideDriveTime = isHideDriveTime;
+	}
+
+	public int getIsHideUnpaidTravel() {
+		return isHideUnpaidTravel;
+	}
+
+	public void setIsHideUnpaidTravel(int isHideUnpaidTravel) {
+		this.isHideUnpaidTravel = isHideUnpaidTravel;
 	}
 
 	public int getIsCalcProdFee() {

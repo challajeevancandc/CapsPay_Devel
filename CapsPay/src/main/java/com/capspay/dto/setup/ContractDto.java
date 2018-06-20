@@ -50,6 +50,7 @@ public class ContractDto implements Serializable {
 	private Integer isActive;
 	private Integer isApplyProducersWeek;
 	private Integer isDisplayEmployerContributions;
+	private Integer isHideUnpaidTravel;
 
 	public Integer getContractId() {
 		return contractId;
@@ -321,6 +322,14 @@ public class ContractDto implements Serializable {
 
 	public void setIsDisplayEmployerContributions(Integer isDisplayEmployerContributions) {
 		this.isDisplayEmployerContributions = isDisplayEmployerContributions;
+	}
+
+	public Integer getIsHideUnpaidTravel() {
+		return isHideUnpaidTravel;
+	}
+
+	public void setIsHideUnpaidTravel(Integer isHideUnpaidTravel) {
+		this.isHideUnpaidTravel = isHideUnpaidTravel;
 	}
 
 }
