@@ -201,6 +201,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			if (coordinatorsEmails.size() > 0) {
+				coordinatorsEmails.add("TaxIncentive@capspayroll.com");
 				ccmails = StringUtils.join(coordinatorsEmails, ',');
 				emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
 			}
