@@ -623,8 +623,8 @@ END
                                                                                     AND tcg.is_deleted = 0
                                             JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = tch.invoice_group_id
                                                                               AND ps.is_deleted = 0
-                                            WHERE  YEAR(tcg.work_start_date) = YEAR(ISNULL(@P_Start_Date, ps.pay_date)) - 1
-                                                   AND YEAR(ISNULL(@P_Start_Date, ps.pay_date)) - 1 >= 2014) THEN
+                                            WHERE  YEAR(tcg.work_start_date) < YEAR(ISNULL(@P_Start_Date, ps.pay_date)) 
+                                                   AND YEAR(ISNULL(@P_Start_Date, ps.pay_date)) >= 2014) THEN
                                  1
                                ELSE
                                  0
@@ -636,27 +636,33 @@ END
                                                                                    AND tcg.is_deleted = 0
                                            JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = tch.invoice_group_id
                                                                              AND ps.is_deleted = 0
-                                           WHERE  YEAR(tcg.work_start_date) = YEAR(ISNULL(@P_Start_Date, ps.pay_date))) THEN
+                                           WHERE  YEAR(tcg.work_start_date) = YEAR(ISNULL(@P_Start_Date, ps.pay_date))
+										   AND YEAR(ISNULL(@P_Start_Date, ps.pay_date)) >= 2014
+										   ) THEN
                                 1
                               ELSE
                                 0
                             END;
 
-          SELECT MIN(ps.pay_date) AS minpaiddate,
-                 MAX(ps.pay_date) AS maxpaiddate
+          SELECT MIN(tcg.Work_Start_Date) AS minworkeddate,
+                 MAX(tcg.Work_End_Date) AS maxworkeddate
           INTO   #tmp_igpaydates
-          FROM   #tmp_paysheet tch
-          JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = tch.invoice_group_id
-                                            AND ps.is_deleted = 0;
+          FROM   #tmp_tch_id tc
+		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tc.timecard_header_id AND tch.Is_Deleted=0
+          JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
 
-          DECLARE @minpaiddate DATE;
-          DECLARE @maxpaiddate DATE;
 
-          SELECT @minpaiddate = minpaiddate,
-                 @maxpaiddate = maxpaiddate
+          DECLARE @minworkeddate DATE;
+          DECLARE @maxworkeddate DATE;
+
+          SELECT @minworkeddate = minworkeddate,
+                 @maxworkeddate = maxworkeddate
           FROM   #tmp_igpaydates;
 
           DECLARE @i INT = 1;
+		  DECLARE @prevyearscount INT=DATEDIFF(YEAR,@minworkeddate,@maxworkeddate)
+		  DECLARE @p INT=1;
+		  
 
           CREATE TABLE #tmpyear
             (
@@ -665,8 +671,56 @@ END
                iteration INT,
                prev_data BIT
             );
+			
+			
+			
+		IF (@V_Prev_Data = 1 AND @prevyearscount>1)
+		BEGIN
+			WHILE(@p<@prevyearscount+1)
+				BEGIN				
+                      INSERT #tmpyear
+                      SELECT YEAR(DATEADD(YEAR,1,@minworkeddate)),
+                             YEAR(@minworkeddate),
+                             1,
+                             1;
+							 
+                      -- Load weekly data
+                      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
+                        @P_Invoice_Group_Ids,
+                        @P_Rerun_Start_Date,
+                        @P_Rerun_End_Date;
 
-          IF (@V_Prev_Data = 1)
+                      EXECUTE [CapsPay].[usp_sick_time_calculations]
+                        @P_Invoice_Group_Ids,
+                        @P_Rerun_Start_Date,
+                        @P_Rerun_End_Date;
+						
+
+                      TRUNCATE TABLE #tmpyear;
+					  SET @p=@p+1;
+					  SET @minworkeddate=DATEADD(YEAR,1,@minworkeddate);
+					
+				END
+				TRUNCATE TABLE #tmpyear;
+                INSERT #tmpyear
+                SELECT YEAR(ISNULL(@P_Start_Date, @maxworkeddate)),
+                       YEAR(ISNULL(@P_Start_Date, @minworkeddate)) - 1,
+                       2,
+                       1; --sending iteration as 2 by default as the data is of current year
+					   
+                      -- Load weekly data
+                      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
+                        @P_Invoice_Group_Ids,
+                        @P_Rerun_Start_Date,
+                        @P_Rerun_End_Date;
+
+                      EXECUTE [CapsPay].[usp_sick_time_calculations]
+                        @P_Invoice_Group_Ids,
+                        @P_Rerun_Start_Date,
+                        @P_Rerun_End_Date;	
+								
+		END
+          ELSE IF (@V_Prev_Data = 1)
             BEGIN
                 WHILE (@i <= CASE
                                WHEN @V_Prev_Data = 1
@@ -677,8 +731,8 @@ END
                              END)
                   BEGIN
                       INSERT #tmpyear
-                      SELECT YEAR(ISNULL(@P_Start_Date, @maxpaiddate)),
-                             YEAR(ISNULL(@P_Start_Date, @minpaiddate)) - 1,
+                      SELECT YEAR(ISNULL(@P_Start_Date, @maxworkeddate)),
+                             YEAR(ISNULL(@P_Start_Date, @minworkeddate)) - 1,
                              @i,
                              1;
 
@@ -701,8 +755,8 @@ END
           ELSE
             BEGIN
                 INSERT #tmpyear
-                SELECT YEAR(ISNULL(@P_Start_Date, @maxpaiddate)),
-                       YEAR(ISNULL(@P_Start_Date, @minpaiddate)) - 1,
+                SELECT YEAR(ISNULL(@P_Start_Date, @maxworkeddate)),
+                       YEAR(ISNULL(@P_Start_Date, @minworkeddate)) - 1,
                        2,
                        0; --sending iteration as 2 by default as the data is of current year
 
