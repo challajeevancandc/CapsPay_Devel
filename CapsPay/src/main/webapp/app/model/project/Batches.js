@@ -158,6 +158,9 @@ Ext.define('CapsPay.model.project.Batches', {
 		name : 'updateUser',
 		type : 'int'
 	}, {
+		name : 'createdUser',
+		type : 'int'
+	},{
 		name : 'createDatetime',
 		type : 'date'
 	}, {
@@ -168,6 +171,10 @@ Ext.define('CapsPay.model.project.Batches', {
 		}
 	}, {
 		name : 'userId',
+		type : 'string'
+	},
+	{
+		name : 'createdBy',
 		type : 'string'
 	},
 

@@ -982,6 +982,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh, isNew) {
 		// add login user id
+		formValues.createdUser = Helper.getLoginUserId();
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
 		// Ext.Ajax.setTimeout(360000);

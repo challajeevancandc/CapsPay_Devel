@@ -111,6 +111,7 @@ AS
                       isnull(Ofc.office_abrev, '') AS Officeabbreviation,
                       isnull(Pb.check_pay_period_override, '') AS Checkpayperiodoverride,
                       Usr.[user_id] AS Userid,
+					  cusr.[user_id] AS createdUser,
                       Pb.updated_on AS Updatedatetime,
                       Pb.is_etc_batch AS Isetcbatch,
                       Pb.is_reviewed AS Isreviewed,
@@ -124,7 +125,8 @@ AS
                                                  AND Proj.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = Pb.client_prod_job_num_id
                                                              AND Cpjn.is_deleted = 0
-      INNER JOIN      Capspay.Sys_Security_User usr ON Usr.security_user_id = Pb.updated_by
+      left JOIN      Capspay.Sys_Security_User usr ON Usr.security_user_id = Pb.updated_by
+	  left JOIN   Capspay.Sys_Security_User cusr ON cusr.security_user_id =Pb.created_by
       LEFT OUTER JOIN Batch_tc_count tc ON Tc.batch_id = Pb.batch_id
       LEFT OUTER JOIN Batch_notes_count nt ON Nt.batchid = Pb.batch_id
       LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
