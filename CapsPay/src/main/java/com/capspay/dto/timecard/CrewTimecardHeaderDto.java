@@ -417,6 +417,10 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private int textUpdateCount = 0;
 
 	private String userId;
+	
+	private String createdId;
+	
+	private String createdOn;
 
 	private String updateDatetime;
 
@@ -2163,6 +2167,22 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsEtcTimecard(int isEtcTimecard) {
 		this.isEtcTimecard = isEtcTimecard;
+	}
+
+	public String getCreatedId() {
+		return createdId;
+	}
+
+	public void setCreatedId(String createdId) {
+		this.createdId = createdId;
+	}
+
+	public String getCreatedOn() {
+		return createdOn;
+	}
+
+	public void setCreatedOn(String createdOn) {
+		this.createdOn = createdOn;
 	}
 	
 }

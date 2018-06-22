@@ -96,6 +96,8 @@ public class TimecardHeaderDto implements Serializable {
 	List<HourTimecardGrossDto> hourTimecardGrossList;
 	
 	private Long timecardHeaderOverridenFromId;
+	private String createdId;
+	private String createdOn;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -752,6 +754,22 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setTimecardHeaderOverridenFromId(Long timecardHeaderOverridenFromId) {
 		this.timecardHeaderOverridenFromId = timecardHeaderOverridenFromId;
+	}
+
+	public String getCreatedId() {
+		return createdId;
+	}
+
+	public void setCreatedId(String createdId) {
+		this.createdId = createdId;
+	}
+
+	public String getCreatedOn() {
+		return createdOn;
+	}
+
+	public void setCreatedOn(String createdOn) {
+		this.createdOn = createdOn;
 	}
 
 }

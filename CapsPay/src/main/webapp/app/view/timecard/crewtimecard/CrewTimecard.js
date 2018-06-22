@@ -101,6 +101,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 		xtype : 'displayfield',
 		style : 'font-weight : bold;',
 		// text : 'Last Computed By: kshahu On: Tue Dec 15 16:24:51 GMT+530 2015',
+		reference : 'createdByInfoLbl'
+	}, {
+		xtype : 'tbseparator',
+		reference : 'createdTabSeperator',
+		hidden : true
+	}, {
+		xtype : 'displayfield',
+		style : 'font-weight : bold;',
+		// text : 'Last Computed By: kshahu On: Tue Dec 15 16:24:51 GMT+530 2015',
 		reference : 'computedByInfoLbl'
 	}],
 

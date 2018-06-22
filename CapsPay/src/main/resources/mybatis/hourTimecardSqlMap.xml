@@ -399,6 +399,8 @@
 		        tch.updated_on AS updateDatetime,
 		        tch.update_count AS updateCount,
 		        tch.updated_by AS updateUser,
+				tch.created_on AS createdOn,
+				cusr.user_id AS createdId,
 		        CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
 		               COALESCE(addr.addr_line_2, ''), ' ', COALESCE(addr.city, ''),
 		               ' ', COALESCE(addr.state, ''), ' ', COALESCE(addr.zip, '')) fullAddress,
@@ -449,6 +451,7 @@
 		                                                              )
 		        LEFT OUTER JOIN CapsPay.aa_employee_type emp_type WITH (NOLOCK) ON emp_type.employee_type_id = emp.employee_type_id
 		        LEFT OUTER JOIN CapsPay.sys_security_user sys WITH (NOLOCK) ON sys.security_user_id = tch.updated_by
+		        LEFT OUTER JOIN CapsPay.sys_security_user cusr WITH (NOLOCK) ON cusr.security_user_id = tch.created_by
 		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH (NOLOCK) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
 		        LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
 		                                                              AND tcha.is_deleted = 0

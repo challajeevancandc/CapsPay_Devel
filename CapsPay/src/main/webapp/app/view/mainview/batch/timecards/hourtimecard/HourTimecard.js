@@ -90,6 +90,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 		xtype : 'displayfield',
 		style : 'font-weight : bold;',
 		labelStyle : 'font-weight : bold;',
+		reference : 'createdByInfoLbl'
+	}, {
+		xtype : 'tbseparator',
+		reference : 'createdTabSeperator',
+		hidden : true
+	}, {
+		xtype : 'displayfield',
+		style : 'font-weight : bold;',
+		labelStyle : 'font-weight : bold;',
 		reference : 'computedByInfoLbl'
 	}],
 
