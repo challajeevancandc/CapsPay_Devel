@@ -2736,11 +2736,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 				me.lookupReference('projectInfoLbl').setValue("Project: " + headerProjectCombo.getRawValue() + "  Batch: " + timecardHeaderRecord.get('batchId'));
 				var userId=timecardHeaderRecord.get('userId');
+				var createdId=timecardHeaderRecord.get('createdId');
+				var createdOn=timecardHeaderRecord.get('createdOn');
 				var computedByInfoLbl=me.lookupReference('computedByInfoLbl');
+				var createdByInfoLbl=me.lookupReference('createdByInfoLbl');
 				if (userId == null) {
 					computedByInfoLbl.setValue("");
 				} else {
 					computedByInfoLbl.setValue("Last Computed By: " + userId + " On  : " + timecardHeaderRecord.get('updateDatetime'));
+				}
+				if (createdId == null || createdOn == null) {
+					createdByInfoLbl.setValue("");
+					me.lookupReference('createdTabSeperator').hide();
+				} else {
+					createdByInfoLbl.setValue("Created By: " + createdId + " On  : " + createdOn);
+					me.lookupReference('createdTabSeperator').show();
 				}
 			}
 
@@ -3432,6 +3442,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('estimatedGrossField').setValue('0.00');
 				me.lookupReference('employeeGrossField').setValue('0.00');
 				me.lookupReference('computedByInfoLbl').setValue('');
+				me.lookupReference('createdByInfoLbl').setValue('');
+				me.lookupReference('createdTabSeperator').hide();
 			}
 		}
 	},
@@ -5988,7 +6000,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('notesField').setValue('');
 			me.lookupReference('estimatedGrossField').setValue('0.00');
 			me.lookupReference('employeeGrossField').setValue('0.00');
-			me.lookupReference('computedByInfoLbl').setValue('');		
+			me.lookupReference('computedByInfoLbl').setValue('');
+			me.lookupReference('createdByInfoLbl').setValue('');
+			me.lookupReference('createdTabSeperator').hide();
 		}
 		
 	},

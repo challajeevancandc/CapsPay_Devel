@@ -228,6 +228,7 @@ AS
                           COALESCE(Tch.updated_on, 0) AS updateDatetime,
                           COALESCE(Tch.updated_by, 0) AS updateUser,
                           COALESCE(Tch.created_by, 0) AS createdBy,
+						  COALESCE(Tch.Created_On, '') AS createdOn,
                           COALESCE(tch_txt.comment, '') AS notes,
                           COALESCE(tch_txt.update_count, -1) AS textUpdateCount,
                           CASE
@@ -242,6 +243,7 @@ AS
                           tch.is_sick_time_accrual AS isSickTimeAccrual,
                           proj.is_sick_time_accrual AS isSickTimeAccrualForProject,
                           sysUsr.[user_id] AS userId,
+						  cUsr.[user_id] AS createdId,
                           isnull(proj_emp.is_allow_pay_below_scale, proj.is_allow_pay_below_scale) AS Is_Allow_Pay_Below_Scale,
                           un.union_local_id AS unionLocalId,
                           un.description AS unionLocal,
@@ -328,6 +330,7 @@ AS
                                                                                       AND emp_addr.is_latest = 1
                                                                                       AND emp_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User sysUsr ON tch.updated_by = sysUsr.security_user_id
+		  LEFT OUTER JOIN CapsPay.Sys_Security_User cUsr ON cUsr.Security_User_Id = tch.Created_By
           WHERE           tch.is_deleted = 0
                           AND (@P_Batch_Id = 0 OR tch.batch_id = @P_Batch_Id)
                           AND (@P_Tch_Id = 0 OR tch.timecard_header_id = @P_Tch_Id)

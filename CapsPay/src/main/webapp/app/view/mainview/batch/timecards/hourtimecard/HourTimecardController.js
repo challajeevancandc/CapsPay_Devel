@@ -1498,6 +1498,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		delete hourTimecardDto['id'];
 		hourTimecardDto.isEnableFringes = me.isEnableFringes == true ? 0 : 1;
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
+		delete hourTimecardDto.createdOn;
+		delete hourTimecardDto.createdId;
 		// reseting the modified records on save
 		me.modifiedRecords = [];
 		me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
@@ -2089,6 +2091,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		} else {
 			projectInfo = "Last Computed" + (Helper.getLoginData().userId == null ? "" : " By: " + hourcardHeader.userId) + "  On: " + new Date(hourcardHeader.updateDatetime); // Ext.util.Format.date(new Date(hourcardHeader.updateDatetime), Helper.getDefaultDateTimeFormat());
 			me.lookupReference('computedByInfoLbl').setValue(projectInfo);
+		}
+		if (hourcardHeader.createdId == null || hourcardHeader.createdOn == null) {
+			me.lookupReference('createdByInfoLbl').setValue("");
+			me.lookupReference('createdTabSeperator').hide();
+		} else {
+			me.lookupReference('createdByInfoLbl').setValue("Created By: " + hourcardHeader.createdId + " On  : " + hourcardHeader.createdOn);
+			me.lookupReference('createdTabSeperator').show();
 		}
 	},
 
