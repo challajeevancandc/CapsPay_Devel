@@ -525,7 +525,7 @@ AS
                                                 IIF(aggr.prevyearsicktimeavailable < 0, ISNULL(
                                                 maxreachedemp.max_accrual_per_year,
                                                 rle.max_accrual_per_year),
-                                                ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) - (aggr.prevyearsicktimeavailable
+                                                ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) - (ISNULL(aggr.prevyearsicktimeavailable,0)
                                                 +
                                                 ISNULL(sprocess.total_sick_time_availble, 0))), 0)
                                               ELSE
@@ -562,8 +562,8 @@ AS
                   WHEN (rle.employee_min_work_hours > 0
                          OR rle.employee_min_work_days > 0
                          OR rle.wait_period_days > 0)
-                       AND (((aggr.totalworkedhours + aggr.prevhours < rle.employee_min_work_hours) -- min work hours
-                              OR (aggr.employeeworkdays < rle.employee_min_work_days) -- min work Days
+                       AND (((ISNULL(aggr.totalworkedhours,0) + ISNULL(aggr.prevhours,0) < rle.employee_min_work_hours) -- min work hours
+                              OR (ISNULL(aggr.employeeworkdays,0) < rle.employee_min_work_days) -- min work Days
                               OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < rle.wait_period_days)--Wait period
                             )) THEN -- Rehire days
                     0
