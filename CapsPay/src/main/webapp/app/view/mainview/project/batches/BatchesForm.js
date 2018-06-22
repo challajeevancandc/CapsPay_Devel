@@ -990,5 +990,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		}]
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		items : [{
+			xtype : 'displayfield',
+			fieldLabel : 'Created By',
+			labelWidth : 120
+		}, {
+			xtype : 'displayfield',
+			name : 'createdBy'
+		}]
 	}]
 });
