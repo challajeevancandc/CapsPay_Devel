@@ -4249,24 +4249,6 @@ AS
              AND void_watermark_text LIKE 'VOID%'
              AND void_status = 0
 
-      UPDATE T
-      SET    void_watermark_text = ot.void_watermark_text,
-             print_check_date = ot.print_check_date,
-             print_check_amount = ot.print_check_amount,
-             check_amount_words = ot.check_amount_words,
-             micr_line = ot.micr_line
-      FROM   #tworking t
-             JOIN #tworkingorig ot ON ot.pay_sheet_id = t.pay_sheet_id
-                                      AND ot.payment_type = t.payment_type
-                                      AND ot.check_page = t.check_page
-                                      AND ot.void_status = t.void_status
-             JOIN #validatevoidstatus vs ON vs.pay_sheet_id = t.pay_sheet_id
-                                            AND vs.check_page = t.check_page
-      WHERE  ISNULL(vs.pagnumbypaymenttype, 0) = 1
-             AND ISNULL(T.check_page, 0) <> 1
-             AND T.split_payments_flag = 1
-             AND ISNULL(@P_Print_Check, 0) = 1
-
       -- update tCurFedTaxable
       UPDATE #tworking
       SET    current_federal_taxable_wages = (CASE
@@ -4716,6 +4698,24 @@ AS
       WHERE  a.cp < a.cpt
              AND (@P_Is_Bmp = 1
                    OR @P_Is_Features_Checks = 1);
+
+	  UPDATE T
+      SET    void_watermark_text = ot.void_watermark_text,
+             print_check_date = ot.print_check_date,
+             print_check_amount = ot.print_check_amount,
+             check_amount_words = ot.check_amount_words,
+             micr_line = ot.micr_line
+      FROM   #tworking t
+             JOIN #tworkingorig ot ON ot.pay_sheet_id = t.pay_sheet_id
+                                      AND ot.payment_type = t.payment_type
+                                      AND ot.check_page = t.check_page
+                                      AND ot.void_status = t.void_status
+             JOIN #validatevoidstatus vs ON vs.pay_sheet_id = t.pay_sheet_id
+                                            AND vs.check_page = t.check_page
+      WHERE  ISNULL(vs.pagnumbypaymenttype, 0) = 1
+             AND ISNULL(T.check_page, 0) <> 1
+             AND T.split_payments_flag = 1
+             AND ISNULL(@P_Print_Check, 0) = 1
 
       UPDATE #tworking
       SET    is_lastpage = 1
