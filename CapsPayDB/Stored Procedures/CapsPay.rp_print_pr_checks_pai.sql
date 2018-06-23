@@ -4080,6 +4080,7 @@ AS
              AND void_watermark_text LIKE 'VOID%'
              AND void_status = 0
 
+
       -- update tCurFedTaxable
       UPDATE #tworking
       SET    current_federal_taxable_wages = (CASE
@@ -4499,7 +4500,9 @@ AS
                    WHERE  ISNULL(t.dont_print, 0) = 0
                    GROUP  BY
                     t.pay_sheet_id) AS maxpage ON maxpage.pay_sheet_id = tmp.pay_sheet_id
-	  UPDATE T
+      WHERE  Tmp.check_pages_total < maxpage.check_page;
+
+	        UPDATE T
       SET    void_watermark_text = ot.void_watermark_text,
              print_check_date = ot.print_check_date,
              print_check_amount = ot.print_check_amount,
@@ -4516,7 +4519,6 @@ AS
              AND ISNULL(T.check_page, 0) <> 1
              AND T.split_payments_flag = 1
              AND ISNULL(@P_Print_Check, 0) = 1
-      WHERE  Tmp.check_pages_total < maxpage.check_page;
       UPDATE #tworking
       SET    is_lastpage = 1
       FROM   #tworking
