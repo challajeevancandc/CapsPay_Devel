@@ -574,7 +574,7 @@ AS
 
         UPDATE rg
         SET    rg.first_start_date = zf.work_start_date ,
-               rg.dg = DATEDIFF(DAY, rg.last_worked_date, zf.work_start_date)
+               rg.dg = ISNULL(DATEDIFF(DAY, rg.last_worked_date, zf.work_start_date),1)
         FROM   #tmp_for_rehiregapcheck rg
                JOIN #zz_hourly_cards_list_final zf ON zf.Client_Id = rg.client_id
                                                       AND zf.Eor_Employee_Id = rg.Eor_Employee_Id
@@ -605,7 +605,7 @@ AS
 
         UPDATE org
         SET    org.last_worked_date = a.Last_Worked_Date ,
-               org.dg = DATEDIFF(DAY, a.Last_Worked_Date, org.first_start_date)
+               org.dg = ISNULL(DATEDIFF(DAY, a.Last_Worked_Date, org.first_start_date),1)
         FROM   #tmp_for_rehiregapcheck org
                JOIN (   SELECT   sw.Client_Id ,
                                  sw.Eor_Employee_Id ,

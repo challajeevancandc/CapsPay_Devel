@@ -2,8 +2,7 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 
 GO
-  
-CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair]  
+CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair]
     @P_Invoice_Group_Ids VARCHAR(MAX) ,  
     @P_Rerun_Start_Date VARCHAR(100) ,  
     @P_Rerun_End_Date VARCHAR(100)  
@@ -418,7 +417,7 @@ AS
         FROM   #tmp_final_data t  
                INNER JOIN #empmaxrecord e ON t.Eor_Employee_Id = e.Eor_Employee_Id  
         WHERE  t.rownum < e.rownum;  
-  
+		
         IF EXISTS (   SELECT 1  
                       FROM   #tmp_final_data  
                       WHERE  is_delete = 1  
@@ -426,7 +425,8 @@ AS
             BEGIN  
                 UPDATE rg  
                 SET    rg.first_start_date = a.first_worked_date ,  
-                       rg.last_worked_date = a.last_worked_date  
+                       rg.last_worked_date = a.last_worked_date,
+					   rg.dg=ISNULL(DATEDIFF(DAY,a.last_worked_date,a.first_worked_date) ,1)
                 FROM   #tmp_for_rehiregapcheck rg  
                        JOIN (   SELECT DISTINCT fld.Client_Id ,  
                                        fld.Eor_Employee_Id ,  
@@ -535,77 +535,16 @@ AS
                                                                      );  
             END;  
   
-        IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL  
-            DROP TABLE #employee_work_days;  
-  
-   SELECT client_id ,  
-       eor_employee_id ,  
-       Batch_Id ,  
-       Timecard_Header_Id ,  
-       Work_State ,  
-       Work_Start_Date ,  
-       Work_End_Date ,  
-       SUM(CASE WHEN Is_Sick_Time_Processed = 0 THEN  
-       CASE WHEN is_negative_line = 1 THEN  
-       ( DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1 ) * -1  
-         ELSE DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1  
-       END  
-      ELSE 0  
-       END) AS numberOfWorkDays ,  
-       SUM(CASE WHEN is_negative_line = 1 THEN  
-       ( DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1 ) * -1  
-      ELSE DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1  
-       END) AS totalNumberOfWorkDays ,  
-       city  
-   INTO   #employee_work_days  
-   FROM   (   SELECT DISTINCT ig.Client_Id AS client_id ,  
-         sheet.Eor_Employee_Id AS eor_employee_id ,  
-         tch.Batch_Id ,  
-         tch.Timecard_Header_Id ,  
-         tcg.Work_State ,  
-         IIF(pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' ), NULL,tcg.Work_Start_Date) AS Work_Start_Date ,  
-         IIF(pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' ), NULL,tcg.Work_End_Date) AS Work_End_Date ,  
-         ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_line ,  
-         zip.City AS city ,  
-         tch.Is_Sick_Time_Processed  
-        FROM   CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )  
-         INNER JOIN #tmp_paysheet ps ON ps.Eor_Employee_Id = sheet.Eor_Employee_Id  
-         INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id  
-         INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id  
-         --AND tch.Is_Sick_Time_Processed = 0  
-         LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id  
-                       AND tcha.Is_Deleted = 0  
-         --AND tcha.Is_Negative_Adjustment = 1  
-         INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id  
-         INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0  
-         INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)  
-                       AND loc.Is_Deleted = 0  
-         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = tcg.Work_State  
-                     AND sickRule.Is_Deleted = 0  
-         LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.State = loc.State  
-                        AND (   loc.Zip  
-                        BETWEEN zip.zip_from AND zip.zip_to  
-                          OR ISNULL(  
-                           zip.City ,  
-                           ''  
-                          ) = ''  
-                         )  
-        WHERE  sheet.Is_Deleted = 0  
-         AND ig.Is_Deleted = 0  
-         AND tch.Is_Deleted = 0  
-         AND tcg.Is_Deleted = 0  
-         AND ig.Is_Sent_To_Accounting = 1  
-         AND sheet.Pay_Date >= '2014-01-01'  
-         AND tcg.Work_Start_Date >= '2014-01-01'  
-       ) AS a  
-     GROUP BY Client_Id ,  
-        Eor_Employee_Id ,  
-        Batch_Id ,  
-        Timecard_Header_Id ,  
-        Work_Start_Date ,  
-        Work_End_Date ,  
-        Work_State ,  
-        City;  
+		UPDATE ed
+		SET    ed.Prev_Work_End_Date = a.pwe
+		FROM   #employee_work_days ed
+			   JOIN (   SELECT * ,
+							   LAG(Work_End_Date) OVER ( ORDER BY Work_End_Date ) AS pwe
+						FROM   #employee_work_days
+					) AS a ON a.Timecard_Header_Id = ed.Timecard_Header_Id
+							  AND a.Work_Start_Date = ed.Work_Start_Date
+							  AND a.Work_End_Date = ed.Work_End_Date;
+
   
         SET @V_Week_number = ( SELECT DATEPART(  
                                                   wk ,  
@@ -634,216 +573,239 @@ AS
                  wdata.Work_State ,  
                  wdata.City;  
   
-;WITH empdays  
-AS(SELECT   client_id ,  
-                                      eor_employee_id ,  
-                                      CASE WHEN YEAR(Work_Start_Date)=(   SELECT DISTINCT CASE WHEN iteration = 1  
-                                                              AND prev_data = 1 THEN  
-                                                             preyear  
-                                                         ELSE curyear  
-                                                    END  
-                                             FROM   #tmpyear  
-                                         ) THEN numberOfWorkDays ELSE 0 END AS numberOfWorkDays ,  
-           totalNumberOfWorkDays AS totalNumberOfWorkDays ,  
-                                      work_state ,  
-                                      city  
-                             FROM     #employee_work_days)  
-  
-        SELECT DISTINCT t1.Client_Id ,  
-               t1.Eor_Employee_Id ,  
-               t1.Work_State ,  
-               t1.city ,  
-               t1.worked_hours ,  
-               t1.sick_time_applied_hours ,  
-               t1.work_end_date ,  
-               ee.Eor_Hire_Date ,  
-               t1.pay_date ,  
-               t2.number_of_employees ,  
-               COALESCE(t3.numberOfWorkDays, 0) AS numberOfWorkDays ,  
-      COALESCE(t3.totalNumberOfWorkDays, 0) AS totalNumberOfWorkDays ,        
-               ISNULL(prev.work_start_date, t1.work_start_date) AS first_worked_date ,  
-               @V_Week_number AS Processed_Week_Number ,  
-               t1.total_worked_hours  
-        INTO   #tmp_weekly_final_data  
-        FROM   #zz_hourly_cards_list_final t1  
-               INNER JOIN CapsPay.Eo_Eor_Employee ee WITH ( NOLOCK ) ON ee.Eor_Employee_Id = t1.Eor_Employee_Id  
-               INNER JOIN (   SELECT   ig.Client_Id AS client_id ,  
-                                       COUNT(DISTINCT sheet.Eor_Employee_Id) number_of_employees  
-                              FROM     CapsPay.Ps_Pay_Sheet sheet  
-                                       INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id  
-                              WHERE    sheet.Is_Deleted = 0  
-                                       AND ig.Is_Deleted = 0  
-                                       AND sheet.Pay_Date >= '2014-01-01'  
-                              GROUP BY ig.Client_Id  
-                          ) t2 ON t2.client_id = t1.Client_Id  
-               LEFT JOIN #tmp_prev_work_start_date AS prev ON prev.Eor_Employee_Id = t1.Eor_Employee_Id  
-                                                              AND prev.Client_Id = t1.Client_Id  
-                                                              AND prev.Work_State = t1.Work_State  
-                                                              AND prev.City = t1.city  
-               LEFT JOIN (   SELECT   client_id ,  
-                                      eor_employee_id ,  
-                                      SUM(numberOfWorkDays) AS numberOfWorkDays ,  
-           SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays ,  
-                                      work_state ,  
-                                      city  
-                             FROM     empdays  
-                             GROUP BY client_id ,  
-                                      eor_employee_id ,  
-                                      work_state ,  
-                                      city  
-                         ) t3 ON t3.Client_Id = t1.Client_Id  
-                                 AND t3.eor_employee_id = t1.Eor_Employee_Id  
-                                 AND t1.Work_State = t3.Work_State  
-                                 AND ISNULL(t1.city, '') = ISNULL(t3.city, '')  
-        WHERE  ee.Is_Deleted = 0;  
+		SELECT   client_id ,
+				 eor_employee_id ,
+				 work_state ,
+				 city ,
+				 SUM(a.numberOfWorkDays) AS numberOfWorkDays ,
+				 SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
+		INTO     #empdays
+		FROM     (   SELECT client_id ,
+							eor_employee_id ,
+							CASE WHEN YEAR(Work_Start_Date) = (   SELECT DISTINCT CASE WHEN iteration = 1
+																							AND prev_data = 1 THEN
+																						   preyear
+																					   ELSE
+																						   curyear
+																				  END
+																  FROM   #tmpyear
+															  ) THEN numberOfWorkDays
+								 ELSE 0
+							END AS numberOfWorkDays ,
+							totalNumberOfWorkDays AS totalNumberOfWorkDays ,
+							work_state ,
+							city
+					 FROM   #employee_work_days
+				 ) AS a
+		GROUP BY client_id ,
+				 eor_employee_id ,
+				 work_state ,
+				 city;
+
+        SELECT DISTINCT t1.Client_Id ,
+               t1.Eor_Employee_Id ,
+               t1.Work_State ,
+               t1.city ,
+               t1.worked_hours ,
+               t1.sick_time_applied_hours ,
+               t1.work_end_date ,
+               ee.Eor_Hire_Date ,
+               t1.pay_date ,
+               t2.number_of_employees ,
+               COALESCE(t3.numberOfWorkDays, 0) AS numberOfWorkDays ,
+			   COALESCE(t3.totalNumberOfWorkDays, 0) AS totalNumberOfWorkDays ,
+               ISNULL(prev.work_start_date, t1.work_start_date) AS first_worked_date ,
+               @V_Week_number AS Processed_Week_Number ,
+               t1.total_worked_hours
+        INTO   #tmp_weekly_final_data
+        FROM   #zz_hourly_cards_list_final t1
+               INNER JOIN CapsPay.Eo_Eor_Employee ee WITH ( NOLOCK ) ON ee.Eor_Employee_Id = t1.Eor_Employee_Id
+               INNER JOIN (   SELECT   ig.Client_Id AS client_id ,
+                                       COUNT(DISTINCT sheet.Eor_Employee_Id) number_of_employees
+                              FROM     CapsPay.Ps_Pay_Sheet sheet
+                                       INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+                              WHERE    sheet.Is_Deleted = 0
+                                       AND ig.Is_Deleted = 0
+                                       AND sheet.Pay_Date >= '2014-01-01'
+                              GROUP BY ig.Client_Id
+                          ) t2 ON t2.client_id = t1.Client_Id
+               LEFT JOIN #tmp_prev_work_start_date AS prev ON prev.Eor_Employee_Id = t1.Eor_Employee_Id
+                                                              AND prev.Client_Id = t1.Client_Id
+                                                              AND prev.Work_State = t1.Work_State
+                                                              AND prev.City = t1.city
+               LEFT JOIN #empdays t3 ON t3.Client_Id = t1.Client_Id
+                                 AND t3.eor_employee_id = t1.Eor_Employee_Id
+                                 AND t1.Work_State = t3.Work_State
+                                 AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
+        WHERE  ee.Is_Deleted = 0;
     
-   UPDATE rg SET rg.first_start_date=zf.work_start_date,rg.dg=DATEDIFF(DAY,rg.last_worked_date,zf.work_start_date)  
-   FROM #tmp_for_rehiregapcheck rg  
-   JOIN #zz_hourly_cards_list_final zf ON zf.Client_Id=rg.client_id  
-   AND zf.Eor_Employee_Id=rg.Eor_Employee_Id  
-   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=zf.Work_State AND sr.City=zf.city  
-   AND sr.Rule_Id=rg.rule_id  
-   WHERE YEAR(first_start_date)!=(SELECT CASE  
-                                                           WHEN iteration = 1  
-                                                                AND prev_data = 1 THEN  
-                                                             preyear  
-                                                           ELSE  
-                                                             curyear  
-                                                         END  
-                                                  FROM   #tmpyear)  
+        UPDATE rg
+        SET    rg.first_start_date = zf.work_start_date ,
+               rg.dg = ISNULL(DATEDIFF(DAY, rg.last_worked_date, zf.work_start_date),1)
+        FROM   #tmp_for_rehiregapcheck rg
+               JOIN #zz_hourly_cards_list_final zf ON zf.Client_Id = rg.client_id
+                                                      AND zf.Eor_Employee_Id = rg.Eor_Employee_Id
+               JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State = zf.Work_State
+                                                         AND sr.City = zf.city
+                                                         AND sr.Rule_Id = rg.rule_id
+        WHERE  YEAR(first_start_date) != (   SELECT CASE WHEN iteration = 1
+                                                              AND prev_data = 1 THEN
+                                                             preyear
+                                                         ELSE curyear
+                                                    END
+                                             FROM   #tmpyear
+                                         );    
+		;WITH lwdcheck
+		AS(SELECT   sw.Client_Id ,
+                    sw.Eor_Employee_Id ,
+                    sr.Rule_Id ,
+                    MAX(sw.Last_Worked_Date) AS Last_Worked_Date
+        FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
+                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.City = sw.City
+                                                            AND sr.State = sw.Work_State
+                    JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = sw.Client_Id
+                                                    AND rg.Eor_Employee_Id = sw.Eor_Employee_Id
+                                                    AND rg.Rule_Id = sr.Rule_Id
+													GROUP BY sw.Client_Id ,
+                    sw.Eor_Employee_Id ,
+                    sr.Rule_Id )
+
+        UPDATE org
+        SET    org.last_worked_date = a.Last_Worked_Date ,
+               org.dg = ISNULL(DATEDIFF(DAY, a.Last_Worked_Date, org.first_start_date),1)
+        FROM   #tmp_for_rehiregapcheck org
+               JOIN (   SELECT   sw.Client_Id ,
+                                 sw.Eor_Employee_Id ,
+                                 sw.Rule_Id ,
+                                 sw.Last_Worked_Date AS Last_Worked_Date
+                        FROM     lwdcheck sw
+                                 JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = sw.Client_Id
+                                                                    AND rg.Eor_Employee_Id = sw.Eor_Employee_Id
+                                                                    AND rg.Rule_Id = sw.Rule_Id
+                        WHERE    sw.Last_Worked_Date != rg.Last_Worked_Date
+                                 AND NOT EXISTS (   SELECT 1
+                                                    FROM   #tmpyear
+                                                    WHERE  iteration = 1
+                                                           AND prev_data = 1
+                                                )
+                    ) AS a ON org.client_id = a.Client_Id
+                              AND org.eor_employee_id = a.Eor_Employee_Id
+                              AND org.rule_id = a.Rule_Id;
+
+        UPDATE wf
+        SET    wf.first_worked_date = rg.first_start_date
+        FROM   #tmp_weekly_final_data wf
+               JOIN CapsPay.Sick_Time_Accrual_Rule sr ON wf.Work_State = sr.State
+                                                         AND ISNULL(wf.city, '') = sr.City
+               JOIN #tmp_for_rehiregapcheck rg ON wf.Client_Id = rg.Client_Id
+                                                  AND wf.Eor_Employee_Id = rg.Eor_Employee_Id
+                                                  AND sr.Rule_Id = rg.rule_id
+                                                  AND sr.Is_Deleted = 0
+        WHERE  sr.Is_Carry_On_Rehire = 1
+               AND rg.dg > sr.Rehired_Days;
   
-    
-  ;WITH lwdcheck  
-  AS(SELECT   sw.Client_Id ,  
-                    sw.Eor_Employee_Id ,  
-                    sr.Rule_Id ,  
-                    MAX(sw.Last_Worked_Date) AS Last_Worked_Date  
-        FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw  
-                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.City = sw.City  
-                                                            AND sr.State = sw.Work_State  
-                    JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = sw.Client_Id  
-                                                    AND rg.Eor_Employee_Id = sw.Eor_Employee_Id  
-                                                    AND rg.Rule_Id = sr.Rule_Id  
-             GROUP BY sw.Client_Id ,  
-                    sw.Eor_Employee_Id ,  
-                    sr.Rule_Id )  
-  
-        UPDATE org  
-        SET    org.last_worked_date = a.Last_Worked_Date ,  
-               org.dg = DATEDIFF(DAY, a.Last_Worked_Date, org.first_start_date)  
-        FROM   #tmp_for_rehiregapcheck org  
-               JOIN (   SELECT   sw.Client_Id ,  
-                                 sw.Eor_Employee_Id ,  
-                                 sw.Rule_Id ,  
-                                 sw.Last_Worked_Date AS Last_Worked_Date  
-                        FROM     lwdcheck sw  
-                                 JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = sw.Client_Id  
-                                                                    AND rg.Eor_Employee_Id = sw.Eor_Employee_Id  
-                                                                    AND rg.Rule_Id = sw.Rule_Id  
-                        WHERE    sw.Last_Worked_Date != rg.Last_Worked_Date  
-                                 AND NOT EXISTS (   SELECT 1  
-                                                    FROM   #tmpyear  
-                                                    WHERE  iteration = 1  
-                                                           AND prev_data = 1  
-                                                )  
-                    ) AS a ON org.client_id = a.Client_Id  
-                              AND org.eor_employee_id = a.Eor_Employee_Id  
-                              AND org.rule_id = a.Rule_Id;  
-  
-        UPDATE wf  
-        SET    wf.first_worked_date = rg.first_start_date  
-        FROM   #tmp_weekly_final_data wf  
-               JOIN CapsPay.Sick_Time_Accrual_Rule sr ON wf.Work_State = sr.State  
-                                                         AND ISNULL(wf.city, '') = sr.City  
-               JOIN #tmp_for_rehiregapcheck rg ON wf.Client_Id = rg.Client_Id  
-                                                  AND wf.Eor_Employee_Id = rg.Eor_Employee_Id  
-                                                  AND sr.Rule_Id = rg.rule_id  
-                                                  AND sr.Is_Deleted = 0  
-        WHERE  sr.Is_Carry_On_Rehire = 1  
-               AND rg.dg > sr.Rehired_Days;  
-  
-        SELECT t1.Client_Id ,  
-               t1.Eor_Employee_Id ,  
-               t1.Work_State ,  
-               sickRule.City ,  
-               t1.worked_hours ,  
-               t1.sick_time_applied_hours ,  
-               t1.work_end_date ,  
-               t1.Eor_Hire_Date ,  
-               CONVERT(DATE, NULL) AS rehire_date ,  
-               t1.pay_date ,  
-               t1.number_of_employees ,  
-               t1.numberOfWorkDays ,  
-      t1.totalNumberOfWorkDays ,  
-               FORMAT(GETDATE(), 'yyyy-MM-dd') AS last_run_date ,  
-               0 AS is_processed ,  
-               t1.first_worked_date ,  
-               t1.Processed_Week_Number ,  
-               t1.total_worked_hours  
-        INTO   #tmp_sick_time_accrual_caps_weekly_data  
-        FROM   #tmp_weekly_final_data t1  
-               INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = t1.Work_State  
-                                                                     AND (   ISNULL(  
-                                                                                       sickRule.City ,  
-                                                                                       ''  
-                                                                                   ) = ISNULL(  
-                                                                                                 t1.city ,  
-                                                                                                 ''  
-                                                                                             )  
-                                                                             OR ISNULL(  
-                                                                                          sickRule.City ,  
-                                                                                          ''  
-                                                                                      ) = ''  
-                                                                         )  
-                   AND sickRule.Is_Active = 1  
-                                                                     AND sickRule.Is_Deleted = 0;  
-  
-        UPDATE sw  
-        SET    sw.first_worked_date = prev.work_start_date  
-        FROM   #tmp_sick_time_accrual_caps_weekly_data sw  
-               JOIN #tmp_prev_work_start_date prev ON prev.Client_Id = sw.Client_Id  
-                                                      AND prev.Eor_Employee_Id = sw.Eor_Employee_Id  
-                                                      AND prev.Work_State = sw.Work_State  
-                                                      AND prev.City = sw.City  
-        WHERE  sw.Work_State = 'CA'  
-               AND sw.first_worked_date != prev.work_start_date  
-               AND sw.City = '';  
-  
-        INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data (   Client_Id ,  
-                                                                   Eor_Employee_Id ,  
-                                                                   Work_State ,  
-                                                                   City ,  
-                                                                   Worked_Hours ,  
-                                                                   Sick_Time_Applied_Hours ,  
-                                                                   Last_Worked_Date ,  
-                                                                   Hire_Date ,  
-                                                                   Rehire_Date ,  
-                                                                   Last_Paid_Date ,  
-                                                                   Client_Employee_Count ,  
-                                                                   Employee_Work_Days ,  
-                                                                   Last_Run_Date ,  
-                                                                   Is_Processed ,  
-                                                                   first_worked_date ,  
-                                                                   processed_week_number ,  
-                                                                   total_worked_hours,Total_Worked_Days  
-                                                               )  
-                    SELECT Client_Id ,  
-                           Eor_Employee_Id ,  
-                           Work_State ,  
-                           City ,  
-                           worked_hours ,  
-                           sick_time_applied_hours ,  
-                           work_end_date ,  
-                           Eor_Hire_Date ,  
-                           rehire_date ,  
-                           pay_date ,  
-                           number_of_employees ,  
-                           numberOfWorkDays ,  
-                           last_run_date ,  
-                           is_processed ,  
-                           first_worked_date ,  
-                           Processed_Week_Number ,  
-                           total_worked_hours,totalNumberOfWorkDays  
-                    FROM   #tmp_sick_time_accrual_caps_weekly_data;  
+		IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
+		DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
+
+        SELECT t1.Client_Id ,
+               t1.Eor_Employee_Id ,
+               t1.Work_State ,
+               sickRule.City ,
+               t1.worked_hours ,
+               t1.sick_time_applied_hours ,
+               t1.work_end_date ,
+               t1.Eor_Hire_Date ,
+               CONVERT(DATE, NULL) AS rehire_date ,
+               t1.pay_date ,
+               t1.number_of_employees ,
+               t1.numberOfWorkDays ,
+			   t1.totalNumberOfWorkDays ,
+               FORMAT(GETDATE(), 'yyyy-MM-dd') AS last_run_date ,
+               0 AS is_processed ,
+               t1.first_worked_date ,
+               t1.Processed_Week_Number ,
+               t1.total_worked_hours ,
+               sickRule.Rule_Id
+        INTO   #tmp_sick_time_accrual_caps_weekly_data
+        FROM   #tmp_weekly_final_data t1
+               INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = t1.Work_State
+                                                                     AND (   ISNULL(
+                                                                                       sickRule.City ,
+                                                                                       ''
+                                                                                   ) = ISNULL(
+                                                                                                 t1.city ,
+                                                                                                 ''
+                                                                                             )
+                                                                             OR ISNULL(
+                                                                                          sickRule.City ,
+                                                                                          ''
+                                                                                      ) = ''
+                                                                         )
+                                                                     AND sickRule.Is_Active = 1
+                                                                     AND sickRule.Is_Deleted = 0;
+
+        UPDATE sw
+        SET    sw.first_worked_date = IIF(
+                                          sr.Is_Carry_On_Rehire = 1
+                                          AND rg.dg > sr.Rehired_Days ,
+                                          sw.first_worked_date,
+										  IIF(sw.first_worked_date<prev.work_start_date,sw.first_worked_date,
+                                          prev.work_start_date))
+        FROM   #tmp_sick_time_accrual_caps_weekly_data sw
+               JOIN #tmp_prev_work_start_date prev ON prev.Client_Id = sw.Client_Id
+                                                      AND prev.Eor_Employee_Id = sw.Eor_Employee_Id
+                                                      AND prev.Work_State = sw.Work_State
+                                                      AND prev.City = sw.City
+               JOIN #tmp_for_rehiregapcheck rg ON sw.Client_Id = rg.Client_Id
+                                                  AND sw.Eor_Employee_Id = rg.Eor_Employee_Id
+                                                  AND sw.Rule_Id = rg.Rule_Id
+               JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = rg.Rule_Id
+        WHERE  sw.Work_State = 'CA'
+               AND sw.first_worked_date != prev.work_start_date
+               AND sw.City = '';
+
+		UPDATE sw SET sw.totalNumberOfWorkDays=empd.totalNumberOfWorkDays
+		FROM #tmp_sick_time_accrual_caps_weekly_data sw
+		JOIN #empdays empd ON sw.Client_Id=empd.Client_Id
+		AND sw.Eor_Employee_Id=empd.Eor_Employee_Id AND sw.Work_State=empd.work_state AND sw.City=empd.city
+		WHERE  empd.city='' AND sw.Work_State='CA'
+		AND sw.totalNumberOfWorkDays!=empd.totalNumberOfWorkDays
+
+        INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data (   Client_Id ,
+                                                                   Eor_Employee_Id ,
+                                                                   Work_State ,
+                                                                   City ,
+                                                                   Worked_Hours ,
+                                                                   Sick_Time_Applied_Hours ,
+                                                                   Last_Worked_Date ,
+                                                                   Hire_Date ,
+                                                                   Rehire_Date ,
+                                                                   Last_Paid_Date ,
+                                                                   Client_Employee_Count ,
+                                                                   Employee_Work_Days ,
+                                                                   Last_Run_Date ,
+                                                                   Is_Processed ,
+                                                                   first_worked_date ,
+                                                                   processed_week_number ,
+                                                                   total_worked_hours,Total_Worked_Days
+                                                               )
+                    SELECT Client_Id ,
+                           Eor_Employee_Id ,
+                           Work_State ,
+                           City ,
+                           worked_hours ,
+                           sick_time_applied_hours ,
+                           work_end_date ,
+                           Eor_Hire_Date ,
+                           rehire_date ,
+                           pay_date ,
+                           number_of_employees ,
+                           numberOfWorkDays ,
+                           last_run_date ,
+                           is_processed ,
+                           first_worked_date ,
+                           Processed_Week_Number ,
+                           total_worked_hours,totalNumberOfWorkDays
+                    FROM   #tmp_sick_time_accrual_caps_weekly_data;
     END;  
   
