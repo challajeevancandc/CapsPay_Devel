@@ -4,6 +4,9 @@ IF OBJECT_ID('tempdb..#tmp_aggrt') IS NOT NULL
 IF OBJECT_ID('tempdb..#tmp_impacted_tcg') IS NOT NULL
   DROP TABLE #tmp_impacted_tcg;
   
+SELECT *
+INTO       #tmp_aggrt
+FROM (
 SELECT     tcg.work_start_date,
            ps.eor_employee_id,
            ps.ssn,
@@ -11,7 +14,6 @@ SELECT     tcg.work_start_date,
            cc.eor_id,
            SUM(tcg.g_hours) AS G_Hours,
            SUM(tcg.sick_time_hours) AS Sick_Time_Hours
-INTO       #tmp_aggrt
 FROM       CapsPay.Tc_Timecard_Gross tcg
 JOIN       CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                              AND tch.is_deleted = 0
@@ -49,6 +51,51 @@ GROUP      BY
 HAVING
   SUM(tcg.g_hours) > 1
   AND SUM(tcg.g_hours) != SUM(tcg.sick_time_hours)
+UNION ALL
+SELECT     tcg.work_start_date,
+           ps.eor_employee_id,
+           ps.ssn,
+           cc.client_id,
+           cc.eor_id,
+           SUM(tcg.g_hours) AS G_Hours,
+           SUM(tcg.sick_time_hours) AS Sick_Time_Hours
+FROM       CapsPay.Tc_Timecard_Gross tcg
+JOIN       CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                             AND tch.is_deleted = 0
+JOIN       CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+                                     AND pt.is_deleted = 0
+                                     AND pt.is_sicktime_accrual = 1
+JOIN       CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                  AND pb.is_deleted = 0
+JOIN       CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
+                                    AND cp.is_deleted = 0
+JOIN       CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
+                                   AND cc.is_deleted = 0
+                                   AND cc.is_sick_time_accrual = 1
+INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.schedule_occupation_id = tcg.schedule_occupation_id
+                                                 AND hso.is_deleted = 0
+JOIN       CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                      AND ps.is_deleted = 0
+JOIN       CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+                                          AND ig.is_deleted = 0
+LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+WHERE      tcg.is_deleted = 0
+           AND ig.is_sent_to_accounting = 1
+		   --AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+           --AND tcg.work_state IN (SELECT state
+           --                       FROM   CapsPay.Sick_Time_Accrual_Rule)
+           AND ((hso.[description] LIKE '%EXEMPT%'
+                 AND hso.[description] NOT LIKE '%NON EXEMPT%')
+                 OR cc.eor_id = 3)
+GROUP      BY
+  tcg.work_start_date,
+  ps.eor_employee_id,
+  ps.ssn,
+  cc.client_id,ISNULL(tcha.Is_Negative_Adjustment,0),
+  cc.eor_id
+HAVING
+  SUM(tcg.g_hours) <= 1 AND SUM(tcg.g_hours)>=0
+  AND SUM(tcg.g_hours) = SUM(tcg.sick_time_hours)) AS a
 
 SELECT     DISTINCT
            tcg.timecard_gross_id,

@@ -102,7 +102,7 @@ AS
 											  GROUP BY a.Client_Id,
                    a.Eor_Employee_Id,
                    a.rule_id;
-				   UPDATE #tmp_for_rehiregapcheck SET dg=DATEDIFF(DAY,last_worked_date,first_start_date) WHERE is_new=1
+				   UPDATE #tmp_for_rehiregapcheck SET dg=ISNULL(DATEDIFF(DAY,last_worked_date,first_start_date),1) WHERE is_new=1
         END;
 
 				SELECT   a.client_id ,
