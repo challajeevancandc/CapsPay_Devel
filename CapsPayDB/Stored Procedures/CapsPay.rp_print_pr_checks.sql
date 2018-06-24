@@ -1,11 +1,3 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
-SET ANSI_NULLS ON
-
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
@@ -3654,6 +3646,7 @@ AS
                         SET @V_Counter = @V_Counter + 1;
                     END;
               END
+	
             ELSE IF ((SELECT COUNT(*)
                  FROM   #tworking t
                  JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
@@ -3919,7 +3912,7 @@ AS
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                         WHERE  check_pages_total >= @V_Counter
                                AND er.rownum = @fr
-
+                     ORDER  BY t.payment_type OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY ;
                         SET @V_Counter = @V_Counter + 1;
                     END
               END
@@ -4655,8 +4648,9 @@ AS
                                             AND t.rownum = @J
                   WHERE  check_page = (SELECT MAX(check_page)
                                        FROM   #tworking i
-                                       WHERE  i.check_number = #tworking.check_number);
+                                       WHERE  i.check_number = #tworking.check_number)
 
+				  ORDER  BY #tworking.payment_type OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
                   SET @I = @I - 1;
               END;
 
