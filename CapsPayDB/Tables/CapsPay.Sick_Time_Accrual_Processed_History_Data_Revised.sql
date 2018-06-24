@@ -23,6 +23,10 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data_Revised]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data_Revised] ADD CONSTRAINT [PK_Sick_Time_Accrual_Processed_History_Data_Revised] PRIMARY KEY CLUSTERED  ([Processeed_History_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Processed_History_Data_Revised_Client_Id_Eor_Employee_Id_rule_id] ON [CapsPay].[Sick_Time_Accrual_Processed_History_Data_Revised] ([Client_Id], [Eor_Employee_Id], [rule_id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Sick_Time_Accrual_Processed_History_Data_Revised_is_deleted] ON [CapsPay].[Sick_Time_Accrual_Processed_History_Data_Revised] ([is_deleted]) INCLUDE ([Client_Id], [Eor_Employee_Id], [Last_Worked_Date], [rule_id]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data_Revised] WITH NOCHECK ADD CONSTRAINT [FK_Sick_Time_Accrual_Processed_History_Data_Revised_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data_Revised] WITH NOCHECK ADD CONSTRAINT [FK_Sick_Time_Accrual_Processed_History_Data_Revised_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
