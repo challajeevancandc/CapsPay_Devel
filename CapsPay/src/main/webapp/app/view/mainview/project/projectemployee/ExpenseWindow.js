@@ -201,6 +201,23 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				readOnly : true,
 				reference : 'txtAmount',
 				name : 'expenseTaxable'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Occupation',
+				width : '35%',
+				maxWidth : 210,
+				margin : '0 0 0 10',
+				bind : {
+					store : '{expenseOccupationComboList}'
+				},
+				valueField : 'occupationId',
+				displayField : 'description',
+				tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
+				queryMode : 'local',
+				forceSelection : true,
+				reference : 'expenseOccupationCmb',
+				name : 'expenseOccupationId'
 			}]
 		}, {
 			xtype : 'fieldcontainer',
@@ -273,7 +290,5 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				name : 'updateDatetime'
 			}]
 		}]
-	}
-
-	]
+	}]
 });

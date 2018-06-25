@@ -14,15 +14,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 		xtype : 'customtextfield',
 		layout : 'anchor'
 	},
-
 	items : [{
 		xtype : 'form',
 		border : false,
 		reference : 'projectemployeeoccupationform',
 		margin : '10 0 0 0',
-		items : [
-
-		{
+		items : [{
 			xtype : 'container',
 			layout : {
 				type : 'vbox',
@@ -403,9 +400,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 					reference : 'txtDistantProductionFeeCap',
 					name : 'distantProductionFeeCap'
 				}]
-			}
-
-			]
+			}]
 		}, {
 			xtype : 'tbspacer',
 			height : 10
@@ -413,7 +408,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 			xtype : 'container',
 			layout : 'hbox',
 			defaults : {
-				// padding : '5 0 0 5',
 				labelSeparator : ''
 			},
 			items : [{
@@ -665,8 +659,5 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 				name : 'distantTk10Default'
 			}]
 		}]
-	}
-
-	]
-
+	}]
 });

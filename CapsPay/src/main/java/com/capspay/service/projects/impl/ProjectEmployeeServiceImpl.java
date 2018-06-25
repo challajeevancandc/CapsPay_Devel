@@ -20,6 +20,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.combo.ExpenseOccupationComboDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -112,10 +113,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception {
+	public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) throws Exception {
 		logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeList");
 		try {
-			List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeId);
+			List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeId, contractUnionScheduleOccupationId);
 			return projectEmployeeExpenseList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -143,9 +144,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			Integer duplicateExpenseId = projectEmployeeDao.checkExpenseExists(projectEmployeeExpenseDto.getProjectEmployeeId(), projectEmployeeExpenseDto.getExpenseDefinitionId(), projectEmployeeExpenseDto.getProjectEmployeeExpenseId());
 			if(duplicateExpenseId != null && duplicateExpenseId > 0) {
-			projectEmployeeExpenseDto.setUpdateCount(-2);
-			projectEmployeeExpenseDto.setMessage("Cannot save expense - expense name has been used on another row");
-			return projectEmployeeExpenseDto;
+				projectEmployeeExpenseDto.setUpdateCount(-2);
+				projectEmployeeExpenseDto.setMessage("Cannot save expense - expense name has been used on another row");
+				return projectEmployeeExpenseDto;
 			}
 			projectEmployeeExpense.setUpdateDatetime(new Date());
 			projectEmployeeExpense = this.projectEmployeeDao.saveOrUpdateProjectEmployeeExpense(projectEmployeeExpense);
@@ -490,7 +491,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				
 				if (batch != null && batch.getBatchStatus().equalsIgnoreCase("Open")) {
 					
-					List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeDto.getProjectEmployeeId());
+					List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeDto.getProjectEmployeeId(), projectEmployeeDto.getContractUnionScheduleOccupationId());
 					//BigDecimal totalExpenses = BigDecimal.ZERO;
 					
 					if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty() && projectEmployeeDto.getIsTimecardFound() == 0) {
@@ -680,6 +681,17 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			timecardExpense.setTk10Value(null);
 		}
 		expenseDao.saveOrUpdateExpense(timecardExpense);
+	}
+	
+	@Override
+	public List<ExpenseOccupationComboDto> getExpenseOccupationComboList(Integer projectEmployeeId) throws Exception {
+		logger.info("ProjectEmployeeServiceImpl -> getExpenseOccupationComboList");
+		try {
+			return projectEmployeeDao.getExpenseOccupationComboList(projectEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	public void setProjectEmployeeDao(ProjectEmployeeDao projectEmployeeDao) {

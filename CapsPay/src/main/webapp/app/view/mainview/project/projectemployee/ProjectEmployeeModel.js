@@ -55,9 +55,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 					rootProperty : ''
 				}
 			}
-		/*
-		 * data : [{occupationId : 0}], proxy: { type: 'memory' }
-		 */
 		},
 
 		// am Dept combo list from lookup by AM-DEPARTMENT
@@ -106,7 +103,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
-			// autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionController/getContractUnionComboListByContractId',
@@ -152,9 +148,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 			}, {
 				"payFreq" : "W",
 				"rateUnitsDesc" : "Weekly"
-			}
-			// ...
-			]
+			}]
 		},
 
 		rateUnitList : {
