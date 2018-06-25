@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.projects.ProjectEmployeeDao;
+import com.capspay.dto.combo.ExpenseOccupationComboDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -77,11 +78,12 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	}
 	
 	@Override
-	public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) {
+	public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) {
 		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeExpenseList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmployeeId", projectEmployeeId);
-		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeExpenseList", projectEmployeeId);
+		params.put("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
+		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeExpenseList", params);
 	}
 
 	@Override
@@ -235,4 +237,9 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 		sessionTemplate.update("projectEmployeeSqlMap.matchNewEmployee", params);
 	}
 
+	@Override
+	public List<ExpenseOccupationComboDto> getExpenseOccupationComboList(Integer projectEmployeeId) {
+		logger.info("ProjectEmployeeDaoImpl -> getExpenseOccupationComboList");
+		return sessionTemplate.selectList("projectEmployeeSqlMap.getExpenseOccupationComboList", projectEmployeeId);
+	}
 }

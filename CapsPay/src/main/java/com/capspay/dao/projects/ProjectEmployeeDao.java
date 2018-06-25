@@ -2,6 +2,7 @@ package com.capspay.dao.projects;
 
 import java.util.List;
 
+import com.capspay.dto.combo.ExpenseOccupationComboDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -16,7 +17,7 @@ public interface ProjectEmployeeDao {
 
     List<ProjectEmployeeDto> getProjectEmployeeSearchByLookUp(Integer projectId, Integer clientEmployeeId);
     
-    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId);
+    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId);
 
     ProjectEmployeeExpense saveOrUpdateProjectEmployeeExpense(ProjectEmployeeExpense projectEmployeeExpense);
     
@@ -53,4 +54,5 @@ public interface ProjectEmployeeDao {
 
 	void matchNewEmployee(Long batchId, Integer oldProjectEmployeeId, Integer oldClientEmployeeId, Integer newProjectEmployeeId, Long timecardHeaderId, Integer updateUser);
 	
+	List<ExpenseOccupationComboDto> getExpenseOccupationComboList(Integer projectEmployeeId);
 }

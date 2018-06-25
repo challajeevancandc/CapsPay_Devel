@@ -66,6 +66,9 @@ public class ProjectEmployeeExpense implements Serializable {
 
 	@Column(name = "Expense_Taxable")
 	private BigDecimal expenseTaxable;
+	
+	@Column(name = "Occupation_Id")
+	private Integer expenseOccupationId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -205,6 +208,14 @@ public class ProjectEmployeeExpense implements Serializable {
 
 	public void setExpenseTaxable(BigDecimal expenseTaxable) {
 		this.expenseTaxable = expenseTaxable;
+	}
+
+	public Integer getExpenseOccupationId() {
+		return expenseOccupationId;
+	}
+
+	public void setExpenseOccupationId(Integer expenseOccupationId) {
+		this.expenseOccupationId = expenseOccupationId;
 	}
 
 	public Integer getDeleted() {

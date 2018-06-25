@@ -35,6 +35,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		expenseOccupationComboList : {
+			fields : ['occupationId', 'occupationCode', 'description'],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectEmployeeController/getExpenseOccupationComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
 	}

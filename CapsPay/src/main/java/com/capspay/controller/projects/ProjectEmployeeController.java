@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.ExpenseOccupationComboDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -61,10 +62,10 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     
 	@RequestMapping(value = "/projectEmployeeController/getProjectEmployeeExpenseList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception {
+	List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) throws Exception {
 		logger.info("projectEmployeeController -> getProjectEmployeeExpenseList");
 		try {
-			List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeService.getProjectEmployeeExpenseList(projectEmployeeId);
+			List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeService.getProjectEmployeeExpenseList(projectEmployeeId, contractUnionScheduleOccupationId);
 			return projectEmployeeExpenseList;
 		} catch (Exception e) {
 			throw e;
@@ -102,6 +103,18 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		}
 		return projectEmployeeDto;
     }
+    
+    @RequestMapping(value = "/projectEmployeeController/getExpenseOccupationComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ExpenseOccupationComboDto> getExpenseOccupationComboList(Integer projectEmployeeId) throws Exception {
+		logger.info("projectEmployeeController -> getExpenseOccupationComboList");
+		try {
+			List<ExpenseOccupationComboDto> expenseOccupationComboDto = projectEmployeeService.getExpenseOccupationComboList(projectEmployeeId);
+			return expenseOccupationComboDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
     
     public void setProjectEmployeeService(ProjectEmployeeService projectEmployeeService) {
     	this.projectEmployeeService = projectEmployeeService;

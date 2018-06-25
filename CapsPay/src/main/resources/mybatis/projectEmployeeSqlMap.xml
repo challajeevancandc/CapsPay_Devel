@@ -16,7 +16,7 @@
     	EXEC Capspay.usp_get_proj_employee_lookup #{clientEmployeeId}, #{projectId} 
     </select>
     
-    <select id="getProjectEmployeeExpenseList" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">
+    <select id="getProjectEmployeeExpenseList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">
     	SELECT  t1.project_employee_expense_id AS projectEmployeeExpenseId,
 		        t1.project_employee_id AS projectEmployeeId,
 		        t1.expense_definition_id AS expenseDefinitionId,
@@ -39,12 +39,20 @@
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        t1.updated_on AS updateDatetime,
-		        t3.user_id AS userId
+		        t3.user_id AS userId,
+		        t1.Occupation_Id AS expenseOccupationId,
+				t5.Description AS description
 		FROM    capspay.em_project_employee_expense t1
 		        INNER JOIN capspay.as_expense_definition t2 ON t1.expense_definition_id = t2.expense_definition_id
+		        LEFT JOIN CapsPay.Em_Occupation t4 ON t4.Occupation_Id = t1.Occupation_Id AND t4.Is_Deleted = 0
+				LEFT JOIN CapsPay.Hg_Schedule_Occupation t5 ON t5.Schedule_Occupation_Id = t4.Schedule_Occupation_Id AND t5.Is_Deleted = 0
 		        LEFT OUTER JOIN capspay.sys_security_user t3 ON t1.updated_by = t3.security_user_id
 		WHERE   t1.project_employee_id = #{projectEmployeeId} 
 		        AND t1.is_deleted = 0
+		        <if test="contractUnionScheduleOccupationId != null">
+	            	AND t1.Occupation_Id IS NULL 
+					OR t5.Schedule_Occupation_Id = #{contractUnionScheduleOccupationId}
+		        </if>
 		ORDER BY t2.expense_code,
 		        t1.expense_definition_id,
 		        t1.Expense_Taxable;
@@ -192,4 +200,15 @@
     <update id="matchNewEmployee" parameterType="java.util.Map">
     	EXEC [CapsPay].[usp_match_eor_employee] #{batchId}, #{oldProjectEmployeeId}, #{oldClientEmployeeId}, #{newProjectEmployeeId}, #{timecardHeaderId}, #{updateUser};
     </update>
+    
+    <select id="getExpenseOccupationComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ExpenseOccupationComboDto">
+	    SELECT  proj_occ.occupation_id AS occupationId,
+		        occ.occ_code AS occupationCode,
+		        occ.description AS description
+		FROM    CapsPay.Em_Occupation proj_occ
+		        INNER JOIN CapsPay.Hg_Schedule_Occupation occ ON occ.schedule_occupation_id = proj_occ.schedule_occupation_id
+		                                                         AND occ.is_deleted = 0
+		WHERE   proj_occ.is_deleted = 0
+		        AND proj_occ.project_employee_id = #{projectEmployeeId};
+    </select>
 </mapper>

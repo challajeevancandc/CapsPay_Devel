@@ -7,10 +7,7 @@ Ext.define('CapsPay.model.project.ProjectEmployeeExpense', {
 	}, {
 		name : 'expenseDefinitionId',
 		type : 'int'
-	},/*
-		 * { name : 'expenseCode', type : 'string' },
-		 */
-	{
+	}, {
 		name : 'expenseName',
 		type : 'string'
 	}, {
@@ -55,6 +52,12 @@ Ext.define('CapsPay.model.project.ProjectEmployeeExpense', {
 	}, {
 		name : 'expenseTaxable',
 		type : 'float'
+	}, {
+		name : 'expenseOccupationId',
+		type : 'int'
+	}, {
+		name : 'description',
+		type : 'string'
 	}, {
 		name : 'deleted',
 		type : 'int'

@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 		var formFieldValues = me.currentForm.getValues();
 		var expenseDefinitionCmb = me.lookupReference('expenseDefinitionCmb').getRawValue();
 		formFieldValues.expenseName = expenseDefinitionCmb;
+		formFieldValues.description = me.lookupReference('expenseOccupationCmb').getRawValue();
 		formFieldValues.projectEmployeeId = me.lookupReference('txtProjectEmployeeId').getValue();
 		if (me.currentForm.isValid()) {
 			// update the record
@@ -62,7 +63,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
 		if (trackingKeyRecord != undefined) {
-
 			if (trackingKeyRecord.tk1Allow == 1) {
 				me.lookupReference('expWinTk1Value').setFieldLabel(trackingKeyRecord.tk1Name);
 				me.lookupReference('expWinTk1Column').setText(trackingKeyRecord.tk1Name);
@@ -112,8 +112,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 				me.lookupReference('expWinTk5Value').hide();
 				me.lookupReference('expWinTk5Column').hide();
 			}
-
 		}
 	}
-
 });
