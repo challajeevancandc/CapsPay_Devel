@@ -38,10 +38,21 @@ AS
            eor_employee_id BIGINT PRIMARY KEY
         );
 
-      SET @Sql = 'INSERT INTO #emp SELECT distinct emp.Eor_Employee_Id
-FROM CapsPay.Eo_Eor_Employee emp
-JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-WHERE empm.SSN IN (' + @P_SSN + ')';
+		IF OBJECT_ID('tempdb..#tmp_impacted_employee_list') IS NOT NULL
+			BEGIN
+				INSERT INTO #emp
+							SELECT DISTINCT eor_employee_id
+							FROM   #tmp_impacted_employee_list;
+							
+							SET @P_SSN='Data Exist'
+			END;
+		ELSE
+			BEGIN
+				SET @Sql = 'INSERT INTO #emp SELECT distinct emp.Eor_Employee_Id
+		FROM CapsPay.Eo_Eor_Employee emp
+		JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+		WHERE empm.SSN IN (' + @P_SSN + ')';
+			END;
 
 
       EXEC sys.sp_executesql
@@ -640,7 +651,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
 		  
 
 
-          SET @V_Prev_Data = CASE
+          SET @V_Prev_Data = 1/*CASE
                                WHEN EXISTS (SELECT 1
                                             FROM   #tmp_tch_id tch
                                             JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
@@ -652,8 +663,8 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                  1
                                ELSE
                                  0
-                             END;
-          SET @V_Cur_Data = CASE
+                             END;*/
+          SET @V_Cur_Data = 1/*CASE
                               WHEN EXISTS (SELECT 1
                                            FROM   #tmp_tch_id tch
                                            JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
@@ -665,14 +676,15 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                 1
                               ELSE
                                 0
-                            END;
+                            END;*/
 
           SELECT MIN(tcg.Work_Start_Date) AS minworkeddate,
-                 MAX(tcg.Work_End_Date) AS maxworkeddate
+                 @P_End_Date AS maxworkeddate
           INTO   #tmp_igpaydates
           FROM   #tmp_tch_id tc
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tc.timecard_header_id AND tch.Is_Deleted=0
           JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+		  WHERE tcg.Work_Start_Date>='01/01/2014'
 
           DECLARE @minworkeddate DATE;
           DECLARE @maxworkeddate DATE;
