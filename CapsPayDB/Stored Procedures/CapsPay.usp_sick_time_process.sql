@@ -648,11 +648,12 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                             END;
 
           SELECT MIN(tcg.Work_Start_Date) AS minworkeddate,
-                 MAX(tcg.Work_End_Date) AS maxworkeddate
+                 CONVERT(DATE,GETDATE()) AS maxworkeddate
           INTO   #tmp_igpaydates
           FROM   #tmp_tch_id tc
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tc.timecard_header_id AND tch.Is_Deleted=0
           JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+		  WHERE tcg.Work_Start_Date>='01/01/2014'
 
 
           DECLARE @minworkeddate DATE;
