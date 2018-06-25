@@ -3,7 +3,8 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_beyond] @P_Invoice_From VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_beyond] 
+	@P_Invoice_From VARCHAR(50),
 	@P_Invoice_To BIGINT,
 	@P_Rpt_Fmt VARCHAR(50),
 	@P_User_Id BIGINT,
@@ -15,15 +16,17 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 /*
 Test Case
-SELECT * FROM capspay.pa_batch where batch_id = 715805
+SELECT invoice_num, batch_id FROM capspay.pa_batch ba join capspay.pr_invoice inv on ba.invoice_id = inv.invoice_id where batch_id = 710627
 select invoice_num from capspay.pr_invoice where invoice_id = 490469
 -- was 1000767970
+-- prod: 1000774046
 DECLARE @RC int
-DECLARE @P_Invoice_From varchar(50) = '1000774046'
-DECLARE @P_Invoice_To bigint = '1000767'
+DECLARE @P_Invoice_From varchar(50) = '1000770295'
+DECLARE @P_Invoice_To bigint = '1000770295'
 DECLARE @P_Rpt_Fmt varchar(50) = 'CSV'
 DECLARE @P_User_Id bigint = 707
 DECLARE @P_Eor bigint = 1
+
 
 EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond] 
    @P_Invoice_From
@@ -32,33 +35,6 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
   ,@P_User_Id
   ,@P_Eor
 
-  select ig.pay_date, inv.invoice_num, ba.batch_id, cli.client_name, proj.proj_name, tcg.tk1_val, tcg.tk2_val, tcg.tk3_val, tcg.tk4_val, tcg.tk5_val
-  from capspay.pr_invoice_group ig
-  join capspay.pr_invoice inv
-  on ig.invoice_group_id = inv.invoice_group_id
-  and ig.is_deleted = 0
-  and inv.is_deleted = 0
-  join capspay.pa_batch ba
-  on inv.invoice_id = ba.invoice_id
-  and ba.is_deleted = 0
-  join capspay.cl_project proj
-  on ba.project_id = proj.project_id
-  and proj.is_deleted = 0
-  join capspay.cl_client cli
-  on proj.client_id = cli.client_id
-  and cli.is_deleted = 0
-  join capspay.tc_timecard_header tch
-  on ba.batch_id = tch.batch_id
-  and tch.is_deleted = 0
-  join capspay.tc_timecard_gross tcg
-  on tch.timecard_header_id = tcg.timecard_header_id
-  and tcg.is_deleted = 0
-  and isnull(tcg.tk1_val, '') != ''
-  where cli.am_customer_num = 'BEYN01'
-  AND ig.is_sent_to_accounting = 1
-
-
-
 */
 
 -- --------------------------------------------------------------------------------
@@ -66,6 +42,11 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
    DECLARE @Username VARCHAR(8000);
    DECLARE @Project_Name VARCHAR(45);
    DECLARE @Check_Date DATE;
+	DECLARE
+	@Field_Delimiter               VARCHAR(256),
+	@Str_Field_Delimiter_Fbeginend VARCHAR(256),
+	@Str_Field_Delimiter_Fterm     VARCHAR(256),
+	@Str_Field_Delimiter_Rterm     VARCHAR(256);
 
    IF object_id('tempdb..#tResult') IS NOT NULL
       DROP TABLE   #tResult
@@ -257,10 +238,21 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
    --END
 
 
-   IF UPPER(@P_Rpt_Fmt) = 'CSV'
-      SET @P_Field_Delimiter = CHAR(9)
-ELSE
-   SET @P_Field_Delimiter =  CHAR(9)
+   IF UPPER(@P_Rpt_Fmt) IN ('ABC', 'CSV', 'TXT')
+	   BEGIN
+		  SET @P_Field_Delimiter = ',';
+		  SET @Str_Field_Delimiter_Fbeginend = '"';
+		  SET @Str_Field_Delimiter_Fterm = '",';
+		  SET @Str_Field_Delimiter_Rterm = '"';
+	   END
+   ELSE
+	   BEGIN
+		  SET @P_Field_Delimiter = CHAR(9)
+		  SET @Str_Field_Delimiter_Fbeginend = '';
+		  SET @Str_Field_Delimiter_Fterm = '';
+		  SET @Str_Field_Delimiter_Rterm = '';
+	   END
+
 
 
    SET @Username = (SELECT	CONCAT(ISNULL(first_Name,''),' ',ISNULL(last_name,''))
@@ -477,13 +469,16 @@ ELSE
   SELECT TOP 1 @Project_Name = Project_Name, @Check_Date = Check_Date FROM #tResultFinal;
 
    INSERT #tExport(record_order, data_record)
-   SELECT 1, CONCAT('PRODUCTION NAME: ', @P_Field_Delimiter, @Project_Name);
+   SELECT 0, '';
 
    INSERT #tExport(record_order, data_record)
-   SELECT 2, CONCAT('CHECK DATE: ', @P_Field_Delimiter, @Check_Date);
+   SELECT 1, CONCAT(@Str_Field_Delimiter_Fbeginend, 'PRODUCTION NAME: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @Project_Name, @Str_Field_Delimiter_Fbeginend);
 
    INSERT #tExport(record_order, data_record)
-   SELECT 3, CONCAT('INVOICE NUMBER: ', @P_Field_Delimiter, @P_Invoice_From);
+   SELECT 2, CONCAT(@Str_Field_Delimiter_Fbeginend, 'CHECK DATE: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @Check_Date, @Str_Field_Delimiter_Fbeginend);
+
+   INSERT #tExport(record_order, data_record)
+   SELECT 3, CONCAT(@Str_Field_Delimiter_Fbeginend,'INVOICE NUMBER: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @P_Invoice_From, @Str_Field_Delimiter_Fbeginend);
 
    INSERT #tExport(record_order, data_record)
    SELECT 4, '';
@@ -498,18 +493,17 @@ ELSE
    SELECT 7, '';
 
    INSERT #tExport(record_order, data_record)
-   SELECT 8, CONCAT('WIP CODE', @P_Field_Delimiter, 'DOLLAR AMOUNT', @P_Field_Delimiter, 'EMPLOYEE NAME', @P_Field_Delimiter, 'L5 CODE', @P_Field_Delimiter, 'SHOW NUMBER',  @P_Field_Delimiter, '');
+   SELECT 8, CONCAT(@Str_Field_Delimiter_Fbeginend, 'WIP CODE', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'DOLLAR AMOUNT', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'EMPLOYEE NAME', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'L5 CODE', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'SHOW NUMBER',  @Str_Field_Delimiter_Fbeginend);
 
    INSERT #tExport(record_order, data_record)
    SELECT
    10 AS record_order,
    CONCAT(
- 	ISNULL(CONVERT(VARCHAR,#tResultFinal.tk1_val),''),@P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,#tResultFinal.transaction_amount),''),@P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,#tResultFinal.employee_name),''),@P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,#tResultFinal.tk2_val),''),@P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,#tResultFinal.tk3_val),''),@P_Field_Delimiter,
-	'' ) 
+ 	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk1_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.transaction_amount),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.employee_name),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk2_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk3_val),''), @Str_Field_Delimiter_Fbeginend) 
    FROM #tResultFinal
    WHERE #tResultFinal.earnings_amount != 0
    ORDER BY #tResultFinal.invoice_number,#tResultFinal.formatted_social_security,#tResultFinal.week_ending_date, 
@@ -549,7 +543,7 @@ ELSE
    ORDER BY #tResult.invoice_number,#tResult.formatted_social_security,#tResult.fringe_code, 
    #tResult.cattype--,#tResult.tk1_val,#tResult.work_date
    
-   UPDATE #tResultFinal1 SET tk1_val = 'PD1903', tk1_val_fringe = 'PD1903'
+   UPDATE #tResultFinal1 SET tk1_val = 'PD1903', tk1_val_fringe = 'PD1903', tk2_val = 'Z9999';
 
 
    /* 2018.06.18 */
@@ -557,23 +551,25 @@ ELSE
    SELECT
    20 AS record_order,
    CONCAT(
- 	ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk1_val),''),@P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,SUM(ISNULL(#tResultFinal1.transaction_amount, 0))),''),@P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,'PAYROLL FRINGES'),''), '-', ISNULL(CONVERT(VARCHAR,#tResultFinal1.employee_name),''), @P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk2_val),''),@P_Field_Delimiter,
-	ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk3_val),''),@P_Field_Delimiter,
-	'' ) 
+ 	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk1_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,SUM(ISNULL(#tResultFinal1.transaction_amount, 0))),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,'PAYROLL FRINGES'),''),  @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk2_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal1.tk3_val),''), @Str_Field_Delimiter_Fbeginend) 
    FROM #tResultFinal1
    GROUP BY #tResultFinal1.tk1_val, #tResultFinal1.tk2_val, #tResultFinal1.tk3_val,
 	#tResultFinal1.tk4_val, #tResultFinal1.tk5_val, #tResultFinal1.tk6_val,
 	#tResultFinal1.tk7_val,	#tResultFinal1.tk8_val, #tResultFinal1.tk9_val,
-	#tResultFinal1.tk10_val, #tResultFinal1.employee_name
+	#tResultFinal1.tk10_val
    HAVING SUM(ISNULL(#tResultFinal1.transaction_amount, 0))  != 0
    ORDER BY #tResultFinal1.tk1_val, #tResultFinal1.tk2_val, #tResultFinal1.tk3_val,
 	#tResultFinal1.tk4_val, #tResultFinal1.tk5_val, #tResultFinal1.tk6_val,
 	#tResultFinal1.tk7_val,	#tResultFinal1.tk8_val, #tResultFinal1.tk9_val,
 	#tResultFinal1.tk10_val;
 
+
+   INSERT #tExport(record_order, data_record)
+   SELECT 30, '';
 
    /* 2018.06.18 */
    SELECT data_record FROM #tExport ORDER BY record_order,rec_id
