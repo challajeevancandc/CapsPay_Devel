@@ -4493,7 +4493,7 @@ AS
                           ROW_NUMBER()
                             OVER (
                               PARTITION BY pay_sheet_id, eor_employee_id
-                              ORDER BY IIF(@P_Is_Features_Checks = 1, IIF( payment_type = 'D', 1, 2), CONVERT( VARCHAR, payment_number )) ) row_num
+                              ORDER BY IIF(@P_Is_Features_Checks = 1, IIF( payment_type = 'D', 1, 2), CONVERT( VARCHAR, payment_number )),idtable ) row_num
                    FROM   #tworking
                    WHERE  ISNULL(dont_print, 0) = 0) a ON a.idtable = t.idtable;
 
@@ -4537,6 +4537,23 @@ AS
                     pay_sheet_id) s ON s.pay_sheet_id = #tworking.pay_sheet_id
                                        AND s.check_page = #tworking.check_page
                                        AND s.ps_payment_id = #tworking.ps_payment_id;
+
+				UPDATE Wt
+		SET    wt.is_lastpage = 1
+		FROM   #tworking wt
+			   JOIN (SELECT ot.pay_sheet_id,
+							MAX(ot.check_page) AS check_page
+					 FROM   #tworking ot
+					 JOIN   (SELECT pay_sheet_id
+							 FROM   #tworking t
+							 GROUP  BY
+							  pay_sheet_id
+							 HAVING
+							  SUM(iif(is_lastpage = 1, 1, 0)) = 0) AS a ON ot.pay_sheet_id = a.pay_sheet_id
+					 GROUP  BY
+					  ot.pay_sheet_id) AS b ON wt.pay_sheet_id = b.pay_sheet_id
+											   AND wt.check_page = b.check_page 
+
 
       /*  10/09/2014 - Ticket #3221 - Wrong CORP address printed on check stub */
       UPDATE #tworking
