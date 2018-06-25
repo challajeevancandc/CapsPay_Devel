@@ -19,10 +19,11 @@ CREATE TABLE [CapsPay].[Em_Project_Employee_Expense]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
-)
+[Updated_By] [int] NULL,
+[Occupation_Id] [int] NULL CONSTRAINT [DF__Em_Projec__Occup__0158E6CD] DEFAULT (NULL)
+) ON [PRIMARY]
 GO
-ALTER TABLE [CapsPay].[Em_Project_Employee_Expense] ADD CONSTRAINT [PK_Em_Project_Employee_Expense] PRIMARY KEY CLUSTERED  ([Project_Employee_Expense_Id])
+ALTER TABLE [CapsPay].[Em_Project_Employee_Expense] ADD CONSTRAINT [PK_Em_Project_Employee_Expense] PRIMARY KEY CLUSTERED  ([Project_Employee_Expense_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Em_Project_Employee_Expense] WITH NOCHECK ADD CONSTRAINT [FK_Em_Project_Employee_Expense_Expense_Definition_Id_As_Expense_Definition] FOREIGN KEY ([Expense_Definition_Id]) REFERENCES [CapsPay].[As_Expense_Definition] ([Expense_Definition_Id])
 GO
