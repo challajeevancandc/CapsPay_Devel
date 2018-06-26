@@ -4328,13 +4328,13 @@ AS
                                                                            AND di.payment_type = 'D'
                                                                            AND t.pay_sheet_id = di.pay_sheet_id
                                                          )
-                                     AND EXISTS (   SELECT 1
-                                                                FROM   #tworking di
-                                                                WHERE  ISNULL(di.split_payments_flag, 0) = 1
-                                                                           AND ISNULL(dont_print, 0) = 0
-                                                                           AND di.payment_type = 'C'
-                                                                           AND t.pay_sheet_id = di.pay_sheet_id
-                                                         );
+                                     --AND EXISTS (   SELECT 1
+                                     --                           FROM   #tworking di
+                                     --                           WHERE  ISNULL(di.split_payments_flag, 0) = 1
+                                     --                                      AND ISNULL(dont_print, 0) = 0
+                                     --                                      AND di.payment_type = 'C'
+                                     --                                      AND t.pay_sheet_id = di.pay_sheet_id
+                                     --                    );
 /**************************************************************************************************************************************************************************************************/
 
         END;
