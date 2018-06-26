@@ -4411,10 +4411,11 @@ AS
       FROM   (SELECT check_number,
                      COUNT(check_number) AS rc
               FROM   #tworking
+			  where isnull(dont_print, 0) = 0
               GROUP  BY
                check_number) AS a
       JOIN   #tworking t ON t.check_number = a.check_number
-      WHERE  t.split_payments_flag = 1;
+      WHERE  t.split_payments_flag = 1 and isnull(dont_print, 0) = 0;
 
       SELECT *,
              ROW_NUMBER()
