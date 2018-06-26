@@ -4275,7 +4275,7 @@ AS
         BEGIN
             UPDATE #tworking
                    SET    dont_print = iif (void_status = 1, 1,IIF((earnings_rows <= @V_Earnings_Rows_Per_Page
-                                     AND deduction_rows <= @V_Deduction_Rows_Per_Page), 1, NULL))
+                                   AND deduction_rows <= @V_Deduction_Rows_Per_Page), 1, NULL))
             WHERE  (void_status = 1
                     OR (payment_type = 'D'
                        AND payment_number != (SELECT TOP 1 MIN(tc.payment_number)
@@ -4286,6 +4286,57 @@ AS
                                               --AND tc.split_payments_flag!=1
                                               GROUP  BY
                                                tc.pay_sheet_id)));
+
+		/********************************************this code is specific to bmp multiple dd and checks scenario******************************************************************************************/
+                           IF OBJECT_ID('tempdb..#tmp_bmp_multi_dd_check_min_paynum') IS NOT NULL
+                                  DROP TABLE #tmp_bmp_multi_dd_check_min_paynum;
+
+                           IF OBJECT_ID('tempdb..#tmp_bmp_multi_dd') IS NOT NULL
+                                  DROP TABLE #tmp_bmp_multi_dd;
+
+                           SELECT   pay_sheet_id
+                           INTO     #tmp_bmp_multi_dd
+                           FROM     #tworking
+                           WHERE    (@P_Is_Bmp = 1
+                                         OR @P_Is_Features_Checks = 1)
+                                         AND ISNULL(dont_print, 0) = 0
+                                         AND ISNULL(split_payments_flag, 0) = 1
+                           GROUP BY pay_sheet_id
+                           HAVING   COUNT(*) > MAX(check_pages_total);
+
+
+                           SELECT   ot.pay_sheet_id ,
+                                         MIN(t.payment_number) AS payment_number
+                           INTO     #tmp_bmp_multi_dd_check_min_paynum
+                           FROM     #tworking t
+                                         JOIN #tmp_bmp_multi_dd ot ON ot.pay_sheet_id = t.pay_sheet_id
+                           WHERE    t.payment_type = 'D'
+                           GROUP BY ot.pay_sheet_id;
+
+
+                           UPDATE t
+                           SET    t.dont_print = 1
+                           FROM   #tworking t
+                                     JOIN #tmp_bmp_multi_dd_check_min_paynum minpaynum ON minpaynum.pay_sheet_id = t.pay_sheet_id
+                                                                                                                                  AND minpaynum.payment_number != t.payment_number
+                           WHERE  ISNULL(dont_print, 0) = 0
+                                     AND t.payment_type = 'D'
+                                     AND EXISTS (   SELECT 1
+                                                                FROM   #tworking di
+                                                                WHERE  ISNULL(di.split_payments_flag, 0) = 1
+                                                                           AND ISNULL(dont_print, 0) = 0
+                                                                           AND di.payment_type = 'D'
+                                                                           AND t.pay_sheet_id = di.pay_sheet_id
+                                                         )
+                                     AND EXISTS (   SELECT 1
+                                                                FROM   #tworking di
+                                                                WHERE  ISNULL(di.split_payments_flag, 0) = 1
+                                                                           AND ISNULL(dont_print, 0) = 0
+                                                                           AND di.payment_type = 'C'
+                                                                           AND t.pay_sheet_id = di.pay_sheet_id
+                                                         );
+/**************************************************************************************************************************************************************************************************/
+
         END;
       ELSE
         BEGIN
@@ -5011,4 +5062,3 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO 
