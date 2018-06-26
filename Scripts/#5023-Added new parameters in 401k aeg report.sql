@@ -1,5 +1,4 @@
 
-
 		INSERT INTO CapsPay.Rp_Param
 		        ( Param_Name ,
 		          Param_Prompt ,
@@ -57,7 +56,7 @@ INSERT INTO CapsPay.Rp_Report_Param
           Updated_By
         )
 VALUES  ( (SELECT Report_Id FROM CapsPay.Rp_Report WHERE Report_Code='TJ_AEG401K'), -- Report_Id - int
-          100 , -- Param_Id - smallint
+          (SELECT Param_Id FROM CapsPay.Rp_Param WHERE Param_Name='pParent_Client') , -- Param_Id - smallint
           0 , -- Display_Order - smallint
           null , -- Param_Code - varchar(255)
           null , -- Param_Prompt - varchar(255)
