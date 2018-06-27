@@ -17,8 +17,8 @@ AS
 
 /*
 
-EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000759403',
-	@P_Invoice_Number_To  = '1000759403',
+EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000761355',
+	@P_Invoice_Number_To  = '1000761355',
 	@P_Rpt_Format = 'CSV',
 	@P_User_Id = 707,
 	@P_Eor_Id = 1; 
@@ -342,7 +342,8 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
              LEFT JOIN [CapsPay].Eo_Eor_Employee_Master
                     ON eo_eor_employee_master.Eor_Employee_Master_Id = eo_eor_employee.Eor_Employee_Master_Id
 
-
+	  /* ticket #5010 */
+      UPDATE #tresult SET po_number = CONCAT(RTRIM(LTRIM(RTRIM(po_number))), '-X') WHERE am_customer_num = 'SOME01' AND RIGHT(LTRIM(RTRIM(po_number)), 2) != '-X'
 
 	  /* ticket #5012 */
   	  UPDATE #tResult SET overhead_type = '' WHERE am_customer_num != 'RCKT01';
@@ -367,6 +368,8 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
 		AND t1.cattype = t2.cattype 
 		AND t1.record_type != 'EARNINGS';
 
+
+
       UPDATE #tResult
       SET    gl_code = (CASE
                           WHEN cattype = 'C'
@@ -385,7 +388,7 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
       SELECT po_number,
              invoice_number,
              --	tk1,
-             employee_name,
+             COALESCE(employee_name, overhead_type) as employee_name,
              CAST(COUNT(DISTINCT work_date) AS DECIMAL(10, 3)) AS days_worked,
              rate,
              SUM(transaction_amount) AS transaction_amount,
@@ -416,7 +419,7 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
       SELECT isnull(po_number, '') AS po_number,
              isnull(invoice_number, '') AS invoice_number,
              --	tk1,
-             employee_name,
+             COALESCE(employee_name, overhead_type) as employee_name,
              0 AS days_worked,
              rate,
              SUM(transaction_amount) AS transaction_amount,
