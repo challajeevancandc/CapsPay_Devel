@@ -3,8 +3,9 @@ DECLARE @Report_Id BigInt;
 -- TICKET #5006_5008_5009_5010_5011_5012_5014 add new Cost Code Export for NEED_JOB_SUM_OH export report
 -- Deployment script:  copy parameters and options used in the NEED_JOB_SUM format
 -- select * from capspay.rp_report where report_name like '%need%';
--- 1039
+-- select * from capspay.ax_disk_format where is_deleted = 0
 -- select * from capspay.rp_report_param where report_id= 949
+-- update capspay.ax_disk_format set is_deleted = 1 where disk_format_id = 56
 -- update capspay.rp_report set is_deleted = 1 where report_id = 1040
 -- update capspay.rp_report_param set is_deleted = 1 where report_id = 1040
 IF EXISTS(SELECT 1 FROM CapsPay.Ax_Disk_Format WHERE Disk_Format = 'NEED_OH_SUM' AND Is_Deleted = 0)
