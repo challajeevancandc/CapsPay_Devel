@@ -1,5 +1,3 @@
-DECLARE @last_week_run_date DATE='06/17/2018'
-
 ALTER TABLE CapsPay.Sick_Time_Accrual_Caps_Weekly_Data ADD Total_Worked_Days INT NULL
 GO
 UPDATE CapsPay.Sick_Time_Accrual_Caps_Weekly_Data SET Total_Worked_Days=Employee_Work_Days
@@ -394,4 +392,65 @@ EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL ,
                                                @P_SSN = NULL ,               
                                                @P_Client_Id = NULL ,         
                                                @P_Is_Delete_Data = 0
+GO
+
+IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
+DROP TABLE #tmp
+SELECT   isph.Client_Id ,
+         isph.Eor_Employee_Id ,
+         isph.rule_id ,
+         MAX(isph.Processeed_History_Id) AS Processeed_History_Id
+INTO     #tmp
+FROM     CapsPay.Sick_Time_Accrual_Processed_History_Data isph
+GROUP BY isph.Client_Id ,
+         isph.Eor_Employee_Id ,
+         isph.rule_id
+
+INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data (   Client_Id ,
+                                                                 Eor_Employee_Id ,
+                                                                 Work_State ,
+                                                                 City ,
+                                                                 Total_Worked_Hours ,
+                                                                 Total_Sick_Time_Availble ,
+                                                                 Total_Sick_Time_Taken ,
+                                                                 Last_Worked_Date ,
+                                                                 Last_Paid_Date ,
+                                                                 Rehire_Date ,
+                                                                 Last_Run_Date ,
+                                                                 Num_Worked_Days ,
+                                                                 Is_Eligible ,
+                                                                 prev_year_sick_time_available ,
+                                                                 partial_hours ,
+                                                                 rule_id ,
+                                                                 is_deleted ,
+                                                                 processed_week_number
+                                                             )
+SELECT sp.Client_Id ,
+                   sp.Eor_Employee_Id ,
+                   sp.Work_State ,
+                   sp.City ,
+                   sp.Total_Worked_Hours ,
+                   sp.Total_Sick_Time_Availble ,
+                   sp.Total_Sick_Time_Taken ,
+                   sp.Last_Worked_Date ,
+                   sp.Last_Paid_Date AS Last_Paid_Date ,
+                   sp.Rehire_Date ,
+                   sp.Last_Run_Date ,
+                   sp.Num_Worked_Days ,
+                   sp.Is_Eligible ,
+                   sp.prev_year_sick_time_available ,
+                   sp.partial_hours ,
+                   sp.rule_id ,
+                   sp.is_deleted ,
+                   365
+FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
+WHERE  NOT EXISTS (   SELECT 1
+                          FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
+                                 JOIN #tmp AS b ON b.Processeed_History_Id = sph.Processeed_History_Id
+                          WHERE  sph.Last_Run_Date >= CONVERT(DATE,GETDATE())
+                                 AND sph.Client_Id = sp.Client_Id
+                                 AND sph.Eor_Employee_Id = sp.Eor_Employee_Id
+                                 AND sph.rule_id = sp.rule_id
+                      )
+					  AND sp.Last_Run_Date=CONVERT(DATE,GETDATE())
 GO
