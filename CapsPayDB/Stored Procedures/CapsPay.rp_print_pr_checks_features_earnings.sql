@@ -42,6 +42,9 @@ AS
       IF OBJECT_ID('tempdb..#tresultserf') IS NOT NULL
         DROP TABLE #tresultserf;
 
+      IF OBJECT_ID('tempdb..#accrued_hours') IS NOT NULL
+        DROP TABLE #accrued_hours
+
       ----------------------------------------------------------------------------------------------------
       SELECT *
       INTO   #tmp_gross_lineserf
@@ -239,6 +242,7 @@ AS
            work_state          VARCHAR(50),
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
+		   accrued_hours       DECIMAL(8, 2),
            row_num             INT
         );
 
@@ -248,6 +252,7 @@ AS
            work_state          VARCHAR(50),
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
+		   accrued_hours       DECIMAL(8, 2),
            rule_id             INT
         )
 
@@ -349,12 +354,8 @@ AS
            work_state1              VARCHAR(50),
            city1                    VARCHAR(100),
            hours1                   DECIMAL(8, 2),
-           work_state2              VARCHAR(50),
-           city2                    VARCHAR(100),
-           hours2                   DECIMAL(8, 2),
-           work_state3              VARCHAR(50),
-           city3                    VARCHAR(100),
-           hours3                   DECIMAL(8, 2)
+		   accrued_hours1           DECIMAL(8, 2)
+
         );
 
       CREATE INDEX Ix_tworkingcons
@@ -604,11 +605,64 @@ AS
         work_start_date,
         work_end_date;
 
+
+      SELECT psph.client_id,
+             psph.eor_employee_id,
+             psph.rule_id,
+             psph.work_state,
+             psph.city,
+             psph.total_worked_hours,
+             psph.total_sick_time_availble,
+             psph.total_sick_time_taken,
+             psph.prev_year_sick_time_available,
+             psph.last_paid_date,
+             psph.last_run_date
+      INTO   #accrued_hours
+      FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data psph
+      JOIN   (SELECT isph.client_id,
+                     isph.eor_employee_id,
+                     isph.rule_id,
+                     MAX(isph.processeed_history_id) AS Processeed_History_Id
+              FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data isph
+              JOIN   (SELECT sph.client_id,
+                             sph.eor_employee_id,
+                             sph.rule_id,
+                             sph.last_paid_date AS Last_Paid_Date,
+                             a.last_run_date AS Last_Run_Date
+                      FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
+                      JOIN   (SELECT sp.client_id,
+                                     ps.eor_employee_id,
+                                     sp.rule_id,
+                                     MAX(sp.last_run_date) AS Last_Run_Date,
+                                     MAX(sp.processeed_history_id) AS Processeed_History_Id
+                              FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sp
+                              JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = sp.eor_employee_id
+                                                                AND ps.is_deleted = 0
+                              JOIN   Capspay.Cl_Client cl ON cl.client_id = sp.client_id
+                                                             AND cl.is_deleted = 0
+                              WHERE  ps.pay_sheet_id = @P_Pay_Sheet_Id
+                                     --AND cl.am_customer_num = 'AEGL47'
+                                     AND sp.work_state in ('CA','WA')
+                                    -- AND SP.city = 'SEATTLE'
+                                     AND sp.last_paid_date < ps.pay_date
+                              GROUP  BY
+                               sp.client_id,
+                               ps.eor_employee_id,
+                               sp.rule_id) AS a ON a.processeed_history_id = sph.processeed_history_id) AS b ON b.client_id = isph.client_id
+                                                                                                                AND b.eor_employee_id = isph.eor_employee_id
+                                                                                                                AND b.rule_id = isph.rule_id
+                                                                                                                AND b.last_paid_date > isph.last_paid_date
+              GROUP  BY
+               isph.client_id,
+               isph.eor_employee_id,
+               isph.rule_id) AS c ON c.processeed_history_id = psph.processeed_history_id;
+
       INSERT INTO #taccrual2
                   (employee_accrual_id,
                    work_state,
                    city,
                    hours,
+				   accrued_hours,
                    rule_id)
       SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
                  Stapd.work_state,
@@ -617,6 +671,7 @@ AS
                             + Stapd.total_sick_time_availble) > ISNULL(sick.available_balance_cap, 0.00)
                            AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
                                                                                                                            + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+                 SUM(IIF(acc_hours.total_sick_time_availble IS NOT NULL, Stapd.total_sick_time_availble - acc_hours.total_sick_time_availble, Stapd.total_sick_time_availble)) AS accrued_hours,
                  stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -651,6 +706,10 @@ AS
                    Stapd.city,
                    stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
                                         AND Stapd.is_eligible = 1
+
+	  LEFT JOIN  #accrued_hours acc_hours ON acc_hours.eor_employee_id = stapd.eor_employee_id
+                                             AND acc_hours.client_id = stapd.client_id
+                                             AND acc_hours.city = stapd.city
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND sick.is_deleted = 0
@@ -663,15 +722,34 @@ AS
                   (employee_accrual_id,
                    work_state,
                    city,
-                   hours)
+                   hours,
+				   accrued_hours)
       SELECT employee_accrual_id,
              work_state,
              city,
-             hours
+             hours,
+			 accrued_hours
       FROM   #taccrual2
+	  where work_state != 'CA'
+      ORDER  BY
+      work_state
+
+	 INSERT INTO #taccrual
+                  (employee_accrual_id,
+                   work_state,
+                   city,
+                   hours,
+				   accrued_hours)
+      SELECT MAX(employee_accrual_id),
+             work_state,
+             '' AS CITY,
+             (select max(hours) from #taccrual2  where work_state='CA') AS hours,
+			 (select max(accrued_hours) from #taccrual2 where work_state='CA') AS accrued_hours
+      FROM   #taccrual2
+	  WHERE work_state ='CA'
+	  group by work_state
       ORDER  BY
         work_state
-
       UPDATE #taccrual
       SET    row_num = IIF((idtable % 3) != 0, idtable % 3, 3)
 
@@ -698,28 +776,14 @@ AS
                    work_state1,
                    city1,
                    hours1,
-                   work_state2,
-                   city2,
-                   hours2,
-                   work_state3,
-                   city3,
-                   hours3)
+				   accrued_hours1
+)
       SELECT          1,
                       a1.work_state,
                       a1.city,
                       a1.hours,
-                      a2.work_state,
-                      a2.city,
-                      a2.hours,
-                      a3.work_state,
-                      a3.city,
-                      a3.hours
+					  a1.accrued_hours
       FROM            #taccrual a1
-      LEFT OUTER JOIN #taccrual a2 ON a1.idtable = a2.idtable - 1
-                                      AND a1.row_num = a2.row_num - 1
-      LEFT OUTER JOIN #taccrual a3 ON a1.idtable = a3.idtable - 2
-                                      AND a1.row_num = a3.row_num - 2
-      WHERE           a1.row_num = 1;
 
       CREATE TABLE #tresultserf
         (
@@ -742,12 +806,7 @@ AS
            work_state1          VARCHAR(50),
            city1                VARCHAR(100),
            hours1               DECIMAL(8, 2),
-           work_state2          VARCHAR(50),
-           city2                VARCHAR(100),
-           hours2               DECIMAL(8, 2),
-           work_state3          VARCHAR(50),
-           city3                VARCHAR(100),
-           hours3               DECIMAL(8, 2)
+		   accrued_hours1       DECIMAL(8, 2)
         );
 
 
@@ -770,13 +829,12 @@ AS
                              work_state1 ,
                              city1 ,
                              hours1 ,
-                             work_state2 ,
-                             city2 ,
-                             hours2 ,
-                             work_state3 ,
-                             city3 ,
-                             hours3
+							 accrued_hours1
                     FROM     #tWorkingerfcons
+					      WHERE  is_accrual = 0
+              OR (is_accrual = 1
+                  AND (pay_date IS NOT NULL
+                        OR work_state1 IS NOT NULL))
                     GROUP BY union_number ,
                              work_state ,
                              sort_order ,
@@ -789,12 +847,8 @@ AS
                              work_state1 ,
                              city1 ,
                              hours1 ,
-                             work_state2 ,
-                             city2 ,
-                             hours2 ,
-                             work_state3 ,
-                             city3 ,
-                             hours3
+							 accrued_hours1
+ 
                     ORDER BY is_accrual ,
                              accrual_order ,
                              Work_start_date ,
