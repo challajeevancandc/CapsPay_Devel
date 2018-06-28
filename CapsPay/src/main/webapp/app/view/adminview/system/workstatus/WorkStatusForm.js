@@ -48,6 +48,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			width : '50%',
 			maxLength : 20,
 			maxWidth : 300,
+			allowBlank : false,
 			name : 'workStatusDescription'
 		}, {
 			xtype : 'tbspacer',
