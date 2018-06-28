@@ -13,6 +13,7 @@ AS
       DECLARE @V_Offset BIGINT
       DECLARE @V_Sql NVARCHAR(4000)
 
+
       ----------------------------------------------------------------------------------------------------
       -- Temp tables      
       IF OBJECT_ID('tempdb..#tworking1') IS NOT NULL
@@ -29,6 +30,11 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
         DROP TABLE #tmp_gross_lines1
+
+		IF OBJECT_ID('tempdb..#accrued_hours') IS NOT NULL
+        DROP TABLE #accrued_hours
+				IF OBJECT_ID('tempdb..#tresultser') IS NOT NULL
+        DROP TABLE #tresultser
 
       ----------------------------------------------------------------------------------------------------
       SELECT *
@@ -234,12 +240,7 @@ AS
            work_state1              VARCHAR(50),
            city1                    VARCHAR(100),
            hours1                   DECIMAL(8, 2),
-           work_state2              VARCHAR(50),
-           city2                    VARCHAR(100),
-           hours2                   DECIMAL(8, 2),
-           work_state3              VARCHAR(50),
-           city3                    VARCHAR(100),
-           hours3                   DECIMAL(8, 2)
+		   accrued_hours1			DECIMAL(8, 2)
         )
 
       CREATE TABLE #taccrual
@@ -249,6 +250,7 @@ AS
            work_state          VARCHAR(50),
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
+		   accrued_hours       DECIMAL(8, 2),
            row_num             INT
         )
 
@@ -258,6 +260,7 @@ AS
            work_state          VARCHAR(50),
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
+		   accrued_hours       DECIMAL(8, 2),
            rule_id             INT
         )
 
@@ -378,12 +381,62 @@ AS
                                                                             AND Cost_group_detail.cost_code_id = Cost_code.cost_code_id
                                                                             AND Cost_group_detail.cat_type_id = Cat_type.cat_type_id
                                                                             AND Cost_group_detail.is_deleted = 0
-
+      SELECT psph.client_id,
+             psph.eor_employee_id,
+             psph.rule_id,
+             psph.work_state,
+             psph.city,
+             psph.total_worked_hours,
+             psph.total_sick_time_availble,
+             psph.total_sick_time_taken,
+             psph.prev_year_sick_time_available,
+             psph.last_paid_date,
+             psph.last_run_date
+      INTO   #accrued_hours
+      FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data psph
+      JOIN   (SELECT isph.client_id,
+                     isph.eor_employee_id,
+                     isph.rule_id,
+                     MAX(isph.processeed_history_id) AS Processeed_History_Id
+              FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data isph
+              JOIN   (SELECT sph.client_id,
+                             sph.eor_employee_id,
+                             sph.rule_id,
+                             sph.last_paid_date AS Last_Paid_Date,
+                             a.last_run_date AS Last_Run_Date
+                      FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
+                      JOIN   (SELECT sp.client_id,
+                                     ps.eor_employee_id,
+                                     sp.rule_id,
+                                     MAX(sp.last_run_date) AS Last_Run_Date,
+                                     MAX(sp.processeed_history_id) AS Processeed_History_Id
+                              FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sp
+                              JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = sp.eor_employee_id
+                                                                AND ps.is_deleted = 0
+                              JOIN   Capspay.Cl_Client cl ON cl.client_id = sp.client_id
+                                                             AND cl.is_deleted = 0
+                              WHERE  ps.pay_sheet_id = @P_Pay_Sheet_Id
+                                     --AND cl.am_customer_num = 'AEGL47'
+                                     AND sp.work_state = 'CA'
+                                    -- AND SP.city = 'SEATTLE'
+                                     AND sp.last_paid_date < ps.pay_date
+                              GROUP  BY
+                               sp.client_id,
+                               ps.eor_employee_id,
+                               sp.rule_id) AS a ON a.processeed_history_id = sph.processeed_history_id) AS b ON b.client_id = isph.client_id
+                                                                                                                AND b.eor_employee_id = isph.eor_employee_id
+                                                                                                                AND b.rule_id = isph.rule_id
+                                                                                                                AND b.last_paid_date > isph.last_paid_date
+              GROUP  BY
+               isph.client_id,
+               isph.eor_employee_id,
+               isph.rule_id) AS c ON c.processeed_history_id = psph.processeed_history_id;
       INSERT INTO #taccrual2
                   (employee_accrual_id,
                    work_state,
                    city,
                    hours,
+				   accrued_hours,
                    rule_id)
       SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
                  Stapd.work_state,
@@ -392,6 +445,7 @@ AS
                            + Stapd.total_sick_time_availble) > Sick.available_balance_cap
                           AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
                                                                                                                           + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
+				 SUM(IIF(acc_hours.total_sick_time_availble IS NOT NULL, Stapd.total_sick_time_availble - acc_hours.total_sick_time_availble, Stapd.total_sick_time_availble)) AS accrued_hours,
                  Stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -411,7 +465,7 @@ AS
                              AND Ig.is_deleted = 0
                              AND Stapd.is_deleted = 0
                              AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
-                             AND Stapd.last_paid_date < Sheet.pay_date
+                             --AND Stapd.last_paid_date < Sheet.pay_date
                              AND sickrule.is_show_on_check_stub = 1
                              AND Stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
@@ -426,7 +480,10 @@ AS
                    work_state,
                    Stapd.city,
                    Stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
-                                        AND Stapd.is_eligible = 1
+                                        --AND Stapd.is_eligible = 1
+	  LEFT JOIN  #accrued_hours acc_hours ON acc_hours.eor_employee_id = stapd.eor_employee_id
+                                             AND acc_hours.client_id = stapd.client_id
+                                             AND acc_hours.city = stapd.city
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
@@ -435,16 +492,37 @@ AS
         Stapd.city,
         Stapd.rule_id
 
+
+
       INSERT INTO #taccrual
                   (employee_accrual_id,
                    work_state,
                    city,
-                   hours)
+                   hours,
+				   accrued_hours)
       SELECT employee_accrual_id,
              work_state,
              city,
-             hours
+             hours AS hours,
+			 accrued_hours AS accrued_hours
+      FROM   #taccrual2 where work_state !='CA'
+      ORDER  BY
+        work_state
+
+ INSERT INTO #taccrual
+                  (employee_accrual_id,
+                   work_state,
+                   city,
+                   hours,
+				   accrued_hours)
+      SELECT MAX(employee_accrual_id),
+             work_state,
+             '' AS CITY,
+             (select max(hours) from #taccrual2  where work_state='CA') AS hours,
+			 (select max(accrued_hours) from #taccrual2 where work_state='CA') ASaccrued_hours
       FROM   #taccrual2
+	  WHERE work_state ='CA'
+	  group by work_state
       ORDER  BY
         work_state
 
@@ -474,32 +552,14 @@ AS
                    work_state1,
                    city1,
                    hours1,
-                   work_state2,
-                   city2,
-                   hours2,
-                   work_state3,
-                   city3,
-                   hours3)
+				   accrued_hours1)
       SELECT          1,
                       A1.work_state,
                       A1.city,
                       A1.hours,
-                      A2.work_state,
-                      A2.city,
-                      A2.hours,
-                      A3.work_state,
-                      A3.city,
-                      A3.hours
+					  A1.accrued_hours
       FROM            #taccrual a1
-      LEFT OUTER JOIN #taccrual a2 ON A1.table_id = A2.table_id - 1
-                                      AND A1.row_num = A2.row_num - 1
-      LEFT OUTER JOIN #taccrual a3 ON A1.table_id = A3.table_id - 2
-                                      AND A1.row_num = A3.row_num - 2
-      LEFT OUTER JOIN #taccrual a4 ON A1.table_id = A4.table_id - 3
-                                      AND A1.row_num = A4.row_num - 3
-      LEFT OUTER JOIN #taccrual a5 ON A1.table_id = A5.table_id - 4
-                                      AND A1.row_num = A5.row_num - 4
-      WHERE           A1.row_num = 1;
+    
 
       SET @V_Check_Page = CASE
                             WHEN @P_Check_Page IS NULL
@@ -536,12 +596,7 @@ AS
            work_state1          VARCHAR(50),
            city1                VARCHAR(100),
            hours1               DECIMAL(8, 2),
-           work_state2          VARCHAR(50),
-           city2                VARCHAR(100),
-           hours2               DECIMAL(8, 2),
-           work_state3          VARCHAR(50),
-           city3                VARCHAR(100),
-           hours3               DECIMAL(8, 2)
+		   accrued_hours1       DECIMAL(8, 2)
         );
 
       INSERT INTO #tresultser
@@ -562,12 +617,7 @@ AS
              work_state1,
              city1,
              hours1,
-             work_state2,
-             city2,
-             hours2,
-             work_state3,
-             city3,
-             hours3
+			 accrued_hours1
       FROM   #tworking1
       WHERE  is_accrual = 0
               OR (is_accrual = 1

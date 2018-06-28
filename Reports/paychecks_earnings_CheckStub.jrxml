@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="7e6db9ac-f471-476e-a3ad-8f996068978c">
 	<property name="ireport.zoom" value="2.143588810000006"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="135"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -29,13 +29,8 @@
 	<field name="work_state1" class="java.lang.String"/>
 	<field name="city1" class="java.lang.String"/>
 	<field name="hours1" class="java.math.BigDecimal"/>
-	<field name="work_state2" class="java.lang.String"/>
-	<field name="city2" class="java.lang.String"/>
-	<field name="hours2" class="java.math.BigDecimal"/>
-	<field name="work_state3" class="java.lang.String"/>
-	<field name="city3" class="java.lang.String"/>
-	<field name="hours3" class="java.math.BigDecimal"/>
 	<field name="pay_date" class="java.util.Date"/>
+	<field name="accrued_hours1" class="java.lang.String"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -207,54 +202,51 @@
 				<textFieldExpression><![CDATA["Below are the available sick time hours as of date " + new SimpleDateFormat("MM/dd/yyyy").format($P{REPORT_SCRIPTLET}.getStartOfWeek($F{pay_date}))]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10" splitType="Stretch">
+		<band height="32" splitType="Stretch">
 			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="856c06fb-1896-497f-84b3-bd9792f9fa63" x="0" y="1" width="73" height="9"/>
+				<reportElement uuid="6cb6826f-6251-42aa-8b0f-0dd1bcfe030e" x="1" y="0" width="73" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{work_state1} != null ? $F{work_state1} + " " + $F{city1} : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{work_state1}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="be08ce08-efbf-49a9-8055-cfe22f1ec20f" x="455" y="1" width="117" height="9"/>
+			<staticText>
+				<reportElement uuid="c43095d8-3c92-4cb7-aa84-783a77347374" x="2" y="19" width="61" height="10"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{hours3} != null ? $F{hours3} + " Hours" : ""]]></textFieldExpression>
+				<text><![CDATA[Available Hours :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="60b4bc86-1d32-42ab-9161-c271273154ff" x="2" y="9" width="61" height="10" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{work_state1}.equals( "CA" )|| $F{work_state1}.equals( "WA" )]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Accrued_hours :]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="a477e334-50b1-4ec3-b494-9d07b16e874d" x="66" y="19" width="118" height="9"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} : ""]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="9bc0ede2-8e6b-4542-8f33-4d036de6b93a" x="264" y="1" width="118" height="9"/>
+			<textField>
+				<reportElement uuid="cabca1f2-db41-4041-bc74-7248c7104b52" x="65" y="9" width="77" height="10" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{work_state1}.equals( "CA" )|| $F{work_state1}.equals( "WA" )]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{hours2} != null ? $F{hours2} + " Hours" : ""]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="ec412510-2866-4485-b8af-5cc098d599e9" x="191" y="1" width="73" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{work_state2} != null ? $F{work_state2} + " " + $F{city2} : ""]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="27243c31-e5f2-49d5-844b-3b1952723f67" x="73" y="1" width="118" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + " Hours" : ""]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="d2c043c0-e4d1-4529-b1cb-75cf5a14be1c" x="382" y="1" width="73" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{work_state3} != null ? $F{work_state3} + " " + $F{city3} : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{accrued_hours1}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
 	<columnFooter>
-		<band height="17" splitType="Stretch">
+		<band height="9" splitType="Stretch">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</columnFooter>
