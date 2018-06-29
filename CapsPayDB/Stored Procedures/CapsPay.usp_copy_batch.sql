@@ -1176,9 +1176,9 @@ AS
                             @P_User_Id AS Updated_by,
                             Tch.project_location_id AS Project_location_id
                     FROM    Capspay.Em_Project_Employee_Expense proj_emp_exp_new
-                            INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tch.timecard_header_id
-                                                              AND Tch.project_employee_id = Proj_emp_exp_new.project_employee_id
+                            INNER JOIN Capspay.Tc_Timecard_Header tch ON  Tch.project_employee_id = Proj_emp_exp_new.project_employee_id
                                                               AND Tch.is_deleted = 0
+															  AND (proj_emp_exp_new.Occupation_Id IS NULL OR tch.Occupation_Id = proj_emp_exp_new.Occupation_Id)
                             INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
                     WHERE   Proj_emp_exp_new.is_deleted = 0
                             AND @V_Is_Allow_Employee_Punches = 0
