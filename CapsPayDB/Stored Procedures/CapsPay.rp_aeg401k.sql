@@ -270,11 +270,11 @@ AS
                       prig.eor_id,
                       clp.project_id,
                       clc.client_id,
-                      ISNULL(eorea.addr_line_1, '') AS address_1,
-                      ISNULL(eorea.addr_line_2, '') AS address_2,
-                      ISNULL(eorea.city, '') AS city,
-                      ISNULL(eorea.state, '') AS state,
-                      ISNULL(eorea.zip, '') AS zip,
+               		  COALESCE(emp_addr_mail.addr_line_1, emp_addr.addr_line_1) AS employee_mail_address1,
+                      COALESCE(emp_addr_mail.addr_line_2, emp_addr.addr_line_2) AS employee_mail_address2,
+                      COALESCE(emp_addr_mail.city, emp_addr.city) AS employee_mail_city,
+                      COALESCE(emp_addr_mail.state, emp_addr.state) AS employee_mail_state,
+                      COALESCE(emp_addr_mail.zip, emp_addr.zip) AS employee_mail_zip,
                       pri.invoice_num,
                       -- additional columns for AM variables
                       CONCAT(ISNULL(ss_user.first_name, ''), ' ', ISNULL(ss_user.last_name, '')) AS AM_cReportUser,
@@ -304,9 +304,10 @@ AS
                                                        AND eorem.is_deleted = 0
       INNER JOIN      Capspay.Eo_Eor_Employee_Master eorempmaster ON eorempmaster.eor_employee_master_id = eorem.eor_employee_master_id
                                                                      AND eorempmaster.is_deleted = 0
-      INNER JOIN      Capspay.Eo_Eor_Employee_Address eorea ON eorem.eor_employee_id = eorea.eor_employee_id
-                                                               AND pps.eor_employee_address_res_id = eorea.eor_employee_address_id
-                                                               AND eorea.is_deleted = 0
+  	  LEFT JOIN       CapsPay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_address_id = COALESCE(pps.eor_employee_address_mail_id, pps.eor_employee_address_res_id)
+      LEFT JOIN       CapsPay.Eo_Eor_Employee_Address emp_addr_res ON emp_addr_res.eor_employee_address_id = pps.eor_employee_address_res_id
+      LEFT JOIN       CapsPay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.eor_employee_address_id = COALESCE(pps.eor_employee_address_mail_id,
+                                                                                                               pps.eor_employee_address_mail_id)
       INNER JOIN      Capspay.Aa_Employee_Type emp_type ON eorem.employee_type_id = emp_type.employee_type_id
                                                            AND emp_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eorloc ON eorem.eor_loan_out_corp_id = eorloc.eor_loan_out_corp_id
@@ -461,6 +462,8 @@ AS
                  SUM(CASE pdt.description
                        WHEN '401K' THEN
                          ISNULL(amount, 0)
+					    WHEN 'ROTH 401K'THEN
+                         ISNULL(amount, 0)
                        ELSE
                          0
                      END) AS nd001,
@@ -495,9 +498,9 @@ AS
                                            AND clp.is_deleted = 0
       INNER JOIN Capspay.Em_Employee em ON eorem.eor_employee_id = em.eor_employee_id
                                            AND em.is_deleted = 0
-      INNER JOIN Capspay.Em_Project_Employee empe ON clp.project_id = empe.project_id
-                                                     AND empe.employee_id = em.employee_id
-                                                     AND empe.is_deleted = 0
+      --INNER JOIN Capspay.Em_Project_Employee empe ON clp.project_id = empe.project_id
+      --                                               AND empe.employee_id = em.employee_id
+      --                                               AND empe.is_deleted = 0
       INNER JOIN (SELECT DISTINCT
                          idpay_sheet
                   FROM   #tworking) work ON pps.pay_sheet_id = work.idpay_sheet
@@ -541,6 +544,8 @@ AS
                  '401K Catch' AS cd010lab,
                  SUM(CASE pdt.description
                        WHEN '401K' THEN
+                         ISNULL(amount, 0)
+					   	 WHEN 'ROTH 401K'THEN
                          ISNULL(amount, 0)
                        ELSE
                          0
@@ -730,7 +735,7 @@ AS
                                       AND tw.ideor_employee = tap.ideor_employee
       INNER JOIN #tamountsemp tae ON tw.idpay_sheet = tae.idpay_sheet
                                      AND tw.ideor_employee = tae.ideor_employee
-      INNER JOIN(SELECT eor_employee_id,
+      LEFT JOIN(SELECT eor_employee_id,
                         client_id,
                         project_id,
                         MAX(work_end_date) AS most_recent
