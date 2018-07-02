@@ -242,4 +242,13 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 		logger.info("ProjectEmployeeDaoImpl -> getExpenseOccupationComboList");
 		return sessionTemplate.selectList("projectEmployeeSqlMap.getExpenseOccupationComboList", projectEmployeeId);
 	}
+	
+	@Override
+	public void deleteExistTimecardExpenses(Long timecardHeaderId, Integer updateUser) {
+		logger.info("ProjectEmployeeDaoImpl -> deleteExistTimecardExpenses");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.delete("projectEmployeeSqlMap.deleteExistTimecardExpenses", params);
+	}
 }

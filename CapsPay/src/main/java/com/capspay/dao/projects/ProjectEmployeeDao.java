@@ -55,4 +55,6 @@ public interface ProjectEmployeeDao {
 	void matchNewEmployee(Long batchId, Integer oldProjectEmployeeId, Integer oldClientEmployeeId, Integer newProjectEmployeeId, Long timecardHeaderId, Integer updateUser);
 	
 	List<ExpenseOccupationComboDto> getExpenseOccupationComboList(Integer projectEmployeeId);
+	
+	void deleteExistTimecardExpenses(Long timecardHeaderId, Integer updateUser);
 }
