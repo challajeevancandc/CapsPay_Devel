@@ -50,8 +50,8 @@
 		WHERE   t1.project_employee_id = #{projectEmployeeId} 
 		        AND t1.is_deleted = 0
 		        <if test="contractUnionScheduleOccupationId != null">
-	            	AND t1.Occupation_Id IS NULL 
-					OR t5.Schedule_Occupation_Id = #{contractUnionScheduleOccupationId}
+	            	AND (t1.occupation_id IS NULL
+                      OR t4.schedule_occupation_id = #{contractUnionScheduleOccupationId})
 		        </if>
 		ORDER BY t2.expense_code,
 		        t1.expense_definition_id,
@@ -211,4 +211,13 @@
 		WHERE   proj_occ.is_deleted = 0
 		        AND proj_occ.project_employee_id = #{projectEmployeeId};
     </select>
+    
+    <update id="deleteExistTimecardExpenses" parameterType="java.util.Map">
+    	UPDATE  CapsPay.Tc_Expense
+		SET     Is_Deleted = 1,
+		        Update_Count = Update_Count + 1,
+		        Updated_On = GETDATE(),
+		        Updated_By = #{updateUser}
+		WHERE   Timecard_Header_Id = #{timecardHeaderId};
+    </update>
 </mapper>

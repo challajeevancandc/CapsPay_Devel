@@ -458,7 +458,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				timecardDataList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployeeDto.getBatchId(), projectEmployeeDto.getProjectEmployeeId());
 				
 				if (timecardDataList != null && !timecardDataList.isEmpty()) {
-					projectEmployeeDto.setIsTimecardFound(1);
+//					projectEmployeeDto.setIsTimecardFound(1);
 					for (TimecardExpenseDataDto timecardExpenseData : timecardDataList) {
 						if ((isEmptyProjEmpUnion && timecardExpenseData.getOccupationId() == null)  // Update saved timecard with new occupation details. 
 								|| timecardExpenseData.getTimecardTypeId() == projectEmployeeDto.getTimecardTypeId()) {
@@ -494,7 +494,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeDto.getProjectEmployeeId(), projectEmployeeDto.getContractUnionScheduleOccupationId());
 					//BigDecimal totalExpenses = BigDecimal.ZERO;
 					
-					if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty() && projectEmployeeDto.getIsTimecardFound() == 0) {
+					if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty()) {
 						// get expense total
 						for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projectEmployeeExpenseList) {
 							
@@ -595,8 +595,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 					
 					// save TC expenses from project Employee
-					if (timecardHeader.getTimecardHeaderId() != null && timecardHeader.getTimecardHeaderId() > 0 && projectEmployeeDto.getIsTimecardFound() == 0) {
-						
+					if (timecardHeader.getTimecardHeaderId() != null && timecardHeader.getTimecardHeaderId() > 0) {
+						projectEmployeeDao.deleteExistTimecardExpenses(timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser());
 						if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty()) {
 							
 							for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projectEmployeeExpenseList) {
