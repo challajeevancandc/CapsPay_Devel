@@ -9,14 +9,6 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_FUTA;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FUTA_SUPP;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
-import static com.capspay.utils.GtnConstants.PAY_FREQUENCY_DAY;
-import static com.capspay.utils.GtnConstants.PAY_FREQUENCY_WEEKLY;
-import static com.capspay.utils.GtnConstants.PAY_FREQUENCY_BIWEEKLY;
-import static com.capspay.utils.GtnConstants.PAY_FREQUENCY_SEMI_MONTHLY;
-import static com.capspay.utils.GtnConstants.PAY_FREQUENCY_MONTHLY;
-import static com.capspay.utils.GtnConstants.PAY_FREQUENCY_QUERTERLY;
-import static com.capspay.utils.GtnConstants.PAY_FREQUENCY_SEMI_ANNUALLY;
-import static com.capspay.utils.GtnConstants.PAY_FREQUENCY_ANNUALLY;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
