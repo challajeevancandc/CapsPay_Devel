@@ -1781,3 +1781,4 @@ select * from information_schema.columns where column_name = 'WC_CODE_ID'
 
   ----------------------------------------------------------------------------------------------------	  
   END
+>>>>>>> df6020be01... re: #5078 new WCI export report
