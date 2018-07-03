@@ -719,12 +719,12 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                              1;
 							 
                       -- Load weekly data
-                      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
+                      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair]
                         @P_Invoice_Group_Ids,
                         @P_Rerun_Start_Date,
                         @P_Rerun_End_Date;
 
-                      EXECUTE [CapsPay].[usp_sick_time_calculations]
+                      EXECUTE [CapsPay].[usp_sick_time_calculations_data_repair]
                         @P_Invoice_Group_Ids,
                         @P_Rerun_Start_Date,
                         @P_Rerun_End_Date;
@@ -743,12 +743,12 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                        1; --sending iteration as 2 by default as the data is of current year
 					   
                       -- Load weekly data
-                      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
+                      EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair]
                         @P_Invoice_Group_Ids,
                         @P_Rerun_Start_Date,
                         @P_Rerun_End_Date;
 
-                      EXECUTE [CapsPay].[usp_sick_time_calculations]
+                      EXECUTE [CapsPay].[usp_sick_time_calculations_data_repair]
                         @P_Invoice_Group_Ids,
                         @P_Rerun_Start_Date,
                         @P_Rerun_End_Date;	
