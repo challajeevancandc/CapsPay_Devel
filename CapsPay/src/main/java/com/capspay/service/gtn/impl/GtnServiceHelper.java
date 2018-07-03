@@ -130,7 +130,6 @@ public class GtnServiceHelper {
 					// Reg pay gross
 					gtnData.setFedWages(gtnData.getFedWages().add(gtnGrossDataDetail.getWages()));
 					gtnData.setFedHours(gtnData.getFedHours().add(gtnGrossDataDetail.getHours()));
-
 					addWagesToState(gtnData, gtnGrossDataDetail);
 					
 				} else {
@@ -820,7 +819,7 @@ public class GtnServiceHelper {
 							}
 							
 						} else if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_FLAT)) {
-							// flat
+							// Flat
 							BigDecimal tmpTax = BigDecimal.ZERO;
 							tax = calculatedOn.compareTo(BigDecimal.ZERO) > 0 ? nonSymmetryTax.getTaxRate() : BigDecimal.ZERO;
 							GtnYtdTaxGrossDto gtnTaxGrossDto = gtnData.getEorBillingTaxFlatList().get(nonSymmetryTax.getTaxType());
@@ -830,87 +829,297 @@ public class GtnServiceHelper {
 									tax = BigDecimal.ZERO;
 								}
 							}
-							
+							boolean isCapReached = false;
 							if (tax.compareTo(BigDecimal.ZERO) > 0) {
-								if (nonSymmetryTax.getFlatCapDaily().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_DAY)) {
+								//Daily
+								if (nonSymmetryTax.getFlatCapDaily().compareTo(BigDecimal.ZERO) > 0) {
 									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapDaily().compareTo(tax) <= 0) {
 										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapDaily());
 										tax = tax.subtract(tmpTax);
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
+										isCapReached = true;
+									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getDayAmount()) <= 0) {
 										tax = BigDecimal.ZERO;
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
-										tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapDaily());
+										isCapReached = true;
+									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapDaily().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0) {
+										tmpTax = gtnTaxGrossDto.getDayAmount().add(tax).subtract(nonSymmetryTax.getFlatCapDaily());
 										tax = tax.subtract(tmpTax);
+										isCapReached = true;
 									}
-								} else if (nonSymmetryTax.getFlatCapWeekly().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_WEEKLY)) {
+								} 
+								// Weekly
+								if (nonSymmetryTax.getFlatCapWeekly().compareTo(BigDecimal.ZERO) > 0 && !isCapReached) {
 									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapWeekly().compareTo(tax) <= 0) {
 										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapWeekly());
 										tax = tax.subtract(tmpTax);
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapWeekly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
+										isCapReached = true;
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapWeekly().compareTo(gtnTaxGrossDto.getDayAmount()) <= 0 || nonSymmetryTax.getFlatCapWeekly().compareTo(gtnTaxGrossDto.getWeekAmount()) <= 0)) {
 										tax = BigDecimal.ZERO;
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapWeekly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
-										tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapWeekly());
+										isCapReached = true;
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapWeekly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0 
+											|| nonSymmetryTax.getFlatCapWeekly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0)) {
+										BigDecimal weekTax = BigDecimal.ZERO;
+										weekTax = nonSymmetryTax.getFlatCapWeekly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0 ? gtnTaxGrossDto.getDayAmount() : gtnTaxGrossDto.getWeekAmount();
+										tmpTax = weekTax.add(tax).subtract(nonSymmetryTax.getFlatCapWeekly());
 										tax = tax.subtract(tmpTax);
+										isCapReached = true;
 									}
-								} else if (nonSymmetryTax.getFlatCapBiWeekly().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_BIWEEKLY)) {
+								} 
+								// Biweekly
+								if (nonSymmetryTax.getFlatCapBiWeekly().compareTo(BigDecimal.ZERO) > 0 && !isCapReached) {
+									
 									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapBiWeekly().compareTo(tax) <= 0) {
+										
 										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapBiWeekly());
 										tax = tax.subtract(tmpTax);
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getDayAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getWeekAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getBiweekAmount()) <= 0)) {
+										
 										tax = BigDecimal.ZERO;
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
-										tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapBiWeekly());
-										tax = tax.subtract(tmpTax);
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0 
+											|| nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0)) {
+										
+										BigDecimal weekTax = BigDecimal.ZERO;
+										
+										if (nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getDayAmount().add(tax).subtract(nonSymmetryTax.getFlatCapBiWeekly());
+										} else if (nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getWeekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapBiWeekly());
+										} else if (nonSymmetryTax.getFlatCapBiWeekly().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getBiweekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapBiWeekly());
+										}
+										tax = tax.subtract(weekTax);
+										isCapReached = true;
 									}
-								} else if (nonSymmetryTax.getFlatCapMonthly().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_MONTHLY)) {
-									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapMonthly().compareTo(tax) <= 0) {
-										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapMonthly());
-										tax = tax.subtract(tmpTax);
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
-										tax = BigDecimal.ZERO;
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
-										tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapMonthly());
-										tax = tax.subtract(tmpTax);
-									}
-								} else if (nonSymmetryTax.getFlatCapSemiMonthly().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_SEMI_MONTHLY)) {
+								}
+								
+								//SemiMonthly
+								if (nonSymmetryTax.getFlatCapSemiMonthly().compareTo(BigDecimal.ZERO) > 0 && !isCapReached) {
+									
 									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapSemiMonthly().compareTo(tax) <= 0) {
+										
 										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapSemiMonthly());
 										tax = tax.subtract(tmpTax);
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getDayAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getWeekAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getBiweekAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getSemiMonthAmount()) <= 0)) {
+										
 										tax = BigDecimal.ZERO;
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
-										tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiMonthly());
-										tax = tax.subtract(tmpTax);
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0 
+											|| nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0)) {
+										
+										BigDecimal weekTax = BigDecimal.ZERO;
+										
+										if (nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getDayAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiMonthly());
+										} else if (nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getWeekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiMonthly());
+										} else if (nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getBiweekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiMonthly());
+										} else if (nonSymmetryTax.getFlatCapSemiMonthly().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getSemiMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiMonthly());
+										}
+										
+										tax = tax.subtract(weekTax);
+										isCapReached = true;
 									}
-								} else if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_SEMI_ANNUALLY)) {
-									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapSemiAnnual().compareTo(tax) <= 0) {
-										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+								}
+								
+								//Monthly
+								if (nonSymmetryTax.getFlatCapMonthly().compareTo(BigDecimal.ZERO) > 0 && !isCapReached) {
+									
+									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapMonthly().compareTo(tax) <= 0) {
+										
+										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapMonthly());
 										tax = tax.subtract(tmpTax);
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getDayAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getWeekAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getBiweekAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getSemiMonthAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getMonthAmount()) <= 0)) {
+										
 										tax = BigDecimal.ZERO;
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
-										tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
-										tax = tax.subtract(tmpTax);
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0 
+											|| nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getMonthAmount().add(tax)) < 0)) {
+										
+										BigDecimal weekTax = BigDecimal.ZERO;
+										
+										if (nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getDayAmount().add(tax).subtract(nonSymmetryTax.getFlatCapMonthly());
+										} else if (nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getWeekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapMonthly());
+										} else if (nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getBiweekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapMonthly());
+										} else if (nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getSemiMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapMonthly());
+										} else if (nonSymmetryTax.getFlatCapMonthly().compareTo(gtnTaxGrossDto.getMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapMonthly());
+										}
+										
+										tax = tax.subtract(weekTax);
+										isCapReached = true;
 									}
-								} else if (nonSymmetryTax.getFlatCapQuarterly().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_QUERTERLY)) {
+								}
+								
+								//Quarterly
+								if (nonSymmetryTax.getFlatCapQuarterly().compareTo(BigDecimal.ZERO) > 0 && !isCapReached) {
+									
 									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapQuarterly().compareTo(tax) <= 0) {
+										
 										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapQuarterly());
 										tax = tax.subtract(tmpTax);
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getDayAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getWeekAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getBiweekAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getSemiMonthAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getMonthAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getQuarterAmount()) <= 0)) {
+										
 										tax = BigDecimal.ZERO;
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
-										tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapQuarterly());
-										tax = tax.subtract(tmpTax);
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0 
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getMonthAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getQuarterAmount().add(tax)) < 0)) {
+										
+										BigDecimal weekTax = BigDecimal.ZERO;
+										
+										if (nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getDayAmount().add(tax).subtract(nonSymmetryTax.getFlatCapQuarterly());
+										} else if (nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getWeekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapQuarterly());
+										} else if (nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getBiweekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapQuarterly());
+										} else if (nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getSemiMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapQuarterly());
+										} else if (nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapQuarterly());
+										} else if (nonSymmetryTax.getFlatCapQuarterly().compareTo(gtnTaxGrossDto.getQuarterAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getQuarterAmount().add(tax).subtract(nonSymmetryTax.getFlatCapQuarterly());
+										}
+										
+										tax = tax.subtract(weekTax);
+										isCapReached = true;
 									}
-								} else if (nonSymmetryTax.getFlatCapAnnual().compareTo(BigDecimal.ZERO) > 0 && gtnData.getPayFrequncey().equals(PAY_FREQUENCY_ANNUALLY)) {
+								}
+								
+								//SemiAnnual
+								if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(BigDecimal.ZERO) > 0 && !isCapReached) {
+									
+									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapSemiAnnual().compareTo(tax) <= 0) {
+										
+										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+										tax = tax.subtract(tmpTax);
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getDayAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getWeekAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getBiweekAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getSemiMonthAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getMonthAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getQuarterAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getSemiAnnualAmount()) <= 0)) {
+										tax = BigDecimal.ZERO;
+										isCapReached = true;
+										
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0 
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getMonthAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getQuarterAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getSemiAnnualAmount().add(tax)) < 0)) {
+										
+										BigDecimal weekTax = BigDecimal.ZERO;
+										if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getDayAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+										} else if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getWeekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+										} else if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getBiweekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+										} else if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getSemiMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+										} else if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+										} else if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getQuarterAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getQuarterAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+										} else if (nonSymmetryTax.getFlatCapSemiAnnual().compareTo(gtnTaxGrossDto.getSemiAnnualAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getSemiAnnualAmount().add(tax).subtract(nonSymmetryTax.getFlatCapSemiAnnual());
+										}
+										tax = tax.subtract(weekTax);
+										isCapReached = true;
+									}
+								}
+								
+								//Annual
+								if (nonSymmetryTax.getFlatCapAnnual().compareTo(BigDecimal.ZERO) > 0 && !isCapReached) {
+									
 									if (gtnTaxGrossDto == null && nonSymmetryTax.getFlatCapAnnual().compareTo(tax) <= 0) {
 										tmpTax = tax.subtract(nonSymmetryTax.getFlatCapAnnual());
 										tax = tax.subtract(tmpTax);
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getAmount()) <= 0) {
+										isCapReached = true;
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getDayAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getWeekAmount()) <= 0 
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getBiweekAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getSemiMonthAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getMonthAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getQuarterAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getSemiAnnualAmount()) <= 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getAnnualAmount()) <= 0)) {
 										tax = BigDecimal.ZERO;
-									} else if (gtnTaxGrossDto != null && nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getAmount().add(tax)) < 0) {
-										tmpTax = gtnTaxGrossDto.getAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
-										tax = tax.subtract(tmpTax);
+										isCapReached = true;
+									} else if (gtnTaxGrossDto != null && (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0 
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getMonthAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getQuarterAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getSemiAnnualAmount().add(tax)) < 0
+											|| nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getAnnualAmount().add(tax)) < 0)) {
+										BigDecimal weekTax = BigDecimal.ZERO;
+										if (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getDayAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getDayAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
+										} else if (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getWeekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getWeekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
+										} else if (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getBiweekAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getBiweekAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
+										} else if (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getSemiMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getSemiMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
+										} else if (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getMonthAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getMonthAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
+										} else if (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getQuarterAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getQuarterAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
+										} else if (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getSemiAnnualAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getSemiAnnualAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
+										} else if (nonSymmetryTax.getFlatCapAnnual().compareTo(gtnTaxGrossDto.getAnnualAmount().add(tax)) < 0) {
+											weekTax = gtnTaxGrossDto.getAnnualAmount().add(tax).subtract(nonSymmetryTax.getFlatCapAnnual());
+										}
+										tax = tax.subtract(weekTax);
+										isCapReached = true;
 									}
 								}
 							}
