@@ -17,6 +17,14 @@ public class GtnYtdTaxGrossDto implements Serializable {
 	private BigDecimal amount = BigDecimal.ZERO;
 	private BigDecimal calculatedOn = BigDecimal.ZERO;
 	private BigDecimal taxable = BigDecimal.ZERO;
+	private BigDecimal dayAmount = BigDecimal.ZERO;
+	private BigDecimal weekAmount = BigDecimal.ZERO;
+	private BigDecimal biweekAmount = BigDecimal.ZERO;
+	private BigDecimal semiMonthAmount = BigDecimal.ZERO;
+	private BigDecimal monthAmount = BigDecimal.ZERO;
+	private BigDecimal quarterAmount = BigDecimal.ZERO;
+	private BigDecimal semiAnnualAmount = BigDecimal.ZERO;
+	private BigDecimal annualAmount = BigDecimal.ZERO;
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
@@ -98,4 +106,67 @@ public class GtnYtdTaxGrossDto implements Serializable {
 		this.taxable = taxable;
 	}
 
+	public BigDecimal getDayAmount() {
+		return dayAmount;
+	}
+
+	public void setDayAmount(BigDecimal dayAmount) {
+		this.dayAmount = dayAmount;
+	}
+
+	public BigDecimal getWeekAmount() {
+		return weekAmount;
+	}
+
+	public void setWeekAmount(BigDecimal weekAmount) {
+		this.weekAmount = weekAmount;
+	}
+
+	public BigDecimal getBiweekAmount() {
+		return biweekAmount;
+	}
+
+	public void setBiweekAmount(BigDecimal biweekAmount) {
+		this.biweekAmount = biweekAmount;
+	}
+
+	public BigDecimal getSemiMonthAmount() {
+		return semiMonthAmount;
+	}
+
+	public void setSemiMonthAmount(BigDecimal semiMonthAmount) {
+		this.semiMonthAmount = semiMonthAmount;
+	}
+
+	public BigDecimal getMonthAmount() {
+		return monthAmount;
+	}
+
+	public void setMonthAmount(BigDecimal monthAmount) {
+		this.monthAmount = monthAmount;
+	}
+
+	public BigDecimal getQuarterAmount() {
+		return quarterAmount;
+	}
+
+	public void setQuarterAmount(BigDecimal quarterAmount) {
+		this.quarterAmount = quarterAmount;
+	}
+
+	public BigDecimal getSemiAnnualAmount() {
+		return semiAnnualAmount;
+	}
+
+	public void setSemiAnnualAmount(BigDecimal semiAnnualAmount) {
+		this.semiAnnualAmount = semiAnnualAmount;
+	}
+
+	public BigDecimal getAnnualAmount() {
+		return annualAmount;
+	}
+
+	public void setAnnualAmount(BigDecimal annualAmount) {
+		this.annualAmount = annualAmount;
+	}
 }
