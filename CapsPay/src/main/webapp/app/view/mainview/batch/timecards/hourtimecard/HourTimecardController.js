@@ -1276,7 +1276,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return me.checkRequiredTrackingKey(trackingKeyRecord.tk4Name, me.lookupReference('tk4Name'));
 		}
 		if (trackingKeyRecord.tk5Req != null && trackingKeyRecord.tk5Req == 1 && Ext.isEmpty(me.lookupReference('tk5Name').getValue())) {
-			return me.checkRequiredTrackingKey(trackingKeyRecord.tk2Name, me.lookupReference('tk5Name'));
+			return me.checkRequiredTrackingKey(trackingKeyRecord.tk5Name, me.lookupReference('tk5Name'));
 		}
 		if (trackingKeyRecord.tk6Req != null && trackingKeyRecord.tk6Req == 1 && Ext.isEmpty(me.lookupReference('tk6Name').getValue())) {
 			return me.checkRequiredTrackingKey(trackingKeyRecord.tk6Name, me.lookupReference('tk6Name'));
