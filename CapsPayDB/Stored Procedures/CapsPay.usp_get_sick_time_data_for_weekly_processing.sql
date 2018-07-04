@@ -546,7 +546,7 @@ AS
                t2.number_of_employees ,
                COALESCE(t3.numberOfWorkDays, 0) AS numberOfWorkDays ,
 			   COALESCE(t3.totalNumberOfWorkDays, 0) AS totalNumberOfWorkDays ,
-               ISNULL(prev.work_start_date, t1.work_start_date) AS first_worked_date ,
+               ISNULL(IIF(t1.work_start_date<prev.work_start_date,t1.work_start_date,prev.work_start_date), t1.work_start_date) AS first_worked_date ,
                @V_Week_number AS Processed_Week_Number ,
                t1.total_worked_hours
         INTO   #tmp_weekly_final_data
