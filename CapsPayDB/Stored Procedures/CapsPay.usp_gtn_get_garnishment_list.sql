@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
-                                                          @P_Pay_Date         DATE
+                                                         @P_Pay_Date         DATE
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -60,7 +60,7 @@ AS
                             ELSE
                               work_period_w
                           END AS workPeriod,
-                          MONTH(tch.start_of_week) AS workMonth,
+                          --MONTH(tch.start_of_week) AS workMonth,
                           DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
@@ -252,7 +252,7 @@ AS
                           -- CONVERT(DATE, NULL) AS startOfWeek,
                           -- NULL AS timecardHeaderId,
                           NULL AS workPeriod,
-                          NULL AS workMonth,
+                          -- NULL AS workMonth,
                           NULL AS workQuarter,
                           NULL AS payPeriod,
                           MONTH(ps.pay_date) AS payMonth,
