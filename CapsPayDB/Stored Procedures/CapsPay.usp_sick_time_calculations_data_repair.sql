@@ -61,7 +61,7 @@ SELECT     ig.client_id,
                                                                                               AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                               AND (tcg.work_start_date >= map.effective_date)
                     LEFT JOIN  CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
-                                                                          AND sickRule.is_deleted = 0
+                                                                          AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
                                                                           AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
                                                                                 OR ISNULL(sickRule.city, '') = '')
                     WHERE      ps.is_deleted = 0
@@ -91,6 +91,7 @@ SELECT     ig.client_id,
                                                              AND ftwe.eor_employee_id = hist.eor_employee_id
             JOIN   CapsPay.Sick_Time_Accrual_Rule swsr ON swsr.city = hist.city
                                                           AND hist.work_state = swsr.state
+														  AND swsr.Is_Deleted=0 AND swsr.Is_Active=1
             JOIN   #tmp_first_time_emp_cur_fsd cur ON cur.client_id = hist.client_id
                                               AND cur.eor_employee_id = hist.eor_employee_id
                                               AND cur.rule_id = swsr.rule_id) AS a
@@ -125,6 +126,7 @@ SELECT     ig.client_id,
 									ISNULL(empd.Prev_Work_End_Date,empd.Work_End_Date) AS Prev_Work_End_Date
 							 FROM   #employee_work_days empd
 							 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON empd.work_state=sr.State AND empd.city=sr.City
+							 AND sr.Is_Deleted=0 AND sr.Is_Active=1
 							 WHERE  YEAR(Work_Start_Date) = (   SELECT DISTINCT curyear
 																FROM   #tmpyear
 																WHERE  iteration = 2
@@ -238,6 +240,7 @@ SELECT     ig.client_id,
         FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data t1
                  LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule t3 ON t1.Client_Id = t3.Client_Id
                                                                        AND t3.Is_Deleted = 0
+																	   AND t3.Is_Active=1
                  LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual t4 ON t4.Client_Id = t1.Client_Id
                                                                            AND t4.Eor_Employee_Id = t1.Eor_Employee_Id
                  LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data t2 ON t1.Client_Id = t2.Client_Id
@@ -616,7 +619,7 @@ SELECT     ig.client_id,
         INTO   #tmp_final_data
         FROM   #tmp_aagrt aggr
                JOIN CapsPay.Sick_Time_Accrual_Rule rle ON rle.Rule_Id = aggr.Rule_Id
-                                                          AND rle.Is_Deleted = 0
+                                                          AND rle.Is_Deleted = 0 AND rle.Is_Active=1
                LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sprocess ON aggr.clientId = sprocess.Client_Id
                                                                               AND aggr.eorEmployeeId = sprocess.Eor_Employee_Id
                                                                               AND sprocess.rule_id = aggr.Rule_Id
@@ -648,7 +651,7 @@ SELECT     ig.client_id,
                                                       sph.Eor_Employee_Id ,
                                                       sph.rule_id
                                          ) AS a ON a.Processeed_History_Id = sp.Processeed_History_Id
-                                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id
+                                    JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
                          ) AS maxreachedemp ON maxreachedemp.Client_Id = aggr.clientId
                                                AND maxreachedemp.Eor_Employee_Id = aggr.eorEmployeeId
                                                AND maxreachedemp.rule_id = aggr.rule_id;
@@ -761,7 +764,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
         FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
                JOIN #tmp_final_data calcData ON procData.Employee_Accrual_Id = calcData.employeeaccrualid
                                                 AND calcData.employeeaccrualid IS NOT NULL
-               LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = calcData.rule_id
+               LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = calcData.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
         WHERE  procData.is_deleted = 0
                AND YEAR(calcData.lastworkeddate) = (   SELECT CASE WHEN iteration = 1
                                                                         AND prev_data = 1 THEN
@@ -859,7 +862,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                            @V_Week_number ,
                            1
                     FROM   #tmp_final_data sickRule
-                           LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickRule.Rule_Id
+                           LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sickRule.Rule_Id AND sr.Is_Active=1 AND sr.Is_Deleted=0
                     WHERE  sickRule.employeeaccrualid IS NULL;
 
         SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
