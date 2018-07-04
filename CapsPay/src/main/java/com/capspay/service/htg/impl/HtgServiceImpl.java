@@ -3403,8 +3403,10 @@ public class HtgServiceImpl implements HtgService
 					continue;
 				} else if (htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekWorkHours()).compareTo(otRule.getWeekOtAfter()) <= 0) {
 					// check current punch data + previous hours is less than the weekly OT
+					if(htgDayPunchData.getIsActualWork() == 1) {
 					htgDetails.setPrevious1xWeekWorkHours(htgDetails.getPrevious1xWeekWorkHours().add(htgDayPunchData.getPunchTime()));
 					htgDayPunchData.setIsCalculated(1);
+					}
 					continue;
 				} else {
 					// If partially greater than weekly OT, then divide the punch data.
@@ -3494,8 +3496,10 @@ public class HtgServiceImpl implements HtgService
 					continue;
 				} else if (htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekWorkHours()).compareTo(otRule.getWeekOtAfter()) <= 0) {
 					// check current punch data + previous hours is less than the weekly OT
+					if(htgDayPunchData.getIsActualWork() == 1) {
 					htgDetails.setPreviousWeekWorkHours(htgDetails.getPreviousWeekWorkHours().add(htgDayPunchData.getPunchTime()));
 					htgDayPunchData.setIsCalculated(1);
+					}
 					continue;
 				} else {
 					// If partially greater than weekly OT, then divide the punch data.
