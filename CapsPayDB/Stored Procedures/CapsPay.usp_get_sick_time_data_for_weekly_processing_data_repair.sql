@@ -150,7 +150,7 @@ AS
                                                                                         BETWEEN map.zip_from AND map.zip_to  
                                                                                         AND ( tcg.Work_Start_Date >= map.effective_date )  
                LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = tcg.Work_State  
-                                                                    AND sickRule.Is_Deleted = 0  
+                                                                    AND sickRule.Is_Deleted = 0  AND sickRule.Is_Active=1
                                                                     AND sickRule.City = COALESCE(map.City, '')  
                JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cpl.Client_Id  
                                             AND cl.Is_Deleted = 0  
@@ -237,7 +237,7 @@ AS
                                                                                                     BETWEEN map.zip_from AND map.zip_to  
                                                                                                     AND ( tcg.Work_Start_Date >= map.effective_date )  
                            INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = tcg.Work_State  
-                                                                                 AND sickRule.Is_Deleted = 0  
+                                                                                 AND sickRule.Is_Deleted = 0  AND sickrule.Is_Active=1
                                                                                  AND sickRule.City = COALESCE(map.City, '')  
                            JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cpl.Client_Id  
                                                         AND cl.Is_Deleted = 0  
@@ -318,7 +318,7 @@ AS
                                                                                                     BETWEEN map.zip_from AND map.zip_to  
                                                                                                     AND ( tcg.Work_Start_Date >= map.effective_date )  
                            INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.State = tcg.Work_State  
-                                                                                 AND sickRule.Is_Deleted = 0  
+                                                                                 AND sickRule.Is_Deleted = 0  AND sickrule.Is_Active=1
                                                                                  AND sickRule.City = COALESCE(map.City, '')  
                            JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cpl.Client_Id  
                                                         AND cl.Is_Deleted = 0  
@@ -393,7 +393,8 @@ AS
         FROM   #zz_hourly_cards_list t  
                JOIN CapsPay.Sick_Time_Accrual_Rule sa ON t.Work_State = sa.State  
                                                          AND sa.City = t.city  
-                                                         AND sa.Is_Deleted = 0;  
+                                                         AND sa.Is_Deleted = 0
+														 AND sa.Is_Active=1;  
   
         IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL  
             DROP TABLE #empmaxrecord;  
@@ -450,6 +451,8 @@ AS
                                 FROM   #tmp_final_data fld  
                                        JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State = fld.Work_State  
                                                                                  AND sr.City = fld.city  
+																				 AND sr.Is_Deleted=0
+																				 AND sr.Is_Active=1
                             ) AS a ON a.Client_Id = rg.Client_Id  
                                       AND a.Eor_Employee_Id = rg.Eor_Employee_Id  
                                       AND a.Rule_Id = rg.Rule_Id  
@@ -648,6 +651,7 @@ AS
                JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State = zf.Work_State
                                                          AND sr.City = zf.city
                                                          AND sr.Rule_Id = rg.rule_id
+														 AND sr.Is_Deleted=0 AND sr.Is_Active=1
         WHERE  YEAR(first_start_date) != (   SELECT CASE WHEN iteration = 1
                                                               AND prev_data = 1 THEN
                                                              preyear
@@ -663,6 +667,7 @@ AS
         FROM     CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
                     JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.City = sw.City
                                                             AND sr.State = sw.Work_State
+															AND sr.Is_Active=1 AND sr.Is_Deleted=0
                     JOIN #tmp_for_rehiregapcheck rg ON rg.Client_Id = sw.Client_Id
                                                     AND rg.Eor_Employee_Id = sw.Eor_Employee_Id
                                                     AND rg.Rule_Id = sr.Rule_Id
@@ -697,6 +702,7 @@ AS
         FROM   #tmp_weekly_final_data wf
                JOIN CapsPay.Sick_Time_Accrual_Rule sr ON wf.Work_State = sr.State
                                                          AND ISNULL(wf.city, '') = sr.City
+														 AND sr.Is_Active=1 AND sr.Is_Deleted=0
                JOIN #tmp_for_rehiregapcheck rg ON wf.Client_Id = rg.Client_Id
                                                   AND wf.Eor_Employee_Id = rg.Eor_Employee_Id
                                                   AND sr.Rule_Id = rg.rule_id
@@ -760,6 +766,7 @@ AS
                                                   AND sw.Eor_Employee_Id = rg.Eor_Employee_Id
                                                   AND sw.Rule_Id = rg.Rule_Id
                JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = rg.Rule_Id
+			   AND sr.Is_Active=1 AND sr.Is_Deleted=0
         WHERE  sw.Work_State = 'CA'
                AND sw.first_worked_date != prev.work_start_date
                AND sw.City = '';
