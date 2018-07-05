@@ -281,6 +281,13 @@ AS
                            OR invg.client_id IN (SELECT *
                                                  FROM   #tmp_client_id));
 
+IF OBJECT_ID('tempdb..#tmp_sick_accrual_rule') IS NOT NULL
+DROP TABLE #tmp_sick_accrual_rule
+
+SELECT * 
+INTO #tmp_sick_accrual_rule
+FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Deleted=0 AND Is_Active=1
+
           SELECT sph.client_id,
                  sph.eor_employee_id,
                  sph.rule_id,
@@ -318,7 +325,7 @@ AS
                           FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data spw
                           JOIN   #tmp_paysheet ps ON ps.client_id = spw.client_id
                                                      AND ps.eor_employee_id = spw.eor_employee_id
-                          JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.state = spw.work_state
+                          JOIN   #tmp_sick_accrual_rule sr ON sr.state = spw.work_state
                                                                       AND sr.city = spw.city AND sr.Is_Deleted = 0 AND sr.Is_Active=1
                           JOIN   CapsPay.Sick_Time_Accrual_Processed_Data spa ON spa.eor_employee_id = spw.eor_employee_id
                                                                                  AND spa.client_id = spw.client_id
@@ -355,7 +362,7 @@ AS
                   LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                             AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                             AND (tcg.work_start_date >= map.effective_date)
-                  LEFT JOIN  CapsPay.Sick_Time_Accrual_Rule sickRule ON sickRule.state = tcg.work_state
+                  LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                         AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
                                                                         AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
                                                                               OR ISNULL(sickRule.city, '') = '')
@@ -586,7 +593,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                                  END > t2.rehired_days)
                                                                  and t2.is_carry_on_rehire = 1),0,Num_Worked_Days)
                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
-                       INNER JOIN CapsPay.Sick_Time_Accrual_Rule t2 ON t1.rule_id = t2.rule_id AND t2.Is_Deleted=0 AND t2.Is_Active=1
+                       INNER JOIN #tmp_sick_accrual_rule t2 ON t1.rule_id = t2.rule_id AND t2.Is_Deleted=0 AND t2.Is_Active=1
                        LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.eor_employee_id = t1.eor_employee_id
                                                                   AND pt.client_id = t1.client_id
                                                                   AND pt.rule_id = t1.rule_id
@@ -615,7 +622,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                     sp.eor_employee_id,
                                     sp.rule_id
                              FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
-                             JOIN   CapsPay.Sick_Time_Accrual_Rule sr ON sr.rule_id = sp.rule_id
+                             JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = sp.rule_id
 							 AND sr.Is_Deleted=0 AND sr.Is_Active=1
                              WHERE  NOT EXISTS (SELECT 1
                                                 FROM   #tmp_for_rehiregapcheck ps
