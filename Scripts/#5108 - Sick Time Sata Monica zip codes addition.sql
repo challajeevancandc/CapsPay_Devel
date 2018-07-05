@@ -10,7 +10,7 @@ VALUES (   'CA' ,      -- State - varchar(50)
            '' ,      -- County - varchar(100)
            '90401' ,      -- zip_from - varchar(10)
            '90401' ,      -- zip_to - varchar(10)
-           GETDATE() -- effective_date - date
+           '2017-07-01' -- effective_date - date
        )
 
 INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping (   State ,
@@ -25,5 +25,5 @@ VALUES (   'CA' ,      -- State - varchar(50)
            '' ,      -- County - varchar(100)
            '90403' ,      -- zip_from - varchar(10)
            '90405' ,      -- zip_to - varchar(10)
-           GETDATE() -- effective_date - date
+           '2017-07-01' -- effective_date - date
        )
