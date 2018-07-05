@@ -10,5 +10,5 @@ VALUES (   'CA' ,      -- State - varchar(50)
            '' ,      -- County - varchar(100)
            '94016' ,      -- zip_from - varchar(10)
            '94016' ,      -- zip_to - varchar(10)
-           GETDATE() -- effective_date - date
+           '2015-07-01' -- effective_date - date
        )
