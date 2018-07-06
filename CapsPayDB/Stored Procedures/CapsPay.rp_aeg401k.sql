@@ -734,7 +734,7 @@ AS
       INNER JOIN #tamountsproj tap ON tw.idpay_sheet = tap.idpay_sheet
                                       AND tw.ideor_employee = tap.ideor_employee
       INNER JOIN #tamountsemp tae ON tw.idpay_sheet = tae.idpay_sheet
-                                     AND tw.ideor_employee = tae.ideor_employee
+                                     AND tw.ideor_employee = tae.ideor_employee and tae.deduction_type = tap.deduction_type
       LEFT JOIN(SELECT eor_employee_id,
                         client_id,
                         project_id,
