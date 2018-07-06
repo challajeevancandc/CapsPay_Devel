@@ -94,8 +94,8 @@ AS
                 IF @P_Invoice_Date_From IS NOT NULL
                     SET @P_Pay_Year = YEAR(@P_Invoice_Date_From);
 
-                --IF @P_Pay_Year IS NULL
-                --    SET @P_Pay_Year = YEAR(GETDATE());
+                IF @P_Pay_Year IS NULL
+                    SET @P_Pay_Year = YEAR(GETDATE());
             END;
 
         IF @P_Sort_By IS NULL
@@ -382,7 +382,7 @@ AS
                tch.Timecard_Header_Id ,
                ig.Pay_Date AS pay_date ,
                1 AS is_in_period
-        INTO   #tblperiodkeys		
+        INTO   #tblperiodkeys				
         FROM   CapsPay.Tc_Timecard_Header tch
                INNER JOIN CapsPay.Pa_Batch pb ON tch.Batch_Id = pb.Batch_Id
                                                  AND pb.Is_Deleted = 0
@@ -544,7 +544,7 @@ AS
                  LEFT JOIN CapsPay.Eo_Eor_Employee_Deduction emp_ded ON deduction.Eor_Employee_Deduction_Id = emp_ded.Eor_Employee_Deduction_Id
                                                                         AND emp_ded.Is_Deleted = 0
         WHERE    ig.Pay_Date <= @V_Maxdate
-                 --AND @P_Pay_Year = YEAR(ig.Pay_Date)
+                 AND @P_Pay_Year = YEAR(ig.Pay_Date)
                  AND ded_class.Deduction_Class_Id IN ( 2, 3, 5, 6 )
                  AND ig.Is_Sent_To_Accounting = 1
                  AND ig.Eor_Id = @P_Eor
@@ -643,7 +643,8 @@ AS
                     WHERE    ig.Pay_Date <= @V_Maxdate
                              AND tch.Is_Deleted = 0
                              AND (ISNULL(@P_Pay_Year,YEAR(GETDATE())) = YEAR(ig.Pay_Date)
-							 AND (@P_Pay_Year IS NULL OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys)))
+							 --AND (@P_Pay_Year IS NULL OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
+							 )
                              AND ded_class.Deduction_Class_Id IN ( 2, 3, 5, 6 )
                              AND ig.Is_Sent_To_Accounting = 1
 							 
@@ -756,7 +757,7 @@ AS
                                  AND frLine.Is_Pay_To_Employee = 0
                              )
                              AND ig.Pay_Date <= @V_Maxdate
-                             --AND @P_Pay_Year = YEAR(ig.Pay_Date)
+                             AND @P_Pay_Year = YEAR(ig.Pay_Date)
                              AND ig.Is_Sent_To_Accounting = 1
                              AND ig.Eor_Id = @P_Eor
                     GROUP BY #tblkeys.Client_Name ,
@@ -1134,6 +1135,7 @@ AS
                  END ,
                  employee_name ,
                  SSN;
+
         IF OBJECT_ID('tempdb..#tblPeriodKeys') IS NOT NULL
             DROP TABLE #tblperiodkeys;
 
@@ -1154,7 +1156,6 @@ AS
 
         IF OBJECT_ID('tempdb..#tblTxSum') IS NOT NULL
             DROP TABLE #tbltxsum;
-
     END;
 
 GO
