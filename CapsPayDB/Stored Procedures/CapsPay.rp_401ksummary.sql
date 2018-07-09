@@ -86,17 +86,43 @@ AS
         --  check for valid parameters/set defaults
         --  -----------------------------------
         --  if year is null, set to year of date params, or current year
-        IF @P_Pay_Year IS NULL
-            BEGIN
-                IF @P_Check_Date_From IS NOT NULL
+    IF @P_Pay_Year IS NULL
+        BEGIN
+            IF @P_Check_Date_From IS NOT NULL
+                BEGIN
                     SET @P_Pay_Year = YEAR(@P_Check_Date_From);
-
-                IF @P_Invoice_Date_From IS NOT NULL
+                END;
+            ELSE IF @P_Invoice_Date_From IS NOT NULL
+                BEGIN
                     SET @P_Pay_Year = YEAR(@P_Invoice_Date_From);
-
-                IF @P_Pay_Year IS NULL
+                END;
+            ELSE IF @P_Invoice_From IS NOT NULL
+                BEGIN
+                    SET @P_Pay_Year = (   SELECT TOP 1 YEAR(ig.Pay_Date)
+                                          FROM   CapsPay.Pr_Invoice inv
+                                                 JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+                                                                                     AND ig.Is_Deleted = 0
+                                          WHERE  inv.Is_Deleted = 0
+                                                 AND inv.Invoice_Num = @P_Invoice_From
+                                      );
+                END;
+            ELSE IF @P_Batch_From IS NOT NULL
+                BEGIN
+                    SET @P_Pay_Year = (   SELECT TOP 1 YEAR(ig.Pay_Date)
+                                          FROM   CapsPay.Pa_Batch pb
+                                                 JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+                                                                                AND inv.Is_Deleted = 0
+                                                 JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+                                                                                     AND ig.Is_Deleted = 0
+                                          WHERE  pb.Is_Deleted = 0
+                                                 AND pb.Batch_Id = @P_Batch_From
+                                      );
+                END;
+            ELSE
+                BEGIN
                     SET @P_Pay_Year = YEAR(GETDATE());
-            END;
+                END;
+        END;
 
         IF @P_Sort_By IS NULL
             SET @P_Sort_By = 'SSN';
@@ -111,13 +137,25 @@ AS
                 SET @V_Param_Str = CONCAT(
                                              @V_Param_Str ,
                                              'Client: ' ,
-                                              (SELECT STUFF((SELECT DISTINCT
-                                                                                                   CONCAT(';', icl.am_customer_num)
-                                                                                            FROM   Capspay.Cl_Client icl
-                                                                                            JOIN   #tmp_client_id ON #tmp_Client_Id.client_id = icl.client_id
-                                                                                            ORDER  BY
-                                                                                             CONCAT(';', icl.am_customer_num)
-                                                                                            FOR XML PATH ('')), 1, 1, '') AS Client_name), ';    '
+                                       ( SELECT STUFF(
+                                                    (   SELECT   DISTINCT CONCAT(
+                                                                                    ';' ,
+                                                                                    icl.Am_Customer_Num
+                                                                                )
+                                                        FROM     CapsPay.Cl_Client icl
+                                                                 JOIN #tmp_client_id ON #tmp_client_id.client_id = icl.Client_Id
+                                                        ORDER BY CONCAT(
+                                                                           ';' ,
+                                                                           icl.Am_Customer_Num
+                                                                       )
+                                                        FOR XML PATH('')
+                                                    ) ,
+                                                    1 ,
+                                                    1 ,
+                                                    ''
+                                                     ) AS Client_name
+                                       ) ,
+                                             ';    '
                                          );
 
             END;
@@ -127,14 +165,25 @@ AS
                 SET @V_Param_Str = CONCAT(
                                              @V_Param_Str ,
                                              'Project: ' ,
-                                             (SELECT DISTINCT
-                                                                                      STUFF((SELECT DISTINCT
-                                                                                                    CONCAT(';', icl.proj_name)
-                                                                                             FROM   Capspay.Cl_Project icl
-                                                                                             JOIN   #tmp_project_id ON #tmp_Project_Id.project_id = icl.project_id
-                                                                                             ORDER  BY
-                                                                                              CONCAT(';', icl.proj_name)
-                                                                                             FOR XML PATH ('')), 1, 1, '') AS Proj_Name), ';    '
+                                       ( SELECT DISTINCT STUFF(
+                                                             (   SELECT   DISTINCT CONCAT(
+                                                                                             ';' ,
+                                                                                             icl.Proj_Name
+                                                                                         )
+                                                                 FROM     CapsPay.Cl_Project icl
+                                                                          JOIN #tmp_project_id ON #tmp_project_id.project_id = icl.Project_Id
+                                                                 ORDER BY CONCAT(
+                                                                                    ';' ,
+                                                                                    icl.Proj_Name
+                                                                                )
+                                                                 FOR XML PATH('')
+                                                             ) ,
+                                                             1 ,
+                                                             1 ,
+                                                             ''
+                                                              ) AS Proj_Name
+                                       ) ,
+                                             ';    '
                                          );
             END;
 
@@ -296,9 +345,51 @@ AS
         IF @P_Invoice_Date_From IS NULL
            AND @P_Check_Date_From IS NULL --	full year 
             BEGIN
-                SET @V_Mindate = CONCAT(ISNULL(@P_Pay_Year,YEAR(GETDATE())), '-01-01 00:00:00');
-                SET @V_Maxdate = CONCAT(ISNULL(@P_Pay_Year,YEAR(GETDATE())), '-12-31 23:59:59');
+                SET @V_Mindate = CONCAT(
+                                           ISNULL(
+                                                     @P_Pay_Year ,
+                                                     YEAR(GETDATE())
+                                                 ) ,
+                                           '-01-01 00:00:00'
+                                       );
+                SET @V_Maxdate = CONCAT(
+                                           ISNULL(
+                                                     @P_Pay_Year ,
+                                                     YEAR(GETDATE())
+                                                 ) ,
+                                           '-12-31 23:59:59'
+                                       );
             END;
+
+		IF @P_Invoice_Date_From IS NULL
+			AND @P_Check_Date_From IS NULL --	full year 
+			AND  @P_Batch_From IS NOT NULL
+			BEGIN
+
+				SELECT @V_Maxdate = MAX(ig.Pay_Date)
+				FROM   CapsPay.Pa_Batch pb
+						JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+														AND inv.Is_Deleted = 0
+						JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+															AND ig.Is_Deleted = 0
+				WHERE  pb.Batch_Id >= @P_Batch_From
+						AND pb.Batch_Id <= @P_Batch_To
+						AND pb.Is_Deleted = 0
+			END;
+
+		IF @P_Invoice_Date_From IS NULL
+			AND @P_Check_Date_From IS NULL --	full year 
+			AND   @P_Invoice_From IS NOT NULL
+			BEGIN
+
+				SELECT @V_Maxdate = MAX(ig.Pay_Date)
+				FROM   CapsPay.Pr_Invoice inv
+						JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+															AND ig.Is_Deleted = 0
+				WHERE  inv.Invoice_Num >= @P_Invoice_From
+						AND inv.Invoice_Num <= @P_Invoice_To
+						AND inv.Is_Deleted = 0
+			END;
 
         IF OBJECT_ID('tempdb..#tblPeriodKeys') IS NOT NULL
             DROP TABLE #tblperiodkeys;
@@ -368,7 +459,7 @@ AS
                    AND ig.Is_Sent_To_Accounting = 1
                    AND ig.Eor_Id = @P_Eor;
 
-				   
+
         -- keys
         SELECT DISTINCT cl.Client_Id AS Client_id ,
                CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
@@ -382,7 +473,7 @@ AS
                tch.Timecard_Header_Id ,
                ig.Pay_Date AS pay_date ,
                1 AS is_in_period
-        INTO   #tblperiodkeys				
+        INTO   #tblperiodkeys
         FROM   CapsPay.Tc_Timecard_Header tch
                INNER JOIN CapsPay.Pa_Batch pb ON tch.Batch_Id = pb.Batch_Id
                                                  AND pb.Is_Deleted = 0
@@ -503,18 +594,27 @@ AS
                  ) AS due_date ,
                  ded_class.Description AS x401_type ,
                  ded_type.Description AS x401_description ,
-                 CONVERT(DECIMAL(18,2),SUM(   CASE WHEN is_in_period = 1 THEN
-                                 ISNULL(deduction.Amount_Calculated_On, 0)
-                             ELSE 0
-                        END
-                    )) AS x401_quantity ,
-                 CONVERT(DECIMAL(18,2),SUM(   CASE WHEN is_in_period = 1 THEN
-                                 ISNULL(deduction.Amount, 0)
-                             ELSE 0
-                        END
-                    )) AS x401_amount ,
-                 CONVERT(DECIMAL(18,2),0.00) AS x401YTD_quantity ,
-                 CONVERT(DECIMAL(18,2),0.00) AS x401YTD_amount
+                 CONVERT(
+                            DECIMAL(18, 2) ,
+                            SUM(   CASE WHEN is_in_period = 1 THEN
+                                            ISNULL(
+                                                      deduction.Amount_Calculated_On ,
+                                                      0
+                                                  )
+                                        ELSE 0
+                                   END
+                               )
+                        ) AS x401_quantity ,
+                 CONVERT(
+                            DECIMAL(18, 2) ,
+                            SUM(   CASE WHEN is_in_period = 1 THEN
+                                            ISNULL(deduction.Amount, 0)
+                                        ELSE 0
+                                   END
+                               )
+                        ) AS x401_amount ,
+                 CONVERT(DECIMAL(18, 2), 0.00) AS x401YTD_quantity ,
+                 CONVERT(DECIMAL(18, 2), 0.00) AS x401YTD_amount
         INTO     #tbltx
         FROM     #tblkeys
                  INNER JOIN CapsPay.Tc_Timecard_Header tch ON #tblkeys.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -570,9 +670,9 @@ AS
         --	employee ytd deductions
         INSERT INTO #tbltx
                     SELECT   CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
-                        clAddr.Production_Company
-                    ELSE cl.Client_Name
-               END AS Client_Name ,
+                                      clAddr.Production_Company
+                                  ELSE cl.Client_Name
+                             END AS Client_Name ,
                              proj.Proj_Name AS Proj_Name ,
                              tch.Timecard_Header_Id ,
                              eor_emp.Eor_Employee_Id AS eor_employee_id ,
@@ -637,22 +737,25 @@ AS
                                                                    AND proj.Is_Deleted = 0
                              INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
                                                                 AND cl.Is_Deleted = 0
-							 LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr ON cl.Client_Id = clAddr.Client_Id
-																					AND clAddr.Addr_Type = 'P'
-																					AND clAddr.Is_Deleted = 0
+                             LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr ON cl.Client_Id = clAddr.Client_Id
+                                                                                   AND clAddr.Addr_Type = 'P'
+                                                                                   AND clAddr.Is_Deleted = 0
                     WHERE    ig.Pay_Date <= @V_Maxdate
                              AND tch.Is_Deleted = 0
-                             AND (ISNULL(@P_Pay_Year,YEAR(GETDATE())) = YEAR(ig.Pay_Date)
-							 --AND (@P_Pay_Year IS NULL OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
-							 )
+                             AND ( ISNULL(@P_Pay_Year, YEAR(GETDATE())) = YEAR(ig.Pay_Date)
+                                 --AND (@P_Pay_Year IS NULL OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
+                                 )
+								 --and (@P_Batch_From IS NULL
+								 --OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
+								 --and (@P_Invoice_From IS NULL
+								 --OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
                              AND ded_class.Deduction_Class_Id IN ( 2, 3, 5, 6 )
                              AND ig.Is_Sent_To_Accounting = 1
-							 
                              AND ig.Eor_Id = @P_Eor
                     GROUP BY CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
-                        clAddr.Production_Company
-                    ELSE cl.Client_Name
-               END ,
+                                      clAddr.Production_Company
+                                  ELSE cl.Client_Name
+                             END ,
                              proj.Proj_Name ,
                              tch.Timecard_Header_Id ,
                              eor_emp.Eor_Employee_Id ,
@@ -794,9 +897,9 @@ AS
         --	---------------------
         INSERT INTO #tbltx
                     SELECT   CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
-                        clAddr.Production_Company
-                    ELSE cl.Client_Name
-               END AS Client_Name ,
+                                      clAddr.Production_Company
+                                  ELSE cl.Client_Name
+                             END AS Client_Name ,
                              proj.Proj_Name AS Proj_Name ,
                              tch.Timecard_Header_Id ,
                              eor_emp.Eor_Employee_Id AS eor_employee_id ,
@@ -859,22 +962,31 @@ AS
                                                                    AND proj.Is_Deleted = 0
                              INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cl.Client_Id
                                                                 AND cl.Is_Deleted = 0
-               LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr ON cl.Client_Id = clAddr.Client_Id
-                                                                     AND clAddr.Addr_Type = 'P'
-                                                                     AND clAddr.Is_Deleted = 0
+                             LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr ON cl.Client_Id = clAddr.Client_Id
+                                                                                   AND clAddr.Addr_Type = 'P'
+                                                                                   AND clAddr.Is_Deleted = 0
                     WHERE    (   frType.Is_401K = 1
                                  AND frLine.Is_Pay_To_Employee = 0
                              )
                              AND ig.Pay_Date <= @V_Maxdate
                              AND tch.Is_Deleted = 0
-                             AND (ISNULL(@P_Pay_Year,YEAR(GETDATE())) = YEAR(ig.Pay_Date)
-							 AND (@P_Pay_Year IS NULL OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys)))
+                             AND (   ISNULL(@P_Pay_Year, YEAR(GETDATE())) = YEAR(ig.Pay_Date)
+                                     --AND (   @P_Pay_Year IS NULL
+                                     --        OR tch.Timecard_Header_Id IN (   SELECT Timecard_Header_Id
+                                     --                                         FROM   #tblkeys
+                                     --                                     )
+                                     --    )
+                                 )
+								 --and (@P_Batch_From IS NULL
+								 --OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
+								 --and (@P_Invoice_From IS NULL
+								 --OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
                              AND ig.Is_Sent_To_Accounting = 1
                              AND ig.Eor_Id = @P_Eor
                     GROUP BY CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
-                        clAddr.Production_Company
-                    ELSE cl.Client_Name
-               END ,
+                                      clAddr.Production_Company
+                                  ELSE cl.Client_Name
+                             END ,
                              proj.Proj_Name ,
                              tch.Timecard_Header_Id ,
                              eor_emp.Eor_Employee_Id ,
