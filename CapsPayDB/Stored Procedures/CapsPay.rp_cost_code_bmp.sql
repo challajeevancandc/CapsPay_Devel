@@ -418,7 +418,7 @@ AS
            tk8_name              VARCHAR(15),
            tk9_name              VARCHAR(15),
            tk10_name             VARCHAR(15),
-           show_id               VARCHAR(15),
+           show_id               VARCHAR(20),
            project_name          VARCHAR(45),
            job_number            VARCHAR(255),
            invoice_date          DATE,
