@@ -2,7 +2,7 @@ CREATE TABLE [CapsPay].[Cl_Project_Show]
 (
 [Cl_Project_Show_Id] [smallint] NOT NULL IDENTITY(160, 1) NOT FOR REPLICATION,
 [Project_Id] [int] NULL,
-[Project_Show_Id] [BIGINT] NULL
+[Project_Show_Id] VARCHAR(20) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Show] ADD CONSTRAINT [PK_Cl_Project_Show] PRIMARY KEY CLUSTERED  ([Cl_Project_Show_Id]) ON [PRIMARY]
