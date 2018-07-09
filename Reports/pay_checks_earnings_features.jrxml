@@ -25,7 +25,7 @@
 	<field name="rate" class="java.math.BigDecimal"/>
 	<field name="is_hide_rate" class="java.lang.Boolean"/>
 	<field name="earnings_amount" class="java.math.BigDecimal"/>
-	<field name="is_accrual" class="java.lang.Boolean"/>
+	<field name="is_accrual" class="java.lang.Short"/>
 	<field name="work_state1" class="java.lang.String"/>
 	<field name="city1" class="java.lang.String"/>
 	<field name="hours1" class="java.math.BigDecimal"/>
@@ -113,7 +113,7 @@
 	</columnHeader>
 	<detail>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[!$F{is_accrual}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual}==0]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="28dd956f-8e84-47a6-a643-6e0960b1e36b" mode="Opaque" x="0" y="0" width="572" height="9" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[new java.lang.Boolean(   ($V{shading}.intValue() % 2)==1   )]]></printWhenExpression>
@@ -180,7 +180,7 @@
 			</textField>
 		</band>
 		<band height="15" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual}==1 && $F{pay_date} != null]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="98dbfafb-19b3-44a2-9be1-cb13fd1da5eb" x="0" y="5" width="569" height="10"/>
 				<textElement>
@@ -190,7 +190,7 @@
 			</textField>
 		</band>
 		<band height="32" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual}==1 && $F{pay_date} == null]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="8a90eccc-2ac6-446d-b260-52ef78b9f219" x="0" y="0" width="73" height="9"/>
 				<textElement>

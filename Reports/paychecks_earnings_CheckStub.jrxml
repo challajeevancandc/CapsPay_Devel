@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="7e6db9ac-f471-476e-a3ad-8f996068978c">
 	<property name="ireport.zoom" value="2.143588810000006"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="135"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -25,7 +25,7 @@
 	<field name="rate" class="java.math.BigDecimal"/>
 	<field name="earnings_amount" class="java.math.BigDecimal"/>
 	<field name="is_hide_rate" class="java.lang.Boolean"/>
-	<field name="is_accrual" class="java.lang.Boolean"/>
+	<field name="is_accrual" class="java.lang.Short"/>
 	<field name="work_state1" class="java.lang.String"/>
 	<field name="city1" class="java.lang.String"/>
 	<field name="hours1" class="java.math.BigDecimal"/>
@@ -119,7 +119,7 @@
 	</columnHeader>
 	<detail>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[!$F{is_accrual}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual}==0]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="8a49668d-027c-4cb3-88d3-e14c13ace9b2" mode="Opaque" x="0" y="0" width="572" height="9" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[new java.lang.Boolean(   ($V{shading}.intValue() % 2)==1   )]]></printWhenExpression>
@@ -193,7 +193,7 @@
 			</textField>
 		</band>
 		<band height="15" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} == 1 && $F{pay_date} != null]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="54ec331e-12fb-4511-a473-fbe59afe18a2" x="0" y="5" width="569" height="10"/>
 				<textElement>
@@ -203,7 +203,7 @@
 			</textField>
 		</band>
 		<band height="32" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} == 1 && $F{pay_date} == null]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6cb6826f-6251-42aa-8b0f-0dd1bcfe030e" x="1" y="0" width="73" height="9"/>
 				<textElement>
