@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
-                                                         @P_Pay_Date         DATE
+                                                          @P_Pay_Date         DATE
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -46,7 +46,7 @@ AS
                             WHEN emp.pay_frequency = 'W' THEN
                               work_period_w
                             WHEN emp.pay_frequency = 'BW' THEN
-                              work_period_bw
+                              CONCAT(YEAR(tch.start_of_week), (FLOOR(DATEPART(WEEK, tch.start_of_week) / 2) + DATEPART(WEEK, tch.start_of_week) % 2)) -- work_period_bw
                             WHEN emp.pay_frequency = 'SM' THEN
                               work_period_sm
                             WHEN emp.pay_frequency = 'M' THEN
