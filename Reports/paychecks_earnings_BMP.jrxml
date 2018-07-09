@@ -29,12 +29,6 @@
 	<field name="work_state1" class="java.lang.String"/>
 	<field name="city1" class="java.lang.String"/>
 	<field name="hours1" class="java.math.BigDecimal"/>
-	<field name="work_state2" class="java.lang.String"/>
-	<field name="city2" class="java.lang.String"/>
-	<field name="hours2" class="java.math.BigDecimal"/>
-	<field name="work_state3" class="java.lang.String"/>
-	<field name="city3" class="java.lang.String"/>
-	<field name="hours3" class="java.math.BigDecimal"/>
 	<field name="pay_date" class="java.util.Date"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
@@ -221,39 +215,11 @@
 				<textFieldExpression><![CDATA[$F{work_state1} != null ? $F{work_state1} + " " + $F{city1} : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="40fe7ac7-f8d5-4531-bd77-4cd76f6fdf51" x="455" y="1" width="117" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{hours3} != null ? $F{hours3} + " Hours" : ""]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="aa8ee438-ab0b-4bf0-9e0b-f3d55c97567c" x="264" y="1" width="118" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{hours2} != null ? $F{hours2} + " Hours" : ""]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="038e2e48-394f-4378-926e-cf1096e4c4eb" x="191" y="1" width="73" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{work_state2} != null ? $F{work_state2} + " " + $F{city2} : ""]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
 				<reportElement uuid="2545976c-72c8-4f38-b14d-efc6e2e2e0b0" x="73" y="1" width="118" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + " Hours" : ""]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="623c10d9-8247-4cc5-8fce-6343f43af84d" x="382" y="1" width="73" height="9"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{work_state3} != null ? $F{work_state3} + " " + $F{city3} : ""]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
