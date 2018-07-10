@@ -247,7 +247,7 @@ AS
       INTO      #tmp_int_data
       FROM      CapsPay.Sick_Time_Accrual_Caps_Weekly_Data t1
       LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule t3 ON t1.client_id = t3.client_id
-                                                            AND t3.is_deleted = 0 AND t3.Is_Active=1
+                                                            AND t3.is_deleted = 0 --AND t3.Is_Active=1
       LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual t4 ON t4.client_id = t1.client_id
                                                                 AND t4.eor_employee_id = t1.eor_employee_id
       LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data t2 ON t1.client_id = t2.client_id
