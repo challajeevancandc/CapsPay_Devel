@@ -1,7 +1,7 @@
 CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
-                                                @P_Is_Finalizing    BIT,
-                                                @P_User_Id          INT,
-                                                @P_Proc_Return_Code INT OUTPUT
+                                                 @P_Is_Finalizing    BIT,
+                                                 @P_User_Id          INT,
+                                                 @P_Proc_Return_Code INT OUTPUT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -302,7 +302,6 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_invg_paysheets_adjust_1') IS NOT NULL
             DROP TABLE #tmp_invg_paysheets_adjust_1 -- Ticket --2997 & 3117
-
           SELECT     DISTINCT
                      ps.pay_sheet_id,
                      CASE
@@ -1423,7 +1422,7 @@ AS
                           emp.eor_employee_id,
                           'GTN',
                           'E',
-                          CONCAT(' has expired Fringe ', MAX(fr.fringe_code), '-', MAX(fl.overhead_type))
+                          CONCAT(' has expired Fringe ', MAX(fr.fringe_code), '-', MAX(fl.pay_type_code))
           FROM            #tmp_gross_lines tcg
           INNER JOIN      Capspay.Cl_Project proj ON tcg.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
@@ -1485,7 +1484,7 @@ AS
                                                               FROM   Capspay.Fr_Fringe_Line_Detail uc
                                                               WHERE  uc.fr_fringe_line_id = fl.fr_fringe_line_id
                                                                      AND uc.is_deleted = 0
-                                                                     AND COALESCE(uc.expiry_date, '2099-12-31') <= tcg.work_end_date
+                                                                     AND COALESCE(uc.expiry_date, '2099-12-31') < tcg.work_end_date
                                                               ORDER  BY
                                                                uc.expiry_date DESC)
                           AND COALESCE(frd.expiry_date, '2099-12-31') < tcg.work_end_date
