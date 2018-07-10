@@ -153,7 +153,7 @@
 		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
 			<link rel="stylesheet" type="text/css" href="build/production/CapsPay/classic/resources/CapsPay-all.css?buildNumber=<%= buildNumber %>">	
 		</c:when>
-		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV'}">
+		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV' || serverEnvironment eq 'UAT'}">
 			<link rel="stylesheet" type="text/css" href="build/testing/CapsPay/classic/resources/CapsPay-all.css?buildNumber=<%= buildNumber %>">	
 		</c:when>
 	</c:choose>
@@ -234,7 +234,7 @@
 			<script type="text/javascript" src= "build/production/CapsPay/lib/js-xls/dist/xls.min.js?buildNumber=<%= buildNumber %>"></script>
 			<script type="text/javascript" src= "build/production/CapsPay/lib/js-xlsx/dist/xlsx.full.min.js?buildNumber=<%= buildNumber %>"></script>
 		</c:when>
-		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV'}">
+		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV' || serverEnvironment eq 'UAT'}">
 			<script type="text/javascript" src="ext/build/ext-all-debug.js?buildNumber=<%= buildNumber %>"></script>
 			<script type="text/javascript" src= "build/testing/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
 			
