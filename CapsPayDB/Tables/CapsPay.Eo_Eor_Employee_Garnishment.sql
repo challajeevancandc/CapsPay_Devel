@@ -20,7 +20,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Garnishment]
 [Addl_Standard_Deduction] [int] NULL,
 [Filing_Status] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Received_668D] [datetime] NULL,
-[State] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[State] [varchar] (3) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Order_Identifier] [varchar] (60) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Case_Identifier] [varchar] (60) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Ccpa_Max] [decimal] (9, 6) NULL,
