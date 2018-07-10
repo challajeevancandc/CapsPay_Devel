@@ -622,11 +622,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                      AND ps.eor_employee_id = tch.eor_employee_id
           WHERE  tch.is_deleted = 0;
 
-          /*
-          UPDATE tch
-          SET    tch.Is_Sick_Time_Processed = 0
-          FROM   CapsPay.Tc_Timecard_Header tch
-                 JOIN #tmp_tch_id tchid ON tchid.timecard_header_id = tch.Timecard_Header_Id;*/
+
           SET @V_Prev_Data = CASE
                                WHEN EXISTS (SELECT 1
                                             FROM   #tmp_tch_id tch
@@ -663,7 +659,6 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
           JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
 		  WHERE tcg.Work_Start_Date>='01/01/2014'
 
-
           DECLARE @minworkeddate DATE;
           DECLARE @maxworkeddate DATE;
 
@@ -683,8 +678,6 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                iteration INT,
                prev_data BIT
             );
-			
-			
 			
 		IF (@V_Prev_Data = 1 AND @prevyearscount>1)
 		BEGIN
@@ -743,8 +736,8 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                              END)
                   BEGIN
                       INSERT #tmpyear
-                      SELECT YEAR(ISNULL(@P_Start_Date, @maxworkeddate)),
-                             YEAR(ISNULL(@P_Start_Date, @minworkeddate)) - 1,
+                      SELECT YEAR( @maxworkeddate),
+                             YEAR(@minworkeddate),
                              @i,
                              1;
 
@@ -767,8 +760,8 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
           ELSE
             BEGIN
                 INSERT #tmpyear
-                SELECT YEAR(ISNULL(@P_Start_Date, @maxworkeddate)),
-                       YEAR(ISNULL(@P_Start_Date, @minworkeddate)) - 1,
+                SELECT YEAR(@maxworkeddate),
+                       YEAR(@minworkeddate),
                        2,
                        0; --sending iteration as 2 by default as the data is of current year
 
