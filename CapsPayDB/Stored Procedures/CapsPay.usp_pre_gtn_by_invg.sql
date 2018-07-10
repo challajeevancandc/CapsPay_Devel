@@ -1485,7 +1485,7 @@ AS
                                                               FROM   Capspay.Fr_Fringe_Line_Detail uc
                                                               WHERE  uc.fr_fringe_line_id = fl.fr_fringe_line_id
                                                                      AND uc.is_deleted = 0
-                                                                     AND COALESCE(uc.expiry_date, '2099-12-31') >= tcg.work_end_date
+                                                                     AND COALESCE(uc.expiry_date, '2099-12-31') <= tcg.work_end_date
                                                               ORDER  BY
                                                                uc.expiry_date DESC)
                           AND COALESCE(frd.expiry_date, '2099-12-31') < tcg.work_end_date
