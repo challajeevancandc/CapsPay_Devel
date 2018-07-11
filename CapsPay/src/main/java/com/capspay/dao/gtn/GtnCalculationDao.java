@@ -15,7 +15,6 @@ import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
-import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
@@ -184,9 +183,6 @@ public interface GtnCalculationDao {
 	void deletePsPaymentsByPaySheetId(Long paySheetId);
 	
     BigDecimal validTax(Long invoiceGroupIId,Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId);
-	
-    int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
-    
-    List<GtnYtdTaxGrossDto> loadEmployeeNonSymmetryTaxFlatList(GtnGrossData gtnData, String type);
+	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
 
 }

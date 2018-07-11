@@ -163,9 +163,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						return false;
 					}
 					
-					//Load Employee non symmetry tax flat list
-					gtnCalculationService.loadEmployeeNonSymmetryTaxFlatList(gtnData, GtnConstants.EOR); 
-					
 					if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
 						
 						gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());

@@ -130,7 +130,4 @@ public interface GtnCalculationService {
 	String getConsolidatedInvoiceNumber(Integer eorId);
 
 	void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType);
-	
-	void loadEmployeeNonSymmetryTaxFlatList(GtnGrossData gtnData, String type);
-	
 }
