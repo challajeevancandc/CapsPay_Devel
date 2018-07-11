@@ -30,6 +30,50 @@ AS
           IF OBJECT_ID('tempdb..#zz_final_garn_dist_garnishment') IS NOT NULL
             DROP TABLE #zz_final_garn_dist_garnishment
 
+          IF OBJECT_ID('tempdb..#tmp_ny_wages') IS NOT NULL
+            DROP TABLE #tmp_ny_wages
+
+          SELECT *
+          INTO   #tmp_ny_wages
+          FROM   (SELECT ps.eor_employee_id AS eor_employee_id,
+                         SUM(tcg.g_gross) AS gross
+                  FROM   CapsPay.Tc_Timecard_Gross tcg
+                  JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tch.is_deleted = 0
+                  JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                    AND ps.is_deleted = 0
+                  WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                         AND tcg.is_deleted = 0
+                         AND tcg.work_state = 'NY'
+                  GROUP  BY
+                    ps.eor_employee_id
+                  UNION ALL
+                  SELECT ps.eor_employee_id AS eor_employee_id,
+                         SUM(tce.expense_amount) AS gross
+                  FROM   CapsPay.Tc_Expense tce
+                  JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
+                                                           AND tch.is_deleted = 0
+                  JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                    AND ps.is_deleted = 0
+                  WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                         AND tce.is_deleted = 0
+                         AND tce.expense_location = 'NY'
+                  GROUP  BY
+                    ps.eor_employee_id
+                  UNION ALL
+                  SELECT ps.eor_employee_id AS eor_employee_id,
+                         SUM(tco.other_pay_total_gross) AS gross
+                  FROM   CapsPay.Tc_Other_Pay tco
+                  JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
+                                                           AND tch.is_deleted = 0
+                  JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                    AND ps.is_deleted = 0
+                  WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                         AND tco.is_deleted = 0
+                         AND tco.work_state = 'NY'
+                  GROUP  BY
+                    ps.eor_employee_id) AS a
+
           SELECT          DISTINCT
                           emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
@@ -423,122 +467,263 @@ AS
           INTO   #zz_final_garn_dist_garnishment
           FROM   #zz_final_garn t1
 
-          SELECT     garn.*,
-                     COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
-                     (grs.totalgross - COALESCE(tax.totaltax, 0) - COALESCE(canadatax, 0)) AS disposibleIncome,
-                     COALESCE(periodCalcAmt.calculatedgarnishmentperiodamount, 0) AS calculatedGarnishmentPeriodAmount,
-                     ISNULL(emp_garn_credit.amount, 0) AS garnishmentCreditAmount,
-                     emp_garn_max.maximumgarnishmentpercent
-          FROM       #zz_final_garn garn
-          INNER JOIN (SELECT     sheet.eor_employee_id,
-                                 SUM(tcg.g_gross) AS totalGross
-                      FROM       Capspay.Tc_Timecard_Gross tcg
-                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                               AND tcha.is_deleted = 0
-                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
-                      WHERE      tcg.is_deleted = 0
-                                 AND tch.is_deleted = 0
-                                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
-                                 AND sheet.is_deleted = 0
-                                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
-                                 AND tcg.is_taxable = 1
-                      GROUP      BY
-                       sheet.eor_employee_id) grs ON grs.eor_employee_id = garn.eoremployeeid
-          LEFT JOIN  (SELECT     sheet.eor_employee_id,
-                                 SUM(tax.amount) AS totalTax
-                      FROM       Capspay.Ps_Eor_Tax tax
-                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
-                      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                               AND tcha.is_deleted = 0
-                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
-                      WHERE      tax.is_deleted = 0
-                                 AND tch.is_deleted = 0
-                                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
-                                 AND sheet.is_deleted = 0
-                                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
-                                 AND tax.is_employee_tax = 1
-                      GROUP      BY
-                       sheet.eor_employee_id) tax ON tax.eor_employee_id = garn.eoremployeeid
-          LEFT JOIN  (SELECT     sheet.eor_employee_id,
-                                 SUM(tcd.amount) AS canadaTax
-                      FROM       Capspay.Tc_Timecard_Deduction tcd
-                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                               AND tcha.is_deleted = 0
-                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
-                      INNER JOIN Capspay.Pr_Deduction_Type pd ON pd.deduction_type_id = tcd.deduction_type_id
-                                                                 AND pd.is_deleted = 0
-                      WHERE      tcd.is_deleted = 0
-                                 AND tch.is_deleted = 0
-                                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
-                                 AND sheet.is_deleted = 0
-                                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
-                                 AND pd.deduction_class_id = 13
-                      GROUP      BY
-                       sheet.eor_employee_id) can_tax ON can_tax.eor_employee_id = garn.eoremployeeid
-          LEFT JOIN  (SELECT     sheet.eor_employee_id,
-                                 t1.eoremployeegarnishmentid,
-                                 SUM(pd.amount) AS ytdGarnishmentAmount
-                      FROM       Capspay.Ps_Deduction pd
-                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
-                      INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
-                      INNER JOIN #zz_final_garn_dist_garnishment t1 ON t1.eoremployeeid = sheet.eor_employee_id
-                                                                       AND t1.eoremployeegarnishmentid = pd.eor_employee_garnishment_id
-                      WHERE      pd.is_deleted = 0
-                                 AND sheet.is_deleted = 0
-                                 AND ig.is_deleted = 0
-                                 AND ig.is_checks_printed = 1
-                      GROUP      BY
-                       sheet.eor_employee_id,
-                       t1.eoremployeegarnishmentid) ytd ON ytd.eor_employee_id = garn.eoremployeeid
-                                                           AND ytd.eoremployeegarnishmentid = garn.eoremployeegarnishmentid
-          LEFT JOIN  (SELECT     sheet.eor_employee_id,
-                                 t1.eoremployeegarnishmentid,
-                                 t1.workperiod,
-                                 SUM(pd.amount) AS calculatedGarnishmentPeriodAmount
-                      FROM       Capspay.Ps_Deduction pd
-                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
-                      INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
-                      INNER JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = sheet.eor_employee_id
-                      INNER JOIN #temp_garn t1 ON t1.eoremployeeid = sheet.eor_employee_id
-                                                  AND t1.eoremployeegarnishmentid = pd.eor_employee_garnishment_id
-                      WHERE      sheet.is_deleted = 0
-                                 AND pd.is_deleted = 0
-                                 AND eo.is_deleted = 0
-                                 AND ig.is_deleted = 0
-                                 AND sheet.invoice_group_id != @P_Invoice_Group_Id
-                                 AND ig.is_checks_printed = 1
-                                 AND t1.workperiod = pd.work_period
-                      GROUP      BY
-                       sheet.eor_employee_id,
-                       t1.eoremployeegarnishmentid,
-                       t1.workperiod) periodCalcAmt ON periodCalcAmt.eor_employee_id = garn.eoremployeeid
-                                                       AND periodCalcAmt.eoremployeegarnishmentid = garn.eoremployeegarnishmentid
-                                                       AND periodCalcAmt.workperiod = garn.workperiod
-          LEFT JOIN  (SELECT     t1.eoremployeeid,
-                                 t1.garnishmenttypeid,
-                                 SUM(garn_cred.amount) AS amount
-                      FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
-                      INNER JOIN #zz_final_garn_dist t1 ON t1.eoremployeeid = garn_cred.eor_employee_id
-                                                           AND t1.garnishmenttypeid = garn_cred.garnishment_type_id
-                      WHERE      garn_cred.is_deleted = 0
-                      GROUP      BY
-                       t1.eoremployeeid,
-                       t1.garnishmenttypeid) emp_garn_credit ON garn.eoremployeeid = emp_garn_credit.eoremployeeid
-                                                                AND garn.garnishmenttypeid = emp_garn_credit.garnishmenttypeid
-          INNER JOIN (SELECT t1.eoremployeeid,
-                             t1.garnishmenttypeid,
-                             MAX(t1.ccpamax) AS maximumGarnishmentPercent
-                      FROM   #zz_final_garn t1
-                      GROUP  BY
-                       t1.eoremployeeid,
-                       t1.garnishmenttypeid) emp_garn_max ON emp_garn_max.eoremployeeid = garn.eoremployeeid
-                                                             AND emp_garn_max.garnishmenttypeid = garn.garnishmenttypeid
-          ORDER      BY
-            garn.eoremployeeid,
-            -- garn.garnishmenttype,
-            garn.priority;
+          SELECT *
+          FROM   (SELECT     garn.workquarter AS workQuarter,
+                             garn.workperiod AS workPeriod,
+                             garn.state AS state,
+                             garn.ssn AS ssn,
+                             garn.received668d AS received668D,
+                             garn.priority AS priority,
+                             garn.paysheetid AS paySheetId,
+                             garn.payquarter AS payQuarter,
+                             garn.payperiodexemptamount AS payPeriodExemptAmount,
+                             garn.payperiodamount AS payPeriodAmount,
+                             garn.payperiod AS payPeriod,
+                             garn.paymonth AS payMonth,
+                             garn.payfrequency AS payFrequency,
+                             garn.paycycle AS payCycle,
+                             garn.netamount AS netAmount,
+                             garn.multipleorders AS multipleOrders,
+                             garn.minwagemultiplier AS minWageMultiplier,
+                             garn.maxperiodpct AS maxPeriodPct,
+                             garn.maxorderpct AS maxOrderPct,
+                             garn.lumpsumamount AS lumpSumAmount,
+                             garn.issymmetrynra AS isSymmetryNra,
+                             garn.isexcludes125 AS isExcludeS125,
+                             garn.isexclude401k AS isExclude401K,
+                             garn.initialamount AS initialAmount,
+                             garn.garnishmenttypeid AS garnishmentTypeId,
+                             garn.garnishmenttype AS garnishmentType,
+                             garn.garnidentifier AS garnIdentifier,
+                             garn.finalamount AS finalAmount,
+                             garn.fedminwage AS fedMinWage,
+                             garn.exemptpct AS exemptPct,
+                             garn.eoremployeeid AS eorEmployeeId,
+                             garn.eoremployeegarnishmentid AS eorEmployeeGarnishmentId,
+                             garn.employeetype AS employeeType,
+                             garn.creditgarnishmenttype AS creditGarnishmentType,
+                             garn.creditamount AS creditAmount,
+                             garn.ccpamax AS ccpaMax,
+                             garn.amountdue AS amountDue,
+                             COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
+                             (grs.totalgross - COALESCE(tax.totaltax, 0) - COALESCE(canadatax, 0)) AS disposibleIncome,
+                             COALESCE(periodCalcAmt.calculatedgarnishmentperiodamount, 0) AS calculatedGarnishmentPeriodAmount,
+                             ISNULL(emp_garn_credit.amount, 0) AS garnishmentCreditAmount,
+                             emp_garn_max.maximumgarnishmentpercent
+                  FROM       #zz_final_garn garn
+                  INNER JOIN (SELECT     sheet.eor_employee_id,
+                                         SUM(tcg.g_gross) AS totalGross
+                              FROM       Capspay.Tc_Timecard_Gross tcg
+                              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                                       AND tcha.is_deleted = 0
+                              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
+                              WHERE      tcg.is_deleted = 0
+                                         AND tch.is_deleted = 0
+                                         AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+                                         AND sheet.is_deleted = 0
+                                         AND sheet.invoice_group_id = @P_Invoice_Group_Id
+                                         AND tcg.is_taxable = 1
+                              GROUP      BY
+                               sheet.eor_employee_id) grs ON grs.eor_employee_id = garn.eoremployeeid
+                  LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                         SUM(tax.amount) AS totalTax
+                              FROM       Capspay.Ps_Eor_Tax tax
+                              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
+                              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                                       AND tcha.is_deleted = 0
+                              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
+                              WHERE      tax.is_deleted = 0
+                                         AND tch.is_deleted = 0
+                                         AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+                                         AND sheet.is_deleted = 0
+                                         AND sheet.invoice_group_id = @P_Invoice_Group_Id
+                                         AND tax.is_employee_tax = 1
+                              GROUP      BY
+                               sheet.eor_employee_id) tax ON tax.eor_employee_id = garn.eoremployeeid
+                  LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                         SUM(tcd.amount) AS canadaTax
+                              FROM       Capspay.Tc_Timecard_Deduction tcd
+                              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
+                              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                                       AND tcha.is_deleted = 0
+                              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
+                              INNER JOIN Capspay.Pr_Deduction_Type pd ON pd.deduction_type_id = tcd.deduction_type_id
+                                                                         AND pd.is_deleted = 0
+                              WHERE      tcd.is_deleted = 0
+                                         AND tch.is_deleted = 0
+                                         AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+                                         AND sheet.is_deleted = 0
+                                         AND sheet.invoice_group_id = @P_Invoice_Group_Id
+                                         AND pd.deduction_class_id = 13
+                              GROUP      BY
+                               sheet.eor_employee_id) can_tax ON can_tax.eor_employee_id = garn.eoremployeeid
+                  LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                         t1.eoremployeegarnishmentid,
+                                         SUM(pd.amount) AS ytdGarnishmentAmount
+                              FROM       Capspay.Ps_Deduction pd
+                              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
+                              INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
+                              INNER JOIN #zz_final_garn_dist_garnishment t1 ON t1.eoremployeeid = sheet.eor_employee_id
+                                                                               AND t1.eoremployeegarnishmentid = pd.eor_employee_garnishment_id
+                              WHERE      pd.is_deleted = 0
+                                         AND sheet.is_deleted = 0
+                                         AND ig.is_deleted = 0
+                                         AND ig.is_checks_printed = 1
+                              GROUP      BY
+                               sheet.eor_employee_id,
+                               t1.eoremployeegarnishmentid) ytd ON ytd.eor_employee_id = garn.eoremployeeid
+                                                                   AND ytd.eoremployeegarnishmentid = garn.eoremployeegarnishmentid
+                  LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                         t1.eoremployeegarnishmentid,
+                                         t1.workperiod,
+                                         SUM(pd.amount) AS calculatedGarnishmentPeriodAmount
+                              FROM       Capspay.Ps_Deduction pd
+                              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
+                              INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
+                              INNER JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = sheet.eor_employee_id
+                              INNER JOIN #temp_garn t1 ON t1.eoremployeeid = sheet.eor_employee_id
+                                                          AND t1.eoremployeegarnishmentid = pd.eor_employee_garnishment_id
+                              WHERE      sheet.is_deleted = 0
+                                         AND pd.is_deleted = 0
+                                         AND eo.is_deleted = 0
+                                         AND ig.is_deleted = 0
+                                         AND sheet.invoice_group_id != @P_Invoice_Group_Id
+                                         AND ig.is_checks_printed = 1
+                                         AND t1.workperiod = pd.work_period
+                              GROUP      BY
+                               sheet.eor_employee_id,
+                               t1.eoremployeegarnishmentid,
+                               t1.workperiod) periodCalcAmt ON periodCalcAmt.eor_employee_id = garn.eoremployeeid
+                                                               AND periodCalcAmt.eoremployeegarnishmentid = garn.eoremployeegarnishmentid
+                                                               AND periodCalcAmt.workperiod = garn.workperiod
+                  LEFT JOIN  (SELECT     t1.eoremployeeid,
+                                         t1.garnishmenttypeid,
+                                         SUM(garn_cred.amount) AS amount
+                              FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
+                              INNER JOIN #zz_final_garn_dist t1 ON t1.eoremployeeid = garn_cred.eor_employee_id
+                                                                   AND t1.garnishmenttypeid = garn_cred.garnishment_type_id
+                              WHERE      garn_cred.is_deleted = 0
+                              GROUP      BY
+                               t1.eoremployeeid,
+                               t1.garnishmenttypeid) emp_garn_credit ON garn.eoremployeeid = emp_garn_credit.eoremployeeid
+                                                                        AND garn.garnishmenttypeid = emp_garn_credit.garnishmenttypeid
+                  INNER JOIN (SELECT t1.eoremployeeid,
+                                     t1.garnishmenttypeid,
+                                     MAX(t1.ccpamax) AS maximumGarnishmentPercent
+                              FROM   #zz_final_garn t1
+                              GROUP  BY
+                               t1.eoremployeeid,
+                               t1.garnishmenttypeid) emp_garn_max ON emp_garn_max.eoremployeeid = garn.eoremployeeid
+                                                                     AND emp_garn_max.garnishmenttypeid = garn.garnishmenttypeid
+                  WHERE      garn.state != 'NYM'
+                  UNION ALL
+                  SELECT     garn.workquarter AS workQuarter,
+                             garn.workperiod AS workPeriod,
+                             garn.state AS state,
+                             garn.ssn AS ssn,
+                             garn.received668d AS received668D,
+                             garn.priority AS priority,
+                             garn.paysheetid AS paySheetId,
+                             garn.payquarter AS payQuarter,
+                             garn.payperiodexemptamount AS payPeriodExemptAmount,
+                             garn.payperiodamount AS payPeriodAmount,
+                             garn.payperiod AS payPeriod,
+                             garn.paymonth AS payMonth,
+                             garn.payfrequency AS payFrequency,
+                             garn.paycycle AS payCycle,
+                             garn.netamount AS netAmount,
+                             garn.multipleorders AS multipleOrders,
+                             garn.minwagemultiplier AS minWageMultiplier,
+                             garn.maxperiodpct AS maxPeriodPct,
+                             garn.maxorderpct AS maxOrderPct,
+                             garn.lumpsumamount AS lumpSumAmount,
+                             garn.issymmetrynra AS isSymmetryNra,
+                             garn.isexcludes125 AS isExcludeS125,
+                             garn.isexclude401k AS isExclude401K,
+                             garn.initialamount AS initialAmount,
+                             garn.garnishmenttypeid AS garnishmentTypeId,
+                             garn.garnishmenttype AS garnishmentType,
+                             garn.garnidentifier AS garnIdentifier,
+                             garn.finalamount AS finalAmount,
+                             garn.fedminwage AS fedMinWage,
+                             garn.exemptpct AS exemptPct,
+                             garn.eoremployeeid AS eorEmployeeId,
+                             garn.eoremployeegarnishmentid AS eorEmployeeGarnishmentId,
+                             garn.employeetype AS employeeType,
+                             garn.creditgarnishmenttype AS creditGarnishmentType,
+                             garn.creditamount AS creditAmount,
+                             garn.ccpamax AS ccpaMax,
+                             garn.amountdue AS amountDue,
+                             COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
+                             nym.gross AS disposibleIncome,
+                             COALESCE(periodCalcAmt.calculatedgarnishmentperiodamount, 0) AS calculatedGarnishmentPeriodAmount,
+                             ISNULL(emp_garn_credit.amount, 0) AS garnishmentCreditAmount,
+                             emp_garn_max.maximumgarnishmentpercent
+                  FROM       #zz_final_garn garn
+                  INNER JOIN #tmp_ny_wages nym ON garn.eoremployeeid = nym.eor_employee_id
+                  LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                         t1.eoremployeegarnishmentid,
+                                         t1.workperiod,
+                                         SUM(pd.amount) AS calculatedGarnishmentPeriodAmount
+                              FROM       Capspay.Ps_Deduction pd
+                              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
+                              INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
+                              INNER JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = sheet.eor_employee_id
+                              INNER JOIN #temp_garn t1 ON t1.eoremployeeid = sheet.eor_employee_id
+                                                          AND t1.eoremployeegarnishmentid = pd.eor_employee_garnishment_id
+                              WHERE      sheet.is_deleted = 0
+                                         AND pd.is_deleted = 0
+                                         AND eo.is_deleted = 0
+                                         AND ig.is_deleted = 0
+                                         AND sheet.invoice_group_id != @P_Invoice_Group_Id
+                                         AND ig.is_checks_printed = 1
+                                         AND t1.workperiod = pd.work_period
+                              GROUP      BY
+                               sheet.eor_employee_id,
+                               t1.eoremployeegarnishmentid,
+                               t1.workperiod) periodCalcAmt ON periodCalcAmt.eor_employee_id = garn.eoremployeeid
+                                                               AND periodCalcAmt.eoremployeegarnishmentid = garn.eoremployeegarnishmentid
+                                                               AND periodCalcAmt.workperiod = garn.workperiod
+                  LEFT JOIN  (SELECT     t1.eoremployeeid,
+                                         t1.garnishmenttypeid,
+                                         SUM(garn_cred.amount) AS amount
+                              FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
+                              INNER JOIN #zz_final_garn_dist t1 ON t1.eoremployeeid = garn_cred.eor_employee_id
+                                                                   AND t1.garnishmenttypeid = garn_cred.garnishment_type_id
+                              WHERE      garn_cred.is_deleted = 0
+                              GROUP      BY
+                               t1.eoremployeeid,
+                               t1.garnishmenttypeid) emp_garn_credit ON garn.eoremployeeid = emp_garn_credit.eoremployeeid
+                                                                        AND garn.garnishmenttypeid = emp_garn_credit.garnishmenttypeid
+                  LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                         t1.eoremployeegarnishmentid,
+                                         SUM(pd.amount) AS ytdGarnishmentAmount
+                              FROM       Capspay.Ps_Deduction pd
+                              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
+                              INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
+                              INNER JOIN #zz_final_garn_dist_garnishment t1 ON t1.eoremployeeid = sheet.eor_employee_id
+                                                                               AND t1.eoremployeegarnishmentid = pd.eor_employee_garnishment_id
+                              WHERE      pd.is_deleted = 0
+                                         AND sheet.is_deleted = 0
+                                         AND ig.is_deleted = 0
+                                         AND ig.is_checks_printed = 1
+                              GROUP      BY
+                               sheet.eor_employee_id,
+                               t1.eoremployeegarnishmentid) ytd ON ytd.eor_employee_id = garn.eoremployeeid
+                                                                   AND ytd.eoremployeegarnishmentid = garn.eoremployeegarnishmentid
+                  INNER JOIN (SELECT t1.eoremployeeid,
+                                     t1.garnishmenttypeid,
+                                     MAX(t1.ccpamax) AS maximumGarnishmentPercent
+                              FROM   #zz_final_garn t1
+                              GROUP  BY
+                               t1.eoremployeeid,
+                               t1.garnishmenttypeid) emp_garn_max ON emp_garn_max.eoremployeeid = garn.eoremployeeid
+                                                                     AND emp_garn_max.garnishmenttypeid = garn.garnishmenttypeid
+                  WHERE      garn.state = 'NYM') AS a
+          ORDER  BY
+            eoremployeeid,
+            priority;
       END TRY
 
       BEGIN CATCH
