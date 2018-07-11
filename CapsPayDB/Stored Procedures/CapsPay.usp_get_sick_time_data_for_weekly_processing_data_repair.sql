@@ -46,6 +46,7 @@ AS
            AND @P_Rerun_End_Date != '0'  
            AND @P_Rerun_End_Date != ''  
             SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);  
+
   
         SELECT tcg.Timecard_Header_Id ,  
                tcg.Timecard_Gross_Id ,  
