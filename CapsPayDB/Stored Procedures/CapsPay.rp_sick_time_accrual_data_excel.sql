@@ -15,7 +15,7 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_excel] @P_Client_Ids      
                                                              @P_User_Id           INT,-- USER ID 
                                                              @P_Eor_Id            SMALLINT-- peor
 AS
-  BEGIN
+BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -51,6 +51,13 @@ AS
       IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
         DROP TABLE #tmp_employee_sick_time_data
 
+IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
+DROP TABLE #tmp_client_cap
+
+SELECT Client_Id,Am_Customer_Num,25 AS Accrual_Min_Hours,80 AS Max_Accrual_Per_Year,80 AS Available_Balance_Cap,1 AS Rule_Id,'CA' AS Work_State, '' AS City
+INTO #tmp_client_cap
+FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
+
       SELECT     s_data.client_id,
                  s_data.eor_employee_id,
                  s_data.work_state,
@@ -61,7 +68,7 @@ AS
                  SUM(s_data.total_sick_time_taken) total_sick_time_taken,
                  SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
                  s_data.is_eligible,
-                 s_data.rule_id
+				 s_data.rule_id
       INTO       #tmp_employee_sick_time_data
       FROM       Capspay.Sick_Time_Accrual_Processed_Data s_data
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
@@ -87,7 +94,7 @@ AS
         s_data.work_state,
         s_data.city,
         s_data.is_eligible,
-        s_data.rule_id
+		s_data.rule_id
 
       CREATE TABLE #tresult
         (
@@ -98,7 +105,7 @@ AS
            workstate              VARCHAR(50),
            city                   VARCHAR(100),
            workedhours            VARCHAR(100),
-           totalhoursaccrued      VARCHAR(100),
+           totalHoursAccrued      VARCHAR(100),
            totalsicktimeavailable VARCHAR(100),
            totalsicktimetaken     VARCHAR(100),
            remainingsicktime      VARCHAR(100),
@@ -134,23 +141,10 @@ AS
                  s_data.city AS city,
                  s_data.total_worked_hours AS workedHours,
                  s_data.total_sick_time_availble AS totalHoursAccrued,
-                 CASE
-                   WHEN ISNULL(ce_sick.available_balance_cap, 0) > 0
-                        AND ce_sick.available_balance_cap <= (s_data.prev_year_sick_time_available
-                                                              + s_data.total_sick_time_availble) THEN
-                     ce_sick.available_balance_cap - s_data.total_sick_time_taken
-                   WHEN ISNULL(cs_sick.available_balance_cap, 0) > 0
-                        AND cs_sick.available_balance_cap <= (s_data.prev_year_sick_time_available
-                                                              + s_data.total_sick_time_availble) THEN
-                     cs_sick.available_balance_cap - s_data.total_sick_time_taken
-                   WHEN ISNULL(sick.available_balance_cap, 0) > 0
-                        AND sick.available_balance_cap <= (s_data.prev_year_sick_time_available
-                                                           + s_data.total_sick_time_availble) THEN
-                     sick.available_balance_cap - s_data.total_sick_time_taken
-                   ELSE
-                     (s_data.prev_year_sick_time_available
-                      + s_data.total_sick_time_availble) - s_data.total_sick_time_taken
-                 END AS totalSickTimeAvailable,
+				 iif(((s_data.prev_year_sick_time_available
+						  + s_data.total_sick_time_availble) > COALESCE(warn.Available_balance_cap, sick.Available_balance_cap, 0.00)
+						 AND COALESCE(warn.Available_balance_cap, sick.Available_balance_cap, 0.00) != 0), COALESCE(warn.Available_balance_cap, sick.Available_balance_cap, 0.00) - s_data.total_sick_time_taken, s_data.prev_year_sick_time_available
+																														 + s_data.total_sick_time_availble - s_data.total_sick_time_taken) AS totalSickTimeAvailable,
                  s_data.total_sick_time_taken AS totalSickTimeTaken,
                  s_data.prev_year_sick_time_available AS remainingSickTime,
                  emp_master.last_name AS lastName,
@@ -164,21 +158,12 @@ AS
                      'N'
                  END AS isEligible
       FROM       #tmp_employee_sick_time_data s_data
-      INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick ON sick.rule_id = s_data.rule_id
-                                                        AND sick.is_deleted = 0
-      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule cs_sick ON cs_sick.sick_time_rule_id = s_data.rule_id
-                                                                  AND cs_sick.client_id = s_data.client_id
-                                                                  AND cs_sick.is_active = 1
-                                                                  AND cs_sick.is_deleted = 0
-      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual ce_sick ON ce_sick.sick_time_rule_id = s_data.rule_id
-                                                                      AND ce_sick.eor_employee_id = s_data.eor_employee_id
-                                                                      AND ce_sick.client_id = s_data.client_id
-                                                                      AND ce_sick.is_apply_sick_time = 1
-                                                                      AND ce_sick.is_deleted = 0
+	  INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick ON sick.Rule_Id = s_data.rule_id AND sick.Is_Deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
                                                               AND emp_master.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON cl.client_id = s_data.client_id
+	  LEFT JOIN #tmp_client_cap warn ON warn.Client_Id = s_data.Client_Id AND warn.Rule_Id = s_data.rule_id
       WHERE      emp.is_deleted = 0
                  AND cl.is_deleted = 0
       ORDER      BY
@@ -203,4 +188,3 @@ AS
         DROP TABLE #tresult;
   END
 
-GO 

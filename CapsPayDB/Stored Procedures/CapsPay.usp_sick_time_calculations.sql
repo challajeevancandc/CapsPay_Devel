@@ -247,7 +247,7 @@ AS
       INTO      #tmp_int_data
       FROM      CapsPay.Sick_Time_Accrual_Caps_Weekly_Data t1
       LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule t3 ON t1.client_id = t3.client_id
-                                                            AND t3.is_deleted = 0 --AND t3.Is_Active=1
+                                                            AND t3.is_deleted = 0 AND t3.Is_Active=1
       LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual t4 ON t4.client_id = t1.client_id
                                                                 AND t4.eor_employee_id = t1.eor_employee_id
       LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data t2 ON t1.client_id = t2.client_id
@@ -371,7 +371,7 @@ AS
                                                                      CONVERT(DECIMAL(18, 6), empDetail.totalsicktimeavailable) AS totalSickTimeAvailable,
                                                                      CONVERT(DECIMAL(18, 6), empDetail.prevyearsicktimeavailable) AS prevYearSickTimeAvailable,
                                                                      empDetail.clientmax_accrual_per_year,
-                                                                     sick.max_accrual_per_year,
+                                                                     ISNULL(warncap.max_accrual_per_year,sick.max_accrual_per_year) AS max_accrual_per_year,
                                                                      sick.rule_id,
                                                                      empDetail.eoremployeeid,
                                                                      empDetail.clientid,
@@ -382,13 +382,14 @@ AS
       INTO   #tmp_sick_time_details
       FROM   #tmp_sick_accrual_rule sick
       JOIN   #tmp_emp_weekly_work_details empDetail ON empDetail.workstate = sick.state
+	  LEFT JOIN #tmp_client_cap warncap ON empDetail.clientId=warncap.client_id AND empDetail.workState=warncap.work_state AND empDetail.city=warncap.city
       WHERE  empDetail.workstate = sick.state
              AND empDetail.city = sick.city
              AND sick.is_deleted = 0
              AND sick.is_active = 1
              AND sick.effective_date <= GETDATE();
 
-      SELECT (CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) / CONVERT(DECIMAL(18, 6), IIF(MAX(t1.accrual_min_hours) = 0, 1, MAX(t1.accrual_min_hours)))) * CONVERT(DECIMAL(18, 6), MAX(t1.accrual_rate))
+      SELECT (CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) / CONVERT(DECIMAL(18, 6), IIF(MAX(ISNULL(warncap.accrual_min_hours,t1.accrual_min_hours)) = 0, 1, MAX(ISNULL(warncap.accrual_min_hours,t1.accrual_min_hours))))) * CONVERT(DECIMAL(18, 6), MAX(t1.accrual_rate))
              AS
              Calculated_Sick_Time,
              CONVERT(DECIMAL(18, 6), MAX(t1.totalsicktimeavailable))
@@ -404,6 +405,7 @@ AS
              MAX(t1.currentworkdays) AS currentWorkDays
       INTO   #tmp_variables
       FROM   #tmp_sick_time_details t1
+	  LEFT JOIN #tmp_client_cap warncap ON t1.workState=warncap.work_state AND t1.city=warncap.city AND t1.clientId=warncap.client_id
       GROUP  BY
         t1.eoremployeeid,
         t1.clientid,
@@ -485,17 +487,16 @@ AS
                                    AND tmp.clientid = sick.clientid
       GROUP  BY
         sick.eoremployeeid,
-        sick.clientid,
+        sick.clientId,
         sick.rule_id,
         sick.workstate,
         sick.city;
 
-
       SELECT    aggr.employeeaccrualid,
-                eoremployeeid,
-                clientid,
+                aggr.eoremployeeid,
+                aggr.clientId,
                 aggr.rule_id,
-                workstate,
+                aggr.workstate,
                 aggr.city,
                 CASE
                   WHEN (rle.is_carry_on_rehire = 1
@@ -507,27 +508,25 @@ AS
                 CONVERT(DECIMAL(18, 6), CASE
                                           WHEN (rle.is_carry_on_rehire = 1
                                                 AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > rle.rehired_days) THEN
-                                            IIF(aggr.calculated_sick_time > ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year)
-                                                AND ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) > 0, ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year),
+                                            IIF(aggr.calculated_sick_time > COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year)
+                                                AND COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) > 0, COALESCE(maxreachedemp.max_accrual_per_year,warncap.max_accrual_per_year, rle.max_accrual_per_year),
                                             aggr.calculated_sick_time)
-                                          WHEN ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) > 0
+                                          WHEN COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) > 0
                                                AND (maxreachedemp.total_sick_time_availble
                                                     + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >=
-                                                    ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year)) THEN
+                                                    COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year)) THEN
                                             0
                                           ELSE
                                             CASE
-                                              WHEN ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) > 0
-                                                   AND (aggr.prevyearsicktimeavailable >= ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year)) THEN
+                                              WHEN COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) > 0
+                                                   AND (aggr.prevyearsicktimeavailable >= COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year)) THEN
                                                 0
-                                              WHEN ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) > 0
+                                              WHEN COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) > 0
                                                    AND (aggr.calculated_sick_time
-                                                        + aggr.prevyearsicktimeavailable >= ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year)) THEN
-                                                IIF(ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) > aggr.prevyearsicktimeavailable,
-                                                IIF(aggr.prevyearsicktimeavailable < 0, ISNULL(
-                                                maxreachedemp.max_accrual_per_year,
-                                                rle.max_accrual_per_year),
-                                                ISNULL(maxreachedemp.max_accrual_per_year, rle.max_accrual_per_year) - (ISNULL(aggr.prevyearsicktimeavailable,0)
+                                                        + aggr.prevyearsicktimeavailable >= COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year)) THEN
+                                                IIF(COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) > aggr.prevyearsicktimeavailable,
+                                                IIF(aggr.prevyearsicktimeavailable < 0, COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year),
+                                                COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) - (ISNULL(aggr.prevyearsicktimeavailable,0)
                                                 +
                                                 ISNULL(sprocess.total_sick_time_availble, 0))), 0)
                                               ELSE
@@ -551,7 +550,7 @@ AS
                                           ELSE
                                             totalsicktimetaken
                                         END) AS totalsicktimetaken,
-                rle.max_accrual_per_year,
+                COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) AS max_accrual_per_year,
                 currenttotal,
                 CONVERT(DECIMAL(18, 6), CASE
                                           WHEN (rle.is_carry_on_rehire = 1
@@ -598,6 +597,7 @@ AS
       LEFT JOIN #tmp_for_rehiregapcheck rgp ON aggr.eoremployeeid = rgp.eor_employee_id
                                                AND rgp.client_id = aggr.clientid
                                                AND aggr.rule_id = rgp.rule_id
+LEFT JOIN #tmp_client_cap warncap ON aggr.clientId=warncap.client_id AND aggr.rule_id=warncap.rule_id
       LEFT JOIN (SELECT DISTINCT
                         sp.client_id,
                         sp.eor_employee_id,
@@ -605,7 +605,7 @@ AS
                         sp.total_sick_time_availble,
                         sp.total_sick_time_taken,
                         sp.prev_year_sick_time_available,
-                        sr.max_accrual_per_year
+                        ISNULL(warncap.max_accrual_per_year,sr.max_accrual_per_year) AS max_accrual_per_year
                  FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sp
                  JOIN   (SELECT sph.client_id,
                                 sph.eor_employee_id,
@@ -626,6 +626,7 @@ AS
                           sph.rule_id) AS a ON a.processeed_history_id = sp.processeed_history_id
                  JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = sp.rule_id
 				 AND sr.Is_Deleted=0 AND sr.Is_Active=1
+				 LEFT JOIN #tmp_client_cap warncap ON a.client_id=warncap.client_id AND a.rule_id=warncap.rule_id
 				 ) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
                                                                                                           AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
                                                                                                           AND maxreachedemp.rule_id = aggr.rule_id;

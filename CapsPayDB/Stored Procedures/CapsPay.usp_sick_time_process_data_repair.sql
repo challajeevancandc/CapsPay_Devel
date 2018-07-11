@@ -288,6 +288,13 @@ SELECT *
 INTO #tmp_sick_accrual_rule
 FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Deleted=0 AND Is_Active=1
 
+IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
+DROP TABLE #tmp_client_cap
+
+SELECT Client_Id,Am_Customer_Num,25 AS Accrual_Min_Hours,80 AS Max_Accrual_Per_Year,1 AS Rule_Id,'CA' AS Work_State, '' AS City
+INTO #tmp_client_cap
+FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
+
           SELECT sph.client_id,
                  sph.eor_employee_id,
                  sph.rule_id,
@@ -561,10 +568,10 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                                  END <= t2.rehired_days)
                                                                  OR t2.is_carry_on_rehire = 0), (CASE
                                                                                                    WHEN (t1.total_sick_time_availble
-                                                                                                         + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.max_accrual_per_year
-                                                                                                        AND t2.max_accrual_per_year > 0 THEN
-                                                                                                     IIF(t2.max_accrual_per_year >= t2.balance_carry_over_cap, t2.balance_carry_over_cap,
-                                                                                                     t2.max_accrual_per_year)
+                                                                                                         + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year)
+                                                                                                        AND ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year) > 0 THEN
+                                                                                                     IIF(ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year) >= t2.balance_carry_over_cap, t2.balance_carry_over_cap,
+                                                                                                     ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year))
                                                                                                    WHEN (t1.total_sick_time_availble
                                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.balance_carry_over_cap
                                                                                                  THEN
@@ -594,6 +601,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                                  and t2.is_carry_on_rehire = 1),0,Num_Worked_Days)
                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data t1
                        INNER JOIN #tmp_sick_accrual_rule t2 ON t1.rule_id = t2.rule_id AND t2.Is_Deleted=0 AND t2.Is_Active=1
+					   LEFT JOIN #tmp_client_cap warncap ON warncap.Client_Id = t1.Client_Id AND warncap.Rule_Id = t1.rule_id					   
                        LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.eor_employee_id = t1.eor_employee_id
                                                                   AND pt.client_id = t1.client_id
                                                                   AND pt.rule_id = t1.rule_id

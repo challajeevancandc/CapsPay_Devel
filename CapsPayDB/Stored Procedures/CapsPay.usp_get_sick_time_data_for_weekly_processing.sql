@@ -45,6 +45,7 @@ AS
            AND @P_Rerun_Start_Date != ''
             SET @P_Start_Date = CONVERT(DATE, @P_Rerun_Start_Date);
 
+
         IF @P_Rerun_End_Date IS NOT NULL
            AND @P_Rerun_End_Date != '0'
            AND @P_Rerun_End_Date != ''
