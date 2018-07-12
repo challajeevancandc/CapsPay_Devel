@@ -701,14 +701,14 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
       SET    procData.prev_year_sick_time_available = CASE
                                                         WHEN calcData.isrehire = 1 THEN
                                                           IIF (sr.is_balance_carry_over = 1
-                                                               AND sr.balance_carry_over_cap > 0
-                                                               AND (calcData.totalsicktimeavailable - calcData.totalsicktimetaken) >= sr.balance_carry_over_cap, sr.balance_carry_over_cap,
+                                                               AND ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap) > 0
+                                                               AND (calcData.totalsicktimeavailable - calcData.totalsicktimetaken) >= ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap), ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap),
                                                           (calcData.totalsicktimeavailable - calcData.totalsicktimetaken))
                                                         ELSE
                                                           IIF (sr.is_balance_carry_over = 1
-                                                               AND sr.balance_carry_over_cap > 0
+                                                               AND ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap) > 0
                                                                AND ((procData.prev_year_sick_time_available
-                                                                     + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken) >= sr.balance_carry_over_cap, sr.balance_carry_over_cap,
+                                                                     + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken) >= ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap), ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap),
                                                                  ((procData.prev_year_sick_time_available
                                                                    + calcData.totalsicktimeavailable) - calcData.totalsicktimetaken))
                                                       END,
@@ -722,6 +722,8 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
              JOIN #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                               AND calcData.employeeaccrualid IS NOT NULL
              LEFT JOIN #tmp_sick_accrual_rule sr ON sr.rule_id = calcData.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+			 LEFT JOIN #tmp_client_cap warncap ON warncap.client_id=calcData.clientId AND calcData.rule_id=warncap.rule_id
+			 
       WHERE  procData.is_deleted = 0
              AND YEAR(calcData.lastworkeddate) = (SELECT CASE
                                                            WHEN iteration = 1
@@ -801,8 +803,8 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                                WHERE  iteration = 1
                                       AND prev_data = 1) THEN
                     IIF (sr.is_balance_carry_over = 1
-                         AND sr.balance_carry_over_cap > 0
-                         AND (sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken) >= sr.balance_carry_over_cap, sr.balance_carry_over_cap, (
+                         AND ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap) > 0
+                         AND (sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken) >= ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap), ISNULL(warncap.Balance_Carry_Over_Cap,sr.balance_carry_over_cap), (
                     sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken))
                   ELSE
                     prevyearsicktimeavailable
@@ -820,6 +822,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                 1
       FROM      #tmp_final_data sickRule
       LEFT JOIN #tmp_sick_accrual_rule sr ON sr.rule_id = sickRule.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+	  LEFT JOIN #tmp_client_cap warncap ON warncap.client_id=calcData.clientId AND calcData.rule_id=warncap.rule_id
       WHERE     sickRule.employeeaccrualid IS NULL;
 
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
