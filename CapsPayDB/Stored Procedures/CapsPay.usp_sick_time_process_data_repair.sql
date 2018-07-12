@@ -291,7 +291,7 @@ FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Deleted=0 AND Is_Active=1
 IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
 DROP TABLE #tmp_client_cap
 
-SELECT Client_Id,Am_Customer_Num,25 AS Accrual_Min_Hours,80 AS Max_Accrual_Per_Year,1 AS Rule_Id,'CA' AS Work_State, '' AS City
+SELECT Client_Id,Am_Customer_Num,25 AS Accrual_Min_Hours,80 AS Max_Accrual_Per_Year,80 AS Balance_Carry_Over_Cap, 1 AS Rule_Id,'CA' AS Work_State, '' AS City
 INTO #tmp_client_cap
 FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
 
@@ -558,7 +558,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                 UPDATE CapsPay.Sick_Time_Accrual_Processed_Data
                 SET    last_run_date = GETDATE(),
                        prev_year_sick_time_available = IIF(t2.is_balance_carry_over = 1
-                                                           AND t2.balance_carry_over_cap > 0
+                                                           AND ISNULL(warncap.Balance_Carry_Over_Cap,t2.balance_carry_over_cap) > 0
                                                            AND ((CASE
                                                                    WHEN pt.dg IS NULL
                                                                         AND YEAR(hist.last_worked_date) = YEAR(GETDATE()) - 1 THEN
@@ -570,12 +570,12 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                                                                    WHEN (t1.total_sick_time_availble
                                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year)
                                                                                                         AND ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year) > 0 THEN
-                                                                                                     IIF(ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year) >= t2.balance_carry_over_cap, t2.balance_carry_over_cap,
+                                                                                                     IIF(ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year) >= ISNULL(warncap.Balance_Carry_Over_Cap,t2.balance_carry_over_cap), ISNULL(warncap.Balance_Carry_Over_Cap,t2.balance_carry_over_cap),
                                                                                                      ISNULL(warncap.Max_Accrual_Per_Year,t2.max_accrual_per_year))
                                                                                                    WHEN (t1.total_sick_time_availble
-                                                                                                         + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= t2.balance_carry_over_cap
+                                                                                                         + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >= ISNULL(warncap.Balance_Carry_Over_Cap,t2.balance_carry_over_cap)
                                                                                                  THEN
-                                                                                                     t2.balance_carry_over_cap
+                                                                                                     ISNULL(warncap.Balance_Carry_Over_Cap,t2.balance_carry_over_cap)
                                                                                                    ELSE
                                                                                                      (t1.total_sick_time_availble
                                                                                                       + t1.prev_year_sick_time_available - t1.total_sick_time_taken)
