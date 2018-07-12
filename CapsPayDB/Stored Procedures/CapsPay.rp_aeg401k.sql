@@ -343,8 +343,8 @@ AS
                             OR (pps.pay_date >= @P_Check_Date_From
                                 AND pps.pay_date <= @P_Check_Date_To))
                       AND (@P_Due_Date_From IS NULL
-                            OR (pps.pay_date >= @P_Due_Date_From
-                                AND pps.pay_date <= @P_Due_Date_To))
+                            OR (Pab.due_date >= @P_Due_Date_From
+                                AND Pab.due_date <= @P_Due_Date_To))
 
       SELECT client_id,
              project_id,
@@ -751,10 +751,11 @@ AS
       SELECT *
       FROM   #tfinal
       ORDER  BY
+	  
         CASE
-          WHEN @P_Aggregate_By = 'Invoice' THEN
-            cinvno
-          WHEN @P_Aggregate_By = 'Client' THEN
+          WHEN @P_Aggregate_By = 'Invoice' OR @P_Sort_By IS NOT NULL THEN
+            cinvno 
+          WHEN @P_Aggregate_By = 'Client'  THEN
             ccompany
           WHEN @P_Aggregate_By = 'CPJN' THEN
             cjobno
@@ -762,7 +763,7 @@ AS
             cjobname
           ELSE
             ssn
-        END
+        END 
   
       IF OBJECT_ID('tempdb..#tAmountsProj') IS NOT NULL
         DROP TABLE #tamountsproj

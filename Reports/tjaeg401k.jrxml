@@ -90,8 +90,6 @@
 	<field name="paramStr" class="java.lang.String"/>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="aggregate_by_value" class="java.lang.String"/>
-	<sortField name="cjobno"/>
-	<sortField name="cinvno"/>
 	<group name="cjobno" isStartNewPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by_value}]]></groupExpression>
 		<groupHeader>
