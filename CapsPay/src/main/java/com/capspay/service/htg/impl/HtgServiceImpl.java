@@ -3392,7 +3392,7 @@ public class HtgServiceImpl implements HtgService
 					correctPunchList.add(newPunchData);
 				}
 				
-			} else if ("1xWrk".equals(otRule.getWeekTotalCalcMethod()) && TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
+			} else if ("1xWrk".equals(otRule.getWeekTotalCalcMethod()) && TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) && htgDayPunchData.getMultiplier().compareTo(MULTIPLIER_200X) < 0) {
 				
 				if (htgDetails.getPrevious1xWeekWorkHours().compareTo(otRule.getWeekOtAfter()) >= 0) {
 					//  check whether previous total hours already crossed weekly OT
@@ -3439,7 +3439,7 @@ public class HtgServiceImpl implements HtgService
 					correctPunchList.add(newPunchData);
 				}
 				
-			} else if ("ALL".equals(otRule.getWeekTotalCalcMethod())) {
+			} else if ("ALL".equals(otRule.getWeekTotalCalcMethod()) && htgDayPunchData.getMultiplier().compareTo(MULTIPLIER_200X) < 0) {
 				// Include All pay code
 				if (htgDetails.getPreviousWeekHours().compareTo(otRule.getWeekOtAfter()) >= 0) {
 					//  check whether previous total hours already crossed weekly OT
@@ -3484,7 +3484,7 @@ public class HtgServiceImpl implements HtgService
 					correctPunchList.add(newPunchData);
 				}
 				
-			} else if ("ALLWk".equals(otRule.getWeekTotalCalcMethod()) && TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
+			} else if ("ALLWk".equals(otRule.getWeekTotalCalcMethod()) && TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) && htgDayPunchData.getMultiplier().compareTo(MULTIPLIER_200X) < 0) {
 
 				// Include All pay code
 				if (htgDetails.getPreviousWeekWorkHours().compareTo(otRule.getWeekOtAfter()) >= 0) {
