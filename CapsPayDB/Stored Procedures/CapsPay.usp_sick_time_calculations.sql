@@ -822,7 +822,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                 1
       FROM      #tmp_final_data sickRule
       LEFT JOIN #tmp_sick_accrual_rule sr ON sr.rule_id = sickRule.rule_id AND sr.Is_Deleted=0 AND sr.Is_Active=1
-	  LEFT JOIN #tmp_client_cap warncap ON warncap.client_id=calcData.clientId AND calcData.rule_id=warncap.rule_id
+	  LEFT JOIN #tmp_client_cap warncap ON warncap.client_id=sickRule.clientId AND sickRule.rule_id=warncap.rule_id
       WHERE     sickRule.employeeaccrualid IS NULL;
 
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
