@@ -463,13 +463,13 @@ EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL ,
                                                @P_Is_Delete_Data = 0
 GO
 
-IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
-DROP TABLE #tmp
+IF OBJECT_ID('tempdb..#tmp_hist_records') IS NOT NULL
+DROP TABLE #tmp_hist_records
 SELECT   isph.Client_Id ,
          isph.Eor_Employee_Id ,
          isph.rule_id ,
          MAX(isph.Processeed_History_Id) AS Processeed_History_Id
-INTO     #tmp
+INTO     #tmp_hist_records
 FROM     CapsPay.Sick_Time_Accrual_Processed_History_Data isph
 GROUP BY isph.Client_Id ,
          isph.Eor_Employee_Id ,
@@ -515,7 +515,7 @@ SELECT sp.Client_Id ,
 FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
 WHERE  NOT EXISTS (   SELECT 1
                           FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
-                                 JOIN #tmp AS b ON b.Processeed_History_Id = sph.Processeed_History_Id
+                                 JOIN #tmp_hist_records AS b ON b.Processeed_History_Id = sph.Processeed_History_Id
                           WHERE  sph.Last_Run_Date >= CONVERT(DATE,GETDATE())
                                  AND sph.Client_Id = sp.Client_Id
                                  AND sph.Eor_Employee_Id = sp.Eor_Employee_Id
