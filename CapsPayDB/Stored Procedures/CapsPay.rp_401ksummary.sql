@@ -743,15 +743,22 @@ AS
                     WHERE    ig.Pay_Date <= @V_Maxdate
                              AND tch.Is_Deleted = 0
                              AND ( ISNULL(@P_Pay_Year, YEAR(GETDATE())) = YEAR(ig.Pay_Date)
-                                 --AND (@P_Pay_Year IS NULL OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
                                  )
-								 --and (@P_Batch_From IS NULL
-								 --OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
-								 --and (@P_Invoice_From IS NULL
-								 --OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
                              AND ded_class.Deduction_Class_Id IN ( 2, 3, 5, 6 )
                              AND ig.Is_Sent_To_Accounting = 1
                              AND ig.Eor_Id = @P_Eor
+							AND (   @P_Client_Id IS NULL
+									OR ( cl.Client_Id IN (   SELECT *
+															FROM   #tmp_client_id
+														)
+										)
+								)
+							AND (   @P_Project_Id IS NULL
+									OR ( proj.Project_Id IN (   SELECT *
+																FROM   #tmp_project_id
+															)
+										)
+								)
                     GROUP BY CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
                                       clAddr.Production_Company
                                   ELSE cl.Client_Name
@@ -829,8 +836,8 @@ AS
                                          ELSE 0
                                     END
                                 ) AS x401_amount ,
-                             SUM(ISNULL(billing.Fringe_Quantity, 0)) AS x401YTD_quantity ,
-                             SUM(ISNULL(billing.Fringe_Amount, 0)) AS x401YTD_amount
+                             0 AS x401YTD_quantity ,
+                             0 AS x401YTD_amount
                     FROM     #tblkeys
                              INNER JOIN CapsPay.Tc_Timecard_Header tch ON #tblkeys.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                           AND tch.Is_Deleted = 0
@@ -971,18 +978,33 @@ AS
                              AND ig.Pay_Date <= @V_Maxdate
                              AND tch.Is_Deleted = 0
                              AND (   ISNULL(@P_Pay_Year, YEAR(GETDATE())) = YEAR(ig.Pay_Date)
-                                     --AND (   @P_Pay_Year IS NULL
-                                     --        OR tch.Timecard_Header_Id IN (   SELECT Timecard_Header_Id
-                                     --                                         FROM   #tblkeys
-                                     --                                     )
-                                     --    )
                                  )
-								 --and (@P_Batch_From IS NULL
-								 --OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
-								 --and (@P_Invoice_From IS NULL
-								 --OR tch.Timecard_Header_Id IN (SELECT Timecard_Header_Id FROM #tblkeys))
                              AND ig.Is_Sent_To_Accounting = 1
                              AND ig.Eor_Id = @P_Eor
+							AND (   @P_Client_Id IS NULL
+									OR ( cl.Client_Id IN (   SELECT *
+															FROM   #tmp_client_id
+														)
+										)
+								)
+							AND (   @P_Project_Id IS NULL
+									OR ( proj.Project_Id IN (   SELECT *
+																FROM   #tmp_project_id
+															)
+										)
+								)
+               AND (   @P_Client_Id IS NULL
+                       OR ( cl.Client_Id IN (   SELECT *
+                                                FROM   #tmp_client_id
+                                            )
+                          )
+                   )
+               AND (   @P_Project_Id IS NULL
+                       OR ( proj.Project_Id IN (   SELECT *
+                                                   FROM   #tmp_project_id
+                                               )
+                          )
+                   )
                     GROUP BY CASE WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
                                       clAddr.Production_Company
                                   ELSE cl.Client_Name
