@@ -159,6 +159,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					// Load Employee Address
 					gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
 					
+					// Load Non symmetry Flat taxes
+					gtnCalculationService.loadNonSymmetryFlatTaxes(gtnData, GtnConstants.EOR);
+					
 					if (!gtnCalculationService.loadEmployeeInfo(gtnData, false)) {
 						return false;
 					}
