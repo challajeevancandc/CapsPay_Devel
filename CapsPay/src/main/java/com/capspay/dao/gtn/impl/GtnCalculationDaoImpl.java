@@ -51,6 +51,7 @@ import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
+import com.capspay.utils.GtnConstants;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -672,5 +673,20 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("taxTypeId", taxTypeId);
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.optOutTax", params);
+	}
+
+	@Override
+	public List<GtnYtdTaxGrossDto> getNonSymmetryFlatTaxes(Long invoiceGroupId, Integer eorEmployeeId, String type) {
+		logger.info("GtnCalculationDaoImpl -> getNonSymmetryFlatTaxes");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		
+		if (type.equals(GtnConstants.EOR)) {
+			params.put("isEor", 1);
+		} else {
+			params.put("isEor", 0);
+		}
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryFlatTaxes", params);
 	}
 }

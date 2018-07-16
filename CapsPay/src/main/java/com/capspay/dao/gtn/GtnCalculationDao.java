@@ -183,6 +183,9 @@ public interface GtnCalculationDao {
 	void deletePsPaymentsByPaySheetId(Long paySheetId);
 	
     BigDecimal validTax(Long invoiceGroupIId,Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId);
+    
 	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
+	
+	List<GtnYtdTaxGrossDto> getNonSymmetryFlatTaxes(Long invoiceGroupId, Integer eorEmployeeId, String type);
 
 }

@@ -814,6 +814,15 @@ public class GtnServiceHelper {
 						} else if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 							// flat
 							tax = calculatedOn.compareTo(BigDecimal.ZERO) > 0 ? nonSymmetryTax.getTaxRate() : BigDecimal.ZERO;
+							GtnYtdTaxGrossDto gtnTaxGrossDto = new GtnYtdTaxGrossDto();
+							
+							if (gtnData.getEorBillingTaxFlatList() != null && !gtnData.getEorBillingTaxFlatList().isEmpty()) {
+								gtnTaxGrossDto = gtnData.getEorBillingTaxFlatList().get(nonSymmetryTax.getTaxTypeId());
+								if (gtnTaxGrossDto != null) {
+									tax = gtnTaxGrossDto.getAmount();
+								}
+							}
+							
 							calcPercent = BigDecimal.ZERO;
 							calculateBy = GtnConstants.PAY_RATE_FLAT;
 							calcPercent = nonSymmetryTax.getTaxRate();
