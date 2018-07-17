@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="5fb5d609-0182-4a3f-87bd-dcf9fd12248c">
+	<property name="ireport.zoom" value="1.9487171000000054"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pid_paysheet" class="java.lang.Long"/>
+	<parameter name="pvoid_status" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pcheck_page" class="java.lang.Integer"/>
+	<parameter name="pCheckType" class="java.lang.String"/>
+	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_los_angeles $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 15, $P{pcheck_page}]]>
+	</queryString>
+	<field name="work_start_date" class="java.util.Date"/>
+	<field name="work_end_date" class="java.util.Date"/>
+	<field name="union_number" class="java.lang.String"/>
+	<field name="work_state" class="java.lang.String"/>
+	<field name="earnings_description" class="java.lang.String"/>
+	<field name="tk1_name" class="java.lang.String"/>
+	<field name="tk1_val" class="java.lang.String"/>
+	<field name="units" class="java.math.BigDecimal"/>
+	<field name="pen_units" class="java.math.BigDecimal"/>
+	<field name="rate" class="java.math.BigDecimal"/>
+	<field name="earnings_amount" class="java.math.BigDecimal"/>
+	<field name="is_hide_rate" class="java.lang.Boolean"/>
+	<field name="is_accrual" class="java.lang.Boolean"/>
+	<field name="work_state1" class="java.lang.String"/>
+	<field name="city1" class="java.lang.String"/>
+	<field name="hours1" class="java.math.BigDecimal"/>
+	<field name="pay_date" class="java.util.Date"/>
+	<field name="accrued_hours" class="java.lang.String"/>
+	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
+	</variable>
+	<variable name="units" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{units}]]></variableExpression>
+	</variable>
+	<variable name="pen_units" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{pen_units}]]></variableExpression>
+	</variable>
+	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
+		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
+		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="79" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="35" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="12" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="752a9dc3-f72d-4fd6-8df5-d1639020470a" x="0" y="0" width="90" height="11"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Work Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="574f6b6c-4e53-4cde-b9af-9a17d3819f46" x="90" y="0" width="90" height="11"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Union #]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f23a0d46-ecd8-4820-b43a-032f54236b0b" x="220" y="0" width="218" height="11"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Description]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a8837105-3bf6-44e1-b197-ce6cc1a05ca8" x="484" y="0" width="38" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Units]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e7a6fd37-13b4-4e8b-966e-eed4ccb28972" x="439" y="0" width="45" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Rate]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d3f677a8-6617-454c-a7f6-90c1be8bd4b6" x="522" y="0" width="47" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Amount]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4cc2121a-5572-4efd-9c25-b3417b3edc42" x="180" y="0" width="40" height="11"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Location]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[!$F{is_accrual}]]></printWhenExpression>
+			<staticText>
+				<reportElement uuid="96197e41-11db-44bb-ac53-281f39da970f" mode="Opaque" x="0" y="0" width="572" height="9" backcolor="#F5F2F2">
+					<printWhenExpression><![CDATA[new java.lang.Boolean(   ($V{shading}.intValue() % 2)==1   )]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="c0b8c560-5cff-4129-a389-728769257f59" x="0" y="0" width="90" height="9"/>
+				<textElement>
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{work_start_date})
++ " - " +
+(new SimpleDateFormat("MM/dd/yyyy")).format($F{work_end_date})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e079615c-8834-444b-9de8-4f8cccda39a1" x="90" y="0" width="90" height="9"/>
+				<textElement>
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{union_number}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="92cff784-72db-42cb-b4c1-5772bd10b5cb" x="484" y="0" width="38" height="9">
+					<printWhenExpression><![CDATA[(!$F{is_hide_rate})]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{units}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.000000" isBlankWhenNull="true">
+				<reportElement uuid="8f6d9516-1865-4064-a281-b0bb16cdd903" x="439" y="0" width="45" height="9">
+					<printWhenExpression><![CDATA[(!$F{is_hide_rate})]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{rate}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="3b8d91c4-d485-4421-a406-44b86c9423f4" x="522" y="0" width="47" height="9"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{earnings_amount}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5456e670-d49f-4b75-b871-354c3ab0ddff" x="180" y="0" width="40" height="9"/>
+				<textElement>
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{work_state}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="067ff745-7ec1-45eb-843c-19123650f35e" x="220" y="0" width="218" height="9"/>
+				<textElement>
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{earnings_description}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="15" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
+			<textField>
+				<reportElement uuid="c420444a-4d16-42e0-929b-ccd29abd04c0" x="0" y="5" width="569" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Below are the available sick time hours as of date " + new SimpleDateFormat("MM/dd/yyyy").format($P{REPORT_SCRIPTLET}.getStartOfWeek($F{pay_date}))]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
+			<staticText>
+				<reportElement uuid="0f185e89-54e9-42da-a626-7ffe5b6a9c80" x="0" y="0" width="100" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Los angeles]]></text>
+			</staticText>
+		</band>
+		<band height="10">
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<staticText>
+				<reportElement uuid="ad382644-add6-4591-97db-bb6a0769b2e3" x="0" y="0" width="34" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Available:]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="f2867eeb-584a-4e8a-9bcf-79e7c1873dc6" x="34" y="0" width="194" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + "hrs" : ""]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10">
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<textField>
+				<reportElement uuid="deb468de-52a3-4c1d-a77a-d1a552c30805" x="34" y="0" width="220" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{accrued_hours} != null ? $F{accrued_hours} + "hrs" : ""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="bb24aee7-5f99-4982-8532-cf40d912766e" x="0" y="0" width="34" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Accrued:]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="18" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="54" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="17" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="c64a0d16-e1b9-47c8-8233-a8b4ace1b4ef" x="522" y="6" width="47" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{total_amount}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="53510dd2-4ea4-45db-ac3d-081114dc1d59" x="442" y="6" width="38" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{units}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e0a0f8f3-4691-40f4-96f0-9594ec9e1d4e" x="480" y="6" width="42" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{pen_units}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="a0f00b07-91a6-4a9d-9f29-02fe9b4d32af" x="343" y="6" width="43" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Totals]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>
