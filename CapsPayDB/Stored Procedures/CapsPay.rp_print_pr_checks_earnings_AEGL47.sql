@@ -499,6 +499,33 @@ AS
         Stapd.city,
         Stapd.rule_id
 
+		IF NOT EXISTS (   SELECT 1
+						  FROM   #taccrual2
+					  )
+			BEGIN
+				INSERT INTO #taccrual2 (   employee_accrual_id ,
+										   work_state ,
+										   city ,
+										   hours ,
+										   accrued_hours ,
+										   taken_hours ,
+										   rule_id
+									   )
+							SELECT NULL ,
+								   State ,
+								   City ,
+								   0 ,
+								   0 ,
+								   0 ,
+								   Rule_Id
+							FROM   CapsPay.Sick_Time_Accrual_Rule
+							WHERE  State = 'WA'
+								   AND City = 'SEATTLE'
+								   AND Is_Deleted = 0
+								   AND Is_Active = 1;
+
+			END;
+
       INSERT INTO #taccrual
                   (employee_accrual_id,
                    work_state,
