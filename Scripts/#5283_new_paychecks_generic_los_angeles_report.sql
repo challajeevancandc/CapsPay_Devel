@@ -37,7 +37,7 @@ VALUES  ( 'CHECK_GENERIC_LOS_ANGELES' , -- Report_Code - varchar(50)
           GETDATE() , -- Updated_On - datetime
           6736, -- Updated_By - int
           0 , -- Is_Crystal - bit
-          'paychecks_generic_Los_Angeles.jasper' , -- File_Name - varchar(100)
+          'paychecks_generic_los_angeles.jasper' , -- File_Name - varchar(100)
           0 , -- Output_File_Name_Style - smallint
           0 , -- Is_Database_Connection - bit
           'PDF' , -- Report_Formats - varchar(45)
