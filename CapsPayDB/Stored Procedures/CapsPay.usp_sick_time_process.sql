@@ -641,9 +641,11 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                             JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                                     AND tcg.is_deleted = 0
                                             JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = tch.invoice_group_id
-                                                                              AND ps.is_deleted = 0
+                                                                              AND ps.is_deleted = 0											
                                             WHERE  YEAR(tcg.work_start_date) < YEAR(ISNULL(@P_Start_Date, ps.pay_date)) 
-                                                   AND YEAR(ISNULL(@P_Start_Date, ps.pay_date)) >= 2014) THEN
+                                                   AND YEAR(ISNULL(@P_Start_Date, ps.pay_date)) >= 2014
+												   AND EXISTS(SELECT 1 FROM #tmp_sick_accrual_rule sr
+												   WHERE sr.State=tcg.Work_State)) THEN
                                  1
                                ELSE
                                  0
@@ -670,6 +672,8 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tc.timecard_header_id AND tch.Is_Deleted=0
           JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
 		  WHERE tcg.Work_Start_Date>='01/01/2014'
+		  												   AND EXISTS(SELECT 1 FROM #tmp_sick_accrual_rule sr
+												   WHERE sr.State=tcg.Work_State)
 
 
           DECLARE @minworkeddate DATE;
