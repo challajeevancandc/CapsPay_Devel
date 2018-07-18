@@ -195,7 +195,7 @@
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{work_state1}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{work_state1} != null ? $F{work_state1} + " " + $F{city1} : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="0ee9972a-0757-47a5-9842-002e4925935c" x="65" y="19" width="118" height="9"/>
