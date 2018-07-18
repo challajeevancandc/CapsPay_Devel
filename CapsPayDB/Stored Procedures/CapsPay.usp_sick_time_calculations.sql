@@ -511,8 +511,9 @@ AS
                                             IIF(aggr.calculated_sick_time > COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year)
                                                 AND COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) > 0, COALESCE(maxreachedemp.max_accrual_per_year,warncap.max_accrual_per_year, rle.max_accrual_per_year),
                                             aggr.calculated_sick_time)
+
                                           WHEN COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year) > 0
-                                               AND (maxreachedemp.total_sick_time_availble
+                                               AND (maxreachedemp.total_sick_time_availble+IIF(/*this is for reduced work hours in adjustment batches*/aggr.Calculated_Sick_Time<0,aggr.Calculated_Sick_Time,0)+
                                                     + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >=
                                                     COALESCE(maxreachedemp.max_accrual_per_year, warncap.max_accrual_per_year,rle.max_accrual_per_year)) THEN
                                             0
