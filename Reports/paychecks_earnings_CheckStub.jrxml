@@ -205,11 +205,11 @@
 		<band height="32" splitType="Stretch">
 			<printWhenExpression><![CDATA[$F{is_accrual} == 1 && $F{pay_date} == null]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="6cb6826f-6251-42aa-8b0f-0dd1bcfe030e" x="1" y="0" width="73" height="9"/>
+				<reportElement uuid="6cb6826f-6251-42aa-8b0f-0dd1bcfe030e" x="1" y="0" width="219" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{work_state1}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{work_state1} != null ? $F{work_state1} + " " + $F{city1} : ""]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="c43095d8-3c92-4cb7-aa84-783a77347374" x="2" y="19" width="61" height="10"/>
