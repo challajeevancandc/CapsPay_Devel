@@ -433,7 +433,7 @@ AS
                    work_state,
                    Stapd.city,
                    Stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
-                                        --AND Stapd.is_eligible = 1
+                                        AND Stapd.is_eligible = 1
 
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
