@@ -151,9 +151,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					// Load Employee Address - P & M
 					gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate); 
 					
-					// Load Non symmetry Flat taxes
-					gtnCalculationService.loadNonSymmetryFlatTaxes(gtnData, GtnConstants.BILLING);
-					
 					if (GtnConstants.CORP_EMPLOYEE.equalsIgnoreCase(gtnData.getEmployeeType())) {
 						// CORP
 						gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());

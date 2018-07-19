@@ -11,6 +11,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnFlatTaxDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
@@ -186,6 +187,6 @@ public interface GtnCalculationDao {
     
 	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
 	
-	List<GtnYtdTaxGrossDto> getNonSymmetryFlatTaxes(Long invoiceGroupId, Integer eorEmployeeId, String type);
+	GtnFlatTaxDto getFlatTaxLimit(Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId, String type);
 
 }

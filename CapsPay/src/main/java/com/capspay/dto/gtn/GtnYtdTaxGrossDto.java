@@ -17,8 +17,6 @@ public class GtnYtdTaxGrossDto implements Serializable {
 	private BigDecimal amount = BigDecimal.ZERO;
 	private BigDecimal calculatedOn = BigDecimal.ZERO;
 	private BigDecimal taxable = BigDecimal.ZERO;
-	private Integer eorEmployeeId;
-	private String startOfWeek;
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
@@ -100,19 +98,4 @@ public class GtnYtdTaxGrossDto implements Serializable {
 		this.taxable = taxable;
 	}
 
-	public Integer getEorEmployeeId() {
-		return eorEmployeeId;
-	}
-
-	public void setEorEmployeeId(Integer eorEmployeeId) {
-		this.eorEmployeeId = eorEmployeeId;
-	}
-
-	public String getStartOfWeek() {
-		return startOfWeek;
-	}
-
-	public void setStartOfWeek(String startOfWeek) {
-		this.startOfWeek = startOfWeek;
-	}
 }
