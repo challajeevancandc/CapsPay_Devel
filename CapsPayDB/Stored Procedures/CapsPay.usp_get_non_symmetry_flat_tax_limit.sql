@@ -23,13 +23,19 @@ AS
 
       DECLARE @V_Current_Count INT = 0;
       DECLARE @V_Old_Count INT = 0;
+      DECLARE @V_Tax_Type VARCHAR(50);
+
+      SET @V_Tax_Type = (SELECT tax_type
+                         FROM   CapsPay.Pr_Tax_Type
+                         WHERE  tax_type_id = @P_Tax_Type_Id
+                                AND is_deleted = 0)
 
       CREATE TABLE #tmp_old_data
         (
            eor_employee_id INT,
            tax_type_id     INT,
            start_of_week   DATE,
-           oldamount       DECIMAL
+           oldamount       DECIMAL(18, 2)
         )
 
       IF ISNULL(@P_Is_Eor, 0) = 0
@@ -40,7 +46,7 @@ AS
                          start_of_week,
                          oldamount)
             SELECT ps.eor_employee_id,
-                   tx.tax_type_id,
+                   ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
                    tch.start_of_week,
                    SUM(tx.amount) AS oldAmount
             FROM   CapsPay.Tc_Timecard_Billing_Tax tx
@@ -54,13 +60,15 @@ AS
                                                     AND tc.is_deleted = 0
             WHERE  tx.is_deleted = 0
                    AND tc.timecard_header_id = @P_Timecard_Header_Id
-                   AND ig.is_checks_printed = 1
+                   AND ((ig.is_checks_printed = 1
+                         AND tx.tax_type_id = @P_Tax_Type_Id)
+                         OR (tc.batch_id = tch.batch_id
+                             AND tx.tax_type = @V_Tax_Type))
                    AND ps.eor_employee_id = @P_eor_employee_Id
-                   AND tx.tax_type_id = @P_Tax_Type_Id
                    AND tx.timecard_header_id != @P_Timecard_Header_Id
             GROUP  BY
               ps.eor_employee_id,
-              tx.tax_type_id,
+              ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
               tch.start_of_week
         END
       ELSE
@@ -71,7 +79,7 @@ AS
                          start_of_week,
                          oldamount)
             SELECT ps.eor_employee_id,
-                   tx.tax_type_id,
+                   ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
                    tch.start_of_week,
                    SUM(tx.amount) AS oldAmount
             FROM   CapsPay.Ps_Eor_Tax tx
@@ -85,13 +93,15 @@ AS
                                                     AND tc.is_deleted = 0
             WHERE  tx.is_deleted = 0
                    AND tc.timecard_header_id = @P_Timecard_Header_Id
-                   AND ig.is_checks_printed = 1
+                   AND ((ig.is_checks_printed = 1
+                         AND tx.tax_type_id = @P_Tax_Type_Id)
+                         OR (tc.batch_id = tch.batch_id
+                             AND tx.tax_type = @V_Tax_Type))
                    AND ps.eor_employee_id = @P_eor_employee_Id
-                   AND tx.tax_type_id = @P_Tax_Type_Id
                    AND tx.timecard_header_id != @P_Timecard_Header_Id
             GROUP  BY
               ps.eor_employee_id,
-              tx.tax_type_id,
+              ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
               tch.start_of_week
         END
 
@@ -116,7 +126,7 @@ AS
                  CASE
                    WHEN old.oldamount > 0
                         AND old.oldamount >= nsym.flat_cap_d THEN
-                     0
+                     nsym.flat_cap_d - old.oldamount
                    WHEN old.oldamount < nsym.flat_cap_d THEN
                      IIF(((nsym.flat_cap_d - old.oldamount) > nsym.tax_rate), nsym.tax_rate, (nsym.flat_cap_d - old.oldamount))
                    ELSE
@@ -133,7 +143,7 @@ AS
                  CASE
                    WHEN old.oldamount > 0
                         AND old.oldamount >= nsym.flat_cap_w THEN
-                     0
+                     nsym.flat_cap_w - old.oldamount
                    WHEN old.oldamount < nsym.flat_cap_w THEN
                      IIF(((nsym.flat_cap_w - old.oldamount) > nsym.tax_rate), nsym.tax_rate, (nsym.flat_cap_w - old.oldamount))
                    ELSE
@@ -151,7 +161,7 @@ AS
                  CASE
                    WHEN old.oldamount > 0
                         AND old.oldamount >= nsym.flat_cap_bw THEN
-                     0
+                     nsym.flat_cap_bw - old.oldamount
                    WHEN old.oldamount < nsym.flat_cap_bw THEN
                      IIF(((nsym.flat_cap_bw - old.oldamount) > nsym.tax_rate), nsym.tax_rate, (nsym.flat_cap_bw - old.oldamount))
                    ELSE
@@ -178,7 +188,7 @@ AS
                  CASE
                    WHEN old.oldamount > 0
                         AND old.oldamount >= nsym.flat_cap_sm THEN
-                     0
+                     nsym.flat_cap_sm - old.oldamount
                    WHEN old.oldamount < nsym.flat_cap_sm THEN
                      IIF(((nsym.flat_cap_sm - old.oldamount) > nsym.tax_rate), nsym.tax_rate, (nsym.flat_cap_sm - old.oldamount))
                    ELSE
@@ -195,7 +205,7 @@ AS
                  CASE
                    WHEN old.oldamount > 0
                         AND old.oldamount >= nsym.flat_cap_m THEN
-                     0
+                     nsym.flat_cap_m - old.oldamount
                    WHEN old.oldamount < nsym.flat_cap_m THEN
                      IIF(((nsym.flat_cap_m - old.oldamount) > nsym.tax_rate), nsym.tax_rate, (nsym.flat_cap_m - old.oldamount))
                    ELSE
@@ -212,7 +222,7 @@ AS
                  CASE
                    WHEN old.oldamount > 0
                         AND old.oldamount >= nsym.flat_cap_q THEN
-                     0
+                     nsym.flat_cap_q - old.oldamount
                    WHEN old.oldamount < nsym.flat_cap_q THEN
                      IIF(((nsym.flat_cap_q - old.oldamount) > nsym.tax_rate), nsym.tax_rate, (nsym.flat_cap_q - old.oldamount))
                    ELSE
@@ -229,7 +239,7 @@ AS
                  CASE
                    WHEN old.oldamount > 0
                         AND old.oldamount >= nsym.flat_cap_sa THEN
-                     0
+                     nsym.flat_cap_sa - old.oldamount
                    WHEN old.oldamount < nsym.flat_cap_sa THEN
                      IIF(((nsym.flat_cap_sa - old.oldamount) > nsym.tax_rate), nsym.tax_rate, (nsym.flat_cap_sa - old.oldamount))
                    ELSE
@@ -246,7 +256,7 @@ AS
                  CASE
                    WHEN old.oldamount > 0
                         AND old.oldamount >= nsym.flat_cap_a THEN
-                     0
+                     nsym.flat_cap_a - old.oldamount
                    WHEN old.oldamount < nsym.flat_cap_a THEN
                      IIF(((nsym.flat_cap_a - old.oldamount) > nsym.tax_rate), nsym.tax_rate, (nsym.flat_cap_a - old.oldamount))
                    ELSE
@@ -296,7 +306,7 @@ AS
                                                qrtrAmount,
                                                saAmount,
                                                annualAmount )) AS unpvt
-              WHERE  amount > 0
+              --WHERE  amount != 0
               GROUP  BY
                tax_type_id) AS minValues ON cte.tax_type_id = minValues.tax_type_id
   END
