@@ -24,6 +24,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnFlatTaxDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
@@ -676,17 +677,20 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 
 	@Override
-	public List<GtnYtdTaxGrossDto> getNonSymmetryFlatTaxes(Long invoiceGroupId, Integer eorEmployeeId, String type) {
-		logger.info("GtnCalculationDaoImpl -> getNonSymmetryFlatTaxes");
+	public GtnFlatTaxDto getFlatTaxLimit(Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId, String type) {
+		logger.info("GtnCalculationDaoImpl -> getFlatTaxLimit");
+		
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("taxTypeId", taxTypeId);
 		
 		if (type.equals(GtnConstants.EOR)) {
 			params.put("isEor", 1);
 		} else {
 			params.put("isEor", 0);
 		}
-		return sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryFlatTaxes", params);
+		
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getFlatTaxLimit", params);
 	}
 }

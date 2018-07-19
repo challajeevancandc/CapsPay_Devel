@@ -605,7 +605,7 @@
 	</update>
 	
 	 <select id="validTax" parameterType="java.util.Map" resultType="java.math.BigDecimal">
-		EXEC [CapsPay].[usp_get_validTax_amount] #{invoiceGroupIId}, #{timecardHeaderId}, #{eorEmployeeId}, #{taxTypeId};
+			EXEC [CapsPay].[usp_get_validTax_amount] #{invoiceGroupIId},#{timecardHeaderId},#{eorEmployeeId},#{taxTypeId};
 	 </select>	
 	 
 	 <select id="optOutTax" parameterType="java.util.Map" resultType="java.lang.Integer">
@@ -627,8 +627,8 @@
 		                  AND non.tax_type_id =  #{taxTypeId})a 
 	 </select>
 	 
-	 <select id="getNonSymmetryFlatTaxes" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
-	 	EXEC [CapsPay].[usp_get_non_symmetry_flat_taxes] #{invoiceGroupId}, #{eorEmployeeId}, #{isEor};
+	 <select id="getFlatTaxLimit" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFlatTaxDto">
+		 EXEC CapsPay.usp_get_non_symmetry_flat_tax_limit #{timecardHeaderId}, #{eorEmployeeId}, #{taxTypeId}, #{isEor};
 	 </select>
 	 
 </mapper>

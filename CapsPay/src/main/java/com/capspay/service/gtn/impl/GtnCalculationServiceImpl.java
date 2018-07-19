@@ -11,7 +11,6 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -45,6 +44,7 @@ import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnFlatTaxDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
@@ -733,10 +733,16 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				int isOptOut = 0;
-					isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(),
-							eorTax.getTaxTypeId());
+				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxTypeId());
+				
+				if (eorTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
+					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId(), GtnConstants.EOR);
+					if (gtnFlatTaxDto != null) {
+						eorTax.setTaxAmount(gtnFlatTaxDto.getTaxAmount());
+					}
+				}
 		        
-				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) !=0) {
+				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) != 0) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
 					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId());
 					if (validtaxAmount == null) {
@@ -828,6 +834,13 @@ import com.symmetry.ste.FederalFilingStatus;
 			for (GtnCalculatedTaxData billingTax : billingTaxList) {
 				int isOptOut = 0;
 				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxTypeId());
+				
+				if (billingTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
+					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId(), GtnConstants.BILLING);
+					if (gtnFlatTaxDto != null) {
+						billingTax.setTaxAmount(gtnFlatTaxDto.getTaxAmount());
+					}
+				}
 
 				if (billingTax.getIsHeadTax() == 1 && billingTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) !=0) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
@@ -1124,18 +1137,6 @@ import com.symmetry.ste.FederalFilingStatus;
 		invoiceLog.setProcessType(processType);
 		invoiceLog.setUpdateUser(updateUser);
 		gtnCalculationDao.saveInvoiceLog(invoiceLog);
-	}
-
-	@Override
-	public void loadNonSymmetryFlatTaxes(GtnGrossData gtnData, String processType) {
-		logger.info("GtnCalculationServiceImpl -> loadNonSymmetryFlatTaxes");
-		List<GtnYtdTaxGrossDto> nonSymmetryFlatTaxList = new ArrayList<GtnYtdTaxGrossDto>();
-		gtnData.getEorBillingTaxFlatList().clear();
-		nonSymmetryFlatTaxList = gtnCalculationDao.getNonSymmetryFlatTaxes(gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), processType);
-		for (GtnYtdTaxGrossDto gtnYtdTaxGrossDto : nonSymmetryFlatTaxList) {
-			gtnData.getEorBillingTaxFlatList().put(gtnYtdTaxGrossDto.getTaxTypeId(), gtnYtdTaxGrossDto);
-		}
-		
 	}
 }
 
