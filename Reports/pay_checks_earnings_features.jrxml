@@ -25,12 +25,17 @@
 	<field name="rate" class="java.math.BigDecimal"/>
 	<field name="is_hide_rate" class="java.lang.Boolean"/>
 	<field name="earnings_amount" class="java.math.BigDecimal"/>
-	<field name="is_accrual" class="java.lang.Short"/>
+	<field name="is_accrual" class="java.lang.Boolean"/>
 	<field name="work_state1" class="java.lang.String"/>
 	<field name="city1" class="java.lang.String"/>
 	<field name="hours1" class="java.math.BigDecimal"/>
+	<field name="work_state2" class="java.lang.String"/>
+	<field name="city2" class="java.lang.String"/>
+	<field name="hours2" class="java.math.BigDecimal"/>
+	<field name="work_state3" class="java.lang.String"/>
+	<field name="city3" class="java.lang.String"/>
+	<field name="hours3" class="java.math.BigDecimal"/>
 	<field name="pay_date" class="java.util.Date"/>
-	<field name="accrued_hours1" class="java.lang.String"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -113,7 +118,7 @@
 	</columnHeader>
 	<detail>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual}==0]]></printWhenExpression>
+			<printWhenExpression><![CDATA[!$F{is_accrual}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="28dd956f-8e84-47a6-a643-6e0960b1e36b" mode="Opaque" x="0" y="0" width="572" height="9" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[new java.lang.Boolean(   ($V{shading}.intValue() % 2)==1   )]]></printWhenExpression>
@@ -180,7 +185,7 @@
 			</textField>
 		</band>
 		<band height="15" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual}==1 && $F{pay_date} != null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="98dbfafb-19b3-44a2-9be1-cb13fd1da5eb" x="0" y="5" width="569" height="10"/>
 				<textElement>
@@ -189,52 +194,55 @@
 				<textFieldExpression><![CDATA["Below are the available sick time hours as of date " + new SimpleDateFormat("MM/dd/yyyy").format($P{REPORT_SCRIPTLET}.getStartOfWeek($F{pay_date}))]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="32" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual}==1 && $F{pay_date} == null]]></printWhenExpression>
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="8a90eccc-2ac6-446d-b260-52ef78b9f219" x="0" y="0" width="73" height="9"/>
+				<reportElement uuid="8a90eccc-2ac6-446d-b260-52ef78b9f219" x="0" y="1" width="73" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state1} != null ? $F{work_state1} + " " + $F{city1} : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="c07a6f88-0631-4619-bf38-ebffca8b8668" x="65" y="20" width="118" height="9"/>
+				<reportElement uuid="de79003e-aa7b-43a9-999c-4e2d1e1ee388" x="455" y="1" width="117" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{hours3} != null ? $F{hours3} + " Hours" : ""]]></textFieldExpression>
 			</textField>
-			<staticText>
-				<reportElement uuid="72f85fc3-5a5e-427a-8827-e229630363bf" x="1" y="19" width="61" height="10"/>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="9f88871a-0cdc-445a-a52b-cbbcb8efbd86" x="264" y="1" width="118" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Available Hours :]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="c9d95ef8-52ef-4b08-b55c-046c6351df10" x="1" y="9" width="61" height="10" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{work_state1}.equals( "CA" )|| $F{work_state1}.equals( "WA" )]]></printWhenExpression>
-				</reportElement>
+				<textFieldExpression><![CDATA[$F{hours2} != null ? $F{hours2} + " Hours" : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="2a83b1d8-04c1-4524-b991-556112ad7209" x="191" y="1" width="73" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Accrued Hours :]]></text>
-			</staticText>
-			<textField>
-				<reportElement uuid="574a44c3-9a88-4e98-bc82-b6803be4d023" x="65" y="10" width="77" height="10" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{work_state1}.equals( "CA" )|| $F{work_state1}.equals( "WA" )]]></printWhenExpression>
-				</reportElement>
+				<textFieldExpression><![CDATA[$F{work_state2} != null ? $F{work_state2} + " " + $F{city2} : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="c07a6f88-0631-4619-bf38-ebffca8b8668" x="73" y="1" width="118" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{accrued_hours1}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + " Hours" : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="dda3208f-46f4-4436-bf86-12bedd392452" x="382" y="1" width="73" height="9"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{work_state3} != null ? $F{work_state3} + " " + $F{city3} : ""]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
 	<columnFooter>
-		<band height="9" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		<band height="21" splitType="Stretch">
+			<printWhenExpression><![CDATA[true]]></printWhenExpression>
 		</band>
 	</columnFooter>
 	<pageFooter>
