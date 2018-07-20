@@ -17,9 +17,6 @@ INSERT INTO #table_list
             SELECT 3 ,
                    'Tc_Timecard_Deduction_Alloc'
             UNION ALL
-            SELECT 4 ,
-                   'Eo_Eor_Employee_Garnishment_Credit'
-            UNION ALL
             SELECT 5 ,
                    'Tc_Timecard_Deduction'
             UNION ALL
@@ -93,13 +90,7 @@ INSERT INTO #table_list
                    'Su_Text'
             UNION ALL
             SELECT 29 ,
-                   'Tc_Timecard_Msgs'
-            UNION ALL
-            SELECT 30 ,
-                   'Cc_Cost_Group_Detail'
-            UNION ALL
-            SELECT 31 ,
-                   'Cc_Cost_Group_Overhead';
+                   'Tc_Timecard_Msgs';
 
 DECLARE @i INT = 1;
 DECLARE @c INT = (   SELECT COUNT(*)
