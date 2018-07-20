@@ -1,24 +1,24 @@
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
-                                               @P_User_Id               INT,
-                                               @P_Client_Id             VARCHAR(MAX),
-                                               @P_Invoice_Group_Id_From BIGINT,
-                                               @P_Invoice_Group_Id_To   BIGINT,
-                                               @P_Batch_Id_From         BIGINT,
-                                               @P_Batch_Id_To           BIGINT,
-                                               @P_Ssn_From              VARCHAR(10),
-                                               @P_Ssn_To                VARCHAR(10),
-                                               @P_Check_Number_From     INT,
-                                               @P_Check_Number_To       INT,
-                                               @P_Check_Date_From       DATE,
-                                               @P_Check_Date_To         DATE,
-                                               @P_Print_Check           BIT = 1,
-                                               @P_Display_Deductions    BIT = 1,-- Used for pDeductionsDisplay parameter in subreport stored procedure
-                                               @P_Is_Sent_To_Gl_Only    VARCHAR(5),
-                                               @P_Order_By              VARCHAR(50),
-                                               @P_Show_Dd_Details       BIT,
-                                               @P_Is_Check_Stub         BIT = 0,
-                                               @P_Is_Features_Checks    SMALLINT = 0,
-                                               @P_Is_Bmp                BIT = 0
+                                                @P_User_Id               INT,
+                                                @P_Client_Id             VARCHAR(MAX),
+                                                @P_Invoice_Group_Id_From BIGINT,
+                                                @P_Invoice_Group_Id_To   BIGINT,
+                                                @P_Batch_Id_From         BIGINT,
+                                                @P_Batch_Id_To           BIGINT,
+                                                @P_Ssn_From              VARCHAR(10),
+                                                @P_Ssn_To                VARCHAR(10),
+                                                @P_Check_Number_From     INT,
+                                                @P_Check_Number_To       INT,
+                                                @P_Check_Date_From       DATE,
+                                                @P_Check_Date_To         DATE,
+                                                @P_Print_Check           BIT = 1,
+                                                @P_Display_Deductions    BIT = 1,-- Used for pDeductionsDisplay parameter in subreport stored procedure
+                                                @P_Is_Sent_To_Gl_Only    VARCHAR(5),
+                                                @P_Order_By              VARCHAR(50),
+                                                @P_Show_Dd_Details       BIT,
+                                                @P_Is_Check_Stub         BIT = 0,
+                                                @P_Is_Features_Checks    SMALLINT = 0,
+                                                @P_Is_Bmp                BIT = 0
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -558,30 +558,30 @@ AS
                                                                AND emp_m.is_deleted = 0
             INNER JOIN CapsPay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
                                                 AND pp.is_deleted = 0
-            WHERE      (isnull(@P_Eor_Id, '') = ''
+            WHERE      (ISNULL(@P_Eor_Id, '') = ''
                          OR @P_Eor_Id = ig.eor_id)
                        AND (@P_Client_Id IS NULL
                              OR (cl.client_id IN (SELECT *
                                                   FROM   #tmp_client_id)))
                        AND (@P_Invoice_Group_Id_From IS NULL
                              OR ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To)
-                       AND (isnull(@P_Batch_Id_From, '') = ''
+                       AND (ISNULL(@P_Batch_Id_From, '') = ''
                              OR @P_Batch_Id_From <= pb.batch_id)
-                       AND (isnull(@P_Batch_Id_To, '') = ''
+                       AND (ISNULL(@P_Batch_Id_To, '') = ''
                              OR @P_Batch_Id_To >= pb.batch_id)
-                       AND (isnull(@P_Ssn_From, '') = ''
+                       AND (ISNULL(@P_Ssn_From, '') = ''
                              OR @P_Ssn_From <= emp_m.ssn)
-                       AND (isnull(@P_Ssn_To, '') = ''
+                       AND (ISNULL(@P_Ssn_To, '') = ''
                              OR @P_Ssn_To >= emp_m.ssn)
-                       AND (isnull(@P_Check_Number_From, '') = ''
+                       AND (ISNULL(@P_Check_Number_From, '') = ''
                              OR @P_Check_Number_From <= pp.check_number)
-                       AND (isnull(@P_Check_Number_To, '') = ''
+                       AND (ISNULL(@P_Check_Number_To, '') = ''
                              OR @P_Check_Number_To >= pp.check_number)
-                       AND (isnull(@P_Check_Date_From, '') = ''
+                       AND (ISNULL(@P_Check_Date_From, '') = ''
                              OR @P_Check_Date_From <= ps.pay_date)
-                       AND (isnull(@P_Check_Date_To, '') = ''
+                       AND (ISNULL(@P_Check_Date_To, '') = ''
                              OR @P_Check_Date_To >= ps.pay_date)
-                       AND (isnull(@P_Is_Sent_To_Gl_Only, '') != 'true'
+                       AND (ISNULL(@P_Is_Sent_To_Gl_Only, '') != 'true'
                              OR ig.is_sent_to_accounting = 1);
         END;
 
@@ -661,7 +661,7 @@ AS
                    is_void_check,
                    current_federal_taxable_wages)
       SELECT          tch.pay_sheet_id,
-                      isnull(tcha.is_void_check, 0) AS is_void_check,
+                      ISNULL(tcha.is_void_check, 0) AS is_void_check,
                       SUM(tax.taxable_amount) AS taxable
       FROM            #tmp_filter_ps_pay_sheet_master filt_ps
       INNER JOIN      CapsPay.Tc_Timecard_Header tch ON filt_ps.pay_sheet_id = tch.pay_sheet_id
@@ -676,7 +676,7 @@ AS
                                                       AND tax_type.tax_type = '00-000-0000-FIT-000'
       GROUP           BY
         tch.pay_sheet_id,
-        isnull(tcha.is_void_check, 0);
+        ISNULL(tcha.is_void_check, 0);
 
       --	current transactions
       CREATE TABLE #min_batch
@@ -777,7 +777,7 @@ AS
              --	job move?
              CASE
                WHEN COALESCE(proj_name, proj_name_min) != proj_name_orig THEN
-                 concat('** Job move from ', proj_name_orig, ' batch (', batch_id_orig, ') to ', proj_name)
+                 CONCAT('** Job move from ', proj_name_orig, ' batch (', batch_id_orig, ') to ', proj_name)
                ELSE
                  NULL
              END AS overide_job_name,
@@ -785,7 +785,7 @@ AS
       FROM   (SELECT          tch.pay_sheet_id,
                               MIN(proj.proj_name) AS Proj_Name_min,
                               MIN(CASE
-                                    WHEN isnull(tcha.is_negative_adjustment, 0) = 0 THEN
+                                    WHEN ISNULL(tcha.is_negative_adjustment, 0) = 0 THEN
                                       proj.proj_name
                                     ELSE
                                       NULL
@@ -793,7 +793,7 @@ AS
                               MAX(proj_orig.proj_name) AS Proj_Name_orig,
                               MIN(pb.batch_id) AS batch_id_min,
                               MIN(CASE
-                                    WHEN isnull(tcha.is_negative_adjustment, 0) = 0 THEN
+                                    WHEN ISNULL(tcha.is_negative_adjustment, 0) = 0 THEN
                                       pb.batch_id
                                     ELSE
                                       NULL
@@ -838,8 +838,8 @@ AS
                         un.union_id,
                         sched_occ.[description] AS occ_desc,
                         COALESCE(tcg.pay_rate, tcd.pay_rate, tch.pay_rate) AS pay_rate,
-                        isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
-                        isnull(tcg.work_end_date, tcd.g_date) AS Work_End_Date,
+                        ISNULL(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
+                        ISNULL(tcg.work_end_date, tcd.g_date) AS Work_End_Date,
                         tcg.work_state,
                         tcg.g_hours AS pay_units,
                         tcg.g_gross AS pay_amount,
@@ -856,12 +856,12 @@ AS
                                                        AND tcd.is_deleted = 0
              INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                          AND tcg.is_deleted = 0
-             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = ISNULL(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
                                                                     AND sched_occ.is_deleted = 0
              INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id)
              INNER JOIN CapsPay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                                    AND loc.is_deleted = 0
-             INNER JOIN CapsPay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
+             INNER JOIN CapsPay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
                                                      AND un.is_deleted = 0
              --Hour card expenses with timecard day is null
              UNION ALL
@@ -891,7 +891,7 @@ AS
              INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
              INNER JOIN CapsPay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                    AND loc.is_deleted = 0
-             INNER JOIN CapsPay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
+             INNER JOIN CapsPay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
                                                      AND un.is_deleted = 0
              WHERE      tcg.timecard_day_id IS NULL
              --Expenses
@@ -906,7 +906,7 @@ AS
                         loc.loc_state AS work_state,
                         tce.expense_quantity AS pay_units,
                         tce.expense_amount AS pay_amount,
-                        iif(tce.is_fringeable = 1, iif(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
+                        IIF(tce.is_fringeable = 1, IIF(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
                         tce.pay_type_id,
                         tce.is_expense AS is_expense,
                         tce.is_taxable
@@ -920,13 +920,13 @@ AS
              INNER JOIN CapsPay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
              INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                     AND sched_occ.is_deleted = 0
-             INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
+             INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
              INNER JOIN CapsPay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                                    AND loc.is_deleted = 0
              INNER JOIN CapsPay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                                      AND un.is_deleted = 0
              WHERE      tch.is_deleted = 0
-                        AND isnull(tch.timecard_type_id, 0) != 5
+                        AND ISNULL(tch.timecard_type_id, 0) != 5
               --Other Pay
               UNION ALL
               SELECT     tch.timecard_header_id,
@@ -939,7 +939,7 @@ AS
                          loc.loc_state AS work_state,
                          tco.other_pay_quantity AS pay_units,
                          tco.other_pay_total_gross AS pay_amount,
-                         iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
+                         IIF(tco.is_fringeable = 1, IIF(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
                          tco.pay_type_id,
                          is_expense AS is_expense,
                          is_taxable AS is_taxable
@@ -959,7 +959,7 @@ AS
               INNER JOIN CapsPay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                                       AND un.is_deleted = 0
               WHERE      tch.is_deleted = 0
-                         AND isnull(tch.timecard_type_id, 0) != 5) AS gl;
+                         AND ISNULL(tch.timecard_type_id, 0) != 5) AS gl;
 
       CREATE INDEX Ix_#tmp_gross_lines_pay_sheet_id
         ON #tmp_gross_lines ( pay_sheet_id );
@@ -970,11 +970,11 @@ AS
       SELECT DISTINCT
              tcg.pay_sheet_id,
              STUFF((SELECT DISTINCT
-                           concat(',', itcg.work_state)
+                           CONCAT(',', itcg.work_state)
                     FROM   #tmp_gross_lines itcg
                     WHERE  itcg.pay_sheet_id = tcg.pay_sheet_id
                     ORDER  BY
-                     concat(',', itcg.work_state)
+                     CONCAT(',', itcg.work_state)
                     FOR XML PATH('')), 1, 1, '') AS work_states
       INTO   #pay_sheet_work_states
       FROM   #tmp_gross_lines tcg;
@@ -985,7 +985,7 @@ AS
       --	gross
       INSERT #cur_grs
       SELECT          tcg.pay_sheet_id,
-                      isnull(tcha.is_void_check, 0) AS is_void_check,
+                      ISNULL(tcha.is_void_check, 0) AS is_void_check,
                       MIN(tcg.work_start_date) AS min_work_start_date,
                       MAX(tcg.work_end_date) AS max_work_end_date,
                       ps_work_st.work_states,
@@ -1010,13 +1010,13 @@ AS
       LEFT OUTER JOIN #pay_sheet_work_states ps_work_st ON ps_work_st.pay_sheet_id = filt_ps.pay_sheet_id
       GROUP           BY
         tcg.pay_sheet_id,
-        isnull(tcha.is_void_check, 0),
+        ISNULL(tcha.is_void_check, 0),
         ps_work_st.work_states;
 
       --	gross exp chk
       INSERT #cur_grs_exp_ck
       SELECT          tcg.pay_sheet_id,
-                      isnull(tcha.is_void_check, 0) AS is_void_check,
+                      ISNULL(tcha.is_void_check, 0) AS is_void_check,
                       MIN(tcg.work_start_date) AS min_work_start_date,
                       MAX(tcg.work_end_date) AS max_work_end_date,
                       ps_work_st.work_states,
@@ -1043,13 +1043,13 @@ AS
                       AND tcg.is_taxable = 0
       GROUP           BY
         tcg.pay_sheet_id,
-        isnull(tcha.is_void_check, 0),
+        ISNULL(tcha.is_void_check, 0),
         ps_work_st.work_states;
 
       --	gross not exp chk
       INSERT #cur_grs_not_exp_ck
       SELECT          tcg.pay_sheet_id,
-                      isnull(tcha.is_void_check, 0) AS is_void_check,
+                      ISNULL(tcha.is_void_check, 0) AS is_void_check,
                       MIN(tcg.work_start_date) AS min_work_start_date,
                       MAX(tcg.work_end_date) AS max_work_end_date,
                       ps_work_st.work_states AS work_states,
@@ -1079,13 +1079,13 @@ AS
                            AND tcg.is_taxable = 0)
       GROUP           BY
         tcg.pay_sheet_id,
-        isnull(tcha.is_void_check, 0),
+        ISNULL(tcha.is_void_check, 0),
         ps_work_st.work_states;
 
       --	tax
       INSERT #cur_tax
       SELECT          filt_ps.pay_sheet_id,
-                      isnull(tcha.is_void_check, 0) AS is_void_check,
+                      ISNULL(tcha.is_void_check, 0) AS is_void_check,
                       SUM(tax.amount) AS tax_amount
       FROM            #tmp_filter_ps_pay_sheet_master filt_ps
       INNER JOIN      CapsPay.Tc_Timecard_Header tch ON filt_ps.pay_sheet_id = tch.pay_sheet_id
@@ -1099,12 +1099,12 @@ AS
                                                                     AND tcha.is_deleted = 0
       GROUP           BY
         filt_ps.pay_sheet_id,
-        isnull(tcha.is_void_check, 0);
+        ISNULL(tcha.is_void_check, 0);
 
       --	ded
       INSERT #cur_ded
       SELECT          tch.pay_sheet_id,
-                      isnull(tcha.is_void_check, 0) AS is_void_check,
+                      ISNULL(tcha.is_void_check, 0) AS is_void_check,
                       SUM(tc_ded.amount) AS deduction_amount
       FROM            CapsPay.Ps_Pay_Sheet ps
       INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = ps.pay_sheet_id
@@ -1119,19 +1119,19 @@ AS
                                                             AND ded_type.is_deleted = 0
       GROUP           BY
         tch.pay_sheet_id,
-        isnull(tcha.is_void_check, 0);
+        ISNULL(tcha.is_void_check, 0);
 
       --	garn/mtf
       INSERT #cur_garn
       SELECT     ded.pay_sheet_id,
-                 iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) AS is_void_check,
+                 IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) AS is_void_check,
                  SUM(ded.amount) AS garnishment_amount
       FROM       CapsPay.Ps_Deduction ded
       INNER JOIN #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = ded.pay_sheet_id
       WHERE      ded.is_deleted = 0
       GROUP      BY
         ded.pay_sheet_id,
-        iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0); --	YTD tables
+        IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0); --	YTD tables
 
       CREATE TABLE #ytd_grs
         (
@@ -1211,7 +1211,7 @@ AS
              SUM(gross_amount) AS gross_amount,
              SUM(taxable_gross_amount) AS taxable_gross_amount,
              SUM(nontaxable_gross_amount) AS nontaxable_gross_amount,
-             isnull(is_void_check, 0) AS is_void_check
+             ISNULL(is_void_check, 0) AS is_void_check
       INTO   #tmp_gross_ytd_lines_ps
       FROM   (SELECT          tch.pay_sheet_id,
                               tcg.g_gross AS gross_amount,
@@ -1486,7 +1486,7 @@ AS
                                              AND ps.finalized_year = YEAR(ig.finalized_date)
       WHERE      ps.pay_sheet_id <> ded_ps.pay_sheet_id
                   OR (ps.pay_sheet_id = ded_ps.pay_sheet_id
-                      AND iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) = 1)
+                      AND IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) = 1)
       -- AND ded.idPay_Card_Void IS NOT NULL)		-- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
       GROUP      BY
         ps.pay_sheet_id,
@@ -1632,72 +1632,72 @@ AS
                       proj.wcomp_type_code AS department,
                       ps_reprint.is_pay_to_agent AS is_pay_to_agent,
                       ps_reprint.agent_id AS idagent,
-                      isnull(agent.agent_name, '') AS agent_name,
-                      isnull(agent.addr_line_1, '') AS agent_address1,
-                      isnull(agent.addr_line_2, '') AS agent_address2,
-                      isnull(agent.city, '') AS agent_city,
-                      isnull(agent.state, '') AS agent_state,
-                      isnull(agent.zip, '') AS agent_zip,
+                      ISNULL(agent.agent_name, '') AS agent_name,
+                      ISNULL(agent.addr_line_1, '') AS agent_address1,
+                      ISNULL(agent.addr_line_2, '') AS agent_address2,
+                      ISNULL(agent.city, '') AS agent_city,
+                      ISNULL(agent.state, '') AS agent_state,
+                      ISNULL(agent.zip, '') AS agent_zip,
                       emp.eor_employee_id,
                       (CASE
                          WHEN LEN(ps_reprint.ssn) = 9 THEN
-                           concat(LEFT(ps_reprint.ssn, 3), '-', SUBSTRING(ps_reprint.ssn, 4, 2), '-', RIGHT(ps_reprint.ssn, 4))
+                           CONCAT(LEFT(ps_reprint.ssn, 3), '-', SUBSTRING(ps_reprint.ssn, 4, 2), '-', RIGHT(ps_reprint.ssn, 4))
                          ELSE
                            ps_reprint.ssn
                        END) AS employee_number,
-                      isnull(emp_m.last_name, '') AS employee_last_name,
-                      isnull(emp_m.first_name, '') AS employee_first_name,
-                      isnull(emp_m.middle_initial, '') AS employee_middle_initial,
+                      ISNULL(emp_m.last_name, '') AS employee_last_name,
+                      ISNULL(emp_m.first_name, '') AS employee_first_name,
+                      ISNULL(emp_m.middle_initial, '') AS employee_middle_initial,
                       (CASE
-                         WHEN isnull(ps_reprint.payee, '') <> '' THEN
+                         WHEN ISNULL(ps_reprint.payee, '') <> '' THEN
                            ps_reprint.payee
                          ELSE
-                           concat(isnull(emp_m.first_name, ''), (CASE
-                                                                   WHEN isnull(emp_m.middle_initial, '') <> '' THEN
-                                                                     concat(' ', emp_m.middle_initial)
+                           CONCAT(ISNULL(emp_m.first_name, ''), (CASE
+                                                                   WHEN ISNULL(emp_m.middle_initial, '') <> '' THEN
+                                                                     CONCAT(' ', emp_m.middle_initial)
                                                                    ELSE
                                                                      ''
-                                                                 END), ' ', isnull(emp_m.last_name, ''))
+                                                                 END), ' ', ISNULL(emp_m.last_name, ''))
                        END) AS employee_name,
                       (CASE
                          WHEN ps_reprint.is_pay_to_agent = 1 THEN
-                           isnull(agent.addr_line_1, '')
+                           ISNULL(agent.addr_line_1, '')
                          ELSE
-                           isnull(emp_addr.addr_line_1, '')
+                           ISNULL(emp_addr.addr_line_1, '')
                        END) AS employee_address1,
                       (CASE
                          WHEN ps_reprint.is_pay_to_agent = 1 THEN
-                           isnull(agent.addr_line_2, '')
+                           ISNULL(agent.addr_line_2, '')
                          ELSE
-                           isnull(emp_addr.addr_line_2, '')
+                           ISNULL(emp_addr.addr_line_2, '')
                        END) AS employee_address2,
                       (CASE
                          WHEN ps_reprint.is_pay_to_agent = 1 THEN
-                           isnull(agent.city, '')
+                           ISNULL(agent.city, '')
                          ELSE
-                           isnull(emp_addr.city, '')
+                           ISNULL(emp_addr.city, '')
                        END) AS employee_city,
                       (CASE
                          WHEN ps_reprint.is_pay_to_agent = 1 THEN
-                           isnull(agent.state, '')
+                           ISNULL(agent.state, '')
                          ELSE
-                           isnull(emp_addr.state, '')
+                           ISNULL(emp_addr.state, '')
                        END) AS employee_state,
                       (CASE
                          WHEN ps_reprint.is_pay_to_agent = 1 THEN
-                           isnull(agent.zip, '')
+                           ISNULL(agent.zip, '')
                          ELSE
-                           isnull(emp_addr.zip, '')
+                           ISNULL(emp_addr.zip, '')
                        END) AS employee_zip,
-                      concat('xxx-xx-', SUBSTRING(emp_m.ssn, 6, 4)) AS social_security,
-                      isnull(emp_type.employee_type, '') AS employee_type,
-                      isnull(loc_corp.fed_id, '') AS employee_fed_id,
-                      isnull(loc_corp.corp_name, '') AS employee_corp_name,
-                      isnull(loc_corp.addr_line_1, '') AS employee_corp_address1,
-                      isnull(loc_corp.addr_line_2, '') AS employee_corp_address2,
-                      isnull(loc_corp.city, '') AS employee_corp_city,
-                      isnull(loc_corp.state, '') AS employee_corp_state,
-                      isnull(loc_corp.zip, '') AS employee_corp_zip,
+                      CONCAT('xxx-xx-', SUBSTRING(emp_m.ssn, 6, 4)) AS social_security,
+                      ISNULL(emp_type.employee_type, '') AS employee_type,
+                      ISNULL(loc_corp.fed_id, '') AS employee_fed_id,
+                      ISNULL(loc_corp.corp_name, '') AS employee_corp_name,
+                      ISNULL(loc_corp.addr_line_1, '') AS employee_corp_address1,
+                      ISNULL(loc_corp.addr_line_2, '') AS employee_corp_address2,
+                      ISNULL(loc_corp.city, '') AS employee_corp_city,
+                      ISNULL(loc_corp.state, '') AS employee_corp_state,
+                      ISNULL(loc_corp.zip, '') AS employee_corp_zip,
                       emp_m.home_division AS home_division,
                       emp_m.home_department AS home_department,
                       grs.min_work_start_date AS pay_period_start,
@@ -1708,7 +1708,7 @@ AS
                       bank.city AS bank_city,
                       bank.state AS bank_state,
                       bank.bank_route,
-                      concat(bank.branch_no, '-', SUBSTRING(bank.bank_route, 5, 4), '/', CONVERT(VARCHAR, CONVERT(INTEGER, SUBSTRING(bank.bank_route, 1, 4)))) AS bank_fraction,
+                      CONCAT(bank.branch_no, '-', SUBSTRING(bank.bank_route, 5, 4), '/', CONVERT(VARCHAR, CONVERT(INTEGER, SUBSTRING(bank.bank_route, 1, 4)))) AS bank_fraction,
                       bank.bank_account,
                       pp.payment_type,
                       ps_reprint.pay_date AS check_date,
@@ -1721,7 +1721,7 @@ AS
                        END) AS check_amount,
                       (CASE
                          WHEN payment_type = 'C' THEN
-                           concat('Sum of ', CapsPay.fn_rpt_number_to_word(CASE
+                           CONCAT('Sum of ', CapsPay.fn_rpt_number_to_word(CASE
                                                                              WHEN pp.amount <= 0 THEN
                                                                                0
                                                                              ELSE
@@ -1739,80 +1739,80 @@ AS
                        END) AS direct_deposit_amount,
                       (CASE
                          WHEN payment_type = 'D' THEN
-                           concat('Direct Deposit: ', pp.amount, ', ')
+                           CONCAT('Direct Deposit: ', pp.amount, ', ')
                          ELSE
                            ''
                        END) AS check_stub_notes,
                       (CASE
                          WHEN payment_type = 'C' THEN
-                           format(ps_reprint.pay_date, 'MM/dd/yyyy')
+                           FORMAT(ps_reprint.pay_date, 'MM/dd/yyyy')
                          ELSE
                            NULL
                        END) AS print_check_date,
                       (CASE
                          WHEN payment_type = 'C' THEN
                            --CONCAT('$ ', dbo.swf_format(pp.amount, 2))
-                           concat('$ ', CONVERT(VARCHAR, CONVERT(MONEY, pp.amount), 1))
+                           CONCAT('$ ', CONVERT(VARCHAR, CONVERT(MONEY, pp.amount), 1))
                          ELSE
                            NULL
                        END) AS print_check_amount,
                       (CASE
                          WHEN exp_chk_flag.separate_expense_check_flag = 1 THEN
-                           isnull(grs_exp_ck.taxable_gross_amount, 0)
+                           ISNULL(grs_exp_ck.taxable_gross_amount, 0)
                          WHEN exp_chk_flag.separate_expense_check_flag = 0 THEN
-                           isnull(grs_not_exp_ck.taxable_gross_amount, 0)
+                           ISNULL(grs_not_exp_ck.taxable_gross_amount, 0)
                          ELSE
-                           isnull(grs.taxable_gross_amount, 0)
+                           ISNULL(grs.taxable_gross_amount, 0)
                        END) AS current_taxable,
                       (CASE
                          WHEN exp_chk_flag.separate_expense_check_flag = 1 THEN
-                           isnull(grs_exp_ck.nontaxable_gross_amount, 0)
+                           ISNULL(grs_exp_ck.nontaxable_gross_amount, 0)
                          WHEN exp_chk_flag.separate_expense_check_flag = 0 THEN
-                           isnull(grs_not_exp_ck.nontaxable_gross_amount, 0)
+                           ISNULL(grs_not_exp_ck.nontaxable_gross_amount, 0)
                          ELSE
-                           isnull(grs.nontaxable_gross_amount, 0)
+                           ISNULL(grs.nontaxable_gross_amount, 0)
                        END) AS current_nontaxable,
                       (CASE
                          WHEN exp_chk_flag.separate_expense_check_flag = 1 THEN
-                           isnull(grs_exp_ck.gross_amount, 0)
+                           ISNULL(grs_exp_ck.gross_amount, 0)
                          WHEN exp_chk_flag.separate_expense_check_flag = 0 THEN
-                           isnull(grs_not_exp_ck.gross_amount, 0)
+                           ISNULL(grs_not_exp_ck.gross_amount, 0)
                          ELSE
-                           isnull(grs.gross_amount, 0)
+                           ISNULL(grs.gross_amount, 0)
                        END) AS current_earnings,
                       (CASE
                          WHEN exp_chk_flag.separate_expense_check_flag = 1 THEN
                            0
                          ELSE
-                           (isnull(tax.tax_amount, 0)
-                            + isnull(ded.deduction_amount, 0)
-                            + isnull(garn.garnishment_amount, 0))
+                           (ISNULL(tax.tax_amount, 0)
+                            + ISNULL(ded.deduction_amount, 0)
+                            + ISNULL(garn.garnishment_amount, 0))
                        END) AS current_deductions,
                       (CASE
                          WHEN exp_chk_flag.separate_expense_check_flag = 1 THEN
-                           isnull(grs_exp_ck.gross_amount, 0)
+                           ISNULL(grs_exp_ck.gross_amount, 0)
                          WHEN exp_chk_flag.separate_expense_check_flag = 0 THEN
-                           (isnull(grs_not_exp_ck.gross_amount, 0) - isnull(tax.tax_amount, 0) - isnull(ded.deduction_amount, 0) - isnull(garn.garnishment_amount, 0))
+                           (ISNULL(grs_not_exp_ck.gross_amount, 0) - ISNULL(tax.tax_amount, 0) - ISNULL(ded.deduction_amount, 0) - ISNULL(garn.garnishment_amount, 0))
                          ELSE
-                           (isnull(grs.gross_amount, 0) - isnull(tax.tax_amount, 0) - isnull(ded.deduction_amount, 0) - isnull(garn.garnishment_amount, 0))
+                           (ISNULL(grs.gross_amount, 0) - ISNULL(tax.tax_amount, 0) - ISNULL(ded.deduction_amount, 0) - ISNULL(garn.garnishment_amount, 0))
                        END) AS net_amount,
-                      (isnull(grs.taxable_gross_amount, 0)
-                       + isnull(grs_ytd.taxable_gross_amount, 0)) AS ytd_taxable,
-                      (isnull(grs.nontaxable_gross_amount, 0)
-                       + isnull(grs_ytd.nontaxable_gross_amount, 0)) AS ytd_nontaxable,
-                      (isnull(grs.gross_amount, 0)
-                       + isnull(grs_ytd.gross_amount, 0)) AS ytd_earnings,
-                      (isnull(tax.tax_amount, 0)
-                       + isnull(ded.deduction_amount, 0)
-                       + isnull(garn.garnishment_amount, 0)
-                       + isnull(tax_ytd.tax_amount, 0)
-                       + isnull(ded_ytd.deduction_amount, 0)
-                       + isnull(garn_ytd.garnishment_amount, 0)) AS ytd_deductions,
-                      (isnull(grs.gross_amount, 0) - isnull(tax.tax_amount, 0) - isnull(ded.deduction_amount, 0) - isnull(garn.garnishment_amount, 0) + isnull(grs_ytd.gross_amount, 0) -
-                       isnull(tax_ytd.tax_amount, 0)
-                        - isnull(ded_ytd.deduction_amount, 0) - isnull(garn_ytd.garnishment_amount, 0)) AS ytd_net_pay,
+                      (ISNULL(grs.taxable_gross_amount, 0)
+                       + ISNULL(grs_ytd.taxable_gross_amount, 0)) AS ytd_taxable,
+                      (ISNULL(grs.nontaxable_gross_amount, 0)
+                       + ISNULL(grs_ytd.nontaxable_gross_amount, 0)) AS ytd_nontaxable,
+                      (ISNULL(grs.gross_amount, 0)
+                       + ISNULL(grs_ytd.gross_amount, 0)) AS ytd_earnings,
+                      (ISNULL(tax.tax_amount, 0)
+                       + ISNULL(ded.deduction_amount, 0)
+                       + ISNULL(garn.garnishment_amount, 0)
+                       + ISNULL(tax_ytd.tax_amount, 0)
+                       + ISNULL(ded_ytd.deduction_amount, 0)
+                       + ISNULL(garn_ytd.garnishment_amount, 0)) AS ytd_deductions,
+                      (ISNULL(grs.gross_amount, 0) - ISNULL(tax.tax_amount, 0) - ISNULL(ded.deduction_amount, 0) - ISNULL(garn.garnishment_amount, 0) + ISNULL(grs_ytd.gross_amount, 0) -
+                       ISNULL(tax_ytd.tax_amount, 0)
+                        - ISNULL(ded_ytd.deduction_amount, 0) - ISNULL(garn_ytd.garnishment_amount, 0)) AS ytd_net_pay,
                       (CASE
-                         WHEN isnull(cl_billing_contact.production_company, '') = '' THEN
+                         WHEN ISNULL(cl_billing_contact.production_company, '') = '' THEN
                            cl.client_name
                          ELSE
                            cl_billing_contact.production_company
@@ -1828,70 +1828,70 @@ AS
                       NULL AS rec_studio,
                       grs.work_states AS work_state,
                       emp_addr_res.state AS residence_state,
-                      iif(eor_w4_fed.is_fwt_exempt = 1
-                          AND eor_w4_fed.exempt_expiry >= ps_reprint.pay_date, 'Exempt', CONVERT(VARCHAR(50), eor_w4_fed.num_allowances)) AS fed_allowance,
+                      IIF (eor_w4_fed.is_fwt_exempt = 1
+                           AND eor_w4_fed.exempt_expiry >= ps_reprint.pay_date, 'Exempt', CONVERT(VARCHAR(50), eor_w4_fed.num_allowances)) AS fed_allowance,
                       eor_w4_fed.additional_wh AS fed_additional_wh,
                       state_tax.statetaxitem AS state_allowance,
                       state_add_wh.statetaxitem AS state_additional_wh,
                       ps_reprint.pay_frequency,
                       NULL AS recording_city,
-                      concat(isnull(ps.check_memo, ''), CASE
-                                                          WHEN isnull(ps.check_memo, '') <> ''
-                                                               AND isnull(pp.memo_line, '') <> '' THEN
+                      CONCAT(ISNULL(ps.check_memo, ''), CASE
+                                                          WHEN ISNULL(ps.check_memo, '') <> ''
+                                                               AND ISNULL(pp.memo_line, '') <> '' THEN
                                                             '; '
                                                           ELSE
                                                             ''
-                                                        END, isnull(pp.memo_line, '')) AS payment_memo_line,
+                                                        END, ISNULL(pp.memo_line, '')) AS payment_memo_line,
                       ofc.check_memo AS office_memo_line,
                       CASE
-                        WHEN isnull(cl_billing_contact.production_company, '') = '' THEN
+                        WHEN ISNULL(cl_billing_contact.production_company, '') = '' THEN
                           ''
                         ELSE
-                          concat(CASE
-                                   WHEN isnull(cl_billing_contact.production_company, '') = '' THEN
+                          CONCAT(CASE
+                                   WHEN ISNULL(cl_billing_contact.production_company, '') = '' THEN
                                      ''
                                    ELSE
                                      cl_billing_contact.production_company
                                  END, CASE
-                                        WHEN isnull(cl_billing_contact.addr_line_1, '') = '' THEN
+                                        WHEN ISNULL(cl_billing_contact.addr_line_1, '') = '' THEN
                                           ''
                                         ELSE
-                                          concat((CASE
-                                                    WHEN isnull(cl_billing_contact.production_company, '') = '' THEN
+                                          CONCAT((CASE
+                                                    WHEN ISNULL(cl_billing_contact.production_company, '') = '' THEN
                                                       ''
                                                     ELSE
                                                       ', '
                                                   END), cl_billing_contact.addr_line_1)
                                       END, CASE
-                                             WHEN isnull(cl_billing_contact.addr_line_2, '') = '' THEN
+                                             WHEN ISNULL(cl_billing_contact.addr_line_2, '') = '' THEN
                                                ''
                                              ELSE
-                                               concat(', ', cl_billing_contact.addr_line_2)
+                                               CONCAT(', ', cl_billing_contact.addr_line_2)
                                            END, CASE
-                                                  WHEN isnull(cl_billing_contact.city, '') = '' THEN
+                                                  WHEN ISNULL(cl_billing_contact.city, '') = '' THEN
                                                     ''
                                                   ELSE
-                                                    concat(', ', cl_billing_contact.city)
+                                                    CONCAT(', ', cl_billing_contact.city)
                                                 END, CASE
-                                                       WHEN isnull(cl_billing_contact.state, '') = '' THEN
+                                                       WHEN ISNULL(cl_billing_contact.state, '') = '' THEN
                                                          ''
                                                        ELSE
-                                                         concat(', ', cl_billing_contact.state)
+                                                         CONCAT(', ', cl_billing_contact.state)
                                                      END, CASE
-                                                            WHEN isnull(cl_billing_contact.zip, '') = '' THEN
+                                                            WHEN ISNULL(cl_billing_contact.zip, '') = '' THEN
                                                               ''
                                                             ELSE
-                                                              concat(' ', cl_billing_contact.zip)
+                                                              CONCAT(' ', cl_billing_contact.zip)
                                                           END)
                       END AS production_company_memo,
-                      concat('DIV. ', isnull(emp_m.home_division, ''), ' - DEPT. ', isnull(emp_m.home_department, ''), ' - ', (CASE
+                      CONCAT('DIV. ', ISNULL(emp_m.home_division, ''), ' - DEPT. ', ISNULL(emp_m.home_department, ''), ' - ', (CASE
                                                                                                                                  WHEN pp.payment_type = 'D' THEN
                                                                                                                                    'Direct Deposit'
                                                                                                                                  ELSE
                                                                                                                                    ''
                                                                                                                                END)) AS div_dept_memo,
                       #min_Batch.is_features,
-                      CASE isnull(COALESCE(ps.eor_loan_out_corp_id, ps_reprint.eor_loan_out_corp_id), 0)
+                      CASE ISNULL(COALESCE(ps.eor_loan_out_corp_id, ps_reprint.eor_loan_out_corp_id), 0)
                         WHEN 0 THEN
                           0
                         ELSE
@@ -1904,64 +1904,63 @@ AS
                       COALESCE(emp_addr_mail.zip, loc_corp.zip, emp_addr.zip) AS employee_mail_zip,
                       cl_billing_contact.production_company AS billing_client_name,
                       CASE
-                        WHEN isnull(cl_billing_contact.worksite_employer, '') = '' THEN
+                        WHEN ISNULL(cl_billing_contact.worksite_employer, '') = '' THEN
                           ''
                         ELSE
-                          concat(CASE
-                                   WHEN isnull(cl_billing_contact.worksite_employer, '') = '' THEN
+                          CONCAT(CASE
+                                   WHEN ISNULL(cl_billing_contact.worksite_employer, '') = '' THEN
                                      ''
                                    ELSE
                                      cl_billing_contact.worksite_employer
                                  END, CASE
-                                        WHEN isnull(cl_billing_contact.check_addr_line_1, '') = '' THEN
+                                        WHEN ISNULL(cl_billing_contact.check_addr_line_1, '') = '' THEN
                                           ''
                                         ELSE
-                                          concat((CASE
-                                                    WHEN isnull(cl_billing_contact.worksite_employer, '') = '' THEN
+                                          CONCAT((CASE
+                                                    WHEN ISNULL(cl_billing_contact.worksite_employer, '') = '' THEN
                                                       ''
                                                     ELSE
                                                       ', '
                                                   END), cl_billing_contact.check_addr_line_1)
                                       END, CASE
-                                             WHEN isnull(cl_billing_contact.check_addr_line_2, '') = '' THEN
+                                             WHEN ISNULL(cl_billing_contact.check_addr_line_2, '') = '' THEN
                                                ''
                                              ELSE
-                                               concat(', ', cl_billing_contact.check_addr_line_2)
+                                               CONCAT(', ', cl_billing_contact.check_addr_line_2)
                                            END, CASE
-                                                  WHEN isnull(cl_billing_contact.check_city, '') = '' THEN
+                                                  WHEN ISNULL(cl_billing_contact.check_city, '') = '' THEN
                                                     ''
                                                   ELSE
-                                                    concat(', ', cl_billing_contact.check_city)
+                                                    CONCAT(', ', cl_billing_contact.check_city)
                                                 END, CASE
-                                                       WHEN isnull(cl_billing_contact.check_state, '') = '' THEN
+                                                       WHEN ISNULL(cl_billing_contact.check_state, '') = '' THEN
                                                          ''
                                                        ELSE
-                                                         concat(', ', cl_billing_contact.check_state)
+                                                         CONCAT(', ', cl_billing_contact.check_state)
                                                      END, CASE
-                                                            WHEN isnull(cl_billing_contact.check_zip, '') = '' THEN
+                                                            WHEN ISNULL(cl_billing_contact.check_zip, '') = '' THEN
                                                               ''
                                                             ELSE
-                                                              concat(' ', cl_billing_contact.check_zip)
+                                                              CONCAT(' ', cl_billing_contact.check_zip)
                                                           END)
                       END AS work_site_employer_Address,
                       CASE
-                        WHEN isnull(cl_billing_contact.worksite_employer, '') != '' THEN
+                        WHEN ISNULL(cl_billing_contact.worksite_employer, '') != '' THEN
                           cl_billing_contact.worksite_employer
-                        WHEN isnull(cl_billing_contact.production_company, '') != '' THEN
+                        WHEN ISNULL(cl_billing_contact.production_company, '') != '' THEN
                           cl_billing_contact.production_company
                         ELSE
                           NULL
                       END AS productionCompany,
-                      concat(isnull(cl_billing_contact.addr_line_1, ''), iif(isnull(cl_billing_contact.addr_line_1, '') != '', ', ', ''), isnull(cl_billing_contact.addr_line_2, ''),
-                      iif(
-                      isnull(
-                      cl_billing_contact.addr_line_2, '') !=
-                      '',
-                      ', ', ''), isnull(
-                      cl_billing_contact.city, ''), iif(isnull(cl_billing_contact.city, '') != '', ', ', ''), isnull(cl_billing_contact.state, ''),
-                      iif(isnull(cl_billing_contact.state, '') != '', ', ', ''),
-                      isnull(
-                      cl_billing_contact.zip, '')) AS controlling_employer_Address
+                      CONCAT(ISNULL(cl_billing_contact.addr_line_1, ''), IIF(ISNULL(cl_billing_contact.addr_line_1, '') != '', ', ', ''), ISNULL(cl_billing_contact.addr_line_2, ''),
+                      IIF(
+                      ISNULL(
+      cl_billing_contact.addr_line_2, '') !=
+      '',
+      ', ', '')
+      , ISNULL(cl_billing_contact.city, ''), IIF(ISNULL(cl_billing_contact.city, '') != '', ', ', ''), ISNULL(cl_billing_contact.state, ''), IIF(ISNULL(cl_billing_contact.state, '') != '', ', ', ''),
+                      ISNULL
+      (cl_billing_contact.zip, '')) AS controlling_employer_Address
       FROM            CapsPay.Ps_Payment pp
       LEFT JOIN       CapsPay.Ps_Pay_Sheet ps_reprint ON ps_reprint.pay_sheet_id = pp.pay_sheet_id
                                                          AND ps_reprint.is_deleted = 0
@@ -2004,7 +2003,7 @@ AS
                                   w4_state.state,
                                   w4_state.effective_date,
                                   sym.description,
-                                  isnull(w4_state.value, 0) AS stateTaxItem
+                                  ISNULL(w4_state.value, 0) AS stateTaxItem
                        FROM       #temp_filter_eor_employee filt
                        INNER JOIN CapsPay.Eo_Eor_Employee eor_emp ON eor_emp.eor_employee_id = filt.eor_employee_id
                        LEFT JOIN  CapsPay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
@@ -2019,7 +2018,7 @@ AS
                                   w4_state.state,
                                   w4_state.effective_date,
                                   sym.description,
-                                  isnull(w4_state.value, 0) AS stateTaxItem
+                                  ISNULL(w4_state.value, 0) AS stateTaxItem
                        FROM       #temp_filter_eor_employee filt
                        INNER JOIN CapsPay.Eo_Eor_Employee eor_emp ON eor_emp.eor_employee_id = filt.eor_employee_id
                        LEFT JOIN  CapsPay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
@@ -2036,7 +2035,7 @@ AS
                                   w4_state.state,
                                   w4_state.effective_date,
                                   sym.description,
-                                  isnull(w4_state.value, 0) AS stateTaxItem
+                                  ISNULL(w4_state.value, 0) AS stateTaxItem
                        FROM       #temp_filter_eor_employee filt
                        INNER JOIN CapsPay.Eo_Eor_Employee eor_emp ON eor_emp.eor_employee_id = filt.eor_employee_id
                        LEFT JOIN  CapsPay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
@@ -2062,43 +2061,43 @@ AS
       LEFT JOIN       CapsPay.Pa_Batch pb ON #min_Batch.batch_id = pb.batch_id
                                              AND pb.is_deleted = 0
       LEFT JOIN       CapsPay.Cl_Project proj ON proj.project_id = COALESCE(pb.project_id, ig.project_id)
-      LEFT JOIN       #cur_grs grs ON grs.pay_sheet_id = isnull(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
-                                      AND isnull(grs.is_void_check, 0) = (CASE
+      LEFT JOIN       #cur_grs grs ON grs.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+                                      AND ISNULL(grs.is_void_check, 0) = (CASE
                                                                             WHEN pp.payment_status = 'V' THEN
                                                                               1
                                                                             ELSE
                                                                               0
                                                                           END)
-      LEFT JOIN       #cur_grs_exp_ck grs_exp_ck ON grs_exp_ck.pay_sheet_id = isnull(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
-                                                    AND isnull(grs_exp_ck.is_void_check, 0) = (CASE
+      LEFT JOIN       #cur_grs_exp_ck grs_exp_ck ON grs_exp_ck.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+                                                    AND ISNULL(grs_exp_ck.is_void_check, 0) = (CASE
                                                                                                  WHEN pp.payment_status = 'V' THEN
                                                                                                    1
                                                                                                  ELSE
                                                                                                    0
                                                                                                END)
       LEFT JOIN       #cur_grs_not_exp_ck grs_not_exp_ck ON grs_not_exp_ck.pay_sheet_id = ps.pay_sheet_id
-                                                            AND isnull(grs_not_exp_ck.is_void_check, 0) = (CASE
+                                                            AND ISNULL(grs_not_exp_ck.is_void_check, 0) = (CASE
                                                                                                              WHEN pp.payment_status = 'V' THEN
                                                                                                                1
                                                                                                              ELSE
                                                                                                                0
                                                                                                            END)
-      LEFT JOIN       #cur_tax tax ON tax.pay_sheet_id = isnull(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
-                                      AND isnull(tax.is_void_check, 0) = (CASE
+      LEFT JOIN       #cur_tax tax ON tax.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+                                      AND ISNULL(tax.is_void_check, 0) = (CASE
                                                                             WHEN pp.payment_status = 'V' THEN
                                                                               1
                                                                             ELSE
                                                                               0
                                                                           END)
-      LEFT JOIN       #cur_ded ded ON ded.pay_sheet_id = isnull(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
-                                      AND isnull(ded.is_void_check, 0) = (CASE
+      LEFT JOIN       #cur_ded ded ON ded.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+                                      AND ISNULL(ded.is_void_check, 0) = (CASE
                                                                             WHEN pp.payment_status = 'V' THEN
                                                                               1
                                                                             ELSE
                                                                               0
                                                                           END)
-      LEFT JOIN       #cur_garn garn ON garn.pay_sheet_id = isnull(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
-                                        AND isnull(garn.is_void_check, 0) = (CASE
+      LEFT JOIN       #cur_garn garn ON garn.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
+                                        AND ISNULL(garn.is_void_check, 0) = (CASE
                                                                                WHEN pp.payment_status = 'V' THEN
                                                                                  1
                                                                                ELSE
@@ -2114,17 +2113,17 @@ AS
                                             AND garn_ytd.finalized_date = COALESCE(ig.finalized_date, ig_reissue.finalized_date)
       LEFT OUTER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                             AND cont_type.is_deleted = 0
-      WHERE           (isnull(@P_Ssn_From, '') = ''
+      WHERE           (ISNULL(@P_Ssn_From, '') = ''
                         OR @P_Ssn_From <= emp_m.ssn)
-                      AND (isnull(@P_Ssn_To, '') = ''
+                      AND (ISNULL(@P_Ssn_To, '') = ''
                             OR @P_Ssn_To >= emp_m.ssn)
-                      AND (isnull(@P_Check_Number_From, '') = ''
+                      AND (ISNULL(@P_Check_Number_From, '') = ''
                             OR @P_Check_Number_From <= pp.check_number)
-                      AND (isnull(@P_Check_Number_To, '') = ''
+                      AND (ISNULL(@P_Check_Number_To, '') = ''
                             OR @P_Check_Number_To >= pp.check_number)
-                      AND (isnull(@P_Check_Date_From, '') = ''
+                      AND (ISNULL(@P_Check_Date_From, '') = ''
                             OR @P_Check_Date_From <= ps.pay_date)
-                      AND (isnull(@P_Check_Date_To, '') = ''
+                      AND (ISNULL(@P_Check_Date_To, '') = ''
                             OR @P_Check_Date_To >= ps.pay_date);
 
       --    allowances for res state, work states
@@ -2181,7 +2180,7 @@ AS
              INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
                                                                      AND w4_state.state = t1.employee_state
       WHERE  w4_state.internal_param_name = 'Exempt'
-             AND value = 'true';
+             AND value = 'true'
 
       --  BUILD CHECK STUB NOTES
       SELECT *
@@ -2206,7 +2205,7 @@ AS
                                                  FROM   #tworkingclone2
                                                  WHERE  #tworkingclone2.payment_type = 'D'
                                                         AND #tworkingclone2.pay_sheet_id = #tworking.pay_sheet_id
-                                                        AND isnull(#tworkingclone2.void_status, 0) = isnull(#tworking.void_status, 0))
+                                                        AND ISNULL(#tworkingclone2.void_status, 0) = ISNULL(#tworking.void_status, 0))
             WHERE  payment_type = 'C';
 
             --UPDATE #tworking
@@ -2218,20 +2217,20 @@ AS
             --                           END)
             --WHERE  payment_type <> 'D';
             UPDATE #tworking
-            SET    check_stub_notes = concat('Split Payments, ', check_stub_notes)
+            SET    check_stub_notes = CONCAT('Split Payments, ', check_stub_notes)
             WHERE  split_payments_flag = 1
                    AND payment_type = 'D';
 
             UPDATE #tworking
-            SET    check_stub_notes = concat('Net Check: ', #tworking.check_amount, ', ', check_stub_notes)
+            SET    check_stub_notes = CONCAT('Net Check: ', #tworking.check_amount, ', ', check_stub_notes)
             WHERE  payment_type = 'C';
         END;
       ELSE
         BEGIN
             WITH Ps_dd_bank_detials ( pay_sheet_id, amount, split )
-                 AS (SELECT t1.pay_sheet_id AS pay_sheet_id,
+                 AS (SELECT  t1.pay_sheet_id AS pay_sheet_id,
                             SUM(t1.direct_deposit_amount) AS amount,
-                            STUFF((SELECT concat(t2.dd_bank_name, ' : ', t2.direct_deposit_amount, '<br>')
+                            STUFF((SELECT CONCAT(t2.dd_bank_name, ' : ', t2.direct_deposit_amount, '<br>')
                                    FROM   #tworkingclone2 t2
                                    WHERE  t2.pay_sheet_id = t1.pay_sheet_id
                                           AND t2.payment_type = 'D'
@@ -2241,7 +2240,7 @@ AS
                      WHERE  t1.payment_type = 'D'
                             AND void_status = 0
                      GROUP  BY
-                      t1.pay_sheet_id)
+                       t1.pay_sheet_id)
             UPDATE #tworking
             SET    direct_deposit_memo_amount = CASE
                                                   WHEN payment_type = 'D' THEN
@@ -2251,7 +2250,7 @@ AS
                                                 END,
                    direct_deposit_split = CASE
                                             WHEN payment_type = 'C' THEN
-                                              concat(clone.split, 'Net Check: ', #tworking.check_amount, '<br>')
+                                              CONCAT(clone.split, 'Net Check: ', #tworking.check_amount, '<br>')
                                             ELSE
                                               clone.split
                                           END
@@ -2263,7 +2262,7 @@ AS
                                          WHEN direct_deposit_memo_amount <> 0 THEN
                                            #tworking.direct_deposit_split
                                          ELSE
-                                           concat('Net Check: ', #tworking.check_amount)
+                                           CONCAT('Net Check: ', #tworking.check_amount)
                                        END);
         END;
 
@@ -2508,7 +2507,7 @@ AS
       INNER JOIN #tworking ON #tworking.pay_sheet_id = ps.pay_sheet_id
                               AND #tworking.void_status = 0
       LEFT JOIN  (SELECT          tch.pay_sheet_id,
-                                  isnull(tcha.is_void_check, 0) AS is_void_check,
+                                  ISNULL(tcha.is_void_check, 0) AS is_void_check,
                                   tax.tax_type_id,
                                   SUM(tax.amount) AS tax_amount
                   FROM            #tmp_working_pay_sheets
@@ -2521,7 +2520,7 @@ AS
                   WHERE           tax.is_employee_tax = 1
                   GROUP           BY
                    tch.pay_sheet_id,
-                   isnull(tcha.is_void_check, 0),
+                   ISNULL(tcha.is_void_check, 0),
                    tax.tax_type_id) tax ON tax.pay_sheet_id = ps.pay_sheet_id
                                            AND tax.tax_type_id = tax_ytd.tax_type_id
                                            AND tax.is_void_check = #tworking.void_status;
@@ -2548,7 +2547,7 @@ AS
       INNER JOIN #tworking ON ps.pay_sheet_id IN (#tworking.pay_sheet_id, #tworking.pay_sheet_reprint_id)
                               AND #tworking.void_status = 0
       LEFT JOIN  (SELECT          tch.pay_sheet_id,
-                                  isnull(tcha.is_void_check, 0) AS is_void_check,
+                                  ISNULL(tcha.is_void_check, 0) AS is_void_check,
                                   tc_ded.deduction_type_id,
                                   SUM(tc_ded.amount) AS deduction_amount
                   FROM            CapsPay.Tc_Timecard_Header tch
@@ -2560,7 +2559,7 @@ AS
                                                                                 AND tcha.is_deleted = 0
                   GROUP           BY
                    tch.pay_sheet_id,
-                   isnull(tcha.is_void_check, 0),
+                   ISNULL(tcha.is_void_check, 0),
                    tc_ded.deduction_type_id) ded ON ded.pay_sheet_id = ps.pay_sheet_id
                                                     AND ded.deduction_type_id = ded_ytd.deduction_type_id
                                                     AND ded.is_void_check = #tworking.void_status;
@@ -2574,7 +2573,7 @@ AS
                    ytd_deduction_amount)
       SELECT     ps.pay_sheet_id,
                  #tworking.ps_payment_id,
-                 concat(garn_type.garnishment_type, ' - ', COALESCE(CASE
+                 CONCAT(garn_type.garnishment_type, ' - ', COALESCE(CASE
                                                                       WHEN eor_garn.case_identifier = '' THEN
                                                                         NULL
                                                                       ELSE
@@ -2602,7 +2601,7 @@ AS
       LEFT JOIN  CapsPay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = garn_type.garnishment_type_id
                                                           AND garn_type.is_deleted = 0
       LEFT JOIN  (SELECT     ded.pay_sheet_id,
-                             iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) AS is_void_check,
+                             IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) AS is_void_check,
                              ded.eor_employee_garnishment_id,
                              SUM(ded.amount) AS garnishment_amount
                   FROM       CapsPay.Ps_Deduction ded
@@ -2611,7 +2610,7 @@ AS
                              AND CAST(ded.eor_employee_garnishment_id AS BIT) <> 0
                   GROUP      BY
                    ded.pay_sheet_id,
-                   iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0),
+                   IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0),
                    ded.eor_employee_garnishment_id) ded ON ded.pay_sheet_id = ps.pay_sheet_id
                                                            AND ded.eor_employee_garnishment_id = ded_ytd.eor_employee_garnishment_id
                                                            AND ded.is_void_check = #tworking.void_status;
@@ -2625,7 +2624,7 @@ AS
                    ytd_deduction_amount)
       SELECT     ps.pay_sheet_id,
                  #tworking.ps_payment_id,
-                 concat('Trust Fund', ' - ', CASE
+                 CONCAT('Trust Fund', ' - ', CASE
                                                WHEN COALESCE(vendor2.vendor_name, vendor.vendor_name) = '' THEN
                                                  NULL
                                                ELSE
@@ -2645,7 +2644,7 @@ AS
       LEFT JOIN  CapsPay.Pr_Vendor vendor2 ON eor_mtf.pr_vendor2_id = vendor2.pr_vendor_id
                                               AND vendor2.is_deleted = 0
       LEFT JOIN  (SELECT     ded.pay_sheet_id,
-                             iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) AS is_void_check,
+                             IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) AS is_void_check,
                              ded.eor_employee_minor_trust_fund_id,
                              SUM(ded.amount) AS trust_fund_amount
                   FROM       CapsPay.Ps_Deduction ded
@@ -2654,22 +2653,22 @@ AS
                              AND CAST(ded.eor_employee_minor_trust_fund_id AS BIT) <> 0
                   GROUP      BY
                    ded.pay_sheet_id,
-                   iif(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0),
+                   IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0),
                    ded.eor_employee_minor_trust_fund_id) ded ON ded.pay_sheet_id = ps.pay_sheet_id
                                                                 AND ded.eor_employee_minor_trust_fund_id = ded_ytd.eor_employee_minor_trust_fund_id
                                                                 AND ded.is_void_check = #tworking.void_status;
 
       -- Modified to display all the deductions on the check.	
-      IF (isnull(@P_Display_Deductions, 1) = 1)
+      IF (ISNULL(@P_Display_Deductions, 1) = 1)
         UPDATE #tworking
         SET    deduction_rows = (SELECT COUNT(*)
                                  FROM   #tmp_deduction_working
                                  WHERE  pay_sheet_id = #tworking.pay_sheet_id
                                         AND current_deductions != 0.00
                                         AND ps_payment_id = #tworking.ps_payment_id
-                                        AND ((isnull(@P_Display_Deductions, 1) = 1)
-                                              OR (isnull(@P_Display_Deductions, 1) = 0
-                                                  AND isnull(current_deduction_amount, 0) <> 0))
+                                        AND ((ISNULL(@P_Display_Deductions, 1) = 1)
+                                              OR (ISNULL(@P_Display_Deductions, 1) = 0
+                                                  AND ISNULL(current_deduction_amount, 0) <> 0))
                                         AND (separate_expense_check_flag IS NULL
                                               OR separate_expense_check_flag = 0) -- Don't print any deductions if it is a seperate expense check
                                 );
@@ -2680,9 +2679,9 @@ AS
                                  WHERE  pay_sheet_id = #tworking.pay_sheet_id
                                         AND current_deductions != 0.00
                                         AND ps_payment_id = #tworking.ps_payment_id
-                                        AND ((isnull(@P_Display_Deductions, 1) = 1)
-                                              OR (isnull(@P_Display_Deductions, 1) = 0
-                                                  AND isnull(current_deduction_amount, 0) <> 0))
+                                        AND ((ISNULL(@P_Display_Deductions, 1) = 1)
+                                              OR (ISNULL(@P_Display_Deductions, 1) = 0
+                                                  AND ISNULL(current_deduction_amount, 0) <> 0))
                                         AND (separate_expense_check_flag IS NULL
                                               OR separate_expense_check_flag = 0) -- Don't print any deductions if it is a seperate expense check
                                 );
@@ -2706,18 +2705,18 @@ AS
                    is_features)
       SELECT          tcg.pay_sheet_id,
                       #tworking.ps_payment_id,
-                      isnull(tcha.is_void_check, 0) AS void_status,
+                      ISNULL(tcha.is_void_check, 0) AS void_status,
                       tcg.work_start_date,
                       tcg.work_end_date,
                       union_id AS union_number,
                       tcg.work_state,
-                      concat(RTRIM(tcg.occ_desc), ' - ', pt.description) AS earnings_description,
+                      CONCAT(RTRIM(tcg.occ_desc), ' - ', pt.description) AS earnings_description,
                       tcg.pay_units AS units,
                       tcg.pension_hours AS pen_units,
                       tcg.pay_rate AS rate,
                       tcg.pay_amount AS earnings_amount,
-                      isnull(pt.is_vacation, 0) AS is_vacation,
-                      isnull(pt.is_holiday, 0) AS is_holiday,
+                      ISNULL(pt.is_vacation, 0) AS is_vacation,
+                      ISNULL(pt.is_holiday, 0) AS is_holiday,
                       #tworking.is_features
       FROM            #tmp_gross_lines tcg
       INNER JOIN      CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
@@ -2725,7 +2724,7 @@ AS
       LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                     AND tcha.is_deleted = 0
       INNER JOIN      #tworking ON #tworking.pay_sheet_id = tcg.pay_sheet_id
-                                   AND #tworking.void_status = isnull(tcha.is_void_check, 0)
+                                   AND #tworking.void_status = ISNULL(tcha.is_void_check, 0)
       INNER JOIN      CapsPay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
                                                 AND pt.is_deleted = 0
       WHERE           (#tworking.separate_expense_check_flag IS NULL
@@ -2801,7 +2800,7 @@ AS
         DROP TABLE #paysheetlistforearningrows;
 
       SELECT DISTINCT
-             row_number()
+             ROW_NUMBER()
                OVER (
                  ORDER BY pay_sheet_id, separate_expense_check_flag, void_status, check_page ) AS rownum,
              *
@@ -2846,7 +2845,6 @@ AS
            work_state3          VARCHAR(50),
            city3                VARCHAR(100),
            hours3               DECIMAL(8, 2),
-           accrued_hours1       DECIMAL(8, 2),
            paysheetid           INT
         );
 
@@ -2875,7 +2873,12 @@ AS
            work_state1              VARCHAR(50),
            city1                    VARCHAR(100),
            hours1                   DECIMAL(8, 2),
-           accrued_hours1           DECIMAL(8, 2),
+           work_state2              VARCHAR(50),
+           city2                    VARCHAR(100),
+           hours2                   DECIMAL(8, 2),
+           work_state3              VARCHAR(50),
+           city3                    VARCHAR(100),
+           hours3                   DECIMAL(8, 2),
            paysheetid               INT
         );
 
@@ -2922,7 +2925,12 @@ AS
                                      work_state1,
                                      city1,
                                      hours1,
-                                     accrued_hours1)
+                                     work_state2,
+                                     city2,
+                                     hours2,
+                                     work_state3,
+                                     city3,
+                                     hours3)
                         EXEC CapsPay.rp_print_pr_checks_earnings_bmp
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -2952,7 +2960,12 @@ AS
                                      work_state1,
                                      city1,
                                      hours1,
-                                     accrued_hours1)
+                                     work_state2,
+                                     city2,
+                                     hours2,
+                                     work_state3,
+                                     city3,
+                                     hours3)
                         EXEC CapsPay.rp_print_pr_checks_features_earnings
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -2967,7 +2980,7 @@ AS
 
                   SET @elist = @elist + 1;
               END;
-        END;
+        END
       ELSE
         BEGIN
             WHILE (@elist <= (SELECT COUNT(*)
@@ -3004,14 +3017,19 @@ AS
                                      work_state1,
                                      city1,
                                      hours1,
-                                     accrued_hours1)
+                                     work_state2,
+                                     city2,
+                                     hours2,
+                                     work_state3,
+                                     city3,
+                                     hours3)
                         EXEC CapsPay.rp_print_pr_checks_earnings
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
                           @P_Void_Status = 0,-- int
                           @P_Return_Rows = 10000,-- bigint
                           @P_Check_Page = 1; -- bigint
-                    END;
+                    END
 
                   UPDATE #nonbmpearnings
                   SET    paysheetid = @earn_pay_sheet_id
@@ -3019,10 +3037,10 @@ AS
 
                   SET @elist = @elist + 1;
 
-                  PRINT @elist;
+                  PRINT @elist
 
-                  PRINT @earn_pay_sheet_id;
-              END;
+                  PRINT @earn_pay_sheet_id
+              END
         END;
 
       UPDATE Tp
@@ -3050,8 +3068,7 @@ AS
       SET @elist = 1;
 
       WHILE (@elist <= (SELECT COUNT(*)
-                        FROM   #paysheetlistforearningrows
-                        WHERE  void_status = 0))
+                        FROM   #paysheetlistforearningrows where void_status = 0))
         BEGIN
             SELECT @earn_pay_sheet_id = pay_sheet_id,
                    @earn_is_sep_exp_check = separate_expense_check_flag,
@@ -3102,8 +3119,8 @@ AS
       SELECT     tcf.tc_fringe_id,
                  ps.pay_sheet_id,
                  #tworking.ps_payment_id,
-                 isnull(tcha.is_void_check, 0) AS void_status,
-                 isnull(frt.is_holiday, 0) AS is_holiday,
+                 ISNULL(tcha.is_void_check, 0) AS void_status,
+                 ISNULL(frt.is_holiday, 0) AS is_holiday,
                  (CASE
                     WHEN frt.is_holiday = 1 THEN
                       tcf.fringe_amount
@@ -3126,7 +3143,7 @@ AS
       INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                 AND ig.is_deleted = 0
       INNER JOIN #tworking ON #tworking.pay_sheet_id = ps.pay_sheet_id
-                              AND #tworking.void_status = isnull(tcha.is_void_check, 0)
+                              AND #tworking.void_status = ISNULL(tcha.is_void_check, 0)
       INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
                                                AND frl.is_deleted = 0
       INNER JOIN CapsPay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
@@ -3138,7 +3155,7 @@ AS
       INNER JOIN CapsPay.Hg_Union_Contract uncont ON uncont.union_contract_id = sched.union_contract_id
                                                      AND uncont.is_deleted = 0
       INNER JOIN CapsPay.Hg_Contract conr ON conr.contract_id = uncont.contract_id
-                                             AND conr.is_deleted = 0;
+                                             AND conr.is_deleted = 0
 
       UPDATE #tworking
       SET    note_vacation_paid = 'Pay'
@@ -3190,22 +3207,22 @@ AS
                                  GROUP  BY
                                   pay_sheet_id,
                                   ps_payment_id,
-                                  fringe_sub_type) c
+                                  fringe_sub_type)c
                          GROUP  BY
                           c.pay_sheet_id,
                           c.ps_payment_id) e ON #tworking.pay_sheet_id = e.pay_sheet_id
-                                                AND #tworking.ps_payment_id = e.ps_payment_id;
+                                                AND #tworking.ps_payment_id = e.ps_payment_id
 
       IF @P_Show_Dd_Details = 0
         UPDATE #tworking
-        SET    check_stub_notes = concat(check_stub_notes, 'Vacation: ', note_vacation_paid, ', Holiday: ', note_holiday_paid);
+        SET    check_stub_notes = CONCAT(check_stub_notes, 'Vacation: ', note_vacation_paid, ', Holiday: ', note_holiday_paid);
       ELSE
         UPDATE #tworking
-        SET    check_stub_notes = concat(check_stub_notes, CASE
+        SET    check_stub_notes = CONCAT(check_stub_notes, CASE
                                                              WHEN note_vacation_paid = 'None' THEN
                                                                ''
                                                              ELSE
-                                                               concat('Vacation: ', note_vacation_paid)
+                                                               CONCAT('Vacation: ', note_vacation_paid)
                                                            END, CASE
                                                                   WHEN note_vacation_paid != 'None'
                                                                        AND note_holiday_paid != 'None' THEN
@@ -3214,7 +3231,7 @@ AS
                                                                     ''
                                                                 END, CASE
                                                                        WHEN note_holiday_paid != 'None' THEN
-                                                                         concat('Holiday: ', note_holiday_paid)
+                                                                         CONCAT('Holiday: ', note_holiday_paid)
                                                                        ELSE
                                                                          ''
                                                                      END)
@@ -3232,54 +3249,54 @@ AS
                                     WHEN (CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(
                                           ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2)))
                                   THEN
-                                      iif((CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(ROUND((isnull(contributions_rows, 0) / CAST(
+                                      IIF((CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(ROUND((ISNULL(contributions_rows, 0) / CAST(
                                                                                                                                              @V_Contribution_Rows_Per_Page AS DECIMAL)), 2)), (
                                       CEILING(
                                       ROUND((
-                                        earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((isnull(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
+                                        earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((ISNULL(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)
                                                                                                                          ),
                                                                                                                    2))
                                       )
                                     ELSE
-                                      iif((CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(ROUND((isnull(contributions_rows, 0) / CAST(
+                                      IIF((CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(ROUND((ISNULL(contributions_rows, 0) / CAST(
                                                                                                                                                @V_Contribution_Rows_Per_Page AS DECIMAL)), 2)), (
                                       CEILING(
-                                             ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((isnull(contributions_rows, 0) / CAST(
+                                             ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((ISNULL(contributions_rows, 0) / CAST(
                                                                                                                                         @V_Contribution_Rows_Per_Page AS DECIMAL
                                                                                                                                                                         )), 2)))
                                   END)
-      WHERE  isnull(split_payments_flag, 0) = 0;
+      WHERE  ISNULL(split_payments_flag, 0) = 0;
 
       UPDATE T
       SET    t.check_page = tp.check_page,
              t.check_pages_total = tp.check_pages_total
       FROM   #tworking t
              JOIN (SELECT idtable,
-                          row_number()
+                          ROW_NUMBER()
                             OVER (
                               PARTITION BY idclient, eor_employee_id, pay_sheet_id
                               ORDER BY ps_payment_id ) AS check_page,
                           (CASE
                              WHEN (CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2)))
                            THEN
-                               iif((CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(
-                                   ROUND((isnull(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2))
+                               IIF((CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(
+                                   ROUND((ISNULL(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2))
                                , (
                                CEILING(
                                ROUND((
-                                 earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((isnull(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2)))
+                                 earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((ISNULL(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2)))
                              ELSE
-                               iif((CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(
-                                   ROUND((isnull(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2)), (
+                               IIF((CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(
+                                   ROUND((ISNULL(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2)), (
                                CEILING(
-                                      ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((isnull(contributions_rows, 0) / CAST(
+                                      ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((ISNULL(contributions_rows, 0) / CAST(
                                                                                                                                  @V_Contribution_Rows_Per_Page AS DECIMAL
                                                                                                                                                                  )), 2))
                                )
                            END) AS check_pages_total
                    FROM   #tworking
-                   WHERE  isnull(split_payments_flag, 0) = 1) AS tp ON tp.idtable = t.idtable
-      WHERE  isnull(split_payments_flag, 0) = 1
+                   WHERE  ISNULL(split_payments_flag, 0) = 1) AS tp ON tp.idtable = t.idtable
+      WHERE  ISNULL(split_payments_flag, 0) = 1
              AND @P_Is_Bmp = 0
              AND @P_Is_Features_Checks = 0;
 
@@ -3288,31 +3305,31 @@ AS
              t.check_pages_total = tp.check_pages_total
       FROM   #tworking t
              JOIN (SELECT idtable,
-                          dense_rank()
+                          DENSE_RANK()
                             OVER (
                               PARTITION BY idclient, eor_employee_id, pay_sheet_id
-                              ORDER BY iif(payment_type = 'D', 1, 2) ) AS check_page,
+                              ORDER BY IIF(payment_type='D', 1, 2) ) AS check_page,
                           (CASE
                              WHEN (CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2)) > CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2)))
                            THEN
-                               iif((CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(
-                                   ROUND((isnull(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2))
+                               IIF((CEILING(ROUND((earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(
+                                   ROUND((ISNULL(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2))
                                , (
                                CEILING(
                                ROUND((
-                                 earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((isnull(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2)))
+                                 earnings_rows / CAST(@V_Earnings_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((ISNULL(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2)))
                              ELSE
-                               iif((CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(
-                                   ROUND((isnull(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2)), (
+                               IIF((CEILING(ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))) > CEILING(
+                                   ROUND((ISNULL(contributions_rows, 0) / CAST(@V_Contribution_Rows_Per_Page AS DECIMAL)), 2)), (
                                CEILING(
-                                      ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((isnull(contributions_rows, 0) / CAST(
+                                      ROUND((deduction_rows / CAST(@V_Deduction_Rows_Per_Page AS DECIMAL)), 2))), CEILING(ROUND((ISNULL(contributions_rows, 0) / CAST(
                                                                                                                                  @V_Contribution_Rows_Per_Page AS DECIMAL
                                                                                                                                                                  )), 2))
                                )
                            END) AS check_pages_total
                    FROM   #tworking
-                   WHERE  isnull(split_payments_flag, 0) = 1) AS tp ON tp.idtable = t.idtable
-      WHERE  isnull(split_payments_flag, 0) = 1
+                   WHERE  ISNULL(split_payments_flag, 0) = 1) AS tp ON tp.idtable = t.idtable
+      WHERE  ISNULL(split_payments_flag, 0) = 1
              AND (@P_Is_Bmp = 1
                    OR @P_Is_Features_Checks = 1);
 
@@ -3324,13 +3341,13 @@ AS
         DROP TABLE #empiteration;
 
       SELECT *,
-             row_number()
+             ROW_NUMBER()
                OVER (
                  ORDER BY eor_employee_id ) AS rownum
       INTO   #empiteration
       FROM   (SELECT DISTINCT
                      eor_employee_id,
-                     pay_sheet_id
+					 pay_sheet_id
               FROM   #tworking) AS a;
 
       DECLARE @fr INT = 1;
@@ -3339,32 +3356,29 @@ AS
                      FROM   #empiteration))
         BEGIN
             -- Generate extra check pages
-            SET @V_Max_Counter = iif(@P_Is_Bmp = 0
+            SET @V_Max_Counter = IIF(@P_Is_Bmp = 0
                                      AND @P_Is_Features_Checks = 0, (SELECT MAX(check_pages_total)
                                                                      FROM   #tworking t
-                                                                     JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
-                                                                                                AND ei.pay_sheet_id = t.pay_sheet_id
-                                                                     WHERE  isnull(split_payments_flag, 0) = 0
-                                                                            AND ei.rownum = @fr), (SELECT MAX(check_pages_total) - iif(MAX(t.split_payments_flag) = 1, COUNT(t.check_page), 0)
+                                                                     JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
+                                                                     WHERE  ISNULL(split_payments_flag, 0) = 0
+                                                                            AND ei.rownum = @fr), (SELECT MAX(check_pages_total) - IIF(MAX(t.split_payments_flag) = 1, COUNT(t.check_page), 0)
                                                                                                    FROM   #tworking t
-                                                                                                   JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
-                                                                                                                              AND ei.pay_sheet_id = t.pay_sheet_id
+                                                                                                   JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                                                                                                               AND ei.rownum = @fr
                                                                                                    GROUP  BY
                                                                                                     t.pay_sheet_id));
 
-            IF (@V_Max_Counter IS NULL)
+            IF(@V_Max_Counter IS NULL)
               BEGIN
-                  SET @V_Max_Counter = (SELECT MAX(check_pages_total) - iif(MAX(t.split_payments_flag) = 1, COUNT(t.check_page), 0)
-                                        FROM   #tworking t
-                                        JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
-                                                                   AND ei.pay_sheet_id = t.pay_sheet_id
-                                                                   AND ei.rownum = @fr
-                                        GROUP  BY
-                                         t.pay_sheet_id);
-              END;
+                  SET @V_Max_Counter=(SELECT MAX(check_pages_total) - IIF(MAX(t.split_payments_flag) = 1, COUNT(t.check_page), 0)
+                                      FROM   #tworking t
+                                      JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
+                                                                 AND ei.rownum = @fr
+                                      GROUP  BY
+                                       t.pay_sheet_id)
+              END
 
-            SET @V_Max_Counter = iif(@V_Max_Counter < 0, 0, @V_Max_Counter);
+            SET @V_Max_Counter=IIF(@V_Max_Counter < 0, 0, @V_Max_Counter)
             SET @V_Counter = 2;
 
             IF (@P_Is_Bmp = 0
@@ -3624,22 +3638,22 @@ AS
                                controlling_employer_address
                         FROM   #tworkingclone t
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
-                                                   AND er.pay_sheet_id = t.pay_sheet_id
+						 AND er.pay_sheet_id=t.pay_sheet_id
                         WHERE  check_pages_total >= @V_Counter
                                AND er.rownum = @fr
-                               AND isnull(split_payments_flag, 0) != 1;
+                               AND ISNULL(split_payments_flag, 0) != 1;
 
                         SET @V_Counter = @V_Counter + 1;
                     END;
-              END;
+              END
+	
             ELSE IF ((SELECT COUNT(*)
                  FROM   #tworking t
                  JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
-                                            AND ei.pay_sheet_id = t.pay_sheet_id
+				  AND ei.pay_sheet_id=t.pay_sheet_id
                  WHERE  ei.rownum = @fr) < (SELECT MAX(check_pages_total)
                                             FROM   #tworking t
-                                            JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
-                                                                       AND ei.pay_sheet_id = t.pay_sheet_id
+                                            JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                             WHERE  ei.rownum = @fr))
                AND (@V_Counter <= @V_Max_Counter)
               BEGIN
@@ -3895,16 +3909,13 @@ AS
                                productioncompany,
                                controlling_employer_address
                         FROM   #tworkingclone t
-                        JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
-                                                   AND er.pay_sheet_id = t.pay_sheet_id
+                        JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                         WHERE  check_pages_total >= @V_Counter
                                AND er.rownum = @fr
-                        ORDER  BY
-                          t.payment_type
-						OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
+                     ORDER  BY t.payment_type OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY ;
                         SET @V_Counter = @V_Counter + 1;
-                    END;
-              END;
+                    END
+              END
             ELSE IF (@V_Counter > @V_Max_Counter)
               BEGIN
                   INSERT INTO #tworking
@@ -4157,13 +4168,12 @@ AS
                          productioncompany,
                          controlling_employer_address
                   FROM   #tworkingclone t
-                  JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
-                                             AND er.pay_sheet_id = t.pay_sheet_id
+                  JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                   WHERE  check_pages_total >= @V_Counter
                          AND er.rownum = @fr
                   ORDER  BY
                     t.payment_type
-                  OFFSET 0 ROWS FETCH NEXT IIF(@V_Counter > @V_Max_Counter, @V_Max_Counter, 100)ROWS ONLY;
+			   OFFSET 0 ROWS FETCH NEXT IIF(@V_Counter>@V_Max_Counter,@V_Max_Counter,100) ROWS ONLY;
               END;
 
             SET @fr = @fr + 1;
@@ -4171,14 +4181,14 @@ AS
 
       -- Build MICR Line
       UPDATE #tworking
-      SET    micr_line = concat(RIGHT(REPLICATE(' ', 18)
-                                      + LEFT(concat('C', isnull(check_number, ''), 'C'), 18), 18), ' ', RIGHT(REPLICATE(' ', 11)
-                                                                                                              + LEFT(concat('A', isnull(bank_route, ''), 'A'), 11), 11),
-                                            RIGHT(REPLICATE(' ', 15)
-                                                  + LEFT(concat(isnull(bank_account, ''), 'C'), 15), 15));
+      SET    micr_line = CONCAT(RIGHT(REPLICATE(' ', 18)
+                                      + LEFT(CONCAT( 'C', ISNULL( check_number, '' ), 'C' ), 18), 18), ' ', RIGHT(REPLICATE(' ', 11)
+                                                                                                                  + LEFT(CONCAT( 'A', ISNULL( bank_route, '' ), 'A' ), 11), 11), RIGHT(
+                                            REPLICATE(' ', 15)
+                                            + LEFT(CONCAT( ISNULL( bank_account, '' ), 'C' ), 15), 15));
 
       IF OBJECT_ID('tempdb..#tworkingorig') IS NOT NULL
-        DROP TABLE #tworkingorig;
+        DROP TABLE #tworkingorig
 
       SELECT pay_sheet_id,
              payment_type,
@@ -4191,7 +4201,7 @@ AS
              check_amount_words,
              micr_line
       INTO   #tworkingorig
-      FROM   #tworking;
+      FROM   #tworking
 
       --  PRINT VOID/TEST CONDITIONS
       UPDATE #tworking
@@ -4200,11 +4210,11 @@ AS
              print_check_amount = '**************************',
              check_amount_words = '**********************************************************************',
              micr_line = ''
-      WHERE  isnull(payment_type, '') <> 'C'
-              OR isnull(void_status, 0) <> 0
+      WHERE  ISNULL(payment_type, '') <> 'C'
+              OR ISNULL(void_status, 0) <> 0
               OR check_page <> 1
               OR check_amount = 0
-              OR isnull(@P_Print_Check, 0) = 0;
+              OR ISNULL(@P_Print_Check, 0) = 0;
 
       -- To assign the watermark for TESTING period
       UPDATE #tworking
@@ -4214,23 +4224,23 @@ AS
                                      ELSE
                                        'VOID/TEST'
                                    END
-      WHERE  isnull(@P_Print_Check, 0) = 0
-             AND isnull(void_watermark_text, '') <> 'VOID';
+      WHERE  ISNULL(@P_Print_Check, 0) = 0
+             AND ISNULL(void_watermark_text, '') <> 'VOID';
 
       IF OBJECT_ID('tempdb..#validatevoidstatus') IS NOT NULL
-        DROP TABLE #validatevoidstatus;
+        DROP TABLE #validatevoidstatus
 
       SELECT pay_sheet_id,
              check_page,
-             row_number()
-               OVER (
+             ROW_NUMBER()
+               OVER(
                  PARTITION BY pay_sheet_id
-                 ORDER BY check_page ) AS pagnumbypaymenttype
+                 ORDER BY check_page) AS pagnumbypaymenttype
       INTO   #validatevoidstatus
       FROM   #tworking
       WHERE  payment_type = 'C'
              AND void_watermark_text LIKE 'VOID%'
-             AND void_status = 0;
+             AND void_status = 0
 
       -- update tCurFedTaxable
       UPDATE #tworking
@@ -4242,7 +4252,7 @@ AS
                                               END)
       FROM   #tworking
              LEFT JOIN #tmp_cur_fed_taxable ON #tworking.pay_sheet_id = #tmp_Cur_Fed_Taxable.pay_sheet_id
-                                               AND isnull(#tmp_Cur_Fed_Taxable.is_void_check, 0) = #tworking.void_status;
+                                               AND ISNULL(#tmp_Cur_Fed_Taxable.is_void_check, 0) = #tworking.void_status;
 
       -- Mark DONT PRINT checks
       SELECT *
@@ -4253,79 +4263,80 @@ AS
       SET    dont_print = 1
       WHERE  void_status = 1
       OR (
-      -- We don't want to print Direct Deposit Checks if it is not the only check in the pay sheet
-      payment_type = 'D'
-      AND EXISTS (SELECT 1
-             FROM   #tworkingclone4
-             WHERE  #tworkingclone4.payment_type <> 'D'
-                    AND #tworkingclone4.pay_sheet_id = #tworking.pay_sheet_id
-                    AND #tworkingclone4.ps_payment_id <> #tworking.ps_payment_id
-                    AND #tworkingclone4.void_status <> '1'));*/
+       -- We don't want to print Direct Deposit Checks if it is not the only check in the pay sheet
+       payment_type = 'D'
+       AND EXISTS (SELECT 1
+                   FROM   #tworkingclone4
+                   WHERE  #tworkingclone4.payment_type <> 'D'
+                          AND #tworkingclone4.pay_sheet_id = #tworking.pay_sheet_id
+                          AND #tworkingclone4.ps_payment_id <> #tworking.ps_payment_id
+                          AND #tworkingclone4.void_status <> '1'));*/
       IF @P_Show_Dd_Details = 1
         BEGIN
             UPDATE #tworking
-            SET    dont_print = iif(void_status = 1, 1, iif((earnings_rows <= @V_Earnings_Rows_Per_Page
-                                                             AND deduction_rows <= @V_Deduction_Rows_Per_Page), 1, NULL))
+                   SET    dont_print = iif (void_status = 1, 1,IIF((earnings_rows <= @V_Earnings_Rows_Per_Page
+                                   AND deduction_rows <= @V_Deduction_Rows_Per_Page), 1, NULL))
             WHERE  (void_status = 1
-                     OR (payment_type = 'D'
-                         AND payment_number != (SELECT TOP 1 MIN(tc.payment_number)
-                                                FROM   #tworkingclone4 tc
-                                                WHERE  pay_sheet_id = tc.pay_sheet_id
-                                                       AND tc.void_status <> '1'
-                                                       AND tc.payment_type = 'D'
-                                                --AND tc.split_payments_flag!=1
-                                                GROUP  BY
-                                                 tc.pay_sheet_id)));
+                    OR (payment_type = 'D'
+                       AND payment_number != (SELECT TOP 1 MIN(tc.payment_number)
+                                              FROM   #tworkingclone4 tc
+                                              WHERE  pay_sheet_id = tc.pay_sheet_id
+                                                     AND tc.void_status <> '1'
+                                                     AND tc.payment_type = 'D'
+                                              --AND tc.split_payments_flag!=1
+                                              GROUP  BY
+                                               tc.pay_sheet_id)));
 
-            /********************************************this code is specific to bmp multiple dd and checks scenario******************************************************************************************/
-            IF OBJECT_ID('tempdb..#tmp_bmp_multi_dd_check_min_paynum') IS NOT NULL
-              DROP TABLE #tmp_bmp_multi_dd_check_min_paynum;
+		/********************************************this code is specific to bmp multiple dd and checks scenario******************************************************************************************/
+                           IF OBJECT_ID('tempdb..#tmp_bmp_multi_dd_check_min_paynum') IS NOT NULL
+                                  DROP TABLE #tmp_bmp_multi_dd_check_min_paynum;
 
-            IF OBJECT_ID('tempdb..#tmp_bmp_multi_dd') IS NOT NULL
-              DROP TABLE #tmp_bmp_multi_dd;
+                           IF OBJECT_ID('tempdb..#tmp_bmp_multi_dd') IS NOT NULL
+                                  DROP TABLE #tmp_bmp_multi_dd;
 
-            SELECT pay_sheet_id
-            INTO   #tmp_bmp_multi_dd
-            FROM   #tworking
-            WHERE  (@P_Is_Bmp = 1
-                     OR @P_Is_Features_Checks = 1)
-                   AND isnull(dont_print, 0) = 0
-                   AND isnull(split_payments_flag, 0) = 1
-            GROUP  BY
-              pay_sheet_id
-            HAVING
-              COUNT(*) > MAX(check_pages_total);
+                           SELECT   pay_sheet_id
+                           INTO     #tmp_bmp_multi_dd
+                           FROM     #tworking
+                           WHERE    (@P_Is_Bmp = 1
+                                         OR @P_Is_Features_Checks = 1)
+                                         AND ISNULL(dont_print, 0) = 0
+                                         AND ISNULL(split_payments_flag, 0) = 1
+                           GROUP BY pay_sheet_id
+                           HAVING   COUNT(*) > MAX(check_pages_total);
 
-            SELECT ot.pay_sheet_id,
-                   MIN(t.payment_number) AS payment_number
-            INTO   #tmp_bmp_multi_dd_check_min_paynum
-            FROM   #tworking t
-            JOIN   #tmp_bmp_multi_dd ot ON ot.pay_sheet_id = t.pay_sheet_id
-            WHERE  t.payment_type = 'D'
-            GROUP  BY
-              ot.pay_sheet_id;
 
-            UPDATE T
-            SET    t.dont_print = 1
-            FROM   #tworking t
-                   JOIN #tmp_bmp_multi_dd_check_min_paynum minpaynum ON minpaynum.pay_sheet_id = t.pay_sheet_id
-                                                                        AND minpaynum.payment_number != t.payment_number
-            WHERE  isnull(dont_print, 0) = 0
-                   AND T.payment_type = 'D'
-                   AND EXISTS (SELECT 1
-                               FROM   #tworking di
-                               WHERE  isnull(di.split_payments_flag, 0) = 1
-                                      AND isnull(dont_print, 0) = 0
-                                      AND di.payment_type = 'D'
-                                      AND T.pay_sheet_id = di.pay_sheet_id);
-        --AND EXISTS (   SELECT 1
-        --                           FROM   #tworking di
-        --                           WHERE  ISNULL(di.split_payments_flag, 0) = 1
-        --                                      AND ISNULL(dont_print, 0) = 0
-        --                                      AND di.payment_type = 'C'
-        --                                      AND t.pay_sheet_id = di.pay_sheet_id
-        --                    );
-        /**************************************************************************************************************************************************************************************************/
+                           SELECT   ot.pay_sheet_id ,
+                                         MIN(t.payment_number) AS payment_number
+                           INTO     #tmp_bmp_multi_dd_check_min_paynum
+                           FROM     #tworking t
+                                         JOIN #tmp_bmp_multi_dd ot ON ot.pay_sheet_id = t.pay_sheet_id
+                           WHERE    t.payment_type = 'D'
+                           GROUP BY ot.pay_sheet_id;
+
+
+                           UPDATE t
+                           SET    t.dont_print = 1
+                           FROM   #tworking t
+                                     JOIN #tmp_bmp_multi_dd_check_min_paynum minpaynum ON minpaynum.pay_sheet_id = t.pay_sheet_id
+                                                                                                                                  AND minpaynum.payment_number != t.payment_number
+                           WHERE  ISNULL(dont_print, 0) = 0
+                                     AND t.payment_type = 'D'
+                                     AND EXISTS (   SELECT 1
+                                                                FROM   #tworking di
+                                                                WHERE  ISNULL(di.split_payments_flag, 0) = 1
+                                                                           AND ISNULL(dont_print, 0) = 0
+                                                                           AND di.payment_type = 'D'
+                                                                           AND t.pay_sheet_id = di.pay_sheet_id
+                                                         )
+                                     --AND EXISTS (   SELECT 1
+                                     --                           FROM   #tworking di
+                                     --                           WHERE  ISNULL(di.split_payments_flag, 0) = 1
+                                     --                                      AND ISNULL(dont_print, 0) = 0
+                                     --                                      AND di.payment_type = 'C'
+                                     --                                      AND t.pay_sheet_id = di.pay_sheet_id
+                                     --                    );
+/**************************************************************************************************************************************************************************************************/
+
         END;
       ELSE
         BEGIN
@@ -4367,12 +4378,12 @@ AS
                                                                                     AND payment.bank_name = empPayment.bank_name
                                                                                     AND payment.bank_acct = empPayment.bank_acct
                                                                                     AND empPayment.is_deleted = 0
-                           WHERE      isnull(dont_print, 0) = 0
+                           WHERE      ISNULL(dont_print, 0) = 0
                                       AND #tworking.payment_type = 'D'
                            GROUP      BY
                             idtable
                            HAVING
-                            MIN(iif(empPayment.is_paperless_check_stub = 1, 1, 0)) <> 0) t1 ON #tworking.idtable = t1.idtable;
+                            MIN(IIF(empPayment.is_paperless_check_stub = 1, 1, 0)) <> 0) t1 ON #tworking.idtable = t1.idtable;
       ELSE
         UPDATE #tworking
         SET    is_paperless = 1,
@@ -4386,12 +4397,12 @@ AS
                                                                                     AND payment.bank_name = empPayment.bank_name
                                                                                     AND payment.bank_acct = empPayment.bank_acct
                                                                                     AND empPayment.is_deleted = 0
-                           WHERE      isnull(dont_print, 0) = 0
+                           WHERE      ISNULL(dont_print, 0) = 0
                                       AND #tworking.payment_type = 'D'
                            GROUP      BY
                             idtable
                            HAVING
-                            MIN(iif(empPayment.is_paperless_check_stub = 1, 1, 0)) <> 0) t1 ON #tworking.idtable = t1.idtable;
+                            MIN(IIF(empPayment.is_paperless_check_stub = 1, 1, 0)) <> 0) t1 ON #tworking.idtable = t1.idtable;
 
       SELECT DISTINCT
              a.check_number,
@@ -4400,15 +4411,14 @@ AS
       FROM   (SELECT check_number,
                      COUNT(check_number) AS rc
               FROM   #tworking
-              WHERE  isnull(dont_print, 0) = 0
+			  where isnull(dont_print, 0) = 0
               GROUP  BY
                check_number) AS a
       JOIN   #tworking t ON t.check_number = a.check_number
-      WHERE  t.split_payments_flag = 1
-             AND isnull(dont_print, 0) = 0;
+      WHERE  t.split_payments_flag = 1 and isnull(dont_print, 0) = 0;
 
       SELECT *,
-             row_number()
+             ROW_NUMBER()
                OVER (
                  ORDER BY check_number ) AS rownum
       INTO   #tmpagecheck1
@@ -4676,11 +4686,11 @@ AS
                          is_features,
                          is_corp,
                          employee_mail_address1,
-                         isnull(employee_mail_address2, ''),
+                         ISNULL(employee_mail_address2, ''),
                          employee_mail_city,
                          employee_mail_state,
                          employee_mail_zip,
-                         isnull(is_paperless, 0),
+                         ISNULL(is_paperless, 0),
                          billing_client_name,
                          work_site_employer_address,
                          productioncompany,
@@ -4691,9 +4701,8 @@ AS
                   WHERE  check_page = (SELECT MAX(check_page)
                                        FROM   #tworking i
                                        WHERE  i.check_number = #tworking.check_number)
-                  ORDER  BY
-                    #tworking.payment_type
-                  OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;
+
+				  ORDER  BY #tworking.payment_type OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
                   SET @I = @I - 1;
               END;
 
@@ -4704,12 +4713,12 @@ AS
       SET    check_page = a.row_num
       FROM   #tworking t
              JOIN (SELECT idtable,
-                          row_number()
+                          ROW_NUMBER()
                             OVER (
                               PARTITION BY pay_sheet_id, eor_employee_id
-                              ORDER BY iif(@P_Is_Bmp = 1 OR @P_Is_Features_Checks = 1, iif(payment_type = 'D', 1, 2), CONVERT(VARCHAR, payment_number)), idtable ) row_num
+                              ORDER BY IIF( @P_Is_Bmp = 1 OR @P_Is_Features_Checks = 1, IIF( payment_type = 'D', 1, 2), CONVERT( VARCHAR, payment_number )),idtable ) row_num
                    FROM   #tworking
-                   WHERE  isnull(dont_print, 0) = 0) a ON a.idtable = t.idtable;
+                   WHERE  ISNULL(dont_print, 0) = 0) a ON a.idtable = t.idtable;
 
       UPDATE Tmp
       SET    check_pages_total = maxpage.check_page
@@ -4717,7 +4726,7 @@ AS
              JOIN (SELECT t.pay_sheet_id,
                           MAX(t.check_page) AS check_page
                    FROM   #tworking t
-                   WHERE  isnull(t.dont_print, 0) = 0
+                   WHERE  ISNULL(t.dont_print, 0) = 0
                    GROUP  BY
                     t.pay_sheet_id) AS maxpage ON maxpage.pay_sheet_id = tmp.pay_sheet_id
       WHERE  Tmp.check_pages_total < maxpage.check_page;
@@ -4729,14 +4738,14 @@ AS
                           MAX(check_page) AS cp,
                           MAX(check_pages_total) AS cpt
                    FROM   #tworking
-                   WHERE  isnull(dont_print, 0) = 0
+                   WHERE  ISNULL(dont_print, 0) = 0
                    GROUP  BY
                     pay_sheet_id) AS a ON a.pay_sheet_id = t.pay_sheet_id
       WHERE  a.cp < a.cpt
              AND (@P_Is_Bmp = 1
                    OR @P_Is_Features_Checks = 1);
 
-      UPDATE T
+	  UPDATE T
       SET    void_watermark_text = ot.void_watermark_text,
              print_check_date = ot.print_check_date,
              print_check_amount = ot.print_check_amount,
@@ -4749,10 +4758,10 @@ AS
                                       AND ot.void_status = t.void_status
              JOIN #validatevoidstatus vs ON vs.pay_sheet_id = t.pay_sheet_id
                                             AND vs.check_page = t.check_page
-      WHERE  isnull(vs.pagnumbypaymenttype, 0) = 1
-             AND isnull(T.check_page, 0) <> 1
+      WHERE  ISNULL(vs.pagnumbypaymenttype, 0) = 1
+             AND ISNULL(T.check_page, 0) <> 1
              AND T.split_payments_flag = 1
-             AND isnull(@P_Print_Check, 0) = 1;
+             AND ISNULL(@P_Print_Check, 0) = 1
 
       UPDATE #tworking
       SET    is_lastpage = 1
@@ -4761,27 +4770,28 @@ AS
                           pay_sheet_id,
                           MAX(ps_payment_id) AS ps_payment_id
                    FROM   #tworking
-                   WHERE  isnull(#tworking.dont_print, 0) = 0
+                   WHERE  ISNULL(#tworking.dont_print, 0) = 0
                    GROUP  BY
                     pay_sheet_id) s ON s.pay_sheet_id = #tworking.pay_sheet_id
                                        AND s.check_page = #tworking.check_page
                                        AND s.ps_payment_id = #tworking.ps_payment_id;
+		UPDATE Wt
+		SET    wt.is_lastpage = 1
+		FROM   #tworking wt
+			   JOIN (SELECT ot.pay_sheet_id,
+							MAX(ot.check_page) AS check_page
+					 FROM   #tworking ot
+					 JOIN   (SELECT pay_sheet_id
+							 FROM   #tworking t
+							 GROUP  BY
+							  pay_sheet_id
+							 HAVING
+							  SUM(iif(is_lastpage = 1, 1, 0)) = 0) AS a ON ot.pay_sheet_id = a.pay_sheet_id
+					 GROUP  BY
+					  ot.pay_sheet_id) AS b ON wt.pay_sheet_id = b.pay_sheet_id
+											   AND wt.check_page = b.check_page 
 
-      UPDATE Wt
-      SET    wt.is_lastpage = 1
-      FROM   #tworking wt
-             JOIN (SELECT ot.pay_sheet_id,
-                          MAX(ot.check_page) AS check_page
-                   FROM   #tworking ot
-                   JOIN   (SELECT pay_sheet_id
-                           FROM   #tworking t
-                           GROUP  BY
-                            pay_sheet_id
-                           HAVING
-                            SUM(iif(is_lastpage = 1, 1, 0)) = 0) AS a ON ot.pay_sheet_id = a.pay_sheet_id
-                   GROUP  BY
-                    ot.pay_sheet_id) AS b ON wt.pay_sheet_id = b.pay_sheet_id
-                                             AND wt.check_page = b.check_page;
+
 
       -- Return final recordset
       SELECT invoice_group_id AS idinvoice_group,
@@ -4823,7 +4833,7 @@ AS
                 WHEN employee_address2 LIKE 'C/O%' THEN
                   employee_address1
                 ELSE
-                  isnull(employee_address2, '')
+                  ISNULL(employee_address2, '')
               END) AS employee_address2,
              employee_city,
              employee_state,
@@ -4855,7 +4865,7 @@ AS
              check_amount,
              check_amount_words,
              direct_deposit_amount,
-             REPLACE(REPLACE(iif(RIGHT(check_stub_notes, 4) = '<br>', SUBSTRING(check_stub_notes, 1, LEN(check_stub_notes) - 4), check_stub_notes), '&lt;', '<'), '&gt;', '>') AS check_stub_notes,
+             REPLACE(REPLACE(IIF(RIGHT(check_stub_notes, 4) = '<br>', SUBSTRING(check_stub_notes, 1, LEN(check_stub_notes) - 4), check_stub_notes), '&lt;', '<'), '&gt;', '>') AS check_stub_notes,
              print_check_date,
              print_check_amount,
              current_federal_taxable_wages,
@@ -4909,32 +4919,32 @@ AS
              --is_hide_rate,
              is_corp,
              employee_mail_address1,
-             isnull(employee_mail_address2, '') AS employee_mail_address2,
+             ISNULL(employee_mail_address2, '') AS employee_mail_address2,
              employee_mail_city,
              employee_mail_state,
              employee_mail_zip,
-             isnull(is_paperless, 0) AS is_paperless,
+             ISNULL(is_paperless, 0) AS is_paperless,
              billing_client_name,
              work_site_employer_address,
              productioncompany,
              controlling_employer_address,
              is_lastpage
       FROM   #tworking
-      WHERE  isnull(dont_print, 0) = 0
+      WHERE  ISNULL(dont_print, 0) = 0
       ORDER  BY
         CASE
           WHEN @P_Order_By = 'Check' THEN
             check_number
           WHEN @P_Order_By = 'LastFirst' THEN
-            concat(employee_last_name, employee_first_name)
+            CONCAT(employee_last_name, employee_first_name)
           WHEN @P_Order_By = 'BatchLastFirst' THEN
-            concat(batch_number, employee_last_name, employee_first_name)
+            CONCAT(batch_number, employee_last_name, employee_first_name)
           WHEN @P_Order_By = 'ProjectLastFirst' THEN
-            concat(job_name, employee_last_name, employee_first_name)
+            CONCAT(job_name, employee_last_name, employee_first_name)
           WHEN @P_Order_By = 'ClientLastFirst' THEN
-            concat(customer_name, employee_last_name, employee_first_name)
+            CONCAT(customer_name, employee_last_name, employee_first_name)
           WHEN @P_Order_By = 'DDCheckLast' THEN
-            concat(CASE
+            CONCAT(CASE
                      WHEN payment_type = 'D' THEN
                        'a'
                      ELSE
@@ -5051,4 +5061,5 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
         DROP TABLE #tmp_gross_ytd_lines_ps;
   ----------------------------------------------------------------------------------------------------
-  END; 
+  END;
+
