@@ -17,8 +17,6 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
 AS
     BEGIN
         DECLARE @Field_Delimiter VARCHAR(2);
-
-        --IF UPPER(@P_Rpt_Fmt) = 'XLS'
         SET @Field_Delimiter = ',';
 
         --PRINT @Field_Delimiter
