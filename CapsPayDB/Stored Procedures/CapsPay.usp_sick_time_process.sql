@@ -284,6 +284,76 @@ BEGIN
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
       WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
 END
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+IF OBJECT_ID('tempdb..#tmp_emp_greater_1_pay2') IS NOT NULL
+DROP TABLE #tmp_emp_greater_1_pay2
+
+SELECT Eor_Employee_Id ,
+         Work_Start_Date,Timecard_Gross_Id
+INTO #tmp_emp_greater_1_pay2
+FROM #tmp
+WHERE G_Hours>1
+AND (   IsExempt = 1
+             OR Eor_Id = 3
+         )
+
+UPDATE t SET t.IsCalculated=0
+FROM #tmp t
+JOIN #tmp_emp_greater_1_pay2 gp ON gp.Timecard_Gross_Id = t.Timecard_Gross_Id
+
+
+
+UPDATE #tmp
+SET    Sick_Time_Hours = G_Hours ,
+       IsCalculated = 1
+WHERE  IsExempt = 0
+       AND Eor_Id != 3
+	   AND IsCalculated=0;
+
+UPDATE #tmp
+SET    Sick_Time_Hours = G_Hours ,
+       IsCalculated = 1
+FROM   #tmp
+       JOIN #tmp_emp_greater_1_pay2 ON #tmp_emp_greater_1_pay2.Timecard_Gross_Id = #tmp.Timecard_Gross_Id
+WHERE  (   IsExempt = 1
+           OR Eor_Id = 3
+       )
+       AND IsCalculated = 0;
+
+UPDATE #tmp
+SET    Sick_Time_Hours = G_Hours * 8
+                         * IIF(Work_Start_Date != Work_End_Date ,
+                               DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1,
+                               1) ,
+       IsCalculated = 1
+FROM   #tmp
+WHERE  (   IsExempt = 1
+           OR Eor_Id = 3
+       )
+       AND IsCalculated = 0
+       AND G_Hours <= 1;
+
+UPDATE neg
+SET    neg.Sick_Time_Hours = -1 * tcgo.Sick_Time_Hours
+FROM   #tmp neg
+		JOIN CapsPay.Tc_Timecard_Header tcho ON neg.Timecard_Header_Adjusted_From_Id = tcho.Timecard_Header_Id
+		JOIN CapsPay.Tc_Timecard_Gross tcgo ON tcgo.Timecard_Header_Id = tcho.Timecard_Header_Id
+												AND tcgo.Is_Deleted = 0
+												AND tcgo.Work_Start_Date = neg.Work_Start_Date
+												AND tcgo.Work_End_Date = neg.Work_End_Date
+												AND -1 * tcgo.G_Hours = neg.G_Hours
+												AND tcgo.Pay_Type_Id = neg.Pay_Type_Id
+WHERE  neg.Is_Negative_Adjustment = 1
+		AND -1 * tcgo.Sick_Time_Hours != neg.Sick_Time_Hours;
+
+UPDATE tcg
+SET    tcg.Sick_Time_Hours = #tmp.Sick_Time_Hours
+FROM   CapsPay.Tc_Timecard_Gross tcg
+       JOIN #tmp ON #tmp.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+WHERE  tcg.Sick_Time_Hours != #tmp.Sick_Time_Hours;
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+END
 -----------------------------------------------------------------------------------------------------
 
           SELECT sph.client_id,
