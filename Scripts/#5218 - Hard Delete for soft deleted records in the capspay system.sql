@@ -105,7 +105,7 @@ DECLARE @sql NVARCHAR(4000);
 WHILE ( @i <= @c )
     BEGIN
 
-        WHILE @r > 0 AND @Max_Delete_Rows_Counter<=100000
+        WHILE @r > 0 AND @Max_Delete_Rows_Counter<=10000000
             BEGIN
 
                 BEGIN TRANSACTION;
