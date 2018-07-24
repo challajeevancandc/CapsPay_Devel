@@ -5,6 +5,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -122,7 +123,37 @@ public class SubmitReportController extends ErrorHandlingController {
 		});
 		return this.submitReportService.buildReport(parameterMap);
 	}
-	
+	@RequestMapping(value = "/submitReportController/timeSheetReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, String> timeSheetReport(String batchId, String updateUser, Integer eorId, Integer projectId) throws Exception {
+
+		logger.info("SubmitReportController -> timeSheetReport");
+		//String reportName = submitReportService.getBatchEntryAuditReportName(projectId);
+		Map<String, String> parameters = new LinkedHashMap<String, String>();
+
+		parameters.put("p_Client_Id", null);
+		parameters.put("p_Project_Id", null);
+		parameters.put("p_Invoice_Group_Id_From", null);
+		parameters.put("p_Invoice_Group_Id_To", null);
+		parameters.put("p_Invoice_Number_From", null);
+		parameters.put("p_Invoice_Number_To", null);
+		parameters.put("pBatch_from", batchId);
+		parameters.put("pBatch_to", batchId);
+		parameters.put("p_Invoice_Date_From", null);
+		parameters.put("p_Invoice_Date_To", null);
+		parameters.put("p_Ssn_From", null);
+		parameters.put("p_Ssn_To", null);
+		parameters.put("reportId", "1043");
+		parameters.put("pRptFmt", "CSV");
+		parameters.put("peor", eorId.toString());
+		parameters.put("pUserId", updateUser);
+		parameters.put("isCrystal", "0");
+		parameters.put("pdfOnly", "0");
+		parameters.put("userViewable", "1");
+		parameters.put("reportName", "Timesheet Report");
+		
+		return this.submitReportService.buildReport(parameters);
+	}
 	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displaySubmitReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
