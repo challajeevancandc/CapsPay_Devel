@@ -1,6 +1,6 @@
 CREATE PROCEDURE [CapsPay].[rp_time_sheet]
-    @P_Client_Id VARCHAR(MAX) ,
-    @P_Project_Id VARCHAR(MAX),
+     @P_Client_Id VARCHAR(MAX) ,
+    @P_Project_Id VARCHAR(MAX) = '76542' ,
     @P_Invoice_Group_Id_From BIGINT ,
     @P_Invoice_Group_Id_To BIGINT ,
     @P_Invoice_Number_From INT ,
@@ -11,13 +11,15 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
     @P_Invoice_Date_To DATE ,
     @P_Ssn_From VARCHAR(10) ,
     @P_Ssn_To VARCHAR(10) ,
-	@P_User_Id BIGINT,
-	@P_Eor BIGINT ,
-    @P_Rpt_Fmt VARCHAR(50) 
-AS
+    @P_Rpt_Fmt VARCHAR(50) ,
+    @P_Eor BIGINT ,
+    @P_User_Id BIGINT
+	as
     BEGIN
         DECLARE @Field_Delimiter VARCHAR(2);
+		 DECLARE @DataSql NVARCHAR(Max);
         SET @Field_Delimiter = ',';
+		
 
         --PRINT @Field_Delimiter
         IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
@@ -28,6 +30,31 @@ AS
 
         IF OBJECT_ID('tempdb..#tmpExport') IS NOT NULL
             DROP TABLE #tmpExport;
+
+			  -- --------------------------------------
+	  -- Find Clients and projects
+	  -- --------------------------------------
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+
+	  SET @DataSql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @DataSql
+
+	  CREATE TABLE #tmp_project_id
+	    (
+	       project_id INT
+	    )
+
+	  SET @DataSql='INSERT INTO #tmp_project_id Select '
+	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @DataSql
 
         SELECT   CONCAT(emas.last_name, ', ', emas.first_name)
                  + @Field_Delimiter AS 'Name' ,
@@ -68,6 +95,9 @@ AS
                  INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
                                                               AND bat.is_deleted = 0
                                                               AND hed.is_deleted = 0
+				 INNER JOIN capspay.ps_pay_sheet ps on ps.pay_sheet_id=hed.pay_sheet_id and ps.is_deleted=0
+				 INNER JOIN CapsPay.Pr_Invoice_Group invg on invg.invoice_group_id=ps.invoice_group_id and invg.is_deleted=0
+				 INNER JOIN capspay.pr_invoice inv on inv.invoice_group_id=invg.invoice_group_id and inv.is_deleted=0
                  INNER JOIN capspay.Tc_Timecard_Day tcd ON hed.timecard_header_id = tcd.timecard_header_id
                                                            AND tcd.is_deleted = 0
                  INNER JOIN capspay.Eo_Eor_Employee emp ON hed.eor_employee_id = emp.eor_employee_id
@@ -85,11 +115,30 @@ AS
                  LEFT JOIN capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id
                  LEFT JOIN capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
         WHERE    
-		 (@P_Project_Id IS NULL
-                               OR proj.project_id = @P_Project_Id)
+		    ( @P_Client_Id IS NULL
+                              OR (cli.Client_Id IN (SELECT *
+                                                       FROM   #tmp_client_id)) )
+                       AND ( @P_Project_Id IS NULL
+                              OR (@P_Project_Id IS NULL
+                                  OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id))) )
 		        AND (@P_Batch_Id_From IS NULL
                                OR (bat.batch_id >= @P_Batch_Id_From
                                    AND bat.batch_id <= @P_Batch_Id_To))
+
+								AND (@P_Invoice_Group_Id_From IS NULL
+                               OR (invg.invoice_group_id >= @P_Invoice_Group_Id_From
+                                   AND invg.invoice_group_id <= @P_Invoice_Group_Id_To))
+				AND (@P_Invoice_Number_From IS NULL
+                               OR (inv.invoice_num >= @P_Invoice_Number_From
+                                   AND inv.invoice_num  <= @P_Invoice_Number_To))
+				
+				AND (@P_Invoice_Date_From IS NULL
+                               OR (invg.pay_date >= @P_Invoice_Date_From
+                                   AND invg.pay_date <= @P_Invoice_Date_To))
+				AND (@P_Ssn_From IS NULL
+                               OR (ps.SSN >= @P_Ssn_From
+                                   AND ps.SSN <= @P_Ssn_To))
                  AND occ.description IS NOT NULL
         ORDER BY Name ,
                  tcd.g_date;
@@ -148,14 +197,15 @@ AS
                                      @cols
                                  ) AS data;
 
-
-        SET @sql = 'INSERT INTO #tmpExport(rowe,output_record)
+--set @cols=Replace(@cols,',',','','',')
+    SET @sql = 'INSERT INTO #tmpExport(rowe,output_record)
     SELECT 2,concat(Replace(NAME,'','','''') ,'','', proj_name, '','','
                    + @cols
                    + ','','') AS data    FROM   ##tmp_time_sheet_report';
-
+				   print @sql
 
         EXEC sp_executesql @sql;
+
 
         SELECT   output_record
         FROM     #tmpExport

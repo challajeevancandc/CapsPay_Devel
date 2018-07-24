@@ -1330,7 +1330,101 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
 		return;
 	},
+	onTimeSheetReportBtnClick : function(btn) {
+		var me = this;
+		if (me.checkBatchSelectedOrNot()) {
+			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+			var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+			var paramsObject = {
+				batchId : batchId,
+				updateUser : Helper.getLoginUserId(),
+				eorId : Helper.getEorId(),
+				projectId : projectId
+			};
+			// check TCs have Employee Id as null or Zero
+			Ext.Ajax.request({
+				url : 'timecardController/checkTimecardsHasNullEmployeeId',
+				timeout : 360000,
+				method : 'GET',
+				params : paramsObject,
+				success : function(response) {
+					try {
+						var result = Ext.decode(response.responseText);
+						if (result > 0) {
+							Helper.showMessage("", "There are cards with null Eor Employee. Please Match and try again.", btn, Ext.MessageBox.ERROR);
+						} else {
+							Ext.Ajax.setTimeout(360000);
+							Ext.Ajax.request({
+								url : 'submitReportController/timeSheetReport',
+								timeout : 360000,
+								method : 'POST',
+								params : paramsObject,
+								success : function(response) {
+									try {
+										var result = Ext.decode(response.responseText);
+										if (result.reportAuditId) {
+											var param = {
+												auditReportId : result.reportAuditId,
+												userId : Helper.getLoginUserId()
+											};
+											me.sendAjaxRequestforDisplayTimeSheetReport('submitReportController/displaySubmitReport', param);
+											Ext.MessageBox.hide();
+										}
+									} catch (ex) {
+										// Hide the progress bar upon success of operation
+										Ext.MessageBox.hide();
+										if (ex.Message) {
+											Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+										}
+									}
+								},
+								failure : function(response) {
+									if (response.responseText) {
+										Ext.Msg.alert('Error', response.responseText);
+									} else {
+									}
+								}
+							});
+						}
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
 
+		}
+	},
+	sendAjaxRequestforDisplayTimeSheetReport : function(serviceUrl, paramsObject) {
+		var me = this;
+		window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
+		return;
+		var win = Ext.create('Ext.window.Window', {
+			title : 'Reports',
+			items : [{
+				xtype : 'panel',
+				layout : 'fit',
+				id : 'reportPanel',
+				height : '100%',
+				width : '100%',
+				html : '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'
+			}]
+		});
+		win.show();
+		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
+		return;
+	},
+	
 	onLookupEmployeeEnterClick : function(button, e, options) {
 		if (e.getKey() == e.ENTER) {
 			this.onLookupEmployeeBtnClick(button, e, options);

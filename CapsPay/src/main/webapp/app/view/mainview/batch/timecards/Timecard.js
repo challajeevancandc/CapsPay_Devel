@@ -568,6 +568,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				text : 'Batch Entry Audit',
 				handler : 'onBatchEntryAuditBtnClick',
 				reference : 'batchEntryAuditBtn'
+			}, {
+				text : 'Timesheet Report',
+				handler : 'onTimeSheetReportBtnClick',
+				reference : 'onTimeSheetReportBtn'
 			}]
 		}],
 
