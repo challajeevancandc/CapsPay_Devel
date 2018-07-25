@@ -283,7 +283,7 @@ BEGIN
       FROM   CapsPay.Tc_Timecard_Gross tcg
              JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
       WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
-END
+
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 IF OBJECT_ID('tempdb..#tmp_emp_greater_1_pay2') IS NOT NULL
 DROP TABLE #tmp_emp_greater_1_pay2
