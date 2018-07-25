@@ -39,7 +39,7 @@ VALUES  ( 'TJ_TIME_SHEET' , -- Report_Code - varchar(50)
           0 , -- Is_Crystal - bit
           '' , -- File_Name - varchar(100)
           0 , -- Output_File_Name_Style - smallint
-          NULL , -- Is_Database_Connection - bit
+          0 , -- Is_Database_Connection - bit
           'CSV' , -- Report_Formats - varchar(45)
           'rp_time_sheet'  -- Sproc - varchar(45)
         )
@@ -160,3 +160,5 @@ VALUES  ( 'TJ_TIME_SHEET' , -- Report_Code - varchar(50)
 	          GETDATE() , -- Updated_On - datetime
 	          6736  -- Updated_By - int
 	        )
+
+
