@@ -219,6 +219,7 @@
 		           <if test="eorEmployeeId != null">
 		           		AND emp.Eor_employee_id != #{eorEmployeeId}
 		           </if>
+		           AND emp_m.ssn != #{SSN}
 		           AND emp.is_deleted = 0
 		           AND emp.[status] = 'A';
     </select>

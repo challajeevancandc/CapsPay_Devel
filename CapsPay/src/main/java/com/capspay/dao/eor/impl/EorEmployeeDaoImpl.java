@@ -149,13 +149,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
     
     @Override
-    public Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId) {
+    public Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SSN) {
 		logger.info("EorEmployeeDaoImpl -> selectAlternateIDExists");
 		int ssnExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("alternateEmployeeID", alternateEmployeeID);
 		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("SSN", SSN);
 		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectAlternateIDExists", params);
 		return ssnExists;
     }
