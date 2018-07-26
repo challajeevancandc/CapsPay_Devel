@@ -111,7 +111,7 @@ AS
                       isnull(Ofc.office_abrev, '') AS Officeabbreviation,
                       isnull(Pb.check_pay_period_override, '') AS Checkpayperiodoverride,
                       Usr.[user_id] AS Userid,
-					  cusr.[user_id] AS createdUser,
+					  cusr.[user_id] AS createdBy,
                       Pb.updated_on AS Updatedatetime,
                       Pb.is_etc_batch AS Isetcbatch,
                       Pb.is_reviewed AS Isreviewed,
