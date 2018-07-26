@@ -128,9 +128,11 @@ public class SubmitReportController extends ErrorHandlingController {
 	public Map<String, String> timeSheetReport(String batchId, String updateUser, Integer eorId, Integer projectId) throws Exception {
 
 		logger.info("SubmitReportController -> timeSheetReport");
-		//String reportName = submitReportService.getBatchEntryAuditReportName(projectId);
+
+		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 
+		reportId = submitReportService.getReportId("TJ_TIME_SHEET");
 		parameters.put("p_Client_Id", null);
 		parameters.put("p_Project_Id", null);
 		parameters.put("p_Invoice_Group_Id_From", null);
@@ -143,7 +145,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("p_Invoice_Date_To", null);
 		parameters.put("p_Ssn_From", null);
 		parameters.put("p_Ssn_To", null);
-		parameters.put("reportId", "1043");
+		parameters.put("reportId", reportId.toString());
 		parameters.put("pRptFmt", "CSV");
 		parameters.put("peor", eorId.toString());
 		parameters.put("pUserId", updateUser);

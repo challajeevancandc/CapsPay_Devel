@@ -1,6 +1,6 @@
 CREATE PROCEDURE [CapsPay].[rp_time_sheet]
      @P_Client_Id VARCHAR(MAX) ,
-    @P_Project_Id VARCHAR(MAX) = '76542' ,
+    @P_Project_Id VARCHAR(MAX) ,
     @P_Invoice_Group_Id_From BIGINT ,
     @P_Invoice_Group_Id_To BIGINT ,
     @P_Invoice_Number_From INT ,
@@ -197,12 +197,11 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
                                      @cols
                                  ) AS data;
 
---set @cols=Replace(@cols,',',','','',')
+   SET @cols=REPLACE(@cols,',','+');
    SET @sql = 'INSERT INTO #tmpExport(rowe,output_record)
-    SELECT 2,concat(Replace(NAME,'','','''') ,'','', proj_name,'
+   SELECT 2,Replace(NAME,'','','''')+'',''+ proj_name+'
                    + REPLACE(REPLACE(@cols, '[', ' isnull(['), ']', '], '','')')
-                   + ','','') AS data    FROM   ##tmp_time_sheet_report';
-				   print @sql
+                   + ' AS data    FROM   ##tmp_time_sheet_report';
 
         EXEC sp_executesql @sql;
 

@@ -43,4 +43,6 @@ public interface SubmitReportService {
 	void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception;
 	
 	void updateBatchInvoiceOffice(Long invoiceGroupId) throws Exception;
+	
+	Integer getReportId (String reportCode);
 }

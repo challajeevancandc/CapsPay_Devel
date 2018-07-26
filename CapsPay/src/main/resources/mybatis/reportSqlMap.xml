@@ -107,14 +107,20 @@
 		        OFFSET 0 ROWS FETCH NEXT 800 ROWS ONLY;
     </select>
     
-    
-<!--     <select id="getCheckStubReportId" parameterType="java.lang.String" resultType="java.lang.Integer">		
+<!--     
+    <select id="getCheckStubReportId" parameterType="java.lang.String" resultType="java.lang.Integer">		
       SELECT    t1.Report_Id AS reportId
       FROM      CapsPay.rp_report t1
       WHERE     t1.Is_Deleted = 0
                 AND t1.Report_Code = #{reportCode}
     </select>    --> 
     
+       <select id="getReportId" parameterType="java.lang.String" resultType="java.lang.Integer">		
+      SELECT    t1.Report_Id AS reportId
+      FROM      CapsPay.rp_report t1
+      WHERE     t1.Is_Deleted = 0
+                AND t1.Report_Code = #{reportCode}
+    </select>    
      <select id="getSqlData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
 	  SELECT DISTINCT
 	            ${sourceReportValue} as sourceReportValue,
