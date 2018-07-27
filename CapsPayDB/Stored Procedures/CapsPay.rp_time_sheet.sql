@@ -192,7 +192,7 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
                            CONCAT(
                                      'Name' ,
                                      @Field_Delimiter ,
-                                     'Proj_Name#' ,
+                                     'Title' ,
                                      @Field_Delimiter ,
                                      @cols
                                  ) AS data;
