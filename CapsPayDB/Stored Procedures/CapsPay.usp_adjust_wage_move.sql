@@ -1,6 +1,9 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_adjust_wage_move] @P_Pay_Sheet_Id           INT,
@@ -8,10 +11,10 @@ CREATE PROCEDURE [CapsPay].[usp_adjust_wage_move] @P_Pay_Sheet_Id           INT,
                                                   @P_User_Id                INT,
                                                   @P_Adjustment_Type        VARCHAR(15),
                                                   @P_Target_Eor_Employee_Id INT,
-                                                  @P_Message                VARCHAR(255) Output
+                                                  @P_Message                VARCHAR(255) OUTPUT
 AS
   BEGIN
-      SET Nocount ON;
+      SET NOCOUNT ON;
 
       DECLARE @V_Error INT
       DECLARE @V_Error_Msg NVARCHAR(4000)
@@ -19,7 +22,7 @@ AS
       DECLARE @V_Client_Id INT
       DECLARE @V_Project_Id INT
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Adjustment_Type != 'WAGE_MOVE'
             BEGIN
                 SET @P_Message = 'Wrong adjustment-type - nothing done!'
@@ -110,7 +113,7 @@ AS
                        emp_m.ssn AS Am_Employee_Num,
                        emp_m.email,
                        suta_state,
-                       iif(emp.employee_type_id = 2, 1, 0) AS Is_Corp_Ind,
+                       IIF(emp.employee_type_id = 2, 1, 0) AS Is_Corp_Ind,
                        0 AS Is_Deleted,
                        0 AS Update_Count,
                        GETDATE() AS updated_on,
@@ -144,7 +147,8 @@ AS
                              update_count,
                              updated_on,
                              updated_by,
-                             department_id)
+                             department_id,
+                             source)
                 SELECT          @V_Project_Id AS Project_Id,
                                 cl_emp.employee_id,
                                 sel.contract_id,
@@ -164,7 +168,8 @@ AS
                                 0 AS update_count,
                                 GETDATE() AS update_datetime,
                                 @P_User_Id AS update_user,
-                                sel.department_id
+                                sel.department_id,
+                                @P_Adjustment_Type
                 FROM            Capspay.Eo_Eor_Employee emp
                 INNER JOIN      Capspay.Em_Employee cl_emp ON cl_emp.eor_employee_id = emp.eor_employee_id
                                                               AND cl_emp.client_id = @V_Client_Id
@@ -196,14 +201,18 @@ AS
             END
 
           UPDATE Capspay.Tc_Timecard_Header
-          SET    eor_employee_id = @P_Target_Eor_Employee_Id
+          SET    eor_employee_id = @P_Target_Eor_Employee_Id,
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN #tmp_move_timecards zz ON ivs.Timecard_header_id = zz.timecard_header_id
           WHERE  ivs.Is_deleted = 0
                  AND ivs.Eor_employee_id = @V_Eor_Employee_Id
 
           UPDATE Capspay.Tc_Timecard_Header
-          SET    project_employee_id = new_proj_emp.project_employee_id
+          SET    project_employee_id = new_proj_emp.project_employee_id,
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id
           FROM   Capspay.Tc_Timecard_Header tch
                  INNER JOIN #tmp_move_timecards zz ON ivs.Timecard_header_id = zz.timecard_header_id
                  INNER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
@@ -260,14 +269,14 @@ AS
                  INNER JOIN #tmp_move_timecards zz ON ps.idpay_sheet = zz.idpay_sheet
           WHERE  ps.is_deleted = 0
                  AND ps.eor_employee_id = @V_Eor_Employee_Id
-      END Try
+      END TRY
 
-      BEGIN Catch
-          SET @V_Error = error_number()
-          SET @V_Error_Msg = error_message()
+      BEGIN CATCH
+          SET @V_Error = ERROR_NUMBER()
+          SET @V_Error_Msg = ERROR_MESSAGE()
 
           RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
-      END Catch
+      END CATCH
   END
 
-GO
+GO 

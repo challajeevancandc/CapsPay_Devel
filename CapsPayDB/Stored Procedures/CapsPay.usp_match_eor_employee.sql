@@ -122,7 +122,9 @@ AS
           UPDATE CapsPay.Tc_Timecard_Header
           SET    project_employee_id = t2.project_employee_id,
                  occupation_id = t2.occupation_id,
-                 eor_employee_id = t2.eor_employee_id
+                 eor_employee_id = t2.eor_employee_id,
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id
           FROM   CapsPay.Tc_Timecard_Header tch
                  INNER JOIN #tmp_tch t2 ON t2.timecard_header_id = tch.timecard_header_id
                  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj ON tcadj.timecard_header_id = tch.timecard_header_id
@@ -138,7 +140,9 @@ AS
                  INNER JOIN #tmp_new_proj_employee_details t2 ON t2.schedule_occupation_id = t1.schedule_occupation_id;
 
           UPDATE CapsPay.Tc_Timecard_Day
-          SET    occupation_id = t2.occupation_id
+          SET    occupation_id = t2.occupation_id,
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id
           FROM   CapsPay.Tc_Timecard_Day tcd
                  INNER JOIN #tmp_tcd t2 ON t2.timecard_day_id = tcd.timecard_day_id;
 
@@ -153,7 +157,9 @@ AS
           UPDATE CapsPay.Tc_Timecard_Gross
           SET    project_employee_id = t2.project_employee_id,
                  occupation_id = t2.occupation_id,
-                 schedule_occupation_id = t2.schedule_occupation_id
+                 schedule_occupation_id = t2.schedule_occupation_id,
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id
           FROM   CapsPay.Tc_Timecard_Gross tcg
                  INNER JOIN #tmp_tcg t2 ON t2.timecard_gross_id = tcg.timecard_gross_id;
 
@@ -183,7 +189,9 @@ AS
                                       WHERE  project_employee_id = @P_New_Project_Employee_Id);
 
           UPDATE CapsPay.Tc_Timecard_Header
-          SET    eor_employee_id = @V_Eor_Employee_Id
+          SET    eor_employee_id = @V_Eor_Employee_Id,
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id
           --Project_Employee_Id = @P_New_Project_Employee_Id
           FROM   CapsPay.Tc_Timecard_Header tch
                  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcj ON tcj.timecard_header_id = tch.timecard_header_id
@@ -204,7 +212,10 @@ AS
                                                AND project_employee_id = @P_New_Project_Employee_Id);
 
           UPDATE CapsPay.Em_Project_Employee
-          SET    employee_id = @V_Cient_Employee_Id
+          SET    employee_id = @V_Cient_Employee_Id,
+                 update_count = update_count + 1,
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id
           FROM   CapsPay.Em_Project_Employee prj_emp
                  INNER JOIN #tmp_tch_old tto ON prj_emp.project_employee_id = tto.project_employee_id
           WHERE  prj_emp.is_deleted = 0;
@@ -232,7 +243,8 @@ AS
                 UPDATE CapsPay.Em_Project_Employee
                 SET    is_deleted = 1,
                        updated_by = @P_User_Id,
-                       updated_on = GETDATE()
+                       updated_on = GETDATE(),
+                       source = 'MATCH'
                 FROM   CapsPay.Em_Project_Employee epe
                        INNER JOIN CapsPay.Em_Employee emp ON emp.employee_id = epe.employee_id
                 --AND emp.Is_Deleted = 0
