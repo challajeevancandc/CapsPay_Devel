@@ -125,7 +125,8 @@ AS
                              update_count,
                              updated_on,
                              updated_by,
-                             department_id)
+                             department_id,
+                             source)
                 SELECT     DISTINCT
                            proj_emp.project_id,
                            @V_Client_Employee_Id AS Employee_id,
@@ -146,7 +147,8 @@ AS
                            0 AS Update_count,
                            GETDATE() AS Updated_on,
                            @P_User_Id AS Updated_by,
-                           proj_emp.department_id
+                           proj_emp.department_id,
+                           @P_Adj_Type
                 FROM       Capspay.Em_Project_Employee proj_emp
                 INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = proj_emp.project_employee_id
                                                             AND tcg.is_deleted = 0
@@ -363,7 +365,8 @@ AS
                              update_count,
                              updated_on,
                              updated_by,
-                             department_id)
+                             department_id,
+                             source)
                 SELECT     DISTINCT
                            proj_emp.project_id,
                            @V_Client_Employee_Id AS Employee_id,
@@ -384,7 +387,8 @@ AS
                            0 AS Update_count,
                            GETDATE() AS Updated_on,
                            @P_User_Id AS Updated_by,
-                           proj_emp.department_id
+                           proj_emp.department_id,
+                           @P_Adj_Type
                 FROM       Capspay.Em_Project_Employee proj_emp
                 INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.project_employee_id = proj_emp.project_employee_id
                                                             AND tcg.is_deleted = 0
@@ -794,7 +798,7 @@ AS
                        temp_id,
                        is_deleted,
                        update_count,
-					   created_on,
+                       created_on,
                        updated_on,
                        updated_by,
                        batch_id,
@@ -859,7 +863,7 @@ AS
                      Tch.timecard_header_id AS Temp_id,
                      0 AS Is_deleted,
                      0 AS Update_count,
-					 GETDATE() AS Created_on,
+                     GETDATE() AS Created_on,
                      GETDATE() AS Updated_on,
                      @P_User_Id AS Updated_by,
                      @P_Cred_Debt_Batch_Id,
@@ -1900,7 +1904,7 @@ AS
                        temp_id,
                        is_deleted,
                        update_count,
-					   created_on,
+                       created_on,
                        updated_on,
                        updated_by,
                        batch_id,
@@ -1965,7 +1969,7 @@ AS
                      Tch.timecard_header_id AS Temp_id,
                      0 AS Is_deleted,
                      0 AS Update_count,
-					 GETDATE() AS Created_on,
+                     GETDATE() AS Created_on,
                      GETDATE() AS Updated_on,
                      @P_User_Id AS Updated_by,
                      @P_Cred_Debt_Batch_Id,
