@@ -7,8 +7,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_copy_batch] @P_Old_Batch_Id BIGINT,
-                                            @P_New_Batch_Id BIGINT,
-                                            @P_User_Id      INT
+                                           @P_New_Batch_Id BIGINT,
+                                           @P_User_Id      INT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -56,7 +56,7 @@ AS
                      AND Pb_new.is_deleted = 0
           ORDER      BY
             Pb_old.project_id
-		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+	    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 
           IF @V_Batch_Status IS NULL
               OR @V_Batch_Status != 'Open'
@@ -287,7 +287,8 @@ AS
                        update_count,
                        updated_on,
                        updated_by,
-                       eor_employee_id)
+                       eor_employee_id,
+                       source)
           SELECT     Zz.client_id_new,
                      last_name,
                      first_name,
@@ -301,7 +302,8 @@ AS
                      0 AS Update_count,
                      GETDATE() AS Updated_on,
                      @P_User_Id AS Updated_by,
-                     Cl_emp.eor_employee_id
+                     Cl_emp.eor_employee_id,
+                     'COPY_BATCH'
           FROM       #tmp_copy_batch zz
           INNER JOIN Capspay.Em_Employee cl_emp ON Zz.employee_id = Cl_emp.employee_id
           WHERE      @V_Copy_To_Diff_Client = 1
@@ -517,6 +519,7 @@ AS
           WHERE           @V_Copy_To_Diff_Project = 1
                           AND Zz.project_employee_id_new IS NOT NULL
                           AND Occ_new.occupation_id IS NULL; -- check for existing occupations
+
           -- Now insert the new timecard-headers, marking idTemp as the original idtimecard_header
           INSERT INTO Capspay.Tc_Timecard_Header
                       (location_id,

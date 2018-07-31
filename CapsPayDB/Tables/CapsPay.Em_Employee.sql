@@ -14,9 +14,55 @@ CREATE TABLE [CapsPay].[Em_Employee]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Eor_Employee_Id] [int] NULL
+[Eor_Employee_Id] [int] ,
+[Source] [VARCHAR](50) NULL
 ) ON [PRIMARY]
 GO
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE TRIGGER [CapsPay].[utrig_Em_Employee]
+ON [CapsPay].[Em_Employee]
+AFTER UPDATE
+AS
+  BEGIN
+      INSERT INTO CapsPay.Em_Employee_History
+                  (employee_id,
+                   client_id,
+                   last_name,
+                   first_name,
+                   ssn,
+                   wcomp_type_code,
+                   am_employee_num,
+                   email,
+                   suta_state,
+                   is_corp_ind,
+                   is_deleted,
+                   update_count,
+                   updated_on,
+                   updated_by,
+                   eor_employee_id,
+                   source)
+      SELECT     dd.employee_id,
+                 dd.client_id,
+                 dd.last_name,
+                 dd.first_name,
+                 dd.ssn,
+                 dd.wcomp_type_code,
+                 dd.am_employee_num,
+                 dd.email,
+                 dd.suta_state,
+                 dd.is_corp_ind,
+                 dd.is_deleted,
+                 dd.update_count,
+                 dd.updated_on,
+                 dd.updated_by,
+                 dd.eor_employee_id,
+                 dd.source
+      FROM       Inserted id
+      INNER JOIN Deleted dd ON id.Employee_Id = dd.Employee_Id
+  END 
 ALTER TABLE [CapsPay].[Em_Employee] ADD CONSTRAINT [PK_Em_Employee] PRIMARY KEY CLUSTERED  ([Employee_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Eor_Employee_Id] ON [CapsPay].[Em_Employee] ([Client_Id], [Eor_Employee_Id]) INCLUDE ([Employee_Id]) ON [PRIMARY]

@@ -57,6 +57,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
@@ -445,7 +446,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee.setUpdateDatetime(new Date());
 				newClientEmployee.setUpdateUser(updateUser);
 				newClientEmployee.setClientEmployeeId(null);
-				
+				newClientEmployee.setSource(ApplicationConstants.MATCH);
 				newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
 				newClientEmployeeId = newClientEmployee.getClientEmployeeId();
 				// create only Project Employee and all occupations

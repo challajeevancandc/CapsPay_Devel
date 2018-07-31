@@ -16,6 +16,7 @@ import com.capspay.dto.combo.EorClientEmployeeDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "clientEmployeeService")
 @Transactional
@@ -98,7 +99,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 					// Also delete Project Employees
 					clientEmployeeDao.deleteProjectEmployeeByClientEmployee(clientEmployee.getClientEmployeeId(), clientEmployee.getUpdateUser());
 				}
-				
+				clientEmployee.setSource(ApplicationConstants.CLEMP);
 				clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
 			}

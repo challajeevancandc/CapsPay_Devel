@@ -1,0 +1,31 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_PADDING ON
+GO
+CREATE TABLE [CapsPay].[Em_Employee_History](
+	[Employee_History_Id] [INT] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[Employee_Id] [INT] NOT NULL,
+	[Client_Id] [INT] NULL,
+	[Last_Name] [VARCHAR](50) NULL,
+	[First_Name] [VARCHAR](50) NULL,
+	[Ssn] [VARCHAR](9) NULL,
+	[Wcomp_Type_Code] [VARCHAR](15) NULL,
+	[Am_Employee_Num] [VARCHAR](15) NULL,
+	[Email] [VARCHAR](100) NULL,
+	[Suta_State] [VARCHAR](2) NULL,
+	[Is_Corp_Ind] [BIT] NULL,
+	[Is_Deleted] [BIT] NULL,
+	[Update_Count] [INT] NULL,
+	[Updated_On] [DATETIME] NULL,
+	[Updated_By] [INT] NULL,
+	[Eor_Employee_Id] [INT] NULL,
+	[Source] [VARCHAR](50) NULL
+) ON [PRIMARY]
+
+GO
+SET ANSI_PADDING OFF
+GO
+
+

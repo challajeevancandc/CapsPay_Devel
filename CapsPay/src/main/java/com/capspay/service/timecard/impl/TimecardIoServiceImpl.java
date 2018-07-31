@@ -774,6 +774,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		if (clientEmployee.getEorEmployeeId() == null || clientEmployee.getEorEmployeeId() == 0) {
 			clientEmployee.setEorEmployeeId(null);
 		}
+		clientEmployee.setSource(ApplicationConstants.CREW);
 		clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
 		crewTimecardDto.setEmployeeId(clientEmployee.getClientEmployeeId());
 
