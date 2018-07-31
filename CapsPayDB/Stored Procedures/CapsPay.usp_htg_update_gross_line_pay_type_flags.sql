@@ -303,7 +303,9 @@ AS
                                                     1
                                                   ELSE
                                                     0
-                                                END
+                                                END,
+                 proj_emp.Updated_On = GETDATE(),
+                 proj_emp.Updated_By = tch.updated_by
           FROM   CapsPay.Em_Project_Employee proj_emp
                  JOIN CapsPay.Tc_Timecard_Gross tcg ON proj_emp.project_employee_id = tcg.project_employee_id
                                                        AND proj_emp.is_deleted = 0
