@@ -2329,8 +2329,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var hireDate = me.lookupReference('dtEorHireDate').getValue();
 		var rehireDate = me.lookupReference('dtRehireDate');
 		var clientHireDate = me.lookupReference('dfClientHireDate');
-		var clientTermDate1 = me.lookupReference('dfClientTermDate1');
-		var clientTermDate2 = me.lookupReference('dtClientTermDate2');
 
 		if (clientId != null && clientId != '') {
 			if (rehireDate.getValue() != null) {
@@ -2364,38 +2362,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					return false;
 				}
 			}
-			//////
-			if (clientTermDate2.getValue() != null) {
-				if (clientTermDate1.getValue() == null) {
-					Helper.showMessage('Employee Data Error', "Term date 2 is invalid without Term date 1.", null, Ext.MessageBox.INFO);
-					clientTermDate1.focus();
-					return false;
-				}
-			}
-
-			if (clientTermDate1.getValue() != null) {
-				if (((new Date(clientTermDate1.getValue()).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24) > 30)) {
-					Helper.showMessage('Employee Data Error', "Term date 1 Cannot be after 30 days from today", null, Ext.MessageBox.INFO);
-					clientTermDate1.focus();
-					return false;
-				}
-			}
-
-			if (clientTermDate1.getValue() != null && hireDate != null) {
-				if (clientTermDate1.getValue() < hireDate) {
-					Helper.showMessage('Employee Data Error', "Term Date 1 must be Same/After EOR Hire Date.", null, Ext.MessageBox.INFO);
-					clientTermDate1.focus();
-					return false;
-				}
-			}
-
-			if (clientTermDate1.getValue() != null && clientTermDate2.getValue() != null) {
-				if (((new Date(clientTermDate2.getValue()).getTime() - new Date(clientTermDate1.getValue()).getTime()) / (1000 * 60 * 60 * 24) < 30)) {
-					Helper.showMessage('Employee Data Error', "Term date 2 must be after 30 days of Term date 1.", null, Ext.MessageBox.INFO);
-					clientTermDate2.focus();
-					return false;
-				}
-			}			
 		} else {
 			return true;
 		}
