@@ -275,7 +275,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				clientEmployee.setUpdateDatetime(new Date());
 				clientEmployee.setAmEmployeeNumber(oneDaySagHeaderDto.getSsn());
 				clientEmployee.setIsCorpInd(0);
-				
+				clientEmployee.setSource(ApplicationConstants.ONEDAYSAG);
 				clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
 				oneDaySagHeaderDto.setEmployeeId(clientEmployee.getClientEmployeeId());
 			}

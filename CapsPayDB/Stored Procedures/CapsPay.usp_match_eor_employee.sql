@@ -255,7 +255,8 @@ AS
                 UPDATE CapsPay.Em_Employee
                 SET    is_deleted = 1,
                        updated_by = @P_User_Id,
-                       updated_on = GETDATE()
+                       updated_on = GETDATE(),
+                       source = 'MATCH'
                 WHERE  employee_id = @P_Old_Client_Employee_Id
                        AND eor_employee_id IS NULL;
             END

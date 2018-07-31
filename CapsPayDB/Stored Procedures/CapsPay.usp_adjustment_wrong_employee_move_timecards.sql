@@ -312,7 +312,8 @@ AS
                              update_count,
                              updated_on,
                              updated_by,
-                             eor_employee_id)
+                             eor_employee_id,
+                             source)
                 SELECT     DISTINCT
                            @V_Client_Id,
                            Emp_m.last_name AS Last_name,
@@ -327,7 +328,8 @@ AS
                            0 AS Update_count,
                            GETDATE() AS Updated_on,
                            @P_User_Id AS Updated_by,
-                           @P_Eor_Employee_Id_To AS Eor_employee_id
+                           @P_Eor_Employee_Id_To AS Eor_employee_id,
+                           @P_Adj_Type
                 FROM       Capspay.Eo_Eor_Employee emp
                 INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON Emp_m.eor_employee_master_id = Emp.eor_employee_master_id
                                                                    AND Emp_m.is_deleted = 0

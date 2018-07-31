@@ -779,9 +779,11 @@
   	</update>
   	
   	<update id="setClientEmployee" parameterType="java.lang.Integer">
-  		UPDATE Capspay.Em_Employee
-		SET    eor_employee_id = NULL
-		WHERE  eor_employee_id = #{eorEmployeeId}
+		UPDATE Capspay.Em_Employee
+		SET    eor_employee_id = NULL,
+		       updated_on = GETDATE(),
+		       source = 'EOR_EMP'
+		WHERE  eor_employee_id = #{eorEmployeeId} 
   	</update>
   	
   	<update id="deleteEorEmployee" parameterType="java.util.Map">
@@ -813,7 +815,9 @@
 		       am_employee_num = #{ssn},
 		       update_count = Update_Count + 1,
 		       updated_on = GETDATE(),
-		       updated_by = #{updateUser}
+		       updated_by = #{updateUser},
+		       updated_on = GETDATE(),
+		       source = 'EOR_EMP'
 		WHERE  eor_employee_id = #{eorEmployeeId} 
 			   AND is_deleted = 0 
   	</update>

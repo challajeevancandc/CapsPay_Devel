@@ -81,5 +81,7 @@ public class ApplicationConstants {
 	public static final String PROJEMP = "PROJEMP";
 	public static final String ONEDAYSAG = "1DSAG";
 	public static final String CREW = "CREW";
+	public static final String MATCH = "MATCH";
+	public static final String CLEMP = "CL_EMP";
 	
 }

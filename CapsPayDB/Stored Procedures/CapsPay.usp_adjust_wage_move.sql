@@ -104,7 +104,8 @@ AS
                              update_count,
                              updated_on,
                              updated_by,
-                             eor_employee_id)
+                             eor_employee_id,
+                             source)
                 SELECT @V_Client_Id,
                        emp_m.last_name,
                        emp_m.first_name,
@@ -118,7 +119,8 @@ AS
                        0 AS Update_Count,
                        GETDATE() AS updated_on,
                        @P_User_Id AS Updated_By,
-                       @P_Target_Eor_Employee_Id AS Eor_Employee_Id
+                       @P_Target_Eor_Employee_Id AS Eor_Employee_Id,
+                       @P_Adjustment_Type
                 FROM   Capspay.Em_Employee cl_emp
                 JOIN   Capspay.Eo_Eor_Employee emp ON 1 = 1
                                                       AND emp.eor_employee_id = @P_Target_Eor_Employee_Id

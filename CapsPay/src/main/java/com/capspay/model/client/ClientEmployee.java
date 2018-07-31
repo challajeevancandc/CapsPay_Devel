@@ -67,6 +67,9 @@ public class ClientEmployee implements Serializable {
 
 	@Column(name = "Eor_Employee_Id")
 	private Integer eorEmployeeId;
+	
+	@Column(name = "Source")
+	private String source;		
 
 	public Integer getClientEmployeeId() {
 		return clientEmployeeId;
@@ -188,4 +191,11 @@ public class ClientEmployee implements Serializable {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
+	}
 }

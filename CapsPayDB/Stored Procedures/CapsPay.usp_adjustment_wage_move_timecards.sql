@@ -97,7 +97,8 @@ AS
                  cl_emp.Update_count = cl_emp.update_count + 1,
                  cl_emp.Updated_on = GETDATE(),
                  cl_emp.Updated_by = @P_User_Id,
-                 cl_emp.Eor_Employee_Id = @P_Eor_Employee_Id_To
+                 cl_emp.Eor_Employee_Id = @P_Eor_Employee_Id_To,
+                 cl_emp.Source = 'WAGE_MOVE'
           FROM   Capspay.Em_Employee cl_emp
           WHERE  cl_emp.eor_employee_id = @V_Eor_Employee_Id_From
                  AND cl_emp.is_deleted = 0
