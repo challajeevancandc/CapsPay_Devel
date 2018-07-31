@@ -211,7 +211,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		oneDaySagHeaderDto.setRateUnit("D");
 		oneDaySagHeaderDto.setTimecardTypeId(1);
-		oneDaySagHeaderDto.setTimecardType("1DSAG");
+		oneDaySagHeaderDto.setTimecardType(ApplicationConstants.ONEDAYSAG);
 		oneDaySagHeaderDto.setIsSuccess(1);
 		
 		if (StringUtils.isBlank(oneDaySagHeaderDto.getWorkStatus())) {
@@ -296,6 +296,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 					projectEmployee.setDepartmentId(null);
 				}
+				projectEmployee.setSource(ApplicationConstants.ONEDAYSAG);
 				projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 				
