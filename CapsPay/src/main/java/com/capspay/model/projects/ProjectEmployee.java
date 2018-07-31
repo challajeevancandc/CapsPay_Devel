@@ -90,6 +90,9 @@ public class ProjectEmployee implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 	
+	@Column(name = "Source")
+	private String source;	
+	
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
@@ -258,4 +261,11 @@ public class ProjectEmployee implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
+	}
 }

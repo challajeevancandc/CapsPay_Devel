@@ -489,6 +489,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		if (newProjectEmployee.getHireLocationId() == null || newProjectEmployee.getHireLocationId() == 0) {
 			newProjectEmployee.setHireLocationId(null);
 		}
+		newProjectEmployee.setSource("MATCH");
 		newProjectEmployee = projectEmployeeDao.saveOrUpdateProjectEmployee(newProjectEmployee);
 		newProjectEmployeeId = newProjectEmployee.getProjectEmployeeId();
 		

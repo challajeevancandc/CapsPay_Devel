@@ -77,5 +77,9 @@ public class ApplicationConstants {
 	
 	public static final String PHOTODBL = "PHOTODBL";
 	public static final String STR_ZERO = "0";
+	public static final String HRC = "HRC";
+	public static final String PROJEMP = "PROJEMP";
+	public static final String ONEDAYSAG = "1DSAG";
+	public static final String CREW = "CREW";
 	
 }

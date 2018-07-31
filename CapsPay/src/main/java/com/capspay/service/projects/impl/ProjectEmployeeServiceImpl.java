@@ -360,6 +360,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							/*if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 								projectEmployee.setDepartmentId(null);
 							}*/
+							projectEmployee.setSource(ApplicationConstants.PROJEMP);
 							projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 							/*if (projectEmployee.getProjectEmployeeId() > 0) {
 								projectEmployeeDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
@@ -386,6 +387,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								/*if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 									projectEmployee.setDepartmentId(null);
 								}*/
+								projectEmployee.setSource(ApplicationConstants.PROJEMP);
 								projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 							}
 						}

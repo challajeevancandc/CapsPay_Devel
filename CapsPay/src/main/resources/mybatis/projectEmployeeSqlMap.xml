@@ -90,6 +90,7 @@
     <update id="deleteEmProjectEmployeeByPrimaryKey" parameterType="java.util.Map">
     	UPDATE  CapsPay.Em_Project_Employee
 		SET     Is_Deleted = 1,
+		        Source = 'PROJEMP',
 		        Update_Count = Update_Count + 1,
 		        Updated_On = GETDATE(),
 		        Updated_By = #{updateUser}

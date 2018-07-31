@@ -353,12 +353,13 @@
 		        AND tch.is_deleted = 0;     
     </select>
     <update id="deleteProjectEmployeeByClientEmployee" parameterType="java.util.Map">
-		UPDATE  CapsPay.Em_Project_Employee
-		SET     Is_Deleted = 1,
-				Updated_On = GETDATE(),
-		        Updated_By = #{updateUser}
-		WHERE   Employee_Id = #{clientEmployeeId}
-		        AND Is_Deleted = 0;    
+		UPDATE CapsPay.Em_Project_Employee
+		SET    is_deleted = 1,
+		       source = 'CL_EMP',
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		WHERE  employee_id = #{clientEmployeeId}
+		       AND is_deleted = 0; 
     </update>
     
 </mapper>
