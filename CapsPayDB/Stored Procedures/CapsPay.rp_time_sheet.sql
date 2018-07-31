@@ -92,6 +92,7 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
                  ) + @Field_Delimiter AS TIME
         INTO     #tmp
         FROM     capspay.Pa_Batch bat
+
                  INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
                                                               AND bat.is_deleted = 0
                                                               AND hed.is_deleted = 0
@@ -111,9 +112,9 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
                  LEFT JOIN capspay.Em_Employee eme ON cli.client_id = eme.client_id
                                                       AND hed.eor_employee_id = eme.eor_employee_id
                  LEFT JOIN capspay.Em_Project_Employee empe ON proj.project_id = empe.project_id
-                                                               AND eme.employee_id = empe.employee_id
-                 LEFT JOIN capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id
-                 LEFT JOIN capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
+                                                               AND eme.employee_id = empe.employee_id and hed.project_employee_id = empe.project_employee_id
+                 LEFT JOIN capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id and emoc.is_deleted=0
+                 LEFT JOIN capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted=0
         WHERE    
 		    ( @P_Client_Id IS NULL
                               OR (cli.Client_Id IN (SELECT *
@@ -179,7 +180,7 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
                     DEFAULT '' NOT NULL
             );
 
-        SET @sql = 'SELECT Name,Proj_Name,' + @cols
+        SET @sql = 'SELECT Name,Proj_Name,Title' + @cols
                    + ' into ##tmp_time_sheet_report  FROM ( SELECT Name,Proj_Name,[Work Date],TIME,Title FROM #tmp ) AS d PIVOT( MAX(TIME) FOR [Work Date] IN ('
                    + @cols + ')) piv;';
 
@@ -192,14 +193,16 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
                            CONCAT(
                                      'Name' ,
                                      @Field_Delimiter ,
-                                     'Title' ,
+                                     'Project_Name' ,
+                                     @Field_Delimiter ,
+									  'Title' ,
                                      @Field_Delimiter ,
                                      @cols
                                  ) AS data;
 
    SET @cols=REPLACE(@cols,',','+');
    SET @sql = 'INSERT INTO #tmpExport(rowe,output_record)
-   SELECT 2,Replace(NAME,'','','''')+'',''+ proj_name+'
+   SELECT 2,Replace(NAME,'','','''')+'',''+ proj_name+'',''+'
                    + REPLACE(REPLACE(@cols, '[', ' isnull(['), ']', '], '','')')
                    + ' AS data    FROM   ##tmp_time_sheet_report';
 
