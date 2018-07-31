@@ -1,17 +1,12 @@
-USE [Caps_Pay_Payroll_Dev_Redesign]
-GO
-
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
-
 SET ANSI_PADDING ON
 GO
 
 CREATE TABLE [CapsPay].[Em_Project_Employee_History](
-	[project_employee_history_id] [INT] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
+	[Project_Employee_History_Id] [INT] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[Project_Employee_Id] [INT] NOT NULL,
 	[Project_Id] [INT] NULL,
 	[Employee_Id] [INT] NULL,
@@ -40,14 +35,9 @@ GO
 
 SET ANSI_PADDING OFF
 GO
-
 ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD  DEFAULT ((0.00)) FOR [Accrual_Paid_Unworked_Hol]
 GO
-
 ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD  DEFAULT ((1)) FOR [Is_Active]
 GO
-
 ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD  DEFAULT (NULL) FOR [Source]
 GO
-
-
