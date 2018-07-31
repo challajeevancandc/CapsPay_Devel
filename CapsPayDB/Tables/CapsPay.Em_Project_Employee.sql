@@ -20,8 +20,67 @@ CREATE TABLE [CapsPay].[Em_Project_Employee]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Department_Id] [tinyint] NULL
+[Department_Id] [tinyint] NULL,
+[Source] [varchar](50) NULL
 ) ON [PRIMARY]
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE TRIGGER [CapsPay].[utrig_em_project_emp]
+ON [CapsPay].[Em_Project_Employee]
+AFTER UPDATE
+AS
+  BEGIN
+      INSERT INTO CapsPay.Em_Project_Employee_History
+                  (project_employee_id,
+                   project_id,
+                   employee_id,
+                   contract_id,
+                   union_contract_id,
+                   schedule_id,
+                   hire_location_id,
+                   wcomp_type_code,
+                   is_on_producer_week,
+                   is_overtime_exempt,
+                   is_restrict_to_8_per_day,
+                   is_allow_pay_below_scale,
+                   accrual_paid_unworked_hol,
+                   card_number,
+                   is_active,
+                   is_pay_expense_sep_check,
+                   is_deleted,
+                   update_count,
+                   updated_on,
+                   updated_by,
+                   department_id,
+                   source)
+      SELECT     dd.project_employee_id,
+                 dd.project_id,
+                 dd.employee_id,
+                 dd.contract_id,
+                 dd.union_contract_id,
+                 dd.schedule_id,
+                 dd.hire_location_id,
+                 dd.wcomp_type_code,
+                 dd.is_on_producer_week,
+                 dd.is_overtime_exempt,
+                 dd.is_restrict_to_8_per_day,
+                 dd.is_allow_pay_below_scale,
+                 dd.accrual_paid_unworked_hol,
+                 dd.card_number,
+                 dd.is_active,
+                 dd.is_pay_expense_sep_check,
+                 dd.is_deleted,
+                 dd.update_count,
+                 dd.updated_on,
+                 dd.updated_by,
+                 dd.department_id,
+                 dd.source
+      FROM       Inserted id
+      INNER JOIN Deleted dd ON id.project_employee_id = dd.project_employee_id
+  END 
 GO
 ALTER TABLE [CapsPay].[Em_Project_Employee] ADD CONSTRAINT [PK_Em_Project_Employee] PRIMARY KEY CLUSTERED  ([Project_Employee_Id]) ON [PRIMARY]
 GO
