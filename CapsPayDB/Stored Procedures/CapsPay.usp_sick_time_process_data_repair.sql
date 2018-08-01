@@ -445,7 +445,7 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
 								tch.Is_Sick_Time_Processed
 						 FROM   CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
 								INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
-								INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+								INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id AND ig.Client_Id = ps.client_id
 								INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
 								--AND tch.Is_Sick_Time_Processed = 0
 								LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -496,7 +496,7 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
 								tch.Is_Sick_Time_Processed
 						 FROM   CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
 								INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
-								INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+								INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id AND ig.Client_Id = ps.client_id
 								INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
 								--AND tch.Is_Sick_Time_Processed = 0
 								LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -608,6 +608,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                                   AND pt.rule_id = t1.rule_id
                        LEFT JOIN #tmp_hist hist ON hist.client_id = t1.client_id
                                                    AND hist.eor_employee_id = t1.eor_employee_id
+												   AND hist.rule_id = t1.rule_id
                                                    AND t2.is_deleted = 0
                                                    AND t1.is_deleted = 0
                 WHERE  EXISTS (SELECT 1
