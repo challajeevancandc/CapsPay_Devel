@@ -107,7 +107,7 @@ SELECT DISTINCT
        + ' CHECK Constraint ' + fk.NAME AS CHECKScript
 FROM   sys.foreign_keys fk
 JOIN   sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
-WHERE  OBJECT_NAME(fk.parent_object_id) IN (SELECT tablename FROM #table_list)
+--WHERE  OBJECT_NAME(fk.parent_object_id) IN (SELECT tablename FROM #table_list)
 
 DECLARE @fkcount INT=(SELECT COUNT(*) FROM #tmp_fk);
 DECLARE @fki INT=1
