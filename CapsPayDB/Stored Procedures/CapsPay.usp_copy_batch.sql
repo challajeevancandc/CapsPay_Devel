@@ -597,7 +597,7 @@ AS
                               tch.client_prod_job_num_id
                           END,
                           --tch.calc_error,
-                          Tch.created_by,
+                          @P_User_Id AS created_by,
                           DATEADD(DAY, @V_Batches_Work_Start_Date_Diff, Tch.start_of_week) AS Startofweek,
                           Tch.contract_id,
                           Tch.is_no_pension,
