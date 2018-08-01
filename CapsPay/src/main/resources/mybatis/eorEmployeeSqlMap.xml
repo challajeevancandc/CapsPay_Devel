@@ -814,7 +814,6 @@
 		       first_name = #{firstName},
 		       am_employee_num = #{ssn},
 		       update_count = Update_Count + 1,
-		       updated_on = GETDATE(),
 		       updated_by = #{updateUser},
 		       updated_on = GETDATE(),
 		       source = 'EOR_EMP'
