@@ -285,9 +285,6 @@ AS
       IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
         DROP TABLE #tmp_ded
 
-      IF OBJECT_ID('tempdb..#tmp_fr_quantity') IS NOT NULL
-        DROP TABLE #tmp_fr_quantity
-
       CREATE TABLE #tmp_client_id
         (
            client_id INT
@@ -2507,65 +2504,31 @@ AS
                                AND d.is_dga = gross.is_dga_vacation
                                AND ISNULL(d.fringe_effective_date, '') = ISNULL(gross.fringe_effective_date, '')
 
-  /*   UPDATE Tcg
-     SET    pay_amount = IIF(ISNULL(tf.schwg_fringe_quantity, 0) != 0, tf.schwg_fringe_quantity, IIF(ISNULL(tf.gross_fringe_quantity, 0) != 0, tf.gross_fringe_quantity,
-                                                                                                        ISNULL(other_fringe_quantity, Tcg.pay_amount)))
-     FROM   #tmp_gross_results tcg
-            INNER JOIN (SELECT tcf.timecard_header_id,
-                               tcf.schedule_occupation_id,
-                               SUM(IIF(tcf.multiplier_code = 'SCHWG', tcf.fringe_quantity, NULL)) AS SCHWG_fringe_quantity,
-                               MAX(IIF(tcf.multiplier_code = 'GROSS', tcf.fringe_quantity, NULL)) AS GROSS_fringe_quantity,
-                               SUM(IIF(tcf.multiplier_code != 'SCHWG'
-                                       AND tcf.multiplier_code NOT LIKE 'GROSS%'
-                                       AND tcf.calc_by NOT LIKE 'FLAT%', tcf.fringe_quantity, NULL)) AS Other_fringe_quantity/*,
-                                                                                                                             								  tcf.multiplier_code*/
-                        FROM   Capspay.Tc_Fringe tcf
-                        JOIN   (SELECT DISTINCT
-                                       timecard_header_id
-                                FROM   #tmp_gross_results) tcg ON tcg.timecard_header_id = tcf.timecard_header_id
-                        WHERE  tcf.is_deleted = 0
-                        --AND tcf.multiplier_code IN ('SCHWG' ,'GROSS')
-                        GROUP  BY
-                         tcf.timecard_header_id,
-                         tcf.schedule_occupation_id/*,
-                                                   							tcf.multiplier_code*/) tf ON tf.timecard_header_id = tcg.timecard_header_id
-                                                AND tf.schedule_occupation_id = tcg.schedule_occupation_id*/
-      --WHERE  tf.multiplier_code IN ('SCHWG' ,'GROSS')
-      SELECT DISTINCT
-             tcf.timecard_header_id,
-             tcf.schedule_occupation_id,
-             gross.timecard_gross_id,
-             IIF(tcf.multiplier_code = 'SCHWG', tcf.fringe_quantity, NULL) AS SCHWG_fringe_quantity,
-             IIF(tcf.multiplier_code = 'GROSS', tcf.fringe_quantity, NULL) AS GROSS_fringe_quantity,
-             IIF(tcf.multiplier_code != 'SCHWG'
-                 AND tcf.multiplier_code NOT LIKE 'GROSS%'
-                 AND tcf.calc_by NOT LIKE 'FLAT%', tcf.fringe_quantity, NULL) AS Other_fringe_quantity
-      INTO   #tmp_fr_quantity
-      FROM   Capspay.Tc_Fringe tcf
-      JOIN   (SELECT DISTINCT
-                     timecard_header_id
-              FROM   #tmp_gross_results) tcg ON tcg.timecard_header_id = tcf.timecard_header_id
-      JOIN   CapsPay.Tc_Timecard_Gross gross ON gross.schedule_occupation_id = tcf.schedule_occupation_id
-                                                AND gross.timecard_header_id = tcf.timecard_header_id
-                                                AND gross.timecard_day_id = tcf.timecard_day_id
-                                                AND gross.is_deleted = 0
-      WHERE  tcf.is_deleted = 0
-
       UPDATE Tcg
       SET    pay_amount = IIF(ISNULL(tf.schwg_fringe_quantity, 0) != 0, tf.schwg_fringe_quantity, IIF(ISNULL(tf.gross_fringe_quantity, 0) != 0, tf.gross_fringe_quantity,
                                                                                                          ISNULL(other_fringe_quantity, Tcg.pay_amount)))
       FROM   #tmp_gross_results tcg
-             INNER JOIN (SELECT timecard_header_id,
-                                schedule_occupation_id,
-                                SUM(schwg_fringe_quantity) AS schwg_fringe_quantity,
-                                SUM(gross_fringe_quantity) AS gross_fringe_quantity,
-                                SUM(other_fringe_quantity) AS other_fringe_quantity
-                         FROM   #tmp_fr_quantity
+             INNER JOIN (SELECT tcf.timecard_header_id,
+                                tcf.schedule_occupation_id,
+                                SUM(IIF(tcf.multiplier_code = 'SCHWG', tcf.fringe_quantity, NULL)) AS SCHWG_fringe_quantity,
+                                MAX(IIF(tcf.multiplier_code = 'GROSS', tcf.fringe_quantity, NULL)) AS GROSS_fringe_quantity,
+                                SUM(IIF(tcf.multiplier_code != 'SCHWG'
+                                        AND tcf.multiplier_code NOT LIKE 'GROSS%'
+                                        AND tcf.calc_by NOT LIKE 'FLAT%', tcf.fringe_quantity, NULL)) AS Other_fringe_quantity/*,
+                                                                                                                              								  tcf.multiplier_code*/
+                         FROM   Capspay.Tc_Fringe tcf
+                         JOIN   (SELECT DISTINCT
+                                        timecard_header_id
+                                 FROM   #tmp_gross_results) tcg ON tcg.timecard_header_id = tcf.timecard_header_id
+                         WHERE  tcf.is_deleted = 0
+                         --AND tcf.multiplier_code IN ('SCHWG' ,'GROSS')
                          GROUP  BY
-                          timecard_header_id,
-                          schedule_occupation_id) tf ON tf.timecard_header_id = tcg.timecard_header_id
-                                                        AND tf.schedule_occupation_id = tcg.schedule_occupation_id
+                          tcf.timecard_header_id,
+                          tcf.schedule_occupation_id/*,
+                                                    							tcf.multiplier_code*/) tf ON tf.timecard_header_id = tcg.timecard_header_id
+                                                 AND tf.schedule_occupation_id = tcg.schedule_occupation_id
 
+      --WHERE  tf.multiplier_code IN ('SCHWG' ,'GROSS')
       SELECT     '02-feedtot' AS record_type,
                  CASE
                    WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
@@ -3141,7 +3104,4 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_ded') IS NOT NULL
         DROP TABLE #tmp_ded
-
-      IF OBJECT_ID('tempdb..#tmp_fr_quantity') IS NOT NULL
-        DROP TABLE #tmp_fr_quantity
   END 
