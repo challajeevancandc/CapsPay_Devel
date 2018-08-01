@@ -23,6 +23,8 @@ AS
 
       -- Development
       DECLARE @V_Field_Delimiter VARCHAR(8000)
+      DECLARE @V_Benefit_Group_Id VARCHAR(8000)
+      DECLARE @V_Benefit_Group VARCHAR(8000)
       DECLARE @Sql NVARCHAR(MAX);
 
       IF ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from CR, not Application
@@ -57,6 +59,13 @@ AS
 
       IF @P_Period_End_Date IS NULL
         SET @P_Period_End_Date = GETDATE()
+
+      SET @V_Benefit_Group_Id = CAST(0 AS VARCHAR(8000))
+      SET @V_Benefit_Group = 'SAGPPHP'
+      SET @V_Benefit_Group_Id =(SELECT TOP(1) benefit_group_id
+                                FROM   Capspay.Cc_Benefit_Group
+                                WHERE  benefit_group = @V_Benefit_Group
+                                       AND is_deleted = 0)
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
@@ -240,12 +249,7 @@ AS
       INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id
       LEFT JOIN  Capspay.Hg_Union_Contract_Benefit_Group unContBenefit ON unCont.union_contract_id = unContBenefit.union_contract_id
                                                                           AND unContBenefit.is_deleted = 0
-                                                                          AND unContBenefit.benefit_group_id IN (SELECT DISTINCT
-                                                                                                                        benefit_group_id
-                                                                                                                 FROM   Capspay.Cc_Benefit_Group
-                                                                                                                 WHERE  benefit_group = 'SAGPPHP'
-                                                                                                                         OR benefit_group = 'AFTRA'
-                                                                                                                            AND is_deleted = 0)
+                                                                          AND unContBenefit.benefit_group_id = @V_Benefit_Group_Id
       LEFT JOIN  Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
                                          AND lu.value = fr.calc_by
       WHERE      ig.eor_id = @P_Eor_Id
@@ -399,20 +403,10 @@ AS
              project_subtype = ISNULL(CONVERT(VARCHAR, csbp.benefit_sub_project), '')
       FROM   #tmpdata
              LEFT JOIN Capspay.Cl_Client_Benefit_Grp cbg ON #tmpdata.idclient = cbg.client_id
-                                                            AND cbg.benefit_group_id IN (SELECT DISTINCT
-                                                                                                benefit_group_id
-                                                                                         FROM   Capspay.Cc_Benefit_Group
-                                                                                         WHERE  benefit_group = 'SAGPPHP'
-                                                                                                 OR benefit_group = 'AFTRA'
-                                                                                                    AND is_deleted = 0)
+                                                            AND cbg.benefit_group_id = @V_Benefit_Group_Id
                                                             AND cbg.is_deleted = 0
              LEFT JOIN Capspay.Cl_Project_Benefit_Grp pbg ON #tmpdata.idproject = pbg.project_id
-                                                             AND pbg.benefit_group_id IN (SELECT DISTINCT
-                                                                                                 benefit_group_id
-                                                                                          FROM   Capspay.Cc_Benefit_Group
-                                                                                          WHERE  benefit_group = 'SAGPPHP'
-                                                                                                  OR benefit_group = 'AFTRA'
-                                                                                                     AND is_deleted = 0)
+                                                             AND pbg.benefit_group_id = @V_Benefit_Group_Id
                                                              AND pbg.is_deleted = 0
              LEFT JOIN Capspay.Cl_Benefit_Project_Mapping cbp ON cbp.benefit_project_id = pbg.benefit_project_id
              LEFT JOIN Capspay.Cl_Benefit_Sub_Project_Mapping csbp ON csbp.benefit_sub_project_id = pbg.benefit_sub_project_id
