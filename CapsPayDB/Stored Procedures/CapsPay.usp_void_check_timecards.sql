@@ -159,7 +159,7 @@ AS
                  location_id,
                  project_location_id,
                  client_prod_job_num_id,
-                 tch.created_by,
+                 @P_User_Id AS created_by,
                  start_of_week,
                  contract_id,
                  is_no_pension,
