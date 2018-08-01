@@ -92,6 +92,38 @@ INSERT INTO #table_list
             SELECT 29 ,
                    'Tc_Timecard_Msgs';
 
+IF OBJECT_ID('tempdb..#tmp_fk') IS NOT NULL
+DROP TABLE #tmp_fk
+
+CREATE TABLE #tmp_fk(ID INT IDENTITY,NCScript VARCHAR(1000),CScript VARCHAR(1000))
+
+INSERT INTO #tmp_fk
+SELECT DISTINCT
+       'Alter table CapsPay.'
+       + OBJECT_NAME(fk.parent_object_id)
+       + ' NOCHECK Constraint ' + fk.NAME AS NOCHECKScript,
+       'Alter table CapsPay.'
+       + OBJECT_NAME(fk.parent_object_id)
+       + ' CHECK Constraint ' + fk.NAME AS CHECKScript
+FROM   sys.foreign_keys fk
+JOIN   sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
+WHERE  OBJECT_NAME(fk.parent_object_id) IN (SELECT tablename FROM #table_list)
+
+DECLARE @fkcount INT=(SELECT COUNT(*) FROM #tmp_fk);
+DECLARE @fki INT=1
+DECLARE @sql NVARCHAR(4000);
+
+WHILE (@fki<=@fkcount)
+BEGIN
+
+SELECT @sql=NCScript FROM #tmp_fk WHERE id=@fki
+
+PRINT @sql;
+EXEC sp_executesql @sql;
+
+SET @fki=@fki+1;
+END
+
 DECLARE @i INT = 1;
 DECLARE @c INT = (   SELECT COUNT(*)
                      FROM   #table_list
@@ -100,12 +132,10 @@ DECLARE @c INT = (   SELECT COUNT(*)
 DECLARE @r INT = 1;
 DECLARE @Max_Delete_Rows_Counter INT=0
 
-
-DECLARE @sql NVARCHAR(4000);
 WHILE ( @i <= @c )
     BEGIN
 
-        WHILE @r > 0 AND @Max_Delete_Rows_Counter<=10000000
+        WHILE @r > 0 AND @Max_Delete_Rows_Counter<=300000
             BEGIN
 
                 BEGIN TRANSACTION;
@@ -134,5 +164,17 @@ WHILE ( @i <= @c )
         --PRINT 'r is ' + CONVERT(VARCHAR(10), @r) + ', i is '
         --      + CONVERT(VARCHAR(10), @i);
         SET @r = 1;
+		SET @Max_Delete_Rows_Counter = 0;
         SET @i = @i + 1;
-    END;
+    END
+SET @fki=1;
+WHILE (@fki<=@fkcount)
+BEGIN
+
+SELECT @sql=CScript FROM #tmp_fk WHERE id=@fki
+
+PRINT @sql;
+EXEC sp_executesql @sql;
+
+SET @fki=@fki+1;
+END
