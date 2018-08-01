@@ -118,7 +118,7 @@ BEGIN
 
 SELECT @sql=NCScript FROM #tmp_fk WHERE id=@fki
 
-PRINT @sql;
+--PRINT @sql;
 EXEC sp_executesql @sql;
 
 SET @fki=@fki+1;
@@ -173,7 +173,7 @@ BEGIN
 
 SELECT @sql=CScript FROM #tmp_fk WHERE id=@fki
 
-PRINT @sql;
+--PRINT @sql;
 EXEC sp_executesql @sql;
 
 SET @fki=@fki+1;
