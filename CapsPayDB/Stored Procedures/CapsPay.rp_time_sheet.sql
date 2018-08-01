@@ -202,7 +202,7 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet]
 
    SET @cols=REPLACE(@cols,',','+');
    SET @sql = 'INSERT INTO #tmpExport(rowe,output_record)
-   SELECT 2,Replace(NAME,'','','''')+'',''+ proj_name+'',''+'
+   SELECT 2,Replace(NAME,'','','''')+'',''+ proj_name+'
                    + REPLACE(REPLACE(@cols, '[', ' isnull(['), ']', '], '','')')
                    + ' AS data    FROM   ##tmp_time_sheet_report';
 
