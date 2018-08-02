@@ -523,6 +523,11 @@ AS
                BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
                           )
                    )
+               AND (   @P_Check_Date_From IS NULL
+                       OR ( sheet.Pay_Date
+               BETWEEN @P_Check_Date_From AND @P_Check_Date_To
+                          )
+                   )
                AND (   @P_Pay_Year IS NULL
                        OR ( YEAR(ig.Pay_Date) = @P_Pay_Year )
                    )
