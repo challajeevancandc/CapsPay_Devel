@@ -37,6 +37,8 @@ AS
         DROP TABLE #tmp_new_proj_employee_details;
 
       BEGIN TRY
+          BEGIN TRAN
+
           -- reading old TCG details
           SELECT     tcg.timecard_gross_id,
                      tcg.project_employee_id,
@@ -260,10 +262,12 @@ AS
                 WHERE  employee_id = @P_Old_Client_Employee_Id
                        AND eor_employee_id IS NULL;
             END
+
+          COMMIT TRAN
       END TRY
 
       BEGIN CATCH
-          THROW;
+          ROLLBACK TRAN
       END CATCH;
   END;
 
