@@ -108,7 +108,7 @@ AS
                                                                                                    not_null_count
                                                                                                END DESC,
                                                                                                sort_order DESC
-                                                                                               OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+                                                                                              OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
                                                                                              )
                   WHERE           tch.batch_id = @P_Batch_Id
                                   AND tch.timecard_header_id = @P_Timecard_Header_Id
@@ -305,12 +305,14 @@ AS
                                                     0
                                                 END,
                  proj_emp.Updated_On = GETDATE(),
-                 proj_emp.Updated_By = tch.updated_by
+                 proj_emp.Updated_By = tch.updated_by,
+                 proj_emp.Source = tt.timecard_type
           FROM   CapsPay.Em_Project_Employee proj_emp
                  JOIN CapsPay.Tc_Timecard_Gross tcg ON proj_emp.project_employee_id = tcg.project_employee_id
                                                        AND proj_emp.is_deleted = 0
                  JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tch.is_deleted = 0
+                 JOIN CapsPay.Tc_Timecard_Type tt ON tt.timecard_type_id = tch.timecard_type_id
                  JOIN CapsPay.Hg_Contract con ON con.contract_id = tcg.contract_id
                                                  AND con.is_deleted = 0
                  JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
