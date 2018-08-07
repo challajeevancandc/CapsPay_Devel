@@ -241,7 +241,13 @@ AS
                 -- AND emp.Is_Deleted = 0
                 WHERE  epe.project_employee_id = @P_Old_Project_Employee_Id
                        AND occ.is_deleted = 0
-                       AND emp.eor_employee_id IS NULL;
+                       AND emp.eor_employee_id IS NULL
+                       AND NOT EXISTS (SELECT 1
+                                       FROM   CapsPay.Tc_Timecard_Gross tcg
+                                       JOIN   CapsPay.Em_Occupation occ ON occ.occupation_id = tcg.occupation_id
+                                                                           AND occ.is_deleted = 0
+                                       WHERE  occ.project_employee_id = @P_Old_Project_Employee_Id
+                                              AND tcg.timecard_header_id != @P_Timecard_Header_Id)
 
                 UPDATE CapsPay.Em_Project_Employee
                 SET    is_deleted = 1,
@@ -253,7 +259,14 @@ AS
                 --AND emp.Is_Deleted = 0
                 WHERE  epe.project_employee_id = @P_Old_Project_Employee_Id
                        AND epe.is_deleted = 0
-                       AND emp.eor_employee_id IS NULL;
+                       AND emp.eor_employee_id IS NULL
+                       AND NOT EXISTS (SELECT 1
+                                       FROM   CapsPay.Tc_Timecard_Header tch
+                                       JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                               AND tcg.is_deleted = 0
+                                       WHERE  (ISNULL(tcg.project_employee_id, 0) = @P_Old_Project_Employee_Id
+                                                OR ISNULL(tch.project_employee_id, 0) = @P_Old_Project_Employee_Id)
+                                              AND tch.timecard_header_id != @P_Timecard_Header_Id)
 
                 UPDATE CapsPay.Em_Employee
                 SET    is_deleted = 1,
@@ -261,7 +274,17 @@ AS
                        updated_on = GETDATE(),
                        source = 'MATCH'
                 WHERE  employee_id = @P_Old_Client_Employee_Id
-                       AND eor_employee_id IS NULL;
+                       AND eor_employee_id IS NULL
+                       AND NOT EXISTS (SELECT 1
+                                       FROM   CapsPay.Tc_Timecard_Gross tcg
+                                       JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                                                AND tch.is_deleted = 0
+                                       JOIN   CapsPay.Em_Project_Employee prjemp ON prjemp.project_employee_id = ISNULL(tcg.project_employee_id, tch.project_employee_id)
+                                                                                    AND prjemp.project_employee_id = 0
+                                       JOIN   CapsPay.Em_Employee clEmp ON clEmp.employee_id = prjemp.employee_id
+                                                                           AND clEmp.is_deleted = 0
+                                       WHERE  clEmp.employee_id = @P_Old_Client_Employee_Id
+                                              AND tcg.timecard_header_id != @P_Timecard_Header_Id)
             END
 
           COMMIT TRAN
