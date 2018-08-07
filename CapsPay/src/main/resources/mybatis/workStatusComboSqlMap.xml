@@ -134,7 +134,7 @@
       	t1.work_status_desc;
     </select>
     
-     <select id="getWorkStatusComboListWithNoUnion" parameterType="java.lang.String" resultType="com.capspay.dto.combo.WorkStatusComboDto">
+     <select id="getWorkStatusComboListWithNoUnion" parameterType="java.util.Map" resultType="com.capspay.dto.combo.WorkStatusComboDto">
 		SELECT DISTINCT
 		        t1.Work_Status_Desc AS workStatusDescription ,
 		        t1.Work_Status AS workStatus ,
