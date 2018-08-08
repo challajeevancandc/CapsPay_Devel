@@ -1,15 +1,18 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_batch_level_fees_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
@@ -27,7 +30,8 @@ AS
                           pb_Fee.tk8_val AS tk8Value,
                           pb_Fee.tk9_val AS tk9Value,
                           pb_Fee.tk10_val AS tk10Value,
-                          iif(pb_Fee.rate IS NOT NULL, pb_Fee.rate, iif(cl_fee.is_default = 1, fee_type.rate, cl_fee.rate)) AS feeRate,
+                          IIF(pb_Fee.rate IS NOT NULL, IIF(pb_fee.is_default = 1
+                                                           AND pb_fee.rate = 0, fee_type.rate, pb_fee.rate), IIF(cl_fee.is_default = 1, fee_type.rate, cl_fee.rate)) AS feeRate,
                           cl_fee.limit AS feeLimit,
                           cl_fee.min_amt AS feeMinimumAmount,
                           fee_type.[description] AS [description],
@@ -43,14 +47,14 @@ AS
                           fee_type.is_calc_on_taxes AS isCalculatedOnTaxes,
                           fee_type.is_calc_on_invoice_total AS isCalculatedOnInvoiceTotal,
                           fee_type.[status] AS feeTypeStatus,
-                          SUM(isnull(pb_Fee.min_invoice_amt, isnull(cl_fee.min_invoice_amt, fee_type.min_invoice_amt))) AS minimumInvoiceAmount,
-                          SUM(isnull(pb_Fee.cap_total_invoice_amt, isnull(cl_fee.cap_total_invoice_amt, fee_type.cap_total_invoice_amt))) AS capTotalInvoiceAmount,
-                          SUM(isnull(pb_Fee.min_person_invoice_amt, isnull(cl_fee.min_person_invoice_amt, fee_type.min_person_invoice_amt))) AS minimumPersonInvoiceAmount,
-                          SUM(isnull(pb_Fee.cap_person_invoice_amt, isnull(cl_fee.cap_person_invoice_amt, fee_type.cap_person_invoice_amt))) AS capPersonInvoiceAmount,
-                          SUM(isnull(pb_Fee.min_person_period_invoice_amt, isnull(cl_fee.min_person_period_invoice_amt, fee_type.min_person_period_invoice_amt))) AS minimumPersonPeriodInvoiceAmount,
-                          SUM(isnull(pb_Fee.cap_person_period_invoice_amt, isnull(cl_fee.cap_person_period_invoice_amt, fee_type.cap_person_period_invoice_amt))) AS capPersonPeriodInvoiceAmount,
-                          SUM(isnull(pb_Fee.min_person_day_invoice_amt, isnull(cl_fee.min_person_day_invoice_amt, fee_type.min_person_day_invoice_amt))) AS minimumPersonDayInvoiceAmount,
-                          SUM(isnull(pb_Fee.cap_person_day_invoice_amt, isnull(cl_fee.cap_person_day_invoice_amt, fee_type.cap_person_day_invoice_amt))) AS capPersonDayInvoiceAmount
+                          SUM(ISNULL(pb_Fee.min_invoice_amt, ISNULL(cl_fee.min_invoice_amt, fee_type.min_invoice_amt))) AS minimumInvoiceAmount,
+                          SUM(ISNULL(pb_Fee.cap_total_invoice_amt, ISNULL(cl_fee.cap_total_invoice_amt, fee_type.cap_total_invoice_amt))) AS capTotalInvoiceAmount,
+                          SUM(ISNULL(pb_Fee.min_person_invoice_amt, ISNULL(cl_fee.min_person_invoice_amt, fee_type.min_person_invoice_amt))) AS minimumPersonInvoiceAmount,
+                          SUM(ISNULL(pb_Fee.cap_person_invoice_amt, ISNULL(cl_fee.cap_person_invoice_amt, fee_type.cap_person_invoice_amt))) AS capPersonInvoiceAmount,
+                          SUM(ISNULL(pb_Fee.min_person_period_invoice_amt, ISNULL(cl_fee.min_person_period_invoice_amt, fee_type.min_person_period_invoice_amt))) AS minimumPersonPeriodInvoiceAmount,
+                          SUM(ISNULL(pb_Fee.cap_person_period_invoice_amt, ISNULL(cl_fee.cap_person_period_invoice_amt, fee_type.cap_person_period_invoice_amt))) AS capPersonPeriodInvoiceAmount,
+                          SUM(ISNULL(pb_Fee.min_person_day_invoice_amt, ISNULL(cl_fee.min_person_day_invoice_amt, fee_type.min_person_day_invoice_amt))) AS minimumPersonDayInvoiceAmount,
+                          SUM(ISNULL(pb_Fee.cap_person_day_invoice_amt, ISNULL(cl_fee.cap_person_day_invoice_amt, fee_type.cap_person_day_invoice_amt))) AS capPersonDayInvoiceAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -86,7 +90,8 @@ AS
             pb_Fee.tk8_val,
             pb_Fee.tk9_val,
             pb_Fee.tk10_val,
-            iif(pb_Fee.rate IS NOT NULL, pb_Fee.rate, iif(cl_fee.is_default = 1, fee_type.rate, cl_fee.rate)),
+            IIF(pb_Fee.rate IS NOT NULL, IIF(pb_fee.is_default = 1
+                                             AND pb_fee.rate = 0, fee_type.rate, pb_fee.rate), IIF(cl_fee.is_default = 1, fee_type.rate, cl_fee.rate)),
             cl_fee.limit,
             cl_fee.min_amt,
             fee_type.[description],
@@ -116,11 +121,11 @@ AS
             pb_Fee.tk8_val,
             pb_Fee.tk9_val,
             pb_Fee.tk10_val;
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch;
+      END CATCH;
   END;
 
-GO
+GO 

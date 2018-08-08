@@ -1,15 +1,18 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_wcomp_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
@@ -73,7 +76,8 @@ AS
                           Wcbill.tk10_val AS tk10Value,
                           CASE
                             WHEN Pb_fee.rate IS NOT NULL THEN
-                              Pb_fee.rate
+                              IIF(pb_fee.is_default = 1
+                                  AND pb_fee.rate = 0, Fee_type.rate, pb_fee.rate)
                             WHEN Cl_fee.is_default = 1
                                  AND Cl_fee.rate = 0 THEN
                               Fee_type.rate
@@ -93,34 +97,34 @@ AS
                           Fee_type.is_calc_on_taxes AS isCalculatedOnTaxes,
                           Fee_type.is_calc_on_invoice_total AS isCalculatedOnInvoiceTotal,
                           Fee_type.status AS feeTypeStatus,
-                          SUM(iif(Cl_fee.is_default = 1, Fee_type.not_before_client_total_gross, Cl_fee.not_before_client_total_gross)) AS notBeforeClientTotalGross,
-                          SUM(iif(Cl_fee.is_default = 1, Fee_type.not_before_client_payroll_weeks, Cl_fee.not_before_client_payroll_weeks)) AS notBeforeClientPayrollWeeks,
-                          SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
-                                  AND COALESCE(Pb_fee.min_invoice_amt, -1) >= 0, Pb_fee.min_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_invoice_amt, Cl_fee.min_invoice_amt))) AS
+                          SUM(IIF(Cl_fee.is_default = 1, Fee_type.not_before_client_total_gross, Cl_fee.not_before_client_total_gross)) AS notBeforeClientTotalGross,
+                          SUM(IIF(Cl_fee.is_default = 1, Fee_type.not_before_client_payroll_weeks, Cl_fee.not_before_client_payroll_weeks)) AS notBeforeClientPayrollWeeks,
+                          SUM(IIF(COALESCE(Pb_fee.is_default, -1) = 0
+                                  AND COALESCE(Pb_fee.min_invoice_amt, -1) >= 0, Pb_fee.min_invoice_amt, IIF(Cl_fee.is_default = 1, Fee_type.min_invoice_amt, Cl_fee.min_invoice_amt))) AS
                           minimumInvoiceAmount,
-                          SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
-                                  AND COALESCE(Pb_fee.cap_total_invoice_amt, -1) >= 0, Pb_fee.cap_total_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.cap_total_invoice_amt,
+                          SUM(IIF(COALESCE(Pb_fee.is_default, -1) = 0
+                                  AND COALESCE(Pb_fee.cap_total_invoice_amt, -1) >= 0, Pb_fee.cap_total_invoice_amt, IIF(Cl_fee.is_default = 1, Fee_type.cap_total_invoice_amt,
                           Cl_fee.cap_total_invoice_amt))) AS
                           capTotalInvoiceAmount,
-                          SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
-                                  AND COALESCE(Pb_fee.min_person_invoice_amt, -1) >= 0, Pb_fee.min_person_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_person_invoice_amt,
+                          SUM(IIF(COALESCE(Pb_fee.is_default, -1) = 0
+                                  AND COALESCE(Pb_fee.min_person_invoice_amt, -1) >= 0, Pb_fee.min_person_invoice_amt, IIF(Cl_fee.is_default = 1, Fee_type.min_person_invoice_amt,
                           Cl_fee.min_person_invoice_amt))) AS
                           minimumPersonInvoiceAmount,
-                          SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
-                                  AND COALESCE(Pb_fee.cap_person_invoice_amt, -1) >= 0, Pb_fee.cap_person_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.cap_person_invoice_amt,
+                          SUM(IIF(COALESCE(Pb_fee.is_default, -1) = 0
+                                  AND COALESCE(Pb_fee.cap_person_invoice_amt, -1) >= 0, Pb_fee.cap_person_invoice_amt, IIF(Cl_fee.is_default = 1, Fee_type.cap_person_invoice_amt,
                           Cl_fee.cap_person_invoice_amt))) AS
                           capPersonInvoiceAmount,
-                          SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
+                          SUM(IIF(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.min_person_period_invoice_amt, -1) >= 0, Pb_fee.min_person_period_invoice_amt,
-                                  iif(Cl_fee.is_default = 1, Fee_type.min_person_period_invoice_amt, Cl_fee.min_person_period_invoice_amt))) AS minimumPersonPeriodInvoiceAmount,
-                          SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
+                                  IIF(Cl_fee.is_default = 1, Fee_type.min_person_period_invoice_amt, Cl_fee.min_person_period_invoice_amt))) AS minimumPersonPeriodInvoiceAmount,
+                          SUM(IIF(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.cap_person_period_invoice_amt, -1) >= 0, Pb_fee.cap_person_period_invoice_amt,
-                                  iif(Cl_fee.is_default = 1, Fee_type.cap_person_period_invoice_amt, Cl_fee.cap_person_period_invoice_amt))) AS capPersonPeriodInvoiceAmount,
-                          SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
-                                  AND COALESCE(Pb_fee.min_person_day_invoice_amt, -1) >= 0, Pb_fee.min_person_day_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_person_day_invoice_amt,
+                                  IIF(Cl_fee.is_default = 1, Fee_type.cap_person_period_invoice_amt, Cl_fee.cap_person_period_invoice_amt))) AS capPersonPeriodInvoiceAmount,
+                          SUM(IIF(COALESCE(Pb_fee.is_default, -1) = 0
+                                  AND COALESCE(Pb_fee.min_person_day_invoice_amt, -1) >= 0, Pb_fee.min_person_day_invoice_amt, IIF(Cl_fee.is_default = 1, Fee_type.min_person_day_invoice_amt,
                           Cl_fee.min_person_day_invoice_amt))) AS minimumPersonDayInvoiceAmount,
-                          SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
-                                  AND COALESCE(Pb_fee.cap_person_day_invoice_amt, -1) >= 0, Pb_fee.cap_person_day_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.cap_person_day_invoice_amt,
+                          SUM(IIF(COALESCE(Pb_fee.is_default, -1) = 0
+                                  AND COALESCE(Pb_fee.cap_person_day_invoice_amt, -1) >= 0, Pb_fee.cap_person_day_invoice_amt, IIF(Cl_fee.is_default = 1, Fee_type.cap_person_day_invoice_amt,
                           Cl_fee.cap_person_day_invoice_amt))) AS capPersonDayInvoiceAmount,
                           SUM(Wcbill.amount_billed_on) AS sumFeesableHours,
                           SUM(Wcbill.amount) AS sumFeesableAmount,
@@ -136,9 +140,9 @@ AS
                                                           AND Ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-															AND tch.Project_Employee_Id = ivs.Project_Employee_Id
+                                                            AND tch.project_employee_id = ivs.project_employee_id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0                                                                       
+                                                                        AND ISNULL(tcha.is_negative_adjustment, 0) = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
@@ -194,7 +198,7 @@ AS
                                                        AND Un.union_local_id = Fee_type.union_local_id
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
-						  AND ISNULL(tcha.is_negative_adjustment,0) = 0 
+                          AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND (Fee_type.union_local_id IS NULL
                                 OR Un.union_local_id = Fee_type.union_local_id)
@@ -257,8 +261,9 @@ AS
             Wcbill.tk9_val,
             Wcbill.tk10_val,
             CASE
-              WHEN Pb_fee.rate IS NOT NULL THEN
-                Pb_fee.rate
+              WHEN pb_fee.rate IS NOT NULL THEN
+                IIF(pb_fee.is_default = 1
+                    AND pb_fee.rate = 0, Fee_type.rate, pb_fee.rate)
               WHEN Cl_fee.is_default = 1
                    AND Cl_fee.rate = 0 THEN
                 Fee_type.rate
@@ -340,7 +345,8 @@ AS
                           Wcbill.tk10_val AS Tk10,
                           CASE
                             WHEN Pb_fee.rate IS NOT NULL THEN
-                              Pb_fee.rate
+                              IIF(pb_fee.is_default = 1
+                                  AND pb_fee.rate = 0, Fee_type.rate, pb_fee.rate)
                             WHEN Cl_fee.is_default = 1
                                  AND Cl_fee.rate = 0 THEN
                               Fee_type.rate
@@ -458,8 +464,8 @@ AS
                                                           AND Ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
-                                                                        AND isnull(isnull(tcha.is_negative_adjustment, 0), 0) = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
+                                                                        AND ISNULL(ISNULL(tcha.is_negative_adjustment, 0), 0) = 0
                                                                         AND (COALESCE(Tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR Tcha.is_adjust_billing = 1)
                                                                         AND Tcha.is_deleted = 0
@@ -517,7 +523,7 @@ AS
                                                        AND Un.union_local_id = Fee_type.union_local_id
           WHERE           Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND Ig.is_deleted = 0
-						  AND ISNULL(tcha.is_negative_adjustment,0) = 0 
+                          AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                           AND (Fee_type.union_local_id IS NULL
                                 OR Un.union_local_id = Fee_type.union_local_id)
                           AND (Fee_type.is_based_on_location = 0)
@@ -576,7 +582,8 @@ AS
             Wcbill.tk10_val,
             CASE
               WHEN Pb_fee.rate IS NOT NULL THEN
-                Pb_fee.rate
+                IIF(pb_fee.is_default = 1
+                    AND pb_fee.rate = 0, Fee_type.rate, pb_fee.rate)
               WHEN Cl_fee.is_default = 1
                    AND Cl_fee.rate = 0 THEN
                 Fee_type.rate
@@ -597,13 +604,11 @@ AS
             Fee_type.is_calc_on_invoice_total,
             Fee_type.[status],
             Ig.project_id
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-
-
-GO
+GO 
