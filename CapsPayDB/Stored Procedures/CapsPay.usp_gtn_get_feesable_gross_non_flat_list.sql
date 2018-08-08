@@ -18,6 +18,9 @@ AS
       IF OBJECT_ID('tempdb..#tPaperlessEmp') IS NOT NULL
         DROP TABLE #tpaperlessemp;
 
+      IF OBJECT_ID('tempdb..#tmp_tcg') IS NOT NULL
+        DROP TABLE #tmp_tcg;
+
       CREATE TABLE #tpaperlessemp
         (
            eoremployeeid BIGINT,
@@ -962,10 +965,11 @@ AS
                                   CASE
                                     WHEN COALESCE(fee_loc.rate, fee_loc_Default.rate) IS NOT NULL THEN
                                       COALESCE(fee_loc.rate, fee_loc_Default.rate)
-                                    WHEN pb_fee.rate IS NOT NULL THEN
-                                      pb_fee.rate
-                                    ELSE
+                                    WHEN pb_fee.is_default = 1
+                                         AND pb_fee.rate = 0 THEN
                                       fee_type.rate
+                                    ELSE
+                                      pb_fee.rate
                                   END AS feeRate,
                                   0 AS capYtdLimitAmount,
                                   0 AS feeMinimumAmount,
@@ -1195,10 +1199,11 @@ AS
                     CASE
                       WHEN COALESCE(fee_loc.rate, fee_loc_Default.rate) IS NOT NULL THEN
                         COALESCE(fee_loc.rate, fee_loc_Default.rate)
-                      WHEN pb_fee.rate IS NOT NULL THEN
-                        pb_fee.rate
-                      ELSE
+                      WHEN pb_fee.is_default = 1
+                           AND pb_fee.rate = 0 THEN
                         fee_type.rate
+                      ELSE
+                        pb_fee.rate
                     END,
                     COALESCE(fee_type.[description], ''),
                     fee_type.rate_type,
@@ -1284,12 +1289,13 @@ AS
                                   0 AS taxTypeId,
                                   100.00 AS distribution,
                                   CASE
-                                    WHEN COALESCE(MAX(fee_loc.rate), MAX(fee_loc_Default.rate)) IS NOT NULL THEN
-                                      COALESCE(MAX(fee_loc.rate), MAX(fee_loc_Default.rate))
-                                    WHEN MAX(pb_fee.rate) IS NOT NULL THEN
-                                      MAX(pb_fee.rate)
+                                    WHEN COALESCE(fee_loc.rate, fee_loc_Default.rate) IS NOT NULL THEN
+                                      COALESCE(fee_loc.rate, fee_loc_Default.rate)
+                                    WHEN pb_fee.is_default = 1
+                                         AND pb_fee.rate = 0 THEN
+                                      fee_type.rate
                                     ELSE
-                                      MAX(fee_type.rate)
+                                      pb_fee.rate
                                   END AS feeRate,
                                   0 AS capYtdLimitAmount,
                                   0 AS feeMinimumAmount,
@@ -1511,10 +1517,11 @@ AS
                     CASE
                       WHEN COALESCE(fee_loc.rate, fee_loc_Default.rate) IS NOT NULL THEN
                         COALESCE(fee_loc.rate, fee_loc_Default.rate)
-                      WHEN pb_fee.rate IS NOT NULL THEN
-                        pb_fee.rate
-                      ELSE
+                      WHEN pb_fee.is_default = 1
+                           AND pb_fee.rate = 0 THEN
                         fee_type.rate
+                      ELSE
+                        pb_fee.rate
                     END,
                     COALESCE(fee_type.[description], ''),
                     fee_type.rate_type,
@@ -1582,6 +1589,15 @@ AS
             tk4value,
             tk5value,
             accountid;
+
+          IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
+            DROP TABLE #tresult
+
+          IF OBJECT_ID('tempdb..#tPaperlessEmp') IS NOT NULL
+            DROP TABLE #tpaperlessemp;
+
+          IF OBJECT_ID('tempdb..#tmp_tcg') IS NOT NULL
+            DROP TABLE #tmp_tcg;
       END TRY
 
       BEGIN CATCH
