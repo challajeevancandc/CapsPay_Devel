@@ -74,7 +74,8 @@ AS
                           '' AS tk10Value,
                           CASE
                             WHEN pbFee.rate IS NOT NULL THEN
-                              pbFee.rate
+                              IIF(pbFee.is_default = 1
+                                  AND pbFee.rate = 0, ftype.rate, pbFee.rate)
                             WHEN clfee.is_default = 1
                                  AND clfee.rate = 0 THEN
                               ftype.rate
@@ -232,8 +233,7 @@ AS
                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                           AND ig.is_deleted = 0
                           AND tax.is_deleted = 0
-                          AND ((pbFee.rate IS NOT NULL
-                                AND pbFee.rate > 0)
+                          AND ((pbFee.rate IS NOT NULL)
                                 OR (pbFee.rate IS NULL
                                     AND ((ftype.rate > 0)
                                           OR (clfee.rate > 0))))
@@ -280,7 +280,8 @@ AS
             pb.work_start_date,
             CASE
               WHEN pbFee.rate IS NOT NULL THEN
-                pbFee.rate
+                IIF(pbFee.is_default = 1
+                    AND pbFee.rate = 0, ftype.rate, pbFee.rate)
               WHEN clfee.is_default = 1
                    AND clfee.rate = 0 THEN
                 ftype.rate
