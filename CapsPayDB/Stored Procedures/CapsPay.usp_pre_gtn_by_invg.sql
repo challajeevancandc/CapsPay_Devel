@@ -1765,7 +1765,7 @@ AS
                                                      AND bb.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
-          INNER JOIN      Capspay.Su_Tracking_Key_Set tkset ON COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id) = tkset.tracking_key_set_id
+          INNER JOIN      Capspay.Su_Tracking_Key_Set tkset ON COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id, 0) = tkset.tracking_key_set_id
                                                                AND tkset.Set_Name != 'None'
                                                                AND tkset.is_deleted = 0
           LEFT JOIN       #tbl_cc cc ON cc.cost_group_id = COALESCE(proj.cost_group_id, cl.cost_group_id)
