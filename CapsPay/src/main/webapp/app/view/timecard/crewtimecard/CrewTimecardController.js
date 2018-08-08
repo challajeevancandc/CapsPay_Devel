@@ -3866,7 +3866,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if (jobTitleExists == null) {
 					var jobTitleExists = jobTitleStore.findRecord('description', me.crewTimecardData.jobTitle);
 					if (jobTitleExists == null) {
-						me.lookupReference('jobTitleCombo').setValue(me.crewTimecardData.occupationCode);
+						if (me.crewTimecardData.occupationCode == null) {
+							me.lookupReference('jobTitleCombo').setValue('');
+						} else {
+							me.lookupReference('jobTitleCombo').setValue(me.crewTimecardData.occupationCode);
+						}						
 					}
 				}
 				me.lookupReference('hireLocationCombo').setValue(me.crewTimecardData.hireLocationId);
