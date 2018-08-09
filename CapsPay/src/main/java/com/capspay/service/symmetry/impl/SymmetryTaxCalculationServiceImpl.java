@@ -215,6 +215,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 			}
 			
+			ste.setStateTransitParameters(gtnData.getResLocationCode() + DEFAULT_TAX_CODE, new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
+			ste.getStateTransitSupplementalCalc(gtnData.getResLocationCode() + DEFAULT_TAX_CODE);
+			ste.getStateTransitCalc(gtnData.getResLocationCode() + DEFAULT_TAX_CODE);
+			
 			// Load pre tax deductions
 			if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
 				loadPreTaxDeductions(ste, gtnData);
