@@ -5,7 +5,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_beyond] 
 	@P_Invoice_From VARCHAR(50),
-	@P_Invoice_To BIGINT,
+	@P_Invoice_To VARCHAR(50),
 	@P_Rpt_Fmt VARCHAR(50),
 	@P_User_Id BIGINT,
 	@P_Eor BIGINT 
@@ -21,9 +21,9 @@ select invoice_num from capspay.pr_invoice where invoice_id = 490469
 -- was 1000767970
 -- prod: 1000774046
 DECLARE @RC int
-DECLARE @P_Invoice_From varchar(50) = '1000770295'
-DECLARE @P_Invoice_To bigint = '1000770295'
-DECLARE @P_Rpt_Fmt varchar(50) = 'CSV'
+DECLARE @P_Invoice_From varchar(50) = '1000780772'
+DECLARE @P_Invoice_To VARCHAR(50) = '1000780772'
+DECLARE @P_Rpt_Fmt varchar(50) = 'ABD'
 DECLARE @P_User_Id bigint = 707
 DECLARE @P_Eor bigint = 1
 
@@ -238,7 +238,7 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
    --END
 
 
-   IF UPPER(@P_Rpt_Fmt) IN ('ABC', 'CSV', 'TXT')
+   IF UPPER(@P_Rpt_Fmt) IN ('ABC', 'CSV', 'TXT', 'ABD')
 	   BEGIN
 		  SET @P_Field_Delimiter = ',';
 		  SET @Str_Field_Delimiter_Fbeginend = '"';
@@ -438,22 +438,24 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
   SUM(#tResultTemp.wc) AS wc,
   SUM(#tResultTemp.handling_fee) AS handling_fee,
   SUM(phw) AS phw,
-  MAX(#tResultTemp.tk2_val) AS tk2_val,
-  MAX(#tResultTemp.tk3_val) AS tk3_val,
-  MAX(#tResultTemp.tk4_val) AS tk4_val,
-  MAX(#tResultTemp.tk5_val) AS tk5_val,
-  MAX(#tResultTemp.tk6_val) AS tk6_val,
-  MAX(#tResultTemp.tk7_val) AS tk7_val,
-  MAX(#tResultTemp.tk8_val) AS tk8_val,
-  MAX(#tResultTemp.tk9_val) AS tk9_val,
-  MAX(#tResultTemp.tk10_val) AS tk10_val,
+  #tResultTemp.tk2_val,
+  #tResultTemp.tk3_val,
+  #tResultTemp.tk4_val,
+  #tResultTemp.tk5_val,
+  #tResultTemp.tk6_val,
+  #tResultTemp.tk7_val,
+  #tResultTemp.tk8_val,
+  #tResultTemp.tk9_val,
+  #tResultTemp.tk10_val,
   client_name,
   project_name
    INTO #tResultFinal FROM
    #tResultTemp
    GROUP BY #tResultTemp.invoice_number,#tResultTemp.week_ending_date,#tResultTemp.pono,
-   #tResultTemp.cattype,#tResultTemp.tk1_val,#tResultTemp.formatted_social_security,
-   #tResultTemp.employee_name,#tResultTemp.check_number,
+   #tResultTemp.cattype,#tResultTemp.tk1_val,#tResultTemp.tk2_val,#tResultTemp.tk3_val,
+   #tResultTemp.tk4_val,#tResultTemp.tk5_val,#tResultTemp.tk6_val,#tResultTemp.tk7_val,
+   #tResultTemp.tk8_val,#tResultTemp.tk9_val,#tResultTemp.tk10_val,
+   #tResultTemp.formatted_social_security,#tResultTemp.employee_name,#tResultTemp.check_number,
    #tResultTemp.check_date,#tResultTemp.employee_address1,#tResultTemp.employee_address2,
    #tResultTemp.employee_city,#tResultTemp.employee_state,
    #tResultTemp.employee_zip,#tResultTemp.phw, #tResultTemp.client_name,#tResultTemp.project_name
