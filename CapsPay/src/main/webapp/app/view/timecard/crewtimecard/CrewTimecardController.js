@@ -1162,11 +1162,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 
 	loadJobTitlesBasedOnUnion : function(locationId, unionId, occupationCode) {
-		var me = this;
-
-	
-		var jobTitleStore = me.getStore('jobTitleComboList');
-		
+		var me = this;	
+		var jobTitleStore = me.getStore('jobTitleComboList');		
 		jobTitleStore.getProxy().setExtraParams({
 			'clientId' : Helper.getClientId(),
 			'projectId' : Helper.getProjectId(),
@@ -1220,6 +1217,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		jobTitleStore.load(function(records, operation, success) {
 			if (success) {
 				var jobTitleCombo = me.lookupReference('jobTitleCombo');
+				if(!jobTitleCombo.getStore() && jobTitleStore.getCount() > 0) {
+					jobTitleCombo.bindStore(jobTitleStore);
+				}
 				if (jobTitleStore.getCount() == 1) {
 					var selectedRecord = jobTitleStore.getAt(0);
 					jobTitleCombo.select(selectedRecord);
@@ -3866,11 +3866,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if (jobTitleExists == null) {
 					var jobTitleExists = jobTitleStore.findRecord('description', me.crewTimecardData.jobTitle);
 					if (jobTitleExists == null) {
-						if (me.crewTimecardData.occupationCode == null) {
-							me.lookupReference('jobTitleCombo').setValue('');
-						} else {
-							me.lookupReference('jobTitleCombo').setValue(me.crewTimecardData.occupationCode);
-						}						
+						me.lookupReference('jobTitleCombo').setValue(me.crewTimecardData.occupationCode);
 					}
 				}
 				me.lookupReference('hireLocationCombo').setValue(me.crewTimecardData.hireLocationId);
