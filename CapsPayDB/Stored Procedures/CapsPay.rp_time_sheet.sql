@@ -61,76 +61,132 @@ AS
       EXEC sp_executesql
         @DataSql
 
-      SELECT     concat(emas.last_name, ', ', emas.first_name)
-                 + @Field_Delimiter AS 'Name',
-                 proj.proj_name + @Field_Delimiter AS Proj_Name,
-                 tcd.g_date AS 'Work Date',
-                 occ.description + @Field_Delimiter AS 'Title',
-                 (CASE
-                    WHEN tcd.g_time_m1_out = 0.00 THEN
-                      concat(tcd.g_time_in, '-', tcd.g_time_out)
-                    WHEN tcd.g_time_m1_out <> 0.00
-                         AND tcd.g_time_m2_out <> 0.00 THEN
-                      concat(tcd.g_time_in, '-', tcd.g_time_m1_out, ' ', tcd.g_time_m1_in, '-', tcd.g_time_m2_out, '-', tcd.g_time_m2_in, '-', tcd.g_time_out)
-                    ELSE
-                      concat(tcd.g_time_in, '-', tcd.g_time_m1_out, ' ', tcd.g_time_m1_in, '-', tcd.g_time_out)
-                  END) + @Field_Delimiter AS TIME
-      INTO       #tmp
-      FROM       capspay.Pa_Batch bat
-      INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
-                                                   AND bat.is_deleted = 0
-                                                   AND hed.is_deleted = 0
-      INNER JOIN capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = hed.pay_sheet_id
-                                            AND ps.is_deleted = 0
-      INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
-                                                  AND invg.is_deleted = 0
-      INNER JOIN capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
-                                           AND inv.is_deleted = 0
-      INNER JOIN capspay.Tc_Timecard_Day tcd ON hed.timecard_header_id = tcd.timecard_header_id
-                                                AND tcd.is_deleted = 0
-      INNER JOIN capspay.Eo_Eor_Employee emp ON hed.eor_employee_id = emp.eor_employee_id
-      INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
-      INNER JOIN capspay.Cl_Project proj ON bat.project_id = proj.project_id
-                                            AND proj.is_deleted = 0
-                                            AND proj.is_active = 1
-      INNER JOIN capspay.Cl_Client cli ON proj.client_id = cli.client_id
-                                          AND cli.is_deleted = 0
-                                          AND cli.is_active = 1
-      LEFT JOIN  capspay.Em_Employee eme ON cli.client_id = eme.client_id
-                                            AND hed.eor_employee_id = eme.eor_employee_id
-      LEFT JOIN  capspay.Em_Project_Employee empe ON proj.project_id = empe.project_id
-                                                     AND eme.employee_id = empe.employee_id
-                                                     AND hed.project_employee_id = empe.project_employee_id
-      LEFT JOIN  capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id
-                                               AND emoc.is_deleted = 0
-      LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
-                                                       AND occ.is_deleted = 0
-      WHERE      (@P_Client_Id IS NULL
-                   OR (cli.client_id IN (SELECT *
-                                         FROM   #tmp_client_id)))
-                 AND (@P_Project_Id IS NULL
-                       OR (@P_Project_Id IS NULL
-                            OR (Proj.project_id IN (SELECT *
-                                                    FROM   #tmp_project_id))))
-                 AND (@P_Batch_Id_From IS NULL
-                       OR (bat.batch_id >= @P_Batch_Id_From
-                           AND bat.batch_id <= @P_Batch_Id_To))
-                 AND (@P_Invoice_Group_Id_From IS NULL
-                       OR (invg.invoice_group_id >= @P_Invoice_Group_Id_From
-                           AND invg.invoice_group_id <= @P_Invoice_Group_Id_To))
-                 AND (@P_Invoice_Number_From IS NULL
-                       OR (inv.invoice_num >= @P_Invoice_Number_From
-                           AND inv.invoice_num <= @P_Invoice_Number_To))
-                 AND (@P_Invoice_Date_From IS NULL
-                       OR (invg.pay_date >= @P_Invoice_Date_From
-                           AND invg.pay_date <= @P_Invoice_Date_To))
-                 AND (@P_Ssn_From IS NULL
-                       OR (ps.ssn >= @P_Ssn_From
-                           AND ps.ssn <= @P_Ssn_To))
-                 AND occ.description IS NOT NULL
-      ORDER      BY
-        NAME,
-        tcd.g_date;
+      SELECT *
+      INTO   #tmp
+      FROM   (SELECT     concat(emas.last_name, ', ', emas.first_name)
+                         + @Field_Delimiter AS 'Name',
+                         proj.proj_name + @Field_Delimiter AS Proj_Name,
+                         tcd.g_date AS 'Work Date',
+                         occ.description + @Field_Delimiter AS 'Title',
+                         (CASE
+                            WHEN tcd.g_time_m1_out = 0.00 THEN
+                              concat(tcd.g_time_in, '-', tcd.g_time_out)
+                            WHEN tcd.g_time_m1_out <> 0.00
+                                 AND tcd.g_time_m2_out <> 0.00 THEN
+                              concat(tcd.g_time_in, '-', tcd.g_time_m1_out, ' ', tcd.g_time_m1_in, '-', tcd.g_time_m2_out, '-', tcd.g_time_m2_in, '-', tcd.g_time_out)
+                            ELSE
+                              concat(tcd.g_time_in, '-', tcd.g_time_m1_out, ' ', tcd.g_time_m1_in, '-', tcd.g_time_out)
+                          END) + @Field_Delimiter AS TIME
+              FROM       capspay.Pa_Batch bat
+              INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
+                                                           AND bat.is_deleted = 0
+                                                           AND hed.is_deleted = 0
+              INNER JOIN capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = hed.pay_sheet_id
+                                                    AND ps.is_deleted = 0
+              INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+                                                          AND invg.is_deleted = 0
+              INNER JOIN capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                   AND inv.is_deleted = 0
+              INNER JOIN capspay.Tc_Timecard_Day tcd ON hed.timecard_header_id = tcd.timecard_header_id
+                                                        AND tcd.is_deleted = 0
+              INNER JOIN capspay.Eo_Eor_Employee emp ON hed.eor_employee_id = emp.eor_employee_id
+              INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
+              INNER JOIN capspay.Cl_Project proj ON bat.project_id = proj.project_id
+                                                    AND proj.is_deleted = 0
+                                                    AND proj.is_active = 1
+              INNER JOIN capspay.Cl_Client cli ON proj.client_id = cli.client_id
+                                                  AND cli.is_deleted = 0
+                                                  AND cli.is_active = 1
+              LEFT JOIN  capspay.Em_Employee eme ON cli.client_id = eme.client_id
+                                                    AND hed.eor_employee_id = eme.eor_employee_id
+              LEFT JOIN  capspay.Em_Project_Employee empe ON proj.project_id = empe.project_id
+                                                             AND eme.employee_id = empe.employee_id
+                                                             AND hed.project_employee_id = empe.project_employee_id
+              LEFT JOIN  capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id
+                                                       AND emoc.is_deleted = 0
+              LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
+                                                               AND occ.is_deleted = 0
+              WHERE      bat.batch_status != 'Open'
+                         AND isnull(hed.timecard_type_id, 0) = 3
+                         AND hed.total_gross >= 0
+                         AND (@P_Client_Id IS NULL
+                               OR (cli.client_id IN (SELECT *
+                                                     FROM   #tmp_client_id)))
+                         AND (@P_Project_Id IS NULL
+                               OR (@P_Project_Id IS NULL
+                                    OR (Proj.project_id IN (SELECT *
+                                                            FROM   #tmp_project_id))))
+                         AND (@P_Batch_Id_From IS NULL
+                               OR (bat.batch_id >= @P_Batch_Id_From
+                                   AND bat.batch_id <= @P_Batch_Id_To))
+                         AND (@P_Invoice_Group_Id_From IS NULL
+                               OR (invg.invoice_group_id >= @P_Invoice_Group_Id_From
+                                   AND invg.invoice_group_id <= @P_Invoice_Group_Id_To))
+                         AND (@P_Invoice_Number_From IS NULL
+                               OR (inv.invoice_num >= @P_Invoice_Number_From
+                                   AND inv.invoice_num <= @P_Invoice_Number_To))
+                         AND (@P_Invoice_Date_From IS NULL
+                               OR (invg.pay_date >= @P_Invoice_Date_From
+                                   AND invg.pay_date <= @P_Invoice_Date_To))
+                         AND (@P_Ssn_From IS NULL
+                               OR (ps.ssn >= @P_Ssn_From
+                                   AND ps.ssn <= @P_Ssn_To))
+                         AND occ.description IS NOT NULL
+              UNION ALL
+              SELECT     concat(emas.last_name, ', ', emas.first_name)
+                         + @Field_Delimiter AS 'Name',
+                         proj.proj_name + @Field_Delimiter AS Proj_Name,
+                         tcd.g_date AS 'Work Date',
+                         occ.description + @Field_Delimiter AS 'Title',
+                         (CASE
+                            WHEN tcd.g_time_m1_out = 0.00 THEN
+                              concat(tcd.g_time_in, '-', tcd.g_time_out)
+                            WHEN tcd.g_time_m1_out <> 0.00
+                                 AND tcd.g_time_m2_out <> 0.00 THEN
+                              concat(tcd.g_time_in, '-', tcd.g_time_m1_out, ' ', tcd.g_time_m1_in, '-', tcd.g_time_m2_out, '-', tcd.g_time_m2_in, '-', tcd.g_time_out)
+                            ELSE
+                              concat(tcd.g_time_in, '-', tcd.g_time_m1_out, ' ', tcd.g_time_m1_in, '-', tcd.g_time_out)
+                          END) + @Field_Delimiter AS TIME
+              FROM       capspay.Pa_Batch bat
+              INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
+                                                           AND bat.is_deleted = 0
+                                                           AND hed.is_deleted = 0
+              INNER JOIN capspay.Tc_Timecard_Day tcd ON hed.timecard_header_id = tcd.timecard_header_id
+                                                        AND tcd.is_deleted = 0
+              INNER JOIN capspay.Eo_Eor_Employee emp ON hed.eor_employee_id = emp.eor_employee_id
+              INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
+              INNER JOIN capspay.Cl_Project proj ON bat.project_id = proj.project_id
+                                                    AND proj.is_deleted = 0
+                                                    AND proj.is_active = 1
+              INNER JOIN capspay.Cl_Client cli ON proj.client_id = cli.client_id
+                                                  AND cli.is_deleted = 0
+                                                  AND cli.is_active = 1
+              LEFT JOIN  capspay.Em_Employee eme ON cli.client_id = eme.client_id
+                                                    AND hed.eor_employee_id = eme.eor_employee_id
+              LEFT JOIN  capspay.Em_Project_Employee empe ON proj.project_id = empe.project_id
+                                                             AND eme.employee_id = empe.employee_id
+                                                             AND hed.project_employee_id = empe.project_employee_id
+              LEFT JOIN  capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id
+                                                       AND emoc.is_deleted = 0
+              LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
+                                                               AND occ.is_deleted = 0
+              WHERE      bat.batch_status = 'Open'
+                         AND isnull(hed.timecard_type_id, 0) = 3
+                         AND hed.total_gross >= 0
+                         AND (@P_Client_Id IS NULL
+                               OR (cli.client_id IN (SELECT *
+                                                     FROM   #tmp_client_id)))
+                         AND (@P_Project_Id IS NULL
+                               OR (@P_Project_Id IS NULL
+                                    OR (Proj.project_id IN (SELECT *
+                                                            FROM   #tmp_project_id))))
+                         AND (@P_Batch_Id_From IS NULL
+                               OR (bat.batch_id >= @P_Batch_Id_From
+                                   AND bat.batch_id <= @P_Batch_Id_To))
+                         AND (@P_Ssn_From IS NULL
+                               OR (emas.ssn >= @P_Ssn_From
+                                   AND emas.ssn <= @P_Ssn_To))
+                         AND occ.description IS NOT NULL) AS a
 
       DECLARE @cols VARCHAR(8000);
       DECLARE @cols2 VARCHAR(8000);
