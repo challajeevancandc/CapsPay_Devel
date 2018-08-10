@@ -343,7 +343,7 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
                     ON eo_eor_employee_master.Eor_Employee_Master_Id = eo_eor_employee.Eor_Employee_Master_Id
 
 	  /* ticket #5010 */
-      UPDATE #tresult SET po_number = CONCAT(RTRIM(LTRIM(RTRIM(po_number))), '-X') WHERE am_customer_num = 'SOME01' AND RIGHT(LTRIM(RTRIM(po_number)), 2) != '-X'
+      UPDATE #tresult SET po_number = CONCAT(RTRIM(LTRIM(RTRIM(ISNULL(po_number, '')))), '-X') WHERE am_customer_num = 'SOME01' AND RIGHT(LTRIM(RTRIM(ISNULL(po_number, ''))), 2) != '-X'
 
 	  /* ticket #5012 */
   	  UPDATE #tResult SET overhead_type = '' WHERE am_customer_num != 'RCKT01';
