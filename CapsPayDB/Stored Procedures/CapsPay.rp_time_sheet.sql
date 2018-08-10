@@ -1,18 +1,18 @@
 CREATE PROCEDURE [CapsPay].[rp_time_sheet] @P_Client_Id             VARCHAR(MAX),
-                                           @P_Project_Id            VARCHAR(MAX),
-                                           @P_Invoice_Group_Id_From BIGINT,
-                                           @P_Invoice_Group_Id_To   BIGINT,
-                                           @P_Invoice_Number_From   INT,
-                                           @P_Invoice_Number_To     INT,
-                                           @P_Batch_Id_From         BIGINT,
-                                           @P_Batch_Id_To           BIGINT,
-                                           @P_Invoice_Date_From     DATE,
-                                           @P_Invoice_Date_To       DATE,
-                                           @P_Ssn_From              VARCHAR(10),
-                                           @P_Ssn_To                VARCHAR(10),
-                                           @P_Rpt_Fmt               VARCHAR(50),
-                                           @P_Eor                   BIGINT,
-                                           @P_User_Id               BIGINT
+                                          @P_Project_Id            VARCHAR(MAX),
+                                          @P_Invoice_Group_Id_From BIGINT,
+                                          @P_Invoice_Group_Id_To   BIGINT,
+                                          @P_Invoice_Number_From   INT,
+                                          @P_Invoice_Number_To     INT,
+                                          @P_Batch_Id_From         BIGINT,
+                                          @P_Batch_Id_To           BIGINT,
+                                          @P_Invoice_Date_From     DATE,
+                                          @P_Invoice_Date_To       DATE,
+                                          @P_Ssn_From              VARCHAR(10),
+                                          @P_Ssn_To                VARCHAR(10),
+                                          @P_Rpt_Fmt               VARCHAR(50),
+                                          @P_Eor                   BIGINT,
+                                          @P_User_Id               BIGINT
 AS
   BEGIN
       DECLARE @Field_Delimiter VARCHAR(2);
@@ -58,11 +58,21 @@ AS
       SET @DataSql='INSERT INTO #tmp_project_id Select '
                    + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
 
+      CREATE TABLE #tmp
+        (
+           NAME        VARCHAR(1000),
+           proj_name   VARCHAR(1000),
+           [work date] DATE,
+           title       VARCHAR(1000),
+           [time]      VARCHAR(8000)
+        )
+
       EXEC sp_executesql
         @DataSql
 
-      SELECT *
-      INTO   #tmp
+      INSERT INTO #tmp
+      SELECT DISTINCT
+             *
       FROM   (SELECT     concat(emas.last_name, ', ', emas.first_name)
                          + @Field_Delimiter AS 'Name',
                          proj.proj_name + @Field_Delimiter AS Proj_Name,
@@ -77,16 +87,16 @@ AS
                             ELSE
                               concat(tcd.g_time_in, '-', tcd.g_time_m1_out, ' ', tcd.g_time_m1_in, '-', tcd.g_time_out)
                           END) + @Field_Delimiter AS TIME
-              FROM       capspay.Pa_Batch bat
-              INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
-                                                           AND bat.is_deleted = 0
-                                                           AND hed.is_deleted = 0
-              INNER JOIN capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = hed.pay_sheet_id
+              FROM       CapsPay.Pr_Invoice_Group invg
+              INNER JOIN capspay.Ps_Pay_Sheet ps ON ps.invoice_Group_id = invg.invoice_Group_id
                                                     AND ps.is_deleted = 0
-              INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
-                                                          AND invg.is_deleted = 0
               INNER JOIN capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
                                                    AND inv.is_deleted = 0
+              INNER JOIN capspay.Pa_Batch bat ON bat.invoice_id = inv.invoice_id
+                                                 AND bat.is_deleted = 0
+              INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id and ps.pay_sheet_id=hed.pay_sheet_id
+                                                           AND bat.is_deleted = 0
+                                                           AND hed.is_deleted = 0
               INNER JOIN capspay.Tc_Timecard_Day tcd ON hed.timecard_header_id = tcd.timecard_header_id
                                                         AND tcd.is_deleted = 0
               INNER JOIN capspay.Eo_Eor_Employee emp ON hed.eor_employee_id = emp.eor_employee_id
@@ -106,16 +116,13 @@ AS
                                                        AND emoc.is_deleted = 0
               LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
                                                                AND occ.is_deleted = 0
-              WHERE      bat.batch_status != 'Open'
-                         AND isnull(hed.timecard_type_id, 0) = 3
-                         AND hed.total_gross >= 0
+              WHERE      isnull(hed.timecard_type_id, 0) = 3
                          AND (@P_Client_Id IS NULL
                                OR (cli.client_id IN (SELECT *
                                                      FROM   #tmp_client_id)))
                          AND (@P_Project_Id IS NULL
-                               OR (@P_Project_Id IS NULL
-                                    OR (Proj.project_id IN (SELECT *
-                                                            FROM   #tmp_project_id))))
+                               OR (Proj.project_id IN (SELECT *
+                                                       FROM   #tmp_project_id)))
                          AND (@P_Batch_Id_From IS NULL
                                OR (bat.batch_id >= @P_Batch_Id_From
                                    AND bat.batch_id <= @P_Batch_Id_To))
@@ -128,10 +135,9 @@ AS
                          AND (@P_Invoice_Date_From IS NULL
                                OR (invg.pay_date >= @P_Invoice_Date_From
                                    AND invg.pay_date <= @P_Invoice_Date_To))
-                         AND (@P_Ssn_From IS NULL
-                               OR (ps.ssn >= @P_Ssn_From
-                                   AND ps.ssn <= @P_Ssn_To))
+                         AND (@P_Ssn_From IS NULL OR  (ps.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
                          AND occ.description IS NOT NULL
+
               UNION ALL
               SELECT     concat(emas.last_name, ', ', emas.first_name)
                          + @Field_Delimiter AS 'Name',
@@ -172,7 +178,6 @@ AS
                                                                AND occ.is_deleted = 0
               WHERE      bat.batch_status = 'Open'
                          AND isnull(hed.timecard_type_id, 0) = 3
-                         AND hed.total_gross >= 0
                          AND (@P_Client_Id IS NULL
                                OR (cli.client_id IN (SELECT *
                                                      FROM   #tmp_client_id)))
@@ -184,9 +189,12 @@ AS
                                OR (bat.batch_id >= @P_Batch_Id_From
                                    AND bat.batch_id <= @P_Batch_Id_To))
                          AND (@P_Ssn_From IS NULL
-                               OR (emas.ssn >= @P_Ssn_From
-                                   AND emas.ssn <= @P_Ssn_To))
-                         AND occ.description IS NOT NULL) AS a
+                               OR  (emas.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
+                         AND (@P_Invoice_Group_Id_From IS NULL
+                              AND @P_Invoice_Number_From IS NULL
+                              AND @P_Invoice_Date_From IS NULL)
+                         AND occ.description IS NOT NULL
+						 ) AS a
 
       DECLARE @cols VARCHAR(8000);
       DECLARE @cols2 VARCHAR(8000);
