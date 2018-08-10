@@ -3851,25 +3851,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			 */
 
 			// load job titles
-			me.loadJobTitles(me.lookupReference('workLocationCombo').getSelectedRecord().get('locationId'), me.lookupReference('unionLocalCombo').getRawValue());
-			me.loadGridJobTitles(me.lookupReference('workLocationCombo').getSelectedRecord().get('locationId'), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue());
-			// load hirelocation
-			me.loadHirelocations(me.lookupReference('workLocationCombo').getSelectedRecord().get('locationId'), me.lookupReference('unionLocalCombo').getRawValue());
-			// load work zone combo
-			me.loadWorkZones(me.lookupReference('unionLocalCombo').getRawValue());
-			// load work status combo
-			me.loadWorkStatus(me.lookupReference('unionLocalCombo').getRawValue());
-			// load job title and hirelocation for saved timecard
-			if (me.crewTimecardData.unionId == record.get('unionId')) {
-				var jobTitleStore = me.getStore('jobTitleComboList');
-				var jobTitleExists = jobTitleStore.findRecord('occupationCode', me.crewTimecardData.occupationCode);
-				if (jobTitleExists == null) {
-					var jobTitleExists = jobTitleStore.findRecord('description', me.crewTimecardData.jobTitle);
+			var workLocationCombo = me.lookupReference('workLocationCombo').getSelectedRecord();
+			if (workLocationCombo) {
+				me.loadJobTitles(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue());
+				me.loadGridJobTitles(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue());
+				// load hirelocation
+				me.loadHirelocations(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue());
+				// load work zone combo
+				me.loadWorkZones(me.lookupReference('unionLocalCombo').getRawValue());
+				// load work status combo
+				me.loadWorkStatus(me.lookupReference('unionLocalCombo').getRawValue());
+				// load job title and hirelocation for saved timecard
+				if (me.crewTimecardData.unionId == record.get('unionId')) {
+					var jobTitleStore = me.getStore('jobTitleComboList');
+					var jobTitleExists = jobTitleStore.findRecord('occupationCode', me.crewTimecardData.occupationCode);
 					if (jobTitleExists == null) {
-						me.lookupReference('jobTitleCombo').setValue(me.crewTimecardData.occupationCode);
+						var jobTitleExists = jobTitleStore.findRecord('description', me.crewTimecardData.jobTitle);
+						if (jobTitleExists == null) {
+							me.lookupReference('jobTitleCombo').setValue(me.crewTimecardData.occupationCode);
+						}
 					}
+					me.lookupReference('hireLocationCombo').setValue(me.crewTimecardData.hireLocationId);
 				}
-				me.lookupReference('hireLocationCombo').setValue(me.crewTimecardData.hireLocationId);
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
