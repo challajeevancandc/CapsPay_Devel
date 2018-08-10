@@ -5304,7 +5304,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onVendorNumberChange : function(field, newValue, oldValue) {
 		var me = this;
-		debugger;
 		var refVendorName = null;
 		var refVendorId = null;
 		var refVendorNumber = null;
@@ -5342,12 +5341,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 
-		if (refVendorId && refVendorName && refVendorNumber) {
-			if (newValue.length <= 0) {
-				me.lookupReference(refVendorName).setValue('');
-				me.lookupReference(refVendorId).setValue('');
-				me.lookupReference(refVendorNumber).setValue('');
-			}
+		if (newValue.length <= 0) {
+			me.lookupReference(refVendorName).setValue('');
+			me.lookupReference(refVendorId).setValue('');
+			me.lookupReference(refVendorNumber).setValue('');
 		}
 	},
 
