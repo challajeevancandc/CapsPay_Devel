@@ -10,6 +10,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
+import static com.capspay.utils.GtnConstants.TAX_CODE_OR_TRANSIT;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -69,6 +70,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		BigDecimal totalWages = BigDecimal.ZERO;
+		boolean isTransitCalculated = false; 
 		try {
 			ste.clearPayrollCalculations();							//Clear employee level fields
 			
@@ -138,6 +140,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				boolean isResState = locationStateCode.equals(gtnData.getResStateCode());
 				boolean isResLocal = false; 
 				
+				
 				if (isResState) {
 					gtnData.setIsNoWorkInResidentState(0);
 					
@@ -147,6 +150,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 				
+				if ((locationStateCode.equals("41") || gtnData.getResStateCode().equals("41")) && !isTransitCalculated) {
+					//Oregon Transit Tax - Ticket# 5285
+					ste.setStateTransitParameters(TAX_CODE_OR_TRANSIT, new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
+					ste.getStateTransitSupplementalCalc(TAX_CODE_OR_TRANSIT);
+					ste.getStateTransitCalc(TAX_CODE_OR_TRANSIT);
+					isTransitCalculated = true;
+				}
 				
 				if (locationGrossDetail.getIsSupplementalPay() == 0) {
 					ste.setWages(locationGrossDetail.getLocationCode(), 
@@ -215,9 +225,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 			}
 			
-			ste.setStateTransitParameters(gtnData.getResLocationCode() + DEFAULT_TAX_CODE, new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
-			ste.getStateTransitSupplementalCalc(gtnData.getResLocationCode() + DEFAULT_TAX_CODE);
-			ste.getStateTransitCalc(gtnData.getResLocationCode() + DEFAULT_TAX_CODE);
+			
 			
 			// Load pre tax deductions
 			if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
