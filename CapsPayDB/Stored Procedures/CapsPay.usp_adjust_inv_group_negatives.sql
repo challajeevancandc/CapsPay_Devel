@@ -59,9 +59,9 @@ AS
                  JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                  AND ps.is_deleted = 0
           WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-                 AND tcd.is_deleted = 0				 
-				 AND tcd.Is_One_Time_Deduction = 1
-				 AND tcd.Note LIKE '%System Generated%'
+                 AND tcd.is_deleted = 0
+                 AND tcd.is_one_time_deduction = 1
+                 AND tcd.note LIKE '%System Generated%'
 
           --
           -- temp fix for HRC wiping out is_adjust_EOR and is_adjust_billing flags on PC
@@ -94,7 +94,8 @@ AS
                      AND ISNULL(tcha.is_negative_adjustment, 0) = 1
                      AND Inv.invoice_group_id = @P_Invoice_Group_Id
 
-          SELECT     DISTINCT tch.timecard_header_id,
+          SELECT     DISTINCT
+                     tch.timecard_header_id,
                      CASE
                        WHEN ntc.adjustment_type = 'CREDIT_DEBIT' THEN
                          ntc.timecard_header_adjusted_from_id
@@ -114,7 +115,7 @@ AS
           INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
                                                AND inv.is_deleted = 0
           LEFT JOIN  #tmp_neg_timecards ntc ON ntc.batch_id = tch.batch_id
-		  AND ntc.Timecard_Header_Adjusted_From_Id = tch.Timecard_Header_Adjusted_From_Id
+                                               AND ntc.timecard_header_adjusted_from_id = tch.timecard_header_adjusted_from_id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
           WHERE      tch.is_deleted = 0
@@ -550,24 +551,6 @@ AS
           -- Don't write PS_DEDUCTIONS for Garnishments and MTFs, instead write off-setting deduction and credit
           -- 
           -- Insert 1-Time Off-Setting Deduction for Garnishments
-          INSERT INTO Capspay.Tc_Timecard_Deduction
-                      (timecard_header_id,
-                       eor_employee_garnishment_id,
-                       deduction_type_id,
-                       deduction_date,
-                       note,
-                       amount,
-                       amount_calculated_on,
-                       calc_by,
-                       calc_rate,
-                       is_not_taken,
-                       is_one_time_deduction,
-                       is_zero_net,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       updated_on,
-                       updated_by)
           SELECT     DISTINCT
                      timecard_header_id,
                      eor_employee_garnishment_id,
@@ -577,21 +560,23 @@ AS
                                                          AND pr.is_deleted = 0
                                                          AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                          AND su.value = 'OSETGARN2'
-                                                         AND su.is_deleted = 0) AS idDeduction_type,
+                                                         AND su.is_deleted = 0) AS deduction_type_id,
                      CONVERT(DATE, GETDATE()) AS deduction_date,
                      CONCAT('System Generated 1-Time Offsetting Deduction for Garnishment for Invoice Group - ', invoice_group_id) AS note,
                      psd.amount * -1 AS amount,
-                     amount_calculated_on * -1 AS calculated_on,
+                     amount_calculated_on * -1 AS amount_calculated_on,
                      'F' AS calc_by,
                      psd.amount * -1 AS calc_rate,
                      0 AS is_not_taken,
                      1 AS is_one_time_deduction,
-                     0 AS zero_net,
-                     0 AS Deleted,
+                     0 AS is_zero_net,
+                     0 AS is_deleted,
                      0 AS update_count,
-                     GETDATE() AS create_datetime,
-                     GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
+                     GETDATE() AS created_on,
+                     GETDATE() AS updated_on,
+                     @P_User_Id AS updated_by,
+                     psd.ps_deduction_id
+          INTO       #tmp_tc_neg_deductions
           FROM       Capspay.Ps_Deduction psd
           INNER JOIN(SELECT     DISTINCT
                                 ps.invoice_group_id,
@@ -637,6 +622,43 @@ AS
           ORDER      BY
             timecard_header_id,
             eor_employee_garnishment_id
+
+          INSERT INTO Capspay.Tc_Timecard_Deduction
+                      (timecard_header_id,
+                       eor_employee_garnishment_id,
+                       deduction_type_id,
+                       deduction_date,
+                       note,
+                       amount,
+                       amount_calculated_on,
+                       calc_by,
+                       calc_rate,
+                       is_not_taken,
+                       is_one_time_deduction,
+                       is_zero_net,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by)
+          SELECT timecard_header_id,
+                 eor_employee_garnishment_id,
+                 deduction_type_id,
+                 deduction_date,
+                 note,
+                 amount,
+                 amount_calculated_on,
+                 calc_by,
+                 calc_rate,
+                 is_not_taken,
+                 is_one_time_deduction,
+                 is_zero_net,
+                 is_deleted,
+                 update_count,
+                 created_on,
+                 updated_on,
+                 updated_by
+          FROM   #tmp_tc_neg_deductions
 
           INSERT INTO Capspay.Tc_Timecard_Deduction
                       (timecard_header_id,
@@ -824,7 +846,8 @@ AS
             psd.eor_employee_minor_trust_fund_id
 
           --Negative pay_sheets
-          SELECT     ps.pay_sheet_id,
+          SELECT     DISTINCT
+                     ps.pay_sheet_id,
                      ps.eor_employee_id,
                      tch_adj_from.pay_sheet_id AS orig_pay_sheet_id,
                      tcha.is_force_mtf_refund,
