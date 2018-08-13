@@ -412,7 +412,8 @@ FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
                                                                AND tch.is_deleted = 0
                   JOIN       CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
-                  INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+				  INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                     AND pb.is_deleted = 0
                   INNER JOIN CapsPay.Cl_Project cpl ON cpl.project_id = pb.project_id
                                                        AND cpl.is_deleted = 0
@@ -427,8 +428,8 @@ FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
                   LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                         AND sickRule.is_deleted = 0 AND sickrule.Is_Active=1
                                                                         AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
-                                                                              OR ISNULL(sickRule.city, '') = '')
-                  WHERE      ps.is_deleted = 0
+                                                                              OR ISNULL(sickRule.city, '') = '')                  
+				  WHERE      ps.is_deleted = 0
                              AND ig.is_sent_to_accounting = 1 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
                              AND (@P_SSN IS NULL
                                    OR ps.eor_employee_id IN (SELECT *
