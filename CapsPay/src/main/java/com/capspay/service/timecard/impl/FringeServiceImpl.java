@@ -125,9 +125,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public boolean calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
+	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
 
-		boolean result = true;
+		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
 		@SuppressWarnings("unused")
 		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
 		try {
@@ -162,9 +162,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 					isFringeWritten = false;
 					
-					processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0);
+					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0) == 0) {
+						result = 0;
+					}
 					
-					if (result && isFringeWritten) {
+					if (result >= 0 && isFringeWritten) {
 						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,new Long(batchId));
 						TimecardFringeDto fringeDetails = new TimecardFringeDto();
 						fringeDetails.setBatchId(batchId);
@@ -182,10 +184,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						}
 					}
 				}
-				if (!processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0)) {
-					result = false;
-				}
-				if (!result && calculationError != 1) {
+				
+				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0);
+
+				if (result < 0 && calculationError != 1) {
 					//hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));
 					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
 				} 
@@ -204,7 +206,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
-			result = false;
+			result = -1;
 		}
 		return result;
 	}
@@ -289,9 +291,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 
-	public boolean processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals) {
+	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals) {
 		logger.info("FringeServiceImpl -> processResultSet");
-		boolean result = true;
+		Integer result = 1; //1-success, 0- Has Warnings, -1-Errored
 
 		List<FringeRuleDetailDto> fringeDetailList = null;
 		FringeRuleDetailDto fringeDetails = new FringeRuleDetailDto();
@@ -355,10 +357,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					timecardMessage.setCreatedOn(new Date());
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
-					result = false;
+					result = -1;
 				}
 
 				if (fringeDetails.getIsMultiDayError() == 1) {
+					result = 0;
 					timecardMessage.setSeverity("W");
 					timecardMessage.setBatchId(fringeDetails.getBatchId());
 					timecardMessage.setComputeMessage("Fringe " + fringeDetails.getFringeType() + " cannot be used with a date-range of more than one day");
@@ -451,7 +454,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	        			//Insert Fringe
 		        		if (!saveTCFringe(previousFringeRuleDetails)) {
-		        			result = false;
+		        			result = -1;
 		        		}
 
 		        		if (previousFringeRuleDetails.getPayToEmployee() == 1) {
@@ -484,7 +487,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			        			//Insert Fringe
 				        		if (!saveTCFringe(previousFringeRuleDetails)) {
 				        			
-				        			result = false;
+				        			result = -1;
 				        			
 				        		}
 

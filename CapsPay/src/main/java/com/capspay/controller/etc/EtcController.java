@@ -392,20 +392,20 @@ public class EtcController extends ErrorHandlingController {
 			
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
-				Boolean result = false;
+				Integer result = -1;
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
-					if (!result) {
+					if (result < 0) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				} else {
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
-					if (!result) {
+					if (result < 0) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				}
 				
-				if (result) {
+				if (result >= 0) {
 					timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 				}
 				

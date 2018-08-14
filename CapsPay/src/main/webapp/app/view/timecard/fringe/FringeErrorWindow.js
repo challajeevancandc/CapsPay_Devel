@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeErrorWindow', {
 	autoShow : true,
 	width : 600,
 	height : 300,
-	title : 'Fringe Errors',
+	title : 'Fringe Errors/Warnings',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
