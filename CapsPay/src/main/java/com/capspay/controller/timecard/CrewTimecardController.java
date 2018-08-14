@@ -94,22 +94,22 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			
-			Boolean result = false;
+			Integer result = -1;
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
-					if (!result) {
+					if (result < 0) {
 						isFringeError = true;
 					}
 				} else {
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
-					if (!result) {
+					if (result < 0) {
 						isFringeError = true;
 					}
 				}
 				
-				if (result) {
+				if (result >= 0) {
 					timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 				}
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
@@ -161,7 +161,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				//recalcFringeDto.setFringeSuccess(false);
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
 			} else {
-				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals));
+				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals) >= 0 ? true : false);
 				
 				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
 				

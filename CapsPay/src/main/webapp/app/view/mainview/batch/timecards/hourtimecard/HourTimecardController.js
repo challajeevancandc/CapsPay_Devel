@@ -1556,11 +1556,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								me.showErrors(errorList, true);
 							}
 						}
-						if (hourcardDetail.fringeStatus == 'fringeError') {
+						if (hourcardDetail.fringeStatus == 'fringeError' || hourcardDetail.fringeStatus == 'fringeWarnings') {
 							Ext.MessageBox.hide();
 							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
 							var fringeErrorViewController = fringeErrorWindow.getController();
-
 							var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
 							fringeErrorStore.getProxy().setExtraParams({
 								'timecardHeaderId' : hourcardDetail.timecardHeaderId

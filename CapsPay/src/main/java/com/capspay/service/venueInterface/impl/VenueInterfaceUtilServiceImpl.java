@@ -309,20 +309,20 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			
 			// Caclulate fringes
-			Boolean result = false;
+			Integer result = -1;
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
-				if (!result) {
+				if (result < 0) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
 			} else {
 				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
-				if (!result) {
+				if (result < 0) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
 			}
 			
-			if (result) {
+			if (result >= 0) {
 				timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 			}
 			

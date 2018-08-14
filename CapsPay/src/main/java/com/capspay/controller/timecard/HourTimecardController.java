@@ -80,7 +80,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	public @ResponseBody
 	HourTimecardDto saveOrUpdateHourTimecard(@RequestBody HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
-		Boolean result = true;
+		Integer result = 1;// 1-success, 0- Has Warnings, -1-Errored
 		try {
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
@@ -94,17 +94,21 @@ public class HourTimecardController extends ErrorHandlingController {
 				//Calculating Fringes
 				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false);
-					if (!result) {
+					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
+					} else if (result == 0) {
+						hourTimecardDto.setFringeStatus("fringeWarnings");
 					}
 				} else {
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
-					if (!result) {
+					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
+					} else if (result == 0) {
+						hourTimecardDto.setFringeStatus("fringeWarnings");
 					}
 				}
 				
-				if (result) {
+				if (result >= 0) {
 					timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 				}
 				// update sick time hours for previous tc, if 1 pay unit on same date
@@ -123,13 +127,13 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/hourTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	Boolean recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
+	Integer recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("HourTimecardController -> recalculateFringes");
 		try {
-			boolean result = true;
+			Integer result = 1;
 			long tchId = 0L;
 			result = fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals);
-			if (result) {
+			if (result >= 0) {
 				// update TCH  calc Error to 0
 				tchId = (long) timecardHeaderId;
 				fringeService.updateTimecardHeaderErrorFlag(tchId, false);

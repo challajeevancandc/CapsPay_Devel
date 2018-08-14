@@ -430,20 +430,20 @@ public class TimecardController extends ErrorHandlingController {
 					if (crewTimecardDto.getIsSucces() == 1 || crewTimecardDto.getTimecardType().equals("HRC")) {
 						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 							// Calculate fringes
-							Boolean result = false;
+							Integer result = -1;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
-								if (!result) {
+								if (result < 0) {
 									isErrored = true;
 								}
 							} else {
 								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
-								if (!result) {
+								if (result < 0) {
 									isErrored = true;
 								}
 							}
 							
-							if (result) {
+							if (result >= 0) {
 								timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 							}
 							
