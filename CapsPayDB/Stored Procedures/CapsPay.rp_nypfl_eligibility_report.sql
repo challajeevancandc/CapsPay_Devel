@@ -1,12 +1,12 @@
 CREATE PROCEDURE CapsPay.rp_nypfl_eligibility_report @P_Corp_Id          VARCHAR(10),
-                                                     @P_Check_Start_Date DATE,
-                                                     @P_Check_End_Date   DATE,
-                                                     @P_SSN_From         VARCHAR(20),
-                                                     @P_SSN_TO           VARCHAR(20),
-                                                     @P_Opt_Out_Emp_Only VARCHAR(10),
-                                                     @P_Rpt_Format       VARCHAR(50),
-                                                     @P_User_Id          VARCHAR(10),
-                                                     @P_Eor_Id           TINYINT
+                                                    @P_Check_Start_Date DATE,
+                                                    @P_Check_End_Date   DATE,
+                                                    @P_SSN_From         VARCHAR(20),
+                                                    @P_SSN_TO           VARCHAR(20),
+                                                    @P_Opt_Out_Emp_Only VARCHAR(10),
+                                                    @P_Rpt_Format       VARCHAR(50),
+                                                    @P_User_Id          VARCHAR(10),
+                                                    @P_Eor_Id           TINYINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -88,7 +88,8 @@ AS
              work_state,
              work_start_date,
              work_end_date,
-             a.is_negative_line
+             a.is_negative_line,
+             a.timecard_day_id
       INTO   #employee_work_days
       FROM   (SELECT     DISTINCT
                          ig.client_id AS client_id,
@@ -97,7 +98,8 @@ AS
                          tcg.work_state,
                          tcg.work_start_date AS Work_Start_Date,
                          tcg.work_end_date AS Work_End_Date,
-                         isnull(tcha.is_negative_adjustment, 0) AS is_negative_line
+                         isnull(tcha.is_negative_adjustment, 0) AS is_negative_line,
+                         tcg.timecard_day_id
               FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
               INNER JOIN #tmp ps ON ps.eor_employee_id = sheet.eor_employee_id
               INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
@@ -124,7 +126,8 @@ AS
         work_start_date,
         work_end_date,
         work_state,
-        a.is_negative_line
+        a.is_negative_line,
+        a.timecard_day_id
 
       SELECT eor_employee_id,
              work_state,
