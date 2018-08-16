@@ -20,6 +20,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.HtgConstants.FRINGE;
+import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.FringeDao;
@@ -134,7 +136,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 			Map<String, Object> params = new HashMap<String, Object>();
 			params.put("timecardHeaderId", timecardHeaderId);
-			params.put("processType", "Fringe");
+			params.put("processType", FRINGE);
 			params.put("updateUser", userId);
 			
 			// Delete timeCardMessages
@@ -347,7 +349,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					timecardMessage.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 					timecardMessage.setSSN(fringeDetails.getSsn());
 					timecardMessage.setComputeMessage("Fringe "+ fringeDetails.getFringeType() + " has expired");
-					timecardMessage.setProcessType("Fringe");
+					timecardMessage.setProcessType(FRINGE);
 					timecardMessage.setIsDeleted(0);
 					if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
 						timecardMessage.setBatchId(null);
@@ -362,8 +364,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 				if (fringeDetails.getIsMultiDayError() == 1) {
 					result = 0;
-					timecardMessage.setSeverity("W");
+					timecardMessage.setSeverity(RATE_UNIT_WEEK);
 					timecardMessage.setBatchId(fringeDetails.getBatchId());
+					timecardMessage.setProcessType(FRINGE);
+					timecardMessage.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 					timecardMessage.setComputeMessage("Fringe " + fringeDetails.getFringeType() + " cannot be used with a date-range of more than one day");
 					if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
 						timecardMessage.setBatchId(null);
@@ -373,6 +377,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					timecardMessage.setIsDeleted(0);
 					timecardMessage.setCreatedOn(new Date());
+					timecardMessage.setUpdateUser(fringeDetails.getUpdateUser());
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 				}
 
@@ -1059,7 +1064,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		
 		if ((fringeDetails.getMultiplierCode().equalsIgnoreCase("1/5GGROSS"))
-		  && (!fringeDetails.getRateUnits().equalsIgnoreCase("W"))) {
+		  && (!fringeDetails.getRateUnits().equalsIgnoreCase(RATE_UNIT_WEEK))) {
 
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Fringe Multipler Code '1/5GGROSS' can only be used for Weekly Schedules - TCH " + fringeDetails.getTimecardHeaderId());
