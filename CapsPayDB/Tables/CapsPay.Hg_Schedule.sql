@@ -66,7 +66,7 @@ CREATE TABLE [CapsPay].[Hg_Schedule]
 GO
 ALTER TABLE [CapsPay].[Hg_Schedule] ADD CONSTRAINT [PK_Hg_Schedule] PRIMARY KEY CLUSTERED  ([Schedule_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Is_Deleted] ON [CapsPay].[Hg_Schedule] ([Is_Deleted]) INCLUDE ([Schedule_Code], [Schedule_Id], [Timecard_Type_Id], [Union_Contract_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Is_Deleted] ON [CapsPay].[Hg_Schedule] ([Is_Deleted]) INCLUDE ([Union_Contract_Id], [Schedule_Id], [Schedule_Code], [Timecard_Type_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Schedule_Code] ON [CapsPay].[Hg_Schedule] ([Schedule_Code]) INCLUDE ([Schedule_Id], [Union_Contract_Id]) ON [PRIMARY]
 GO

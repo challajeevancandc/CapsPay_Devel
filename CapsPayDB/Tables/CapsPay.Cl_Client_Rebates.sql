@@ -10,5 +10,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Rebates]
 [Is_Deleted] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Is_De__7280B791] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
-ALTER TABLE [CapsPay].[Cl_Client_Rebates] ADD CONSTRAINT [FK_Cl_Client_Rebates_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
+ALTER TABLE [CapsPay].[Cl_Client_Rebates] ADD CONSTRAINT [PK_Cl_Client_Rebates] PRIMARY KEY CLUSTERED  ([client_rebates_id]) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Cl_Client_Rebates] ADD CONSTRAINT [FK_Cl_Client_Rebates_Client_Id_Cl_Client] FOREIGN KEY ([client_id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
