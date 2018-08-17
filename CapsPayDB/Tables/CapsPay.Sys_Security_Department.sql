@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Sys_Security_Department]
 (
-[Security_Department_Id] [int] NOT NULL IDENTITY(1, 1),
+[Security_Department_Id] [int] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Security_User_Id] [int] NULL,
 [Department_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Supervisor_User_Id] [int] NULL CONSTRAINT [DF__Sys_Secur__Super__566E88C8] DEFAULT (NULL),
