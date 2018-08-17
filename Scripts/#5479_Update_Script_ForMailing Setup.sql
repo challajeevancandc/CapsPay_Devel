@@ -4,15 +4,14 @@ SET @V_Db_name = DB_NAME();
 
 IF(@V_Db_name = 'Caps_Pay_Payroll_Dev_Redesign')
   BEGIN
-  PRINT 1
       UPDATE CapsPay.Cl_Project
       SET    contact_email = 'Capspay.tech@CastandCrew.com'
       WHERE  is_deleted = 0
-	  PRINT 2
+
       UPDATE CapsPay.Cl_Client
       SET    client_coordinator_email = 'Capspay.tech@CastandCrew.com'
       WHERE  is_deleted = 0
-	  PRINT 3
+
       UPDATE CapsPay.Sys_Security_User
       SET    email = NULL
       WHERE  is_deleted = 0
