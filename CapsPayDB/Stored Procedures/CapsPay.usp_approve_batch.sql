@@ -20,6 +20,7 @@ AS
            error_message VARCHAR(MAX),
            iswarning     BIT DEFAULT 0
         );
+		/*TEST Commit*/
 
       -- Automatic match of timecards if possible
       IF OBJECT_ID('tempdb..#zz_tch_employees') IS NOT NULL
