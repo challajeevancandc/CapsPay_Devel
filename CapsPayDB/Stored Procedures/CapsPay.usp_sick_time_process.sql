@@ -13,7 +13,7 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     BEGIN
-	/*Dev branch checkin*/
+	/*Dev branch*/
         --Audit
         INSERT INTO CapsPay.Sick_Time_Audit (   invoice_groups ,
                                                 rerun_start_date ,
