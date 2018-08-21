@@ -12,7 +12,6 @@ AS
             RETURN;
 
           -- exec capspay.usp_batch_audit 78469, 0
-		-- exec capspay.usp_batch_audit 78469, 0
           SELECT *
           INTO   #tmp_gross_lines
           FROM   (SELECT        DISTINCT
