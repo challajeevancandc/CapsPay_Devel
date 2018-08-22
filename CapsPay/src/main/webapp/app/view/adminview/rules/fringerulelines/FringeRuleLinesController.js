@@ -223,7 +223,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 
 	
-	/*onDuplicateBtnClick : function(btn) {
+	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// prepare request object
 		me.formFieldValues = me.prepareRequestObject();
@@ -236,10 +236,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		// fringeRuleLineDetailDto.fringeLineDetailId = null;
 		// code to copy record
 		me.showConfirmation('Confirm that you want to duplicate this row?', 'Confirm', Helper.COPY_OPERATION, me.lookupReference('fringeRuleLinesGrid'), me.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
-	},*/
+	},
 
 	// Common code to display the confirmation message before submision of form
-	/*showConfirmation : function(confirmationMsg, title, operation, currentGrid, currentForm, formFieldValues, isGridListRefresh) {
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid, currentForm, formFieldValues, isGridListRefresh) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm',
@@ -260,7 +260,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			}
 
 		});
-	},*/
+	},
 
 	save : function(controller) {
 		var me = controller;
