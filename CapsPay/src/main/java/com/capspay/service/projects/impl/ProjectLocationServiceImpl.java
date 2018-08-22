@@ -3,6 +3,7 @@ package com.capspay.service.projects.impl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -191,6 +192,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		List<String> coordinatorsEmails = new ArrayList<String>();
 		String ccmails = null;
 		List<CoordinatorDataDto> coordinatorDataDto = new ArrayList<CoordinatorDataDto>();
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
 		coordinatorDataDto = projectLocationDao.getClientCoOrdinatorEmailsByProjectId(projectLocationDto.getProjectId());
 		
 		if (coordinatorDataDto != null && !coordinatorDataDto.isEmpty()) {
@@ -201,11 +204,17 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			if (coordinatorsEmails.size() > 0) {
-				coordinatorsEmails.add("TaxIncentive@capspayroll.com");
+				if (serverEnvironment.equals("DEV") || serverEnvironment.equals("TEST")) {
+					coordinatorsEmails.add("Capspay.tech@CastandCrew.com");
+				} else if (serverEnvironment.equals("UAT") || serverEnvironment.equals("STAGE")) {
+					coordinatorsEmails.add("SystemTesters@capspayroll.com");
+				} else {
+					coordinatorsEmails.add("TaxIncentive@capspayroll.com");
+				}
 				ccmails = StringUtils.join(coordinatorsEmails, ',');
 				emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
 			}
-			
+
 		}
 		
 	}
