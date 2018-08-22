@@ -71,10 +71,10 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusModel', {
 			}, {
 				"dayType" : "IDLE",
 				"dayTypeDescription" : "IDLE     - Idle Day"
-			}, {
-				"dayType" : "IDLE PEN ONLY",
-				"dayTypeDescription" : "IDLE - PEN ONLY"
-			}, {
+			},
+			// {"dayType" : "IDLEPAY",
+			// "dayTypeDescription" : "IDLEPAY - Paid Idle Day" },
+			{
 				"dayType" : "INTV",
 				"dayTypeDescription" : "INTV     - Interview"
 			}, {
