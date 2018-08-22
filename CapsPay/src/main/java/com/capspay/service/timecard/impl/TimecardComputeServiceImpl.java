@@ -977,7 +977,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
 							tcg.setPensionHours(cdRule.getPensionHours());
 						} else if ("GROSS".equalsIgnoreCase(cdRule.getPensionCode())) {
-							tcg.setPensionHours(originalTch.getGuaranteeHours());
+							tcg.setPensionHours(originalTch.getNegotiationRate());
 						}
  						tcd.getTimecardGrossList().add(tcg);
 					}
