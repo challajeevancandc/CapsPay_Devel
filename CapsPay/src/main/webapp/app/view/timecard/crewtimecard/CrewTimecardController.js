@@ -7038,14 +7038,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 				
-				if (workStatus != null
-						&& workStatus.toUpperCase() == "IDLE PEN ONLY"
-						&& (me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('meal1TimeIn')) != 0 || me.getFloatValue(record.get('meal1TimeOut')) != 0 || me.getFloatValue(record.get('meal2TimeIn')) != 0
-								|| me.getFloatValue(record.get('meal2TimeOut')) != 0 || me.getFloatValue(record.get('ndbTimeIn')) != 0 || me.getFloatValue(record.get('ndbTimeOut')) != 0)) {
-					isTimecardDayValid = false;
-					errorList.push("You must not enter any times on Idle pen only days " + dayOfWeek + " " + gridDate);
-				}
-				
 				if (workStatus.toUpperCase() == "TRVD") {
 					if (Helper.getClientType() == "COMMERCIAL") {
 						if (me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0

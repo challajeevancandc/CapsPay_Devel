@@ -2,7 +2,7 @@ DECLARE @V_Db_name VARCHAR(100)
 
 SET @V_Db_name = DB_NAME();
 
-IF(@V_Db_name = 'Caps_Pay_Payroll_Dev_Redesign')
+IF(@V_Db_name = 'Caps_Pay_Payroll_Dev_Redesign' OR  @V_Db_name = 'Caps_Pay_Payroll_TEST')
   BEGIN
       UPDATE CapsPay.Cl_Project
       SET    contact_email = 'Capspay.tech@CastandCrew.com'
@@ -20,8 +20,7 @@ IF(@V_Db_name = 'Caps_Pay_Payroll_Dev_Redesign')
                                  'panasani', 'DPERERA', 'RTRAN', 'ALOBDELL',
                                  'SHOWARD', 'VDEROLA')
   END
-ELSE IF (@V_Db_name = 'Caps_Pay_Payroll_TEST'
-     OR @V_Db_name = 'Caps_Pay_Payroll_STAGE'
+ELSE IF (@V_Db_name = 'Caps_Pay_Payroll_STAGE'
      OR @V_Db_name = 'Caps_Pay_Payroll_UAT')
   BEGIN
       UPDATE CapsPay.Cl_Project

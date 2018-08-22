@@ -1,5 +1,12 @@
+SET QUOTED_IDENTIFIER ON
 
-CREATE PROCEDURE [CapsPay].[usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Batch_Id           BIGINT,
+GO
+
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[Usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Batch_Id           BIGINT,
                                                                            @P_Timecard_Header_Id BIGINT,
                                                                            @P_User_Id            INT
 AS
@@ -504,8 +511,8 @@ AS
                           Sum(Tcg.pay_amount) AS Pay_amount,
                           Sum(Tot.tot_taxable) AS Tot_taxable,
                           Tcg.hourly_pay_rate AS Hourly_pay_rate,
-                          IIF(MAX(tcd.Work_Status) !='IDLE PEN ONLY' ,ROUND(SUM(Tcg.pay_amount) / SUM(Tot.tot_taxable), 8),0) AS [percent],
-                          IIF(MAX(tcd.Work_Status) !='IDLE PEN ONLY' ,ROUND(SUM(Tcg.pension_hours) * SUM(Tcg.pay_amount) / SUM(Tot.tot_taxable), 2),SUM(tcg.pension_hours)) AS Pension_hours,
+                          Round(Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 8) AS [percent],
+                          Round(Sum(Tcg.pension_hours) * Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 2) AS Pension_hours,
                           Proj.client_id AS Client_id,
                           Row_number()
                             OVER (
@@ -1359,3 +1366,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
+GO 
