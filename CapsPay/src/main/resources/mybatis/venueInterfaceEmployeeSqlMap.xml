@@ -95,7 +95,6 @@
 			FROM       Capspay.Eo_Eor_Employee t1
 			INNER JOIN Capspay.Eo_Eor_Employee_Master em ON em.eor_employee_master_id = t1.eor_employee_master_id
 			WHERE      t1.is_deleted = 0
-				  AND t1.status = 'A'
 		          AND em.Ssn IN <foreach item="ssns" index="index" collection="list" open="(" separator="," close=")"> #{ssns}
 		           </foreach>
     </select>
