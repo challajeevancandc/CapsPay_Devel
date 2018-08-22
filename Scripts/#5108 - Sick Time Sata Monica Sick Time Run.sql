@@ -286,7 +286,7 @@ EXEC CapsPay.usp_sick_time_process_data_repair_sm @P_Invoice_Group_Ids = NULL ,
 GO
 EXEC CapsPay.usp_sick_time_process_data_repair_sm @P_Invoice_Group_Ids = NULL , 
                                                @P_Rerun_Start_Date = '01/01/2018' ,  
-                                               @P_Rerun_End_Date = '07/22/2018' ,
+                                               @P_Rerun_End_Date = '08/19/2018' ,
                                                @P_SSN = NULL ,               
                                                @P_Client_Id = NULL ,         
                                                @P_Is_Delete_Data = 0,
@@ -399,12 +399,12 @@ FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
 WHERE  NOT EXISTS (   SELECT 1
                           FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
                                  JOIN #tmp_hist_records AS b ON b.Processeed_History_Id = sph.Processeed_History_Id
-                          WHERE  sph.Last_Run_Date >= '07/31/2018'
+                          WHERE  sph.Last_Run_Date >= '08/19/2018'
                                  AND sph.Client_Id = sp.Client_Id
                                  AND sph.Eor_Employee_Id = sp.Eor_Employee_Id
                                  AND sph.rule_id = sp.rule_id
                       )
-					  AND sp.Last_Run_Date>='07/31/2018'
+					  AND sp.Last_Run_Date>='08/19/2018'
 GO
 
 DROP TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data_Santa_Monica]
