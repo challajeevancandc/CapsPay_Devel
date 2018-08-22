@@ -86,7 +86,7 @@
 		LEFT JOIN Capspay.Em_Employee t1 ON t1.Eor_Employee_Id = eo.Eor_Employee_Id AND t1.Is_Deleted = 0 AND t1.client_id = #{clientId}
 		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
 		WHERE     eo.is_deleted = 0 AND em.Is_Deleted = 0				  
-		          AND em.ssn IN ${ssns} AND eo.status = 'A'
+		          AND em.ssn IN ${ssns}
     </select>
     
      <select id="getExistingEorSsnList" parameterType ="java.lang.String" resultType="String">
