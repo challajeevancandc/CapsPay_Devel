@@ -22,6 +22,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
+ALTER TABLE [CapsPay].[Em_Employee] ADD CONSTRAINT [PK_Em_Employee] PRIMARY KEY CLUSTERED  ([Employee_Id]) ON [PRIMARY]
+GO
 CREATE TRIGGER [CapsPay].[utrig_Em_Employee]
 ON [CapsPay].[Em_Employee]
 AFTER UPDATE
@@ -63,11 +65,10 @@ AS
       FROM       Inserted id
       INNER JOIN Deleted dd ON id.Employee_Id = dd.Employee_Id
   END 
-ALTER TABLE [CapsPay].[Em_Employee] ADD CONSTRAINT [PK_Em_Employee] PRIMARY KEY CLUSTERED  ([Employee_Id]) ON [PRIMARY]
-GO
+
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Eor_Employee_Id] ON [CapsPay].[Em_Employee] ([Client_Id], [Eor_Employee_Id]) INCLUDE ([Employee_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Is_Deleted] ON [CapsPay].[Em_Employee] ([Client_Id], [Is_Deleted]) INCLUDE ([Am_Employee_Num], [Email], [Employee_Id], [Eor_Employee_Id], [First_Name], [Is_Corp_Ind], [Last_Name], [Ssn], [Suta_State], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Is_Deleted] ON [CapsPay].[Em_Employee] ([Client_Id], [Is_Deleted]) INCLUDE ([Last_Name], [Ssn], [Suta_State], [Update_Count], [Updated_By], [Updated_On], [Am_Employee_Num], [Email], [Employee_Id], [Eor_Employee_Id], [First_Name], [Is_Corp_Ind]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Last_Name_Ssn_Am_Employee_Num_Is_Deleted] ON [CapsPay].[Em_Employee] ([Client_Id], [Last_Name], [Ssn], [Am_Employee_Num], [Is_Deleted]) INCLUDE ([Employee_Id]) ON [PRIMARY]
 GO
@@ -77,9 +78,9 @@ CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Eor_Employee_Id] ON [CapsPa
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Is_Corp_Ind_Eor_Employee_Id] ON [CapsPay].[Em_Employee] ([Is_Deleted], [Is_Corp_Ind], [Eor_Employee_Id]) INCLUDE ([Client_Id], [Employee_Id], [First_Name], [Last_Name], [Ssn]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Last_Name_First_Name] ON [CapsPay].[Em_Employee] ([Is_Deleted], [Last_Name], [First_Name]) INCLUDE ([Employee_Id], [Eor_Employee_Id], [Ssn]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Last_Name_First_Name] ON [CapsPay].[Em_Employee] ([Is_Deleted], [Last_Name], [First_Name]) INCLUDE ([Ssn], [Employee_Id], [Eor_Employee_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Updated_By] ON [CapsPay].[Em_Employee] ([Is_Deleted], [Updated_By]) INCLUDE ([Am_Employee_Num], [Client_Id], [Email], [Employee_Id], [Eor_Employee_Id], [First_Name], [Is_Corp_Ind], [Last_Name], [Ssn], [Suta_State], [Update_Count], [Updated_On], [Wcomp_Type_Code]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted_Updated_By] ON [CapsPay].[Em_Employee] ([Is_Deleted], [Updated_By]) INCLUDE ([Wcomp_Type_Code], [Is_Corp_Ind], [Last_Name], [Ssn], [Suta_State], [Update_Count], [Updated_On], [Am_Employee_Num], [Client_Id], [Email], [Employee_Id], [Eor_Employee_Id], [First_Name]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Ssn_Is_Deleted] ON [CapsPay].[Em_Employee] ([Ssn], [Is_Deleted]) ON [PRIMARY]
 GO

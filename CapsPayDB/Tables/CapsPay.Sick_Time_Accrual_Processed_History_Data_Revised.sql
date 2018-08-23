@@ -14,7 +14,7 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data_Revised]
 [Last_Run_Date] [date] NULL,
 [Num_Worked_Days] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_History_Data_Revised_Num_Worked_Days] DEFAULT ((0)),
 [Is_Eligible] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_History_Data_Revised_Is_Eligible] DEFAULT ((0)),
-[prev_year_sick_time_available] [decimal] (18, 6) NULL CONSTRAINT [DF__Sick_Time__prev___2A90068A] DEFAULT ((0)),
+[prev_year_sick_time_available] [decimal] (18, 6) NULL CONSTRAINT [DF__Sick_Time__prev___263565C1] DEFAULT ((0)),
 [partial_hours] [decimal] (18, 6) NULL,
 [rule_id] [int] NULL,
 [is_deleted] [bit] NOT NULL CONSTRAINT [DF__Sick_Time__is_de__Sick_Time_Accrual_Processed_History_Data_Revised] DEFAULT ((0)),

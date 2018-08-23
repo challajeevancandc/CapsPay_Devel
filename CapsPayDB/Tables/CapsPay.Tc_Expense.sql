@@ -49,7 +49,7 @@ CREATE TABLE [CapsPay].[Tc_Expense]
 [Exp_Mask_Corp] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Supplemental_Pay] [bit] NULL,
 [Pay_Type_Id] [int] NULL,
-[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Expens__is_wo__1322914D] DEFAULT ((0))
+[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Expens__is_wo__4855739B] DEFAULT ((0))
 )
 GO
 ALTER TABLE [CapsPay].[Tc_Expense] ADD CONSTRAINT [PK_Tc_Expense] PRIMARY KEY CLUSTERED  ([Timecard_Expense_Id])
@@ -66,7 +66,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Project_Location_Id] ON [Cap
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Location_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Location_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Exp_Mask], [Exp_Mask_Corp], [Expense_Amount], [Expense_Date], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Is_Commissionable], [Is_Compable], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Is_Multiple], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Location_Id], [Pay_Type_Id], [Project_Location_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Schedule_Occupation_Id], [Sort_Order], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On])
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Exp_Mask], [Exp_Mask_Corp], [Expense_Amount], [Updated_On], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Project_Location_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Schedule_Occupation_Id], [Sort_Order], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Location_Id], [Pay_Type_Id], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Is_Multiple], [Expense_Date], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Is_Commissionable], [Is_Compable]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Expense] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Expense_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
 GO
