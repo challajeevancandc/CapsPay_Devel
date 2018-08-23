@@ -9,7 +9,7 @@ CREATE TABLE [CapsPay].[As_Other_Pay_Scale_Rate]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Affects_Night_Premium] [bit] NOT NULL CONSTRAINT [DF__As_Other___Is_Af__5AA92E00] DEFAULT ((0))
+[is_affects_night_premium] [bit] NOT NULL CONSTRAINT [DF__As_Other___is_af__40B451D3] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[As_Other_Pay_Scale_Rate] ADD CONSTRAINT [PK_As_Other_Pay_Scale_Rate] PRIMARY KEY CLUSTERED  ([Other_Pay_Scale_Rate_Id]) ON [PRIMARY]

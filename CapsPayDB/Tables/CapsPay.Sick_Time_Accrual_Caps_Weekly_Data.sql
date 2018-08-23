@@ -15,7 +15,7 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data]
 [Employee_Work_Days] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Caps_Weekly_Data_Employee_Work_Days] DEFAULT ((0)),
 [Is_Processed] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Caps_Weekly_Data_Is_Processed] DEFAULT ((0)),
 [Last_Run_Date] [date] NULL,
-[is_deleted] [bit] NOT NULL CONSTRAINT [DF__Sick_Time__is_de__2A3B00CF] DEFAULT ((0)),
+[is_deleted] [bit] NOT NULL CONSTRAINT [DF__Sick_Time__is_de__46D73F7D] DEFAULT ((0)),
 [first_worked_date] [date] NULL,
 [processed_week_number] [int] NULL,
 [total_worked_hours] [decimal] (18, 6) NOT NULL CONSTRAINT [DF__Sick_Time__total__47CB63B6] DEFAULT ((0)),
