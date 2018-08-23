@@ -116,7 +116,7 @@ AS
                                                        AND emoc.is_deleted = 0
               LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
                                                                AND occ.is_deleted = 0
-              WHERE      isnull(hed.timecard_type_id, 0) = 3
+              WHERE      (isnull(hed.timecard_type_id, 0) != 5 OR (isnull(hed.timecard_type_id, 0) = 5 AND hed.Timecard_Header_Overriden_From_Id is not null))
                          AND (@P_Client_Id IS NULL
                                OR (cli.client_id IN (SELECT *
                                                      FROM   #tmp_client_id)))
@@ -177,7 +177,7 @@ AS
               LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
                                                                AND occ.is_deleted = 0
               WHERE      bat.batch_status = 'Open'
-                         AND isnull(hed.timecard_type_id, 0) = 3
+                         AND (isnull(hed.timecard_type_id, 0) != 5 OR (isnull(hed.timecard_type_id, 0) = 5 AND hed.Timecard_Header_Overriden_From_Id is not null))
                          AND (@P_Client_Id IS NULL
                                OR (cli.client_id IN (SELECT *
                                                      FROM   #tmp_client_id)))

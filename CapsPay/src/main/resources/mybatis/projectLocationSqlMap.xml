@@ -170,6 +170,7 @@
 		INNER JOIN Capspay.Cl_Client_Coordinators co WITH ( Nolock ) ON co.client_id = cl.client_id
 		INNER JOIN Capspay.Sys_Security_User su WITH ( Nolock ) ON su.security_user_id = co.coordinator_user_id
 		WHERE      proj.project_id = #{projectId}
+		           AND ISNULL(su.Email,'') != ''
 		           AND proj.is_deleted = 0
 		           AND cl.is_deleted = 0
 		           AND co.is_deleted = 0
