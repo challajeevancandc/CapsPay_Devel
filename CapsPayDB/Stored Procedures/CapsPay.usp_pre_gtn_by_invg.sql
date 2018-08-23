@@ -1,4 +1,4 @@
-CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
                                                  @P_Proc_Return_Code INT OUTPUT
@@ -302,7 +302,6 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_invg_paysheets_adjust_1') IS NOT NULL
             DROP TABLE #tmp_invg_paysheets_adjust_1 -- Ticket --2997 & 3117
-
           SELECT     DISTINCT
                      ps.pay_sheet_id,
                      CASE
@@ -455,36 +454,21 @@ AS
           IF OBJECT_ID('tempdb..#zz_invg_paysheets') IS NOT NULL
             DROP TABLE #zz_invg_paysheets;
 
+          IF OBJECT_ID('tempdb..#tmp_adj_garns') IS NOT NULL
+            DROP TABLE #tmp_adj_garns;
+
           /* Adjustment inside "Week" Window (or no longer a Minor or Force MTF Refund) - START								-- Ticket --2389 - PS 6/2/2014
              OK to write negative CapsPay.Ps_DeductionS for Garnishments and MTFs*/
-          INSERT INTO Capspay.Ps_Deduction
-                      (pay_sheet_id,
-                       eor_employee_garnishment_id,
-                       eor_employee_minor_trust_fund_id,
-                       deduction_date,
-                       amount,
-                       calc_by,
-                       amount_calculated_on,
-                       is_not_taken,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       updated_on,
-                       updated_by)
-          SELECT          sel.pay_sheet_id,
+          SELECT          DISTINCT
+                          sel.pay_sheet_id,
                           pd.eor_employee_garnishment_id,
                           pd.eor_employee_minor_trust_fund_id,
                           pd.deduction_date,
-                          SUM(pd.amount) * -1 AS amount,
+                          pd.amount amount,
+                          pd.ps_deduction_id,
                           pd.calc_by,
-                          SUM(pd.amount_calculated_on) * -1 AS calculated_on,
-                          0 AS is_not_taken,
-                          0 AS Deleted,
-                          0 AS update_count,
-                          GETDATE() AS create_datetime,
-                          GETDATE() AS update_datetime,
-                          @P_User_Id AS update_user
-          --sel.pay_sheet_id_old AS Pay_Sheet_Void_Id
+                          pd.amount_calculated_on AS calculated_on
+          INTO            #tmp_adj_garns
           FROM            Capspay.Ps_Deduction pd
           INNER JOIN      (SELECT     DISTINCT
                                       ps.invoice_group_id,
@@ -555,15 +539,41 @@ AS
                                           -- For MTF always create negative row if Employee is at or over the cut-off age (usually 18)
                                           OR sel.is_force_mtf_refund = 1))) -- or MTF Refund is being Forced			-- CR --2773 --PS 6/18/2014
                           AND psdnew.ps_deduction_id IS NULL
-          GROUP           BY
-            sel.pay_sheet_id,
-            pd.eor_employee_garnishment_id,
-            pd.eor_employee_minor_trust_fund_id,
-            pd.deduction_date,
-            pd.calc_by,
-            sel.pay_sheet_id_old
-          ORDER           BY
-            sel.pay_sheet_id
+
+          INSERT INTO Capspay.Ps_Deduction
+                      (pay_sheet_id,
+                       eor_employee_garnishment_id,
+                       eor_employee_minor_trust_fund_id,
+                       deduction_date,
+                       amount,
+                       calc_by,
+                       amount_calculated_on,
+                       is_not_taken,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by)
+          SELECT pay_sheet_id,
+                 eor_employee_garnishment_id,
+                 eor_employee_minor_trust_fund_id,
+                 deduction_date,
+                 SUM(amount) * -1 AS amount,
+                 calc_by,
+                 SUM(calculated_on) * -1 AS calculated_on,
+                 0 AS is_not_taken,
+                 0 AS Deleted,
+                 0 AS update_count,
+                 GETDATE() AS create_datetime,
+                 GETDATE() AS update_datetime,
+                 @P_User_Id AS update_user
+          FROM   #tmp_adj_garns
+          GROUP  BY
+            pay_sheet_id,
+            eor_employee_garnishment_id,
+            eor_employee_minor_trust_fund_id,
+            deduction_date,
+            calc_by
 
           -- consolidate all error message and insert into temp table.
           IF OBJECT_ID('tempdb..#tmp_invalid_timecards') IS NOT NULL
@@ -1766,7 +1776,7 @@ AS
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Su_Tracking_Key_Set tkset ON COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id, 0) = tkset.tracking_key_set_id
-                                                               AND tkset.Set_Name != 'None'
+                                                               AND tkset.set_name != 'None'
                                                                AND tkset.is_deleted = 0
           LEFT JOIN       #tbl_cc cc ON cc.cost_group_id = COALESCE(proj.cost_group_id, cl.cost_group_id)
                                         AND (cc.tk1_val = bb.tk1_val
