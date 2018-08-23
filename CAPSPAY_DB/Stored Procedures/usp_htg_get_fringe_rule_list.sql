@@ -1,4 +1,10 @@
-CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [CapsPay].[Usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
                                                          @P_Pass               INT,--1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
                                                          @P_Accrual            INT
 AS
@@ -81,7 +87,11 @@ AS
                         tcg.g_calc_pay_rate AS calc_rate,
                         tcg.g_mult AS multiplier,
                         tcg.g_hours AS pay_units,
+<<<<<<< HEAD
                         CASE WHEN TCG.Pay_Type_Code='Idle' THEN tch.Pay_Rate ELSE tcg.g_gross END AS pay_amount,
+=======
+                        CASE WHEN TCG.Pay_Type_Code='Idle' THEN TCG.G_Pension_Hours ELSE tcg.g_gross END AS pay_amount,
+>>>>>>> parent of 4e65f9e4f8... re #3087 implemented guaranteed hours as pension hours for IDLE PEN ONLY work status 
                         tcg.actual_work_hours,
                         tcg.g_pension_hours AS pension_hours,
                         tcg.hourly_scale_rate,

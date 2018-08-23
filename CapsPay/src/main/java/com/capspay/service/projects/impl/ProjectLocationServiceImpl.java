@@ -194,6 +194,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		List<CoordinatorDataDto> coordinatorDataDto = new ArrayList<CoordinatorDataDto>();
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String serverEnvironment = resource.getString("serverEnvironment");
+		logger.info("ProjectLocationServiceImpl -> Server Environment " + serverEnvironment);
 		coordinatorDataDto = projectLocationDao.getClientCoOrdinatorEmailsByProjectId(projectLocationDto.getProjectId());
 		
 		if (coordinatorDataDto != null && !coordinatorDataDto.isEmpty()) {
@@ -208,7 +209,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 					coordinatorsEmails.add("Capspay.tech@CastandCrew.com");
 				} else if (serverEnvironment.equals("UAT") || serverEnvironment.equals("STAGE")) {
 					coordinatorsEmails.add("SystemTesters@capspayroll.com");
-				} else {
+				} else if (serverEnvironment.equals("PROD")) {
 					coordinatorsEmails.add("TaxIncentive@capspayroll.com");
 				}
 				ccmails = StringUtils.join(coordinatorsEmails, ',');
