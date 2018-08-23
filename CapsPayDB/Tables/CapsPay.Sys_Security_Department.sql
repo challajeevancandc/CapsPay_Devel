@@ -11,6 +11,8 @@ CREATE TABLE [CapsPay].[Sys_Security_Department]
 [Is_Deleted] [bit] NOT NULL CONSTRAINT [DF__Sys_Secur__Is_De__594AF573] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
+ALTER TABLE [CapsPay].[Sys_Security_Department] ADD CONSTRAINT [PK_Sys_Security_Department] PRIMARY KEY CLUSTERED  ([Security_Department_Id]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Sys_Security_Department] ADD CONSTRAINT [FK_Sys_Security_Department_Security_User_Id_Sys_Security_User] FOREIGN KEY ([Security_User_Id]) REFERENCES [CapsPay].[Sys_Security_User] ([Security_User_Id])
 GO
 ALTER TABLE [CapsPay].[Sys_Security_Department] ADD CONSTRAINT [FK_Sys_Security_Department_Supervisor_User_Id_Sys_Security_User] FOREIGN KEY ([Supervisor_User_Id]) REFERENCES [CapsPay].[Sys_Security_User] ([Security_User_Id])

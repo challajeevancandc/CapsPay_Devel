@@ -47,7 +47,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Garnishment]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Garnishment] PRIMARY KEY CLUSTERED  ([Eor_Employee_Garnishment_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Garnishment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Amt_Due], [Case_Identifier], [Ccpa_Max], [Credit_Amt], [Credit_Garnishment_Type_Id], [Effective_Date], [Exclude_S125], [Exempt_Pct], [Expiry_Date], [Final_Amt], [Garnishment_Type_Id], [Identifier], [Initial_Amt], [Is_Active], [Is_Exclude_401K], [Lump_Sum_Pmt], [Max_Order_Pct], [Max_Period_Pct], [Min_Wage_Multiplier], [Multiple_Orders], [Order_Identifier], [Pay_Cycle], [Pay_Period_Amt], [Pay_Period_Exempt_Amt], [Priority], [Received_668D], [State]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Garnishment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Amt_Due], [Case_Identifier], [Ccpa_Max], [Credit_Amt], [Pay_Period_Amt], [Pay_Period_Exempt_Amt], [Priority], [Received_668D], [State], [Max_Order_Pct], [Max_Period_Pct], [Min_Wage_Multiplier], [Multiple_Orders], [Order_Identifier], [Pay_Cycle], [Garnishment_Type_Id], [Identifier], [Initial_Amt], [Is_Active], [Is_Exclude_401K], [Lump_Sum_Pmt], [Credit_Garnishment_Type_Id], [Effective_Date], [Exclude_S125], [Exempt_Pct], [Expiry_Date], [Final_Amt]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Garnishment_Is_Active_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Garnishment] ([Is_Active], [Is_Deleted]) INCLUDE ([Amt_Due], [Effective_Date], [Eor_Employee_Id], [Expiry_Date], [Garnishment_Type_Id]) ON [PRIMARY]
 GO

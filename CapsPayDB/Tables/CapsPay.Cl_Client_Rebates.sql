@@ -1,13 +1,13 @@
 CREATE TABLE [CapsPay].[Cl_Client_Rebates]
 (
-[Client_Rebates_Id] [int] NOT NULL IDENTITY(1, 1),
-[Client_Id] [int] NULL,
-[Rate] [decimal] (4, 2) NULL,
-[Effective_Date] [date] NULL,
-[Updated_On] [datetime] NULL CONSTRAINT [DF__Cl_Client__Updat__70986F1F] DEFAULT (getdate()),
-[Updated_By] [int] NULL,
-[Update_Count] [int] NOT NULL CONSTRAINT [DF__Cl_Client__Updat__718C9358] DEFAULT ((0)),
-[Is_Deleted] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Is_De__7280B791] DEFAULT ((0))
+[client_rebates_id] [int] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[client_id] [int] NULL,
+[rate] [decimal] (4, 2) NULL,
+[effective_date] [date] NULL,
+[updated_on] [datetime] NULL CONSTRAINT [DF__Cl_Client__updat__3913300B] DEFAULT (getdate()),
+[updated_by] [int] NULL,
+[update_count] [int] NOT NULL CONSTRAINT [DF__Cl_Client__updat__3A075444] DEFAULT ((0)),
+[is_deleted] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__is_de__3AFB787D] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Rebates] ADD CONSTRAINT [PK_Cl_Client_Rebates] PRIMARY KEY CLUSTERED  ([client_rebates_id]) ON [PRIMARY]

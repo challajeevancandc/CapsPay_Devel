@@ -28,6 +28,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
+ALTER TABLE [CapsPay].[Em_Project_Employee] ADD CONSTRAINT [PK_Em_Project_Employee] PRIMARY KEY CLUSTERED  ([Project_Employee_Id]) ON [PRIMARY]
+GO
 CREATE TRIGGER [CapsPay].[utrig_em_project_emp]
 ON [CapsPay].[Em_Project_Employee]
 AFTER UPDATE
@@ -82,8 +84,6 @@ AS
       INNER JOIN Deleted dd ON id.project_employee_id = dd.project_employee_id
   END 
 GO
-ALTER TABLE [CapsPay].[Em_Project_Employee] ADD CONSTRAINT [PK_Em_Project_Employee] PRIMARY KEY CLUSTERED  ([Project_Employee_Id]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Contract_Id] ON [CapsPay].[Em_Project_Employee] ([Contract_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Contract_Id_Is_Deleted] ON [CapsPay].[Em_Project_Employee] ([Contract_Id], [Is_Deleted]) INCLUDE ([Union_Contract_Id]) ON [PRIMARY]
@@ -92,17 +92,17 @@ CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Contract_Id_Union_Contract_Id_
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Employee_Id_Is_Deleted] ON [CapsPay].[Em_Project_Employee] ([Employee_Id], [Is_Deleted]) INCLUDE ([Project_Employee_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Is_Deleted] ON [CapsPay].[Em_Project_Employee] ([Is_Deleted]) INCLUDE ([Contract_Id], [Employee_Id], [Hire_Location_Id], [Project_Employee_Id], [Schedule_Id], [Union_Contract_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Is_Deleted] ON [CapsPay].[Em_Project_Employee] ([Is_Deleted]) INCLUDE ([Union_Contract_Id], [Contract_Id], [Employee_Id], [Hire_Location_Id], [Project_Employee_Id], [Schedule_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Is_Deleted_Updated_By] ON [CapsPay].[Em_Project_Employee] ([Is_Deleted], [Updated_By]) INCLUDE ([Accrual_Paid_Unworked_Hol], [Card_Number], [Contract_Id], [Department_Id], [Employee_Id], [Hire_Location_Id], [Is_Active], [Is_Allow_Pay_Below_Scale], [Is_On_Producer_Week], [Is_Overtime_Exempt], [Is_Pay_Expense_Sep_Check], [Is_Restrict_To_8_Per_Day], [Project_Employee_Id], [Project_Id], [Schedule_Id], [Union_Contract_Id], [Update_Count], [Updated_On], [Wcomp_Type_Code]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Is_Deleted_Updated_By] ON [CapsPay].[Em_Project_Employee] ([Is_Deleted], [Updated_By]) INCLUDE ([Wcomp_Type_Code], [Project_Employee_Id], [Project_Id], [Schedule_Id], [Union_Contract_Id], [Update_Count], [Updated_On], [Is_Active], [Is_Allow_Pay_Below_Scale], [Is_On_Producer_Week], [Is_Overtime_Exempt], [Is_Pay_Expense_Sep_Check], [Is_Restrict_To_8_Per_Day], [Accrual_Paid_Unworked_Hol], [Card_Number], [Contract_Id], [Department_Id], [Employee_Id], [Hire_Location_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Project_Id_Is_Deleted] ON [CapsPay].[Em_Project_Employee] ([Project_Id], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Project_Id_Union_Contract_Id_Is_Deleted] ON [CapsPay].[Em_Project_Employee] ([Project_Id], [Union_Contract_Id], [Is_Deleted]) INCLUDE ([Card_Number], [Contract_Id], [Department_Id], [Employee_Id], [Hire_Location_Id], [Is_Active], [Is_Allow_Pay_Below_Scale], [Is_On_Producer_Week], [Is_Overtime_Exempt], [Is_Pay_Expense_Sep_Check], [Is_Restrict_To_8_Per_Day], [Project_Employee_Id], [Schedule_Id], [Update_Count], [Updated_By], [Updated_On], [Wcomp_Type_Code]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Project_Id_Union_Contract_Id_Is_Deleted] ON [CapsPay].[Em_Project_Employee] ([Project_Id], [Union_Contract_Id], [Is_Deleted]) INCLUDE ([Card_Number], [Contract_Id], [Department_Id], [Updated_On], [Wcomp_Type_Code], [Is_Pay_Expense_Sep_Check], [Is_Restrict_To_8_Per_Day], [Project_Employee_Id], [Schedule_Id], [Update_Count], [Updated_By], [Employee_Id], [Hire_Location_Id], [Is_Active], [Is_Allow_Pay_Below_Scale], [Is_On_Producer_Week], [Is_Overtime_Exempt]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Union_Contract_Id_Is_Deleted] ON [CapsPay].[Em_Project_Employee] ([Union_Contract_Id], [Is_Deleted]) INCLUDE ([Employee_Id], [Project_Employee_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Updated_By] ON [CapsPay].[Em_Project_Employee] ([Updated_By]) INCLUDE ([Accrual_Paid_Unworked_Hol], [Card_Number], [Contract_Id], [Department_Id], [Employee_Id], [Hire_Location_Id], [Is_Active], [Is_Allow_Pay_Below_Scale], [Is_Deleted], [Is_On_Producer_Week], [Is_Overtime_Exempt], [Is_Pay_Expense_Sep_Check], [Is_Restrict_To_8_Per_Day], [Project_Employee_Id], [Project_Id], [Schedule_Id], [Union_Contract_Id], [Update_Count], [Updated_On], [Wcomp_Type_Code]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Updated_By] ON [CapsPay].[Em_Project_Employee] ([Updated_By]) INCLUDE ([Accrual_Paid_Unworked_Hol], [Card_Number], [Contract_Id], [Department_Id], [Union_Contract_Id], [Update_Count], [Updated_On], [Wcomp_Type_Code], [Is_Overtime_Exempt], [Is_Pay_Expense_Sep_Check], [Is_Restrict_To_8_Per_Day], [Project_Employee_Id], [Project_Id], [Schedule_Id], [Employee_Id], [Hire_Location_Id], [Is_Active], [Is_Allow_Pay_Below_Scale], [Is_Deleted], [Is_On_Producer_Week]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Em_Project_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Em_Project_Employee_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
