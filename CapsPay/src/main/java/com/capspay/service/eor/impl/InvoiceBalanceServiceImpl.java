@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.eor.InvoiceBalanceDao;
+import com.capspay.dto.combo.ClientProjectCreditTermDto;
 import com.capspay.dto.eor.InvoiceBalanceDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -27,6 +28,12 @@ public class InvoiceBalanceServiceImpl extends ConcurrencyControllServiceUtility
 	public List<InvoiceBalanceDto> getInvoiceBalance(Integer invoiceNumber) throws Exception {
 		logger.info("InvoiceBalanceServiceImpl -> getInvoiceBalance");		
 		return invoiceBalanceDao.getInvoiceBalance(invoiceNumber);
+	}
+	
+	@Override
+	public List<ClientProjectCreditTermDto> getClientOrProjectCreditTermComboList(Integer invoiceNumber) throws Exception {
+		logger.info("InvoiceBalanceServiceImpl -> getClientOrProjectCreditTermComboList");		
+		return invoiceBalanceDao.getClientOrProjectCreditTermComboList(invoiceNumber);
 	}
 
 	@Override
