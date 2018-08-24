@@ -302,6 +302,7 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_invg_paysheets_adjust_1') IS NOT NULL
             DROP TABLE #tmp_invg_paysheets_adjust_1 -- Ticket --2997 & 3117
+
           SELECT     DISTINCT
                      ps.pay_sheet_id,
                      CASE
@@ -1433,7 +1434,7 @@ AS
                           emp.eor_employee_id,
                           'GTN',
                           'E',
-                          CONCAT(' has expired Fringe ', MAX(fr.fringe_code), '-', MAX(fl.pay_type_code))
+                          CONCAT(' has expired Fringe ', fr.fringe_code, '-', fl.pay_type_code)
           FROM            #tmp_gross_lines tcg
           INNER JOIN      Capspay.Cl_Project proj ON tcg.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
@@ -1501,7 +1502,10 @@ AS
                           AND COALESCE(frd.expiry_date, '2099-12-31') < tcg.work_end_date
           GROUP           BY
             emp.eor_employee_id,
-            tcg.timecard_header_id
+            tcg.timecard_header_id,
+		  fl.Fr_Fringe_Line_Id,		  
+            fr.fringe_code,
+            fl.pay_type_code
 
           -- Check Workers Comp for each Employee's WC Code / State 
           INSERT INTO #tmp_invalid_timecards
