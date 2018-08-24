@@ -589,5 +589,3 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
 
 END
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_beyond] TO [db_executor]
-GO
