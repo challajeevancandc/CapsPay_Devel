@@ -8,3 +8,5 @@ CREATE TABLE [CapsPay].[Sag_Xml_Contract_Type]
 [Is_Deleted] [bit] NOT NULL CONSTRAINT [DF__Sag_Xml_C__Is_De__3DA2DAFE] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
+ALTER TABLE [CapsPay].[Sag_Xml_Contract_Type] ADD CONSTRAINT [PK_Sag_Xml_Contract_Type] PRIMARY KEY CLUSTERED  ([Sag_Xml_Contract_Type_Id]) ON [PRIMARY]
+GO

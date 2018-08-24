@@ -12,11 +12,11 @@ CREATE TABLE [CapsPay].[Aa_Tca_Hierarchy]
 [created_on] [datetime] NULL,
 [updated_on] [datetime] NULL,
 [updated_by] [int] NULL,
-[Production_Company_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Produ__48BF87EF] DEFAULT (''),
-[Producer_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Produ__49B3AC28] DEFAULT (''),
-[Producer_Number] [bigint] NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Produ__4AA7D061] DEFAULT ((0)),
-[Major_Client_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Major__4B9BF49A] DEFAULT (''),
-[Major_Client_Number] [bigint] NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Major__4C9018D3] DEFAULT ((0))
+[Production_Company_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Produ__71C19D82] DEFAULT (''),
+[Producer_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Produ__72B5C1BB] DEFAULT (''),
+[Producer_Number] [bigint] NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Produ__73A9E5F4] DEFAULT ((0)),
+[Major_Client_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Major__749E0A2D] DEFAULT (''),
+[Major_Client_Number] [bigint] NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Major__75922E66] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Aa_Tca_Hierarchy] ADD CONSTRAINT [PK_TCA_Hierarchy] PRIMARY KEY CLUSTERED  ([tca_hierarchy_id]) ON [PRIMARY]

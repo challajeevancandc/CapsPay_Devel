@@ -36,7 +36,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Is_Void_Check] ON [C
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Timecard_Header_Id] ON [CapsPay].[Tc_Timecard_Header_Adjustment] ([Timecard_Header_Id]) INCLUDE ([Is_Adjust_Billing], [Is_Check_Reissue], [Is_Negative_Adjustment], [Is_Void_Check]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header_Adjustment] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Adjustment_Type], [Is_Adjust_Billing], [Is_Adjust_EOR], [Is_Adjust_Orig_Fed_State_W4], [Is_Adjust_Orig_Geocode], [Is_Check_Reissue], [Is_Force_Mtf_Refund], [Is_Negative_Adjustment], [Is_Net_Returned], [Is_Void_Check], [Void_Type]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header_Adjustment] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Adjustment_Type], [Is_Adjust_Billing], [Is_Adjust_EOR], [Is_Void_Check], [Void_Type], [Is_Adjust_Orig_Fed_State_W4], [Is_Adjust_Orig_Geocode], [Is_Check_Reissue], [Is_Force_Mtf_Refund], [Is_Negative_Adjustment], [Is_Net_Returned]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Void_Type_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header_Adjustment] ([Void_Type], [Is_Deleted]) INCLUDE ([Adjustment_Type], [Is_Negative_Adjustment], [Is_Void_Check], [Timecard_Header_Id]) ON [PRIMARY]
 GO

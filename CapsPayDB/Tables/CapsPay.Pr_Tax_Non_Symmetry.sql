@@ -46,7 +46,7 @@ CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry]
 [Updated_By] [int] NULL,
 [Is_Head_Tax] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__Is_He__17282C5B] DEFAULT ((0)),
 [Is_Allow_EOR_Opt_Out] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__Is_Al__181C5094] DEFAULT ((0)),
-[Is_Based_On_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__Is_Ba__786E9B11] DEFAULT ((0)),
+[is_based_on_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__is_ba__466D2B29] DEFAULT ((0)),
 [Flat_Cap_D] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___2E60976E] DEFAULT ((0.00)),
 [Flat_Cap_W] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___2F54BBA7] DEFAULT ((0.00)),
 [Flat_Cap_Bw] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___3048DFE0] DEFAULT ((0.00)),

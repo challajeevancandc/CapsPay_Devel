@@ -14,10 +14,10 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data]
 [Last_Run_Date] [date] NULL,
 [Num_Worked_Days] [int] NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_History_Data_Num_Worked_Days] DEFAULT ((0)),
 [Is_Eligible] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_History_Data_Is_Eligible] DEFAULT ((0)),
-[prev_year_sick_time_available] [decimal] (18, 6) NOT NULL CONSTRAINT [DF__sick_time__prev___25BECDC7] DEFAULT ((0)),
+[prev_year_sick_time_available] [decimal] (18, 6) NULL CONSTRAINT [DF__sick_time__prev___25BECDC7] DEFAULT ((0)),
 [partial_hours] [decimal] (18, 6) NULL,
 [rule_id] [int] NULL,
-[is_deleted] [bit] NOT NULL CONSTRAINT [DF__Sick_Time__is_de__2946DC96] DEFAULT ((0)),
+[is_deleted] [bit] NOT NULL CONSTRAINT [DF__Sick_Time__is_de__44EEF70B] DEFAULT ((0)),
 [processed_week_number] [int] NULL
 ) ON [PRIMARY]
 GO

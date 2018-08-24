@@ -45,20 +45,20 @@ CREATE TABLE [CapsPay].[Tc_Other_Pay]
 [Exp_Mask_Corp] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Supplemental_Pay] [bit] NULL,
 [Pay_Type_Id] [int] NULL,
-[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Other___is_wo__1416B586] DEFAULT ((0))
+[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Other___is_wo__4A3DBC0D] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Other_Pay] ADD CONSTRAINT [PK_Tc_Other_Pay] PRIMARY KEY CLUSTERED  ([Timecard_Other_Pay_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted]) INCLUDE ([Is_Holiday], [Is_Taxable], [Is_Vacation], [Other_Pay_Date], [Other_Pay_Total_Gross], [Timecard_Header_Id], [Tk2_Val]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted]) INCLUDE ([Other_Pay_Date], [Other_Pay_Total_Gross], [Timecard_Header_Id], [Tk2_Val], [Is_Holiday], [Is_Taxable], [Is_Vacation]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted_is_misc_is_taxable] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted], [Is_Misc], [Is_Taxable]) INCLUDE ([Other_Pay_Definition_Id], [Other_Pay_Total_Gross], [Sort_Order], [Timecard_Header_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Is_Deleted_Other_Pay_Date] ON [CapsPay].[Tc_Other_Pay] ([Is_Deleted], [Other_Pay_Date]) INCLUDE ([Other_Pay_Definition_Id], [Other_Pay_Quantity], [Other_Pay_Rate], [Other_Pay_Total_Gross], [Timecard_Header_Id], [Timecard_Other_Pay_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Other_Pay_Definition_Id_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Other_Pay_Definition_Id], [Is_Deleted]) INCLUDE ([Exp_Mask], [Exp_Mask_Corp], [Is_Commissionable], [Is_Compable], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Is_Multiple], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Other_Pay_Date], [Other_Pay_Quantity], [Other_Pay_Rate], [Other_Pay_Total_Gross], [Pay_Type_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Sort_Order], [Timecard_Header_Id], [Timecard_Other_Pay_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Other_Pay_Definition_Id_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Other_Pay_Definition_Id], [Is_Deleted]) INCLUDE ([Exp_Mask], [Exp_Mask_Corp], [Is_Commissionable], [Is_Compable], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Sort_Order], [Timecard_Header_Id], [Timecard_Other_Pay_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Other_Pay_Rate], [Other_Pay_Total_Gross], [Pay_Type_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Other_Pay_Date], [Other_Pay_Quantity], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Is_Multiple]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Exp_Mask], [Exp_Mask_Corp], [Is_Commissionable], [Is_Compable], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc], [Is_Multiple], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Other_Pay_Date], [Other_Pay_Definition_Id], [Other_Pay_Quantity], [Other_Pay_Rate], [Other_Pay_Total_Gross], [Pay_Type_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Schedule_Occupation_Id], [Sort_Order], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Other_Pay_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Other_Pay] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Exp_Mask], [Exp_Mask_Corp], [Is_Commissionable], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Rev_Mask_Corp], [Scale], [Schedule_Occupation_Id], [Sort_Order], [Tk1_Val], [Tk10_Val], [Other_Pay_Definition_Id], [Other_Pay_Quantity], [Other_Pay_Rate], [Other_Pay_Total_Gross], [Pay_Type_Id], [Rev_Mask], [Is_Multiple], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacation], [Other_Pay_Date], [Is_Compable], [Is_Expense], [Is_Feesable], [Is_Fringeable], [Is_Holiday], [Is_Misc]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Other_Pay] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Other_Pay_Other_Pay_Definition_Id_As_Other_Pay_Definition] FOREIGN KEY ([Other_Pay_Definition_Id]) REFERENCES [CapsPay].[As_Other_Pay_Definition] ([Other_Pay_Definition_Id])
 GO
