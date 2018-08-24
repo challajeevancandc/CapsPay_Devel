@@ -276,6 +276,68 @@ AS
                                                  FROM   #tmpyear)
       ORDER     BY
         t1.eor_employee_id;
+
+	SELECT intdata.clientId ,
+		   intdata.eorEmployeeId ,
+		   sickrule.Rule_Id ,
+		   intdata.workState ,
+		   intdata.city
+	INTO   #tmp_no_prev_list
+	FROM   #tmp_int_data intdata
+		   JOIN CapsPay.Sick_Time_Accrual_Rule sickrule ON sickrule.City = intdata.city
+														   AND sickrule.State = intdata.workState
+		   LEFT JOIN #tmp_prev_hours prev ON intdata.clientId = prev.client_id
+											 AND intdata.eorEmployeeId = prev.eor_employee_id
+											 AND sickrule.Rule_Id = prev.Rule_Id
+	WHERE  prev.eor_employee_id IS NULL;
+
+	SELECT *
+	FROM   #tmp_no_prev_list;
+	CREATE TABLE #tmp_new_employee_work_hours
+		(
+			Client_Id BIGINT ,
+			Eor_Employee_Id BIGINT ,
+			Work_State VARCHAR(100) ,
+			City VARCHAR(100) ,
+			Worked_Hours DECIMAL(18, 6) ,
+			Accrual_Data_Id BIGINT ,
+			Rule_Id INT
+		);
+
+	INSERT INTO #tmp_new_employee_work_hours
+				SELECT sw.Client_Id ,
+					   sw.Eor_Employee_Id ,
+					   sw.Work_State ,
+					   sw.City ,
+					   sw.Worked_Hours ,
+					   sw.Accrual_Data_Id ,
+					   Rule_Id
+				FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
+					   JOIN #tmp_no_prev_list ON #tmp_no_prev_list.city = sw.City
+												 AND sw.Work_State = sw.Work_State
+												 AND sw.Client_Id = clientId
+												 AND eorEmployeeId = sw.Eor_Employee_Id
+				WHERE  NOT EXISTS (   SELECT 1
+									  FROM   #tmp_new_employee_work_hours nsw
+									  WHERE  nsw.Accrual_Data_Id = sw.Accrual_Data_Id
+								  );
+
+	DELETE FROM #tmp_prev_hours
+	WHERE EXISTS (   SELECT 1
+					 FROM   #tmp_new_employee_work_hours new
+					 WHERE  new.Eor_Employee_Id = #tmp_prev_hours.Eor_Employee_Id
+							AND new.Client_Id = #tmp_prev_hours.Client_Id
+							AND new.Rule_Id = #tmp_prev_hours.Rule_Id
+				 );
+	INSERT INTO #tmp_prev_hours
+				SELECT   Client_Id ,
+						 Rule_Id ,
+						 Eor_Employee_Id ,
+						 SUM(Worked_Hours) AS Worked_Hours
+				FROM     #tmp_new_employee_work_hours
+				GROUP BY Client_Id ,
+						 Rule_Id ,
+						 Eor_Employee_Id;
 		
 
       SET @V_Week_number = (SELECT MIN(processed_week_number)
