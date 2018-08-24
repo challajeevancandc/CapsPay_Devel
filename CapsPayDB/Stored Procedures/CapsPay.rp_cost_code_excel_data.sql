@@ -1,33 +1,32 @@
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
+GO
 
-Go
+SET QUOTED_IDENTIFIER ON
+GO
 
-SET Quoted_identifier ON
 
-Go
-
-CREATE PROCEDURE [CapsPay].[rp_cost_code_excel_data] @P_Office             VARCHAR(50),
-                                                     @P_Client_Id          VARCHAR(50),
-                                                     @P_Project_Id         VARCHAR(50),
-                                                     @P_Invoice_Group_From VARCHAR(50),
-                                                     @P_Invoice_Group_To   VARCHAR(50),
-                                                     @P_Invoice_From       VARCHAR(50),
-                                                     @P_Invoice_To         VARCHAR(50),
-                                                     @P_Cp_Job_From        VARCHAR(50),
-                                                     @P_Cp_Job_To          VARCHAR(50),
-                                                     @P_Batch_From         VARCHAR(50),
-                                                     @P_Batch_To           VARCHAR(50),
-                                                     @P_Work_State         VARCHAR(50),
-                                                     @P_Res_State          VARCHAR(50),
-                                                     @P_Invoice_Date_From  VARCHAR(50),
-                                                     @P_Invoice_Date_To    VARCHAR(50),
-                                                     @P_Work_Date_From     VARCHAR(50),
-                                                     @P_Work_Date_To       VARCHAR(50),
-                                                     @P_Aggregate_By       VARCHAR(50),
-                                                     @P_Print_Params       VARCHAR(1),
-                                                     @P_Eor_Id             VARCHAR(50),
-                                                     @P_User_Id            VARCHAR(50),
-                                                     @P_Report_Type        VARCHAR(1)
+CREATE PROCEDURE [CapsPay].[rp_cost_code_excel_data] @P_Office            VARCHAR(50),
+                                       @P_Client_Id       VARCHAR(50),
+                                       @P_Project_Id      VARCHAR(50),
+                                       @P_Invoice_Group_From VARCHAR(50),
+                                       @P_Invoice_Group_To   VARCHAR(50),
+                                       @P_Invoice_From      VARCHAR(50),
+                                       @P_Invoice_To        VARCHAR(50),
+                                       @P_CP_Job_From        VARCHAR(50),
+                                       @P_CP_Job_to          VARCHAR(50),
+                                       @P_Batch_From        VARCHAR(50),
+                                       @P_Batch_To          VARCHAR(50),
+                                       @P_Work_State         VARCHAR(50),
+                                       @P_Res_State          VARCHAR(50),
+                                       @P_Invoice_Date_From  VARCHAR(50),
+                                       @P_Invoice_Date_To    VARCHAR(50),
+                                       @P_Work_Date_From     VARCHAR(50),
+                                       @P_Work_Date_To       VARCHAR(50),
+                                       @P_Aggregate_By       VARCHAR(50),
+                                       @P_Print_Params       VARCHAR(1),
+                                       @P_Eor_Id               VARCHAR(50),
+                                       @P_User_Id            VARCHAR(50),
+                                       @P_Report_Type        VARCHAR(1)
 AS
     SPROC:
 
@@ -35,10 +34,118 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      DECLARE @V_Param_String VARCHAR(500)
-      DECLARE @V_User_Name VARCHAR(50)
-      DECLARE @V_Logo_Path VARCHAR(200)
-      DECLARE @V_Eor_Name VARCHAR(50)
+      -- --------------------------------------------------------------------------------
+      -- Target DB:   CAPS_PAYROLL
+      --
+      -- Description: Returns cost codes
+      --
+      -- Params:     
+      --
+  /* 
+  
+  
+  EXEC [rp_cost_code1] 
+  	@P_Office = NULL, --  VARCHAR(50),
+  	@P_Client_Id  = NULL , --  VARCHAR(50),
+  	@P_Client_Id  = NULL, --  VARCHAR(50),
+  	@P_Project_Id  = NULL, --  VARCHAR(50),
+  	@P_Project_Id  = NULL, --  VARCHAR(50),
+  	@P_Invoice_Group_From  = NULL, --  VARCHAR(50),
+  	@P_Invoice_Group_To  = NULL, --  VARCHAR(50),
+  	@P_Invoice_From  = NULL, --  VARCHAR(50),
+  	@P_Invoice_To  = NULL, --  VARCHAR(50),
+      @P_CP_Job_From  = NULL, --  VARCHAR(50),
+      @P_CP_Job_to  = NULL, --  VARCHAR(50),
+  	@P_Batch_From  = 370725, --  VARCHAR(50),
+  	@P_Batch_To  = 370725, --  VARCHAR(50),
+  	@P_Work_State  = NULL, --  VARCHAR(50),
+  	@P_Res_State  = NULL, --  VARCHAR(50),
+  	@P_Invoice_Date_From  = NULL, -- '2015-0-01', --  VARCHAR(50),
+  	@P_Invoice_Date_To  = NULL, -- '2015-01-31', --  VARCHAR(50),
+  	@P_Work_Date_From  = NULL, --  VARCHAR(50),
+  	@P_Work_Date_To  = NULL, --  VARCHAR(50),
+  	@P_Aggregate_By  = NULL, --  VARCHAR(50),
+  	@P_Print_Params  = 1, --  VARCHAR(1),    
+  	@P_Eor_Id  = '1', --  VARCHAR(50),
+  	@P_User_Id  = '707', --  VARCHAR(50),
+  	@P_Report_Type  = '0' --  VARCHAR(1) 
+  
+  EXEC [rp_cost_code1] 
+  	@P_Office = NULL, --  VARCHAR(50),
+  	@P_Client_Id  = '@RADICAL.MEDIA LLC' , --  VARCHAR(50),
+  	@P_Client_Id  = '@RADICAL.MEDIA LLC', --  VARCHAR(50),
+  	@P_Project_Id  = NULL, --  VARCHAR(50),
+  	@P_Project_Id  = NULL, --  VARCHAR(50),
+  	@P_Invoice_Group_From  = NULL, --  VARCHAR(50),
+  	@P_Invoice_Group_To  = NULL, --  VARCHAR(50),
+  	@P_Invoice_From  = NULL, --  VARCHAR(50),
+  	@P_Invoice_To  = NULL, --  VARCHAR(50),
+      @P_CP_Job_From  = NULL, --  VARCHAR(50),
+      @P_CP_Job_to  = NULL, --  VARCHAR(50),
+  	@P_Batch_From  = NULL, --  VARCHAR(50),
+  	@P_Batch_To  = NULL, --  VARCHAR(50),
+  	@P_Work_State  = NULL, --  VARCHAR(50),
+  	@P_Res_State  = NULL, --  VARCHAR(50),
+  	@P_Invoice_Date_From  = NULL, -- '2015-01-01', --  VARCHAR(50),
+  	@P_Invoice_Date_To  = NULL, -- '2015-01-31', --  VARCHAR(50),
+  	@P_Work_Date_From  = NULL, --  VARCHAR(50),
+  	@P_Work_Date_To  = NULL, --  VARCHAR(50),
+  	@P_Aggregate_By  = NULL, --  VARCHAR(50),
+  	@P_Print_Params  = 1, --  VARCHAR(1),    
+  	@P_Eor_Id  = '1', --  VARCHAR(50),
+  	@P_User_Id  = '707', --  VARCHAR(50),
+  	@P_Report_Type  = null --  VARCHAR(1) 
+  
+  
+  
+  
+  */
+      --
+      -- History:     12/26/2011 - Jack Gaw - Created SP
+      --				6/11/12 - Jack Gaw - Modify Cost Code Category Descriptions
+      --				8/7/12 - Jack Gaw - Fixed sql that was producing duplicate records.
+      --				8/9/12 - Jack Gaw - Major code change to take into account cost code for fringes and taxes
+      --				9/14/12 - Jack Gaw - Add TK1 to TK10 and include TK subtotal section at the end of report.
+      --				10/3/12 - Jack Gaw - Fix bugs related to cost code and optimize employee address join
+      --				10/10/12 - Jack Gaw - Additional changes made to cost code report
+      --				11/1/12 - Jack Gaw - Use coalese to join to su_tracking_key_set
+      --				11/12/12 - Jack Gaw - Occupation will pull cc_cost_group_detail.description
+      --				11/28/12 - Jack Gaw - Fix Work State parameter bug
+      --				3/4/13 - Jack Gaw - Fix ax_union_local join to get union_id
+      --				4/18/13 - Jack Gaw - Add batch billilng to cost code report
+      --				4/19/13 - Jack Gaw - Add substitute eor_name for missing logo graphics in report
+      --				5/23/13 - Jack Gaw - Issue-- 935; Add fringe vacation and holiday
+      --				6/18/13 - Jack Gaw - Add code to optimize crystal database verify and running of reports
+      --				9/13/13 - Jack Gaw - Use version 2 shared stored procedures
+      --				9/20/13 - Jack Gaw - Ticket -- 1976 Exclude (fr_fringe_line.pay_to_employee = 1) fringe records
+      --				9/24/13 - Jack Gaw - Change @P_Eor_Id to peor
+      --				9/30/13 - Jack Gaw - Issue -- 1763 - COALESCE(cl_client.idcost_group, cl_project.idcost_group) AS idcost_group
+      --				10/3/13 - Jack Gaw - Issue -- 2022 - Mask Social Security Number
+      --				10/4/13 - Jack Gaw - Issue -- 2026 - billing amounts with cc_overhead_type of 'OTHER' will report in Other2 column instead of Heandling fee column in report
+      --				10/16/13 - Jack Gaw - Issue -- 2059 - Use ax_union_local.union_id instead of ax_union_local.description for "Union Name"
+      --				10/17/13 - Jack Gaw - Ticket -- 2066 - Vacation and Holiday amount is doubling up.  Only report vacation and holiday from
+      --											tc_fringe where fr_fringe_line.pay_to_employee = 1.  Don't use amount from pc_pay_card_gross.
+      --				12/6/2013 - Manus - --2122 - add ability to run by CPJN
+      --				12/9/2013 - Manus - --2234 - treat PH&W batch fees as PH&W instead of fees
+      --				12/13/2013 - Manus - --2145 - changes to pay buckets for 'Other Pay'
+      --				12/17/13 - Manus - --2066: fix for Vac and Hol pay and added some indexed temp tables		
+      --				12/24/13 - Jack Gaw - -- 2151 - Hours under wages should come from pensionable units for payment type 940 
+      -- 				12/26/13 - Jack Gaw - Ticket -- 2154 - Use Production Company for Client Name if it's available
+      --				12/30/13 - Manus - --2144 added is_holiday_accrued flag
+      --				1/2/2014 - Jack Gaw - Must join cc_cost_code.acct_type = cc_cost_group.acct_type to prevent cartesian product
+      --				1/31/2014 - Jack Gaw - Ticket -- 2401 - pAggregateby Job not working correctly.
+      --				2/3/2014 - Manus - update to Ticket -- 2401 - change agg from job_number to Proj_Name
+      --				3/6/2013 - Manus - ignore work dates on negative pay cards
+      --				8/12/2014 - Manus - --3254 - performance of CC report when aggregated by Job
+      --				4/30/2015 - Dwayne - ticket #4703 - adjustments to keep results from overflowing column widths
+      -- --------------------------------------------------------------------------------
+      -- SET pInvoiceGroup_from = '30';
+      -- SET pInvoiceGroup_to = '30';
+      -- DROP TEMPORARY TABLE IF EXISTS tFilter_eo_eor_employee_address;
+      DECLARE @Swgv_Paramstr VARCHAR(500)
+      DECLARE @Swgv_Username VARCHAR(50)
+      DECLARE @Swgv_Logopath VARCHAR(200)
+      DECLARE @Swgv_Eor_Name VARCHAR(50)
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
@@ -94,109 +201,119 @@ AS
       IF @P_Report_Type IS NULL
         SET @P_Report_Type = '0';
 
-      SET @V_Param_String =''
+      SET @Swgv_Paramstr =''
 
       IF @P_Office IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Office: ', @P_Office, ';    ')
+        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Office: ', @P_Office, ';    ')
 
       IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client: ', @P_Client_Id)
-            SET @V_Param_String = concat(@V_Param_String, ';    ')
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Client: ', @P_Client_Id)
+
+            --IF @P_Client_Id IS NOT NULL
+            --   AND @P_Client_Id != @P_Client_Id
+            --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, @P_Client_Id, ';   ')
+            --ELSE
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @V_Param_String =concat(@V_Param_String, 'Project: ', @P_Project_Id)
-            SET @V_Param_String = concat(@V_Param_String, ';    ')
+            SET @Swgv_Paramstr =concat(@Swgv_Paramstr, 'Project: ', @P_Project_Id)
+
+            --IF @P_Project_Id IS NOT NULL
+            --   AND @P_Project_Id != @P_Project_Id
+            --  SET @Swgv_Paramstr =concat(@Swgv_Paramstr, @P_Project_Id, ';    ')
+            --ELSE
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Invoice_Group_From IS NOT NULL
         BEGIN
-            SET @V_Param_String =concat(@V_Param_String, 'Invoice Group: ', @P_Invoice_Group_From)
+            SET @Swgv_Paramstr =concat(@Swgv_Paramstr, 'Invoice Group: ', @P_Invoice_Group_From)
 
             IF @P_Invoice_Group_To IS NOT NULL
                AND @P_Invoice_Group_To != @P_Invoice_Group_From
-              SET @V_Param_String =concat(@V_Param_String, ' to ', @P_Invoice_Group_To, ';    ')
+              SET @Swgv_Paramstr =concat(@Swgv_Paramstr, ' to ', @P_Invoice_Group_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Invoice_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Invoice Number: ', @P_Invoice_From)
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice Number: ', @P_Invoice_From)
 
             IF @P_Invoice_To IS NOT NULL
                AND @P_Invoice_To != @P_Invoice_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_To, ';    ')
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Invoice_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
-      IF @P_Cp_Job_From IS NOT NULL
+      IF @P_CP_Job_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Client Production Job: ', @P_Cp_Job_From)
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Client Production Job: ', @P_CP_Job_From)
 
-            IF @P_Cp_Job_To IS NOT NULL
-               AND @P_Cp_Job_To != @P_Cp_Job_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Cp_Job_To, ';    ')
+            IF @P_CP_Job_to IS NOT NULL
+               AND @P_CP_Job_to != @P_CP_Job_From
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_CP_Job_to, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Batch_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Batch: ', @P_Batch_From)
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Batch: ', @P_Batch_From)
 
             IF @P_Batch_To IS NOT NULL
                AND @P_Batch_To != @P_Batch_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Batch_To, ';    ')
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Batch_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Work_State IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Work State: ', @P_Work_State, ';    ')
+        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work State: ', @P_Work_State, ';    ')
 
       IF @P_Res_State IS NOT NULL
-        SET @V_Param_String =concat(@V_Param_String, 'Resident State: ', @P_Res_State, ';    ')
+        SET @Swgv_Paramstr =concat(@Swgv_Paramstr, 'Resident State: ', @P_Res_State, ';    ')
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
         BEGIN
-            SET @V_Param_String = concat(@V_Param_String, 'Work Date: ', format(CONVERT(DATE, @P_Work_Date_From), 'MM/dd/yyyy'))
+            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work Date: ', format(CONVERT(DATE, @P_Work_Date_From), 'MM/dd/yyyy'))
 
             IF @P_Work_Date_To IS NOT NULL
                AND @P_Work_Date_To != @P_Work_Date_From
-              SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ')
+              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Aggregate_By IS NOT NULL
-        SET @V_Param_String = concat(@V_Param_String, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
-      SET @V_User_Name =(SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
+      SET @Swgv_Username =(SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
                            FROM   [CapsPay].Sys_Security_User
-                           WHERE  is_deleted = 0
+                           WHERE  Is_Deleted = 0
                                   AND security_user_id = @P_User_Id)
-      SET @V_Logo_Path =(SELECT logo_path
+      SET @Swgv_Logopath =(SELECT logo_path
                            FROM   [CapsPay].Aa_Eor
-                           WHERE  is_deleted = 0
+                           WHERE  Is_Deleted = 0
                                   AND eor_id = @P_Eor_Id)
-      SET @V_Eor_Name =(SELECT isnull(corp_name, '')
+      SET @Swgv_Eor_Name =(SELECT isnull(corp_name, '')
                            FROM   [CapsPay].Aa_Eor
-                           WHERE  is_deleted = 0
+                           WHERE  Is_Deleted = 0
                                   AND eor_id = @P_Eor_Id)
 
       CREATE TABLE #tworking
@@ -300,7 +417,100 @@ AS
       CREATE INDEX Tworking_idx1
         ON #tworking(ideor_employee, aggregateby)
 
-
+      --CREATE TABLE #tResult
+      --  (
+      --     caggregate            VARCHAR(100),
+      --     batch_number          VARCHAR(255),
+      --     invoice_number        VARCHAR(255),
+      --     client_name           VARCHAR(100),
+      --     TK1_name              VARCHAR(15),
+      --     TK2_name              VARCHAR(15),
+      --     TK3_name              VARCHAR(15),
+      --     TK4_name              VARCHAR(15),
+      --     TK5_name              VARCHAR(15),
+      --     TK6_name              VARCHAR(15),
+      --     TK7_name              VARCHAR(15),
+      --     TK8_name              VARCHAR(15),
+      --     TK9_name              VARCHAR(15),
+      --     TK10_name             VARCHAR(15),
+      --     project_name          VARCHAR(45),
+      --     job_number            VARCHAR(255),
+      --     invoice_date          DATE,
+      --     --	work_date DATE,
+      --     min_invoice_work_date DATE,
+      --     max_invoice_work_date DATE,
+      --     work_date_first       DATE,
+      --     work_date_last        DATE,
+      --     cost_code             VARCHAR(100),
+      --     tk1_val               VARCHAR(15),
+      --     tk2_val               VARCHAR(15),
+      --     tk3_val               VARCHAR(15),
+      --     tk4_val               VARCHAR(15),
+      --     tk5_val               VARCHAR(15),
+      --     tk6_val               VARCHAR(15),
+      --     tk7_val               VARCHAR(15),
+      --     tk8_val               VARCHAR(15),
+      --     tk9_val               VARCHAR(15),
+      --     tk10_val              VARCHAR(15),
+      --     occupation            VARCHAR(50),
+      --     union_name            VARCHAR(50),
+      --     is_corp               SMALLINT,
+      --     ideor_employee        BIGINT,
+      --     employee_name         VARCHAR(100),
+      --     social_security       VARCHAR(15),
+      --     regular_unit          DECIMAL(18, 2) DEFAULT 0,
+      --     regular_amount        DECIMAL(18, 2) DEFAULT 0,
+      --     overtime_unit         DECIMAL(18, 2) DEFAULT 0,
+      --     overtime_amount       DECIMAL(18, 2) DEFAULT 0,
+      --     other_unit            DECIMAL(18, 2) DEFAULT 0,
+      --     other_amount          DECIMAL(18, 2) DEFAULT 0,
+      --     reimbursable_unit     DECIMAL(18, 2) DEFAULT 0,
+      --     reimbursable_amount   DECIMAL(18, 2) DEFAULT 0,
+      --     fica                  DECIMAL(18, 2) DEFAULT 0,
+      --     medicare              DECIMAL(18, 2) DEFAULT 0,
+      --     fui                   DECIMAL(18, 2) DEFAULT 0,
+      --     sui                   DECIMAL(18, 2) DEFAULT 0,
+      --     wc                    DECIMAL(18, 2) DEFAULT 0,
+      --     other                 DECIMAL(18, 2) DEFAULT 0,
+      --     phw                   DECIMAL(18, 2) DEFAULT 0,
+      --     vacation              DECIMAL(18, 2) DEFAULT 0,
+      --     vacation_paid         DECIMAL(18, 2) DEFAULT 0,
+      --     holiday               DECIMAL(18, 2) DEFAULT 0,
+      --     holiday_paid          DECIMAL(18, 2) DEFAULT 0,
+      --     is_holiday_accrued    SMALLINT DEFAULT 0,
+      --     other2                DECIMAL(18, 2) DEFAULT 0,
+      --     handling_fee          DECIMAL(18, 2) DEFAULT 0,
+      --     TotalWagesHours       DECIMAL(18, 2) DEFAULT 0,
+      --     TotalWagesDollars     DECIMAL(18, 2) DEFAULT 0,
+      --     TotalWagesHours2      DECIMAL(18, 2) DEFAULT 0,
+      --     TotalWagesDollars2    DECIMAL(18, 2) DEFAULT 0,
+      --     FringeTotal           DECIMAL(18, 2) DEFAULT 0,
+      --     FringeTotal2          DECIMAL(18, 2) DEFAULT 0,
+      --     LineTotal             DECIMAL(18, 2) DEFAULT 0,
+      --     eff_rate_numerator    FLOAT DEFAULT 0,
+      --     eff_rate_denominator  FLOAT DEFAULT 0,
+      --     lbilldedu             SMALLINT,
+      --     ccattype              VARCHAR(10),
+      --     ccatdesc              VARCHAR(40),
+      --     cpono                 VARCHAR(20),
+      --     ccustprdno            VARCHAR(20),
+      --     cprddesc              VARCHAR(40),
+      --     ccostdesc             VARCHAR(40),
+      --     cempyco               VARCHAR(40),
+      --     cfedid                VARCHAR(11),
+      --     logo_path             VARCHAR(200),
+      --     eor_name              VARCHAR(50),
+      --     user_name             VARCHAR(50),
+      --     process_center_name   VARCHAR(50),
+      --     pc_addr_line_1        VARCHAR(50),
+      --     pc_addr_line_2        VARCHAR(50),
+      --     pc_addr_city          VARCHAR(50),
+      --     pc_addr_state         VARCHAR(50),
+      --     pc_addr_zip           VARCHAR(50),
+      --     pc_country            VARCHAR(50),
+      --     pc_phone              VARCHAR(50),
+      --     parameters            VARCHAR(500)
+      --  )
       CREATE TABLE #stt_billings
         (
            idtimecard_billing          BIGINT,
@@ -573,7 +783,105 @@ AS
       CREATE INDEX Tmpids_idx2
         ON #tmpids(idtimecard_header)
 
-
+      -- We need this here because when running report, crystal does a database verify
+      -- with all NULL parameters and it takes a long time if this code isn't here
+      /*IF peor IS NULL THEN
+          SELECT
+      		caggregate,
+      		batch_number,
+      		invoice_number,
+      		client_name,
+      		TK1_name,
+      		TK2_name,
+      		TK3_name,
+      		TK4_name,
+      		TK5_name,
+      		TK6_name,
+      		TK7_name,
+      		TK8_name,
+      		TK9_name,
+      		TK10_name,
+      		project_name,
+      		job_number,
+      		invoice_date,
+      		min_invoice_work_date,
+      		max_invoice_work_date,
+      		work_date_first,
+      		work_date_last,
+      		cost_code,
+      		tk1_val,
+      		tk2_val,
+      		tk3_val,
+      		tk4_val,
+      		tk5_val,
+      		tk6_val,
+      		tk7_val,
+      		tk8_val,
+      		tk9_val,
+      		tk10_val,
+      		occupation,
+      		union_name,
+      		is_corp,
+      		ideor_employee,
+      		employee_name,
+      		social_security,
+      		regular_unit,
+      		regular_amount,
+      		overtime_unit,
+      		overtime_amount,
+      		other_unit,
+      		other_amount,
+      		reimbursable_unit,
+      		reimbursable_amount,
+      		fica,
+      		medicare,
+      		fui,
+      		sui,
+      		wc,
+      		other,
+      		phw,
+      		vacation,
+      		vacation_paid,
+      		holiday,
+      		holiday_paid,
+      		is_holiday_accrued,
+      		other2,
+      		handling_fee,
+      		TotalWagesHours,
+      		TotalWagesDollars,
+      		TotalWagesHours2,
+      		TotalWagesDollars2,
+      		FringeTotal,
+      		FringeTotal2,
+      		LineTotal,
+      		eff_rate_numerator,
+      		eff_rate_denominator,
+      		lbilldedu,
+      		ccattype,
+      		ccatdesc,
+      		cpono,
+      		ccustprdno,
+      		cprddesc,
+      		ccostdesc,
+      		cempyco,
+      		cfedid,
+      		logo_path,
+      		eor_name,
+      		user_name,
+      		process_center_name,
+      		pc_addr_line_1,
+      		pc_addr_line_2,
+      		pc_addr_city,
+      		pc_addr_state,
+      		pc_addr_zip,
+      		pc_country,
+      		pc_phone,
+      		parameters
+      	FROM tResult;
+        LEAVE sproc;
+      END IF
+      ;
+      */
       CREATE TABLE #stt_earnings
         (
            idpay_card_gross             BIGINT,
@@ -631,7 +939,7 @@ AS
            pay_type_is_vacation         SMALLINT,
            pay_type_is_holiday          SMALLINT,
            pay_type_is_expense          SMALLINT,
-           pay_type_is_other_pay        SMALLINT,
+		   pay_type_is_other_pay        SMALLINT,
            pay_type_is_session          SMALLINT,
            idunionlocal                 BIGINT,
            union_id                     VARCHAR(20),
@@ -679,7 +987,7 @@ AS
            is_checks_printed            SMALLINT,
            is_sent_to_accounting        SMALLINT,
            invoice_group_finalized_date DATETIME,
-           idtimecard_gross             BIGINT
+		   idtimecard_gross			    BIGINT
         )
 
       CREATE INDEX Ix_stt_earnings_idpay_card
@@ -697,28 +1005,28 @@ AS
         @P_Invoice_Group_To,
         @P_Invoice_From,
         @P_Invoice_To,
-        NULL,
-        NULL,
+		NULL,
+		NULL,
         @P_Batch_From,
         @P_Batch_To,
-        NULL,
-        NULL,
+		NULL,
+		NULL,
         @P_Office,
-        @P_Office,
+		@P_Office,
         @P_Client_Id,
         @P_Project_Id,
-        NULL,-- union_local_id
+        NULL,    -- union_local_id
         NULL,
-        NULL,-- union_id
+        NULL,    -- union_id
         NULL,
-        NULL,-- contract_id
+        NULL,	-- contract_id
         NULL,
-        NULL,-- contract_Name
+        NULL,	-- contract_Name
         NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
-        NULL,
-        NULL,
+		null,
+		null,
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State,
@@ -740,13 +1048,13 @@ AS
         @P_Office,
         @P_Client_Id,
         @P_Project_Id,
-        NULL,-- union_local_id
+        NULL,	-- union_local_id
         NULL,
-        NULL,-- union_id
+        NULL,	-- union_id
         NULL,
-        NULL,-- contract_id
+        NULL,	-- contract_id
         NULL,
-        NULL,-- contract name
+        NULL,	-- contract name
         NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
@@ -769,13 +1077,13 @@ AS
         @P_Office,
         @P_Client_Id,
         @P_Project_Id,
-        NULL,-- union_local_id
+        NULL,	-- union_local_id
         NULL,
-        NULL,-- union_id
+        NULL,	-- union_id
         NULL,
-        NULL,-- contract id
+        NULL,	-- contract id
         NULL,
-        NULL,-- contract_name
+        NULL,	-- contract_name
         NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
@@ -797,13 +1105,13 @@ AS
         @P_Office,
         @P_Office,
         @P_Client_Id,
-        @P_Client_Id,
-        NULL,-- client_name
-        NULL,
+		@P_Client_Id,
+		null, -- client_name
+		null, 
         @P_Project_Id,
-        @P_Project_Id,
-        NULL,-- project_name
-        NULL,
+		@P_Project_Id,
+		NULL,	-- project_name
+		NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To
 
@@ -825,7 +1133,7 @@ AS
 
       SELECT     DISTINCT
                  b.ideor,
-                 cl.cost_group_id AS idCost_group,
+                 cl.cost_group_id as idCost_group,
                  COALESCE(tk1_val, '') AS tk1_val
       INTO       #stt_billings2
       FROM       #stt_billings b
@@ -1113,18 +1421,26 @@ AS
                 isnull(e.tk9_val, '') AS tk9_val,
                 isnull(e.tk10_val, '') AS tk10_val,
                 e.idscheduleoccupation,
+                --	e.occ_description AS occupation,
                 cc.cost_group_detail_description AS occupation,
                 e.idunionlocal,
+                --	e.union_description AS union_name,
                 e.union_id AS union_name,
                 e.pay_card_is_corp AS is_corp,
                 e.ideor_employee AS ideor_employee,
                 concat(e.eor_employee_last_name, ', ', e.eor_employee_first_name, ' ', e.eor_employee_middle_initial) AS employee_name,
+                -- 	(CASE WHEN LENGTH(e.eor_employee_ssn)=9
+                -- 		THEN CONCAT(LEFT(e.eor_employee_ssn,3),'-',SUBSTRING(e.eor_employee_ssn,4,2),'-',RIGHT(e.eor_employee_ssn,4))
+                -- 		ELSE e.eor_employee_ssn END) AS social_security,
                 (CASE
                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
                      concat('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
                    ELSE
                      e.eor_employee_ssn
                  END) AS social_security,
+                --	Manus: changes for 'Other Pay' (is_session)
+                --	regular pay should also be a catch-all (not other, expense or OT)		
+                --	(CASE WHEN 1 NOT IN (e.pay_type_is_session, e.pay_type_is_overtime_pay, e.pay_type_is_expense) AND ISNULL(e.pay_type_is_vacation,0) <> 1 AND ISNULL(e.pay_type_is_holiday,0) <> 1 THEN e.pay_units ELSE 0 END) AS regular_unit,
                 (CASE
                    WHEN 1 NOT IN(e.pay_type_is_session, e.pay_type_is_overtime_pay, e.pay_type_is_expense)
                         AND isnull(e.pay_type_is_vacation, 0) <> 1
@@ -1184,12 +1500,24 @@ AS
                    ELSE
                      0
                  END) AS reimbursable_unit,
+                --(CASE WHEN e.pay_type_is_session = 0 AND e.pay_type_is_expense = 1 THEN e.pay_units ELSE 0 END) AS reimbursable_unit,
                 (CASE
                    WHEN e.pay_type_is_expense = 1 THEN
                      e.pay_amount
                    ELSE
                      0
                  END) AS reimbursable_amount,
+                --(CASE WHEN e.pay_type_is_session = 0 AND e.pay_type_is_expense = 1 THEN e.pay_amount ELSE 0 END) AS reimbursable_amount,
+                /*
+                	(CASE WHEN e.pay_type_is_regular_pay = 1 AND ISNULL(e.pay_type_is_vacation,0) <> 1 AND ISNULL(e.pay_type_is_holiday,0) <> 1 THEN e.pay_units ELSE 0 END) AS regular_unit,
+                	(CASE WHEN e.pay_type_is_regular_pay = 1 AND ISNULL(e.pay_type_is_vacation,0) <> 1 AND ISNULL(e.pay_type_is_holiday,0) <> 1 THEN e.pay_amount ELSE 0 END) AS regular_amount,	
+                	(CASE WHEN e.pay_type_is_overtime_pay = 1 AND ISNULL(e.pay_type_is_vacation,0) <> 1 AND ISNULL(e.pay_type_is_holiday,0) <> 1 THEN e.pay_units ELSE 0 END) AS overtime_unit,
+                	(CASE WHEN e.pay_type_is_overtime_pay = 1 AND ISNULL(e.pay_type_is_vacation,0) <> 1 AND ISNULL(e.pay_type_is_holiday,0) <> 1 THEN e.pay_amount ELSE 0 END) AS overtime_amount,	
+                	(CASE WHEN 1 NOT IN (e.pay_type_is_regular_pay, e.pay_type_is_overtime_pay, e.pay_type_is_vacation, e.pay_type_is_holiday, e.pay_type_is_expense) THEN e.pay_units ELSE 0 END) AS other_unit,
+                	(CASE WHEN 1 NOT IN (e.pay_type_is_regular_pay, e.pay_type_is_overtime_pay, e.pay_type_is_vacation, e.pay_type_is_holiday, e.pay_type_is_expense) THEN e.pay_amount ELSE 0 END) AS other_unit,
+                	(CASE WHEN e.pay_type_is_expense = 1 THEN e.pay_units ELSE 0 END) AS reimbursable_unit,
+                	(CASE WHEN e.pay_type_is_expense = 1 THEN e.pay_amount ELSE 0 END) AS reimbursable_amount,
+                */
                 NULL AS fica,
                 NULL AS medicare,
                 NULL AS fui,
@@ -1203,6 +1531,7 @@ AS
                    ELSE
                      0
                  END) AS vacation,
+                --	NULL AS vacation,
                 NULL AS vacation_paid,
                 (CASE
                    WHEN e.pay_type_is_holiday = 1 THEN
@@ -1210,15 +1539,20 @@ AS
                    ELSE
                      0
                  END) AS holiday,
+                --	NULL AS holiday,
                 NULL AS holiday_paid,
                 NULL AS other2,
                 NULL AS handling_fee,
                 isnull((cc.cat_type), '') AS ccattype,
                 cc.cat_type_description AS ccatdesc,
+                -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
+                -- 	cc_cat_type.description AS ccatdesc,	
                 e.job_number AS cpono,
                 isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
                 isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
+                --	cc.cost_code_description AS ccostdesc,
                 cc.cost_group_detail_description AS ccostdesc,
+                -- 	cc_cost_group_detail.description AS ccostdesc,
                 e.eor_loan_out_corp_name AS cempyco,
                 e.eor_loan_out_corp_fed_id AS cfedid,
                 e.office_process_center_name AS process_center_name,
@@ -1231,14 +1565,14 @@ AS
                 e.office_phone AS pc_phone
       FROM      #stt_earnings e
       LEFT JOIN [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = e.idpay_sheet
-                                          AND Ps_Pay_Sheet.is_deleted = 0
+                                AND Ps_Pay_Sheet.Is_Deleted = 0
       LEFT JOIN [CapsPay].Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                                     AND Eo_Eor_Employee_Address.is_deleted = 0
+                                           AND Eo_Eor_Employee_Address.Is_Deleted = 0
       LEFT JOIN [CapsPay].Cl_Client ON Cl_Client.client_id = e.idclient
-                                       AND Cl_Client.is_deleted = 0
+                             AND Cl_Client.Is_Deleted = 0
       LEFT JOIN [CapsPay].Cl_Project ON Cl_Project.project_id = e.idproject
-                                        AND Cl_Project.is_deleted = 0
-      LEFT JOIN(SELECT     Cc_Cost_Code.eor_id,
+                              AND Cl_Project.Is_Deleted = 0
+      LEFT JOIN(SELECT     Cc_Cost_Code.eor_id ,
                            Cc_Cost_Code.cost_code_id,
                            Cc_Cost_Code.tk1_val,
                            Cc_Cost_Code.tk2_val,
@@ -1261,33 +1595,45 @@ AS
                            Cc_Cat_Type.description AS cat_type_description
                 FROM       #stt_earnings2
                 INNER JOIN [CapsPay].Cc_Cost_Group ON #stt_Earnings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                                      AND #stt_Earnings2.ideor = Cc_Cost_Group.eor_id
+                                            AND #stt_Earnings2.ideor = Cc_Cost_Group.eor_id
                 INNER JOIN [CapsPay].Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                             AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                             AND Cc_Cost_Group.is_deleted = 0
+                                                   AND Cc_Cost_Group_Detail.Is_Deleted = 0
+                                                   AND Cc_Cost_Group.Is_Deleted = 0
                 INNER JOIN [CapsPay].Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                                     AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                     AND Cc_Cost_Code.is_deleted = 0
-                                                     AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Earnings2.tk1_val
-                                                     AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                                           AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                           AND Cc_Cost_Code.Is_Deleted = 0
+                                           AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Earnings2.tk1_val
+                                           AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                 INNER JOIN [CapsPay].Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                                    AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                                    AND Cc_Cat_Type.is_deleted = 0
+                                          AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                          AND Cc_Cat_Type.Is_Deleted = 0
                 WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = e.ideor
-                                                                         AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                         AND isnull((cc.tk1_val), '') = isnull((e.tk1_val), '')
+                                                                    AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                    AND isnull((cc.tk1_val), '') = isnull((e.tk1_val), '')
       LEFT JOIN [CapsPay].Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = e.idclient_prod_job_num
-                                                    AND Cl_Client_Prod_Job_Num.is_deleted = 0
+                                          AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
       LEFT JOIN [CapsPay].Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                                 AND Su_Tracking_Key_Set.is_deleted = 0
+                                       AND Su_Tracking_Key_Set.Is_Deleted = 0
       WHERE     (@P_Res_State IS NULL
                   OR @P_Res_State = Eo_Eor_Employee_Address.state)
-                AND (@P_Cp_Job_From IS NULL
-                      OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cp_Job_From
-                          AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cp_Job_To))
+                AND (@P_CP_Job_From IS NULL
+                      OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_CP_Job_From
+                          AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_CP_Job_to))
 
-
+      --	   SELECT * FROM #tWorking
+      /*	
+       	(ISNULL(peor,'') = '' OR peor = e.ideor)
+       	AND (ISNULL(pInvoiceDate_from,'') = '' OR pInvoiceDate_from <= e.invoice_date)
+       	AND (ISNULL(pInvoiceDate_to,'') = '' OR pInvoiceDate_to >= e.invoice_date)
+      	AND (ISNULL(pWorkState,'') = '' OR pWorkState = e.work_state)
+      	AND (ISNULL(pResState,'') = '' OR pResState = eo_eor_employee_address.state)
+      	AND (ISNULL(pWorkDate_from,'') = '' OR pWorkDate_from <= e.work_start_date)
+      	AND (ISNULL(pWorkDate_to,'') = '' OR pWorkDate_to >= e.work_start_date)	
+       	AND (ISNULL(pCPJob_from,'') = '' OR pCPJob_from <= cl_client_prod_job_num.prod_job_num)
+       	AND (ISNULL(pCPJob_to,'') = '' OR pCPJob_to >= cl_client_prod_job_num.prod_job_num)
+      ;
+      */
       SELECT TOP 0 *
       INTO   #tworkingearnings
       FROM   #tworking
@@ -1561,15 +1907,22 @@ AS
                  isnull((b.tk8_val), '') AS tk8_val,
                  isnull((b.tk9_val), '') AS tk9_val,
                  isnull((b.tk10_val), '') AS tk10_val,
-                 Hg_Schedule_Occupation.schedule_occupation_id AS idscheduleoccupation,
+                 --	b.occ_description AS occupation,
+                 Hg_Schedule_Occupation.schedule_occupation_id as idscheduleoccupation,
+                 --	hg_schedule_occupation.description AS occupation,
                  cc.cost_group_detail_description AS occupation,
-                 Ax_Union_Local.union_local_id AS idunionlocal,
+                 --	b.union_description AS union_name,
+                 Ax_Union_Local.union_local_id as idunionlocal,
+                 --	ax_union_local.description AS union_name,
                  Ax_Union_Local.union_id AS union_name,
                  b.pay_card_is_corp AS is_corp,
                  b.ideor_employee AS ideor_employee,
                  b.eor_employee_last_name + ', '
                  + b.eor_employee_first_name + ' '
                  + b.eor_employee_middle_initial AS employee_name,
+                 -- 	(CASE WHEN LENGTH(b.eor_employee_ssn)=9
+                 -- 		THEN CONCAT(LEFT(b.eor_employee_ssn,3),'-',SUBSTRING(b.eor_employee_ssn,4,2),'-',RIGHT(b.eor_employee_ssn,4))
+                 -- 		ELSE b.eor_employee_ssn END) AS social_security,
                  (CASE
                     WHEN LEN(b.eor_employee_ssn) = 9 THEN
                       'xxx-xx-' + RIGHT(b.eor_employee_ssn, 4)
@@ -1600,6 +1953,7 @@ AS
                  NULL AS vacation_paid,
                  NULL AS holiday,
                  NULL AS holiday_paid,
+                 --	(CASE WHEN b.line_type NOT IN ('T','W','F') THEN b.amount ELSE 0 END) AS other2,
                  (CASE
                     WHEN b.line_type NOT IN('T', 'W', 'F') THEN
                       b.amount
@@ -1611,6 +1965,7 @@ AS
                             ELSE
                               0
                           END) AS other2,
+                 --	b.fee_amount AS handling_fee,
                  (CASE
                     WHEN Cc_Overhead_Type.overhead_type = 'other' THEN
                       0
@@ -1619,10 +1974,14 @@ AS
                   END) AS handling_fee,
                  isnull((cc.cat_type), '') AS ccattype,
                  cc.cat_type_description AS ccatdesc,
+                 -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
+                 -- 	cc_cat_type.description AS ccatdesc,
                  b.job_number AS cpono,
                  isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
                  isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
+                 --	cc.cost_code_description AS ccostdesc,
                  cc.cost_group_detail_description AS ccostdesc,
+                 -- 	cc_cost_group_detail.description AS ccostdesc,
                  b.eor_loan_out_corp_name AS cempyco,
                  b.eor_loan_out_corp_fed_id AS cfedid,
                  b.office_process_center_name AS process_center_name,
@@ -1635,17 +1994,28 @@ AS
                  b.office_phone AS pc_phone
       FROM       #stt_billings b
       INNER JOIN [CapsPay].Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = b.idtimecard_header
-                                                 AND Tc_Timecard_Header.is_deleted = 0
-      JOIN       [CapsPay].Tc_Timecard_Billing_Tax tcb ON b.idtimecard_billing = tcb.timecard_billing_tax_id
-                                                          AND tcb.is_deleted = 0
+                                       AND Tc_Timecard_Header.Is_Deleted = 0
+      /*
+         LEFT JOIN (SELECT idtimecard_header,
+                           work_date,
+                           MAX(idpay_card_gross) AS idpay_card_gross
+                    FROM   #tworkingearnings
+                    GROUP  BY
+                     idtimecard_header,
+                     work_date) tWorkingEarnings_filter ON tWorkingEarnings_filter.idtimecard_header = b.idtimecard_header
+                                                           AND tWorkingEarnings_filter.work_date = b.work_date
+         LEFT JOIN  #tworkingearningsclone ON #tworkingearningsclone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
+      */
+      JOIN       [CapsPay].Tc_Timecard_Billing_tax tcb ON b.idtimecard_billing = tcb.timecard_billing_tax_id
+                                            AND tcb.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = b.idpay_sheet
-                                           AND Ps_Pay_Sheet.is_deleted = 0
+                                 AND Ps_Pay_Sheet.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                                      AND Eo_Eor_Employee_Address.is_deleted = 0
+                                            AND Eo_Eor_Employee_Address.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cl_Client ON Cl_Client.client_id = b.idclient
-                                        AND Cl_Client.is_deleted = 0
+                              AND Cl_Client.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cl_Project ON Cl_Project.project_id = b.idproject
-                                         AND Cl_Project.is_deleted = 0
+                               AND Cl_Project.Is_Deleted = 0
       LEFT JOIN  (SELECT     Cc_Cost_Code.eor_id,
                              Cc_Cost_Code.cost_code_id,
                              Cc_Cost_Code.tk1_val,
@@ -1669,41 +2039,47 @@ AS
                              Cc_Cat_Type.description AS cat_type_description
                   FROM       #stt_billings2
                   INNER JOIN [CapsPay].Cc_Cost_Group ON #stt_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                                        AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
+                                              AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
                   INNER JOIN [CapsPay].Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                               AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                               AND Cc_Cost_Group.is_deleted = 0
+                                                     AND Cc_Cost_Group_Detail.Is_Deleted = 0
+                                                     AND Cc_Cost_Group.Is_Deleted = 0
                   INNER JOIN [CapsPay].Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                                       AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                       AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
-                                                       AND Cc_Cost_Code.is_deleted = 0
-                                                       AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                                             AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                             AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
+                                             AND Cc_Cost_Code.Is_Deleted = 0
+                                             AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                   INNER JOIN [CapsPay].Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                                      AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                                      AND Cc_Cat_Type.is_deleted = 0
+                                            AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                            AND Cc_Cat_Type.Is_Deleted = 0
                   WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                                OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
-                                                                           AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                           AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
+                                                                      AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                      AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
       LEFT JOIN  [CapsPay].Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
-                                                     AND Cl_Client_Prod_Job_Num.is_deleted = 0
+                                           AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                                  AND Su_Tracking_Key_Set.is_deleted = 0
+                                        AND Su_Tracking_Key_Set.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
-                                             AND Ax_Union_Local.is_deleted = 0
+                                   AND Ax_Union_Local.Is_Deleted = 0
+      -- LEFT JOIN  Hg_schedule_occupation ON Hg_schedule_occupation.idscheduleoccupation = #tworkingearningsclone.idscheduleoccupation
       LEFT JOIN  [CapsPay].Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = tcb.schedule_occupation_id
-                                                     AND Hg_Schedule_Occupation.is_deleted = 0
+                                           AND Hg_Schedule_Occupation.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
-                                          AND Cf_Fee_Type.is_deleted = 0
+                                AND Cf_Fee_Type.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
-                                               AND Cc_Overhead_Type.is_deleted = 0
+                                     AND Cc_Overhead_Type.Is_Deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR @P_Work_State = b.work_state)
                  AND (@P_Res_State IS NULL
                        OR @P_Res_State = Eo_Eor_Employee_Address.state)
-                 AND (@P_Cp_Job_From IS NULL
-                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cp_Job_From
-                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cp_Job_To))
+                 AND (@P_CP_Job_From IS NULL
+                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_CP_Job_From
+                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_CP_Job_to))
+
+
+
+
+
 
       INSERT INTO #tworking
                   (record_type,
@@ -1962,15 +2338,22 @@ AS
                  isnull((b.tk8_val), '') AS tk8_val,
                  isnull((b.tk9_val), '') AS tk9_val,
                  isnull((b.tk10_val), '') AS tk10_val,
-                 Hg_Schedule_Occupation.schedule_occupation_id AS idscheduleoccupation,
+                 --	b.occ_description AS occupation,
+                 Hg_Schedule_Occupation.schedule_occupation_id as idscheduleoccupation,
+                 --	hg_schedule_occupation.description AS occupation,
                  cc.cost_group_detail_description AS occupation,
-                 Ax_Union_Local.union_local_id AS idunionlocal,
+                 --	b.union_description AS union_name,
+                 Ax_Union_Local.union_local_id as idunionlocal,
+                 --	ax_union_local.description AS union_name,
                  Ax_Union_Local.union_id AS union_name,
                  b.pay_card_is_corp AS is_corp,
                  b.ideor_employee AS ideor_employee,
                  b.eor_employee_last_name + ', '
                  + b.eor_employee_first_name + ' '
                  + b.eor_employee_middle_initial AS employee_name,
+                 -- 	(CASE WHEN LENGTH(b.eor_employee_ssn)=9
+                 -- 		THEN CONCAT(LEFT(b.eor_employee_ssn,3),'-',SUBSTRING(b.eor_employee_ssn,4,2),'-',RIGHT(b.eor_employee_ssn,4))
+                 -- 		ELSE b.eor_employee_ssn END) AS social_security,
                  (CASE
                     WHEN LEN(b.eor_employee_ssn) = 9 THEN
                       'xxx-xx-' + RIGHT(b.eor_employee_ssn, 4)
@@ -2001,6 +2384,7 @@ AS
                  NULL AS vacation_paid,
                  NULL AS holiday,
                  NULL AS holiday_paid,
+                 --	(CASE WHEN b.line_type NOT IN ('T','W','F') THEN b.amount ELSE 0 END) AS other2,
                  (CASE
                     WHEN b.line_type NOT IN('T', 'W', 'F') THEN
                       b.amount
@@ -2012,6 +2396,7 @@ AS
                             ELSE
                               0
                           END) AS other2,
+                 --	b.fee_amount AS handling_fee,
                  (CASE
                     WHEN Cc_Overhead_Type.overhead_type = 'other' THEN
                       0
@@ -2020,10 +2405,14 @@ AS
                   END) AS handling_fee,
                  isnull((cc.cat_type), '') AS ccattype,
                  cc.cat_type_description AS ccatdesc,
+                 -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
+                 -- 	cc_cat_type.description AS ccatdesc,
                  b.job_number AS cpono,
                  isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
                  isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
+                 --	cc.cost_code_description AS ccostdesc,
                  cc.cost_group_detail_description AS ccostdesc,
+                 -- 	cc_cost_group_detail.description AS ccostdesc,
                  b.eor_loan_out_corp_name AS cempyco,
                  b.eor_loan_out_corp_fed_id AS cfedid,
                  b.office_process_center_name AS process_center_name,
@@ -2036,17 +2425,28 @@ AS
                  b.office_phone AS pc_phone
       FROM       #stt_billings b
       INNER JOIN [CapsPay].Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = b.idtimecard_header
-                                                 AND Tc_Timecard_Header.is_deleted = 0
-      JOIN       [CapsPay].Tc_Timecard_Billing_Fee tcb ON b.idtimecard_billing = tcb.timecard_billing_fee_id
-                                                          AND tcb.is_deleted = 0
+                                       AND Tc_Timecard_Header.Is_Deleted = 0
+      /*
+         LEFT JOIN (SELECT idtimecard_header,
+                           work_date,
+                           MAX(idpay_card_gross) AS idpay_card_gross
+                    FROM   #tworkingearnings
+                    GROUP  BY
+                     idtimecard_header,
+                     work_date) tWorkingEarnings_filter ON tWorkingEarnings_filter.idtimecard_header = b.idtimecard_header
+                                                           AND tWorkingEarnings_filter.work_date = b.work_date
+         LEFT JOIN  #tworkingearningsclone ON #tworkingearningsclone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
+      */
+      JOIN       [CapsPay].Tc_Timecard_Billing_fee tcb ON b.idtimecard_billing = tcb.timecard_billing_fee_id
+                                            AND tcb.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = b.idpay_sheet
-                                           AND Ps_Pay_Sheet.is_deleted = 0
+                                 AND Ps_Pay_Sheet.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                                      AND Eo_Eor_Employee_Address.is_deleted = 0
+                                            AND Eo_Eor_Employee_Address.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cl_Client ON Cl_Client.client_id = b.idclient
-                                        AND Cl_Client.is_deleted = 0
+                              AND Cl_Client.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cl_Project ON Cl_Project.project_id = b.idproject
-                                         AND Cl_Project.is_deleted = 0
+                               AND Cl_Project.Is_Deleted = 0
       LEFT JOIN  (SELECT     Cc_Cost_Code.eor_id,
                              Cc_Cost_Code.cost_code_id,
                              Cc_Cost_Code.tk1_val,
@@ -2070,41 +2470,45 @@ AS
                              Cc_Cat_Type.description AS cat_type_description
                   FROM       #stt_billings2
                   INNER JOIN [CapsPay].Cc_Cost_Group ON #stt_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                                        AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
+                                              AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
                   INNER JOIN [CapsPay].Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                               AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                               AND Cc_Cost_Group.is_deleted = 0
+                                                     AND Cc_Cost_Group_Detail.Is_Deleted = 0
+                                                     AND Cc_Cost_Group.Is_Deleted = 0
                   INNER JOIN [CapsPay].Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                                       AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                       AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
-                                                       AND Cc_Cost_Code.is_deleted = 0
-                                                       AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                                             AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                             AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
+                                             AND Cc_Cost_Code.Is_Deleted = 0
+                                             AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                   INNER JOIN [CapsPay].Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                                      AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                                      AND Cc_Cat_Type.is_deleted = 0
+                                            AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                            AND Cc_Cat_Type.Is_Deleted = 0
                   WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                                OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
-                                                                           AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                           AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
+                                                                      AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                      AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
       LEFT JOIN  [CapsPay].Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
-                                                     AND Cl_Client_Prod_Job_Num.is_deleted = 0
+                                           AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                                  AND Su_Tracking_Key_Set.is_deleted = 0
+                                        AND Su_Tracking_Key_Set.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
-                                             AND Ax_Union_Local.is_deleted = 0
+                                   AND Ax_Union_Local.Is_Deleted = 0
+      -- LEFT JOIN  Hg_schedule_occupation ON Hg_schedule_occupation.idscheduleoccupation = #tworkingearningsclone.idscheduleoccupation
       LEFT JOIN  [CapsPay].Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = tcb.schedule_occupation_id
-                                                     AND Hg_Schedule_Occupation.is_deleted = 0
+                                           AND Hg_Schedule_Occupation.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
-                                          AND Cf_Fee_Type.is_deleted = 0
+                                AND Cf_Fee_Type.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
-                                               AND Cc_Overhead_Type.is_deleted = 0
+                                     AND Cc_Overhead_Type.Is_Deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR @P_Work_State = b.work_state)
                  AND (@P_Res_State IS NULL
                        OR @P_Res_State = Eo_Eor_Employee_Address.state)
-                 AND (@P_Cp_Job_From IS NULL
-                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cp_Job_From
-                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cp_Job_To))
+                 AND (@P_CP_Job_From IS NULL
+                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_CP_Job_From
+                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_CP_Job_to))
+
+
+
 
       INSERT INTO #tworking
                   (record_type,
@@ -2363,15 +2767,22 @@ AS
                  isnull((b.tk8_val), '') AS tk8_val,
                  isnull((b.tk9_val), '') AS tk9_val,
                  isnull((b.tk10_val), '') AS tk10_val,
-                 Hg_Schedule_Occupation.schedule_occupation_id AS idscheduleoccupation,
+                 --	b.occ_description AS occupation,
+                 Hg_Schedule_Occupation.schedule_occupation_id as idscheduleoccupation,
+                 --	hg_schedule_occupation.description AS occupation,
                  cc.cost_group_detail_description AS occupation,
-                 Ax_Union_Local.union_local_id AS idunionlocal,
+                 --	b.union_description AS union_name,
+                 Ax_Union_Local.union_local_id as idunionlocal,
+                 --	ax_union_local.description AS union_name,
                  Ax_Union_Local.union_id AS union_name,
                  b.pay_card_is_corp AS is_corp,
                  b.ideor_employee AS ideor_employee,
                  b.eor_employee_last_name + ', '
                  + b.eor_employee_first_name + ' '
                  + b.eor_employee_middle_initial AS employee_name,
+                 -- 	(CASE WHEN LENGTH(b.eor_employee_ssn)=9
+                 -- 		THEN CONCAT(LEFT(b.eor_employee_ssn,3),'-',SUBSTRING(b.eor_employee_ssn,4,2),'-',RIGHT(b.eor_employee_ssn,4))
+                 -- 		ELSE b.eor_employee_ssn END) AS social_security,
                  (CASE
                     WHEN LEN(b.eor_employee_ssn) = 9 THEN
                       'xxx-xx-' + RIGHT(b.eor_employee_ssn, 4)
@@ -2402,6 +2813,7 @@ AS
                  NULL AS vacation_paid,
                  NULL AS holiday,
                  NULL AS holiday_paid,
+                 --	(CASE WHEN b.line_type NOT IN ('T','W','F') THEN b.amount ELSE 0 END) AS other2,
                  (CASE
                     WHEN b.line_type NOT IN('T', 'W', 'F') THEN
                       b.amount
@@ -2413,6 +2825,7 @@ AS
                             ELSE
                               0
                           END) AS other2,
+                 --	b.fee_amount AS handling_fee,
                  (CASE
                     WHEN Cc_Overhead_Type.overhead_type = 'other' THEN
                       0
@@ -2421,10 +2834,14 @@ AS
                   END) AS handling_fee,
                  isnull((cc.cat_type), '') AS ccattype,
                  cc.cat_type_description AS ccatdesc,
+                 -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
+                 -- 	cc_cat_type.description AS ccatdesc,
                  b.job_number AS cpono,
                  isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
                  isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
+                 --	cc.cost_code_description AS ccostdesc,
                  cc.cost_group_detail_description AS ccostdesc,
+                 -- 	cc_cost_group_detail.description AS ccostdesc,
                  b.eor_loan_out_corp_name AS cempyco,
                  b.eor_loan_out_corp_fed_id AS cfedid,
                  b.office_process_center_name AS process_center_name,
@@ -2437,17 +2854,28 @@ AS
                  b.office_phone AS pc_phone
       FROM       #stt_billings b
       INNER JOIN [CapsPay].Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = b.idtimecard_header
-                                                 AND Tc_Timecard_Header.is_deleted = 0
-      JOIN       [CapsPay].Tc_Timecard_Billing_Workers_Comp tcb ON b.idtimecard_billing = tcb.timecard_billing_workers_comp_id
-                                                                   AND tcb.is_deleted = 0
+                                       AND Tc_Timecard_Header.Is_Deleted = 0
+      /*
+         LEFT JOIN (SELECT idtimecard_header,
+                           work_date,
+                           MAX(idpay_card_gross) AS idpay_card_gross
+                    FROM   #tworkingearnings
+                    GROUP  BY
+                     idtimecard_header,
+                     work_date) tWorkingEarnings_filter ON tWorkingEarnings_filter.idtimecard_header = b.idtimecard_header
+                                                           AND tWorkingEarnings_filter.work_date = b.work_date
+         LEFT JOIN  #tworkingearningsclone ON #tworkingearningsclone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
+      */
+      JOIN       [CapsPay].Tc_Timecard_Billing_workers_comp tcb ON b.idtimecard_billing = tcb.timecard_billing_workers_comp_id
+                                            AND tcb.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = b.idpay_sheet
-                                           AND Ps_Pay_Sheet.is_deleted = 0
+                                 AND Ps_Pay_Sheet.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                                      AND Eo_Eor_Employee_Address.is_deleted = 0
+                                            AND Eo_Eor_Employee_Address.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cl_Client ON Cl_Client.client_id = b.idclient
-                                        AND Cl_Client.is_deleted = 0
+                              AND Cl_Client.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cl_Project ON Cl_Project.project_id = b.idproject
-                                         AND Cl_Project.is_deleted = 0
+                               AND Cl_Project.Is_Deleted = 0
       LEFT JOIN  (SELECT     Cc_Cost_Code.eor_id,
                              Cc_Cost_Code.cost_code_id,
                              Cc_Cost_Code.tk1_val,
@@ -2471,41 +2899,43 @@ AS
                              Cc_Cat_Type.description AS cat_type_description
                   FROM       #stt_billings2
                   INNER JOIN [CapsPay].Cc_Cost_Group ON #stt_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                                        AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
+                                              AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
                   INNER JOIN [CapsPay].Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                               AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                               AND Cc_Cost_Group.is_deleted = 0
+                                                     AND Cc_Cost_Group_Detail.Is_Deleted = 0
+                                                     AND Cc_Cost_Group.Is_Deleted = 0
                   INNER JOIN [CapsPay].Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                                       AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                       AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
-                                                       AND Cc_Cost_Code.is_deleted = 0
-                                                       AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                                             AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                             AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
+                                             AND Cc_Cost_Code.Is_Deleted = 0
+                                             AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                   INNER JOIN [CapsPay].Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                                      AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                                      AND Cc_Cat_Type.is_deleted = 0
+                                            AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                            AND Cc_Cat_Type.Is_Deleted = 0
                   WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                                OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
-                                                                           AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                           AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
+                                                                      AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                      AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
       LEFT JOIN  [CapsPay].Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
-                                                     AND Cl_Client_Prod_Job_Num.is_deleted = 0
+                                           AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                                  AND Su_Tracking_Key_Set.is_deleted = 0
+                                        AND Su_Tracking_Key_Set.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
-                                             AND Ax_Union_Local.is_deleted = 0
+                                   AND Ax_Union_Local.Is_Deleted = 0
+      -- LEFT JOIN  Hg_schedule_occupation ON Hg_schedule_occupation.idscheduleoccupation = #tworkingearningsclone.idscheduleoccupation
       LEFT JOIN  [CapsPay].Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = tcb.schedule_occupation_id
-                                                     AND Hg_Schedule_Occupation.is_deleted = 0
+                                           AND Hg_Schedule_Occupation.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
-                                          AND Cf_Fee_Type.is_deleted = 0
+                                AND Cf_Fee_Type.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
-                                               AND Cc_Overhead_Type.is_deleted = 0
+                                     AND Cc_Overhead_Type.Is_Deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR @P_Work_State = b.work_state)
                  AND (@P_Res_State IS NULL
                        OR @P_Res_State = Eo_Eor_Employee_Address.state)
-                 AND (@P_Cp_Job_From IS NULL
-                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cp_Job_From
-                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cp_Job_To))
+                 AND (@P_CP_Job_From IS NULL
+                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_CP_Job_From
+                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_CP_Job_to))
+
 
       INSERT INTO #tworking
                   (record_type,
@@ -2764,15 +3194,22 @@ AS
                  isnull((b.tk8_val), '') AS tk8_val,
                  isnull((b.tk9_val), '') AS tk9_val,
                  isnull((b.tk10_val), '') AS tk10_val,
-                 Hg_Schedule_Occupation.schedule_occupation_id AS idscheduleoccupation,
+                 --	b.occ_description AS occupation,
+                 Hg_Schedule_Occupation.schedule_occupation_id as idscheduleoccupation,
+                 --	hg_schedule_occupation.description AS occupation,
                  cc.cost_group_detail_description AS occupation,
-                 Ax_Union_Local.union_local_id AS idunionlocal,
+                 --	b.union_description AS union_name,
+                 Ax_Union_Local.union_local_id as idunionlocal,
+                 --	ax_union_local.description AS union_name,
                  Ax_Union_Local.union_id AS union_name,
                  b.pay_card_is_corp AS is_corp,
                  b.ideor_employee AS ideor_employee,
                  b.eor_employee_last_name + ', '
                  + b.eor_employee_first_name + ' '
                  + b.eor_employee_middle_initial AS employee_name,
+                 -- 	(CASE WHEN LENGTH(b.eor_employee_ssn)=9
+                 -- 		THEN CONCAT(LEFT(b.eor_employee_ssn,3),'-',SUBSTRING(b.eor_employee_ssn,4,2),'-',RIGHT(b.eor_employee_ssn,4))
+                 -- 		ELSE b.eor_employee_ssn END) AS social_security,
                  (CASE
                     WHEN LEN(b.eor_employee_ssn) = 9 THEN
                       'xxx-xx-' + RIGHT(b.eor_employee_ssn, 4)
@@ -2803,6 +3240,7 @@ AS
                  NULL AS vacation_paid,
                  NULL AS holiday,
                  NULL AS holiday_paid,
+                 --	(CASE WHEN b.line_type NOT IN ('T','W','F') THEN b.amount ELSE 0 END) AS other2,
                  (CASE
                     WHEN b.line_type NOT IN('T', 'W', 'F') THEN
                       b.amount
@@ -2814,6 +3252,7 @@ AS
                             ELSE
                               0
                           END) AS other2,
+                 --	b.fee_amount AS handling_fee,
                  (CASE
                     WHEN Cc_Overhead_Type.overhead_type = 'other' THEN
                       0
@@ -2822,10 +3261,14 @@ AS
                   END) AS handling_fee,
                  isnull((cc.cat_type), '') AS ccattype,
                  cc.cat_type_description AS ccatdesc,
+                 -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
+                 -- 	cc_cat_type.description AS ccatdesc,
                  b.job_number AS cpono,
                  isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
                  isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
+                 --	cc.cost_code_description AS ccostdesc,
                  cc.cost_group_detail_description AS ccostdesc,
+                 -- 	cc_cost_group_detail.description AS ccostdesc,
                  b.eor_loan_out_corp_name AS cempyco,
                  b.eor_loan_out_corp_fed_id AS cfedid,
                  b.office_process_center_name AS process_center_name,
@@ -2838,17 +3281,28 @@ AS
                  b.office_phone AS pc_phone
       FROM       #stt_billings b
       INNER JOIN [CapsPay].Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = b.idtimecard_header
-                                                 AND Tc_Timecard_Header.is_deleted = 0
-      JOIN       [CapsPay].Tc_Timecard_Billing_Deduction tcb ON b.idtimecard_billing = tcb.timecard_billing_deduction_id
-                                                                AND tcb.is_deleted = 0
+                                       AND Tc_Timecard_Header.Is_Deleted = 0
+      /*
+         LEFT JOIN (SELECT idtimecard_header,
+                           work_date,
+                           MAX(idpay_card_gross) AS idpay_card_gross
+                    FROM   #tworkingearnings
+                    GROUP  BY
+                     idtimecard_header,
+                     work_date) tWorkingEarnings_filter ON tWorkingEarnings_filter.idtimecard_header = b.idtimecard_header
+                                                           AND tWorkingEarnings_filter.work_date = b.work_date
+         LEFT JOIN  #tworkingearningsclone ON #tworkingearningsclone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
+      */
+      JOIN       [CapsPay].Tc_Timecard_Billing_deduction tcb ON b.idtimecard_billing = tcb.timecard_billing_deduction_id
+                                            AND tcb.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = b.idpay_sheet
-                                           AND Ps_Pay_Sheet.is_deleted = 0
+                                 AND Ps_Pay_Sheet.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                                      AND Eo_Eor_Employee_Address.is_deleted = 0
+                                            AND Eo_Eor_Employee_Address.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cl_Client ON Cl_Client.client_id = b.idclient
-                                        AND Cl_Client.is_deleted = 0
+                              AND Cl_Client.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cl_Project ON Cl_Project.project_id = b.idproject
-                                         AND Cl_Project.is_deleted = 0
+                               AND Cl_Project.Is_Deleted = 0
       LEFT JOIN  (SELECT     Cc_Cost_Code.eor_id,
                              Cc_Cost_Code.cost_code_id,
                              Cc_Cost_Code.tk1_val,
@@ -2872,49 +3326,61 @@ AS
                              Cc_Cat_Type.description AS cat_type_description
                   FROM       #stt_billings2
                   INNER JOIN [CapsPay].Cc_Cost_Group ON #stt_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                                        AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
+                                              AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
                   INNER JOIN [CapsPay].Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                               AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                               AND Cc_Cost_Group.is_deleted = 0
+                                                     AND Cc_Cost_Group_Detail.Is_Deleted = 0
+                                                     AND Cc_Cost_Group.Is_Deleted = 0
                   INNER JOIN [CapsPay].Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                                       AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                       AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
-                                                       AND Cc_Cost_Code.is_deleted = 0
-                                                       AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                                             AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                             AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
+                                             AND Cc_Cost_Code.Is_Deleted = 0
+                                             AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                   INNER JOIN [CapsPay].Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                                      AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                                      AND Cc_Cat_Type.is_deleted = 0
+                                            AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                            AND Cc_Cat_Type.Is_Deleted = 0
                   WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                                OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
-                                                                           AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                           AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
+                                                                      AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                      AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
       LEFT JOIN  [CapsPay].Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
-                                                     AND Cl_Client_Prod_Job_Num.is_deleted = 0
+                                           AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                                  AND Su_Tracking_Key_Set.is_deleted = 0
+                                        AND Su_Tracking_Key_Set.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
-                                             AND Ax_Union_Local.is_deleted = 0
+                                   AND Ax_Union_Local.Is_Deleted = 0
+      -- LEFT JOIN  Hg_schedule_occupation ON Hg_schedule_occupation.idscheduleoccupation = #tworkingearningsclone.idscheduleoccupation
       LEFT JOIN  [CapsPay].Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = tcb.schedule_occupation_id
-                                                     AND Hg_Schedule_Occupation.is_deleted = 0
+                                           AND Hg_Schedule_Occupation.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
-                                          AND Cf_Fee_Type.is_deleted = 0
+                                AND Cf_Fee_Type.Is_Deleted = 0
       LEFT JOIN  [CapsPay].Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
-                                               AND Cc_Overhead_Type.is_deleted = 0
+                                     AND Cc_Overhead_Type.Is_Deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR @P_Work_State = b.work_state)
                  AND (@P_Res_State IS NULL
                        OR @P_Res_State = Eo_Eor_Employee_Address.state)
-                 AND (@P_Cp_Job_From IS NULL
-                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cp_Job_From
-                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cp_Job_To))
+                 AND (@P_CP_Job_From IS NULL
+                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_CP_Job_From
+                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_CP_Job_to))
 
 
+      /* WHERE
+       	(ISNULL(peor,'') = '' OR peor = b.ideor)
+       	AND (ISNULL(pInvoiceDate_from,'') = '' OR pInvoiceDate_from <= b.invoice_date)
+       	AND (ISNULL(pInvoiceDate_to,'') = '' OR pInvoiceDate_to >= b.invoice_date)
+      	AND (ISNULL(pWorkState,'') = '' OR pWorkState = b.work_state)
+      	AND (ISNULL(pResState,'') = '' OR pResState = eo_eor_employee_address.state)
+       	AND (ISNULL(pCPJob_from,'') = '' OR pCPJob_from <= cl_client_prod_job_num.prod_job_num)
+       	AND (ISNULL(pCPJob_to,'') = '' OR pCPJob_to >= cl_client_prod_job_num.prod_job_num)
+      -- 	AND (ISNULL(pWorkDate_from,'') = '' OR pWorkDate_from <= e.work_start_date)
+      -- 	AND (ISNULL(pWorkDate_to,'') = '' OR pWorkDate_to >= e.work_start_date)	
+      ;*/
       UPDATE #stt_fringes
-      SET    #stt_fringes.work_date = Tc_Timecard_Gross.work_start_date,
-             #stt_fringes.work_state = Tc_Timecard_Gross.work_state
+      SET    #stt_fringes.work_date = tc_timecard_gross.work_start_date,
+             #stt_fringes.work_state = tc_timecard_gross.work_state
       FROM   #stt_fringes
-             JOIN [CapsPay].Tc_Timecard_Gross ON #stt_Fringes.idtimecard_header = Tc_Timecard_Gross.timecard_header_id
-                                                 AND Tc_Timecard_Gross.is_deleted = 0;
+             JOIN [CapsPay].tc_timecard_Gross ON #stt_Fringes.idtimecard_header = tc_timecard_gross.timecard_header_id
+                                       AND tc_timecard_Gross.Is_Deleted = 0;
 
       INSERT INTO #tworking
                   (record_type,
@@ -3173,15 +3639,22 @@ AS
                 isnull((f.tk8_val), '') AS tk8_val,
                 isnull((f.tk9_val), '') AS tk9_val,
                 isnull((f.tk10_val), '') AS tk10_val,
-                Hg_Schedule_Occupation.schedule_occupation_id AS idscheduleoccupation,
+                -- 	f.occ_description AS occupation,
+                -- 	f.union_description AS union_name,
+                Hg_Schedule_Occupation.schedule_occupation_id as idscheduleoccupation,
+                --	hg_schedule_occupation.description AS occupation,
                 cc.cost_group_detail_description AS occupation,
-                Ax_Union_Local.union_local_id AS idunionlocal,
+                Ax_Union_Local.union_local_id as idunionlocal,
+                --	ax_union_local.description AS union_name,
                 Ax_Union_Local.union_id AS union_name,
                 f.pay_card_is_corp AS is_corp,
                 f.ideor_employee AS ideor_employee,
                 f.eor_employee_last_name + ', '
                 + f.eor_employee_first_name + ' '
                 + f.eor_employee_middle_initial AS employee_name,
+                -- 	(CASE WHEN LENGTH(f.eor_employee_ssn)=9
+                -- 		THEN CONCAT(LEFT(f.eor_employee_ssn,3),'-',SUBSTRING(f.eor_employee_ssn,4,2),'-',RIGHT(f.eor_employee_ssn,4))
+                -- 		ELSE f.eor_employee_ssn END) AS social_security,
                 (CASE
                    WHEN LEN(f.eor_employee_ssn) = 9 THEN
                      'xxx-xx-' + RIGHT(f.eor_employee_ssn, 4)
@@ -3229,10 +3702,14 @@ AS
                 NULL AS handling_fee,
                 isnull((cc.cat_type), '') AS ccattype,
                 cc.cat_type_description AS ccatdesc,
+                -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
+                -- 	cc_cat_type.description AS ccatdesc,
                 f.job_number AS cpono,
                 isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
                 isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
+                --	cc.cost_code_description AS ccostdesc,
                 cc.cost_group_detail_description AS ccostdesc,
+                --	cc_cost_group_detail.description AS ccostdesc,
                 f.eor_loan_out_corp_name AS cempyco,
                 f.eor_loan_out_corp_fed_id AS cfedid,
                 f.office_process_center_name AS process_center_name,
@@ -3245,20 +3722,20 @@ AS
                 f.office_phone AS pc_phone
       FROM      #stt_fringes f
       LEFT JOIN [CapsPay].Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = f.idtimecard_header
-                                                AND Tc_Timecard_Header.is_deleted = 0
+                                      AND Tc_Timecard_Header.Is_Deleted = 0
       LEFT JOIN [CapsPay].Tc_Timecard_Day ON Tc_Timecard_Day.timecard_header_id = f.idtimecard_header
-                                             AND Tc_Timecard_Day.timecard_day_id = f.idtimecard_day
-                                             AND Tc_Timecard_Day.is_deleted = 0
+                                   AND Tc_Timecard_Day.timecard_day_id = f.idtimecard_day
+                                   AND Tc_Timecard_Day.Is_Deleted = 0
       JOIN      [CapsPay].Tc_Fringe tcb ON f.idtc_fringe = tcb.tc_fringe_id
-                                           AND tcb.is_deleted = 0
+                                 AND tcb.Is_Deleted = 0
       LEFT JOIN [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = f.idpay_sheet
-                                          AND Ps_Pay_Sheet.is_deleted = 0
+                                AND Ps_Pay_Sheet.Is_Deleted = 0
       LEFT JOIN [CapsPay].Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                                     AND Eo_Eor_Employee_Address.is_deleted = 0
+                                           AND Eo_Eor_Employee_Address.Is_Deleted = 0
       LEFT JOIN [CapsPay].Cl_Client ON Cl_Client.client_id = f.idclient
-                                       AND Cl_Client.is_deleted = 0
+                             AND Cl_Client.Is_Deleted = 0
       LEFT JOIN [CapsPay].Cl_Project ON Cl_Project.project_id = f.idproject
-                                        AND Cl_Project.is_deleted = 0
+                              AND Cl_Project.Is_Deleted = 0
       LEFT JOIN(SELECT     Cc_Cost_Code.eor_id,
                            Cc_Cost_Code.cost_code_id,
                            Cc_Cost_Code.tk1_val,
@@ -3282,39 +3759,51 @@ AS
                            Cc_Cat_Type.description AS cat_type_description
                 FROM       #stt_fringes2
                 INNER JOIN [CapsPay].Cc_Cost_Group ON #stt_Fringes2.idcost_group = Cc_Cost_Group.cost_group_id
-                                                      AND #stt_Fringes2.ideor = Cc_Cost_Group.eor_id
+                                            AND #stt_Fringes2.ideor = Cc_Cost_Group.eor_id
                 INNER JOIN [CapsPay].Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                             AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                             AND Cc_Cost_Group.is_deleted = 0
+                                                   AND Cc_Cost_Group_Detail.Is_Deleted = 0
+                                                   AND Cc_Cost_Group.Is_Deleted = 0
                 INNER JOIN [CapsPay].Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                                     AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                     AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Fringes2.tk1_val
-                                                     AND Cc_Cost_Code.is_deleted = 0
-                                                     AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                                           AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                           AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Fringes2.tk1_val
+                                           AND Cc_Cost_Code.Is_Deleted = 0
+                                           AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                 INNER JOIN [CapsPay].Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                                    AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                                    AND Cc_Cat_Type.is_deleted = 0
+                                          AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                          AND Cc_Cat_Type.Is_Deleted = 0
                 WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = f.ideor
-                                                                         AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                         AND isnull((cc.tk1_val), '') = isnull((f.tk1_val), '')
+                                                                    AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                    AND isnull((cc.tk1_val), '') = isnull((f.tk1_val), '')
       LEFT JOIN [CapsPay].Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = f.idclient_prod_job_num
-                                                    AND Cl_Client_Prod_Job_Num.is_deleted = 0
+                                          AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
       LEFT JOIN [CapsPay].Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                                 AND Su_Tracking_Key_Set.is_deleted = 0
+                                       AND Su_Tracking_Key_Set.Is_Deleted = 0
       LEFT JOIN [CapsPay].Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
-                                            AND Ax_Union_Local.is_deleted = 0
+                                  AND Ax_Union_Local.Is_Deleted = 0
       LEFT JOIN [CapsPay].Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = tcb.schedule_occupation_id
-                                                    AND Hg_Schedule_Occupation.is_deleted = 0
+                                          AND Hg_Schedule_Occupation.Is_Deleted = 0
       WHERE     f.fringe_line_pay_to_employee = 0
                 AND (@P_Work_State IS NULL
                       OR @P_Work_State = f.work_state)
                 AND (@P_Res_State IS NULL
                       OR @P_Res_State = Eo_Eor_Employee_Address.state)
-                AND (@P_Cp_Job_From IS NULL
-                      OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cp_Job_From
-                          AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cp_Job_To))
+                AND (@P_CP_Job_From IS NULL
+                      OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_CP_Job_From
+                          AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_CP_Job_to))
 
+      /*
+      WHERE f.fringe_line_pay_to_employee = 0 
+      	AND (ISNULL(peor,'') = '' OR peor = f.ideor)
+       	AND (ISNULL(pInvoiceDate_from,'') = '' OR pInvoiceDate_from <= f.invoice_date)
+       	AND (ISNULL(pInvoiceDate_to,'') = '' OR pInvoiceDate_to >= f.invoice_date)
+      	AND (ISNULL(pWorkState,'') = '' OR pWorkState = tWorkingEarningsClone.work_state)
+      	AND (ISNULL(pResState,'') = '' OR pResState = eo_eor_employee_address.state)
+       	AND (ISNULL(pCPJob_from,'') = '' OR pCPJob_from <= cl_client_prod_job_num.prod_job_num)
+       	AND (ISNULL(pCPJob_to,'') = '' OR pCPJob_to >= cl_client_prod_job_num.prod_job_num)
+      -- 	AND (ISNULL(pWorkDate_from,'') = '' OR pWorkDate_from <= e.work_start_date)
+      -- 	AND (ISNULL(pWorkDate_to,'') = '' OR pWorkDate_to >= e.work_start_date)	
+      ;*/
       INSERT INTO #tworking
                   (record_type,
                    aggregateby,
@@ -3594,6 +4083,8 @@ AS
                 NULL AS sui,
                 NULL AS wc,
                 NULL AS other_tax,
+                /*	Manus - treat PEN/PW Fee as PHW */
+                --	NULL AS phw,
                 (CASE
                    WHEN Cc_Overhead_Type.overhead_type IN('PEN', 'PW') THEN
                      b.amount
@@ -3605,6 +4096,8 @@ AS
                 NULL AS holiday,
                 NULL AS holiday_paid,
                 NULL AS other2,
+                /*	Manus - treat PEN/PW Fee as PHW */
+                --	b.fee_amount AS handling_fee,
                 (CASE
                    WHEN Cc_Overhead_Type.overhead_type IN('PEN', 'PW') THEN
                      0
@@ -3629,9 +4122,9 @@ AS
                 b.office_phone AS pc_phone
       FROM      #stt_batch_billings b
       LEFT JOIN Cl_Client ON Cl_Client.client_id = b.idclient
-                             AND Cl_Client.is_deleted = 0
+                             AND Cl_Client.Is_Deleted = 0
       LEFT JOIN Cl_Project ON Cl_Project.project_id = b.idproject
-                              AND Cl_Project.is_deleted = 0
+                              AND Cl_Project.Is_Deleted = 0
       LEFT JOIN(SELECT     Cc_Cost_Code.eor_id,
                            Cc_Cost_Code.cost_code_id,
                            Cc_Cost_Code.tk1_val,
@@ -3655,45 +4148,66 @@ AS
                            Cc_Cat_Type.description AS cat_type_description
                 FROM       #stt_batch_billings2
                 INNER JOIN [CapsPay].Cc_Cost_Group ON #stt_Batch_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                                      AND #stt_Batch_Billings2.ideor = Cc_Cost_Group.eor_id
+                                            AND #stt_Batch_Billings2.ideor = Cc_Cost_Group.eor_id
                 INNER JOIN [CapsPay].Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                             AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                             AND Cc_Cost_Group.is_deleted = 0
+                                                   AND Cc_Cost_Group_Detail.Is_Deleted = 0
+                                                   AND Cc_Cost_Group.Is_Deleted = 0
                 INNER JOIN [CapsPay].Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                                     AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                                     AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Batch_Billings2.tk1_val
-                                                     AND Cc_Cost_Code.is_deleted = 0
-                                                     AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                                           AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                           AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Batch_Billings2.tk1_val
+                                           AND Cc_Cost_Code.Is_Deleted = 0
+                                           AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
                 INNER JOIN [CapsPay].Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                                    AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                                    AND Cc_Cat_Type.is_deleted = 0
+                                          AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                          AND Cc_Cat_Type.Is_Deleted = 0
                 WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
-                                                                         AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
-                                                                         AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
+                                                                    AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                    AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
       LEFT JOIN [CapsPay].Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
-                                                    AND Cl_Client_Prod_Job_Num.is_deleted = 0
+                                          AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
       LEFT JOIN [CapsPay].Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                                 AND Su_Tracking_Key_Set.is_deleted = 0
+                                       AND Su_Tracking_Key_Set.Is_Deleted = 0
       LEFT JOIN [CapsPay].Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
-                                         AND Cf_Fee_Type.is_deleted = 0
+                               AND Cf_Fee_Type.Is_Deleted = 0
       LEFT JOIN [CapsPay].Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
-                                              AND Cc_Overhead_Type.is_deleted = 0
-      WHERE     (@P_Cp_Job_From IS NULL
-                  OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cp_Job_From
-                      AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cp_Job_To))
+                                    AND Cc_Overhead_Type.Is_Deleted = 0
+      WHERE     (@P_CP_Job_From IS NULL
+                  OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_CP_Job_From
+                      AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_CP_Job_to))
 
-
+  /*	
+  WHERE
+   	(ISNULL(peor,'') = '' OR peor = b.ideor)
+   	AND (ISNULL(pInvoiceDate_from,'') = '' OR pInvoiceDate_from <= b.invoice_date)
+   	AND (ISNULL(pInvoiceDate_to,'') = '' OR pInvoiceDate_to >= b.invoice_date)
+   	AND (ISNULL(pCPJob_from,'') = '' OR pCPJob_from <= cl_client_prod_job_num.prod_job_num)
+   	AND (ISNULL(pCPJob_to,'') = '' OR pCPJob_to >= cl_client_prod_job_num.prod_job_num)
+  ;
+  */
+      -- UPDATE tWorking
+      -- SET aggregateby = 	(CASE WHEN pAggregateBy = 'Invoice' THEN invoice_number
+      -- 						WHEN pAggregateBy = 'Job' THEN idbatch
+      -- 						WHEN pAggregateBy = 'Employee' THEN employee_name 
+      -- 						ELSE invoice_number END);
+      -- CREATE TEMPORARY TABLE tWorkingClone LIKE tWorking;
+      -- 
+      -- INSERT INTO tWorkingClone
+      -- SELECT * FROM tWorking
+      -- WHERE idpay_card_gross IS NOT NULL
+      -- ;
       -- Ticket -- 2154 - Use Production Company for Client Name if it's available
       UPDATE #tworking
       SET    client_name = Cl_Client_Billing_Contact.production_company
       FROM   #tworking
              INNER JOIN [CapsPay].Cl_Client_Billing_Contact ON Cl_Client_Billing_Contact.client_id = #tworking.idclient
-                                                               AND Cl_Client_Billing_Contact.addr_type = 'P'
-                                                               AND Cl_Client_Billing_Contact.is_deleted = 0
+                                                     AND Cl_Client_Billing_Contact.addr_type = 'P'
+                                                     AND Cl_Client_Billing_Contact.Is_Deleted = 0
       WHERE  isnull((Cl_Client_Billing_Contact.production_company), '') != ''
 
-
+      -- 	AND ISNULL(i.ccustprdno,'') = ISNULL(w.ccustprdno,'')
+      -- 	AND ISNULL(i.ccattype,'') = ISNULL(w.ccattype,'')
+      -- 	AND ISNULL(i.cost_code,'') = ISNULL(w.cost_code,'')
       UPDATE #tworking
       SET    work_date_first = i.work_date_first,
              work_date_last = i.work_date_last
@@ -3724,6 +4238,8 @@ AS
              max_aggregateby_work_date = i.max_aggregateby_work_date
       FROM   #tworking w
              INNER JOIN(SELECT aggregateby,
+                               --	MIN(work_date) AS min_aggregateby_work_date,
+                               --	MAX(work_date) AS max_aggregateby_work_date
                                MIN(CASE
                                      WHEN is_negative_adjustment = 1 THEN
                                        NULL
@@ -3753,12 +4269,14 @@ AS
                                       FROM   #tworkingclone twc
                                       WHERE  #tworkingclone.aggregateby = twc.aggregateby
                                       FOR Xml Path ('')), 1, 1, '') AS idbatch_group
+                        --  MAX(idbatch) /* GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT idbatch)*/ AS idbatch_group
                         FROM   #tworkingclone
                         GROUP  BY
                          aggregateby) i ON i.aggregateby = w.aggregateby
 
-
+      --
       --	for features, indicator for Hol Accrual	
+      --
       INSERT #tmpids
       SELECT DISTINCT
              idpay_card,
@@ -3772,7 +4290,7 @@ AS
                          SUM(isnull(tcf.fringe_amount, 0)) AS holiday_accrued_amount
               FROM       #tmpids i
               INNER JOIN [CapsPay].Tc_Fringe tcf ON i.idtimecard_header = tcf.timecard_header_id
-                                                    AND tcf.is_deleted = 0
+                                          AND tcf.Is_Deleted = 0
               INNER JOIN [CapsPay].Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id
               INNER JOIN [CapsPay].Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
               WHERE      frType.is_holiday = 1
@@ -3781,7 +4299,7 @@ AS
                i.idpay_card) hol
       WHERE  hol.holiday_accrued_amount != 0
 
-
+      --select * FROM   #tWorking
       IF @P_Report_Type = 1
         BEGIN
             INSERT #tresult
@@ -3831,7 +4349,10 @@ AS
                     handling_fee,
                     totalwageshours,
                     totalwagesdollars,
+                    --TotalWagesHours2,
+                    --TotalWagesDollars2,
                     fringetotal,
+                    --FringeTotal2,
                     linetotal,
                     eff_rate_numerator,
                     eff_rate_denominator,
@@ -3917,10 +4438,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
             GROUP  BY
@@ -3928,6 +4449,7 @@ AS
               tk1_name,
               tk1_val
 
+            --select * from #tResult
             INSERT #tresult
                    (caggregate,
                     cost_code,
@@ -3975,7 +4497,10 @@ AS
                     handling_fee,
                     totalwageshours,
                     totalwagesdollars,
+                    --TotalWagesHours2,
+                    --TotalWagesDollars2,
                     fringetotal,
+                    --FringeTotal2,
                     linetotal,
                     eff_rate_numerator,
                     eff_rate_denominator,
@@ -4071,10 +4596,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -4143,7 +4668,10 @@ AS
                     handling_fee,
                     totalwageshours,
                     totalwagesdollars,
+                    --TotalWagesHours2,
+                    --TotalWagesDollars2,
                     fringetotal,
+                    --FringeTotal2,
                     linetotal,
                     eff_rate_numerator,
                     eff_rate_denominator,
@@ -4244,10 +4772,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -4446,10 +4974,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -4661,10 +5189,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -4894,10 +5422,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -5140,10 +5668,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -5399,10 +5927,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -5666,10 +6194,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -5951,10 +6479,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
-                   @V_Param_String AS parameters
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -6239,6 +6767,7 @@ AS
                     pc_phone,
                     parameters)
             SELECT aggregateby,
+                   --	idbatch,
                    idbatch_group AS batch_number,
                    invoice_number,
                    client_name,
@@ -6253,6 +6782,7 @@ AS
                    tk9_name,
                    tk10_name,
                    project_name,
+                   --		idproject AS job_number,
                    MAX(job_number) AS job_number,
                    invoice_date,
                    min_aggregateby_work_date,
@@ -6354,9 +6884,9 @@ AS
                    ccostdesc,
                    cempyco,
                    cfedid,
-                   @V_Logo_Path AS logo_path,
-                   @V_Eor_Name AS eor_name,
-                   @V_User_Name,
+                   @Swgv_Logopath AS logo_path,
+                   @Swgv_Eor_Name AS eor_name,
+                   @Swgv_Username,
                    process_center_name,
                    pc_addr_line_1,
                    pc_addr_line_2,
@@ -6365,7 +6895,7 @@ AS
                    pc_addr_zip,
                    pc_country,
                    pc_phone,
-                   @V_Param_String AS parameters
+                   @Swgv_Paramstr AS parameters
             FROM   #tworking
             GROUP  BY
               aggregateby,
@@ -6574,3 +7104,7 @@ AS
       IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
         DROP TABLE #stt_fringes2
   END 
+
+GO
+
+

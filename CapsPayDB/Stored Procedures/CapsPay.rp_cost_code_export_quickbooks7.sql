@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER OFF
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER OFF
+GO
+
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_quickbooks7] @P_Invoice_Number_From VARCHAR(50),
                                                              @P_Invoice_Number_To   VARCHAR(50),
@@ -22,8 +24,8 @@ AS
             @P_Eor_Id = 1
       
       
-      EXEC [CapsPay].[rp_cost_code_export_quickbooks7] @P_Invoice_Number_From = '1000762919',
-      		@P_Invoice_Number_To = '1000762919',
+      EXEC [CapsPay].[rp_cost_code_export_quickbooks7] @P_Invoice_Number_From = '1000480862',
+      		@P_Invoice_Number_To = '1000480862',
       		@P_Rpt_Format = 'TXT',
       		@P_User_Id = 707,
       		@P_Eor_Id = 1;
@@ -74,9 +76,9 @@ AS
            invoice_date              DATETIME,
            idscheduleoccupation      BIGINT,
            occupation                VARCHAR(50),
-           employee_address1         VARCHAR(50),
-           employee_address2         VARCHAR(50),
-           employee_city             VARCHAR(50),
+           employee_address1         VARCHAR(40),
+           employee_address2         VARCHAR(40),
+           employee_city             VARCHAR(30),
            employee_state            VARCHAR(2),
            employee_zip              VARCHAR(10),
            idcost_group              BIGINT,
@@ -144,8 +146,8 @@ AS
            idunionlocal              BIGINT,
            union_name                VARCHAR(50),
            is_corp                   SMALLINT,
-           employee_first_name       VARCHAR(50),
-           employee_last_name        VARCHAR(50),
+           employee_first_name       VARCHAR(45),
+           employee_last_name        VARCHAR(45),
            employee_middle_initial   VARCHAR(2),
            employee_name             VARCHAR(100),
            social_security           VARCHAR(15),
@@ -202,9 +204,9 @@ AS
            check_number              INT,
            check_date                DATETIME,
            check_week_ending_date    DATETIME,
-           employee_address1         VARCHAR(50),
-           employee_address2         VARCHAR(50),
-           employee_city             VARCHAR(50),
+           employee_address1         VARCHAR(40),
+           employee_address2         VARCHAR(40),
+           employee_city             VARCHAR(30),
            employee_state            VARCHAR(2),
            employee_zip              VARCHAR(10),
            week_ending_date          DATETIME,
@@ -533,9 +535,9 @@ AS
               data_record,
               overhead_type_description)
       SELECT 2 AS record_order,
-             [CapsPay].rpad(isnull((tk1_val_fringe), ''), 16, ' ')
+             [CapsPay].rpad(ISNULL((tk1_val_fringe), ''), 16, ' ')
              + @Swgv_Field_Delimiter
-             + [CapsPay].rpad(isnull(CONVERT(VARCHAR, po_number), ''), 10, ' ')
+             + [CapsPay].rpad(ISNULL(CONVERT(VARCHAR, po_number), ''), 10, ' ')
              + @Swgv_Field_Delimiter
              + [CapsPay].rpad('', 3, ' ')
              + @Swgv_Field_Delimiter
@@ -553,13 +555,13 @@ AS
                                             SPACE(8)
                                           ELSE
                                             CONVERT(VARCHAR, check_date, 1)
-                                        END) + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull((formatted_social_security), ''), 11, ' ') + @Swgv_Field_Delimiter + RIGHT(
+                                        END) + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL((formatted_social_security), ''), 11, ' ') + @Swgv_Field_Delimiter + RIGHT(
              REPLICATE(' ', 15)
-             + LEFT(isnull(CONVERT(VARCHAR, transaction_amount), ''), 15), 15) + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull(LTRIM(RTRIM(check_number)), '000000'), 10, ' ') + @Swgv_Field_Delimiter +
-             [CapsPay].rpad(isnull((invoice_number), ''), 10, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull((overhead_type_description), ''), 30, ' ') + @Swgv_Field_Delimiter +
-             [CapsPay].rpad(isnull((employee_address1), ''), 25, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull((employee_address2), ''), 25, ' ') + @Swgv_Field_Delimiter +
-             [CapsPay].rpad(isnull((employee_city), ''), 20, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull((employee_state), ''), 2, ' ') + @Swgv_Field_Delimiter +
-             [CapsPay].rpad(isnull((employee_zip), ''), 5, ' '),
+             + LEFT(ISNULL(CONVERT(VARCHAR, transaction_amount), ''), 15), 15) + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL(LTRIM(RTRIM(check_number)), '000000'), 10, ' ') + @Swgv_Field_Delimiter +
+             [CapsPay].rpad(ISNULL((invoice_number), ''), 10, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL((overhead_type_description), ''), 30, ' ') + @Swgv_Field_Delimiter +
+             [CapsPay].rpad(ISNULL((employee_address1), ''), 25, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL((employee_address2), ''), 25, ' ') + @Swgv_Field_Delimiter +
+             [CapsPay].rpad(ISNULL((employee_city), ''), 20, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL((employee_state), ''), 2, ' ') + @Swgv_Field_Delimiter +
+             [CapsPay].rpad(ISNULL((employee_zip), ''), 5, ' '),
              overhead_type_description
       FROM   #tresultfringes tResult
       ORDER  BY
@@ -591,6 +593,7 @@ AS
         DROP TABLE #tworking
   END
 
+
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_quickbooks7] TO [db_executor]
-GO
+
+

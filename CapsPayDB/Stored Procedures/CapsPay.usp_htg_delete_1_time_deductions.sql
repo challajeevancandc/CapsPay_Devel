@@ -1,13 +1,19 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_htg_delete_1_time_deductions] @P_Batch_Id BIGINT,
                                                               @P_Tch_Id   BIGINT,
                                                               @P_User_Id  INT
 AS
   BEGIN
+
+       SET Nocount ON;
+	  SET TRANSACTION Isolation Level READ Uncommitted;
+
       IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
         DROP TABLE #tmp_timecard_deduction
 
@@ -46,8 +52,7 @@ AS
                                                     OR un_ded.is_deleted = 1))
                                           OR (pb_ded.batch_deduction_id IS NOT NULL
                                               AND pb_ded.is_deleted = 1))))
-						AND ISNULL(tcha.is_negative_adjustment,0) = 0
-						AND tch.Total_Gross >= 0
+						AND ISNULL(tcha.is_negative_adjustment,0) =0
 
           CREATE INDEX Ix_#tmp_timecard_deduction
             ON #tmp_timecard_deduction(timecard_deduction_id)
@@ -68,4 +73,11 @@ AS
         DROP TABLE #tmp_timecard_deduction
   END
 
+
+
+
+
+
 GO
+
+

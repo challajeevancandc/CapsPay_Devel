@@ -1,7 +1,9 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
+
 
 CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50) = 1,
                                                       @P_Client_Id   VARCHAR(50) = NULL,
@@ -19,19 +21,37 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-/*
+	  /*
+	  SELECT w2_year from w2_static_data where w2_year = 2016;
+
+	              FROM   [dbo].[W2_Static_Data] w where w2_year = 2016;            FROM   [dbo].[W2_Static_Data] w
+            JOIN   #tmpkeys2 ON w.ideor_employee = #tmpkeys2.ideor_employee
+                                AND w.w2_year = @P_Year
+
+            JOIN   #tmpkeys2 ON w.ideor_employee = #tmpkeys2.ideor_employee
+                                AND w.w2_year = @P_Year
+
+
+548-62-1040 -- PAI multi-state (18 states), high wage earner with box 12 401k, NY wages, non-tax states of FL, TN
+012-52-2961 -- pai foreign wages, multi-state (8 states) and wages in non-tax states of AZ, NV, SD, TX; foreign wages add to home state of CA
+265-73-5396 -- caps all florida non-tax wages, no state income taxes
+016-60-3849
+				  
+					   
+
+											   
+										
+								 
 
 DECLARE @RC int
 DECLARE @P_Eor_Id varchar(50) = '1'
 DECLARE @P_Client_Id varchar(50) 
 DECLARE @P_Project_Id varchar(50) 
--- DECLARE @P_Ssn_From varchar(12) = '595124480'
--- DECLARE @P_Ssn_To varchar(12) = '595124480'
 
 DECLARE @P_Ssn_From varchar(12) = '272887859'
 DECLARE @P_Ssn_To varchar(12) = '272887859'
 
-DECLARE @P_Year char(4) = '2016'
+DECLARE @P_Year char(4) = '2017'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
 DECLARE @P_Is_Reissued varchar(10) = '1'
@@ -51,6 +71,8 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
   ,@P_Is_Static
 
 
+																			  
+																								  
 	  */
       DECLARE
         @Ppaydate_From DATETIME = '2017-01-01 00:00:00',
@@ -348,31 +370,116 @@ EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide]
                     OR (Proj.project_id IN (SELECT *
                                             FROM   #tmp_project_id)))
 			  )
---			  and emp_master.ssn in ('007680473', '499806448', '556450710', '416135856',
---'605404677',
---'056605324',
---'057618662',
---'595423193',
---'291445708',
---'364622069',
---'239089522',
---'541061378',
---'594625012',
---'412451394',
---'564510697',
---'823600892',
---'002727555',
---'091680643',
---'123769779',
---'002683713',
---'119903613')
+	   
+							
+				 
+				 
+				  
+				
+				
+				
+	  
 
+			  
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+  
 				 GROUP      BY
         ig.eor_id,
         ps.pay_sheet_id,
         ee.eor_employee_id,
         emp_master.ssn,
         YEAR(ps.pay_date);
+
+								
+					 
+					  
+										
+										  
+						
+					   
+					  
+							  
+
+																										 
+
+
+
 
       SELECT DISTINCT
              ideor,
@@ -1075,8 +1182,36 @@ join capspay.pr_tax_type tt (NOLOCK)
 				AND tax.ps_eor_tax_id NOT IN (SELECT ps_eor_tax_id FROM #la_sit_tax_id)
 				AND ISNULL(tax.state, '') NOT IN ('AK', 'FL', 'NV', 'NH','SD', 'TN', 'TX', 'WA', 'WY')
 
+				   
+															 
+
   		    -- IF (ISNULL(@P_W2_Type, ' ') = '1')
+		
+																	
+																 
+	  
+									 
+		
+																	
+															   
+	  
+										  
+		
+																  
+	  
+									 
+		
 			-- 	DELETE FROM #tmp_ee_taxes_raw WHERE (ISNULL(is_fed, 0) <> 1)
+															   
+	  
+									 
+		
+																	
+	  
+									 
+		
+																  
+	  
 
 
             SELECT     eor_employee_id AS ideor_employee,
@@ -1739,6 +1874,8 @@ join capspay.pr_tax_type tt (NOLOCK)
 								and pt.is_deleted = 0 
 								and pt.pay_type IN ('192')
 							JOIN capspay.pa_batch ba
+
+
 								ON tch.batch_id = ba.batch_id
 								AND ba.is_deleted = 0
 							JOIN capspay.cl_project p
@@ -1776,7 +1913,7 @@ join capspay.pr_tax_type tt (NOLOCK)
             FROM   (SELECT ideor_employee,
                            ssn,
                            w2_code,
-                           deduction_class_description,
+                           LEFT(ISNULL(SPACE(20), SPACE(20)), 20) AS deduction_class_description,
                            SUM(ISNULL(deduction_amount, 0)) amount,
                            SUM(ISNULL(deduction_wages, 0)) wages,
                            CASE
@@ -1792,14 +1929,14 @@ join capspay.pr_tax_type tt (NOLOCK)
                     GROUP  BY
                       ideor_employee,
                       ssn,
-                      deduction_description,
-                      deduction_class_description,
+                      -- deduction_description,
+                      -- deduction_class_description,
                       w2_code
                     UNION ALL
                     SELECT ideor_employee,
                            ssn,
                            w2_code,
-                           LEFT(ISNULL(description, SPACE(20)), 20) AS deduction_class_description,
+                           LEFT(ISNULL(SPACE(20), SPACE(20)), 20) AS deduction_class_description,
                            SUM(ISNULL(amount, 0)) AS amount,
                            CONVERT(DECIMAL(16, 2), 0) wages,
                            CASE
@@ -1812,11 +1949,11 @@ join capspay.pr_tax_type tt (NOLOCK)
                     WHERE  amount IS NOT NULL
                            AND ISNUMERIC(w2_code) = 0
                            -- AND CONVERT(CHAR(4), YEAR(pay_date)) = @P_Year
-						   AND pay_date BETWEEN @Ppaydate_From AND @Ppaydate_To
+						   AND pay_date BETWEEN @Ppaydate_From AND @Ppaydate_To															 
                     GROUP  BY
                       ideor_employee,
                       ssn,
-                      description,
+                      -- description,
                       w2_code) t_box12_items
             ORDER  BY
               ssn,
@@ -2617,7 +2754,8 @@ join capspay.pr_tax_type tt (NOLOCK)
 
 
 
-			UPDATE #tmp_w2_final SET box3 = 118500.00 WHERE (box3 between 118400 and 118600) and (box4 = 7347) ;
+-- 2017 limits:  $127,200.00 and 7886.40
+			UPDATE #tmp_w2_final SET box3 = 127200.00 WHERE (box3 between 127100 and 127300) and (box4 BETWEEN 7885.40 AND 7887.40) ;
 
 
 
@@ -2685,6 +2823,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			*/
 /* puerto rico */
 		    -- DELETE FROM #tmp_w2_final WHERE ISNULL(ee_state, '') != 'PR';
+															 
 
             SELECT ideor,
                    ideor_employee,
@@ -2838,6 +2977,8 @@ join capspay.pr_tax_type tt (NOLOCK)
 					)
 					*/
             ORDER  BY
+			  w2.box19_1,
+			  w2.box19_2,
               w2.ssn,
               w2.ideor_employee,
               w2.ee_record_number;
@@ -2853,36 +2994,40 @@ join capspay.pr_tax_type tt (NOLOCK)
 --		SELECT * FROM #tmp_deductions;
 
 	
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit_exclude' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit_exclude' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
 		
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_federal_static' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_federal_static' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
 		
 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_state_static' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_state_static' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_state_static
 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_local_static' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_local_static' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_local_static
 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box10_static' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box10_static' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box10_static
 		
 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box12_static' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box12_static' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box12_static
 		
 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box14_static' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box14_static' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box14_static
 		
 
-		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box11_static' and TABLE_SCHEMA = 'zz_tables')
+		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'w2_box11_static' AND TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_box11_static
 		
   END 
+
+
+GO
+
 

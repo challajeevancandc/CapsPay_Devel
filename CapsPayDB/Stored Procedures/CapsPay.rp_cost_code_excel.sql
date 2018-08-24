@@ -1,8 +1,9 @@
-SET Quoted_identifier ON
-Go
-
-SET Ansi_nulls ON
+SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_excel] @pOffice            VARCHAR(50),
 									   @pClient_from       VARCHAR(50),
@@ -165,14 +166,14 @@ AS
         BEGIN
             SET @V_Param_String = concat(@V_Param_String, 'Client: ', @pClient_from)
 
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @pProject_from IS NOT NULL
         BEGIN
             SET @V_Param_String = concat(@V_Param_String, 'Project: ', @pProject_from)
 
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @pInvoiceGroup_from IS NOT NULL
@@ -183,7 +184,7 @@ AS
                AND @pInvoiceGroup_To != @pInvoiceGroup_from
               SET @V_Param_String = concat(@V_Param_String, ' to ', @pInvoiceGroup_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @pInvoice_from IS NOT NULL
@@ -194,7 +195,7 @@ AS
                AND @pInvoice_to != @pInvoice_from
               SET @V_Param_String = concat(@V_Param_String, ' to ', @pInvoice_to, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @pCPJob_from IS NOT NULL
@@ -205,7 +206,7 @@ AS
                AND @pCPJob_to != @pCPJob_from
               SET @V_Param_String = concat(@V_Param_String, ' to ', @pCPJob_to, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @pBatch_from IS NOT NULL
@@ -216,7 +217,7 @@ AS
                AND @pBatch_to != @pBatch_from
               SET @V_Param_String = concat(@V_Param_String, ' to ', @pBatch_to, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @pWorkState IS NOT NULL
@@ -233,7 +234,7 @@ AS
                AND @pInvoiceDate_to != @pInvoiceDate_from
               SET @V_Param_String = concat(@V_Param_String, ' to ', format(CONVERT(DATE, @pInvoiceDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @pWorkDate_from IS NOT NULL
@@ -244,7 +245,7 @@ AS
                AND @pWorkDate_to != @pWorkDate_from
               SET @V_Param_String =concat(@V_Param_String, ' to ', format(CONVERT(DATE, @pWorkDate_to), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @pAggregateBy IS NOT NULL
@@ -490,4 +491,7 @@ AS
         DROP TABLE #tmp_cpjn_id
   END
 
-Go
+
+GO
+
+

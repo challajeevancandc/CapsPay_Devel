@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER OFF
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER OFF
+GO
+
 
 CREATE  PROCEDURE [CapsPay].[rp_stt_batch_billings_v2] @P_Eor_Id                    TINYINT,
                                                  @P_Invoice_Group_Id_From     BIGINT,
@@ -180,6 +182,11 @@ AS
 
 
 
+
+
+
+
+
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_stt_batch_billings_v2] TO [db_executor]
-GO
+
+

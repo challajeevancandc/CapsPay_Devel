@@ -65,7 +65,7 @@ AS
       FROM       Inserted id
       INNER JOIN Deleted dd ON id.Employee_Id = dd.Employee_Id
   END 
-
+GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Eor_Employee_Id] ON [CapsPay].[Em_Employee] ([Client_Id], [Eor_Employee_Id]) INCLUDE ([Employee_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Is_Deleted] ON [CapsPay].[Em_Employee] ([Client_Id], [Is_Deleted]) INCLUDE ([Last_Name], [Ssn], [Suta_State], [Update_Count], [Updated_By], [Updated_On], [Am_Employee_Num], [Email], [Employee_Id], [Eor_Employee_Id], [First_Name], [Is_Corp_Ind]) ON [PRIMARY]

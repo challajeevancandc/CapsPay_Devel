@@ -1,10 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-
-GO
-
 SET ANSI_NULLS ON
-
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_list] (@P_Project_Id INT,
                                                          @P_Filter     VARCHAR(250),
@@ -191,6 +190,7 @@ AS
                           NULL AS totalCount,
                           '01-details' AS detailType,
                           ISNULL(eor.eor_employee_id, 0) AS eorEmployeeId,
+						  eor.Employee_Type_Id AS employeeTypeId,
                           con.is_apply_producers_week AS isApplyProducersWeek
           INTO            #tmp_pre_results
           FROM            Capspay.Em_Project_Employee proj_emp
@@ -242,7 +242,7 @@ AS
 
           --Insert Total Record
           SET @Sql =
-'INSERT INTO #tmp_results SELECT 0 AS Projectemployeeid,'''' AS Lastname,'''' AS Firstname,'''' AS Ssn,'''' AS Unionid,'''' AS Schedulecode,0 AS Employeeid,0 AS Contractid,0 AS Contractunionid,0 AS Hirelocationid,0 AS Contractunionscheduleid,'''' AS Workerscompensationtype,0 AS Isonproducerweek,0 AS Isovertimeexempt,0 AS Isrestrictto8perday,0 AS Projectid,0 AS Isallowpaybelowscale,0 AS Ispayexpensesepcheck,0 AS Cardnumber,0 AS Isactive,0 AS Departmentid,'''' AS Amdepartment,0 AS Deleted,0 AS Updatecount,0 AS Updateuser,0 AS Userid,'''' AS Contractname,0 AS isContractActive,0 AS Projectemployeeoccupationid,'''' AS Occupationcode,0 AS Contractunionscheduleoccupationid,0 AS Payrate,0 AS Rateunits,0 AS Hourlypayrate,0 AS Hourlyotrate,0 AS Ispaypremiumot,0 AS Paypremiumotbasedon,0 AS Minimumcallhours,0 AS Guaranteedays,0 AS Guaranteehours,0 AS Productionfee,0 AS Productionfeecap,0 AS Productionfeeunits,'''' AS Tk1default,'''' AS Tk2default,'''' AS Tk3default,'''' AS Tk4default,'''' AS Tk5default,'''' AS Tk6default,'''' AS Tk7default,'''' AS Tk8default,'''' AS Tk9default,'''' AS Tk10default,0 AS Distantpayrate,0 AS Distanthourlypayrate,0 AS Distanthourlyotrate,0 AS Distantpaypremiumotbasedon,0 AS Distantguaranteedays,0 AS Distantguaranteehours,0 AS Distantproductionfee,0 AS Distantproductionfeecap,'''' AS Distanttk1default,'''' AS Distanttk2default,'''' AS Distanttk3default,'''' AS Distanttk4default,'''' AS Distanttk5default,'''' AS Distanttk6default,'''' AS Distanttk7default,'''' AS Distanttk8default,'''' AS Distanttk9default,'''' AS Distanttk10default,0 AS Occupdatecount, '''' AS updateDatetime, 0 AS occ_in_use,COUNT(*) AS totalCount,''02-Totals'' AS Detail_type, 0 AS eorEmployeeId, 0 AS isApplyProducersWeek FROM   #tmp_pre_results Where '
+'INSERT INTO #tmp_results SELECT 0 AS Projectemployeeid,'''' AS Lastname,'''' AS Firstname,'''' AS Ssn,'''' AS Unionid,'''' AS Schedulecode,0 AS Employeeid,0 AS Contractid,0 AS Contractunionid,0 AS Hirelocationid,0 AS Contractunionscheduleid,'''' AS Workerscompensationtype,0 AS Isonproducerweek,0 AS Isovertimeexempt,0 AS Isrestrictto8perday,0 AS Projectid,0 AS Isallowpaybelowscale,0 AS Ispayexpensesepcheck,0 AS Cardnumber,0 AS Isactive,0 AS Departmentid,'''' AS Amdepartment,0 AS Deleted,0 AS Updatecount,0 AS Updateuser,0 AS Userid,'''' AS Contractname,0 AS isContractActive,0 AS Projectemployeeoccupationid,'''' AS Occupationcode,0 AS Contractunionscheduleoccupationid,0 AS Payrate,0 AS Rateunits,0 AS Hourlypayrate,0 AS Hourlyotrate,0 AS Ispaypremiumot,0 AS Paypremiumotbasedon,0 AS Minimumcallhours,0 AS Guaranteedays,0 AS Guaranteehours,0 AS Productionfee,0 AS Productionfeecap,0 AS Productionfeeunits,'''' AS Tk1default,'''' AS Tk2default,'''' AS Tk3default,'''' AS Tk4default,'''' AS Tk5default,'''' AS Tk6default,'''' AS Tk7default,'''' AS Tk8default,'''' AS Tk9default,'''' AS Tk10default,0 AS Distantpayrate,0 AS Distanthourlypayrate,0 AS Distanthourlyotrate,0 AS Distantpaypremiumotbasedon,0 AS Distantguaranteedays,0 AS Distantguaranteehours,0 AS Distantproductionfee,0 AS Distantproductionfeecap,'''' AS Distanttk1default,'''' AS Distanttk2default,'''' AS Distanttk3default,'''' AS Distanttk4default,'''' AS Distanttk5default,'''' AS Distanttk6default,'''' AS Distanttk7default,'''' AS Distanttk8default,'''' AS Distanttk9default,'''' AS Distanttk10default,0 AS Occupdatecount, '''' AS updateDatetime, 0 AS occ_in_use,COUNT(*) AS totalCount,''02-Totals'' AS Detail_type, 0 AS eorEmployeeId, 0 AS employeeTypeId, 0 AS isApplyProducersWeek FROM   #tmp_pre_results Where '
 + @P_Filter
 
     EXECUTE sp_executesql
@@ -265,4 +265,7 @@ END TRY
       DROP TABLE #tmp_results;
 END
 
-GO 
+
+GO
+
+

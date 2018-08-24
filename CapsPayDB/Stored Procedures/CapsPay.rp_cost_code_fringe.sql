@@ -1,7 +1,9 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
+
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe] @P_Office_Id             VARCHAR(MAX),
                                                  @P_Client_Id             VARCHAR(MAX),
@@ -265,15 +267,15 @@ AS
            work_date_last            DATE,
            cost_code                 VARCHAR(100),
            tk1_val                   VARCHAR(20),
-           tk2_val                   VARCHAR(20),
-           tk3_val                   VARCHAR(20),
-           tk4_val                   VARCHAR(20),
-           tk5_val                   VARCHAR(20),
-           tk6_val                   VARCHAR(20),
-           tk7_val                   VARCHAR(20),
-           tk8_val                   VARCHAR(20),
-           tk9_val                   VARCHAR(20),
-           tk10_val                  VARCHAR(20),
+           tk2_val                   VARCHAR(15),
+           tk3_val                   VARCHAR(15),
+           tk4_val                   VARCHAR(15),
+           tk5_val                   VARCHAR(15),
+           tk6_val                   VARCHAR(15),
+           tk7_val                   VARCHAR(15),
+           tk8_val                   VARCHAR(15),
+           tk9_val                   VARCHAR(15),
+           tk10_val                  VARCHAR(15),
            tk1_val_fringe            VARCHAR(20),
            idscheduleoccupation      VARCHAR(15),
            occupation                VARCHAR(250),
@@ -348,15 +350,15 @@ AS
            work_date_last        DATE,
            cost_code             VARCHAR(100),
            tk1_val               VARCHAR(20),
-           tk2_val               VARCHAR(20),
-           tk3_val               VARCHAR(20),
-           tk4_val               VARCHAR(20),
-           tk5_val               VARCHAR(20),
-           tk6_val               VARCHAR(20),
-           tk7_val               VARCHAR(20),
-           tk8_val               VARCHAR(20),
-           tk9_val               VARCHAR(20),
-           tk10_val              VARCHAR(20),
+           tk2_val               VARCHAR(15),
+           tk3_val               VARCHAR(15),
+           tk4_val               VARCHAR(15),
+           tk5_val               VARCHAR(15),
+           tk6_val               VARCHAR(15),
+           tk7_val               VARCHAR(15),
+           tk8_val               VARCHAR(15),
+           tk9_val               VARCHAR(15),
+           tk10_val              VARCHAR(15),
            tk1_val_fringe        VARCHAR(20),
            occupation            VARCHAR(250),
            union_name            VARCHAR(50),
@@ -3180,3 +3182,5 @@ AS
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id
   END 
+
+GO

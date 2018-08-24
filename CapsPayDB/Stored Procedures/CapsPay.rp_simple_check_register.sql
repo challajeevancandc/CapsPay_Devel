@@ -1,11 +1,17 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                TINYINT,
-                                                      @P_Client_Id             VARCHAR(Max),
-                                                      @P_Project_Id            VARCHAR(Max),
+                                                      @P_Client_Id             VARCHAR(MAX),
+                                                      @P_Project_Id            VARCHAR(MAX),
                                                       @P_Invoice_Group_Id_From BIGINT,
                                                       @P_Invoice_Group_Id_To   BIGINT,
                                                       @P_Invoice_Num_From      BIGINT,
                                                       @P_Invoice_Num_To        BIGINT,
-                                                      @P_Bank_Id               VARCHAR(Max),
+                                                      @P_Bank_Id               VARCHAR(MAX),
                                                       @P_Ssn_From              VARCHAR(10),
                                                       @P_Ssn_To                VARCHAR(10),
                                                       @P_Invoice_Date_From     DATE,
@@ -174,7 +180,7 @@ AS
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
               SET @V_Print_Params = concat(@V_Print_Params, 'to : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Invoice_Num_From IS NOT NULL
@@ -185,7 +191,7 @@ AS
                AND @P_Invoice_Num_To != @P_Invoice_Num_From
               SET @V_Print_Params = concat(@V_Print_Params, 'to : ', CONVERT(VARCHAR, @P_Invoice_Num_To))
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Bank_Id IS NOT NULL
@@ -206,7 +212,7 @@ AS
                AND @P_Ssn_To != @P_Ssn_From
               SET @V_Print_Params = concat(@V_Print_Params, 'SSN To : ', @P_Ssn_To)
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Invoice_Date_From IS NOT NULL
@@ -217,7 +223,7 @@ AS
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
               SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Check_Date_From IS NOT NULL
@@ -228,7 +234,7 @@ AS
                AND @P_Check_Date_To != @P_Check_Date_From
               SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Aggregate_By IS NOT NULL
@@ -987,6 +993,23 @@ AS
                   AND payment_status = 'V'
                   AND (check_amount + deposit_amount) = 0)
 
+	  UPDATE #tmp_scr
+      SET    #tmp_scr.calcd_net = 0,
+             #tmp_scr.check_amount = 549.93,
+             #tmp_scr.total_gross = 1060.59,
+             #tmp_scr.tax_fica = 61.76,
+             #tmp_scr.tax_medi = 14.44,
+             #tmp_scr.tax_fit = 323.60,
+             #tmp_scr.tax_sit = 101.90,
+             #tmp_scr.tax_local = 0,
+             #tmp_scr.tax_other = 8.96,
+             #tmp_scr.deduction_amount = 0,
+             #tmp_scr.taxable_gross = 996.14,
+             #tmp_scr.nontaxable_gross = 64.45
+      WHERE   ISNULL(#tmp_Scr.payment_status,'') != 'V'
+             AND #tmp_Scr.Idpay_sheet = 3471161
+		   
+
       SELECT *,
              @V_Print_Params AS Params
       FROM   #tmp_scr
@@ -1030,4 +1053,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
         DROP TABLE #tmp_min_max_work_dates
   END
-Go 
+
+GO
+
+

@@ -1,8 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
-CREATE procedure [CapsPay].[rp_prudential] 
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_prudential] 
 
 (
 @cinvno CHAR(10) 
@@ -32,22 +34,23 @@ INTO #header;
 -- GROSS
 SELECT 
 	cempno
-	,SUM(tcg.g_hours) work_units
+	,SUM(work_units) work_units
 	,sum(npaid) npaid
 	,cpayperiod
-	,zz.pay_frequency
-	,tcg.union_id AS cunionno
+	,pay_frequency
+	,axu.union_id AS cunionno
 	,cchkno
 	,dcheck
-	,MAX(tcg.work_end_date) dend
-	,SUM(tcg.g_hours) regular_hours
+	,MAX(dend) dend
+	,SUM(regular_hours) regular_hours
 into #gross
 from
 (
 select
 	paysht.eor_employee_id AS cempno
-	,paysht.pay_sheet_id
-	,cast(SUM(tcg.g_gross) as decimal(30,2)) npaid
+	,sum(tcg.g_gross) as npaid
+	,sum(tcg.g_hours) as work_units
+	,sum(tcg.g_hours) as regular_hours
 	,paysht.pay_frequency AS cpayperiod
 	,CASE paysht.pay_frequency 
 		WHEN 'BW' THEN 6 
@@ -58,6 +61,8 @@ select
 		ELSE 7 END AS pay_frequency
 	,paysht.check_number AS cchkno
 	,igrp.pay_date AS dcheck
+	,tcg.Union_Local_Id
+	,max(tcg.work_end_date) dend
 FROM
 	capspay.pr_invoice_group igrp
 INNER JOIN
@@ -79,7 +84,6 @@ WHERE
 	igrp.invoice_group_id = @cinvno
 GROUP BY
 	paysht.eor_employee_id 
-	,paysht.pay_sheet_id
 	,paysht.pay_frequency 
 	,CASE paysht.pay_frequency 
 		WHEN 'BW' THEN 6 
@@ -90,13 +94,15 @@ GROUP BY
 		ELSE 7 END 
 	,paysht.check_number 
 	,igrp.pay_date 
+	,tcg.Union_Local_Id
 
 union all 
 
 select
 	paysht.eor_employee_id AS cempno
-	,paysht.pay_sheet_id
 	,cast(SUM(tco.other_pay_total_gross) as decimal(30,2)) npaid
+	,0 as work_units
+	,0 as regular_hours
 	,paysht.pay_frequency AS cpayperiod
 	,CASE paysht.pay_frequency 
 		WHEN 'BW' THEN 6 
@@ -107,6 +113,8 @@ select
 		ELSE 7 END AS pay_frequency
 	,paysht.check_number AS cchkno
 	,igrp.pay_date AS dcheck
+	,hed.Union_Local_Id
+	,'1900-01-01' as dend
 FROM
 	capspay.pr_invoice_group igrp
 INNER JOIN
@@ -128,7 +136,6 @@ WHERE
 	igrp.invoice_group_id = @cinvno
 GROUP BY
 	paysht.eor_employee_id 
-	,paysht.pay_sheet_id
 	,paysht.pay_frequency 
 	,CASE paysht.pay_frequency 
 		WHEN 'BW' THEN 6 
@@ -139,13 +146,15 @@ GROUP BY
 		ELSE 7 END 
 	,paysht.check_number 
 	,igrp.pay_date 
+	,hed.Union_Local_Id
 
 union all 
 
 select
 	paysht.eor_employee_id AS cempno
-	,paysht.pay_sheet_id
 	,cast(SUM(tce.expense_amount) as decimal(30,2)) npaid
+	,0 as work_units
+	,0 as regular_hours
 	,paysht.pay_frequency AS cpayperiod
 	,CASE paysht.pay_frequency 
 		WHEN 'BW' THEN 6 
@@ -156,6 +165,8 @@ select
 		ELSE 7 END AS pay_frequency
 	,paysht.check_number AS cchkno
 	,igrp.pay_date AS dcheck
+	,hed.Union_Local_Id
+	,'1900-01-01' as dend
 FROM
 	capspay.pr_invoice_group igrp
 INNER JOIN
@@ -176,8 +187,7 @@ inner join
 WHERE
 	igrp.invoice_group_id = @cinvno
 GROUP BY
-	paysht.eor_employee_id 
-	,paysht.pay_sheet_id
+	paysht.eor_employee_id
 	,paysht.pay_frequency 
 	,CASE paysht.pay_frequency 
 		WHEN 'BW' THEN 6 
@@ -185,30 +195,21 @@ GROUP BY
 		WHEN 'W' THEN 7 
 		WHEN 'SM' THEN 5 
 		WHEN 'D' THEN 3 
-		ELSE 7 END 
+		ELSE 7 END
 	,paysht.check_number 
 	,igrp.pay_date 
+	,hed.Union_Local_Id
 ) zz
 INNER JOIN
-	capspay.ps_pay_sheet paysht	
-		ON zz.pay_sheet_id = paysht.pay_sheet_id
-		AND paysht.is_deleted = 0
-INNER JOIN
-	capspay.tc_timecard_header hed	
-		ON paysht.pay_sheet_id = hed.pay_sheet_id
-		AND hed.is_deleted = 0
-inner join 
-	capspay.tc_timecard_gross tcg
-		on hed.timecard_header_id = tcg.timecard_header_id
-		and tcg.is_deleted = 0
+	capspay.ax_union_local axu
+		on zz.union_local_id = axu.union_local_id
 group by 
 	cempno
 	,cpayperiod
-	,zz.pay_frequency
-	,tcg.union_id 
+	,pay_frequency
+	,axu.union_id
 	,cchkno
-	,dcheck
-	;
+	,dcheck	;
 
 
 -- 401K DED
@@ -532,18 +533,19 @@ SELECT * FROM #loan_record;
 SELECT * FROM #trailer;
 
 -- DROP TABLES
-drop table #gross
-drop table #deductions
-drop table #er_match
-drop table #ppempy
+DROP TABLE #gross
+DROP TABLE #deductions
+DROP TABLE #er_match
+DROP TABLE #ppempy
 
-drop table #header
-drop table #detail_record
-drop table #loan_record
-drop table #trailer
+DROP TABLE #header
+DROP TABLE #detail_record
+DROP TABLE #loan_record
+DROP TABLE #trailer
 
 
-end
+END
+
 
 
 
@@ -551,3 +553,5 @@ end
 
 
 GO
+
+

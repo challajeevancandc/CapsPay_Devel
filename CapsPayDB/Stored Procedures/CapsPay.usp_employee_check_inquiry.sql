@@ -1,10 +1,9 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
 
-Go
+SET QUOTED_IDENTIFIER ON
+GO
 
-SET Ansi_nulls ON
-
-Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_check_inquiry] @P_Eor_Employee_Id   INT,
                                                         @P_Check_Num         INT,
@@ -34,7 +33,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL
         DROP TABLE #tmp_pre_result
 
-      BEGIN Try
+      BEGIN TRY
           DECLARE @Sql NVARCHAR(4000)
           DECLARE @V_Pay_Period_Q INT
 
@@ -306,7 +305,7 @@ AS
                                                          AND ig.is_deleted = 0
                                                          AND ig.is_checks_printed = 1
           INNER JOIN      Capspay.Aa_Bank bank ON bank.bank_id = COALESCE(ig.bank_id, pp.bank_id)
-                                                  AND bank.is_deleted = 0
+                                                  -- AND bank.is_deleted = 0
           INNER JOIN      Pay_sheet_min_max_payment_type ps_mpt ON ps_mpt.pay_sheet_id = pp.pay_sheet_id
           LEFT OUTER JOIN Capspay.Ps_Payment ppr ON pp.ps_payment_reissue_from_id = ppr.ps_payment_id
                                                     AND ppr.is_deleted = 0
@@ -386,11 +385,11 @@ AS
           FROM   #tmp_results
           ORDER  BY
             id
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
 
       IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
         DROP TABLE #tmp_pay_sheets
@@ -399,4 +398,7 @@ AS
         DROP TABLE #tmp_results
   END
 
-Go 
+
+GO
+
+
