@@ -291,8 +291,6 @@ AS
 											 AND sickrule.Rule_Id = prev.Rule_Id
 	WHERE  prev.eor_employee_id IS NULL;
 
-	SELECT *
-	FROM   #tmp_no_prev_list;
 	CREATE TABLE #tmp_new_employee_work_hours
 		(
 			Client_Id BIGINT ,
