@@ -1,12 +1,11 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
 
-Go
+SET QUOTED_IDENTIFIER ON
+GO
 
-SET Ansi_nulls ON
 
-Go
-
-CREATE PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
+CREATE  PROCEDURE [CapsPay].[rp_union] @P_Office              TINYINT,
                                       @P_Client_Id           VARCHAR(MAX),
                                       @P_Project_Id          VARCHAR(MAX),
                                       @P_Invoice_Group_From  BIGINT,
@@ -167,7 +166,7 @@ AS
             --   AND @P_Office_To != @P_Office_From
             --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', CONVERT(VARCHAR(MAX), @P_Office_To), ';    ')
             --ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Client_Id IS NOT NULL
@@ -178,7 +177,7 @@ AS
             --   AND @P_Client_Id_To != @P_Client_Id
             --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Client_Id_To, ';    ')
             --ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Project_Id IS NOT NULL
@@ -189,7 +188,7 @@ AS
             --   AND @P_Project_Id_To != @P_Project_Id
             --  SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Project_Id_To, ';    ')
             --ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Invoice_Group_From IS NOT NULL
@@ -200,7 +199,7 @@ AS
                AND @P_Invoice_Group_To != @P_Invoice_Group_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', CONVERT(VARCHAR(MAX), @P_Invoice_Group_To), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Invoice_From IS NOT NULL
@@ -211,7 +210,7 @@ AS
                AND @P_Invoice_To != @P_Invoice_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', CONVERT(VARCHAR(MAX), @P_Invoice_To), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
       IF @P_Batch_From IS NOT NULL
         BEGIN
@@ -221,7 +220,7 @@ AS
                AND @P_Batch_To != @P_Batch_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', CONVERT(VARCHAR(MAX), @P_Batch_To), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Union_Local_Id_From IS NOT NULL
@@ -233,10 +232,10 @@ AS
                AND @P_Union_Local_Id_To != @P_Union_Local_Id_From
 			BEGIN
 			   SELECT @P_Union_To =Union_Id FROM CapsPay.ax_union_local WHERE Union_Local_Id = @P_Union_Local_Id_To;
-               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', CONVERT(VARCHAR(MAX), @P_Union_Local_Id_To), ';    ')
+               SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ' to ', CONVERT(VARCHAR(MAX), @P_Union_Local_Id_To), ';    ')
 			END
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Contract_Id_From IS NOT NULL
@@ -247,7 +246,7 @@ AS
                AND @P_Contract_Id_To != @P_Contract_Id_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', CONVERT(VARCHAR(MAX), @P_Contract_Id_To), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Work_State_From IS NOT NULL
@@ -258,7 +257,7 @@ AS
                AND @P_Work_State_To != @P_Work_State_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Work_State_To, ';    ')
             ELSE
-              SET @Swgv_Paramstr =concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr =CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Rate_Group_From IS NOT NULL
@@ -269,7 +268,7 @@ AS
                AND @P_Rate_Group_To != @P_Rate_Group_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Rate_Group_To, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Invoice_Date_From IS NOT NULL
@@ -280,7 +279,7 @@ AS
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CAST(@P_Invoice_Date_To AS DATE), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Check_Date_From IS NOT NULL
@@ -291,7 +290,7 @@ AS
                AND @P_Check_Date_To != @P_Check_Date_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CAST(@P_Check_Date_To AS DATE), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
@@ -302,13 +301,13 @@ AS
                AND @P_Work_Date_To != @P_Work_Date_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CAST(@P_Work_Date_To AS DATE), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Sort_By IS NOT NULL
         SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Sort By: ', @P_Sort_By)
       ELSE
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
 
       IF @P_Aggregate_By IS NOT NULL
         SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
@@ -1346,4 +1345,7 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go
+
+GO
+
+

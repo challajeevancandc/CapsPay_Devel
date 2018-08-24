@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
-
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_compable_gross_list] @P_Invoice_Group_Id BIGINT
 AS
@@ -150,77 +152,7 @@ AS
                  WHERE           tch.is_deleted = 0
                                  AND tcg.is_compable = 1
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
-                 UNION ALL
-                 --Hour card expenses with no timecard day
-                 SELECT          tch.timecard_header_id,
-                                 loc.location_id,
-                                 proj_loc.project_location_id,
-                                 COALESCE(tcg.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_prod_job_num_id,
-                                 sched_occ.schedule_occupation_id,
-                                 COALESCE(tcg.pay_rate, tch.pay_rate) AS Pay_rate,
-                                 COALESCE(tcg.hourly_pay_rate, tch.hourly_pay_rate) AS Hourly_pay_rate,
-                                 tcg.work_start_date AS Work_start_date,
-                                 tcg.work_state,
-                                 ISNULL(tcga.tk1_val, tcg.tk1_val) AS tk1_val,
-                                 ISNULL(tcga.tk2_val, tcg.tk2_val) AS tk2_val,
-                                 ISNULL(tcga.tk3_val, tcg.tk3_val) AS tk3_val,
-                                 ISNULL(tcga.tk4_val, tcg.tk4_val) AS tk4_val,
-                                 ISNULL(tcga.tk5_val, tcg.tk5_val) AS tk5_val,
-                                 ISNULL(tcga.tk6_val, tcg.tk6_val) AS tk6_val,
-                                 ISNULL(tcga.tk7_val, tcg.tk7_val) AS tk7_val,
-                                 ISNULL(tcga.tk8_val, tcg.tk8_val) AS tk8_val,
-                                 ISNULL(tcga.tk9_val, tcg.tk9_val) AS tk9_val,
-                                 ISNULL(tcga.tk10_val, tcg.tk10_val) AS tk10_val,
-                                 tcg.pay_type_code AS Pay_type_code,
-                                 tcg.pay_type,
-                                 ISNULL(tcga.Split_Units, tcg.g_mult) AS Multiplier,
-                                 ISNULL(tcga.split_hours, tcg.g_hours) AS Pay_units,
-                                 ISNULL(tcga.split_gross, tcg.g_gross) AS Pay_amount,
-                                 tcg.actual_work_hours,
-                                 tcg.scale,
-                                 tcg.is_expense,
-                                 tcg.geocode,
-                                 COALESCE(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id
-                 FROM            Capspay.Tc_Timecard_Header tch
-                 INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                  AND tcg.is_deleted = 0
-                 LEFT JOIN       CapsPay.Tc_Timecard_Gross_Alloc tcga ON tcga.timecard_gross_id = tcg.timecard_gross_id
-                                                                         AND tcga.is_deleted = 0
-                 INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                        AND pb.is_deleted = 0
-                 INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
-                                                            AND proj.is_deleted = 0
-                 INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                         AND cl.is_deleted = 0
-                 LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                           AND inv.is_deleted = 0
-                 LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                                AND ig.is_deleted = 0
-                 LEFT JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-                                                                AND emp.is_deleted = 0
-                                                                AND emp.eor_id = cl.eor_id
-                 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                                         AND emp_m.is_deleted = 0
-                 INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
-                                                              AND occ.is_deleted = 0
-                 INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
-                                                                             AND sched_occ.is_deleted = 0
-                 INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
-                                                              AND sched.is_deleted = 0
-                 INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
-                                                                         AND proj_loc.is_deleted = 0
-                 INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
-                                                            AND loc.is_deleted = 0
-                 INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = ISNULL(tcg.contract_id, tch.contract_id)
-                                                             AND cont.is_deleted = 0
-                 INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
-                                                              AND un.is_deleted = 0
-                 LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                            AND ps.is_deleted = 0
-                 WHERE           tch.is_deleted = 0
-                                 AND tcg.is_compable = 1
-                                 AND ig.invoice_group_id = @P_Invoice_Group_Id
-                                 AND tcg.timecard_day_id IS NULL
+                
                  --Expenses
                  UNION ALL
                  SELECT          tch.timecard_header_id,
@@ -944,4 +876,7 @@ AS
       END CATCH
   END
 
-GO 
+
+GO
+
+

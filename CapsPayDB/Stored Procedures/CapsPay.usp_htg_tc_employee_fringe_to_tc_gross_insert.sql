@@ -1,3 +1,9 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Batch_Id           BIGINT,
                                                                            @P_Timecard_Header_Id BIGINT,
@@ -6,7 +12,7 @@ AS
   BEGIN
       SET Nocount ON;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Batch_Id IS NULL
               OR @P_User_Id IS NULL
             RETURN;
@@ -504,8 +510,8 @@ AS
                           Sum(Tcg.pay_amount) AS Pay_amount,
                           Sum(Tot.tot_taxable) AS Tot_taxable,
                           Tcg.hourly_pay_rate AS Hourly_pay_rate,
-                          IIF(MAX(tcd.Work_Status) !='IDLE PEN ONLY' ,ROUND(SUM(Tcg.pay_amount) / SUM(Tot.tot_taxable), 8),0) AS [percent],
-                          IIF(MAX(tcd.Work_Status) !='IDLE PEN ONLY' ,ROUND(SUM(Tcg.pension_hours) * SUM(Tcg.pay_amount) / SUM(Tot.tot_taxable), 2),SUM(tcg.pension_hours)) AS Pension_hours,
+                          Round(Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 8) AS [percent],
+                          Round(Sum(Tcg.pension_hours) * Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 2) AS Pension_hours,
                           Proj.client_id AS Client_id,
                           Row_number()
                             OVER (
@@ -1290,7 +1296,7 @@ AS
                  --pension_hours = t1.pension_hours,
                  schedule_occupation_id = t1.scheduleoccupation_id,
                  update_count = t1.update_count + 1,
-                 updated_on = Getdate(),
+                 updated_on = GETDATE(),
                  updated_by = @P_User_Id,
                  --hourly_scale_rate = t1.hourly_scale_rate,
                  --benefit_hourly_scale_rate = t1.benefit_hourly_scale_rate,
@@ -1332,30 +1338,34 @@ AS
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0
-          WHERE  Substring(Tcg.pay_type_code, 1, 3) = 'FR-'
+          WHERE  SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
 
           EXEC Capspay.[Usp_htg_update_gross_line_pay_type_flags]
             @P_Timecard_Header_Id,
             @P_Batch_Id
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
-      IF Object_id('tempdb..#tmp_gross_lines') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
-      IF Object_id('tempdb..#tmp_batch_pcg_deletes') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_batch_pcg_deletes') IS NOT NULL
         DROP TABLE #tmp_batch_pcg_deletes
 
-      IF Object_id('tempdb..#tmp_batch_pcg_inserts') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_batch_pcg_inserts') IS NOT NULL
         DROP TABLE #tmp_batch_pcg_inserts
 
-      IF Object_id('tempdb..#tmp_timecard_gross_remap') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_timecard_gross_remap') IS NOT NULL
         DROP TABLE #tmp_timecard_gross_remap
   ----------------------------------------------------------------------------------------------------
   END
+
+
+GO
+
 

@@ -21,7 +21,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Alternate_Employee_ID] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__Eo_Eor_Em__Alter__533D1662] DEFAULT (NULL)
+[alternate_employee_id] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__Eo_Eor_Em__alter__429C9A45] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id]) ON [PRIMARY]

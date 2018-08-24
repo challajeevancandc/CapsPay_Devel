@@ -1,15 +1,17 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_cost_code_bmp] @P_Office_Id              TINYINT,
-                                              @P_Client_Id              VARCHAR(Max),
-                                              @P_Project_Id             VARCHAR(Max),
+                                              @P_Client_Id              VARCHAR(MAX),
+                                              @P_Project_Id             VARCHAR(MAX),
                                               @P_Invoice_Group_Id_From  BIGINT,
                                               @P_Invoice_Group_Id_To    BIGINT,
                                               @P_Invoice_Id_From        BIGINT,
                                               @P_Invoice_Id_To          BIGINT,
-                                              @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                              @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
                                               @P_Batch_Id_From          BIGINT,
                                               @P_Batch_Id_To            BIGINT,
                                               @P_Work_State             VARCHAR(20),
@@ -225,7 +227,7 @@ AS
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
               SET @V_Param_String = concat(@V_Param_String, ' to ' + @P_Invoice_Group_Id_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Invoice_Id_From IS NOT NULL
@@ -236,7 +238,7 @@ AS
                AND @P_Invoice_Id_To != @P_Invoice_Id_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_Id_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Client_Prod_Job_Num_Id IS NOT NULL
@@ -252,7 +254,7 @@ AS
                AND @P_Batch_Id_To != @P_Batch_Id_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Batch_Id_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Work_State IS NOT NULL
@@ -269,7 +271,7 @@ AS
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Invoice_Date_To, ';    ')
             ELSE
-              SET @V_Param_String = concat(@V_Param_String, ';    ')
+              SET @V_Param_String = CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
@@ -280,7 +282,7 @@ AS
                AND @P_Work_Date_To != @P_Work_Date_From
               SET @V_Param_String = concat(@V_Param_String, ' to ', @P_Work_Date_To, ';    ')
             ELSE
-              SET @V_Param_String =concat(@V_Param_String, ';    ')
+              SET @V_Param_String =CONCAT(@V_Param_String, ';    ')
         END
 
       IF @P_Aggregate_By IS NOT NULL
@@ -340,16 +342,16 @@ AS
            work_date_first           DATE,
            work_date_last            DATE,
            cost_code                 VARCHAR(100),
-           tk1_val                   VARCHAR(20),
-           tk2_val                   VARCHAR(20),
-           tk3_val                   VARCHAR(20),
-           tk4_val                   VARCHAR(20),
-           tk5_val                   VARCHAR(20),
-           tk6_val                   VARCHAR(20),
-           tk7_val                   VARCHAR(20),
-           tk8_val                   VARCHAR(20),
-           tk9_val                   VARCHAR(20),
-           tk10_val                  VARCHAR(20),
+           tk1_val                   VARCHAR(15),
+           tk2_val                   VARCHAR(15),
+           tk3_val                   VARCHAR(15),
+           tk4_val                   VARCHAR(15),
+           tk5_val                   VARCHAR(15),
+           tk6_val                   VARCHAR(15),
+           tk7_val                   VARCHAR(15),
+           tk8_val                   VARCHAR(15),
+           tk9_val                   VARCHAR(15),
+           tk10_val                  VARCHAR(15),
            schedule_occupation_id    VARCHAR(15),
            occ_code                  VARCHAR(50),
            occupation                VARCHAR(250),
@@ -427,16 +429,16 @@ AS
            work_date_first       DATE,
            work_date_last        DATE,
            cost_code             VARCHAR(100),
-           tk1_val               VARCHAR(20),
-           tk2_val               VARCHAR(20),
-           tk3_val               VARCHAR(20),
-           tk4_val               VARCHAR(20),
-           tk5_val               VARCHAR(20),
-           tk6_val               VARCHAR(20),
-           tk7_val               VARCHAR(20),
-           tk8_val               VARCHAR(20),
-           tk9_val               VARCHAR(20),
-           tk10_val              VARCHAR(20),
+           tk1_val               VARCHAR(15),
+           tk2_val               VARCHAR(15),
+           tk3_val               VARCHAR(15),
+           tk4_val               VARCHAR(15),
+           tk5_val               VARCHAR(15),
+           tk6_val               VARCHAR(15),
+           tk7_val               VARCHAR(15),
+           tk8_val               VARCHAR(15),
+           tk9_val               VARCHAR(15),
+           tk10_val              VARCHAR(15),
            occ_code              VARCHAR(50),
            occupation            VARCHAR(250),
            union_name            VARCHAR(50),
@@ -5389,7 +5391,7 @@ AS
                        tk8_name,
                        tk9_name,
                        tk10_name,
-                       iif(show_id != '0', show_id, '') AS show_id,
+                       IIF(show_id != '0', show_id, '') AS show_id,
                        project_name,
                        job_number,
                        invoice_date,
@@ -5520,4 +5522,7 @@ AS
         DROP TABLE #stt_fringes2
   END
 
+
 GO
+
+

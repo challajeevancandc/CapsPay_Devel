@@ -1,14 +1,13 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
 
-Go
+SET QUOTED_IDENTIFIER ON
+GO
 
-SET Ansi_nulls ON
 
-Go
-
-CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
-                                                       @P_Project_Id             VARCHAR(Max),
-                                                       @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(MAX),
+                                                       @P_Project_Id             VARCHAR(MAX),
+                                                       @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
                                                        @P_Invoice_Group_Id_From  BIGINT,
                                                        @P_Invoice_Group_Id_To    BIGINT,
                                                        @P_Invoice_Num_From       BIGINT,
@@ -171,7 +170,7 @@ AS
                  CAST(NULL AS CHAR(128)) AS contract_name,
                  CAST(NULL AS CHAR(50)) AS wcomp_type_code,
                  --    dedType.sort_order,
-                 dedType.deduction_type_id AS sort_order,
+			  COALESCE(dedType.deduction_type_id, NULL)  AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  CAST(0.0000 AS DECIMAL(20, 6)) AS calc_rate,
                  CAST(NULL AS CHAR(50)) AS rate_type,
@@ -189,6 +188,7 @@ AS
         billing.work_state,
         dedType.deduction_type_id
 
+	  
       --  Union Fringes
       INSERT #bea2tx
              (category,
@@ -249,7 +249,7 @@ AS
         billing.calc_by,
         billing.fringe_rate,
         billing.calc_by
-
+	    PRINT '01'
       --  Taxes
       INSERT #bea2tx
              (category,
@@ -442,7 +442,7 @@ AS
               bill_amount)
       SELECT     CAST('Handling Fees' AS CHAR(50)) AS category,
                  6 AS category_order,
-                 COALESCE(billing.description, isnull(feeType.description, '')) AS item_description,
+                 COALESCE(billing.description, ISNULL(feeType.description, '')) AS item_description,
                  NULL AS state,
                  NULL AS union_id,
                  NULL AS schedule_code,
@@ -452,17 +452,17 @@ AS
                  --    feeType.sort_order,
                  2 AS sort_order,
                  0 AS billed_on,
-                 isnull(feeType.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
+                 ISNULL(feeType.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  --    0.0000 AS calc_rate,
                  billing.calc_by AS rate_type,
                  --    feeType.ratetype,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(ISNULL(billing.amount, 0)) AS bill_amount
       FROM       (SELECT DISTINCT Batch_id FROM #bea2keys) AS #bea2keys
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id -- PS 4/23/12
       GROUP      BY
-        COALESCE(billing.description, isnull(feeType.description, '')),
+        COALESCE(billing.description, ISNULL(feeType.description, '')),
         feeType.rate,
         billing.calc_by
       ORDER      BY
@@ -504,4 +504,7 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+
+GO
+
+

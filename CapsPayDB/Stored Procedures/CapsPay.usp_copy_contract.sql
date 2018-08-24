@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_copy_contract] @P_Contract_Id_Old INT,
                                                @P_Contract_Id_New INT,
@@ -10,7 +12,7 @@ AS
     SET Nocount ON;
 
   BEGIN
-      BEGIN Try
+      BEGIN TRY
           IF @P_Contract_Id_Old = 0
               OR @P_Contract_Id_New = 0
             RETURN
@@ -1113,7 +1115,8 @@ AS
                  GETDATE(),
                  @P_User_Id
           FROM   Capspay.As_Expense_Scale_Rate
-          WHERE  contract_id = @P_Contract_Id_Old
+
+          WHERE  Is_Deleted = 0 AND contract_id = @P_Contract_Id_Old
 
           --------------------------------------------------------------
   --        --Copy Union Holidays
@@ -1137,12 +1140,19 @@ AS
 		--AND Union_Local_Id<>0
 
           COMMIT
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           ROLLBACK;
 		THROW;
-      END Catch
+      END CATCH
   END
 
+
+
+
+
+
 GO
+
+

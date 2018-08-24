@@ -1,4 +1,10 @@
-CREATE PROCEDURE [CapsPay].[rp_sales_commission] @Pcorp             VARCHAR(50),
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE  PROCEDURE [CapsPay].[rp_sales_commission] @Pcorp             VARCHAR(50),
                                                 @Pproductline_From VARCHAR(50),
                                                 @Pproductline_To   VARCHAR(50),
                                                 @Psalesperson_From VARCHAR(50),
@@ -229,7 +235,7 @@ AS
                AND @Pproductline_To != @Pproductline_From
               SET @V_Paramstr = concat(@V_Paramstr, @Pproductline_To, ';   ')
             ELSE
-              SET @V_Paramstr = concat(@V_Paramstr, ';    ')
+              SET @V_Paramstr = CONCAT(@V_Paramstr, ';    ')
         END
 
       IF @Psalesperson_From IS NOT NULL
@@ -240,7 +246,7 @@ AS
                AND @Psalesperson_To != @Psalesperson_From
               SET @V_Paramstr = concat(@V_Paramstr, @Psalesperson_To, ';   ')
             ELSE
-              SET @V_Paramstr = concat(@V_Paramstr, ';    ')
+              SET @V_Paramstr = CONCAT(@V_Paramstr, ';    ')
         END
 
       IF @Pclient_From IS NOT NULL
@@ -269,7 +275,7 @@ AS
                AND @Pproject_To != @Pproject_From
               SET @V_Paramstr = concat(@V_Paramstr, @Pproject_To, ';    ')
             ELSE
-              SET @V_Paramstr = concat(@V_Paramstr, ';    ')
+              SET @V_Paramstr = CONCAT(@V_Paramstr, ';    ')
         END
 
       IF @Pworkstate IS NOT NULL
@@ -283,7 +289,7 @@ AS
                AND @Pinvoicedate_To != @Pinvoicedate_From
               SET @V_Paramstr = concat(@V_Paramstr, ' to ', format(CONVERT(DATE, @Pinvoicedate_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Paramstr = concat(@V_Paramstr, ';    ')
+              SET @V_Paramstr = CONCAT(@V_Paramstr, ';    ')
         END
 
       IF @Pstatelist IS NOT NULL
@@ -782,7 +788,7 @@ AS
              REPLACE(ccompany, 'Æ', '`') AS ccompany,
              cslpnno,
              cprodline,
-             format(first_invoice, 'MM/dd/yyyy') AS first_invoice,
+             FORMAT(first_invoice, 'MM/dd/yyyy') AS first_invoice,
              cssn,
              cempname,
              taxablewages1year,
@@ -823,3 +829,7 @@ AS
         DROP TABLE #tresult
   ----------------------------------------------------------------------------------------------------
   END 
+
+GO
+
+

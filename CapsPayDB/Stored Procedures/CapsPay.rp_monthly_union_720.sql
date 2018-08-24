@@ -1,10 +1,9 @@
-SET QUOTED_IDENTIFIER OFF
-
-GO
-
 SET ANSI_NULLS ON
-
 GO
+
+SET QUOTED_IDENTIFIER OFF
+GO
+
 
 
 
@@ -834,8 +833,7 @@ AS
         @pWorkDate_from,
         @pWorkDate_to,
         @pWorkState_from,
-        @pWorkState_to,
-		0
+        @pWorkState_to
 
 
       INSERT INTO #tEarnings
@@ -1016,8 +1014,7 @@ AS
         @pWorkDate_from,-- work start date
         @pWorkDate_to,
         @pWorkState_from,-- work state
-        @pWorkState_to,
-		0
+        @pWorkState_to
 
 
       INSERT INTO #tEarningsAllGross
@@ -1969,7 +1966,7 @@ AS
              coffice,
              ccontno,
              cconttype,
-             format(dcheck, 'M/d/yy') AS dcheck,
+             FORMAT(dcheck, 'M/d/yy') AS dcheck,
              cpono,
              cempno,
              cssn,
@@ -2047,3 +2044,6 @@ AS
   ----------------------------------------------------------------------------------------------------
   
   END
+GO
+
+
