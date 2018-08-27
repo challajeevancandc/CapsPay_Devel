@@ -1,3 +1,9 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
                                                                    @P_Is_Separate_Expense_Check BIT,
                                                                    @P_Void_Status               INT,
@@ -41,6 +47,13 @@ AS
 
       IF OBJECT_ID('tempdb..#tresultserf') IS NOT NULL
         DROP TABLE #tresultserf;
+
+	IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
+	DROP TABLE #tmp_client_cap
+
+	SELECT Client_Id,Am_Customer_Num,25 AS Accrual_Min_Hours,80 AS Max_Accrual_Per_Year,80 AS Available_Balance_Cap,1 AS Rule_Id,'CA' AS Work_State, '' AS City
+	INTO #tmp_client_cap
+	FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
 
       ----------------------------------------------------------------------------------------------------
       SELECT *
@@ -613,11 +626,11 @@ AS
       SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
                  Stapd.work_state,
                  Stapd.city,
-                 SUM((IIF(((Stapd.prev_year_sick_time_available
-                            + Stapd.total_sick_time_availble) > ISNULL(sick.available_balance_cap, 0.00)
-                           AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-                                                                                                                           + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
-                 stapd.rule_id
+                 SUM(IIF(((Stapd.prev_year_sick_time_available
+                           + Stapd.total_sick_time_availble) > ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap)
+                          AND ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap) != 0), ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                                                          + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
+                 Stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
                              Ig.client_id,
@@ -654,6 +667,7 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND sick.is_deleted = 0
+	  LEFT JOIN #tmp_client_cap warn ON warn.Client_Id = stapd.Client_Id AND warn.Rule_Id = stapd.rule_id
       GROUP      BY
         stapd.work_state,
         stapd.city,
@@ -848,4 +862,7 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO 
+
+GO
+
+

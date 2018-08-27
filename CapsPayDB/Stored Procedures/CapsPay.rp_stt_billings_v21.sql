@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER OFF
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER OFF
+GO
+
 
 CREATE PROCEDURE [CapsPay].[rp_stt_billings_v21] @P_eor                    VARCHAR(50),
                                            @P_invoice_group_from     VARCHAR(50),
@@ -75,15 +77,15 @@ AS
 			[Tk_Work_State] [varchar](2) NULL,
 			[Tk1_Val_Fringe] [varchar](20) NULL,
 			[Tk1_Val] [varchar](20) SPARSE  NULL,
-			[Tk2_Val] [varchar](20) SPARSE  NULL,
-			[Tk3_Val] [varchar](20) SPARSE  NULL,
-			[Tk4_Val] [varchar](20) SPARSE  NULL,
-			[Tk5_Val] [varchar](20) SPARSE  NULL,
-			[Tk6_Val] [varchar](20) SPARSE  NULL,
-			[Tk7_Val] [varchar](20) SPARSE  NULL,
-			[Tk8_Val] [varchar](20) SPARSE  NULL,
-			[Tk9_Val] [varchar](20) SPARSE  NULL,
-			[Tk10_Val] [varchar](20) SPARSE  NULL,
+			[Tk2_Val] [varchar](15) SPARSE  NULL,
+			[Tk3_Val] [varchar](15) SPARSE  NULL,
+			[Tk4_Val] [varchar](15) SPARSE  NULL,
+			[Tk5_Val] [varchar](15) SPARSE  NULL,
+			[Tk6_Val] [varchar](15) SPARSE  NULL,
+			[Tk7_Val] [varchar](15) SPARSE  NULL,
+			[Tk8_Val] [varchar](15) SPARSE  NULL,
+			[Tk9_Val] [varchar](15) SPARSE  NULL,
+			[Tk10_Val] [varchar](15) SPARSE  NULL,
 			[Wc_Code_Id] [int] NULL,
 			[Wc_State_Id] [int] NULL,
 			[Work_Date] [date] NULL,
@@ -738,7 +740,7 @@ null            ,
 
 
 
-	select * from #t_billings;
+	SELECT * FROM #t_billings;
 
 /*
 
@@ -818,4 +820,11 @@ null            ,
 
 END
 
+
+
+
+
+
 GO
+
+

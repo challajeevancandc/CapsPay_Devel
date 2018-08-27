@@ -1,5 +1,11 @@
-CREATE PROCEDURE [CapsPay].[rp_wagedailybrk]@P_Client_Id              VARCHAR(Max),
-                                            @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_wagedailybrk]@P_Client_Id              VARCHAR(MAX),
+                                            @P_Client_Prod_Job_Num_Id VARCHAR(MAX),
                                             @P_Batch_Id_From          BIGINT,
                                             @P_Batch_Id_To            BIGINT,
                                             @P_Check_Date_From        DATE,
@@ -128,7 +134,7 @@ AS
                AND @P_Batch_Id_To != @P_Batch_Id_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Batch_Id_To, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Check_Date_From IS NOT NULL
@@ -139,7 +145,7 @@ AS
                AND @P_Check_Date_To != @P_Check_Date_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
@@ -150,18 +156,18 @@ AS
                AND @P_Work_Date_To != @P_Work_Date_From
               SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
         END
 
       IF @P_Radio_Button IS NOT NULL
         SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Display Work Start Date: ', @P_Radio_Button)
       ELSE
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
 
       IF @P_Sort_By IS NOT NULL
         SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Sort By: ', @P_Sort_By)
       ELSE
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+        SET @Swgv_Paramstr = CONCAT(@Swgv_Paramstr, ';    ')
 
       -- Drop temp tables
       IF OBJECT_ID('tempdb..#tmp_final') IS NOT NULL
@@ -218,7 +224,7 @@ AS
                          sched_occ.description AS occ_description
               FROM       Capspay.Tc_Timecard_Gross tcg
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           AND tch.is_deleted = 0 AND tcg.Is_Deleted=0
+                                                           AND tch.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -257,7 +263,7 @@ AS
                          sched_occ.description AS occ_description
               FROM       Capspay.Tc_Expense tce
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
-                                                           AND tch.is_deleted = 0 AND tce.Is_Deleted=0
+                                                           AND tch.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -296,7 +302,7 @@ AS
                          sched_occ.description AS occ_description
               FROM       Capspay.Tc_Other_Pay tco
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
-                                                           AND tch.is_deleted = 0 AND tco.Is_Deleted=0
+                                                           AND tch.is_deleted = 0
               INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
               INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -492,7 +498,7 @@ AS
                                 gross_lines.occ_description,
                                 gross_lines.pay_amount
                          FROM   #tmp_gross_lines gross_lines
-                         WHERE  gross_lines.is_regular_pay = 1 AND gross_lines.description = 'DOUBLE-TIME'
+                         WHERE  gross_lines.is_regular_pay = 1
                          UNION
                          -- meal penalty
                          SELECT gross_lines.idclient,
@@ -599,8 +605,8 @@ AS
       SELECT DISTINCT
              client_name,
              proj_name,
-             format(dworkstart, 'M/d/yy') AS dworkstart,
-             format(dworkend, 'M/d/yy') AS dworkend,
+             FORMAT(dworkstart, 'M/d/yy') AS dworkstart,
+             FORMAT(dworkend, 'M/d/yy') AS dworkend,
              cempname,
              cfname,
              clname,
@@ -652,4 +658,7 @@ AS
         DROP TABLE #tmp_gross_lines
   END
 
-Go 
+
+GO
+
+

@@ -1,3 +1,10 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
 CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
                                                          @P_Pass               INT,--1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
                                                          @P_Accrual            INT
@@ -6,7 +13,7 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Timecard_Header_Id IS NULL
               OR @P_Pass = 0
             RETURN;
@@ -81,7 +88,7 @@ AS
                         tcg.g_calc_pay_rate AS calc_rate,
                         tcg.g_mult AS multiplier,
                         tcg.g_hours AS pay_units,
-                        CASE WHEN TCG.Pay_Type_Code='Idle' THEN tch.Pay_Rate ELSE tcg.g_gross END AS pay_amount,
+                        tcg.g_gross AS pay_amount,
                         tcg.actual_work_hours,
                         tcg.g_pension_hours AS pension_hours,
                         tcg.hourly_scale_rate,
@@ -739,7 +746,7 @@ AS
                                   INNER JOIN Capspay.Fr_Fringe_Line_Detail frd ON fl.fr_fringe_line_id = frd.fr_fringe_line_id
                                                                                   AND frd.is_deleted = 0
                                                                                   AND ( frd.[expiry_date] IS NULL
-                                                                                         OR frd.[expiry_date] <= Getdate() )
+                                                                                         OR frd.[expiry_date] <= GETDATE() )
                            WHERE  fl.pay_type_code = itcg.pay_type_code
                                   AND tcg.timecard_gross_id = itcg.timecard_gross_id
                            ORDER  BY frd.[expiry_date] DESC), 0) AS payTypeFringeAmount,
@@ -753,7 +760,7 @@ AS
                  Tcg.pensionhours AS pensionHours,
                  Tcg.guaranteehours AS guaranteeHours,
                  Tcg.actualworkhours AS actualWorkHours,
-                 IIF((Tcg.Work_status = 'IDLE PEN ONLY' AND Tcg.Is_holiday = 1 AND Fl.Is_bill_to_client = 1), 0.00 ,Tcg.Fringeableamount) AS Fringeableamount,  
+                 Tcg.fringeableamount AS fringeableAmount,
                  Tcg.nonfringeableamount AS nonFringeableAmount,
                  COALESCE(Fl.is_include_np, 0) AS includeNp,
                  CASE
@@ -834,7 +841,7 @@ AS
                  Tcg.tk8value,
                  Tcg.tk9value,
                  Tcg.tk10value,
-                 Row_number()
+                 ROW_NUMBER()
                    OVER(
                      ORDER BY Tcg.client_id, Tcg.employee_id, Tcg.ssn, Tcg.batch_id, Tcg.start_of_week, Tcg.timecard_header_id, Tcg.work_start_date, Tcg.work_end_date, COALESCE(Tcg.timecard_day_id, 999999999), Fr.fr_fringe_rule_id, Ft.calc_order, Fl.fr_fringe_line_id, Fl.pay_type_code, Tcg.schedule_occupation_id, Tcg.pay_type_code, Tcg.multiplier) AS rowNum
           INTO   #tmp_fringe_results
@@ -870,7 +877,6 @@ AS
                     OR ( ( Tcg.is_holiday = 0 )
                          AND ( Tcg.is_vacation = 0 )
                          AND ( Fl.is_incl_gross = 1 ) ) )
-
                  AND Frd.amount != 0
                  AND Frd.fr_fringe_line_detail_id = (SELECT TOP(1) Uc.fr_fringe_line_detail_id
                                                      FROM   Capspay.Fr_Fringe_Line_Detail uc
@@ -891,8 +897,8 @@ AS
                           Frm.tk8_val,
                           Frm.tk9_val,
                           Frm.tk10_val,
-                          Replace(Frm.tk1_from, '-', '') AS Tk1_from,
-                          Replace(Frm.tk1_to, '-', '') AS Tk1_to,
+                          REPLACE(Frm.tk1_from, '-', '') AS Tk1_from,
+                          REPLACE(Frm.tk1_to, '-', '') AS Tk1_to,
                           Frl.pay_type_code
           INTO   #tmp_client_fringe_mapping
           FROM   Capspay.Fr_Fringe_Line Frl
@@ -908,13 +914,17 @@ AS
           FROM   #tmp_fringe_results t
                  INNER JOIN #tmp_client_fringe_mapping frm ON Frm.pay_type_code = T.fringepaytypecode
                                                               AND t.fringecode = frm.fringe_code
-          WHERE  Replace(T.tk1value, '-', '') BETWEEN Frm.tk1_from AND Frm.tk1_to
-		
+          WHERE  REPLACE(T.tk1value, '-', '') BETWEEN Frm.tk1_from AND Frm.tk1_to
+
           SELECT *
           FROM   #tmp_fringe_results
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END 
+
+GO
+
+

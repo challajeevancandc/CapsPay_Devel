@@ -1,10 +1,9 @@
 SET ANSI_NULLS ON
-
 GO
 
 SET QUOTED_IDENTIFIER ON
-
 GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_all_deduction_list] @P_Invoice_Group_Id BIGINT,
                                                                  @P_Pay_Date         VARCHAR(30)
@@ -458,8 +457,8 @@ AS
                                   WHEN emp.pay_frequency = 'A' THEN work_period_a
                                   ELSE work_period_w
                                 END AS workPeriod,
-                                Month(tch.start_of_week) AS workMonth,
-                                Datepart(QUARTER, tch.start_of_week) AS workQuarter,
+                                MONTH(tch.start_of_week) AS workMonth,
+                                DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
                                 CASE
                                   WHEN emp.pay_frequency = 'D' THEN work_period_d
                                   WHEN emp.pay_frequency = 'W' THEN work_period_w
@@ -471,8 +470,8 @@ AS
                                   WHEN emp.pay_frequency = 'A' THEN work_period_a
                                   ELSE work_period_w
                                 END AS payPeriod,
-                                Month(pb.pay_date) AS payMonth,
-                                Datepart(QUARTER, pb.pay_date) AS payQuarter,
+                                MONTH(pb.pay_date) AS payMonth,
+                                DATEPART(QUARTER, pb.pay_date) AS payQuarter,
                                 COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                                 COALESCE(ded_type.[description], '') AS description,
                                 COALESCE(emp_ded.calc_by, '') AS calculateBy,
@@ -535,11 +534,11 @@ AS
                                 COALESCE(emp_ded.is_active, 0) AS isActive,
                                 COALESCE(emp_ded.inactive_reason, '') AS inActiveReason,
                                 CASE
-                                  WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999)
+                                  WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999)
                                        AND emp_ded.cap_ytd_catchup_amt IS NOT NULL
                                        AND emp_ded.cap_ytd_catchup_amt > 0
                                        AND emp_ded.cap_ytd_catchup_amt <= COALESCE(ded_Limit.top_up_limit, 999999) THEN emp_ded.cap_ytd_catchup_amt
-                                  WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
+                                  WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
                                   ELSE 0
                                 END AS topUpLimit,
                                 COALESCE(emp_ded.net_check_min, 0) AS netCheckMin,
@@ -598,8 +597,8 @@ AS
                                                                                AND ( ( COALESCE(emp_ded.client_id, 0) = 0
                                                                                         OR ( emp_ded.client_id = cl.client_id
                                                                                              AND emp_ded.is_restrict_to_client_parent = 0 ) )
-                                                                                      OR ( Isnull(emp_ded.client_id, 0) = 0
-                                                                                            OR ( emp_ded.client_id = Isnull(cl.client_parent_id, cl.client_id)
+                                                                                      OR ( ISNULL(emp_ded.client_id, 0) = 0
+                                                                                            OR ( emp_ded.client_id = ISNULL(cl.client_parent_id, cl.client_id)
                                                                                                  AND emp_ded.is_restrict_to_client_parent = 1 ) ) )
                                                                                AND emp_ded.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = emp_ded.union_local_id
@@ -619,7 +618,7 @@ AS
                        INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                           AND ded_class.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_Limit.symmetry_tax_id
-                                                                               AND ded_Limit.[year] = Year(@P_Pay_Date)
+                                                                               AND ded_Limit.[year] = YEAR(@P_Pay_Date)
                                                                                AND ded_Limit.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction one_ded ON emp_ded.eor_employee_deduction_id = one_Ded.eor_employee_deduction_id
                                                                                 AND tch.timecard_header_id = one_Ded.timecard_header_id
@@ -627,7 +626,7 @@ AS
                                                                                 AND one_Ded.is_deleted = 0
                 WHERE  tch.is_deleted = 0
                        AND emp_ded.is_active = 1
-                       AND Isnull(tcha.is_negative_adjustment, 0) = 0
+                       AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                        AND one_Ded.eor_employee_deduction_id IS NULL
                        AND ( ( COALESCE(emp_ded.pay_cycle, emp.pay_frequency) = 'AP' )
                               OR tch.timecard_header_id IS NOT NULL )
@@ -670,8 +669,8 @@ AS
                                   WHEN emp.pay_frequency = 'A' THEN work_period_a
                                   ELSE work_period_w
                                 END AS workPeriod,
-                                Month(tch.start_of_week) AS workMonth,
-                                Datepart(QUARTER, tch.start_of_week) AS workQuarter,
+                                MONTH(tch.start_of_week) AS workMonth,
+                                DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
                                 CASE
                                   WHEN emp.pay_frequency = 'D' THEN work_period_d
                                   WHEN emp.pay_frequency = 'W' THEN work_period_w
@@ -683,8 +682,8 @@ AS
                                   WHEN emp.pay_frequency = 'A' THEN work_period_a
                                   ELSE work_period_w
                                 END AS payPeriod,
-                                Month(pb.pay_date) AS payMonth,
-                                Datepart(QUARTER, pb.pay_date) AS payQuarter,
+                                MONTH(pb.pay_date) AS payMonth,
+                                DATEPART(QUARTER, pb.pay_date) AS payQuarter,
                                 COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                                 COALESCE(ded_type.[description], '') AS description,
                                 COALESCE(un_ded.calc_by, '') AS calculateBy,
@@ -735,11 +734,11 @@ AS
                                 COALESCE(un_ded.is_active, 0) AS isActive,
                                 COALESCE(un_ded.inactive_reason, '') AS inActiveReason,
                                 CASE
-                                  WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_limit.min_age_for_top_up, 999)
+                                  WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_limit.min_age_for_top_up, 999)
                                        AND un_ded.cap_ytd_catchup_amt IS NOT NULL
                                        AND un_ded.cap_ytd_catchup_amt > 0
                                        AND un_ded.cap_ytd_catchup_amt <= COALESCE(ded_limit.top_up_limit, 999999) THEN un_ded.cap_ytd_catchup_amt
-                                  WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_limit.min_age_for_top_up, 999) THEN COALESCE(ded_limit.top_up_limit, 0)
+                                  WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_limit.min_age_for_top_up, 999) THEN COALESCE(ded_limit.top_up_limit, 0)
                                   ELSE 0
                                 END AS topUpLimit,
                                 COALESCE(un_ded.net_check_min, 0) AS netCheckMin,
@@ -785,7 +784,7 @@ AS
                        --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                        --                                               AND tcd.is_deleted = 0
                        INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id                                                         
-                       INNER JOIN Capspay.Em_Project_Employee proj_emp ON Isnull(tcg.project_employee_id, tch.project_employee_id) = proj_emp.project_employee_id
+                       INNER JOIN Capspay.Em_Project_Employee proj_emp ON ISNULL(tcg.project_employee_id, tch.project_employee_id) = proj_emp.project_employee_id
                                                                           AND proj_emp.is_deleted = 0
                        INNER JOIN Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                                  AND cl.eor_id = emp.eor_id
@@ -809,7 +808,7 @@ AS
                                                      AND un_ded.deduction_type_id = #tmp_Union_Deds.deduction_type_id
                                                      AND un_ded.effective_date = #tmp_Union_Deds.effective_date
                        INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_ded.union_contract_id = un_cont.union_contract_id
-                                                                       AND Isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                                       AND ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                        AND un_cont.is_deleted = 0
                        INNER JOIN Capspay.Ax_Union_Local unionLoc ON un_cont.union_local_id = unionLoc.union_local_id
                                                                      AND unionLoc.is_deleted = 0
@@ -818,7 +817,7 @@ AS
                        INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                           AND ded_class.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
-                                                                               AND ded_limit.[year] = Year(@P_Pay_Date)
+                                                                               AND ded_limit.[year] = YEAR(@P_Pay_Date)
                                                                                AND ded_limit.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction one_Ded ON un_ded.union_contract_deduction_id = one_Ded.union_contract_deduction_id
                                                                                 AND tch.timecard_header_id = one_Ded.timecard_header_id
@@ -826,7 +825,7 @@ AS
                                                                                 AND one_Ded.is_deleted = 0
                 WHERE  tch.is_deleted = 0
                        AND un_ded.is_active = 1
-                       AND Isnull(tcha.is_negative_adjustment, 0) = 0
+                       AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                        AND one_Ded.union_contract_deduction_id IS NULL
                 -- 
                 -- 
@@ -867,8 +866,8 @@ AS
                                   WHEN emp.pay_frequency = 'A' THEN work_period_a
                                   ELSE work_period_w
                                 END AS workPeriod,
-                                Month(tch.start_of_week) AS workMonth,
-                                Datepart(QUARTER, tch.start_of_week) AS workQuarter,
+                                MONTH(tch.start_of_week) AS workMonth,
+                                DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
                                 CASE
                                   WHEN emp.pay_frequency = 'D' THEN work_period_d
                                   WHEN emp.pay_frequency = 'W' THEN work_period_w
@@ -880,8 +879,8 @@ AS
                                   WHEN emp.pay_frequency = 'A' THEN work_period_a
                                   ELSE work_period_w
                                 END AS payPeriod,
-                                Month(pb.pay_date) AS payMonth,
-                                Datepart(QUARTER, pb.pay_date) AS payQuarter,
+                                MONTH(pb.pay_date) AS payMonth,
+                                DATEPART(QUARTER, pb.pay_date) AS payQuarter,
                                 COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                                 COALESCE(ded_type.[description], '') AS description,
                                 COALESCE(pb_ded.calc_by, '') AS calculateBy,
@@ -905,7 +904,7 @@ AS
                                 1 AS isActive,
                                 '' AS inActiveReason,
                                 CASE
-                                  WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
+                                  WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
                                   ELSE 0
                                 END AS topUpLimit,
                                 0 AS netCheckMin,
@@ -945,8 +944,8 @@ AS
                        --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                        --                                               AND tcd.is_deleted = 0
                        INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id                                                         
-                       INNER JOIN Capspay.Hg_Union_Contract un_cont ON Isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                                       AND Isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+                       INNER JOIN Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                                       AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                        AND un_cont.is_deleted = 0
                        INNER JOIN Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                                  AND cl.eor_id = emp.eor_id
@@ -962,14 +961,14 @@ AS
                        INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                           AND ded_class.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_Limit.symmetry_tax_id
-                                                                               AND ded_Limit.year = Year(@P_Pay_Date)
+                                                                               AND ded_Limit.year = YEAR(@P_Pay_Date)
                                                                                AND ded_Limit.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction one_ded ON pb_ded.batch_deduction_id = one_ded.batch_deduction_id
                                                                                 AND tch.timecard_header_id = one_Ded.timecard_header_id
                                                                                 AND one_Ded.update_count != 0
                                                                                 AND one_Ded.is_deleted = 0
                 WHERE  tch.is_deleted = 0
-                       AND Isnull(tcha.is_negative_adjustment, 0) = 0
+                       AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                        AND one_Ded.batch_deduction_id IS NULL
                 -- 
                 -- 
@@ -1013,8 +1012,8 @@ AS
                                   WHEN emp.pay_frequency = 'A' THEN work_period_a
                                   ELSE work_period_w
                                 END AS workPeriod,
-                                Month(tch.start_of_week) AS workMonth,
-                                Datepart(QUARTER, tch.start_of_week) AS workQuarter,
+                                MONTH(tch.start_of_week) AS workMonth,
+                                DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
                                 CASE
                                   WHEN emp.pay_frequency = 'D' THEN work_period_d
                                   WHEN emp.pay_frequency = 'W' THEN work_period_w
@@ -1026,8 +1025,8 @@ AS
                                   WHEN emp.pay_frequency = 'A' THEN work_period_a
                                   ELSE work_period_w
                                 END AS payPeriod,
-                                Month(pb.pay_date) AS payMonth,
-                                Datepart(QUARTER, pb.pay_date) AS payQuarter,
+                                MONTH(pb.pay_date) AS payMonth,
+                                DATEPART(QUARTER, pb.pay_date) AS payQuarter,
                                 COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                                 COALESCE(ded_type.[description], '') AS description,
                                 COALESCE(one_Ded.calc_by, '') AS calculateBy,
@@ -1193,25 +1192,25 @@ AS
                                 CASE
                                   WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                                     CASE
-                                      WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999)
+                                      WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999)
                                            AND eor_ded.cap_ytd_catchup_amt IS NOT NULL
                                            AND eor_ded.cap_ytd_catchup_amt > 0
                                            AND eor_ded.cap_ytd_catchup_amt <= COALESCE(ded_Limit.top_up_limit, 999999) THEN eor_ded.cap_ytd_catchup_amt
-                                      WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
+                                      WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
                                       ELSE 0
                                     END
                                   WHEN un_ded.union_contract_deduction_id IS NOT NULL THEN
                                     CASE
-                                      WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999)
+                                      WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999)
                                            AND un_ded.cap_ytd_catchup_amt IS NOT NULL
                                            AND un_ded.cap_ytd_catchup_amt > 0
                                            AND un_ded.cap_ytd_catchup_amt <= COALESCE(ded_Limit.top_up_limit, 999999) THEN un_ded.cap_ytd_catchup_amt
-                                      WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
+                                      WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
                                       ELSE 0
                                     END
                                   ELSE
                                     CASE
-                                      WHEN Datediff(YEAR, COALESCE(emp_m.birth_date, Getdate()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
+                                      WHEN DATEDIFF(YEAR, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN COALESCE(ded_Limit.top_up_limit, 0)
                                       ELSE 0
                                     END
                                 END AS topUpLimit,
@@ -1256,8 +1255,8 @@ AS
                        --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                        --                                               AND tcd.is_deleted = 0
                        INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id                                                         
-                       INNER JOIN Capspay.Hg_Union_Contract un_cont ON Isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                                       AND Isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+                       INNER JOIN Capspay.Hg_Union_Contract un_cont ON ISNULL(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                                       AND ISNULL(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                        AND un_cont.is_deleted = 0
                        INNER JOIN Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                                  AND cl.eor_id = emp.eor_id
@@ -1268,13 +1267,13 @@ AS
                                                                        AND emp_type.is_deleted = 0
                        INNER JOIN Capspay.Tc_Timecard_Deduction one_Ded ON tch.timecard_header_id = one_Ded.timecard_header_id
                                                                            -- AND one_Ded.is_not_taken = 0
-                                                                            AND (one_Ded.is_deleted = 0)-- OR tcha.Timecard_Header_Adjustment_Id IS NOT NULL)
+                                                                           AND one_Ded.is_deleted = 0
                        INNER JOIN Capspay.Pr_Deduction_Type ded_type ON one_Ded.deduction_type_id = ded_type.deduction_type_id
                                                                         AND ded_type.is_deleted = 0
                        INNER JOIN Capspay.Pr_Deduction_Class ded_class ON ded_type.deduction_class_id = ded_class.deduction_class_id
                                                                           AND ded_class.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_Limit ON ded_class.symmetry_tax_id = ded_Limit.symmetry_tax_id
-                                                                               AND ded_Limit.[year] = Year(@P_Pay_Date)
+                                                                               AND ded_Limit.[year] = YEAR(@P_Pay_Date)
                                                                                AND ded_Limit.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON one_Ded.eor_employee_deduction_id = eor_ded.eor_employee_deduction_id
                                                                                     AND eor_ded.is_deleted = 0
@@ -1283,7 +1282,7 @@ AS
                        LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON pb_ded.batch_deduction_id = one_Ded.batch_deduction_id
                                                                             AND pb_ded.is_deleted = 0
                 WHERE  tch.is_deleted = 0
-                       AND Isnull(tcha.is_negative_adjustment, 0) = 0
+                       AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                        AND ( ( one_Ded.is_one_time_deduction = 1
                                AND eor_ded.eor_employee_deduction_id IS NULL
                                AND un_ded.union_contract_deduction_id IS NULL
@@ -1314,3 +1313,7 @@ AS
           THROW;
       END CATCH
   END 
+
+GO
+
+

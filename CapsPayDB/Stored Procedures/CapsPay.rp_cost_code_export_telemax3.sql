@@ -1,10 +1,9 @@
-SET Quoted_identifier OFF
+SET ANSI_NULLS ON
+GO
 
-Go
+SET QUOTED_IDENTIFIER OFF
+GO
 
-SET Ansi_nulls ON
-
-Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_telemax3] @P_Invoice_Number_From VARCHAR(50),
                                                          @P_Invoice_Number_To   VARCHAR(50),
@@ -852,15 +851,15 @@ INSERT #texport
 (record_order,
 data_record)
 SELECT 4,
-concat(@Str_Field_Delimiter_Fbeginend, '30930', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, '0',
-@Field_Delimiter, CONVERT(VARCHAR, isnull((isnull(transaction_amount, 0)), 0)), @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, CASE
+CONCAT(@Str_Field_Delimiter_Fbeginend, '30930', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, '0',
+@Field_Delimiter, CONVERT(VARCHAR, ISNULL((ISNULL(transaction_amount, 0)), 0)), @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, CASE
 WHEN check_date IS NULL THEN
 SPACE(8)
 ELSE
-format(check_date, 'MM/dd/yy')
+FORMAT(check_date, 'MM/dd/yy')
 END, @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '',
 @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '',
-@Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(RIGHT(RTRIM(LTRIM(isnull((invoice_number), ''))), 6), 10, ' ')),
+@Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(RIGHT(RTRIM(LTRIM(ISNULL((invoice_number), ''))), 6), 10, ' ')),
 @Str_Field_Delimiter_Fbeginend,
 @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, '0', @Field_Delimiter, '0', @Field_Delimiter, '0', @Field_Delimiter, ' ',
 @Field_Delimiter,
@@ -876,7 +875,7 @@ END, @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeg
 WHEN check_date IS NULL THEN
 SPACE(8)
 ELSE
-format(check_date, 'MM/dd/yy')
+FORMAT(check_date, 'MM/dd/yy')
 END, @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, '',
 @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, '')
 FROM   (SELECT MAX(check_week_ending_date) check_week_ending_date,
@@ -926,7 +925,3 @@ DROP TABLE #tmpkeys3
 IF OBJECT_ID('tempdb..#tDirectDeposit') IS NOT NULL
 DROP TABLE #tdirectdeposit
 END
-
-GRANT EXECUTE ON [CapsPay].[rp_cost_code_export_telemax3] TO [db_executor]
-
-Go 

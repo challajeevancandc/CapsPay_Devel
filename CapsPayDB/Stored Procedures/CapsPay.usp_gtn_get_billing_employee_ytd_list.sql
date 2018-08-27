@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_ytd_list] @P_Eor_Id           TINYINT,
                                                                    @P_Invoice_Group_Id BIGINT,
@@ -16,7 +18,7 @@ AS
       DECLARE @V_Client_Billing_Pool_Id SMALLINT;
 	  DECLARE @V_Pay_DATE DATE
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Eor_Id IS NULL
               OR @P_Invoice_Group_Id IS NULL --      AND @P_Batch_Id IS NULL )
               OR @P_Eor_Employee_Id IS NULL
@@ -87,7 +89,7 @@ AS
                                                    AND cl2.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Tax_Type tax_type ON tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_deleted = 0
-          WHERE           tax.is_deleted = 0
+          WHERE           tax.is_deleted = 0 AND tax.tax_type_id IS NOT NULL
                           --AND tax.line_type = 'T'
                           AND ((@V_Client_Billing_Pool_Id IS NULL
                                 AND cl.client_id = @V_Client_Id)
@@ -113,12 +115,19 @@ AS
             tax_type.[description],
             country,
             [state];
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch;
+      END CATCH;
   END;
 
 
+
+
+
+
+
 GO
+
+

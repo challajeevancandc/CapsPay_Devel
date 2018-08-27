@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_psyop] @P_Invoice_Number_From VARCHAR(50),
                                                        @P_Invoice_Number_To   VARCHAR(50),
@@ -275,7 +277,7 @@ AS
                  po_number,
                  tk1_val_fringe,
                  MAX(work_date),
-                 concat(employee_last_name, ', ', employee_first_name),
+                 CONCAT(employee_last_name, ', ', employee_first_name),
                  SUM(transaction_amount) AS transaction_amount
       FROM       #tworking
       INNER JOIN Eo_Eor_Employee ON Eo_Eor_Employee.Eor_Employee_Id = #tworking.ideor_employee
@@ -289,13 +291,13 @@ AS
         CONVERT(DATE, finalized_date),
         po_number,
         tk1_val_fringe,
-        concat(employee_last_name, ', ', employee_first_name)
+        CONCAT(employee_last_name, ', ', employee_first_name)
 
       INSERT #texport
              (record_order,
               data_record)
       SELECT 1 AS record_order,
-             concat(eor, @Swgv_Field_Delimiter, invoice_number, @Swgv_Field_Delimiter, invoice_date, @Swgv_Field_Delimiter, po_number, @Swgv_Field_Delimiter, tk1, @Swgv_Field_Delimiter, work_date,
+             CONCAT(eor, @Swgv_Field_Delimiter, invoice_number, @Swgv_Field_Delimiter, invoice_date, @Swgv_Field_Delimiter, po_number, @Swgv_Field_Delimiter, tk1, @Swgv_Field_Delimiter, work_date,
              @Swgv_Field_Delimiter, employee_name, @Swgv_Field_Delimiter, transaction_amount)
       FROM   #tresult
       ORDER  BY
@@ -306,7 +308,7 @@ AS
              (record_order,
               data_record)
       SELECT 2 AS record_order,
-             concat('INVOICE TOTAL: ', SUM(transaction_amount))
+             CONCAT('INVOICE TOTAL: ', SUM(transaction_amount))
       FROM   #tresult
 
       SELECT data_record
@@ -324,6 +326,11 @@ AS
         DROP TABLE #tworking
   END
 
+
+
+
+
+
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_psyop] TO [db_executor]
-GO
+
+

@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE  PROCEDURE [CapsPay].[rp_workmans_comp_common] @P_Work_State        VARCHAR(50),
                                                 @P_Res_State         VARCHAR(50),
@@ -117,7 +119,7 @@ AS
                AND @P_Client_To != @P_Client_From
               SET @V_Param_Str  = concat(@V_Param_Str , ' to ', @P_Client_To, ';    ')
             ELSE
-              SET @V_Param_Str  = concat(@V_Param_Str , ';    ')
+              SET @V_Param_Str  = CONCAT(@V_Param_Str , ';    ')
         END
 
       IF @P_Project_From IS NOT NULL
@@ -128,7 +130,7 @@ AS
                AND @P_Project_To != @P_Project_From
               SET @V_Param_Str  = concat(@V_Param_Str , ' to ', @P_Project_To, ';    ')
             ELSE
-              SET @V_Param_Str  = concat(@V_Param_Str , ';    ')
+              SET @V_Param_Str  = CONCAT(@V_Param_Str , ';    ')
         END
 
       IF @P_WCCode_From IS NOT NULL
@@ -139,7 +141,7 @@ AS
                AND @P_WCCode_To != @P_WCCode_From
               SET @V_Param_Str  = concat(@V_Param_Str , @P_WCCode_To, ';   ')
             ELSE
-              SET @V_Param_Str  = concat(@V_Param_Str , ';    ')
+              SET @V_Param_Str  = CONCAT(@V_Param_Str , ';    ')
         END
 
       IF @P_Invoice_Date_From IS NOT NULL
@@ -150,7 +152,7 @@ AS
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
               SET @V_Param_Str  = concat(@V_Param_Str , ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyy'), ';    ')
             ELSE
-              SET @V_Param_Str  = concat(@V_Param_Str , ';    ')
+              SET @V_Param_Str  = CONCAT(@V_Param_Str , ';    ')
         END
 
       SET @V_User_Name  = (SELECT concat(isnull(usr.first_Name, ''), ' ', isnull(usr.last_name, ''))
@@ -481,7 +483,6 @@ AS
         wcGroup.wc_group,
         wcCode.wc_code
 
-
       SELECT t1.*,
              cwg.wc_group AS wc_group,
              cwg.description AS wc_grp_descript,
@@ -534,7 +535,7 @@ AS
              AND cwc.Is_Deleted = 0
              AND eo.Is_Deleted = 0
              AND ps.Is_Deleted = 0
-	
+
       --	
       --	keys
       --	
@@ -628,7 +629,6 @@ AS
         wcGroup.Wc_Group,
         wcCode.Wc_Code
 
-		
       SELECT t1.*,
              isnull(wcGroup.wc_group, 'N/A') AS wc_group,
              wcGroup.description AS wc_grp_descript,
@@ -677,43 +677,43 @@ AS
       --
       --	pull results together
       --
-      INSERT INTO #tmpRes
-                 (ideor_employee,
-                  idPay_card,
-                  wc_group,
-                  wc_grp_descript,
-                   isExcludeOtPremium,
-                   exp_acct,
-                   liab_acct,
-                   wc_code,
-                   wc_code_descript,
-                   wcRate,
-                   state,
-                   emp_no,
-                   emp_name,
-                   total_hours,
-                   total_wages,
-                   excluded_ot,
-                   CompableHours,
-                   CompableAmount,
-                   wc_billed_on,
-                   wc_amount,
-                   fedid,
-                   empyco,
-                   nunits,
-                   col1_label,
-                   col2_label,
-                   col3_label,
-                   col4_label,
-                   col5_label,
-                   reg_pay,
-                   ot15_pay,
-                   ot20_pay,
-                   ot30_pay,
-                   other_pay,
-                   eor_corp_name,
-                   parameters,
-                   user_name)
+      --INSERT INTO #tmpRes
+      --            (ideor_employee,
+      --             idTimecardHeader,
+      --             wc_group,
+      --             wc_grp_descript,
+      --             isExcludeOtPremium,
+      --             exp_acct,
+      --             liab_acct,
+      --             wc_code,
+      --             wc_code_descript,
+      --             wcRate,
+      --             state,
+      --             emp_no,
+      --             emp_name,
+      --             total_hours,
+      --             total_wages,
+      --             excluded_ot,
+      --             CompableHours,
+      --             CompableAmount,
+      --             wc_billed_on,
+      --             wc_amount,
+      --             fedid,
+      --             empyco,
+      --             nunits,
+      --             col1_label,
+      --             col2_label,
+      --             col3_label,
+      --             col4_label,
+      --             col5_label,
+      --             reg_pay,
+      --             ot15_pay,
+      --             ot20_pay,
+      --             ot30_pay,
+      --             other_pay,
+      --             eor_corp_name,
+      --             parameters,
+      --             user_name)
       SELECT DISTINCT
              t1.Eor_Employee_Id AS ideor_employee,
              t1.idTimecard_header,
@@ -729,21 +729,21 @@ AS
              COALESCE(t2.state, t1.state) AS state,
              COALESCE(t2.ssn, t1.ssn) AS emp_no,
              COALESCE(t2.emp_name, t1.emp_name) AS emp_name,
-             isnull(t1.TotalHours, 0) AS total_hours,
-             isnull(t1.TotalAmount, 0) AS total_wages,
+             ISNULL(t1.TotalHours, 0) AS total_hours,
+             ISNULL(t1.TotalAmount, 0) AS total_wages,
              CASE
                WHEN COALESCE(t2.isExcludeOtPremium, t1.isExcludeOtPremium) = 1 THEN
-                 isnull(t1.excluded_ot, 0)
+                 ISNULL(t1.excluded_ot, 0)
                ELSE
                  0
              END AS excluded_ot,
-             isnull(t1.CompableHours, 0) AS CompableHours,
+             ISNULL(t1.CompableHours, 0) AS CompableHours,
              COALESCE(t2.wc_billed_on, t1.CompableAmount) AS CompableAmount,
              COALESCE(t2.wc_billed_on, t1.CompableAmount) AS wc_billed_on,
-             isnull(t2.wc_amount, 0) AS wc_amount,
+             ISNULL(t2.wc_amount, 0) AS wc_amount,
              COALESCE(t2.fedid, t1.fedid) AS fedid,
              COALESCE(t2.empyco, t1.empyco) AS empyco,
-             isnull(t1.CompableHours, 0) AS nunits,
+             ISNULL(t1.CompableHours, 0) AS nunits,
              'Reg Dol' AS col1_label,
              '1.5 Dol' AS col2_label,
              '2.0 Dol' AS col3_label,
@@ -757,7 +757,7 @@ AS
              @V_Corp_Name  AS eor_corp_name,
              @V_Param_Str  AS parameters,
              @V_User_Name  AS user_name
---		INTO #tmpRes
+		INTO #tmpRes
       FROM   #tmpGross_final t1
              LEFT JOIN #tmpWC_final t2 ON t1.idTimecard_header = t2.Timecard_Header_Id
                                           AND t1.work_state = t2.work_state
@@ -765,6 +765,7 @@ AS
                                           AND t1.wc_code = t2.wc_code
       ORDER  BY
         t1.Eor_Employee_Id
+
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
@@ -790,4 +791,8 @@ AS
         DROP TABLE #tmpWC_final
   ----------------------------------------------------------------------------------------------------
   END 
+
+
+GO
+
 

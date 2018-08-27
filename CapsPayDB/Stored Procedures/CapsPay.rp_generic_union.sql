@@ -1,20 +1,26 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_generic_union] @P_Office              TINYINT,
-                                              @P_Client_Id           VARCHAR(Max),
-                                              @P_Project_Id          VARCHAR(Max),
+                                              @P_Client_Id           VARCHAR(MAX),
+                                              @P_Project_Id          VARCHAR(MAX),
                                               @P_Invoice_Group_From  BIGINT,
                                               @P_Invoice_Group_To    BIGINT,
                                               @P_Invoice_From        BIGINT,
                                               @P_Invoice_To          BIGINT,
                                               @P_Batch_From          BIGINT,
                                               @P_Batch_To            BIGINT,
-                                              @P_Union_Local_Id_From VARCHAR(Max),
-                                              @P_Union_Local_Id_To   VARCHAR(Max),
-                                              @P_Contract_Id_From    VARCHAR(Max),
-                                              @P_Contract_Id_To      VARCHAR(Max),
-                                              @P_Work_State_From     VARCHAR(Max),
-                                              @P_Work_State_To       VARCHAR(Max),
-                                              @P_Rate_Group_From     VARCHAR(Max),
-                                              @P_Rate_Group_To       VARCHAR(Max),
+                                              @P_Union_Local_Id_From VARCHAR(MAX),
+                                              @P_Union_Local_Id_To   VARCHAR(MAX),
+                                              @P_Contract_Id_From    VARCHAR(MAX),
+                                              @P_Contract_Id_To      VARCHAR(MAX),
+                                              @P_Work_State_From     VARCHAR(MAX),
+                                              @P_Work_State_To       VARCHAR(MAX),
+                                              @P_Rate_Group_From     VARCHAR(MAX),
+                                              @P_Rate_Group_To       VARCHAR(MAX),
                                               @P_Invoice_Date_From   DATE,
                                               @P_Invoice_Date_To     DATE,
                                               @P_Check_Date_From     DATE,
@@ -2939,7 +2945,7 @@ SELECT     CASE @P_Aggregate_By
             SELECT *
             FROM   [CapsPay].fn_get_union_rate_group_info (@P_Schedule_Occupation_Id, @P_Contract_Id, @P_Union_Local_Id, @P_Work_Date)
 
-            FETCH Next FROM C1 INTO @P_Schedule_Occupation_Id, @P_Contract_Id, @P_Union_Local_Id, @P_Work_Date;
+            FETCH NEXT FROM C1 INTO @P_Schedule_Occupation_Id, @P_Contract_Id, @P_Union_Local_Id, @P_Work_Date;
         END;
 
       CLOSE C1;
@@ -3001,3 +3007,7 @@ SELECT     CASE @P_Aggregate_By
       IF OBJECT_ID('tempdb..#generic_union_keys_patch') IS NOT NULL
         DROP TABLE #generic_union_keys_patch
   END 
+
+GO
+
+

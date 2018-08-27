@@ -1,5 +1,12 @@
-CREATE PROCEDURE [CapsPay].[rp_wagebrk] @P_Client_Id              VARCHAR(Max),-- Customer or Client Number
-                                       @P_Client_Prod_Job_Num_Id VARCHAR(Max),-- Customer Job Number
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [CapsPay].[rp_wagebrk] @P_Client_Id              VARCHAR(MAX),-- Customer or Client Number
+                                       @P_Client_Prod_Job_Num_Id VARCHAR(MAX),-- Customer Job Number
                                        @P_Batch_From             BIGINT,-- transaction or batch number
                                        @P_Batch_To               BIGINT,-- transaction or batch number
                                        @P_Checkdate_From         DATE,-- Check date
@@ -87,14 +94,13 @@ AS
         BEGIN
             SET @V_Paramstr = concat(@V_Paramstr, 'Job: ', (SELECT DISTINCT
                                                                    STUFF((SELECT DISTINCT
-                                                                                 concat(';', icl.Job_Number)
-                                                                          FROM   Capspay.Cl_Project icl
-                                                                          JOIN   #tmp_job_num ON #tmp_Job_Num.client_prod_job_num_id = icl.Job_Number
+                                                                                 concat(';', icl.prod_job_num)
+                                                                          FROM   Capspay.Cl_Client_Prod_Job_Num icl
+                                                                          JOIN   #tmp_job_num ON #tmp_Job_Num.client_prod_job_num_id = icl.prod_job_num
                                                                           ORDER  BY
-                                                                           concat(';', icl.Job_Number)
+                                                                           concat(';', icl.prod_job_num)
                                                                           FOR Xml Path ('')), 1, 1, '') AS Prod_Job_Num), ';    ')
         END
-
 
       IF @P_Batch_From IS NOT NULL
         BEGIN
@@ -104,7 +110,7 @@ AS
                AND @P_Batch_To != @P_Batch_From
               SET @V_Paramstr = concat(@V_Paramstr, ' to ', @P_Batch_To, ';    ')
             ELSE
-              SET @V_Paramstr = concat(@V_Paramstr, ';    ')
+              SET @V_Paramstr = CONCAT(@V_Paramstr, ';    ')
         END
 
       IF @P_Checkdate_From IS NOT NULL
@@ -115,7 +121,7 @@ AS
                AND @P_Checkdate_To != @P_Checkdate_From
               SET @V_Paramstr = concat(@V_Paramstr, ' to ', format(CONVERT(DATE, @P_Checkdate_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Paramstr = concat(@V_Paramstr, ';    ')
+              SET @V_Paramstr = CONCAT(@V_Paramstr, ';    ')
         END
 
       IF @P_Workdate_From IS NOT NULL
@@ -126,13 +132,13 @@ AS
                AND @P_Workdate_To != @P_Workdate_From
               SET @V_Paramstr = concat(@V_Paramstr, ' to ', format(CONVERT(DATE, @P_Workdate_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Paramstr = concat(@V_Paramstr, ';    ')
+              SET @V_Paramstr = CONCAT(@V_Paramstr, ';    ')
         END
 
       IF @P_Sort_By IS NOT NULL
         SET @V_Paramstr = concat(@V_Paramstr, 'Sort By: ', @P_Sort_By)
       ELSE
-        SET @V_Paramstr = concat(@V_Paramstr, ';    ')
+        SET @V_Paramstr = CONCAT(@V_Paramstr, ';    ')
 
       -- Drop temp tables
       IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
@@ -177,7 +183,7 @@ AS
                                OR ps.pay_date BETWEEN @P_Checkdate_From AND @P_Checkdate_To)
                          AND (@P_Workdate_From IS NULL
                                OR tcg.work_start_date BETWEEN @P_Workdate_From AND @P_Workdate_To)
-                         AND sched_occ.occ_code NOT IN ('EX', 'SI')
+                         AND sched_occ.occ_code IN ('EX', 'SI')
               UNION ALL
               SELECT     cl.client_id,
                          proj.project_id,
@@ -216,7 +222,7 @@ AS
                                OR ps.pay_date BETWEEN @P_Checkdate_From AND @P_Checkdate_To)
                          AND (@P_Workdate_From IS NULL
                                OR tce.expense_date BETWEEN @P_Workdate_From AND @P_Workdate_To)
-                         AND sched_occ.occ_code NOT IN ('EX', 'SI')
+                         AND sched_occ.occ_code IN ('EX', 'SI')
               UNION ALL
               SELECT     cl.client_id AS idclient,
                          proj.project_id AS idProject,
@@ -255,7 +261,7 @@ AS
                                OR ps.pay_date BETWEEN @P_Checkdate_From AND @P_Checkdate_To)
                          AND (@P_Workdate_From IS NULL
                                OR tco.other_pay_date BETWEEN @P_Workdate_From AND @P_Workdate_To)
-                         AND sched_occ.occ_code NOT IN ('EX', 'SI')) AS a
+                         AND sched_occ.occ_code IN ('EX', 'SI')) AS a
 
       -- SELECT * from tFilter_client_project;
       CREATE TABLE #tfinal
@@ -301,7 +307,7 @@ AS
              amounts.over_time,
              amounts.penalty,
              -- additional columns for AM variables
-             concat(isnull(first_name, ''), ' ', isnull(last_name, '')) AS AM_cReportUser,
+             CONCAT(ISNULL(first_name, ''), ' ', ISNULL(last_name, '')) AS AM_cReportUser,
              corp_name AS AM_cCompany,
              'Wage Breakdown for Background Talent' AS AM_cTitle,
              CASE
@@ -410,12 +416,12 @@ AS
                                                        AND eor.is_deleted = 0
                       LEFT JOIN  Capspay.Sys_Security_User sysuser ON sysuser.security_user_id = @P_User_Id -- user id     
                                                                       AND sysuser.is_deleted = 0
-                      WHERE      ps.pay_date BETWEEN isnull(@P_Checkdate_From, ps.pay_date) AND isnull(@P_Checkdate_To, ps.pay_date)
-                                 AND pb.batch_id BETWEEN isnull(@P_Batch_From, pb.batch_id) AND isnull(@P_Batch_To, pb.batch_id)
-                                 AND amts.work_start_date BETWEEN isnull(@P_Workdate_From, amts.work_start_date) AND isnull(@P_Workdate_To, amts.work_start_date)
+                      WHERE      ps.pay_date BETWEEN ISNULL(@P_Checkdate_From, ps.pay_date) AND ISNULL(@P_Checkdate_To, ps.pay_date)
+                                 AND pb.batch_id BETWEEN ISNULL(@P_Batch_From, pb.batch_id) AND ISNULL(@P_Batch_To, pb.batch_id)
+                                 AND amts.work_start_date BETWEEN ISNULL(@P_Workdate_From, amts.work_start_date) AND ISNULL(@P_Workdate_To, amts.work_start_date)
                                  AND (@P_Client_Id IS NULL OR (cli.Client_Id IN (SELECT * FROM #tmp_client_id)))
-                                 AND (@P_Client_Prod_Job_Num_Id IS NULL OR (proj.Job_Number IN (SELECT * FROM #tmp_job_num)))
-                                 AND eor.eor_id = isnull(@P_Eor_Id, eor.eor_id)) pen
+                                 AND (@P_Client_Prod_Job_Num_Id IS NULL OR (proj.Client_Prod_Job_Num_Id IN (SELECT * FROM #tmp_job_num)))
+                                 AND eor.eor_id = ISNULL(@P_Eor_Id, eor.eor_id)) pen
               GROUP  BY
                pen.idclient,
                pen.idproject,
@@ -438,4 +444,7 @@ AS
         DROP TABLE #tfinal
   END
 
-Go 
+
+GO
+
+

@@ -1,6 +1,12 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[rp_check_register] @P_Office                TINYINT,
-                                               @P_Client_Id             VARCHAR(Max),
-                                               @P_Project_Id            VARCHAR(Max),
+                                               @P_Client_Id             VARCHAR(MAX),
+                                               @P_Project_Id            VARCHAR(MAX),
                                                @P_Invoice_Group_Id_From BIGINT,
                                                @P_Invoice_Group_Id_To   BIGINT,
                                                @P_Invoice_Num_From      BIGINT,
@@ -272,7 +278,7 @@ AS
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
               SET @V_Print_Params = concat(@V_Print_Params, 'to : ', CONVERT(VARCHAR, @P_Invoice_Group_Id_To))
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Invoice_Num_From IS NOT NULL
@@ -283,7 +289,7 @@ AS
                AND @P_Invoice_Num_To != @P_Invoice_Num_From
               SET @V_Print_Params = concat(@V_Print_Params, 'to : ', CONVERT(VARCHAR, @P_Invoice_Num_To))
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Batch_From IS NOT NULL
@@ -294,7 +300,7 @@ AS
                AND @P_Batch_To != @P_Batch_From
               SET @V_Print_Params = concat(@V_Print_Params, 'to : ', @P_Batch_To)
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Ssn_From IS NOT NULL
@@ -305,7 +311,7 @@ AS
                AND @P_Ssn_To != @P_Ssn_From
               SET @V_Print_Params = concat(@V_Print_Params, 'SSN To : ', @P_Ssn_To)
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Invoice_Date_From IS NOT NULL
@@ -316,7 +322,7 @@ AS
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
               SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
@@ -327,7 +333,7 @@ AS
                AND @P_Work_Date_To != @P_Work_Date_From
               SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Check_Date_From IS NOT NULL
@@ -338,7 +344,7 @@ AS
                AND @P_Check_Date_To != @P_Check_Date_From
               SET @V_Print_Params = concat(@V_Print_Params, ' to ', format(CONVERT(DATE, @P_Check_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @V_Print_Params = concat(@V_Print_Params, ';    ')
+              SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ')
         END
 
       IF @P_Aggregate_By IS NOT NULL
@@ -1369,7 +1375,7 @@ AS
 
             SET @V_Date_Diff= DATEDIFF(Day, @V_Min_Work_Date, @V_Max_Work_Date)
 
-           /* WHILE @I <= @V_Date_Diff
+            WHILE @I <= @V_Date_Diff
               BEGIN
                   INSERT INTO #generic_dates_stuff
                   SELECT DISTINCT
@@ -1382,19 +1388,7 @@ AS
                   WHERE  rownum = @J
 
                   SET @I=@I + 1
-              END*/
-		    INSERT  INTO #generic_dates_stuff
-                SELECT     DISTINCT
-                        work_date.pay_sheet_id,
-                        tcd.g_date,
-                        DATENAME(DAY, tcd.g_date) AS dt,
-                        MONTH(tcd.g_date) AS dm,
-                        YEAR(tcd.g_date) AS dy
-                FROM    #tmp_pay_sheet_emp_work_dates work_date
-                        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = work_date.pay_sheet_id
-                                                              AND tch.is_deleted = 0
-                        INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                              AND tcd.is_deleted = 0 
+              END
 
             SET @I=0
             SET @J=@J + 1
@@ -1899,4 +1893,11 @@ AS
         DROP TABLE #tmp_ps_work_dates
   END;
 
-Go 
+
+
+
+
+
+GO
+
+
