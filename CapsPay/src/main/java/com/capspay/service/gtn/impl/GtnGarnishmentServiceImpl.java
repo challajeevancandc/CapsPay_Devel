@@ -75,7 +75,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					BigDecimal totalRemainingOtherGarnishment = BigDecimal.ZERO;
 					BigDecimal totalRemainingSupportGarnishment = BigDecimal.ZERO;
 					Integer prevEorEmployeeGarnishmentId = -1;
-					
+					BigDecimal prevIrsLevyGarnishmentAmount = BigDecimal.ZERO;
 					
 					while (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId())) {
 						eorEmployeeId =  garnishmentDto.getEorEmployeeId();
@@ -295,12 +295,12 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								BigDecimal tempGarnishmentAmount = BigDecimal.ZERO;
 								
 								if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-									
+									prevIrsLevyGarnishmentAmount = prevIrsLevyGarnishmentAmount.add(garnishmentDto.getYtdGarnishmentAmount());
 									// Already paid for this period. Take full amount.
-									if (garnishmentDto.getYtdGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
+									if (prevIrsLevyGarnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
 										garnishmentAmount = subNetAmount;
-										tempGarnishmentAmount = garnishmentDto.getFinalAmount().subtract(garnishmentDto.getYtdGarnishmentAmount()); 
-										if (garnishmentDto.getYtdGarnishmentAmount().compareTo(garnishmentDto.getFinalAmount()) <= 0 && tempGarnishmentAmount.compareTo(subNetAmount) <= 0) {
+										tempGarnishmentAmount = garnishmentDto.getFinalAmount().subtract(prevIrsLevyGarnishmentAmount); 
+										if (prevIrsLevyGarnishmentAmount.compareTo(garnishmentDto.getFinalAmount()) <= 0 && tempGarnishmentAmount.compareTo(subNetAmount) <= 0) {
 											garnishmentAmount = tempGarnishmentAmount;
 										}
 									} else {
@@ -448,6 +448,9 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								// Proceed only if it has garnishment amount
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
 									netAmount = netAmount.subtract(garnishmentAmount);
+									if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+										prevIrsLevyGarnishmentAmount = prevIrsLevyGarnishmentAmount.add(garnishmentAmount);
+									}
 									totalGarnishment = totalGarnishment.add(garnishmentAmount);
 									// update amount due
 									GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
