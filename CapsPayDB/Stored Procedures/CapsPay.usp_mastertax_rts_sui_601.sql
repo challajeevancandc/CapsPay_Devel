@@ -9,9 +9,9 @@ CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_sui_601] (@P_Quarter_Start_Date DA
 AS
   BEGIN
       /* step #9:   select * from Zz_tables.Sui_601 where state = 'CA' AND suta_taxable_wages != 0; where month_10 != 0 or month_11 != 0 or month_12 != 0 
-	  
-	  exec [CapsPay].[usp_mastertax_rts_sui_601] '2017-10-01', '2017-12-31', 'dwayne.bilka@castandcrew.com', 707
-	  
+	  select * from Zz_tables.Sui_601 where state = 'OR'
+	  exec [CapsPay].[usp_mastertax_rts_sui_601] '2018-04-01', '2018-06-30', 'dwayne.bilka@castandcrew.com', 707
+
 	  */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -2107,6 +2107,74 @@ AS
       FROM   Zz_tables.Sui_601
              JOIN #t_work_detail ON Sui_601.eor_employee_id = #t_Work_Detail.eor_employee_id
       WHERE  #t_Work_Detail.hg_occ_description IS NOT NULL;
+
+
+	  UPDATE zz_tables.sui_601
+	  SET other_wages = tt.tt_tax
+	  FROM zz_tables.sui_601
+	  JOIN
+	  (
+	  SELECT
+	  SUM(tax.amount) tt_tax,
+	  ps.ssn,
+	  tax.state
+	  FROM capspay.pr_invoice_group ig
+	  JOIN capspay.ps_pay_sheet ps
+	  ON ig.invoice_group_id = ps.invoice_group_id
+	  AND ig.is_deleted = 0
+	  AND ps.is_deleted = 0
+	  AND ps.pay_date BETWEEN @P_Quarter_Start_Date AND @P_Quarter_End_Date
+	  AND ig.Is_Sent_To_Accounting = 1
+	  JOIN capspay.tc_timecard_header tch
+	  ON ps.pay_sheet_id = tch.pay_sheet_id
+	  AND tch.is_deleted = 0
+	  JOIN capspay.ps_eor_tax tax
+	  on tch.timecard_header_id = tax.Timecard_Header_Id
+	  AND tax.is_deleted = 0
+	  JOIN
+	  (
+	  SELECT tax_type_id FROM capspay.pr_tax_type where tax_type like '%TRANS%' AND is_employer = 0 AND is_deleted = 0
+	  ) tt
+	  ON tax.tax_type_id = tt.tax_type_id
+	  GROUP BY ps.ssn, tax.state
+	  )  tt
+	  on zz_tables.sui_601.ssn = tt.ssn
+	  AND zz_tables.sui_601.state =  tt.State
+
+
+	  UPDATE zz_tables.sui_601
+	  SET other_wages = tt.tt_tax,
+		psd_code = tt.mastertax_code
+	  FROM zz_tables.sui_601
+	  JOIN
+	  (
+	  SELECT
+	  SUM(tax.amount) tt_tax,
+	  ps.ssn,
+	  tax.state,
+	  tt.Mastertax_Code
+	  FROM capspay.pr_invoice_group ig
+	  JOIN capspay.ps_pay_sheet ps
+	  ON ig.invoice_group_id = ps.invoice_group_id
+	  AND ig.is_deleted = 0
+	  AND ps.is_deleted = 0
+	  AND ps.pay_date BETWEEN @P_Quarter_Start_Date AND @P_Quarter_End_Date
+	  AND ig.Is_Sent_To_Accounting = 1
+	  JOIN capspay.tc_timecard_header tch
+	  ON ps.pay_sheet_id = tch.pay_sheet_id
+	  AND tch.is_deleted = 0
+	  JOIN capspay.ps_eor_tax tax
+	  on tch.timecard_header_id = tax.Timecard_Header_Id
+	  AND tax.is_deleted = 0
+	  JOIN
+	  (
+		SELECT tt.tax_type_id, tt.Mastertax_Code FROM capspay.pr_tax_type tt JOIN  [SymmetryTaxes].[dbo].[pa_locals] pa on tt.tax_type = pa.uTaxID where tt.is_deleted = 0
+	  ) tt
+	  ON tax.tax_type_id = tt.tax_type_id
+	  GROUP BY ps.ssn, tax.state, tt.Mastertax_Code
+	  )  tt
+	  on zz_tables.sui_601.ssn = tt.ssn
+	  AND zz_tables.sui_601.state =  tt.State
 
       IF OBJECT_ID('tempdb..#t_work_detail') IS NOT NULL
         DROP TABLE #t_work_detail
