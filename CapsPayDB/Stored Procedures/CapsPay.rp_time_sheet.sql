@@ -20,6 +20,19 @@ AS
 
       SET @Field_Delimiter = ',';
 
+	  
+      IF @P_Invoice_Group_Id_To IS NULL
+        SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From
+
+      IF @P_Invoice_Number_To IS NULL
+        SET @P_Invoice_Number_To = @P_Invoice_Number_From
+
+      IF @P_Batch_Id_To IS NULL
+        SET @P_Batch_Id_To = @P_Batch_Id_From
+
+	  IF @P_Ssn_To IS NULL
+        SET @P_Ssn_To = @P_Ssn_From
+
       --PRINT @Field_Delimiter
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
         DROP TABLE #tmp;
