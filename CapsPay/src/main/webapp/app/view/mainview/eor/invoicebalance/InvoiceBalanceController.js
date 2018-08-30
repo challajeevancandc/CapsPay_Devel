@@ -16,7 +16,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 		var me = this;
 		me.lookupReference('invoiceBalanceForm').reset();
 		me.lookupReference('invoiceSavebtn').disable();
-		me.lookupReference('invoiceCreditTerms').getStore().removeAll();
 	},
 	onEnterClick : function(button, e, options) {
 		var me = this;
@@ -28,11 +27,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 		var me = this;
 		var invoiceNumber = me.lookupReference('invoiceNumber').getValue();
 		if (!Ext.isEmpty(invoiceNumber)) {
-			var creditTermStore = me.getStore('clientProjectCreditTermList');
-			creditTermStore.getProxy().setExtraParams({
-				'invoiceNumber' : invoiceNumber,
-			});
-			creditTermStore.load();
 			var paramsObject = {
 				invoiceNumber : invoiceNumber
 			};
@@ -50,10 +44,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 						me.lookupReference('invoiceSavebtn').disable();
 						if (result.length > 0) {
 							result[0].updatedOn = Ext.util.Format.date(new Date(result[0].updatedOn), Helper.getDefaultDateTimeFormat());
-							result[0].paymentDueDate = Ext.util.Format.date(new Date(result[0].paymentDueDate), Helper.getDefaultDateFormat());
-							if (Ext.isEmpty(result[0].paymentRecordAmount)) {
-								result[0].paymentRecordAmount = 0;
-							}
 							var invoiceBalanceRecord = Ext.create('CapsPay.model.eor.InvoiceBalance', {});
 							Ext.apply(invoiceBalanceRecord.data, result[0]);
 							invoiceBalanceForm.loadRecord(invoiceBalanceRecord);
