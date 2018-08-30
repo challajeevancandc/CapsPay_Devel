@@ -1133,16 +1133,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var batchTypeCmb = me.lookupReference('BatchTypeCmb');
 		var locationCmb = me.lookupReference('locationCmb');
 		var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
-		var txtArrivalDate = me.lookupReference('txtArrivalDate');
 		if (!Helper.isClientUser()) {
 			if (txtDueDate.getRawValue().length < 10) {
 				Helper.showMessage('Error', 'You must enter a due date for the batch as MM/DD/YYYY', null, Ext.MessageBox.ERROR);
 				txtDueDate.focus();
-				return false;
-			}
-			if (txtArrivalDate.getRawValue().length < 19) {
-				Helper.showMessage('Error', 'This batch can not be saved without an arrival date and time', null, Ext.MessageBox.ERROR);
-				txtArrivalDate.focus();
 				return false;
 			}
 			if (batchTypeCmb.getRawValue().length < 1) {
