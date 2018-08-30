@@ -149,7 +149,7 @@ AS
 						 a.Rehired_Days ,
 						 a.Is_Carry_On_Rehire;
 								 
---SELECT 1, * FROM #tmp_for_rehiregapcheck
+
 		UPDATE rg
 		SET    rg.first_start_date = a.minworkstartdate ,
 			   dg = DATEDIFF(DAY, a.Prev_Work_End_Date, a.minworkstartdate) ,
@@ -162,11 +162,11 @@ AS
 							  AND (   rg.first_start_date != a.minworkstartdate
 									  OR rg.last_worked_date != a.Prev_Work_End_Date
 								  );
---SELECT 2, * FROM #tmp_for_rehiregapcheck
+
 		UPDATE osw
 		SET    osw.Total_Worked_Days = osw.Employee_Work_Days ,
-			   osw.first_worked_date = mp.minworkstartdate ,
-			   osw.Rehire_Date = mp.minworkstartdate
+			   osw.first_worked_date = ISNULL(mp.minworkstartdate,osw.first_worked_date) ,
+			   osw.Rehire_Date = ISNULL(mp.minworkstartdate,osw.Rehire_Date)
 		FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data osw
 			   JOIN (   SELECT   sw.Client_Id ,
 								 sw.Eor_Employee_Id ,
@@ -182,7 +182,7 @@ AS
 								 JOIN CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw ON sw.Client_Id = rg.Client_Id
 																					   AND sw.Eor_Employee_Id = rg.Eor_Employee_Id
 								 JOIN #tmp_sick_accrual_rule sr ON sr.State = sw.Work_State
-																		   AND sr.City = sw.City
+																		   AND sr.City = sw.City AND sr.rule_id=rg.rule_id
 																		   AND sr.Is_Deleted = 0
 																		   AND sr.Is_Active = 1
 						GROUP BY sw.Client_Id ,
