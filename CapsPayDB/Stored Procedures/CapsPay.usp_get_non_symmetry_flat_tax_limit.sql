@@ -75,7 +75,7 @@ AS
                              AND tx.tax_type = @V_Tax_Type))
                    AND ps.eor_employee_id = @P_eor_employee_Id
                    AND tx.timecard_header_id != @P_Timecard_Header_Id
-                   AND tx.amount > 0
+                   AND tx.amount != 0
             GROUP  BY
               ps.eor_employee_id,
               ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
