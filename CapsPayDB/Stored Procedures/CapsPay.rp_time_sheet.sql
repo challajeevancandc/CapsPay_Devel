@@ -20,7 +20,7 @@ AS
 
       SET @Field_Delimiter = ',';
 
-	  
+	  /*test*/
       IF @P_Invoice_Group_Id_To IS NULL
         SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From
 
