@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEmployeeSickTimeAccrualForm',	{
+Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEmployeeSickTimeAccrualForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'client-clientemployeesicktimeaccrualform',
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 	{
 		xtype : 'container',
 		layout : 'column',
-		items : [{
+		items : [ {
 			xtype : 'hiddenfield',
 			fieldLabel : 'EorEmployee Id',
 			name : 'eorEmployeeId',
@@ -92,12 +92,12 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			fieldLabel : 'Corp Name',
 			reference : 'txtCorpName',
 			name : 'corporationName'
-		}]
+		} ]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		margin : '5 0 0 0',
-		items : [{
+		items : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Sick Time Accrual',
@@ -128,12 +128,12 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			maxLength : 4,
 			margin : '0 0 0 10',
 			name : 'frontLoadHours'
-		}]
+		} ]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		margin : '5 0 0 0',
-		items : [{
+		items : [ {
 			xtype : 'customnumberfield',
 			fieldLabel : 'Max Accrual Per Year',
 			labelWidth : 120,
@@ -153,21 +153,35 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			labelWidth : 120,
 			maxLength : 4,
 			name : 'availableBalanceCap'
-		}]
+		} ]
 	}, {
-		xtype : 'checkbox',
-		fieldLabel : 'Apply Sick Time',
+		xtype : 'container',
+		layout : 'hbox',
 		margin : '5 0 0 0',
-		labelWidth : 120,
-		checked : true,
-		inputValue : 1,
-		uncheckedValue : 0,
-		name : 'isApplySickTime'
+		items : [ {
+			xtype : 'checkbox',
+			fieldLabel : 'Apply Sick Time',
+			labelWidth : 120,
+			minWidth : 250,
+			checked : true,
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'isApplySickTime'
+		}, {
+			xtype : 'checkbox',
+			margin : '0 0 0 10',
+			fieldLabel : 'Force Eligibility',
+			labelWidth : 120,
+			minWidth : 250,
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'isForceEligibility'
+		} ]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [{
+		items : [ {
 			xtype : 'displayfield',
 			labelWidth : 120,
 			fieldLabel : 'Last updated By'
@@ -184,6 +198,6 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		}]
-	}]
+		} ]
+	} ]
 });

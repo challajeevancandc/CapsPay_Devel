@@ -22,7 +22,8 @@
 		                t1.updated_by AS updateUser,
 		                t1.update_count AS updateCount,
 		                t1.is_deleted AS deleted,
-		                su.user_id AS userId
+		                su.user_id AS userId,
+		                t1.is_force_eligibility AS isForceEligibility
 		FROM            Capspay.Client_Employee_Sick_Time_Accrual t1
 		INNER JOIN      Capspay.Eo_Eor_Employee t2 ON t2.eor_employee_id = t1.eor_employee_id
 		INNER JOIN      Capspay.Eo_Eor_Employee_Master emp ON emp.eor_employee_master_id = t2.eor_employee_master_id
@@ -35,7 +36,7 @@
 		WHERE           t1.client_id = #{clientId}
 		                AND t1.is_deleted = 0
 		ORDER           BY
-		  st.rule_name;
+		  st.rule_name; 
 	</select>
 </mapper>
 
