@@ -77,6 +77,9 @@ Ext.define('CapsPay.model.client.ClientSickTimeAccrualRules', {
 		name : 'isShowOnCheckStub',
 		type : 'int'
 	}, {
+		name : 'isForceEligibility',
+		type : 'int'
+	}, {
 		name : 'frontLoadAllEmployees',
 		type : 'int'
 	}, {

@@ -61,6 +61,9 @@ public class ClientEmployeeSickTimeAccrual implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Force_Eligibility")
+	private Integer isForceEligibility;
 
 	public Integer getClientEmployeeSickTimeAccrualId() {
 		return clientEmployeeSickTimeAccrualId;
@@ -156,6 +159,14 @@ public class ClientEmployeeSickTimeAccrual implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsForceEligibility() {
+		return isForceEligibility;
+	}
+
+	public void setIsForceEligibility(Integer isForceEligibility) {
+		this.isForceEligibility = isForceEligibility;
 	}
 
 }

@@ -248,19 +248,17 @@
 			<version>1.4.7</version>
 		</dependency>
 		<!-- symmetry configuration -->
-		<dependency>
+		<!-- <dependency>
 			<groupId>com.symmetry</groupId>
 			<artifactId>ste</artifactId>
 			<scope>provided</scope>
-			<version>1.0</version>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.symmetry</groupId>
 			<artifactId>ste-ttl</artifactId>
 			<scope>provided</scope>
-			<version>1.0</version>
-		</dependency>
+		</dependency> -->
 		
 		<dependency>
 			<groupId>com.googlecode.json-simple</groupId>
