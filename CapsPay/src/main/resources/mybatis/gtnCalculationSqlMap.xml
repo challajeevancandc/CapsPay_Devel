@@ -206,8 +206,7 @@
 		       description AS description
 		FROM   Capspay.Pr_tax_type WITH (NOLOCK) 
 		WHERE  is_deleted = 0
-		       AND is_exclude_eor = 0
-		       AND tax_type != '36-000-0000-FLI-000'; 
+		       AND is_exclude_eor = 0;
 	</select>
 	
 	<select id="getBillingTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
@@ -216,8 +215,8 @@
 		FROM   Capspay.Pr_Tax_Type WITH (NOLOCK)
 		WHERE  is_deleted = 0
 			   AND is_exclude_billing = 0
-			   AND is_employer = 1
-			   AND tax_type != '36-000-0000-FLI-000' 
+			   AND is_employer = 1;
+			    
 	</select>
 	
 	<select id="getEorEmployeePaymentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.gtn.GtnEmployeePaymentDto">
