@@ -11,9 +11,9 @@ IF NOT EXISTS (SELECT 1
                    created_on,
                    updated_on,
                    updated_by)
-      VALUES      ( '36',-- State_Num - varchar(2)
+      VALUES      ( '',-- State_Num - varchar(2)
                     'NYM',-- State_Code - varchar(3)
-                    1,-- Is_Default_Fed_W4 - bit
+                    0,-- Is_Default_Fed_W4 - bit
                     'NewYork Marshall',-- State_Name - varchar(25)
                     0,-- Is_Deleted - bit
                     GETDATE(),-- Created_On - datetime
