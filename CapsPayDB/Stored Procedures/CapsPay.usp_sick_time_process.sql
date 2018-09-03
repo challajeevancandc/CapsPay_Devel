@@ -709,7 +709,8 @@ END
                      cl_rle.is_show_on_check_stub,
                      cl_rle.balance_carry_over_cap,
                      cl_rle.available_balance_cap,
-                     cl_rle.front_load_all_employees
+                     cl_rle.front_load_all_employees,
+				 cl_rle.Is_Force_Eligibility
           INTO       #tmp_client_sick_accrual_rule
           FROM       #tmp_paysheet ps
           INNER JOIN CapsPay.Client_Sick_Time_Accrual_Rule cl_rle ON cl_rle.client_id = ps.client_id
@@ -724,7 +725,8 @@ END
                      ce_rle.max_accrual_per_year,
                      ce_rle.is_apply_sick_time,
                      ce_rle.available_balance_cap,
-                     ce_rle.front_load_hours
+                     ce_rle.front_load_hours,
+				 ce_rle.Is_Force_Eligibility
           INTO       #tmp_client_employee_sick_accrual_rule
           FROM       #tmp_paysheet ps
           INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual ce_rle ON ce_rle.client_id = ps.client_id
@@ -853,7 +855,8 @@ END
                     srle.is_active,
                     srle.is_deleted,
                     COALESCE(cerle.client_id, csrle.client_id, 0) AS clientId,
-                    ISNULL(cerle.eor_employee_id, 0) AS EorEmployeeId
+                    ISNULL(cerle.eor_employee_id, 0) AS EorEmployeeId,
+				IIF(ISNULL(cerle.Is_Force_Eligibility, 0) = 1 OR ISNULL(csrle.Is_Force_Eligibility, 0) = 1, 1, 0) AS isForceEligibility
           INTO      #tmp_sick_accrual_rule
           FROM      #tmp_main_sick_accrual_rule srle
           LEFT JOIN #tmp_client_sick_accrual_rule csrle ON srle.rule_id = csrle.client_sick_time_rule_id
