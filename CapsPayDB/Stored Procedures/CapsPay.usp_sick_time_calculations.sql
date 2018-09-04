@@ -787,7 +787,7 @@ AS
            Last_Paid_Date = calcData.lastpaiddate,
            Num_Worked_Days = calcData.employeeworkdays,
            Last_Run_Date = GETDATE(),
-           Is_Eligible = IIF(ISNULL(sr.isForceEligibility, 0) = 1, 1, iseligible),
+           Is_Eligible = IIF(ISNULL(rle.isForceEligibility, 0) = 1, 1, iseligible),
            partial_hours = IIF(calcData.isrehire = 1, 0, procdata.partial_hours),
            rule_id = calcData.rule_id,
            processed_week_number = @V_Week_number,
