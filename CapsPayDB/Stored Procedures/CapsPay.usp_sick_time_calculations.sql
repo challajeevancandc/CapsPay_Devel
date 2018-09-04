@@ -162,7 +162,7 @@ AS
         a.rehired_days,
         a.is_carry_on_rehire;
 
-      --SELECT 1, * FROM #tmp_for_rehiregapcheck
+      
       UPDATE Rg
       SET    rg.first_start_date = a.minworkstartdate,
              dg = DATEDIFF(DAY, a.prev_work_end_date, a.minworkstartdate),
@@ -171,11 +171,10 @@ AS
              JOIN #tmp_emp_min_prev_date AS a ON a.rule_id = rg.rule_id
                                                  AND a.client_id = rg.client_id
                                                  AND a.eor_employee_id = rg.eor_employee_id
-                                                 AND rg.is_new = 1
+                                                 --AND rg.is_new = 1
                                                  AND (rg.first_start_date != a.minworkstartdate
                                                        OR rg.last_worked_date != a.prev_work_end_date);
 
-      --SELECT 2, * FROM #tmp_for_rehiregapcheck
       UPDATE osw
       SET    osw.Total_Worked_Days = osw.employee_work_days,
              osw.first_worked_date = mp.minworkstartdate,
@@ -509,8 +508,7 @@ AS
                 CONVERT(DECIMAL(18, 6), empDetail.totalsicktimeavailable)
                 + CONVERT(DECIMAL(18, 6), empDetail.prevyearsicktimeavailable) AS currentTotal,--Check for maximum accruals per year
                 (
-                /*CONVERT(DECIMAL(18, 6), empDetail.totalSickTimeTaken)
-                                                                                                                                                                                                          +*/
+                /*CONVERT(DECIMAL(18, 6), empDetail.totalSickTimeTaken)+*/
                 CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours)) AS totalSickTimeTaken,
                 CONVERT(DECIMAL(18, 6), empDetail.workedhours) AS workedHours,
                 empDetail.eoremployeeid,
@@ -519,7 +517,7 @@ AS
                 empDetail.lastpaiddate,
                 empDetail.employeeworkdays,
                 empDetail.workstate,
-                ISNULL(pData.last_worked_date, empDetail.lastworkeddate) AS prevWorkedDate,
+                COALESCE(empdaysprevdate.Prev_Work_End_Date,pData.last_worked_date, empDetail.lastworkeddate) AS prevWorkedDate,
                 CONVERT(INT, pData.is_eligible) AS prevIs_Eligible,
                 CONVERT(DECIMAL(18, 6), empDetail.prevyearsicktimeavailable) AS prevYearSickTimeAvailable,
                 empDetail.clientid,
@@ -538,6 +536,11 @@ AS
       LEFT JOIN #tmp_prev_hours prev ON prev.rule_id = sick.rule_id
                                         AND empDetail.eoremployeeid = prev.eor_employee_id
                                         AND empDetail.clientid = prev.client_id
+	  LEFT JOIN #tmp_emp_min_prev_date empdaysprevdate ON empdaysprevdate.rule_id = sick.rule_id
+                                        AND empdaysprevdate.eor_employee_id = empDetail.eorEmployeeId
+                                        AND empdaysprevdate.client_id = empDetail.clientId
+										AND empdaysprevdate.work_state=empDetail.workState
+										AND empdaysprevdate.city=empDetail.city
       WHERE     (empDetail.workstate = sick.state
                  AND (empDetail.city = sick.city))
                 AND sick.is_deleted = 0
@@ -787,7 +790,7 @@ AS
            Last_Paid_Date = calcData.lastpaiddate,
            Num_Worked_Days = calcData.employeeworkdays,
            Last_Run_Date = GETDATE(),
-           Is_Eligible = IIF(ISNULL(sr.isForceEligibility, 0) = 1, 1, iseligible),
+           Is_Eligible = IIF(ISNULL(rle.isForceEligibility, 0) = 1, 1, iseligible),
            partial_hours = IIF(calcData.isrehire = 1, 0, procdata.partial_hours),
            rule_id = calcData.rule_id,
            processed_week_number = @V_Week_number,
