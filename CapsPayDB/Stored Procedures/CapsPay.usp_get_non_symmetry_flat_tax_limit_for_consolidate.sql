@@ -37,6 +37,7 @@ AS
       DECLARE @V_Tc_Count INT = 0;
       DECLARE @V_Timecard_Header_Id BIGINT = 0;
       DECLARE @V_Start_Of_Week DATE;
+      DECLARE @V_eor_employee_Id INT = 0;
 
       SET @V_Tax_Type = (SELECT tax_type
                          FROM   CapsPay.Pr_Tax_Type
@@ -447,6 +448,8 @@ AS
 
             SET @V_Start_Of_Week = (SELECT start_of_week
                                     FROM   #tmp_current_data)
+            SET @V_eor_employee_Id = (SELECT eor_employee_id
+                                      FROM   #tmp_current_data)
 
             IF NOT EXISTS (SELECT 1
                            FROM   #tmp_tax_amount)
@@ -456,7 +459,7 @@ AS
                                tax_type_id,
                                start_of_week,
                                oldamount)
-                  SELECT @P_eor_employee_Id,
+                  SELECT @V_eor_employee_Id,
                          @P_Tax_Type_Id,
                          @V_Start_Of_Week,
                          ns.tax_rate
