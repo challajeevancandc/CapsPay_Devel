@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 		if (!Ext.isEmpty(invoiceNumber)) {
 			var creditTermStore = me.getStore('clientProjectCreditTermList');
 			creditTermStore.getProxy().setExtraParams({
-				'invoiceNumber' : invoiceNumber,
+				'invoiceNumber' : invoiceNumber
 			});
 			creditTermStore.load();
 			var paramsObject = {
