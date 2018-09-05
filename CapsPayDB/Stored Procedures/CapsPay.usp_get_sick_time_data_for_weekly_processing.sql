@@ -136,7 +136,7 @@ AS
                                                          END
                                                   FROM   #tmpyear)
                  AND loc.State IN (SELECT DISTINCT
-                                          map.State
+                                          State
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  cl.Is_Active = 1
                                           AND cl.Is_Deleted = 0)
@@ -235,7 +235,7 @@ AS
                                                          END
                                                   FROM   #tmpyear)
                  AND loc.State IN (SELECT DISTINCT
-                                          map.State
+                                          State
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  cl.Is_Active = 1
                                           AND cl.Is_Deleted = 0)
@@ -326,7 +326,7 @@ AS
                                                          END
                                                   FROM   #tmpyear)
                  AND loc.State IN (SELECT DISTINCT
-                                          map.State
+                                          State
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  cl.Is_Active = 1
                                           AND cl.Is_Deleted = 0);
@@ -528,7 +528,7 @@ AS
                                                                 curyear
                                                             END
                                                      FROM   #tmpyear) THEN
-                         a.numberOfWorkDays
+                         numberOfWorkDays
                        ELSE
                          0
                      END AS numberOfWorkDays,
