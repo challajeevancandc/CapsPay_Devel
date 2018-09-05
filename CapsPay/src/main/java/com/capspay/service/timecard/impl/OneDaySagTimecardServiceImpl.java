@@ -635,11 +635,18 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 							} else {
 								expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
 							}
-						} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1) {
+						} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1 && (oneDaySagHeaderDto.getAuto() == null || oneDaySagHeaderDto.getAuto().compareTo(BigDecimal.ZERO) == 0)) {
 							expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
 						} else {
 							expenseDefinitionDto.setExpenseTaxable(expenseCode.getValue());
+							BigDecimal rate = expenseCode.getValue().setScale(6,  RoundingMode.UP);
+							if (oneDaySagHeaderDto.getIsAuto() == 1 && expenseDefinitions.getScaleRate().compareTo(rate) > 0) {
+								messageList.add(new MessageDto(1, "Rate ("+ rate +") cannot be less than Contract Scale Rate ("+ expenseDefinitions.getScaleRate() +")"));
+								oneDaySagHeaderDto.setMessageList(messageList);
+								oneDaySagHeaderDto.setIsCalcError(1);
+							}
 						}
+						
 						expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
 						expenseDefinitionDto.setExpenseDate(timecardHeaderDto.getStartOfWeek());
 						expenseDefinitionDto.setLocationId(oneDaySagHeaderDto.getLocationId());
@@ -1120,7 +1127,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				sagExpenseDataDto = oneDaySagTimecardDao.getSagExpenseDetails(timecardHeaderId);
 				if (sagExpenseDataDto != null) {
 					oneDaySagDto.setAuto(sagExpenseDataDto.getAuto());
-					oneDaySagDto.setIsAuto(sagExpenseDataDto.getIsAuto() == null || sagExpenseDataDto.getIsAuto() == 0 ? 0 : sagExpenseDataDto.getIsAuto());
+//					oneDaySagDto.setIsAuto(sagExpenseDataDto.getIsAuto() == null || sagExpenseDataDto.getIsAuto() == 0 ? 0 : sagExpenseDataDto.getIsAuto());
 					oneDaySagDto.setMileage(sagExpenseDataDto.getMileage());
 					oneDaySagDto.setMiles(sagExpenseDataDto.getMiles());
 					oneDaySagDto.setProps(sagExpenseDataDto.getProps());

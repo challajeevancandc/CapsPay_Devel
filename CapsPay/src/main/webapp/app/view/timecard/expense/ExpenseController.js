@@ -508,6 +508,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 								if (me.isOneDaySag == null) {
 									me.calculateTimecardGross(record);
 								}
+								
+								if (me.isOneDaySag == 1) {
+									if (record.expenseName == "CAR ALLOWANCE - TAXABLE") {
+										me.crewTimecardController.lookupReference('autoScaleField').setValue(record.expenseTaxable);
+									}
+								}
 							}
 							if (record.message != null && record.message != "") {
 								Helper.showMessage('Warning', record.message, me.getView(), Ext.MessageBox.ALERT);

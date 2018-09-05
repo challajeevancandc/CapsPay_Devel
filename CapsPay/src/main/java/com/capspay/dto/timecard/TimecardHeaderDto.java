@@ -92,6 +92,7 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer contractUnionId;
 	private Integer contractUnionScheduleId;
 	private Integer clientEmployeeId;
+	private Integer isAuto = 0;
 
 	List<HourTimecardGrossDto> hourTimecardGrossList;
 	
@@ -770,6 +771,14 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setCreatedOn(String createdOn) {
 		this.createdOn = createdOn;
+	}
+
+	public Integer getIsAuto() {
+		return isAuto;
+	}
+
+	public void setIsAuto(Integer isAuto) {
+		this.isAuto = isAuto;
 	}
 
 }

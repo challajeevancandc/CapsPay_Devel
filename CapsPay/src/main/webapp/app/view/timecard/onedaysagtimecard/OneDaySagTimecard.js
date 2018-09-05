@@ -556,6 +556,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						}, {
 							xtype : 'numberfield',
 							name : 'auto',
+							reference : 'autoScaleField',
 							margin : '0 0 0 5',
 							width : 50,
 							fieldLabel : '$',

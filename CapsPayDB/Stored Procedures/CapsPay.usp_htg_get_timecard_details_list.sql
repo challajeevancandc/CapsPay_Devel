@@ -248,7 +248,8 @@ AS
                           un.union_local_id AS unionLocalId,
                           un.description AS unionLocal,
                           tch_txt.text_id AS textId,
-                          tch.eor_employee_id AS eorEmployeeId
+                          tch.eor_employee_id AS eorEmployeeId,
+						  COALESCE(Tch.Is_Auto, 0) AS isAuto
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
