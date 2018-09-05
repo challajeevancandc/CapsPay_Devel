@@ -207,6 +207,9 @@ public class TimecardHeader implements Serializable {
     
     @Column(name = "Timecard_Header_Overriden_From_Id")
     private Long timecardHeaderOverridenFromId;
+    
+    @Column(name = "Is_Auto")
+    private Integer isAuto;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -710,6 +713,14 @@ public class TimecardHeader implements Serializable {
 
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
+	}
+
+	public Integer getIsAuto() {
+		return isAuto;
+	}
+
+	public void setIsAuto(Integer isAuto) {
+		this.isAuto = isAuto;
 	}
 
 }
