@@ -1,7 +1,9 @@
 SET ANSI_NULLS ON
+
 GO
 
 SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_earnings] @P_Pay_Sheet_Id              BIGINT,
@@ -36,12 +38,20 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
         DROP TABLE #tmp_gross_lines1
 
-	IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
-	DROP TABLE #tmp_client_cap
+      IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
+        DROP TABLE #tmp_client_cap
 
-	SELECT Client_Id,Am_Customer_Num,25 AS Accrual_Min_Hours,80 AS Max_Accrual_Per_Year,80 AS Available_Balance_Cap,1 AS Rule_Id,'CA' AS Work_State, '' AS City
-	INTO #tmp_client_cap
-	FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
+      SELECT client_id,
+             am_customer_num,
+             25 AS Accrual_Min_Hours,
+             80 AS Max_Accrual_Per_Year,
+             80 AS Available_Balance_Cap,
+             1 AS Rule_Id,
+             'CA' AS Work_State,
+             '' AS City
+      INTO   #tmp_client_cap
+      FROM   CapsPay.Cl_Client
+      WHERE  am_customer_num = 'warn23'
 
       ----------------------------------------------------------------------------------------------------
       SELECT *
@@ -401,10 +411,37 @@ AS
       SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
                  Stapd.work_state,
                  Stapd.city,
-                 SUM(IIF(((Stapd.prev_year_sick_time_available
-                           + Stapd.total_sick_time_availble) > ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap)
-                          AND ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap) != 0), ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-                                                                                                                          + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
+                 SUM (IIF(((Stapd.prev_year_sick_time_available
+                            + Stapd.total_sick_time_availble) > (CASE
+                                                                   WHEN cesr.available_balance_cap IS NOT NULL
+                                                                        AND cesr.available_balance_cap > 0 THEN
+                                                                     cesr.available_balance_cap
+                                                                   WHEN csr.available_balance_cap IS NOT NULL
+                                                                        AND csr.available_balance_cap > 0 THEN
+                                                                     csr.available_balance_cap
+                                                                   ELSE
+                                                                     sick.available_balance_cap
+                                                                 END)
+                           AND (CASE
+                                  WHEN cesr.available_balance_cap IS NOT NULL
+                                       AND cesr.available_balance_cap > 0 THEN
+                                    cesr.available_balance_cap
+                                  WHEN csr.available_balance_cap IS NOT NULL
+                                       AND csr.available_balance_cap > 0 THEN
+                                    csr.available_balance_cap
+                                  ELSE
+                                    sick.available_balance_cap
+                                END) != 0), (CASE
+                                               WHEN cesr.available_balance_cap IS NOT NULL
+                                                    AND cesr.available_balance_cap > 0 THEN
+                                                 cesr.available_balance_cap
+                                               WHEN csr.available_balance_cap IS NOT NULL
+                                                    AND csr.available_balance_cap > 0 THEN
+                                                 csr.available_balance_cap
+                                               ELSE
+                                                 sick.available_balance_cap
+                                             END) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                 + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
                  Stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -443,7 +480,14 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
-	  LEFT JOIN #tmp_client_cap warn ON warn.Client_Id = stapd.Client_Id AND warn.Rule_Id = stapd.rule_id
+      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.sick_time_rule_id = sick.rule_id
+                                                              AND csr.client_id = stapd.client_id
+                                                              AND csr.is_deleted = 0
+												  AND csr.Is_Active = 1
+      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.eor_employee_id = stapd.eor_employee_id
+                                                                   AND Sick.rule_id = cesr.sick_time_rule_id
+													  AND cesr.Is_Deleted = 0
+													  AND cesr.Is_Apply_Sick_Time = 1
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
@@ -591,9 +635,9 @@ AS
         is_accrual,
         work_start_date,
         timecard_gross_id
-	 OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
-      SET @V_Sql = 'Select * From #tresultser';
+     OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
 
+      SET @V_Sql = 'Select * From #tresultser';
 
       EXEC sp_executesql
         @Statement = @V_Sql;
@@ -609,8 +653,6 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
         DROP TABLE #tmp_gross_lines1
   ----------------------------------------------------------------------------------------------------
-  END 
+  END
 
-GO
-
-
+GO 

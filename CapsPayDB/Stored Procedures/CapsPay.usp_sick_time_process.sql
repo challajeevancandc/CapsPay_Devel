@@ -4,9 +4,9 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                  @P_Rerun_Start_Date  VARCHAR(100),
-                                                  @P_Rerun_End_Date    VARCHAR(100),
-                                                  @P_SSN               VARCHAR(20)
+                                                   @P_Rerun_Start_Date  VARCHAR(100),
+                                                   @P_Rerun_End_Date    VARCHAR(100),
+                                                   @P_SSN               VARCHAR(20)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -710,7 +710,7 @@ END
                      cl_rle.balance_carry_over_cap,
                      cl_rle.available_balance_cap,
                      cl_rle.front_load_all_employees,
-				 cl_rle.Is_Force_Eligibility
+                     cl_rle.is_force_eligibility
           INTO       #tmp_client_sick_accrual_rule
           FROM       #tmp_paysheet ps
           INNER JOIN CapsPay.Client_Sick_Time_Accrual_Rule cl_rle ON cl_rle.client_id = ps.client_id
@@ -726,7 +726,7 @@ END
                      ce_rle.is_apply_sick_time,
                      ce_rle.available_balance_cap,
                      ce_rle.front_load_hours,
-				 ce_rle.Is_Force_Eligibility
+                     ce_rle.is_force_eligibility
           INTO       #tmp_client_employee_sick_accrual_rule
           FROM       #tmp_paysheet ps
           INNER JOIN CapsPay.Client_Employee_Sick_Time_Accrual ce_rle ON ce_rle.client_id = ps.client_id
@@ -734,7 +734,8 @@ END
                                                                          AND ce_rle.is_deleted = 0
                                                                          AND ce_rle.is_apply_sick_time = 1
 
-          SELECT    srle.rule_id,
+          SELECT    DISTINCT
+                    srle.rule_id,
                     srle.rule_name,
                     srle.state,
                     srle.city,
@@ -856,7 +857,8 @@ END
                     srle.is_deleted,
                     COALESCE(cerle.client_id, csrle.client_id, 0) AS clientId,
                     ISNULL(cerle.eor_employee_id, 0) AS EorEmployeeId,
-				IIF(ISNULL(cerle.Is_Force_Eligibility, 0) = 1 OR ISNULL(csrle.Is_Force_Eligibility, 0) = 1, 1, 0) AS isForceEligibility
+                    IIF(ISNULL(cerle.is_force_eligibility, 0) = 1
+                         OR ISNULL(csrle.is_force_eligibility, 0) = 1, 1, 0) AS isForceEligibility
           INTO      #tmp_sick_accrual_rule
           FROM      #tmp_main_sick_accrual_rule srle
           LEFT JOIN #tmp_client_sick_accrual_rule csrle ON srle.rule_id = csrle.client_sick_time_rule_id
@@ -1198,6 +1200,7 @@ END
 <<<<<<< HEAD
                                             AND cur.rule_id = hist.rule_id;
 
+<<<<<<< HEAD
 <<<<<<< HEAD
           IF OBJECT_ID('tempdb..#pre_employee_work_days2') IS NOT NULL
             DROP TABLE #pre_employee_work_days2
@@ -1626,6 +1629,101 @@ GROUP BY oewd.client_id,oewd.eor_employee_id,oewd.Work_State,oewd.city
 CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
 ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End_Date])
 =======
+||||||| parent of 2c5f6e5b52... re #3711 3714 Changes for available balance cap in Reports
+				  IF OBJECT_ID('tempdb..#pre_employee_work_days2') IS NOT NULL
+				  DROP TABLE #pre_employee_work_days2
+
+                  SELECT     DISTINCT
+                             ig.client_id AS client_id,
+                             sheet.eor_employee_id AS eor_employee_id,
+                             tch.batch_id,
+                             tch.timecard_header_id,
+                             tcg.work_state,
+                             tcg.work_start_date AS Work_Start_Date,
+                             tcg.work_end_date AS Work_End_Date,
+                             ISNULL(tcha.is_negative_adjustment, 0) AS is_negative_line,
+                             ISNULL(zip.city, '')AS city,
+                             tch.is_sick_time_processed,
+                             tch.timecard_header_adjusted_from_id,
+                             NULL AS Timecard_Header_Adjusted_To_Id
+							 INTO #pre_employee_work_days2
+                  FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
+                  INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
+                  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
+                                                                            AND ig.client_id = ps.client_id
+                  INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
+                  --AND tch.Is_Sick_Time_Processed = 0
+                  LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                           AND tcha.is_deleted = 0
+                  --AND tcha.Is_Negative_Adjustment = 1
+                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+                  INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+                                                       AND pt.is_deleted = 0
+                  INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+                                                                                AND loc.is_deleted = 0
+                  INNER JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
+                                                                            AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
+                                                                                  OR ISNULL(zip.city, '') = '')
+                  WHERE      sheet.is_deleted = 0
+                             AND ig.is_deleted = 0
+                             AND tch.is_deleted = 0
+                             AND tcg.is_deleted = 0
+                             AND ig.is_sent_to_accounting = 1
+                             AND sheet.pay_date >= '2014-01-01'
+                             AND tcg.work_start_date >= '2014-01-01'
+
+
+
+          IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
+            DROP TABLE #employee_work_days;
+
+=======
+          IF OBJECT_ID('tempdb..#pre_employee_work_days2') IS NOT NULL
+            DROP TABLE #pre_employee_work_days2
+
+          SELECT     DISTINCT
+                     ig.client_id AS client_id,
+                     sheet.eor_employee_id AS eor_employee_id,
+                     tch.batch_id,
+                     tch.timecard_header_id,
+                     tcg.work_state,
+                     tcg.work_start_date AS Work_Start_Date,
+                     tcg.work_end_date AS Work_End_Date,
+                     ISNULL(tcha.is_negative_adjustment, 0) AS is_negative_line,
+                     ISNULL(zip.city, '')AS city,
+                     tch.is_sick_time_processed,
+                     tch.timecard_header_adjusted_from_id,
+                     NULL AS Timecard_Header_Adjusted_To_Id
+          INTO       #pre_employee_work_days2
+          FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
+          INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
+          INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
+                                                                    AND ig.client_id = ps.client_id
+          INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
+          --AND tch.Is_Sick_Time_Processed = 0
+          LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                   AND tcha.is_deleted = 0
+          --AND tcha.Is_Negative_Adjustment = 1
+          INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+          INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
+                                               AND pt.is_deleted = 0
+          INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+                                                                        AND loc.is_deleted = 0
+          INNER JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
+                                                                    AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
+                                                                          OR ISNULL(zip.city, '') = '')
+          WHERE      sheet.is_deleted = 0
+                     AND ig.is_deleted = 0
+                     AND tch.is_deleted = 0
+                     AND tcg.is_deleted = 0
+                     AND ig.is_sent_to_accounting = 1
+                     AND sheet.pay_date >= '2014-01-01'
+                     AND tcg.work_start_date >= '2014-01-01'
+
+          IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
+            DROP TABLE #employee_work_days;
+
+>>>>>>> 2c5f6e5b52... re #3711 3714 Changes for available balance cap in Reports
           SELECT client_id,
                  eor_employee_id,
                  batch_id,
@@ -1705,6 +1803,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                                                     AND sw.work_state = tcg.work_state
                                                     AND sw.city = zip.city)
                   UNION ALL
+<<<<<<< HEAD
                   SELECT     DISTINCT
                              ig.client_id AS client_id,
                              sheet.eor_employee_id AS eor_employee_id,
@@ -1748,6 +1847,49 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                              AND ig.is_sent_to_accounting = 1
                              AND sheet.pay_date >= '2014-01-01'
                              AND tcg.work_start_date >= '2014-01-01') AS a
+||||||| parent of 2c5f6e5b52... re #3711 3714 Changes for available balance cap in Reports
+                  SELECT     DISTINCT
+                             empd2.client_id AS client_id,
+                             empd2.eor_employee_id AS eor_employee_id,
+                             empd2.batch_id,
+                             empd2.timecard_header_id,
+                             empd2.work_state,
+                             empd2.Work_Start_Date,
+                             empd2.Work_End_Date,
+                             empd2.is_negative_line,
+                             empd2.city,
+                             empd2.is_sick_time_processed,
+                             empd2.timecard_header_adjusted_from_id,
+                             NULL AS Timecard_Header_Adjusted_To_Id
+                  FROM       #pre_employee_work_days2 empd2
+				  JOIN       CapsPay.Sick_Time_Accrual_Processed_Data sp ON sp.eor_employee_id = empd2.eor_employee_id
+                                                                            AND empd2.client_id = sp.client_id
+                                                                            AND sp.work_state = empd2.work_state
+                                                                            AND sp.city = empd2.city
+                                                                            AND (sp.rehire_date IS NULL
+                                                                                  OR empd2.work_start_date >= sp.rehire_date)) AS a
+=======
+                  SELECT DISTINCT
+                         empd2.client_id AS client_id,
+                         empd2.eor_employee_id AS eor_employee_id,
+                         empd2.batch_id,
+                         empd2.timecard_header_id,
+                         empd2.work_state,
+                         empd2.work_start_date,
+                         empd2.work_end_date,
+                         empd2.is_negative_line,
+                         empd2.city,
+                         empd2.is_sick_time_processed,
+                         empd2.timecard_header_adjusted_from_id,
+                         NULL AS Timecard_Header_Adjusted_To_Id
+                  FROM   #pre_employee_work_days2 empd2
+                  JOIN   CapsPay.Sick_Time_Accrual_Processed_Data sp ON sp.eor_employee_id = empd2.eor_employee_id
+                                                                        AND empd2.client_id = sp.client_id
+                                                                        AND sp.work_state = empd2.work_state
+                                                                        AND sp.city = empd2.city
+                                                                        AND (sp.rehire_date IS NULL
+                                                                              OR empd2.work_start_date >= sp.rehire_date)) AS a
+>>>>>>> 2c5f6e5b52... re #3711 3714 Changes for available balance cap in Reports
           GROUP  BY
             client_id,
             eor_employee_id,
