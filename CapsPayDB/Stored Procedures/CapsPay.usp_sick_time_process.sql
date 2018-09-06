@@ -715,6 +715,7 @@ AS
           IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
             DROP TABLE #employee_work_days;
 
+<<<<<<< HEAD
           SELECT client_id,
                  eor_employee_id,
                  batch_id,
@@ -918,6 +919,203 @@ AS
 
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
+=======
+			SELECT   client_id ,
+					 eor_employee_id ,
+					 Batch_Id ,
+					 Timecard_Header_Id ,
+					 Work_State ,
+					 CONVERT(DATE, NULL) AS Prev_Work_End_Date ,
+					 Work_Start_Date ,
+					 Work_End_Date ,
+					 SUM(   CASE WHEN Is_Sick_Time_Processed = 0 THEN
+									 CASE WHEN is_negative_line = 1 THEN
+							( DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1 ) * -1
+										  ELSE
+											  DATEDIFF(DAY, Work_Start_Date, Work_End_Date)
+											  + 1
+									 END
+								 ELSE 0
+							END
+						) AS numberOfWorkDays ,
+					 SUM(   CASE WHEN is_negative_line = 1 THEN
+							( DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1 ) * -1
+								 ELSE DATEDIFF(DAY, Work_Start_Date, Work_End_Date) + 1
+							END
+						) AS totalNumberOfWorkDays ,
+					 city,
+					 a.Timecard_Header_Adjusted_From_Id,a.is_negative_line,a.Timecard_Header_Adjusted_To_Id
+			INTO     #employee_work_days
+			FROM     (   SELECT DISTINCT ig.Client_Id AS client_id ,
+								sheet.Eor_Employee_Id AS eor_employee_id ,
+								tch.Batch_Id ,
+								tch.Timecard_Header_Id ,
+								tcg.Work_State ,
+								--IIF(pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' ) ,
+								--	NULL ,
+								--	tcg.Work_Start_Date) AS Work_Start_Date ,
+								tcg.Work_Start_Date AS Work_Start_Date ,
+								--IIF(pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' ) ,
+								--	NULL ,
+								--	tcg.Work_End_Date) AS Work_End_Date ,
+								tcg.Work_End_Date AS Work_End_Date ,
+								ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_line ,
+								ISNULL(zip.City,'') AS city ,
+								tch.Is_Sick_Time_Processed,tch.Timecard_Header_Adjusted_From_Id,NULL AS Timecard_Header_Adjusted_To_Id
+						 FROM   CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
+								INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
+								INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id AND ig.Client_Id = ps.client_id
+								INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+								--AND tch.Is_Sick_Time_Processed = 0
+								LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+																						AND tcha.Is_Deleted = 0
+								--AND tcha.Is_Negative_Adjustment = 1
+								INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+								INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+																	 AND pt.Is_Deleted = 0
+								INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
+																							  AND loc.Is_Deleted = 0
+								LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.State = loc.State
+																						 AND (   loc.Zip
+																						 BETWEEN zip.zip_from AND zip.zip_to
+																								 OR ISNULL(
+																											  zip.City ,
+																											  ''
+																										  ) = ''
+																							 )																					 
+						 WHERE  sheet.Is_Deleted = 0
+								AND ig.Is_Deleted = 0
+								AND tch.Is_Deleted = 0
+								AND tcg.Is_Deleted = 0
+								AND ig.Is_Sent_To_Accounting = 1
+								AND sheet.Pay_Date<=ps.pay_date
+								AND sheet.Pay_Date >= '2014-01-01'
+								AND tcg.Work_Start_Date >= '2014-01-01'
+								AND NOT EXISTS (   SELECT 1
+												   FROM   CapsPay.Sick_Time_Accrual_Processed_Data sw
+												   WHERE  sw.Eor_Employee_Id = sheet.Eor_Employee_Id
+														  AND ps.client_id = sw.Client_Id
+														  AND sw.Work_State = tcg.Work_State
+														  AND sw.City = zip.City
+											   )
+						 UNION ALL
+						 SELECT DISTINCT ig.Client_Id AS client_id ,
+								sheet.Eor_Employee_Id AS eor_employee_id ,
+								tch.Batch_Id ,
+								tch.Timecard_Header_Id ,
+								tcg.Work_State ,
+								--IIF(pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' ) ,
+								--	NULL ,
+								--	tcg.Work_Start_Date) AS Work_Start_Date ,
+								tcg.Work_Start_Date AS Work_Start_Date ,
+								--IIF(pt.Pay_Type IN ( 'SICK', '91', '432', '328', '004' ) ,
+								--	NULL ,
+								--	tcg.Work_End_Date) AS Work_End_Date ,
+								tcg.Work_End_Date AS Work_End_Date ,
+								ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_line ,
+								ISNULL(zip.City,'')AS city ,
+								tch.Is_Sick_Time_Processed,tch.Timecard_Header_Adjusted_From_Id,NULL AS Timecard_Header_Adjusted_To_Id
+						 FROM   CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
+								INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
+								INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id AND ig.Client_Id = ps.client_id
+								INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+								--AND tch.Is_Sick_Time_Processed = 0
+								LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+																						AND tcha.Is_Deleted = 0
+								--AND tcha.Is_Negative_Adjustment = 1
+								INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+								INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+																	 AND pt.Is_Deleted = 0
+								INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.Project_Location_Id = COALESCE(tcg.Project_Location_Id, tch.Project_Location_Id)
+																							  AND loc.Is_Deleted = 0
+								INNER JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.State = loc.State
+																						 AND (   loc.Zip
+																						 BETWEEN zip.zip_from AND zip.zip_to
+																								 OR ISNULL(
+																											  zip.City ,
+																											  ''
+																										  ) = ''
+																							 )																							 
+						 JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON    sp.Eor_Employee_Id = sheet.Eor_Employee_Id
+													  AND ps.client_id = sp.Client_Id
+													  AND sp.Work_State = tcg.Work_State
+													  AND sp.City = zip.City
+													  AND (   sp.Rehire_Date IS NULL
+															  OR tcg.Work_Start_Date >= sp.Rehire_Date
+														  )																			 
+						 WHERE  sheet.Is_Deleted = 0
+								AND ig.Is_Deleted = 0
+								AND tch.Is_Deleted = 0
+								AND tcg.Is_Deleted = 0
+								AND ig.Is_Sent_To_Accounting = 1
+								AND sheet.Pay_Date >= '2014-01-01'
+								AND tcg.Work_Start_Date >= '2014-01-01'
+					 ) AS a
+			GROUP BY client_id ,
+					 eor_employee_id ,
+					 Batch_Id ,
+					 Timecard_Header_Id ,
+					 Work_Start_Date ,
+					 Work_End_Date ,
+					 Work_State ,
+					 city,a.Timecard_Header_Adjusted_From_Id,a.is_negative_line,a.Timecard_Header_Adjusted_To_Id
+
+					 UPDATE empd SET empd.Timecard_Header_Adjusted_To_Id=tchto.Timecard_Header_Id
+					 FROM #employee_work_days empd
+					 JOIN CapsPay.Tc_Timecard_Header tch ON empd.Timecard_Header_Id=tch.Timecard_Header_Id AND tch.Is_Deleted=0
+					 JOIN CapsPay.Tc_Timecard_Header tchto ON tchto.Timecard_Header_Adjusted_From_Id=tch.Timecard_Header_Id AND tchto.Is_Deleted=0																						 
+
+		UPDATE ed
+		SET    ed.Prev_Work_End_Date = a.pwe
+		FROM   #employee_work_days ed
+			   JOIN (   SELECT * ,
+							   LAG(Work_End_Date) OVER (PARTITION BY client_id,eor_employee_id,Work_State,city ORDER BY Work_End_Date ) AS pwe
+						FROM   #employee_work_days
+						WHERE is_negative_line=0 AND Timecard_Header_Adjusted_To_Id IS NULL
+					) AS a ON a.Timecard_Header_Id = ed.Timecard_Header_Id
+							  AND a.Work_Start_Date = ed.Work_Start_Date
+							  AND a.Work_End_Date = ed.Work_End_Date;
+
+
+SELECT ROW_NUMBER()OVER(PARTITION BY oewd.client_id,oewd.eor_employee_id,oewd.Work_State,oewd.city ORDER BY oewd.Work_End_Date) AS rownum,  oewd.*,(CASE WHEN sickrule.is_carry_on_rehire=1 AND DATEDIFF(DAY,oewd.Prev_Work_End_Date,oewd.Work_Start_Date)>sickrule.rehired_days THEN 1
+ELSE 0 END) AS is_rehire,0 AS is_deleted
+INTO #employee_work_days_final
+FROM #employee_work_days oewd
+JOIN #tmp_sick_accrual_rule sickrule ON sickrule.state=oewd.work_state AND sickrule.city=oewd.city
+WHERE oewd.is_negative_line=0 AND NOT EXISTS(
+
+SELECT 1
+FROM #employee_work_days ewd
+INNER JOIN #employee_work_days newd ON ewd.Timecard_Header_Adjusted_From_Id=newd.Timecard_Header_Id AND ewd.is_negative_line=1
+WHERE oewd.Timecard_Header_Id=newd.Timecard_Header_Id)
+
+
+UPDATE ed SET ed.Is_Deleted=1
+FROM #employee_work_days_final ed
+INNER JOIN (SELECT client_id,eor_employee_id,Work_State,city,MAX(Prev_Work_End_Date) AS Prev_Work_End_Date
+FROM 
+#employee_work_days_final
+WHERE #employee_work_days_final.is_rehire=1
+GROUP BY client_id,eor_employee_id,Work_State,city) od ON od.client_id = ed.client_id AND od.eor_employee_id = ed.eor_employee_id AND od.Work_State = ed.Work_State
+AND ed.city=od.city
+AND ed.Work_Start_Date<=od.Prev_Work_End_Date
+
+SELECT oewd.client_id,oewd.eor_employee_id,oewd.Work_State,oewd.city,MIN(oewd.Work_Start_Date) AS Work_Start_Date,MAX(oewd.Work_End_Date) AS Work_End_Date
+INTO #first_work_date_empwd
+FROM #employee_work_days_final oewd
+JOIN #tmp_sick_accrual_rule sickrule ON sickrule.state=oewd.work_state AND sickrule.city=oewd.city
+WHERE oewd.is_negative_line=0 AND NOT EXISTS(
+
+SELECT 1
+FROM #employee_work_days_final ewd
+INNER JOIN #employee_work_days_final newd ON ewd.Timecard_Header_Adjusted_From_Id=newd.Timecard_Header_Id AND ewd.is_negative_line=1
+WHERE oewd.Timecard_Header_Id=newd.Timecard_Header_Id)
+AND oewd.Is_Deleted=0
+GROUP BY oewd.client_id,oewd.eor_employee_id,oewd.Work_State,oewd.city
+
+CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
+ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End_Date])
+>>>>>>> master
 
           DECLARE @yeprocess BIT = 0;
 

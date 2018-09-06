@@ -20,6 +20,19 @@ AS
 
       SET @Field_Delimiter = ',';
 
+	  /*test*/
+      IF @P_Invoice_Group_Id_To IS NULL
+        SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From
+
+      IF @P_Invoice_Number_To IS NULL
+        SET @P_Invoice_Number_To = @P_Invoice_Number_From
+
+      IF @P_Batch_Id_To IS NULL
+        SET @P_Batch_Id_To = @P_Batch_Id_From
+
+	  IF @P_Ssn_To IS NULL
+        SET @P_Ssn_To = @P_Ssn_From
+
       --PRINT @Field_Delimiter
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
         DROP TABLE #tmp;
@@ -112,9 +125,10 @@ AS
               LEFT JOIN  capspay.Em_Project_Employee empe ON proj.project_id = empe.project_id
                                                              AND eme.employee_id = empe.employee_id
                                                              AND hed.project_employee_id = empe.project_employee_id
-              LEFT JOIN  capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id
+              LEFT JOIN  capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id AND emoc.occupation_id = ISNULL(tcd.occupation_id, hed.occupation_id)              
                                                        AND emoc.is_deleted = 0
-              LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
+
+              LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id 
                                                                AND occ.is_deleted = 0
               WHERE      (isnull(hed.timecard_type_id, 0) != 5 OR (isnull(hed.timecard_type_id, 0) = 5 AND hed.Timecard_Header_Overriden_From_Id is not null))
                          AND (@P_Client_Id IS NULL
@@ -172,7 +186,7 @@ AS
               LEFT JOIN  capspay.Em_Project_Employee empe ON proj.project_id = empe.project_id
                                                              AND eme.employee_id = empe.employee_id
                                                              AND hed.project_employee_id = empe.project_employee_id
-              LEFT JOIN  capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id
+              LEFT JOIN  capspay.Em_Occupation emoc ON empe.project_employee_id = emoc.project_employee_id AND emoc.occupation_id = ISNULL(tcd.occupation_id, hed.occupation_id)
                                                        AND emoc.is_deleted = 0
               LEFT JOIN  capspay.Hg_Schedule_Occupation occ ON emoc.schedule_occupation_id = occ.schedule_occupation_id
                                                                AND occ.is_deleted = 0

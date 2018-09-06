@@ -4,13 +4,13 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_Eor_Employee_Id INT,
-                                                                             @P_Pay_Sheet_Id    BIGINT,
-                                                                             @P_Chk_Num         INT,
-                                                                             @P_All_Chk_Dates   INT,
-                                                                             @P_Chk_Date_From   DATE,
-                                                                             @P_Chk_Date_To     DATE,
-                                                                             @P_Tax_Year        INT,
-                                                                             @P_Quarter         INT -- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
+                                                                            @P_Pay_Sheet_Id    BIGINT,
+                                                                            @P_Chk_Num         INT,
+                                                                            @P_All_Chk_Dates   INT,
+                                                                            @P_Chk_Date_From   DATE,
+                                                                            @P_Chk_Date_To     DATE,
+                                                                            @P_Tax_Year        INT,
+                                                                            @P_Quarter         INT -- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -19,7 +19,7 @@ AS
       BEGIN TRY
           DECLARE @V_Pay_Period_Q INT
 
-          SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
+          SET @V_Pay_Period_Q=CONCAT(@P_Tax_Year, FORMAT(@P_Quarter, '00'))
 
           IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
             DROP TABLE #tmp_results;
@@ -142,8 +142,8 @@ AS
           INSERT INTO #tmp_results
           SELECT          'Totals' AS Totals,
                           ps.eor_employee_id,
-                          concat('MTF ', mtf.state) AS deductionCode,
-                          concat('Minor Trust ', mtf.state) AS shortDesc,
+                          CONCAT('MTF ', mtf.state) AS deductionCode,
+                          CONCAT('Minor Trust ', mtf.state) AS shortDesc,
                           mtf.state AS dedType,
                           SUM(ded.amount) AS dedAmount,
                           0 AS dedTotal,
@@ -180,8 +180,8 @@ AS
                           AND (@P_Chk_Num IS NULL
                                 OR ps.check_number = @P_Chk_Num)
           GROUP           BY
-            concat('MTF ', mtf.[state]),
-            concat('Minor Trust ', mtf.[state]),
+            CONCAT('MTF ', mtf.[state]),
+            CONCAT('Minor Trust ', mtf.[state]),
             mtf.state,
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id,
@@ -242,47 +242,6 @@ AS
             ded_type.short_description,
             ded_type.calc_by
 
-          INSERT INTO #tmp_results
-          SELECT     'Totals' AS Totals,
-                     ps.eor_employee_id,
-                     tc_ded.tax_type AS deductionCode,
-                     NULL AS dedType,
-                     NULL AS calcby,
-                     SUM(tc_ded.amount) AS dedAmount,
-                     0 AS dedTotal,
-                     0 AS minYtdGross,
-                     0 AS maxYtdGross,
-                     0 AS dedLimit,
-                     0 AS maxCheckDeduct,
-                     0 AS vendorNo,
-                     0 AS is_credit
-          FROM       Capspay.Ps_Eor_Tax tc_ded
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                AND (@P_Eor_Employee_Id IS NULL
-                                                      OR ps.eor_employee_id = @P_Eor_Employee_Id)
-                                                AND ps.is_deleted = 0
-                                                AND (@P_Pay_Sheet_Id IS NULL
-                                                      OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
-          INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
-                                                    AND ig.is_checks_printed = 1
-          WHERE      tc_ded.is_deleted = 0
-                     AND tc_ded.tax_type = '36-000-0000-FLI-000'
-                     AND (@P_All_Chk_Dates = 1
-                           OR (@P_Chk_Date_From IS NULL
-                                OR ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                     AND (1900 > @P_Tax_Year
-                           OR @P_Tax_Year IS NULL
-                           OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
-                               AND (@P_Quarter = 5
-                                     OR ps.pay_period_q = @V_Pay_Period_Q)))
-                     AND (@P_Chk_Num IS NULL
-                           OR ps.check_number = @P_Chk_Num)
-          GROUP      BY
-            ps.eor_employee_id,
-            tc_ded.tax_type
-
           SELECT eoremployeeid AS eorEmployeeId,
                  deductioncode AS deductionCode,
                  shortdesc AS shortDescription,
@@ -305,14 +264,13 @@ AS
             deductioncode
 
           UPDATE #tmp_results1
-          SET    amount = amount - isnull((SELECT dedamount
+          SET    amount = amount - ISNULL((SELECT dedamount
                                            FROM   #tmp_results
                                            WHERE  deductioncode = 'OSET'), 0.00)
           WHERE  #tmp_Results1.eoremployeeid IS NULL
 
           SELECT *
           FROM   #tmp_results1
-          WHERE  eoremployeeid IS NOT NULL
       END TRY
 
       BEGIN CATCH
