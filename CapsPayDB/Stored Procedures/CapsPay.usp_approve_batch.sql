@@ -855,7 +855,7 @@ AS
                             WHERE     tch.is_deleted = 0
                                       AND tch.batch_id = @P_Batch_Id
                                       AND tch.timecard_type_id = 1
-                                      AND ISNULL(sclr.scale_rate, def.scale_rate) > tce.expense_amount
+                                      AND ISNULL(sclr.scale_rate, 0) > tce.expense_amount
                                       AND tch.is_auto = 1
                                       AND def.expense_code = 'CAR'
                             ORDER     BY
