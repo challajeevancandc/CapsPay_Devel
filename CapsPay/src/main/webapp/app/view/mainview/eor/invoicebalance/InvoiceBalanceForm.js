@@ -45,47 +45,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isPaymentOnHold'
-		}, {
-			xtype : 'datefield',
-			fieldLabel : 'Payment Due Date',
-			labelWidth : 120,
-			maxWidth : 250,
-			format : Helper.getDefaultDateFormat(),
-			name : 'paymentDueDate'
-		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			fieldLabel : 'Invoice Credit Terms',
-			allowBlank : false,
-			reference : 'invoiceCreditTerms',
-			name : 'creditTerms',
-			valueField : 'creditTerms',
-			displayField : 'creditTerms',
-			queryMode : 'local',
-			/*listConfig : {
-				minWidth : 500
-			},*/
-			bind : {
-				store : '{clientProjectCreditTermList}'
-			},
-			labelWidth : 120,
-			maxWidth : 300
-		}, {
-			xtype : 'customnumberfield',
-			fieldLabel : 'Create Payment Record in this Amount',
-			labelWidth : 210,
-			maxWidth : 295,
-			labelAlign : 'right',
-			anchor : '50%',
-			name : 'paymentRecordAmount'
-		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'Payment Record Notes',
-			labelWidth : 210,
-			maxWidth : 400,
-			labelAlign : 'right',
-			anchor : '70%',
-			name : 'paymentRecordNotes'
 		}]
 	}, {
 		xtype : 'container',
