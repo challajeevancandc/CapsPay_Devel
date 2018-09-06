@@ -209,7 +209,7 @@ public class TimecardHeader implements Serializable {
     private Long timecardHeaderOverridenFromId;
     
     @Column(name = "Is_Auto")
-    private Integer isAuto;
+    private Integer isAuto = 0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
