@@ -281,7 +281,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
-				//runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
+				runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
 			}
 			
 			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 0);
@@ -330,7 +330,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				
 				if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
-					//runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
+					runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 				}
 				
 				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
@@ -349,7 +349,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
 		
-//		submitReportService.generateReports(preInvoiceAudit, true);		
+		submitReportService.generateReports(preInvoiceAudit, true);		
 	}
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
