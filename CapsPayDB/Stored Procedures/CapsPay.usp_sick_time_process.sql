@@ -4,9 +4,9 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Start_Date  VARCHAR(100),
-                                                   @P_Rerun_End_Date    VARCHAR(100),
-                                                   @P_SSN               VARCHAR(20)
+                                                  @P_Rerun_Start_Date  VARCHAR(100),
+                                                  @P_Rerun_End_Date    VARCHAR(100),
+                                                  @P_SSN               VARCHAR(20)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1118,6 +1118,10 @@ END
                                                               AND sr.city = spw.city
                                                               AND sr.is_deleted = 0
                                                               AND sr.is_active = 1
+                                                              AND (ps.client_id = sr.clientid
+                                                                    OR sr.clientid = 0)
+                                                              AND (ps.eor_employee_id = sr.eoremployeeid
+                                                                    OR sr.eoremployeeid = 0)
                           JOIN   CapsPay.Sick_Time_Accrual_Processed_Data spa ON spa.eor_employee_id = spw.eor_employee_id
                                                                                  AND spa.client_id = spw.client_id
                                                                                  AND spa.rule_id = sr.rule_id
@@ -1168,6 +1172,10 @@ END
                                                                 AND sickrule.is_active = 1
                                                                 AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
                                                                       OR ISNULL(sickRule.city, '') = '')
+                                                                AND (sheet.client_id = sickRule.clientid
+                                                                      OR sickRule.clientid = 0)
+                                                                AND (sheet.eor_employee_id = sickRule.eoremployeeid
+                                                                      OR sickRule.eoremployeeid = 0)
                   WHERE      ps.is_deleted = 0
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -1942,6 +1950,10 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
           FROM   #employee_work_days oewd
           JOIN   #tmp_sick_accrual_rule sickrule ON sickrule.state = oewd.work_state
                                                     AND sickrule.city = oewd.city
+                                                    AND (oewd.client_id = sickRule.clientid
+                                                          OR sickRule.clientid = 0)
+                                                    AND (oewd.eor_employee_id = sickRule.eoremployeeid
+                                                          OR sickRule.eoremployeeid = 0)
           WHERE  oewd.is_negative_line = 0
                  AND NOT EXISTS(SELECT     1
                                 FROM       #employee_work_days ewd
@@ -1979,6 +1991,10 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
           FROM   #employee_work_days_final oewd
           JOIN   #tmp_sick_accrual_rule sickrule ON sickrule.state = oewd.work_state
                                                     AND sickrule.city = oewd.city
+                                                    AND (oewd.client_id = sickRule.clientid
+                                                          OR sickRule.clientid = 0)
+                                                    AND (oewd.eor_employee_id = sickRule.eoremployeeid
+                                                          OR sickRule.eoremployeeid = 0)
           WHERE  oewd.is_negative_line = 0
                  AND NOT EXISTS(SELECT     1
                                 FROM       #employee_work_days_final ewd
@@ -2081,6 +2097,10 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                        INNER JOIN #tmp_sick_accrual_rule t2 ON t1.rule_id = t2.rule_id
                                                                AND t2.is_deleted = 0
                                                                AND t2.is_active = 1
+                                                               AND (t1.client_id = t2.clientid
+                                                                     OR t2.clientid = 0)
+                                                               AND (t1.eor_employee_id = t2.eoremployeeid
+                                                                     OR t2.eoremployeeid = 0)
                        LEFT JOIN #tmp_client_cap warncap ON warncap.client_id = t1.client_id
                                                             AND warncap.rule_id = t1.rule_id
 >>>>>>> 780df50e65... re #3714 #3711 Chnages for Client and Client Employee Sick time
@@ -2151,7 +2171,15 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                              JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = sp.rule_id
                                                                  AND sr.is_deleted = 0
                                                                  AND sr.is_active = 1
+<<<<<<< HEAD
 >>>>>>> 780df50e65... re #3714 #3711 Chnages for Client and Client Employee Sick time
+||||||| parent of e73c9ea113... re #3714 3711 Changes for Client Employee and client sick time work hours
+=======
+                                                                 AND (sp.client_id = sr.clientid
+                                                                       OR sr.clientid = 0)
+                                                                 AND (sp.eor_employee_id = sr.eoremployeeid
+                                                                       OR sr.eoremployeeid = 0)
+>>>>>>> e73c9ea113... re #3714 3711 Changes for Client Employee and client sick time work hours
                              WHERE  NOT EXISTS (SELECT 1
                                                 FROM   #tmp_for_rehiregapcheck ps
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id
