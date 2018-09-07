@@ -4,9 +4,9 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Start_Date  VARCHAR(100),
-                                                   @P_Rerun_End_Date    VARCHAR(100),
-                                                   @P_SSN               VARCHAR(20)
+                                                  @P_Rerun_Start_Date  VARCHAR(100),
+                                                  @P_Rerun_End_Date    VARCHAR(100),
+                                                  @P_SSN               VARCHAR(20)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -610,6 +610,10 @@ AS
                                                               AND sr.city = spw.city
                                                               AND sr.is_deleted = 0
                                                               AND sr.is_active = 1
+                                                              AND (ps.client_id = sr.clientid
+                                                                    OR sr.clientid = 0)
+                                                              AND (ps.eor_employee_id = sr.eoremployeeid
+                                                                    OR sr.eoremployeeid = 0)
                           JOIN   CapsPay.Sick_Time_Accrual_Processed_Data spa ON spa.eor_employee_id = spw.eor_employee_id
                                                                                  AND spa.client_id = spw.client_id
                                                                                  AND spa.rule_id = sr.rule_id
@@ -660,6 +664,10 @@ AS
                                                                 AND sickrule.is_active = 1
                                                                 AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
                                                                       OR ISNULL(sickRule.city, '') = '')
+                                                                AND (sheet.client_id = sickRule.clientid
+                                                                      OR sickRule.clientid = 0)
+                                                                AND (sheet.eor_employee_id = sickRule.eoremployeeid
+                                                                      OR sickRule.eoremployeeid = 0)
                   WHERE      ps.is_deleted = 0
                              AND ig.is_sent_to_accounting = 1
                              AND ISNULL(tcha.is_negative_adjustment, 0) = 0
@@ -866,6 +874,10 @@ AS
           FROM   #employee_work_days oewd
           JOIN   #tmp_sick_accrual_rule sickrule ON sickrule.state = oewd.work_state
                                                     AND sickrule.city = oewd.city
+                                                    AND (oewd.client_id = sickRule.clientid
+                                                          OR sickRule.clientid = 0)
+                                                    AND (oewd.eor_employee_id = sickRule.eoremployeeid
+                                                          OR sickRule.eoremployeeid = 0)
           WHERE  oewd.is_negative_line = 0
                  AND NOT EXISTS(SELECT     1
                                 FROM       #employee_work_days ewd
@@ -903,6 +915,10 @@ AS
           FROM   #employee_work_days_final oewd
           JOIN   #tmp_sick_accrual_rule sickrule ON sickrule.state = oewd.work_state
                                                     AND sickrule.city = oewd.city
+                                                    AND (oewd.client_id = sickRule.clientid
+                                                          OR sickRule.clientid = 0)
+                                                    AND (oewd.eor_employee_id = sickRule.eoremployeeid
+                                                          OR sickRule.eoremployeeid = 0)
           WHERE  oewd.is_negative_line = 0
                  AND NOT EXISTS(SELECT     1
                                 FROM       #employee_work_days_final ewd
@@ -983,6 +999,10 @@ AS
                        INNER JOIN #tmp_sick_accrual_rule t2 ON t1.rule_id = t2.rule_id
                                                                AND t2.is_deleted = 0
                                                                AND t2.is_active = 1
+                                                               AND (t1.client_id = t2.clientid
+                                                                     OR t2.clientid = 0)
+                                                               AND (t1.eor_employee_id = t2.eoremployeeid
+                                                                     OR t2.eoremployeeid = 0)
                        LEFT JOIN #tmp_client_cap warncap ON warncap.client_id = t1.client_id
                                                             AND warncap.rule_id = t1.rule_id
                        LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.eor_employee_id = t1.eor_employee_id
@@ -1005,6 +1025,10 @@ AS
                              JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = sp.rule_id
                                                                  AND sr.is_deleted = 0
                                                                  AND sr.is_active = 1
+                                                                 AND (sp.client_id = sr.clientid
+                                                                       OR sr.clientid = 0)
+                                                                 AND (sp.eor_employee_id = sr.eoremployeeid
+                                                                       OR sr.eoremployeeid = 0)
                              WHERE  NOT EXISTS (SELECT 1
                                                 FROM   #tmp_for_rehiregapcheck ps
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id

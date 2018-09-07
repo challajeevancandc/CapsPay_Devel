@@ -20,6 +20,10 @@ AS
                  JOIN      CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw ON sw.client_id = ps.client_id
                                                                             AND sw.eor_employee_id = ps.eor_employee_id
                  JOIN      #tmp_sick_accrual_rule sr ON sr.state = sw.work_state
+                                                        AND (sw.client_id = sr.clientid
+                                                              OR sr.clientid = 0)
+                                                        AND (sw.eor_employee_id = sr.eoremployeeid
+                                                              OR sr.eoremployeeid = 0)
                                                         AND sr.city = sw.city
                                                         AND sr.is_deleted = 0
                                                         AND sr.is_active = 1
@@ -39,6 +43,10 @@ AS
                                                    AND sr.city = sw.city
                                                    AND sr.is_deleted = 0
                                                    AND sr.is_active = 1
+                                                   AND (sw.client_id = sr.clientid
+                                                         OR sr.clientid = 0)
+                                                   AND (sw.eor_employee_id = sr.eoremployeeid
+                                                         OR sr.eoremployeeid = 0)
             LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.client_id = ps.client_id
                                                     AND rg.eor_employee_id = ps.eor_employee_id
                                                     AND rg.rule_id = sr.rule_id
@@ -65,6 +73,10 @@ AS
                                                           AND hist.work_state = swsr.state
                                                           AND swsr.is_deleted = 0
                                                           AND swsr.is_active = 1
+                                                          AND (hist.client_id = swsr.clientid
+                                                                OR swsr.clientid = 0)
+                                                          AND (hist.eor_employee_id = swsr.eoremployeeid
+                                                                OR swsr.eoremployeeid = 0)
                     JOIN   (SELECT     ig.client_id,
                                        ps.eor_employee_id,
                                        sickRule.rule_id,
@@ -96,6 +108,10 @@ AS
                             LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                           AND sickRule.is_deleted = 0
                                                                           AND sickrule.is_active = 1
+                                                                          AND (sheet.client_id = sickRule.clientid
+                                                                                OR sickRule.clientid = 0)
+                                                                          AND (sheet.eor_employee_id = sickRule.eoremployeeid
+                                                                                OR sickRule.eoremployeeid = 0)
                                                                           AND (ISNULL(sickRule.city, '') = ISNULL(map.city, '')
                                                                                 OR ISNULL(sickRule.city, '') = '')
                             WHERE      ps.is_deleted = 0
@@ -122,92 +138,99 @@ AS
             WHERE  is_new = 1
         END;
 
-				SELECT   a.client_id ,
-						 a.eor_employee_id ,
-						 a.Work_State ,
-						 a.City ,
-						 a.Rule_Id ,
-						 a.Rehired_Days ,
-						 a.Is_Carry_On_Rehire ,
-						 MIN(a.minworkstartdate) AS minworkstartdate ,
-						 MAX(a.Prev_Work_End_Date) AS Prev_Work_End_Date
-				INTO     #tmp_emp_min_prev_date
-				FROM     (   SELECT empd.client_id ,
-									empd.eor_employee_id ,
-									empd.Work_State ,
-									empd.City ,
-									sr.Rule_Id ,
-									sr.Rehired_Days ,
-									sr.Is_Carry_On_Rehire ,
-									empd.Work_Start_Date AS minworkstartdate ,
-									ISNULL(empd.Prev_Work_End_Date,empd.Work_End_Date) AS Prev_Work_End_Date
-							 FROM   #employee_work_days_final empd
-							 JOIN #tmp_sick_accrual_rule sr ON empd.work_state=sr.State AND empd.city=sr.City
-							 AND sr.Is_Deleted=0 AND sr.Is_Active=1 AND empd.is_deleted=0
-							 WHERE  YEAR(Work_Start_Date) = (   SELECT DISTINCT curyear
-																FROM   #tmpyear
-																WHERE  iteration = 2
-															)
-									AND sr.Is_Carry_On_Rehire = 1
-									AND DATEDIFF(
-													DAY ,
-													empd.Prev_Work_End_Date,
-													empd.Work_Start_Date
-												) > sr.Rehired_Days
-						 ) AS a
-				GROUP BY a.client_id ,
-						 a.eor_employee_id ,
-						 a.Work_State ,
-						 a.City ,
-						 a.Rule_Id ,
-						 a.Rehired_Days ,
-						 a.Is_Carry_On_Rehire;
-								 
+      SELECT a.client_id,
+             a.eor_employee_id,
+             a.work_state,
+             a.city,
+             a.rule_id,
+             a.rehired_days,
+             a.is_carry_on_rehire,
+             MIN(a.minworkstartdate) AS minworkstartdate,
+             MAX(a.prev_work_end_date) AS Prev_Work_End_Date
+      INTO   #tmp_emp_min_prev_date
+      FROM   (SELECT empd.client_id,
+                     empd.eor_employee_id,
+                     empd.work_state,
+                     empd.city,
+                     sr.rule_id,
+                     sr.rehired_days,
+                     sr.is_carry_on_rehire,
+                     empd.work_start_date AS minworkstartdate,
+                     ISNULL(empd.prev_work_end_date, empd.work_end_date) AS Prev_Work_End_Date
+              FROM   #employee_work_days_final empd
+              JOIN   #tmp_sick_accrual_rule sr ON empd.work_state = sr.state
+                                                  AND empd.city = sr.city
+                                                  AND (empd.client_id = sr.clientid
+                                                        OR sr.clientid = 0)
+                                                  AND (empd.eor_employee_id = sr.eoremployeeid
+                                                        OR sr.eoremployeeid = 0)
+                                                  AND sr.is_deleted = 0
+                                                  AND sr.is_active = 1
+                                                  AND empd.is_deleted = 0
+              WHERE  YEAR(work_start_date) = (SELECT DISTINCT
+                                                     curyear
+                                              FROM   #tmpyear
+                                              WHERE  iteration = 2)
+                     AND sr.is_carry_on_rehire = 1
+                     AND DATEDIFF(DAY, empd.prev_work_end_date, empd.work_start_date) > sr.rehired_days) AS a
+      GROUP  BY
+        a.client_id,
+        a.eor_employee_id,
+        a.work_state,
+        a.city,
+        a.rule_id,
+        a.rehired_days,
+        a.is_carry_on_rehire;
 
-		UPDATE rg
-		SET    rg.first_start_date = a.minworkstartdate ,
-			   dg = DATEDIFF(DAY, a.Prev_Work_End_Date, a.minworkstartdate) ,
-			   rg.last_worked_date = a.Prev_Work_End_Date
-		FROM   #tmp_for_rehiregapcheck rg
-			   JOIN #tmp_emp_min_prev_date AS a ON a.Rule_Id = rg.rule_id
-							  AND a.client_id = rg.client_id
-							  AND a.eor_employee_id = rg.eor_employee_id
-							  AND rg.is_new = 1
-							  AND (   rg.first_start_date != a.minworkstartdate
-									  OR rg.last_worked_date != a.Prev_Work_End_Date
-								  );
+      UPDATE Rg
+      SET    rg.first_start_date = a.minworkstartdate,
+             dg = DATEDIFF(DAY, a.prev_work_end_date, a.minworkstartdate),
+             rg.last_worked_date = a.prev_work_end_date
+      FROM   #tmp_for_rehiregapcheck rg
+             JOIN #tmp_emp_min_prev_date AS a ON a.rule_id = rg.rule_id
+                                                 AND a.client_id = rg.client_id
+                                                 AND a.eor_employee_id = rg.eor_employee_id
+                                                 AND rg.is_new = 1
+                                                 AND (rg.first_start_date != a.minworkstartdate
+                                                       OR rg.last_worked_date != a.prev_work_end_date);
 
-		UPDATE osw
-		SET    osw.Total_Worked_Days = osw.Employee_Work_Days ,
-			   osw.first_worked_date = ISNULL(mp.minworkstartdate,osw.first_worked_date) ,
-			   osw.Rehire_Date = ISNULL(mp.minworkstartdate,osw.Rehire_Date)
-		FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data osw
-			   JOIN (   SELECT   sw.Client_Id ,
-								 sw.Eor_Employee_Id ,
-								 sr.Rule_Id ,
-								 MAX(sw.Accrual_Data_Id) AS Accrual_Data_Id ,
-								 MAX(   CASE WHEN (   ( sr.Is_Carry_On_Rehire = 1 )
-													  AND rg.dg > sr.Rehired_Days
-												  ) THEN 1
-											 ELSE 0
-										END
-									) is_rehire
-						FROM     #tmp_for_rehiregapcheck rg
-								 JOIN CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw ON sw.Client_Id = rg.Client_Id
-																					   AND sw.Eor_Employee_Id = rg.Eor_Employee_Id
-								 JOIN #tmp_sick_accrual_rule sr ON sr.State = sw.Work_State
-																		   AND sr.City = sw.City AND sr.rule_id=rg.rule_id
-																		   AND sr.Is_Deleted = 0
-																		   AND sr.Is_Active = 1
-						GROUP BY sw.Client_Id ,
-								 sw.Eor_Employee_Id ,
-								 sr.Rule_Id
-					) AS a ON a.Accrual_Data_Id = osw.Accrual_Data_Id
-			   LEFT JOIN #tmp_emp_min_prev_date mp ON mp.Work_State = osw.Work_State
-													  AND mp.City = osw.City
-													  AND mp.Client_Id = osw.Client_Id
-													  AND mp.Eor_Employee_Id = osw.Eor_Employee_Id
-		WHERE  a.is_rehire = 1;
+      UPDATE osw
+      SET    osw.Total_Worked_Days = osw.employee_work_days,
+             osw.first_worked_date = ISNULL(mp.minworkstartdate, osw.first_worked_date),
+             osw.Rehire_Date = ISNULL(mp.minworkstartdate, osw.rehire_date)
+      FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data osw
+             JOIN (SELECT sw.client_id,
+                          sw.eor_employee_id,
+                          sr.rule_id,
+                          MAX(sw.accrual_data_id) AS Accrual_Data_Id,
+                          MAX(CASE
+                                WHEN ((sr.is_carry_on_rehire = 1)
+                                      AND rg.dg > sr.rehired_days) THEN
+                                  1
+                                ELSE
+                                  0
+                              END) is_rehire
+                   FROM   #tmp_for_rehiregapcheck rg
+                   JOIN   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw ON sw.client_id = rg.client_id
+                                                                           AND sw.eor_employee_id = rg.eor_employee_id
+                   JOIN   #tmp_sick_accrual_rule sr ON sr.state = sw.work_state
+                                                       AND sr.city = sw.city
+                                                       AND sr.rule_id = rg.rule_id
+                                                       AND sr.is_deleted = 0
+                                                       AND sr.is_active = 1
+                                                       AND (sw.client_id = sr.clientid
+                                                             OR sr.clientid = 0)
+                                                       AND (sw.eor_employee_id = sr.eoremployeeid
+                                                             OR sr.eoremployeeid = 0)
+                   GROUP  BY
+                    sw.client_id,
+                    sw.eor_employee_id,
+                    sr.rule_id) AS a ON a.accrual_data_id = osw.accrual_data_id
+             LEFT JOIN #tmp_emp_min_prev_date mp ON mp.work_state = osw.work_state
+                                                    AND mp.city = osw.city
+                                                    AND mp.client_id = osw.client_id
+                                                    AND mp.eor_employee_id = osw.eor_employee_id
+      WHERE  a.is_rehire = 1;
 
       DECLARE @V_Row_Count INT = 0;
       DECLARE @V_Week_number INT = 0;
@@ -472,7 +495,11 @@ AS
                 AND empDetail.city = sick.city
                 AND sick.is_deleted = 0
                 AND sick.is_active = 1
-                AND sick.effective_date <= GETDATE();
+                AND sick.effective_date <= GETDATE()
+                AND (empDetail.clientid = sick.clientid
+                      OR sick.clientid = 0)
+                AND (empDetail.eoremployeeid = sick.eoremployeeid
+                      OR sick.eoremployeeid = 0);
 
       SELECT    (CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) / CONVERT(DECIMAL(18, 6), IIF(MAX(ISNULL(warncap.accrual_min_hours, t1.accrual_min_hours)) = 0, 1, MAX(
                                                                                                   ISNULL(warncap.accrual_min_hours, t1.accrual_min_hours))))) *
@@ -546,7 +573,11 @@ AS
                  AND (empDetail.city = sick.city))
                 AND sick.is_deleted = 0
                 AND sick.is_active = 1
-                AND sick.effective_date <= GETDATE();
+                AND sick.effective_date <= GETDATE()
+                AND (empDetail.clientid = sick.clientid
+                      OR sick.clientid = 0)
+                AND (empDetail.eoremployeeid = sick.eoremployeeid
+                      OR sick.eoremployeeid = 0);
 
       SELECT sick.eoremployeeid,
              sick.clientid,
@@ -578,6 +609,10 @@ AS
                                    AND tmp.rule_id = sick.rule_id
                                    AND tmp.clientid = sick.clientid
       JOIN   #tmp_sick_accrual_rule rle ON rle.rule_id = sick.rule_id
+                                           AND (sick.clientid = rle.clientid
+                                                 OR rle.clientid = 0)
+                                           AND (sick.eoremployeeid = rle.eoremployeeid
+                                                 OR rle.eoremployeeid = 0)
       GROUP  BY
         sick.eoremployeeid,
         sick.clientid,
@@ -711,6 +746,10 @@ AS
       JOIN      #tmp_sick_accrual_rule rle ON rle.rule_id = aggr.rule_id
                                               AND rle.is_deleted = 0
                                               AND rle.is_active = 1
+                                              AND (aggr.clientid = rle.clientid
+                                                    OR rle.clientid = 0)
+                                              AND (aggr.eoremployeeid = rle.eoremployeeid
+                                                    OR rle.eoremployeeid = 0)
       LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sprocess ON aggr.clientid = sprocess.client_id
                                                                      AND aggr.eoremployeeid = sprocess.eor_employee_id
                                                                      AND sprocess.rule_id = aggr.rule_id
@@ -748,6 +787,9 @@ AS
                  JOIN      #tmp_sick_accrual_rule sr ON sr.rule_id = sp.rule_id
                                                         AND sr.is_deleted = 0
                                                         AND sr.is_active = 1
+                                                        -- AND (a.Client_Id = sr.clientid OR sr.clientid = 0)
+                                                        AND (a.eor_employee_id = sr.eoremployeeid
+                                                              OR sr.eoremployeeid = 0)
                  LEFT JOIN #tmp_client_cap warncap ON a.client_id = warncap.client_id
                                                       AND a.rule_id = warncap.rule_id) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
                                                                                                            AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
@@ -801,6 +843,10 @@ AS
   JOIN #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
   AND calcData.employeeaccrualid IS NOT NULL
   JOIN #tmp_sick_accrual_rule rle ON procData.rule_id = rle.rule_id
+  AND (procData.eor_employee_id = rle.eoremployeeid
+  OR rle.eoremployeeid = 0)
+  AND (procData.client_id = rle.clientid
+  OR rle.clientid = 0)
   AND calcData.rule_id = rle.rule_id
   WHERE  procData.is_deleted = 0
   AND YEAR(calcData.lastworkeddate) = (SELECT CASE
@@ -843,6 +889,10 @@ AS
              JOIN #tmp_sick_accrual_rule rle ON rle.rule_id = procData.rule_id
                                                 AND rle.is_deleted = 0
                                                 AND rle.is_active = 1
+                                                AND (procData.client_id = rle.clientid
+                                                      OR rle.clientid = 0)
+                                                AND (procData.eor_employee_id = rle.eoremployeeid
+                                                      OR rle.eoremployeeid = 0)
              LEFT JOIN #tmp_client_cap warncap ON procData.client_id = warncap.client_id
                                                   AND procData.rule_id = warncap.rule_id
              JOIN #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
@@ -871,6 +921,10 @@ AS
              JOIN #tmp_sick_accrual_rule rle ON rle.rule_id = procData.rule_id
                                                 AND rle.is_deleted = 0
                                                 AND rle.is_active = 1
+                                                AND (procData.client_id = rle.clientid
+                                                      OR rle.clientid = 0)
+                                                AND (procData.eor_employee_id = rle.eoremployeeid
+                                                      OR rle.eoremployeeid = 0)
              LEFT JOIN #tmp_client_cap warncap ON procData.client_id = warncap.client_id
                                                   AND procData.rule_id = warncap.rule_id
              JOIN #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
@@ -913,6 +967,10 @@ AS
              JOIN #tmp_sick_accrual_rule rle ON rle.rule_id = procData.rule_id
                                                 AND rle.is_deleted = 0
                                                 AND rle.is_active = 1
+                                                AND (procData.client_id = rle.clientid
+                                                      OR rle.clientid = 0)
+                                                AND (procData.eor_employee_id = rle.eoremployeeid
+                                                      OR rle.eoremployeeid = 0)
              LEFT JOIN #tmp_client_cap warncap ON procData.client_id = warncap.client_id
                                                   AND procData.rule_id = warncap.rule_id
              JOIN #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
@@ -966,6 +1024,10 @@ AS
              LEFT JOIN #tmp_sick_accrual_rule sr ON sr.rule_id = calcData.rule_id
                                                     AND sr.is_deleted = 0
                                                     AND sr.is_active = 1
+                                                    AND (procData.client_id = sr.clientid
+                                                          OR sr.clientid = 0)
+                                                    AND (procData.eor_employee_id = sr.eoremployeeid
+                                                          OR sr.eoremployeeid = 0)
              LEFT JOIN #tmp_client_cap warncap ON warncap.client_id = calcData.clientid
                                                   AND calcData.rule_id = warncap.rule_id
       WHERE  procData.is_deleted = 0
@@ -1069,6 +1131,10 @@ AS
       LEFT JOIN #tmp_sick_accrual_rule sr ON sr.rule_id = sickRule.rule_id
                                              AND sr.is_deleted = 0
                                              AND sr.is_active = 1
+                                             AND (sickRule.clientid = sr.clientid
+                                                   OR sr.clientid = 0)
+                                             AND (sickRule.eoremployeeid = sr.eoremployeeid
+                                                   OR sr.eoremployeeid = 0)
       LEFT JOIN #tmp_client_cap warncap ON warncap.client_id = sickRule.clientid
                                            AND sickRule.rule_id = warncap.rule_id
       WHERE     sickRule.employeeaccrualid IS NULL;
@@ -1116,6 +1182,10 @@ AS
       LEFT JOIN #tmp_sick_accrual_rule sr ON sr.rule_id = sickRule.rule_id
                                              AND sr.is_deleted = 0
                                              AND sr.is_active = 1
+                                             AND (sickRule.clientid = sr.clientid
+                                                   OR sr.clientid = 0)
+                                             AND (sickRule.eoremployeeid = sr.eoremployeeid
+                                                   OR sr.eoremployeeid = 0)
       WHERE     CASE
                   WHEN EXISTS (SELECT 1
                                FROM   #tmpyear
