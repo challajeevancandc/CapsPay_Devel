@@ -11,7 +11,7 @@ using System.Text;
 using System.Windows.Forms;
 using Excel;
 using LumenWorks.Framework.IO.Csv;
-using Microsoft.SqlServer.Management.Smo;
+// using Microsoft.SqlServer.Management.Smo;
 using System.Security.Principal;
 using OfficeOpenXml;   // this is for EPPlus
 
@@ -244,6 +244,9 @@ namespace CAPSCSVInterface
                 case "REDESIGN-TEST":
                     strReturnValue = appSettings.DatabasePrefix.Trim() + appSettings.RedesignTestDBSuffix.Trim();
                     break;
+                case "REDESIGN-UAT":
+                    strReturnValue = appSettings.DatabasePrefix.Trim() + appSettings.RedesignUATDBSuffix.Trim();
+                    break;
                 case "REDESIGN-STAGE":
                     strReturnValue = appSettings.DatabasePrefix.Trim() + appSettings.RedesignStageDBSuffix.Trim();
                     break;
@@ -275,6 +278,11 @@ namespace CAPSCSVInterface
                     strReturnValue = appSettings.REDESIGN_TEST_URL.TrimEnd();
                     cvi.SchemaFormat = appSettings.REDESIGN_TEST_SCHEMA_FORMAT;
                     cvi.CapsPayImportInvokeURL = appSettings.CapsPayImportInvokeURLRedesignTest;
+                    break;
+                case "REDESIGN-UAT":
+                    strReturnValue = appSettings.REDESIGN_UAT_URL.TrimEnd();
+                    cvi.SchemaFormat = appSettings.REDESIGN_UAT_SCHEMA_FORMAT;
+                    cvi.CapsPayImportInvokeURL = appSettings.CapsPayImportInvokeURLRedesignUAT;
                     break;
                 case "REDESIGN-STAGE":
                     strReturnValue = appSettings.REDESIGN_STAGE_URL.TrimEnd();
@@ -349,6 +357,7 @@ namespace CAPSCSVInterface
             dtReadServerList.Rows.Add(new Object[] { "DEV-02", "el-sql-dev-01\\CAPSPAY", "caps_pay_payroll_DEV" });
             dtReadServerList.Rows.Add(new Object[] { "REDESIGN-PROD", @"EL-DB-01\CAPSPAY", "caps_pay_payroll_prod" });
             dtReadServerList.Rows.Add(new Object[] { "REDESIGN-STAGE", @"EL-CP2-SQL-STG\CAPSPAY", "caps_pay_payroll_Stage" });
+            dtReadServerList.Rows.Add(new Object[] { "REDESIGN-UAT", @"EL-CP2-SQL-UAT\CAPSPAY", "caps_pay_payroll_UAT" });
             dtReadServerList.Rows.Add(new Object[] { "REDESIGN-TEST", @"EL-CP2-SQL-TEST\CAPSPAY", "caps_pay_payroll_Test" });
             dtReadServerList.Rows.Add(new Object[] { "REDESIGN-DEV", @"EL-CP2-SQL-DEV\CAPSPAY", "caps_pay_payroll_Dev_Redesign" });
             cmbReadServerList.DataSource = dtReadServerList;
@@ -911,10 +920,10 @@ namespace CAPSCSVInterface
                         {
                             dtInput.Rows[i]["SSN"] = dtInput.Rows[i]["SSN"].ToString().Replace("-", "");
                             dtInput.AcceptChanges();
-                            if ((dtInput.Rows[i]["SSN"].ToString().Trim().Length > 0) && (dtInput.Rows[i]["SSN"].ToString().Trim().Length < 9))
-                            {
-                                dtInput.Rows[i]["SSN"] = dtInput.Rows[i]["SSN"].ToString().Trim().PadLeft(9, '0');
-                            }
+                            // if ((dtInput.Rows[i]["SSN"].ToString().Trim().Length > 0) && (dtInput.Rows[i]["SSN"].ToString().Trim().Length < 9))
+                            // {
+                            //     dtInput.Rows[i]["SSN"] = dtInput.Rows[i]["SSN"].ToString().Trim().PadLeft(9, '0');
+                            // }
                             //System.Console.WriteLine(" {0}", dtInput.Columns[i].DataType.ToString());
                             //System.Console.WriteLine(" {0}", dtInput.Columns[i].MaxLength);
                         }
@@ -931,9 +940,10 @@ namespace CAPSCSVInterface
                         if (nEmptyRow == 0) dtInput.Rows[i].Delete();
                     }
                     */
-                    if (dtInput.Columns.Contains("SSN"))
+
+                    if (dtInput.Columns.Contains("SSN") && dtInput.Columns.Contains("EmployeeID"))
                     {
-                        DataRow[] drWithSSN = dtInput.Select(" SSN <> '' ");
+                        DataRow[] drWithSSN = dtInput.Select(" (SSN <> '') OR (EmployeeID <> '') ");
                         DataTable dtNew = dtInput.Clone();
                         for (int j = 0; j < drWithSSN.Length; j++)
                         {
@@ -943,6 +953,36 @@ namespace CAPSCSVInterface
                         }
                         dtInput = dtNew.Copy();
                     }
+                    else if (dtInput.Columns.Contains("SSN") && !dtInput.Columns.Contains("EmployeeID"))
+                    {
+                        DataRow[] drWithSSN = dtInput.Select(" (SSN <> '') ");
+                        DataTable dtNew = dtInput.Clone();
+                        for (int j = 0; j < drWithSSN.Length; j++)
+                        {
+                            // DataRow drNewRow = dtNew.NewRow();
+                            // drNewRow = drWithSSN[j];
+                            dtNew.ImportRow(drWithSSN[j]);
+                        }
+                        dtInput = dtNew.Copy();
+                    }
+                    else if (!dtInput.Columns.Contains("SSN") && dtInput.Columns.Contains("EmployeeID"))
+                    {
+                        DataRow[] drWithSSN = dtInput.Select(" (EmployeeID <> '') ");
+                        DataTable dtNew = dtInput.Clone();
+                        for (int j = 0; j < drWithSSN.Length; j++)
+                        {
+                            // DataRow drNewRow = dtNew.NewRow();
+                            // drNewRow = drWithSSN[j];
+                            dtNew.ImportRow(drWithSSN[j]);
+                        }
+                        dtInput = dtNew.Copy();
+                    }
+                    else
+                    {
+                        dtInput.Columns.Add("SSN", Type.GetType("System.String"));
+                    }
+
+                    
                     System.Console.WriteLine("\ndtInput.Rows.Count={0}", dtInput.Rows.Count);
                     if (chkFirstRowContainsColumnNames.Checked.Equals(true))
                     {
@@ -1227,6 +1267,13 @@ namespace CAPSCSVInterface
                     cbxBatchNumber.Text = "";
                     this.Text = "";
                     break;
+                case "MU-{TOUR}-Horizonal":
+                    rbtnEmployees.Checked = false;
+                    rbtnTimecards.Checked = true;
+                    ImportExcel(sender, e);
+                    cbxBatchNumber.Text = "";
+                    this.Text = "";
+                    break;
                 case "MU-{STAFF}":
                     rbtnEmployees.Checked = false;
                     rbtnTimecards.Checked = true;
@@ -1339,6 +1386,7 @@ namespace CAPSCSVInterface
                     }
                     break;
             }
+           
         }
 
         private void lblSpreadsheetToImport_Click(object sender, EventArgs e)
@@ -1370,6 +1418,8 @@ namespace CAPSCSVInterface
             btnUploadGLTransactions.Visible = true;
             button1.Enabled = false;
             button1.Visible = false;
+            button2.Enabled = false;
+            button2.Visible = false;
             btnCreateT4AXMLFiles.Enabled = true;
             btnCreateT4AXMLFiles.Visible = true;
             btnUploadToDatabase.Enabled = false;
@@ -1457,7 +1507,7 @@ namespace CAPSCSVInterface
             lblTransNumber.Visible = false;
             lblCompany.Visible = false;
 
-            btnCreateT4AXMLFiles.Visible = true;
+            btnCreateT4AXMLFiles.Visible = false;
             btnUploadGLTransactions.Visible = false;
             btnPittsburgh.Visible = false;
             btnUploadGLTransactions.Visible = false;
@@ -1813,6 +1863,19 @@ namespace CAPSCSVInterface
 
         private void btnValidateImportFile_Click(object sender, EventArgs e)
         {
+
+            if (dtInput.Columns.Contains("EmployeeID"))
+            {
+                for (int i = 0; i < dtInput.Rows.Count; i++)
+                {
+                    if (dtInput.Rows[i]["EmployeeID"].ToString().Trim().Length > 0)
+                    {
+                        dtInput.Rows[i]["SSN"] = cvi.GetEmployee(cvi.idEor, dtInput.Rows[i]["SSN"].ToString(), dtInput.Rows[i]["EmployeeID"].ToString().Trim());
+                    }
+                }
+                dtInput.AcceptChanges();
+            }
+
             if (cmbInputFormat.SelectedIndex > -1)
             {
                 cvi.InputFormat = dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["idIncoming_interface"].ToString();
@@ -2056,7 +2119,7 @@ namespace CAPSCSVInterface
 
             // this.LoadInterfaceUploadSettings();
 
-                DataTable dtSSN = cvi.GetEmployeeSSNList((DataTable)dgvTransactionData.DataSource, "SSN", "SSI");
+                DataTable dtSSN = cvi.GetEmployeeSSNList((DataTable)dgvTransactionData.DataSource, "SSN", "EmployeeID");
                 cvi.SSNList = dtSSN.Copy();
                 System.Console.WriteLine("distinct SSNs = {0}, transactional row count = {1}\n\n", dtSSN.Rows.Count, ((DataTable)dgvTransactionData.DataSource).Rows.Count);
                 DataTable dtEEList = cvi.CreateEmployeeList(this.idEor, dtSSN);
@@ -2073,9 +2136,177 @@ namespace CAPSCSVInterface
                 System.Console.WriteLine("{0} {1} {2}", cmbInputFormat.SelectedIndex, dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["description"].ToString(), dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["idIncoming_interface"].ToString());
                 dtIncomingInterfaceColumnMapping = cvi.GetIncomingInterfaceColumnMapping(cvi.InputFormat);
                 System.Console.WriteLine("column mapping: row count={0}", dtIncomingInterfaceColumnMapping.Rows.Count);
+
                 DataTable dtMapped = new DataTable();
                 switch (cvi.InputFormat)
                 {
+                    case "MU-{TOUR}-Horizontal":
+                        DataTable dtRemoveBlank = (DataTable)dgvTransactionData.DataSource;
+                        for (int y = 0; y < dtRemoveBlank.Rows.Count; y++)
+                        {
+//                            int blankCells = 0;
+//                            for (int x = 0; x < dtRemoveBlank.Columns.Count; x++)
+//                            {
+                                String value0 = dtRemoveBlank.Rows[y][0].ToString().Trim();
+                                String value1 = dtRemoveBlank.Rows[y][1].ToString().Trim();
+                                String value5 = dtRemoveBlank.Rows[y][5].ToString().Trim();
+                                if (value1.Equals(String.Empty) && value5.Equals(String.Empty))
+                                {
+                                    // blankCells++;
+                                    dtRemoveBlank.Rows[y].Delete();
+                                    
+                                }
+                                if (value0.Equals("NAME", StringComparison.CurrentCultureIgnoreCase))
+                                {
+                                    // header row
+                                    // need to skip the next three rows
+                                    y += 3;
+                                }
+//                            }
+                        }
+
+                        dtRemoveBlank.AcceptChanges();
+
+                        if (dtRemoveBlank.Columns.Contains("SSN"))
+                        {
+                            dtRemoveBlank.Columns.Remove("SSN");
+                        }
+
+                        for (int x = 0; x < dtRemoveBlank.Columns.Count; x++)
+                        {
+                            try
+                            {
+                                dtRemoveBlank.Columns[x].ColumnName = dtRemoveBlank.Rows[0][x].ToString();
+                            }
+                            catch (Exception exCol)
+                            {
+                                System.Console.WriteLine("Exception caught:  {0}\r\n{1}", exCol.Message, exCol.InnerException);
+                            }
+                        }
+                        dtRemoveBlank.Columns.Add("week_start_date", Type.GetType("System.DateTime"));
+                        dtRemoveBlank.Columns.Add("week_end_date", Type.GetType("System.DateTime"));
+                        dtRemoveBlank.Columns.Add("work_start_date", Type.GetType("System.DateTime"));
+                        dtRemoveBlank.Columns.Add("work_end_date", Type.GetType("System.DateTime"));
+                        dtRemoveBlank.Columns.Add("work_state", Type.GetType("System.String"));
+                        dtRemoveBlank.Columns.Add("work_zip", Type.GetType("System.String"));
+                        dtRemoveBlank.Columns.Add("amount", Type.GetType("System.Decimal"));
+                        dtRemoveBlank.AcceptChanges();
+                        for (int y = 3; y < dtRemoveBlank.Rows.Count; y++)
+                        {
+                            if (dtRemoveBlank.Rows[y]["SSN"].ToString().Trim().Length == 0)
+                            {
+                                dtRemoveBlank.Rows[y].Delete();
+                            }
+                        }
+                        dtRemoveBlank.AcceptChanges();
+
+                        for (int x = 0; x < dtRemoveBlank.Columns.Count; x++)
+                        {
+                            System.Console.WriteLine("column: {0}\tName: {1}\tType: {2}\r\n", x, dtRemoveBlank.Columns[x].ColumnName, dtRemoveBlank.Columns[x].DataType.ToString());
+                        }
+
+
+                        DataTable dtRowFormat = dtRemoveBlank.Clone();
+                        for (int y = 3; y < dtRemoveBlank.Rows.Count; y++)
+                        {
+                            for (int x = 0; x < dtRemoveBlank.Columns.Count; x++)
+                            {
+                                String column_name = dtRemoveBlank.Columns[x].ColumnName.ToString().Trim();
+                                if (column_name.Equals("NAME", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("SSN", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("Home ZIP", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("Position", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("CostCode", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("Total", StringComparison.CurrentCultureIgnoreCase)
+                                    )
+                                {
+                                    // employee identifier columns
+                                }
+                                else if (column_name.Equals("Per Diem - Non Taxable", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("Per Diem-Taxable", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("Advance", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("Per-Diem Advance", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("Misc Deductions", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("Reimbursement", StringComparison.CurrentCultureIgnoreCase) ||
+                                    column_name.Equals("401K", StringComparison.CurrentCultureIgnoreCase)
+                                    )
+                                {
+                                    // other earnings columns
+                                    String value = dtRemoveBlank.Rows[y][x].ToString();
+                                }
+                                else
+                                {
+
+                                    DateTime dConvertedValue = new DateTime();
+                                    System.Console.WriteLine("column{0} x row{1}\n", x, y);
+                                    String value = dtRemoveBlank.Rows[0][x].ToString();
+                                    Boolean bResult = DateTime.TryParse(value, out dConvertedValue);
+                                    if (bResult.Equals(true))
+                                    {
+                                        try
+                                        {
+                                            String dtWorkDate = dConvertedValue.ToString("yyyy-MM-dd HH:mm");
+                                            DataRow dr = dtRemoveBlank.Rows[y];
+                                            dr["work_start_date"] = dtWorkDate;
+                                            dr["work_end_date"] = dtWorkDate;
+                                            dr["work_state"] = dtRemoveBlank.Rows[1][x].ToString();
+                                            if (dr["work_state"].ToString().Equals("HS"))
+                                                dr["work_zip"] = dtRemoveBlank.Rows[y]["Home ZIP"].ToString();
+                                            else 
+                                                dr["work_zip"] = dtRemoveBlank.Rows[2][x].ToString();
+                                            value = dtRemoveBlank.Rows[y][x].ToString().Trim();
+                                            if (cvi.IsNumber(value))
+                                            {
+                                                dr["amount"] = Convert.ToDecimal(value);
+                                                dtRowFormat.ImportRow(dr);
+                                            }
+                                        }
+                                        catch (Exception exRowImport)
+                                        {
+                                            System.Console.WriteLine("Exception: {0}\r\n{1}\r\n{2}\r\n", exRowImport.Source, exRowImport.Message, exRowImport.InnerException);
+                                        }
+                                    }
+                                    else if (cvi.IsAlpha(value))
+                                    {
+                                    }
+                                    else
+                                    {
+                                        try
+                                        {
+                                            Double nExcelDateTime = Convert.ToDouble(value);
+                                            String strConvertedDateTime = DateTime.FromOADate(nExcelDateTime).ToString();
+                                            bResult = DateTime.TryParse(strConvertedDateTime, out dConvertedValue);
+                                            if (bResult.Equals(true))
+                                            {
+                                                String dtWorkDate = strConvertedDateTime;
+                                                DataRow dr = dtRemoveBlank.Rows[y];
+                                                dr["work_start_date"] = dtWorkDate;
+                                                dr["work_end_date"] = dtWorkDate;
+                                                dr["work_state"] = dtRemoveBlank.Rows[1][x].ToString();
+                                                if (dr["work_state"].ToString().Equals("HS"))
+                                                    dr["work_zip"] = dtRemoveBlank.Rows[y]["Home ZIP"].ToString();
+                                                else
+                                                    dr["work_zip"] = dtRemoveBlank.Rows[2][x].ToString();
+                                                value = dtRemoveBlank.Rows[y][x].ToString().Trim();
+                                                if (cvi.IsNumber(value))
+                                                {
+                                                    dr["Amount"] = Convert.ToDecimal(value);
+                                                    dtRowFormat.ImportRow(dr);
+                                                }
+                                            }
+                                        }
+                                        catch (Exception exDate)
+                                        {
+                                            System.Console.WriteLine("error caught: {0}{1}", exDate.Message, exDate.InnerException);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        dtRemoveBlank.AcceptChanges();
+                        dtRowFormat.AcceptChanges();
+                        dgvTransactionData.DataSource = dtRowFormat;
+                        break;
                     case "WB-WARN23-AC":
                     case "WB-WARN23-OA":
                     case "WB-WARN23":
@@ -2142,7 +2373,7 @@ namespace CAPSCSVInterface
                         System.Console.WriteLine("initial row count = {0}\n", dtMapped.Rows.Count);
                         dtMapped = cvi.FixEmployeeSSN(dtMapped);
                         System.Console.WriteLine("after fix employees row count = {0}\n", dtMapped.Rows.Count);
-                        dtMapped = cvi.RemoveEmployeesFromTimecards(dtMapped, 9, 10);
+                        // dtMapped = cvi.RemoveEmployeesFromTimecards(dtMapped, 9, 10);
                         System.Console.WriteLine("after remove employees from timecards row count = {0}\n", dtMapped.Rows.Count);
                         dtMapped = cvi.RemoveZeroEarningsFromTimecards(dtMapped, dtIncomingInterfaceColumnMapping);
                         System.Console.WriteLine("after remove zero earnings row count = {0}\n", dtMapped.Rows.Count);
@@ -4406,202 +4637,215 @@ namespace CAPSCSVInterface
              * 
              */
             //LoadInterfaceUploadSettings();
-            this.Text = "starting timecard transfer to CapsPay...";
-//            if (!cvi.InputFormat.Trim().ToUpper().Equals("BLUEPRINT"))
-//            {
-            if (cmbInputFormat.SelectedIndex > -1)
+            if (cvi.InvalidEmployeeList.Length > 0)
             {
-                cvi.InputFormat = dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["idIncoming_interface"].ToString();
+                StringBuilder strInvalidEmployees = new StringBuilder();
+                foreach (String strItem in cvi.InvalidEmployeeList)
+                {
+                    strInvalidEmployees.AppendLine(strItem);
+                }
+                MessageBox.Show(strInvalidEmployees.ToString(), "File Not Imported");
             }
-            cvi.Description = "Employee Upload";
-            cvi.InputTable = (DataTable)this.dgvTransactionData.DataSource;
-            String strEmployeeUploadStatus = String.Empty;
-
-
-            // 2014-01-22: adding week_start_date and work_end_date functionality
-            cvi.UseWeekStartDate = true;
-            cvi.UseWorkEndDate = true;
-            cvi.PayPeriod = this.cbxPayPeriod.Text.Trim();
-            cvi.EmployeeList = (DataTable)dgvEmployees.DataSource;
-            cvi.ParentStatusLabel = tsslReadDatabase;
-            cvi.WriteDatabase = this.GetDatabase(this.cmbWriteServerList.Text);
-            cvi.WriteServer = this.GetDatabaseServer(this.cmbWriteServerList.Text);
-            CAPSCSVInterface.Properties.Settings appSettings = new CAPSCSVInterface.Properties.Settings();
-            cvi.WriteUserId = appSettings.WriteUserId;
-            cvi.WritePassword = appSettings.WritePassword;
-
-
-            // System.Console.WriteLine("employee list: {0} employees\n", cvi.EmployeeList.Rows.Count);
-
-            switch (cvi.InputFormat.Trim().ToUpper())
+            else
             {
-                case "BLUEPRINT":
-                    cvi.CapsPayInvokeImporter();
-                    break;
-                case "EMPLOYEE":
-                    string strEmployeeFormat = m_ImportFile.Trim().EndsWith("csv", StringComparison.InvariantCultureIgnoreCase) ? "csv" : "timecard";
-                    cvi.ProjectLocation = this.ProjectLocation;
-                    cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
-                    cvi.EmployeeList = (DataTable)dgvEmployees.DataSource;
-                    cvi.UploadEmployeeInfoCapsPayFormatNoTimecards(cvi.InputTable, strEmployeeFormat);
-                    // cvi.CapsPayInvokeImporter();
-                    break;
-                case "BARRY":
-                    cvi.ProjectLocation = this.ProjectLocation;
-                    cvi.Description = "Employee Upload";
-                    if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
-                    strEmployeeUploadStatus = cvi.Status;
-                    cvi.Description = "Timecard Upload";
-                    cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
-                    // cvi.CreateTimecardUploadFialk(sender, e);
-                    cvi.CapsPayInvokeImporter();
-                    break;
-                case "LV-AEGL40-LLA":
-                case "LV-AEGL43-BBU":
-                case "LV-AEGL44-LVC":
-                case "LV-AEGL47-GVSB":
-                case "LV-AEGL50-SFR":
-                case "LV-AEGL50-SFW":
-                case "LV-AEGL54-MW":
-                    //        dgvTesting.DataSource = cvi.GetClientProductionJobNumbersFromTimecards((DataTable)dgvTransactionData.DataSource);
-                    //        DataTable dtTimecards = (DataTable)dgvTransactionData.DataSource;
-                    //        System.Console.WriteLine("{0} {1} {2}", cmbInputFormat.SelectedIndex, dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["description"].ToString(), dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["idIncoming_interface"].ToString());
-                    //        dtIncomingInterfaceColumnMapping = cvi.GetIncomingInterfaceColumnMapping(cvi.InputFormat);
-                    //        DataTable dtMapped = cvi.RenameColumnHeaders((DataTable)dgvTransactionData.DataSource, dtIncomingInterfaceColumnMapping);
-                    //        dtMapped = cvi.AddMissingColumnsToTimecards(dtMapped);
-                    //        dtMapped = cvi.SetWorkDates(dtMapped);
-                    //        dtMapped = cvi.SetBasicProjectContractValues(dtMapped);
-                    //        dgvTestData.DataSource = dtMapped;
-                    cvi.ProjectLocation = this.ProjectLocation;
-                    cvi.UseWeekStartDate = false;
-                    cvi.UseWorkEndDate = false;
-                    System.Console.WriteLine("URL: {0}\n", cvi.CapsPayImportInvokeURL);
-                    if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
-                    strEmployeeUploadStatus = cvi.Status;
-                    cvi.Description = "Timecard Upload";
-                    cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
-                    cvi.CreateTimecardUploadVenue(sender, e);
-                    cvi.CapsPayInvokeImporter();
-                    break;
-                case "LV-RIPC01-ES":
-                    cvi.ProjectLocation = this.ProjectLocation;
-                    if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
-                    strEmployeeUploadStatus = cvi.Status;
-                    cvi.Description = "Timecard Upload";
-                    cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
-                    cvi.CreateTimecardUpload(sender, e);
-                    cvi.CapsPayInvokeImporter();
-                    break;
-                case "LV-RIPC01-SM":
-                    cvi.UseWorkEndDate = true;
-                    cvi.UseWeekStartDate = true;
-                    cvi.ProjectLocation = this.ProjectLocation;
-                    if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
-                    strEmployeeUploadStatus = cvi.Status;
-                    cvi.Description = "Timecard Upload";
-                    cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
-                    cvi.CreateTimecardUploadVenue(sender, e);
-                    cvi.CapsPayInvokeImporter();
-                    break;
-                case "WB-WARN23-AC":
-                case "WB-WARN23-OA":
-                case "WB-WARN23":
-                    cvi.ProjectLocation = this.ProjectLocation;
-                    if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
-                    strEmployeeUploadStatus = cvi.Status;
-                    cvi.Description = "Timecard Upload";
-                    cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
-                    cvi.CreateTimecardUploadByProjectId(sender, e);
-                    break;
-                case "LV-RIPC02-SM":
-                    cvi.ProjectLocation = this.ProjectLocation;
-                    cvi.UseWorkEndDate = true;
-                    cvi.UseWeekStartDate = true;
-                    if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
-                    strEmployeeUploadStatus = cvi.Status;
-                    cvi.Description = "Timecard Upload";
-                    cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
-                    cvi.CreateTimecardUploadVenue(sender, e);
-                    cvi.CapsPayInvokeImporter();
-                    break;
-                case "MU-{STAFF}":
-                case "MU-{TOUR}":
-                    cvi.ProjectLocation = this.ProjectLocation;
-                    if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
-                    strEmployeeUploadStatus = cvi.Status;
-                    cvi.Description = "Timecard Upload";
-                    cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
-                    cvi.CreateTimecardUploadMusicTours(sender, e);
-                    cvi.CapsPayInvokeImporter();
-                    break;
-                default:
-                    if (
-                        (
-                        cmbInputFormat.Text.Trim().Equals("Warner Brothers (Angel City)", StringComparison.InvariantCultureIgnoreCase)
-                        ||
-                        cmbInputFormat.Text.Trim().Equals("Warner Brothers (On-Air)", StringComparison.InvariantCultureIgnoreCase)
-                        ))
-                    {
+                this.Text = "starting timecard transfer to CapsPay...";
+                //            if (!cvi.InputFormat.Trim().ToUpper().Equals("BLUEPRINT"))
+                //            {
+                if (cmbInputFormat.SelectedIndex > -1)
+                {
+                    cvi.InputFormat = dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["idIncoming_interface"].ToString();
+                }
+                cvi.Description = "Employee Upload";
+                cvi.InputTable = (DataTable)this.dgvTransactionData.DataSource;
+                String strEmployeeUploadStatus = String.Empty;
+
+
+                // 2014-01-22: adding week_start_date and work_end_date functionality
+                cvi.UseWeekStartDate = true;
+                cvi.UseWorkEndDate = true;
+                cvi.PayPeriod = this.cbxPayPeriod.Text.Trim();
+                cvi.EmployeeList = (DataTable)dgvEmployees.DataSource;
+                cvi.ParentStatusLabel = tsslReadDatabase;
+                cvi.WriteDatabase = this.GetDatabase(this.cmbWriteServerList.Text);
+                cvi.WriteServer = this.GetDatabaseServer(this.cmbWriteServerList.Text);
+                CAPSCSVInterface.Properties.Settings appSettings = new CAPSCSVInterface.Properties.Settings();
+                cvi.WriteUserId = appSettings.WriteUserId;
+                cvi.WritePassword = appSettings.WritePassword;
+
+
+                // System.Console.WriteLine("employee list: {0} employees\n", cvi.EmployeeList.Rows.Count);
+
+                switch (cvi.InputFormat.Trim().ToUpper())
+                {
+                    case "BLUEPRINT":
+                        cvi.CapsPayInvokeImporter();
+                        break;
+                    case "EMPLOYEE":
+                        string strEmployeeFormat = m_ImportFile.Trim().EndsWith("csv", StringComparison.InvariantCultureIgnoreCase) ? "csv" : "timecard";
+                        cvi.ProjectLocation = this.ProjectLocation;
+                        cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
+                        cvi.EmployeeList = (DataTable)dgvEmployees.DataSource;
+                        cvi.UploadEmployeeInfoCapsPayFormatNoTimecards(cvi.InputTable, strEmployeeFormat);
+                        // cvi.CapsPayInvokeImporter();
+                        break;
+                    case "BARRY":
+                        cvi.ProjectLocation = this.ProjectLocation;
+                        cvi.Description = "Employee Upload";
+                        if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
+                        strEmployeeUploadStatus = cvi.Status;
+                        cvi.Description = "Timecard Upload";
+                        cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
+                        // cvi.CreateTimecardUploadFialk(sender, e);
+                        cvi.CapsPayInvokeImporter();
+                        break;
+                    case "LV-AEGL40-LLA":
+                    case "LV-AEGL43-BBU":
+                    case "LV-AEGL44-LVC":
+                    case "LV-AEGL47-GVSB":
+                    case "LV-AEGL50-SFR":
+                    case "LV-AEGL50-SFW":
+                    case "LV-AEGL54-MW":
+                        //        dgvTesting.DataSource = cvi.GetClientProductionJobNumbersFromTimecards((DataTable)dgvTransactionData.DataSource);
+                        //        DataTable dtTimecards = (DataTable)dgvTransactionData.DataSource;
+                        //        System.Console.WriteLine("{0} {1} {2}", cmbInputFormat.SelectedIndex, dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["description"].ToString(), dtIncomingInterfaceList.Rows[cmbInputFormat.SelectedIndex]["idIncoming_interface"].ToString());
+                        //        dtIncomingInterfaceColumnMapping = cvi.GetIncomingInterfaceColumnMapping(cvi.InputFormat);
+                        //        DataTable dtMapped = cvi.RenameColumnHeaders((DataTable)dgvTransactionData.DataSource, dtIncomingInterfaceColumnMapping);
+                        //        dtMapped = cvi.AddMissingColumnsToTimecards(dtMapped);
+                        //        dtMapped = cvi.SetWorkDates(dtMapped);
+                        //        dtMapped = cvi.SetBasicProjectContractValues(dtMapped);
+                        //        dgvTestData.DataSource = dtMapped;
+                        cvi.ProjectLocation = this.ProjectLocation;
+                        cvi.UseWeekStartDate = false;
+                        cvi.UseWorkEndDate = false;
+                        System.Console.WriteLine("URL: {0}\n", cvi.CapsPayImportInvokeURL);
+                        if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
+                        strEmployeeUploadStatus = cvi.Status;
+                        cvi.Description = "Timecard Upload";
+                        cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
+                        cvi.CreateTimecardUploadVenue(sender, e);
+                        cvi.CapsPayInvokeImporter();
+                        break;
+                    case "LV-RIPC01-ES":
                         cvi.ProjectLocation = this.ProjectLocation;
                         if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
-                        cvi.Description = "Timecard Upload";
-                        cvi.CreateTimecardUploadByProjectId(sender, e);
-                    }
-                    else
-                    {
-                        cvi.ProjectLocation = this.ProjectLocation;
-                        if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true))  cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
                         strEmployeeUploadStatus = cvi.Status;
                         cvi.Description = "Timecard Upload";
                         cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
                         cvi.CreateTimecardUpload(sender, e);
                         cvi.CapsPayInvokeImporter();
-                    };
-                    break;
-            }
-            Queue<string> Batches = new Queue<string>();
-            Batches = cvi.BatchesProcessed;
-            String strErrors = "SELECT idinterface_batch, idbatch, status, msg FROM vi_interface_timecard ";
-            String strQuery = "SELECT idinterface_batch, idbatch, status, msg FROM vi_interface_batch ";
-            String strFilter = " WHERE idinterface_batch IN ( ";
+                        break;
+                    case "LV-RIPC01-SM":
+                        cvi.UseWorkEndDate = true;
+                        cvi.UseWeekStartDate = true;
+                        cvi.ProjectLocation = this.ProjectLocation;
+                        if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
+                        strEmployeeUploadStatus = cvi.Status;
+                        cvi.Description = "Timecard Upload";
+                        cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
+                        cvi.CreateTimecardUploadVenue(sender, e);
+                        cvi.CapsPayInvokeImporter();
+                        break;
+                    case "WB-WARN23-AC":
+                    case "WB-WARN23-OA":
+                    case "WB-WARN23":
+                        cvi.ProjectLocation = this.ProjectLocation;
+                        if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
+                        strEmployeeUploadStatus = cvi.Status;
+                        cvi.Description = "Timecard Upload";
+                        cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
+                        cvi.CreateTimecardUploadByProjectId(sender, e);
+                        break;
+                    case "LV-RIPC02-SM":
+                        cvi.ProjectLocation = this.ProjectLocation;
+                        cvi.UseWorkEndDate = true;
+                        cvi.UseWeekStartDate = true;
+                        if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
+                        strEmployeeUploadStatus = cvi.Status;
+                        cvi.Description = "Timecard Upload";
+                        cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
+                        cvi.CreateTimecardUploadVenue(sender, e);
+                        cvi.CapsPayInvokeImporter();
+                        break;
+                    case "MU-{STAFF}":
+                    case "MU-{TOUR}":
+                    case "MU-{TOUR}-HORIZONTAL":
+                        cvi.ProjectLocation = this.ProjectLocation;
+                        if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
+                        strEmployeeUploadStatus = cvi.Status;
+                        cvi.Description = "Timecard Upload";
+                        cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
+                        cvi.CreateTimecardUploadMusicTours(sender, e);
+                        cvi.CapsPayInvokeImporter();
+                        break;
+                    default:
+                        if (
+                            (
+                            cmbInputFormat.Text.Trim().Equals("Warner Brothers (Angel City)", StringComparison.InvariantCultureIgnoreCase)
+                            ||
+                            cmbInputFormat.Text.Trim().Equals("Warner Brothers (On-Air)", StringComparison.InvariantCultureIgnoreCase)
+                            ))
+                        {
+                            cvi.ProjectLocation = this.ProjectLocation;
+                            if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
+                            cvi.Description = "Timecard Upload";
+                            cvi.CreateTimecardUploadByProjectId(sender, e);
+                        }
+                        else
+                        {
+                            cvi.ProjectLocation = this.ProjectLocation;
+                            if (this.chkCreateEmployeeMasterFileUploadFromTimecard.Checked.Equals(true)) cvi.UploadEmployeeInfoCapsPayFormat(cvi.EmployeeList);
+                            strEmployeeUploadStatus = cvi.Status;
+                            cvi.Description = "Timecard Upload";
+                            cvi.InputTable = (DataTable)dgvTransactionData.DataSource;
+                            cvi.CreateTimecardUpload(sender, e);
+                            cvi.CapsPayInvokeImporter();
+                        };
+                        break;
+                }
+                Queue<string> Batches = new Queue<string>();
+                Batches = cvi.BatchesProcessed;
+                String strErrors = "SELECT idinterface_batch, idbatch, status, msg FROM vi_interface_timecard ";
+                String strQuery = "SELECT idinterface_batch, idbatch, status, msg FROM vi_interface_batch ";
+                String strFilter = " WHERE idinterface_batch IN ( ";
 
-            if (cvi.SchemaFormat.Equals("Column_Name_Id"))
-            {
-                strErrors = "SELECT interface_batch_id, batch_id, status, msg FROM capspay.vi_interface_timecard ";
-                strQuery = "SELECT interface_batch_id, batch_id, status, msg FROM capspay.vi_interface_batch ";
-                strFilter = " WHERE interface_batch_id IN ( ";
+                if (cvi.SchemaFormat.Equals("Column_Name_Id"))
+                {
+                    strErrors = "SELECT interface_batch_id, batch_id, status, msg FROM capspay.vi_interface_timecard ";
+                    strQuery = "SELECT interface_batch_id, batch_id, status, msg FROM capspay.vi_interface_batch ";
+                    strFilter = " WHERE interface_batch_id IN ( ";
 
-            }
+                }
 
-            foreach (string batch_number in Batches)
-            {
-                Console.WriteLine(batch_number);
-                strFilter += batch_number.ToString();
-            }
-            strFilter += "); ";
-
-        /*
-
-                q_BatchesProcessed.Enqueue("one");
-                q_BatchesProcessed.Enqueue("two");
-                q_BatchesProcessed.Enqueue("three");
-                q_BatchesProcessed.Enqueue("four");
-                q_BatchesProcessed.Enqueue("five");
-
-                // A queue can be enumerated without disturbing its contents. 
-                foreach( string batch_number in q_BatchesProcessed )
+                foreach (string batch_number in Batches)
                 {
                     Console.WriteLine(batch_number);
-                }2
-        */            
-            this.Text = "finished timecard transfer to CapsPay...";
-            String strTimecardUploadStatus = cvi.Status;
-            MessageBox.Show(strTimecardUploadStatus);
-            cvi.ErrorLog.Clear();
-            dgvContractList.ClearSelection();
-            dgvProjectLocations.ClearSelection();
-            cvi.ClientId = "";
-            cvi.ProjectId = "";
+                    strFilter += batch_number.ToString();
+                }
+                strFilter += "); ";
+
+                /*
+
+                        q_BatchesProcessed.Enqueue("one");
+                        q_BatchesProcessed.Enqueue("two");
+                        q_BatchesProcessed.Enqueue("three");
+                        q_BatchesProcessed.Enqueue("four");
+                        q_BatchesProcessed.Enqueue("five");
+
+                        // A queue can be enumerated without disturbing its contents. 
+                        foreach( string batch_number in q_BatchesProcessed )
+                        {
+                            Console.WriteLine(batch_number);
+                        }2
+                */
+                this.Text = "finished timecard transfer to CapsPay...";
+                String strTimecardUploadStatus = cvi.Status;
+                MessageBox.Show(strTimecardUploadStatus);
+                cvi.ErrorLog.Clear();
+                dgvContractList.ClearSelection();
+                dgvProjectLocations.ClearSelection();
+                cvi.ClientId = "";
+                cvi.ProjectId = "";
+            }
         }
 
         private void btnGetCapsPayContractList_Click_1(object sender, EventArgs e)
@@ -5031,7 +5275,7 @@ namespace CAPSCSVInterface
             DataTable dtEmployeeInfo = new DataTable();
             for (int i = 0; i < dtNew.Rows.Count; i++)
             {
-                dtEmployeeInfo = cvi.GetEmployee(this.idEor, dtNew.Rows[i]["SSN"].ToString().Trim());
+                dtEmployeeInfo = cvi.GetEmployee(this.idEor, dtNew.Rows[i]["SSN"].ToString().Trim(), dtNew.Rows[i][strEmployeeId].ToString().Trim());
                 if (dtEmployeeInfo.Rows.Count <= 0)
                 {
                     dtNew.Rows[i]["employee_status"] = "Employee Not In EOR";

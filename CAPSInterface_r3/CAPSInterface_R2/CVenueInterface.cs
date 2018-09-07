@@ -112,9 +112,21 @@ namespace CAPSCSVInterface
 
         private DataTable m_BatchImportLevelErrors;
         private DataTable m_TimecardImportLevelErrors;
+        List<string> m_InvalidEmployeeList = new List<string>();
 
 
         private System.Windows.Forms.ToolStripLabel m_ParentStatusLabel;
+
+
+        public String[] InvalidEmployeeList
+        {
+            get
+            {
+                return m_InvalidEmployeeList.ToArray();
+            }
+        }
+
+
 
 
         public Boolean IsAlpha(String strInput)
@@ -128,6 +140,63 @@ namespace CAPSCSVInterface
             }
             return hasAlpha;
         }
+
+
+        public Boolean IsNumber(String s)
+        {
+            Boolean value = true;
+            foreach (Char c in s.ToCharArray())
+            {
+                value = value && (Char.IsDigit(c) || c.Equals('.'));
+            }
+
+            return value;
+        }
+
+
+
+        public Boolean ValidateSSN(ref String ssn)
+        {
+            Boolean valid = false;
+            ssn = ssn.Replace("-", "").Replace(" ", "").Replace(".", "");
+            if (IsAlpha(ssn).Equals(true))
+            {
+                valid = false;
+            }
+            else
+            {
+                if (ssn.Length == 7) ssn = "00" + ssn;
+                else if (ssn.Length == 8) ssn = "0" + ssn;
+                if (ssn.Length == 9)
+                {
+                    if (ssn.Substring(0, 3).Equals("000") || ssn.Substring(0, 3).Equals("666") || ssn.Substring(3, 2).Equals("00") || ssn.Substring(5, 4).Equals("0000"))
+                    {
+                        valid = false;
+                    }
+                    else if (ssn.Equals("078051120")) valid = false;
+                    else if (ssn.Equals("111111111")) valid = false;
+                    else if (ssn.Equals("123456789")) valid = false;
+                    else if (ssn.Equals("219099999")) valid = false;
+                    else if (ssn.Equals("999999999")) valid = false;
+                    else if (ssn.Equals("987654320")) valid = false;
+                    else if (ssn.Equals("987654321")) valid = false;
+                    else if (ssn.Equals("987654322")) valid = false;
+                    else if (ssn.Equals("987654323")) valid = false;
+                    else if (ssn.Equals("987654324")) valid = false;
+                    else if (ssn.Equals("987654325")) valid = false;
+                    else if (ssn.Equals("987654326")) valid = false;
+                    else if (ssn.Equals("987654327")) valid = false;
+                    else if (ssn.Equals("987654328")) valid = false;
+                    else if (ssn.Equals("987654329")) valid = false;
+                    else valid = true;
+                }
+                else valid = false;
+            }
+            return (valid);
+        }
+
+
+
 
 
         public System.Windows.Forms.ToolStripLabel ParentStatusLabel
@@ -1609,6 +1678,8 @@ namespace CAPSCSVInterface
             if (!dtOutput.Columns.Contains("cost_code_description")) dtOutput.Columns.Add("cost_code_description", Type.GetType("System.String"));
             if (!dtOutput.Columns.Contains("cost_code")) dtOutput.Columns.Add("cost_code", Type.GetType("System.String"));
             if (!dtOutput.Columns.Contains("SSN")) dtOutput.Columns.Add("SSN", Type.GetType("System.String"));
+            if (!dtOutput.Columns.Contains("EmployeeID")) dtOutput.Columns.Add("EmployeeID", Type.GetType("System.String"));
+            if (!dtOutput.Columns.Contains("cempno")) dtOutput.Columns.Add("cempno", Type.GetType("System.String"));
             if (!dtOutput.Columns.Contains("loc_code")) dtOutput.Columns.Add("loc_code", Type.GetType("System.String"));
             if (!dtOutput.Columns.Contains("idEor")) dtOutput.Columns.Add("idEor", Type.GetType("System.Int32"));
             System.Console.WriteLine("RenameColumnHeaders()\n");
@@ -3338,7 +3409,7 @@ namespace CAPSCSVInterface
             // System.Console.WriteLine("output rows count after: {0}", dtEmployeesOutput.Rows.Count);
             for (int i = 0; i < dtOutput.Rows.Count; i++)
             {
-                DataTable dtEmployee = GetEmployee((int) dtOutput.Rows[i]["idEor"], dtOutput.Rows[i]["SSN"].ToString().Trim());
+                DataTable dtEmployee = GetEmployee((int)dtOutput.Rows[i]["idEor"], dtOutput.Rows[i]["SSN"].ToString().Trim(), dtOutput.Rows[i][strColumnId].ToString().Trim());
                 if (i == 0)
                 {
                     dtEmployeesOutput = dtEmployee.Copy();
@@ -3358,7 +3429,7 @@ namespace CAPSCSVInterface
         }
 
 
-        public DataTable GetEmployee(int idEor, String strSSN)
+        public DataTable GetEmployee(int idEor, String strSSN, String strEmployeeId)
         {
             strSSN = strSSN.Trim();
             String strEmployeeLookup = "";
@@ -3386,9 +3457,9 @@ namespace CAPSCSVInterface
             {
                 strEmployeeLookup = " AND (ee.ideor = " + idEor.ToString() + ") AND ee.home_venue LIKE 'BP-@ssn%' ";
             }
-            else if ((strSSN.Trim().Replace("-", "").Length != 9) )
+            else if ((strEmployeeId.Trim().Length > 0))
             {
-                strEmployeeLookup = " AND (ee.ideor = " + idEor.ToString() + ") AND ee.Alternate_Employee_ID = '@ssn' ";
+                strEmployeeLookup = " AND (ee.ideor = " + idEor.ToString() + ") AND ee.Alternate_Employee_ID = '@alternate_employee_id' ";
                 strSSN = strSSN.Replace("-", "");
             }
             else
@@ -3722,15 +3793,31 @@ namespace CAPSCSVInterface
                 }
                 else
                 {
-                    if (idEor == 0)
+                    if ((strEmployeeId.Trim().Length > 0))
                     {
-                        strEmployeeLookup = " AND eem.SSN = '@ssn' ";
-                        strSSN = strSSN.Replace("-", "");
+                        if (idEor == 0)
+                        {
+                            strEmployeeLookup = " AND eem.alternate_employee_id = '@alternate_employee_id' ";
+  //                          strSSN = strSSN.Replace("-", "");
+                        }
+                        else
+                        {
+                            strEmployeeLookup = " AND (ee.eor_id = " + idEor.ToString() + ") AND eem.alternate_employee_id = '@alternate_employee_id' ";
+//                            strSSN = strSSN.Replace("-", "");
+                        }
                     }
                     else
                     {
-                        strEmployeeLookup = " AND (ee.eor_id = " + idEor.ToString() + ") AND eem.SSN = '@ssn' ";
-                        strSSN = strSSN.Replace("-", "");
+                        if (idEor == 0)
+                        {
+                            strEmployeeLookup = " AND eem.SSN = '@ssn' ";
+                            strSSN = strSSN.Replace("-", "");
+                        }
+                        else
+                        {
+                            strEmployeeLookup = " AND (ee.eor_id = " + idEor.ToString() + ") AND eem.SSN = '@ssn' ";
+                            strSSN = strSSN.Replace("-", "");
+                        }
                     }
 
                 }
@@ -4006,11 +4093,14 @@ namespace CAPSCSVInterface
                 //System.Console.WriteLine("connection open\n");
                System.Data.SqlClient.SqlCommand cmd = new System.Data.SqlClient.SqlCommand();
                 cmd.Connection = ReadConnection;
-                strSQL = strSQL.Replace("@ssn", strSSN);
+                if (strEmployeeId.Length > 0)
+                    strSQL = strSQL.Replace("@alternate_employee_id", strEmployeeId);
+                else
+                    strSQL = strSQL.Replace("@ssn", strSSN);
                 cmd.CommandText = strSQL;
                 // System.Console.WriteLine("\n\n\n\n\nGetEmployee: {0}\n\n\n\n\n", strSQL);
                 // cmd.Parameters.Add("@ssn", System.Data.SqlDbType.VarChar).Value = strSSN;
-                //System.Console.WriteLine("GetEmployee: {0}\n", cmd.CommandText.ToString());
+                System.Console.WriteLine("GetEmployee: {0}\n", cmd.CommandText.ToString());
                 System.Data.SqlClient.SqlDataReader reader = cmd.ExecuteReader();
                 dtEmployee.Load(reader);
                 reader.Close();
@@ -4476,6 +4566,9 @@ namespace CAPSCSVInterface
 
         public DataTable CreateEmployeeList(int idEor, DataTable dtSSN)
         {
+            String strEmployeeID = "SSN";
+            if (dtSSN.Columns.Contains("EmployeeID"))
+                strEmployeeID = "EmployeeID";
             DataTable dtEmployeeList = null ;
             if (dtSSN != null)
             {
@@ -4490,7 +4583,7 @@ namespace CAPSCSVInterface
                 {
                     for (int i = 0; i < dtSSN.Rows.Count; i++)
                     {
-                        DataTable dtResult = this.GetEmployee(idEor, dtSSN.Rows[i][strColumnName].ToString());
+                        DataTable dtResult = this.GetEmployee(idEor, dtSSN.Rows[i][strColumnName].ToString(), dtSSN.Rows[i][strEmployeeID].ToString());
                         if (dtEmployeeList == null)
                             dtEmployeeList = dtResult.Copy();
                         else
@@ -5497,7 +5590,7 @@ namespace CAPSCSVInterface
                             cmd.Parameters["@work_start_date"].Value = dWorkStart.ToString("yyyy-MM-dd HH:mm:ss");
 
                             cmd.Parameters["@ssn"].Value = InputTable.Rows[i]["ssn"].ToString().Replace("-", "").Trim();
-                            cmd.Parameters["@Alternate_Employee_ID"].Value = InputTable.Rows[i]["ssn"].ToString().Trim();
+                            cmd.Parameters["@Alternate_Employee_ID"].Value = InputTable.Rows[i]["EmployeeID"].ToString().Trim();
 
                             if (InputTable.Columns.Contains("Emp Dept"))
                                 cmd.Parameters["@work_department"].Value = InputTable.Rows[i]["Emp Dept"].ToString().Trim();
@@ -7037,7 +7130,7 @@ namespace CAPSCSVInterface
                                     cmd.Parameters["@is_deduction"].Value = 0;
                                     cmd.Parameters["@work_start_date"].Value = dWorkStart.ToString("yyyy-MM-dd HH:mm:ss");
                                     cmd.Parameters["@ssn"].Value = InputTable.Rows[i]["SSN"].ToString().Replace("-", "").Trim();
-                                    cmd.Parameters["@Alternate_Employee_ID"].Value = InputTable.Rows[i]["SSN"].ToString().Trim();
+                                    cmd.Parameters["@Alternate_Employee_ID"].Value = InputTable.Rows[i]["EmployeeID"].ToString().Trim();
                                     cmd.Parameters["@work_department"].Value = String.Empty;
                                     cmd.Parameters["@work_division"].Value = String.Empty;
                                     cmd.Parameters["@project_gl"].Value = String.Empty;
@@ -8981,7 +9074,7 @@ namespace CAPSCSVInterface
                                     }
                                     cmd.Parameters["@work_start_date"].Value = InputTable.Rows[i]["work_start_date"].ToString();
                                     cmd.Parameters["@ssn"].Value = InputTable.Rows[i]["SSN"].ToString().Replace("-", "").Trim();
-                                    cmd.Parameters["@Alternate_Employee_ID"].Value = InputTable.Rows[i]["SSN"].ToString().Trim();
+                                    cmd.Parameters["@Alternate_Employee_ID"].Value = InputTable.Rows[i]["EmployeeID"].ToString().Trim();
 
                                     if (InputTable.Columns.Contains("work_department"))
                                     {
@@ -10875,7 +10968,8 @@ namespace CAPSCSVInterface
                 for (int i = 0; i < dtOut.Rows.Count; i++)
                 {
                     String strSSNIn = dtOut.Rows[i]["SSN"].ToString().Trim();
-                    String strSSNOut = strSSNIn.Replace(" ", "").Replace("-", "").Replace(".", "");
+                    this.ValidateSSN(ref strSSNIn);
+                    String strSSNOut = strSSNIn;
                         if ((this.InputFormat.Trim().Equals("WB-WARN23")) || (InputFormat.Trim().Equals("Warner Brothers (Angel City)")) || (InputFormat.Trim().Equals("Warner Brothers (On-Air)")) || (InputFormat.Trim().Equals("WB-WARN23-AC")) || (InputFormat.Trim().Equals("WB-WARN23-OA")))
                         {
                             dtOut.Rows[i]["SSN"] = strSSNOut;
@@ -10886,11 +10980,12 @@ namespace CAPSCSVInterface
                         }
                         else 
                         {
-                            dtOut.Rows[i]["SSN"] = strSSNOut.PadLeft(9, '0');
+                            // dtOut.Rows[i]["SSN"] = strSSNOut.PadLeft(9, '0');
                             if (dtOut.Rows[i]["SSN"].Equals("000000000"))
                             {
                                 dtOut.Rows[i]["SSN"] = "";
                             }
+                            else dtOut.Rows[i]["SSN"] = strSSNOut;
                         }
                 }
             }
@@ -11337,8 +11432,8 @@ namespace CAPSCSVInterface
         {
             DataTable dtOutput = new DataTable();
             dtOutput = dtInput.Copy();
-            String[] oldColumnNames = {"CdeptNo", "ContType", "CostCode", "CpayPeriod", "CperfType", "CpayType", "CunionNo", "CwccCode", "DedCode", "Dept", "DeptNo", "Div", "DworkEnd", "DworkStart", "EarnCode", "EndTime", "Engagement", "Job", "Nrate", "Nscale", "Nunits", "Project", "Ssn", "StartTime"};
-            String[] newColumnNames = { "cdeptno", "cconttype", "costcode", "cpayperiod", "Project_Name", "cpaytype", "cunionno", "cwccode", "cdedcode", "dept", "deptno", "div", "dworkend", "dworkstart", "work_description", "endtime", "cengageid", "job", "nrate", "nscale", "nunits", "project_gl", "SSN", "starttime" };
+            String[] oldColumnNames = {"CdeptNo", "ContType", "CostCode", "CpayPeriod", "CperfType", "CpayType", "CunionNo", "CwccCode", "DedCode", "Dept", "DeptNo", "Div", "DworkEnd", "DworkStart", "EarnCode", "EndTime", "Engagement", "Job", "Nrate", "Nscale", "Nunits", "Project", "Ssn", "StartTime", "Employee Id", "Employee ID"};
+            String[] newColumnNames = { "cdeptno", "cconttype", "costcode", "cpayperiod", "Project_Name", "cpaytype", "cunionno", "cwccode", "cdedcode", "dept", "deptno", "div", "dworkend", "dworkstart", "work_description", "endtime", "cengageid", "job", "nrate", "nscale", "nunits", "project_gl", "SSN", "starttime", "employee_id", "employee_id"};
             for (int i = 0; i < dtColumnMappings.Rows.Count; i++ )
             {
                 String oColumn = dtColumnMappings.Rows[i]["column_name_in"].ToString().Trim();
@@ -11346,7 +11441,12 @@ namespace CAPSCSVInterface
                 if (dtOutput.Columns.Contains(oColumn))
                 {
                     int iPosition = dtOutput.Columns[oColumn].Ordinal;
-                    dtOutput.Columns[iPosition].ColumnName = newColumnName;
+                    if (oColumn.Equals("DATE", StringComparison.CurrentCultureIgnoreCase) && !dtOutput.Columns.GetType().Equals(System.Type.GetType("System.DateTime")))
+                    {
+                        dtOutput.Columns.Add("work_start_date", Type.GetType("System.DateTime"));
+                    }
+                    else 
+                        dtOutput.Columns[iPosition].ColumnName = newColumnName;
                 }
             }
             System.Console.WriteLine("RenameColumnHeaders()\n");
@@ -11363,8 +11463,8 @@ namespace CAPSCSVInterface
         {
             DataTable dtOutput = new DataTable();
             dtOutput = dtInput.Copy();
-            String[] oldColumnNames = { "CdeptNo", "ContType", "CostCode", "CpayPeriod", "CperfType", "CpayType", "CunionNo", "CwccCode", "DedCode", "Dept", "DeptNo", "Div", "DworkEnd", "DworkStart", "EarnCode", "EndTime", "Engagement", "Job", "Nrate", "Nscale", "Nunits", "Project", "Ssn", "StartTime" };
-            String[] newColumnNames = { "cdeptno", "cconttype", "costcode", "cpayperiod", "Project_Name", "cpaytype", "cunionno", "cwccode", "cdedcode", "dept", "deptno", "div", "dworkend", "dworkstart", "work_description", "endtime", "cengageid", "job", "nrate", "nscale", "nunits", "project_gl", "SSN", "starttime" };
+            String[] oldColumnNames = { "CdeptNo", "ContType", "CostCode", "CpayPeriod", "CperfType", "CpayType", "CunionNo", "CwccCode", "DedCode", "Dept", "DeptNo", "Div", "DworkEnd", "DworkStart", "EarnCode", "EndTime", "Engagement", "Job", "Nrate", "Nscale", "Nunits", "Project", "Ssn", "StartTime", "Employee Id", "Employee ID" };
+            String[] newColumnNames = { "cdeptno", "cconttype", "costcode", "cpayperiod", "Project_Name", "cpaytype", "cunionno", "cwccode", "cdedcode", "dept", "deptno", "div", "dworkend", "dworkstart", "work_description", "endtime", "cengageid", "job", "nrate", "nscale", "nunits", "project_gl", "SSN", "starttime", "employee_id", "employee_id" };
             for (int i = 0; i < dtColumnMappings.Rows.Count; i++)
             {
                 String oColumn = dtColumnMappings.Rows[i]["column_name_in"].ToString().Trim();
@@ -11387,8 +11487,8 @@ namespace CAPSCSVInterface
         {
             DataTable dtOutput = new DataTable();
             dtOutput = dtInput.Copy();
-            String[] oldColumnNames = { "CdeptNo", "ContType", "CostCode", "CpayPeriod", "CperfType", "CpayType", "CunionNo", "CwccCode", "DedCode", "Dept", "DeptNo", "Div", "DworkEnd", "DworkStart", "EarnCode", "EndTime", "Engagement", "Job", "Nrate", "Nscale", "Nunits", "Project", "Ssn", "StartTime" };
-            String[] newColumnNames = { "cdeptno", "cconttype", "costcode", "cpayperiod", "Project_Name", "cpaytype", "cunionno", "cwccode", "cdedcode", "dept", "deptno", "div", "dworkend", "dworkstart", "work_description", "endtime", "cengageid", "job", "nrate", "nscale", "nunits", "project_gl", "SSN", "starttime" };
+            String[] oldColumnNames = { "CdeptNo", "ContType", "CostCode", "CpayPeriod", "CperfType", "CpayType", "CunionNo", "CwccCode", "DedCode", "Dept", "DeptNo", "Div", "DworkEnd", "DworkStart", "EarnCode", "EndTime", "Engagement", "Job", "Nrate", "Nscale", "Nunits", "Project", "Ssn", "StartTime", "Employee Id", "Employee ID"};
+            String[] newColumnNames = { "cdeptno", "cconttype", "costcode", "cpayperiod", "Project_Name", "cpaytype", "cunionno", "cwccode", "cdedcode", "dept", "deptno", "div", "dworkend", "dworkstart", "work_description", "endtime", "cengageid", "job", "nrate", "nscale", "nunits", "project_gl", "SSN", "starttime", "employee_id", "employee_id" };
             foreach (String oColumn in oldColumnNames)
             {
                 if (dtOutput.Columns.Contains(oColumn))
@@ -12350,7 +12450,7 @@ namespace CAPSCSVInterface
 
              */
             String cperftype = String.Empty;
-            String strEmployeeIDColumn = "SSN";
+            String strEmployeeIDColumn = "EmployeeID";
             System.Console.WriteLine(this.ProjectId);
 
             if ((this.InputFormat.Trim().Equals("WB-WARN23")) || (InputFormat.Trim().Equals("Warner Brothers (Angel City)")) || (InputFormat.Trim().Equals("Warner Brothers (On-Air)")) || (InputFormat.Trim().Equals("WB-WARN23-AC")) || (InputFormat.Trim().Equals("WB-WARN23-OA")))
@@ -12359,7 +12459,7 @@ namespace CAPSCSVInterface
             DataTable dtOut = new DataTable();
             dtOut = dtIn.Copy();
             
-            m_EmployeeList = GetEmployee(this.m_idEor, "123456789");
+            m_EmployeeList = GetEmployee(this.m_idEor, "123456789", "");
             DataRow[] drFound = m_EmployeeList.Select(" SSN = '123456789' ");
             for (int i = 0; i < dtOut.Rows.Count; i++)
             {
@@ -12906,16 +13006,28 @@ namespace CAPSCSVInterface
                     {
                         if (dtOut.Columns.Contains(strEmployeeIDColumn))
                         {
-                            dtEmployee = GetEmployee(this.m_idEor, dtOut.Rows[i][strEmployeeIDColumn].ToString().Trim());
+                            dtEmployee = GetEmployee(this.m_idEor, dtOut.Rows[i]["SSN"].ToString().Trim(), dtOut.Rows[i][strEmployeeIDColumn].ToString().Trim());
                             if (dtEmployee.Rows.Count == 0)
                             {
-                                dtOut.Rows[i]["employee_status"] = "Not found: " + strFindSSN;
-                                AddError(0, strFindSSN, "Need to add employee to master file", DateTime.Now.ToShortDateString(), 0, "", "");
+                                if ((dtOut.Rows[i]["SSN"].ToString().Trim().Length == 9) && (!IsAlpha(dtOut.Rows[i]["SSN"].ToString().Trim())))
+                                {
+                                    dtOut.Rows[i]["employee_status"] = "Not found: " + strFindSSN;
+                                    AddError(0, strFindSSN, "Need to add employee to master file", DateTime.Now.ToShortDateString(), 0, "", "");
+                                    m_InvalidEmployeeList.Add("Not Found: " + strFindSSN);
+                                }
+                                else
+                                {
+                                    dtOut.Rows[i]["employee_status"] = "Not found: Alternate Employee ID=" + dtOut.Rows[i]["EmployeeID"].ToString().Trim();
+                                    AddError(0, "Alternate Employee ID=" + dtOut.Rows[i]["EmployeeID"].ToString().Trim(), "Need to add employee to master file", DateTime.Now.ToShortDateString(), 0, "", "");
+                                    m_InvalidEmployeeList.Add("Not Found: Alternate Employee ID=" + dtOut.Rows[i]["SSN"].ToString().Trim());
+                                }
+                                /* fixme alternate_employee_id */
+                                
                             }
                         }
                         else
                         {
-                            dtEmployee = GetEmployee(this.m_idEor, dtOut.Rows[i]["SSN"].ToString().Trim());
+                            dtEmployee = GetEmployee(this.m_idEor, dtOut.Rows[i]["SSN"].ToString().Trim(), dtOut.Rows[i]["EmployeeID"].ToString().Trim());
                             if (dtEmployee.Rows.Count == 0)
                             {
                                 dtOut.Rows[i]["employee_status"] = "Not found: " + dtOut.Rows[i]["SSN"].ToString().Trim();
@@ -13615,7 +13727,31 @@ namespace CAPSCSVInterface
         {
             Boolean bSuccess = false;
             DataView dv = dtIn.DefaultView;
-            dv.Sort = "SSN, work_start_date, work_end_date ";
+            String strWorkStartDateColumnIn = String.Empty;
+            String strWorkStartDateColumnOut = String.Empty;
+            String strWorkEndDateColumnOut = String.Empty;
+
+            if(dtIn.Columns.Contains("DATE"))
+            {
+                dv.Sort = "SSN, DATE";
+                strWorkStartDateColumnIn = "DATE";
+                strWorkStartDateColumnOut = "work_start_date";
+                strWorkEndDateColumnOut = "work_end_date";
+            }
+            else if (dtIn.Columns.Contains("Date"))
+            {
+                dv.Sort = "SSN, Date";
+                strWorkStartDateColumnIn = "Date";
+                strWorkStartDateColumnOut = "work_start_date";
+                strWorkEndDateColumnOut = "work_end_date";
+            }
+            else 
+            {
+                dv.Sort = "SSN, work_start_date, work_end_date ";
+                strWorkStartDateColumnIn = "work_start_date";
+                strWorkStartDateColumnOut = "work_start_date";
+                strWorkEndDateColumnOut = "work_end_date";
+            }
             DataTable dtOut = dv.ToTable();
 
 
@@ -13632,7 +13768,7 @@ namespace CAPSCSVInterface
             dWorkStartDate = DateTime.Parse(strPreviousWorkDate);
             */
             /*  2014-08-12 new code is below */
-            bSuccess = DateVariantToDateTime(dtOut.Rows[0]["work_start_date"].ToString(), out dPreviousWorkDate, out strPreviousWorkDate);
+            bSuccess = DateVariantToDateTime(dtOut.Rows[0][strWorkStartDateColumnIn].ToString(), out dPreviousWorkDate, out strPreviousWorkDate);
             if (bSuccess == true)
             {
                 dWorkStartDate = dPreviousWorkDate;
@@ -13645,7 +13781,7 @@ namespace CAPSCSVInterface
             for (int i = 0; i < dtOut.Rows.Count; i++)
             {
                 strCurrentSSN = dtOut.Rows[i]["SSN"].ToString();
-                strCurrentWorkDate = dtOut.Rows[i]["work_start_date"].ToString();
+                strCurrentWorkDate = dtOut.Rows[i][strWorkStartDateColumnIn].ToString();
                 /*  old code is below
                     dCurrentWorkDate = DateTime.Parse(strCurrentWorkDate);
                 */
@@ -13659,16 +13795,12 @@ namespace CAPSCSVInterface
                     bSuccess = DateVariantToDateTime(strCurrentWorkDate, out dWorkStartDate, out strCurrentWorkDate);
                     strPreviousSSN = dtOut.Rows[i]["SSN"].ToString();
                     nSerialDateCounter = 0; // 2014-01-22
-                    if (dtOut.Columns.Contains("work_start_date"))
+                    if (dtOut.Columns.Contains(strWorkStartDateColumnIn))
                     {
                         strWeekStartDate = GetWeekStartDate(strCurrentWorkDate, m_StartOfWorkWeek);
                     }
-                    
-
-                    
-
                 }
-                else if (!strPreviousWorkDate.Equals(dtOut.Rows[i]["work_start_date"].ToString()))
+                else if (!strPreviousWorkDate.Equals(dtOut.Rows[i][strWorkStartDateColumnIn].ToString()))
                 {
                     // String strTemp = dtOut.Rows[i]["work_start_date"].ToString();
                     // dCurrentWorkDate = DateTime.Parse(strTemp);
@@ -13682,7 +13814,7 @@ namespace CAPSCSVInterface
                     {
                         // nSerialDateCounter++;
                     }
-                    if (dtOut.Columns.Contains("work_start_date"))
+                    if (dtOut.Columns.Contains(strWorkStartDateColumnOut))
                     {
                         // strWeekStartDate = GetWeekStartDate(dtOut.Rows[i]["work_start_date"].ToString(), m_StartOfWorkWeek);
                         strWeekStartDate = GetWeekStartDate(strCurrentWorkDate, m_StartOfWorkWeek);
@@ -13691,19 +13823,19 @@ namespace CAPSCSVInterface
                     // dPreviousWorkDate = DateTime.Parse(strPreviousWorkDate);
                     // nSerialDateCounter = 1; // 2014-01-22
                 }
-                strPreviousWorkDate = dtOut.Rows[i]["work_start_date"].ToString();
+                strPreviousWorkDate = dtOut.Rows[i][strWorkStartDateColumnIn].ToString();
                 /*  2014-08-12: old code is below
                     dPreviousWorkDate = DateTime.Parse(strPreviousWorkDate);
                 */
                 bSuccess = DateVariantToDateTime(strPreviousWorkDate, out dPreviousWorkDate, out strPreviousWorkDate);
                 dtOut.Rows[i]["serial_date_counter"] = nSerialDateCounter;
-                if (dtOut.Columns.Contains("work_start_date"))
+                if (dtOut.Columns.Contains(strWorkStartDateColumnOut))
                 {
-                    String strExcelDateTime = dtOut.Rows[i]["work_start_date"].ToString();
+                    String strExcelDateTime = dtOut.Rows[i][strWorkStartDateColumnIn].ToString();
                     try
                     {
                         String strConvertedDateTime = Convert.ToDateTime(strExcelDateTime).ToString("yyyy-MM-dd");
-                        dtOut.Rows[i]["work_start_date"] = strConvertedDateTime;
+                        dtOut.Rows[i][strWorkStartDateColumnOut] = strConvertedDateTime;
                     }
                     catch (Exception ex)
                     {
@@ -13711,7 +13843,7 @@ namespace CAPSCSVInterface
                         {
                             Double nExcelDateTime = Convert.ToDouble(strExcelDateTime);
                             String strConvertedDateTime = DateTime.FromOADate(nExcelDateTime).ToString("yyyy-MM-dd");
-                            dtOut.Rows[i]["work_start_date"] = strConvertedDateTime;
+                            dtOut.Rows[i][strWorkStartDateColumnOut] = strConvertedDateTime;
                         }
                         catch (Exception ex1)
                         {
@@ -13720,13 +13852,13 @@ namespace CAPSCSVInterface
                         }
                     }
                 }
-                if (dtOut.Columns.Contains("work_end_date"))
+                if (dtOut.Columns.Contains(strWorkEndDateColumnOut))
                 {
-                    String strExcelDateTime = dtOut.Rows[i]["work_end_date"].ToString();
+                    String strExcelDateTime = dtOut.Rows[i][strWorkEndDateColumnOut].ToString();
                     try
                     {
                         String strConvertedDateTime = Convert.ToDateTime(strExcelDateTime).ToString("yyyy-MM-dd");
-                        dtOut.Rows[i]["work_end_date"] = strConvertedDateTime;
+                        dtOut.Rows[i][strWorkEndDateColumnOut] = strConvertedDateTime;
                     }
                     catch (Exception ex)
                     {
@@ -13734,17 +13866,18 @@ namespace CAPSCSVInterface
                         {
                             Double nExcelDateTime = Convert.ToDouble(strExcelDateTime);
                             String strConvertedDateTime = DateTime.FromOADate(nExcelDateTime).ToString("yyyy-MM-dd");
-                            dtOut.Rows[i]["work_end_date"] = strConvertedDateTime;
+                            dtOut.Rows[i][strWorkEndDateColumnOut] = strConvertedDateTime;
                         }
                         catch (Exception ex1)
                         {
+                            dtOut.Rows[i][strWorkEndDateColumnOut] = dtOut.Rows[i][strWorkStartDateColumnOut];
                             System.Console.WriteLine("datetime field conversion not handled: {0}", ex1.Message);
                         }
                     }
                 }
-                if ((dtOut.Columns.Contains("work_start_date")) && (dtOut.Columns.Contains("week_start_date")) && (InputFormat.Equals("LV-RIPC01-SM")))
+                if ((dtOut.Columns.Contains(strWorkStartDateColumnOut)) && (dtOut.Columns.Contains("week_start_date")) && (InputFormat.Equals("LV-RIPC01-SM")))
                 {
-                    dtOut.Rows[i]["week_start_date"] = dtOut.Rows[i]["work_start_date"];
+                    dtOut.Rows[i]["week_start_date"] = dtOut.Rows[i][strWorkStartDateColumnOut];
                 }
 
             }
