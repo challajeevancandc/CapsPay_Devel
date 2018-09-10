@@ -842,6 +842,9 @@ AS
                                                         AND tch.is_deleted = 0
                  JOIN CapsPay.Tc_Timecard_Header tchto ON tchto.timecard_header_adjusted_from_id = tch.timecard_header_id
                                                           AND tchto.is_deleted = 0
+				JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tchto.Pay_Sheet_Id AND ps.Is_Deleted=0
+				JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+				WHERE ig.Is_Sent_To_Accounting=1
 
           UPDATE Ed
           SET    ed.prev_work_end_date = a.pwe
@@ -1050,11 +1053,7 @@ AS
                                      AND ps.eor_employee_id = tch.eor_employee_id
           WHERE  tch.is_deleted = 0;
 
-          /*
-          UPDATE tch
-          SET    tch.Is_Sick_Time_Processed = 0
-          FROM   CapsPay.Tc_Timecard_Header tch
-                 JOIN #tmp_tch_id tchid ON tchid.timecard_header_id = tch.Timecard_Header_Id;*/
+
           SET @V_Prev_Data = CASE
                                WHEN EXISTS (SELECT 1
                                             FROM   #tmp_tch_id tch
