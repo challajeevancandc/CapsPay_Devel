@@ -71,7 +71,7 @@ AS
                  oldamount       DECIMAL(18, 2)
               )
 
-            IF isnull(@P_Is_Eor, 0) = 0
+            IF ISNULL(@P_Is_Eor, 0) = 0
               BEGIN
                   INSERT INTO #tmp_old_data
                               (eor_employee_id,
@@ -79,7 +79,7 @@ AS
                                start_of_week,
                                oldamount)
                   SELECT ps.eor_employee_id,
-                         isnull(tx.tax_type_id, @P_Tax_Type_Id),
+                         ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
                          tch.start_of_week,
                          SUM(tx.amount) AS oldAmount
                   FROM   CapsPay.Tc_Timecard_Billing_Tax tx
@@ -91,18 +91,27 @@ AS
                                                         AND ig.is_deleted = 0
                   JOIN   CapsPay.Tc_Timecard_Header tc ON tc.eor_employee_id = tch.eor_employee_id
                                                           AND tc.is_deleted = 0
+                  JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tc.batch_id
+                                                AND pb.is_deleted = 0
+                  JOIN   CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
+                                                  AND cp.is_deleted = 0
+                  JOIN   CapsPay.Pr_Tax_Type tt ON tt.tax_type_id = tx.tax_type_id
+                                                   AND tt.is_deleted = 0
                   WHERE  tx.is_deleted = 0
                          AND tc.timecard_header_id = @P_Timecard_Header_Id
                          AND ((ig.is_checks_printed = 1
                                AND tx.tax_type_id = @P_Tax_Type_Id)
                                OR (tc.batch_id = tch.batch_id
                                    AND tx.tax_type = @V_Tax_Type))
+                         AND ((cp.client_id = ig.client_id
+                               AND tt.is_employer = 1)
+                               OR tt.is_employer = 0)
                          AND ps.eor_employee_id = @P_eor_employee_Id
                          AND tx.timecard_header_id != @P_Timecard_Header_Id
                          AND tx.amount != 0
                   GROUP  BY
                     ps.eor_employee_id,
-                    isnull(tx.tax_type_id, @P_Tax_Type_Id),
+                    ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
                     tch.start_of_week
               END
             ELSE
@@ -113,7 +122,7 @@ AS
                                start_of_week,
                                oldamount)
                   SELECT ps.eor_employee_id,
-                         isnull(tx.tax_type_id, @P_Tax_Type_Id),
+                         ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
                          tch.start_of_week,
                          SUM(tx.amount) AS oldAmount
                   FROM   CapsPay.Ps_Eor_Tax tx
@@ -125,6 +134,12 @@ AS
                                                         AND ig.is_deleted = 0
                   JOIN   CapsPay.Tc_Timecard_Header tc ON tc.eor_employee_id = tch.eor_employee_id
                                                           AND tc.is_deleted = 0
+                  JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tc.batch_id
+                                                AND pb.is_deleted = 0
+                  JOIN   CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
+                                                  AND cp.is_deleted = 0
+                  JOIN   CapsPay.Pr_Tax_Type tt ON tt.tax_type_id = tx.tax_type_id
+                                                   AND tt.is_deleted = 0
                   WHERE  tx.is_deleted = 0
                          AND tc.timecard_header_id = @P_Timecard_Header_Id
                          AND ((ig.is_checks_printed = 1
@@ -133,10 +148,13 @@ AS
                                    AND tx.tax_type = @V_Tax_Type))
                          AND ps.eor_employee_id = @P_eor_employee_Id
                          AND tx.timecard_header_id != @P_Timecard_Header_Id
-					AND tx.Amount != 0
+                         AND ((cp.client_id = ig.client_id
+                               AND tt.is_employer = 1)
+                               OR tt.is_employer = 0)
+                         AND tx.amount != 0
                   GROUP  BY
                     ps.eor_employee_id,
-                    isnull(tx.tax_type_id, @P_Tax_Type_Id),
+                    ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
                     tch.start_of_week
               END
 
@@ -217,10 +235,10 @@ AS
                    ------------------------------------------------------------------------------------
                    CASE
                      WHEN nsym.flat_cap_sa > 0
-                          AND (iif(DATEPART(MONTH, cur.start_of_week) < 7, 1, 2) = iif(DATEPART(MONTH, old.start_of_week) < 7, 1, 2)) THEN
+                          AND (IIF(DATEPART(MONTH, cur.start_of_week) < 7, 1, 2) = IIF(DATEPART(MONTH, old.start_of_week) < 7, 1, 2)) THEN
                        old.oldamount
                      ELSE
-                       iif(nsym.flat_cap_sa > 0
+                       IIF(nsym.flat_cap_sa > 0
                            AND nsym.tax_rate > nsym.flat_cap_sa, nsym.flat_cap_sa, nsym.tax_rate)
                    END AS saAmount,
                    ------------------------------------------------------------------------------------
@@ -265,7 +283,7 @@ AS
                                               0
                                             WHEN sym.flat_cap_d > 0
                                                  AND aggr.dayamount < sym.flat_cap_d THEN
-                                              iif(sym.flat_cap_d - aggr.dayamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_d - aggr.dayamount)
+                                              IIF(sym.flat_cap_d - aggr.dayamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_d - aggr.dayamount)
                                             WHEN sym.flat_cap_d = 0 THEN
                                               sym.tax_rate
                                             ELSE
@@ -277,7 +295,7 @@ AS
                                               0
                                             WHEN sym.flat_cap_w > 0
                                                  AND aggr.weekamount < sym.flat_cap_w THEN
-                                              iif(sym.flat_cap_w - aggr.weekamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_w - aggr.weekamount)
+                                              IIF(sym.flat_cap_w - aggr.weekamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_w - aggr.weekamount)
                                             WHEN sym.flat_cap_w = 0 THEN
                                               sym.tax_rate
                                             ELSE
@@ -289,7 +307,7 @@ AS
                                               0
                                             WHEN sym.flat_cap_bw > 0
                                                  AND aggr.bwamount < sym.flat_cap_bw THEN
-                                              iif(sym.flat_cap_bw - aggr.bwamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_bw - aggr.bwamount)
+                                              IIF(sym.flat_cap_bw - aggr.bwamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_bw - aggr.bwamount)
                                             WHEN sym.flat_cap_bw = 0 THEN
                                               sym.tax_rate
                                             ELSE
@@ -301,7 +319,7 @@ AS
                                               0
                                             WHEN sym.flat_cap_sm > 0
                                                  AND aggr.smamount < sym.flat_cap_sm THEN
-                                              iif(sym.flat_cap_sm - aggr.smamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_sm - aggr.smamount)
+                                              IIF(sym.flat_cap_sm - aggr.smamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_sm - aggr.smamount)
                                             WHEN sym.flat_cap_sm = 0 THEN
                                               sym.tax_rate
                                             ELSE
@@ -313,7 +331,7 @@ AS
                                               0
                                             WHEN sym.flat_cap_m > 0
                                                  AND aggr.monthamount < sym.flat_cap_m THEN
-                                              iif(sym.flat_cap_m - aggr.monthamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_m - aggr.monthamount)
+                                              IIF(sym.flat_cap_m - aggr.monthamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_m - aggr.monthamount)
                                             WHEN sym.flat_cap_m = 0 THEN
                                               sym.tax_rate
                                             ELSE
@@ -325,7 +343,7 @@ AS
                                               0
                                             WHEN sym.flat_cap_q > 0
                                                  AND aggr.qrtramount < sym.flat_cap_q THEN
-                                              iif(sym.flat_cap_q - aggr.qrtramount > sym.tax_rate, sym.tax_rate, sym.flat_cap_q - aggr.qrtramount)
+                                              IIF(sym.flat_cap_q - aggr.qrtramount > sym.tax_rate, sym.tax_rate, sym.flat_cap_q - aggr.qrtramount)
                                             WHEN sym.flat_cap_q = 0 THEN
                                               sym.tax_rate
                                             ELSE
@@ -337,7 +355,7 @@ AS
                                               0
                                             WHEN sym.flat_cap_sa > 0
                                                  AND aggr.saamount < sym.flat_cap_sa THEN
-                                              iif(sym.flat_cap_sa - aggr.saamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_sa - aggr.saamount)
+                                              IIF(sym.flat_cap_sa - aggr.saamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_sa - aggr.saamount)
                                             WHEN sym.flat_cap_sa = 0 THEN
                                               sym.tax_rate
                                             ELSE
@@ -349,7 +367,7 @@ AS
                                               0
                                             WHEN sym.flat_cap_a > 0
                                                  AND aggr.annualamount < sym.flat_cap_a THEN
-                                              iif(sym.flat_cap_a - aggr.annualamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_a - aggr.annualamount)
+                                              IIF(sym.flat_cap_a - aggr.annualamount > sym.tax_rate, sym.tax_rate, sym.flat_cap_a - aggr.annualamount)
                                             WHEN sym.flat_cap_a = 0 THEN
                                               sym.tax_rate
                                             ELSE
