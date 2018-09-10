@@ -75,7 +75,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					BigDecimal totalRemainingOtherGarnishment = BigDecimal.ZERO;
 					BigDecimal totalRemainingSupportGarnishment = BigDecimal.ZERO;
 					Integer prevEorEmployeeGarnishmentId = -1;
-					BigDecimal prevIrsLevyGarnishmentAmount = BigDecimal.ZERO;
+					BigDecimal ytdGarnishmentAmount = BigDecimal.ZERO;
+					
 					
 					while (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId())) {
 						eorEmployeeId =  garnishmentDto.getEorEmployeeId();
@@ -281,23 +282,26 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							}
 						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 							// It is calculated based on work period
+							BigDecimal prevIrsLevyGarnishmentAmount = BigDecimal.ZERO;
 							
 							List<GtnGarnishmentWorkPeriod> garnishmentWorkPeriodList = gtnCalculationService.getGarnishmentWorkPeriodList(invoiceGroupId, garnishmentDto.getEorEmployeeId(), garnishmentDto.getEorEmployeeGarnishmentId());
 							
 							BigDecimal subNetAmount = netAmount.divide((garnishmentWorkPeriodList == null || garnishmentWorkPeriodList.isEmpty() ? BigDecimal.ONE : new BigDecimal(garnishmentWorkPeriodList.size())), RoundingMode.HALF_UP);
 							
 							BigDecimal decimalAmount = netAmount.subtract(subNetAmount.multiply(new BigDecimal(garnishmentWorkPeriodList.size())));
-
+							
+							ytdGarnishmentAmount = garnishmentDto.getYtdGarnishmentAmount();
 							
 							for (GtnGarnishmentWorkPeriod gtnGarnishmentWorkPeriod : garnishmentWorkPeriodList) {
+								
 								BigDecimal garnishmentAmount = BigDecimal.ZERO;
 								BigDecimal creditAmount = BigDecimal.ZERO;
 								
 								if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-									prevIrsLevyGarnishmentAmount = prevIrsLevyGarnishmentAmount.add(garnishmentDto.getYtdGarnishmentAmount());
+									ytdGarnishmentAmount = ytdGarnishmentAmount.add(prevIrsLevyGarnishmentAmount);
 									// Already paid for this period. Take full amount.
-									if (prevIrsLevyGarnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getFinalAmount().subtract(prevIrsLevyGarnishmentAmount).compareTo(subNetAmount) <= 0) {
-										garnishmentAmount = garnishmentDto.getFinalAmount().subtract(prevIrsLevyGarnishmentAmount);
+									if (ytdGarnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getFinalAmount().subtract(ytdGarnishmentAmount).compareTo(subNetAmount) <= 0) {
+										garnishmentAmount = garnishmentDto.getFinalAmount().subtract(ytdGarnishmentAmount);
 										decimalAmount = BigDecimal.ZERO;
 									} else {
 										// If subnet is less than the due amount. apply garnishment on net amount
@@ -311,7 +315,6 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 											decimalAmount = BigDecimal.ZERO;
 										}
 									}
-									
 								} else {
 									// Support
 									// Find garnishment amount for this period
@@ -445,7 +448,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
 									netAmount = netAmount.subtract(garnishmentAmount);
 									if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-										prevIrsLevyGarnishmentAmount = prevIrsLevyGarnishmentAmount.add(garnishmentAmount);
+										prevIrsLevyGarnishmentAmount = garnishmentAmount;
 									}
 									totalGarnishment = totalGarnishment.add(garnishmentAmount);
 									// update amount due
