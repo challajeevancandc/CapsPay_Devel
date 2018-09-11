@@ -820,8 +820,11 @@ AS
                                                                         AND empd2.client_id = sp.client_id
                                                                         AND sp.work_state = empd2.work_state
                                                                         AND sp.city = empd2.city
-                                                                        AND (sp.rehire_date IS NULL
-                                                                              OR empd2.work_start_date >= sp.rehire_date)) AS a
+                                                                        /*
+																		/*below condition is failing for adjustments when adjusted with reduced first worked date with before rehire date*/
+																		AND (sp.rehire_date IS NULL
+                                                                              OR empd2.work_start_date >= sp.rehire_date)*/
+																			  ) AS a
           GROUP  BY
             client_id,
             eor_employee_id,
