@@ -714,7 +714,7 @@ AS
                     FROM     CapsPay.Tc_Timecard_Header tch
                              INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
                                                                       AND sheet.Is_Deleted = 0
-                             INNER JOIN (   SELECT DISTINCT eor_employee_id
+                             INNER JOIN (   SELECT DISTINCT eor_employee_id,Client_id
                                             FROM   #tblperiodkeys
                                         ) #tblperiodkeys ON #tblperiodkeys.eor_employee_id = sheet.Eor_Employee_Id
                              INNER JOIN CapsPay.Eo_Eor_Employee eor_emp ON sheet.Eor_Employee_Id = eor_emp.Eor_Employee_Id
@@ -740,7 +740,7 @@ AS
                                                                                     AND emp_ded.Is_Deleted = 0
                              INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                                    AND proj.Is_Deleted = 0
-                             INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
+                             INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Client_Id = #tblperiodkeys.Client_id
                                                                 AND cl.Is_Deleted = 0
                              LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr ON cl.Client_Id = clAddr.Client_Id
                                                                                    AND clAddr.Addr_Type = 'P'
@@ -955,7 +955,7 @@ AS
                                                                          AND frType.Is_Deleted = 0
                              INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
                                                                       AND sheet.Is_Deleted = 0
-                             INNER JOIN (   SELECT DISTINCT eor_employee_id
+                             INNER JOIN (   SELECT DISTINCT eor_employee_id,Client_id
                                             FROM   #tblperiodkeys
                                         ) #tblperiodkeys ON #tblperiodkeys.eor_employee_id = sheet.Eor_Employee_Id
                              INNER JOIN CapsPay.Eo_Eor_Employee eor_emp ON sheet.Eor_Employee_Id = eor_emp.Eor_Employee_Id
@@ -972,7 +972,7 @@ AS
                                                                        AND ig.Is_Deleted = 0
                              INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                                    AND proj.Is_Deleted = 0
-                             INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cl.Client_Id
+                             INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cl.Client_Id AND cl.Client_Id = #tblperiodkeys.Client_id
                                                                 AND cl.Is_Deleted = 0
                              LEFT JOIN CapsPay.Cl_Client_Billing_Contact clAddr ON cl.Client_Id = clAddr.Client_Id
                                                                                    AND clAddr.Addr_Type = 'P'
