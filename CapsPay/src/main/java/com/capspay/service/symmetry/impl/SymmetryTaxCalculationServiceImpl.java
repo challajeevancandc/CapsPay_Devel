@@ -1319,6 +1319,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IOWA_ADMINISTRATIVE_SURCHARGE, new Rate(0), false);	
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IOWA_RESERVE_FUND, new Rate(0), false);	
 				break;
+			case "21":
+				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.KENTUCKY_SERVICE_CAPACITY_UPGRADE_FUND, new Rate(0), false);	
+				break;				
 			case "23":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MAINE_CSSF, new Rate(0), false);	
 				break;
