@@ -190,7 +190,7 @@ AS
              JOIN #tmp_emp_min_prev_date AS a ON a.rule_id = rg.rule_id
                                                  AND a.client_id = rg.client_id
                                                  AND a.eor_employee_id = rg.eor_employee_id
-                                                 AND rg.is_new = 1
+                                                 /*AND rg.is_new = 1*/
                                                  AND (rg.first_start_date != a.minworkstartdate
                                                        OR rg.last_worked_date != a.prev_work_end_date);
 
