@@ -839,6 +839,8 @@ import com.symmetry.ste.FederalFilingStatus;
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId(), GtnConstants.BILLING);
 					if (gtnFlatTaxDto != null) {
 						billingTax.setTaxAmount(gtnFlatTaxDto.getTaxAmount());
+					} else {
+						billingTax.setTaxAmount(BigDecimal.ZERO);
 					}
 				}
 
