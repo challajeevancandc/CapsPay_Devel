@@ -2529,6 +2529,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('dspTotalEstimated').hide();
 
 			me.lookupReference('saerchField').hide();
+			me.lookupReference('onTimeSheetReportBtn').hide();
 		}
 
 		if (Helper.isHideGross()) {
