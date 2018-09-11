@@ -637,8 +637,10 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 							}
 						} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1 && (oneDaySagHeaderDto.getAuto() == null || oneDaySagHeaderDto.getAuto().compareTo(BigDecimal.ZERO) == 0)) {
 							expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
+							expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
 						} else {
 							expenseDefinitionDto.setExpenseTaxable(expenseCode.getValue());
+							expenseDefinitionDto.setExpenseRate(expenseCode.getValue());
 							BigDecimal rate = expenseCode.getValue().setScale(6,  RoundingMode.UP);
 							if (oneDaySagHeaderDto.getIsAuto() == 1 && expenseDefinitions.getScaleRate().compareTo(rate) > 0) {
 								messageList.add(new MessageDto(1, "Rate ("+ rate +") cannot be less than Contract Scale Rate ("+ expenseDefinitions.getScaleRate() +")"));
@@ -647,7 +649,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 							}
 						}
 						
-						expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
+						if (!expenseCode.getExpenseCode().equals("CAR")) {
+							expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
+						}
 						expenseDefinitionDto.setExpenseDate(timecardHeaderDto.getStartOfWeek());
 						expenseDefinitionDto.setLocationId(oneDaySagHeaderDto.getLocationId());
 						expenseDefinitionDto.setProjectLocationId(oneDaySagHeaderDto.getProjectLocationId());

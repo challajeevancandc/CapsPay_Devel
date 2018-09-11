@@ -510,7 +510,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 								}
 								
 								if (me.isOneDaySag == 1) {
-									if (record.expenseName == "CAR ALLOWANCE - TAXABLE") {
+									if (record.expenseCode == "CAR") {
 										me.crewTimecardController.lookupReference('autoScaleField').setValue(record.expenseTaxable);
 									}
 								}
