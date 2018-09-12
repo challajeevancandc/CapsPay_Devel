@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.ClientProjectCreditTermDto;
 import com.capspay.dto.eor.InvoiceBalanceDto;
 import com.capspay.service.eor.InvoiceBalanceService;
 
@@ -28,10 +29,21 @@ public class InvoiceBalanceController {
 	List<InvoiceBalanceDto> getInvoiceBalance(Integer invoiceNumber) {
 		List<InvoiceBalanceDto>  results = new ArrayList<InvoiceBalanceDto>();
 		try {
-			logger.info("InvoiceBalanceController -> getInvoiceBalance");
-			
+			logger.info("InvoiceBalanceController -> getInvoiceBalance");			
 			results =  invoiceBalanceService.getInvoiceBalance(invoiceNumber);
-
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return results;
+	}
+	
+	@RequestMapping(value = "/invoiceBalanceController/getClientOrProjectCreditTermComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ClientProjectCreditTermDto> getClientOrProjectCreditTermComboList(Integer invoiceNumber) {
+		List<ClientProjectCreditTermDto>  results = new ArrayList<ClientProjectCreditTermDto>();
+		try {
+			logger.info("InvoiceBalanceController -> getClientOrProjectCreditTermComboList");			
+			results =  invoiceBalanceService.getClientOrProjectCreditTermComboList(invoiceNumber);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

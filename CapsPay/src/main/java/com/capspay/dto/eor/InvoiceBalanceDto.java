@@ -15,6 +15,10 @@ public class InvoiceBalanceDto implements Serializable {
 	private Long invoiceId;
 	private BigDecimal invoiceBalance;
 	private Integer isPaymentOnHold;
+	private String paymentDueOn;
+	private String creditTerms;
+	private BigDecimal paymentRecordAmount;
+	private String paymentRecordNotes;
 	private String userId;
 	private Integer updateCount = 0;
 	private Date updatedOn;
@@ -42,6 +46,38 @@ public class InvoiceBalanceDto implements Serializable {
 
 	public void setIsPaymentOnHold(Integer isPaymentOnHold) {
 		this.isPaymentOnHold = isPaymentOnHold;
+	}
+
+	public String getPaymentDueOn() {
+		return paymentDueOn;
+	}
+
+	public void setPaymentDueOn(String paymentDueOn) {
+		this.paymentDueOn = paymentDueOn;
+	}
+
+	public String getCreditTerms() {
+		return creditTerms;
+	}
+
+	public void setCreditTerms(String creditTerms) {
+		this.creditTerms = creditTerms;
+	}
+
+	public BigDecimal getPaymentRecordAmount() {
+		return paymentRecordAmount;
+	}
+
+	public void setPaymentRecordAmount(BigDecimal paymentRecordAmount) {
+		this.paymentRecordAmount = paymentRecordAmount;
+	}
+
+	public String getPaymentRecordNotes() {
+		return paymentRecordNotes;
+	}
+
+	public void setPaymentRecordNotes(String paymentRecordNotes) {
+		this.paymentRecordNotes = paymentRecordNotes;
 	}
 
 	public String getUserId() {

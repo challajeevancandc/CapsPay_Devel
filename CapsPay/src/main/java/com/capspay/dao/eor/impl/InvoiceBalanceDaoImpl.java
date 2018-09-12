@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.InvoiceBalanceDao;
+import com.capspay.dto.combo.ClientProjectCreditTermDto;
 import com.capspay.dto.eor.InvoiceBalanceDto;
 import com.capspay.model.gtn.Invoice;
 
@@ -30,6 +31,12 @@ public class InvoiceBalanceDaoImpl implements InvoiceBalanceDao {
 	public List<InvoiceBalanceDto> getInvoiceBalance(Integer invoiceNumber) {
 		logger.info("InvoiceBalanceDaoImpl -> getInvoiceBalance");
 		return sessionTemplate.selectList("invoiceBalanceSqlMap.getInvoiceBalance", invoiceNumber);
+	}
+	
+	@Override
+	public List<ClientProjectCreditTermDto> getClientOrProjectCreditTermComboList(Integer invoiceNumber) {
+		logger.info("InvoiceBalanceDaoImpl -> getClientOrProjectCreditTermComboList");
+		return sessionTemplate.selectList("invoiceBalanceSqlMap.getClientOrProjectCreditTermComboList", invoiceNumber);
 	}
 
 	@Override
