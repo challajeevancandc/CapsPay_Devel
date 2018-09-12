@@ -378,7 +378,6 @@ WHERE  addr.Eor_Employee_Address_Id NOT IN (   SELECT MAX(iaddr.Eor_Employee_Add
 
           IF OBJECT_ID('tempdb..#tmp_invg_paysheets_adjust_1') IS NOT NULL
             DROP TABLE #tmp_invg_paysheets_adjust_1 -- Ticket --2997 & 3117
-
           SELECT     DISTINCT
                      ps.pay_sheet_id,
                      CASE
@@ -603,8 +602,7 @@ WHERE  addr.Eor_Employee_Address_Id NOT IN (   SELECT MAX(iaddr.Eor_Employee_Add
                                                                OR pd.eor_employee_minor_trust_fund_id = psdnew.eor_employee_minor_trust_fund_id)
                                                          AND psdnew.is_deleted = 0
           WHERE           pd.is_deleted = 0
-                          AND (pd.eor_employee_garnishment_id IS NOT NULL
-                                OR pd.eor_employee_minor_trust_fund_id IS NOT NULL)
+                          AND (pd.eor_employee_minor_trust_fund_id IS NOT NULL)
                           AND ((DATEDIFF(DAY, sel.adj_pay_date, sel.orig_pay_date) >= 0
                                 AND DATEDIFF(DAY, sel.adj_pay_date, sel.orig_pay_date) <= 6
                                 AND DATEPART(Dw, sel.adj_pay_date) >= DATEPART(Dw, sel.orig_pay_date)
@@ -1579,7 +1577,7 @@ WHERE  addr.Eor_Employee_Address_Id NOT IN (   SELECT MAX(iaddr.Eor_Employee_Add
           GROUP           BY
             emp.eor_employee_id,
             tcg.timecard_header_id,
-		  fl.Fr_Fringe_Line_Id,		  
+            fl.fr_fringe_line_id,
             fr.fringe_code,
             fl.pay_type_code
 

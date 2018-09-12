@@ -660,6 +660,76 @@ AS
                  updated_by
           FROM   #tmp_tc_neg_deductions
 
+          SELECT     DISTINCT
+                     timecard_header_id,
+                     eor_employee_garnishment_id,
+                     (SELECT     TOP(1) deduction_type_id
+                      FROM       Capspay.Pr_Deduction_Type pr
+                      INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
+                                                         AND pr.is_deleted = 0
+                                                         AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
+                                                         AND su.value = 'OSETGARN2'
+                                                         AND su.is_deleted = 0) AS deduction_type_id,
+                     CONVERT(DATE, GETDATE()) AS deduction_date,
+                     CONCAT('System Generated 1-Time Offsetting Deduction for Garnishment for Invoice Group - ', invoice_group_id) AS note,
+                     psd.amount AS amount,
+                     amount_calculated_on AS amount_calculated_on,
+                     'F' AS calc_by,
+                     psd.amount AS calc_rate,
+                     0 AS is_not_taken,
+                     1 AS is_one_time_deduction,
+                     0 AS is_zero_net,
+                     0 AS is_deleted,
+                     0 AS update_count,
+                     GETDATE() AS created_on,
+                     GETDATE() AS updated_on,
+                     @P_User_Id AS updated_by,
+                     psd.ps_deduction_id
+          INTO       #tmp_tc_pos_deductions
+          FROM       Capspay.Ps_Deduction psd
+          INNER JOIN (SELECT     DISTINCT
+                                 ps.invoice_group_id,
+                                 ps.pay_sheet_id,
+                                 MIN(tch.timecard_header_id) AS Timecard_Header_Id,
+                                 MAX(CONVERT(INT, zz.is_force_garnishments_refund)) AS Is_Force_Garnishments_Refund,
+                                 MIN(tch_old.timecard_header_id) AS Timecard_Header_Id_Old,
+                                 MIN(tch_old.pay_sheet_id) AS pay_sheet_id_old
+                      FROM       #tmp_pos_timecards zz
+                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = zz.timecard_header_id
+                                                                   AND tch.is_deleted = 0
+                      INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                            AND ps.is_deleted = 0
+                      INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
+                                                                AND ig.is_deleted = 0
+                      INNER JOIN Capspay.Tc_Timecard_Header tch_old ON tch_old.timecard_header_id = zz.timecard_header_adjusted_from_id
+                                                                       AND tch_old.is_deleted = 0
+                      INNER JOIN Capspay.Ps_Pay_Sheet ps_old ON tch_old.pay_sheet_id = ps_old.pay_sheet_id
+                                                                AND ps_old.is_deleted = 0
+                      INNER JOIN Capspay.Pr_Invoice_Group ig_old ON ps_old.invoice_group_id = ig_old.invoice_group_id
+                                                                    AND ig_old.is_deleted = 0
+                      INNER JOIN Capspay.Eo_Eor_Employee eoremp ON ps.eor_employee_id = eoremp.eor_employee_id
+                                                                   AND eoremp.is_deleted = 0 -- PS Added 12/14/2013 
+                      WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+                                 AND tch.is_deleted = 0
+                                 AND zz.adjustment_type = 'CREDIT_DEBIT'
+                                 AND ISNULL(zz.is_check_reissue, 0) = 0
+                                 AND (DATEDIFF(DAY, ig.pay_date, ig_old.pay_date) > 6 -- Ticket --2389 - PS 3/11/2014
+                                       OR DATEDIFF(DAY, ig.pay_date, ig_old.pay_date) < 0
+                                       OR DATEPART(Dw, ig.pay_date) < DATEPART(Dw, ig_old.pay_date)
+                                       OR DATEDIFF(DAY, CONVERT(DATE, GETDATE()), ig_old.pay_date) > 6
+                                       OR DATEDIFF(DAY, CONVERT(DATE, GETDATE()), ig_old.pay_date) < 0
+                                       OR DATEPART(Dw, GETDATE()) < DATEPART(Dw, ig_old.pay_date))
+                      GROUP      BY
+                       ps.invoice_group_id,
+                       ps.pay_sheet_id) sel ON sel.pay_sheet_id_old = psd.pay_sheet_id
+                                               AND sel.pay_sheet_id_old = psd.pay_sheet_id
+          WHERE      psd.is_deleted = 0
+                     AND psd.eor_employee_garnishment_id IS NOT NULL
+                     AND sel.is_force_garnishments_refund = 0
+          ORDER      BY
+            timecard_header_id,
+            eor_employee_garnishment_id
+
           INSERT INTO Capspay.Tc_Timecard_Deduction
                       (timecard_header_id,
                        eor_employee_garnishment_id,
@@ -678,73 +748,24 @@ AS
                        created_on,
                        updated_on,
                        updated_by)
-          SELECT     DISTINCT
-                     timecard_header_id,
-                     eor_employee_garnishment_id,
-                     (SELECT     TOP(1) deduction_type_id
-                      FROM       Capspay.Pr_Deduction_Type pr
-                      INNER JOIN Capspay.Su_Lookup su ON pr.deduction_type = su.value
-                                                         AND pr.is_deleted = 0
-                                                         AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
-                                                         AND su.value = 'OSETGARN2'
-                                                         AND su.is_deleted = 0) AS idDeduction_type,
-                     CONVERT(DATE, GETDATE()) AS deduction_date,
-                     CONCAT('System Generated 1-Time Offsetting Deduction for Garnishment for Invoice Group - ', invoice_group_id) AS note,
-                     psd.amount AS amount,
-                     amount_calculated_on AS calculated_on,
-                     'F' AS calc_by,
-                     psd.amount AS calc_rate,
-                     0 AS is_not_taken,
-                     1 AS is_one_time_deduction,
-                     0 AS zero_net,
-                     0 AS Deleted,
-                     0 AS update_count,
-                     GETDATE() AS create_datetime,
-                     GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
-          FROM       Capspay.Ps_Deduction psd
-          INNER JOIN(SELECT     DISTINCT
-                                ps.invoice_group_id,
-                                ps.pay_sheet_id,
-                                MIN(tch.timecard_header_id) AS Timecard_Header_Id,
-                                MAX(CONVERT(INT, zz.is_force_garnishments_refund)) AS Is_Force_Garnishments_Refund,
-                                MIN(tch_old.timecard_header_id) AS Timecard_Header_Id_Old,
-                                MIN(tch_old.pay_sheet_id) AS pay_sheet_id_old
-                     FROM       #tmp_pos_timecards zz
-                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = zz.timecard_header_id
-                                                                  AND tch.is_deleted = 0
-                     INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                           AND ps.is_deleted = 0
-                     INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
-                                                               AND ig.is_deleted = 0
-                     INNER JOIN Capspay.Tc_Timecard_Header tch_old ON tch_old.timecard_header_id = zz.timecard_header_adjusted_from_id
-                                                                      AND tch_old.is_deleted = 0
-                     INNER JOIN Capspay.Ps_Pay_Sheet ps_old ON tch_old.pay_sheet_id = ps_old.pay_sheet_id
-                                                               AND ps_old.is_deleted = 0
-                     INNER JOIN Capspay.Pr_Invoice_Group ig_old ON ps_old.invoice_group_id = ig_old.invoice_group_id
-                                                                   AND ig_old.is_deleted = 0
-                     INNER JOIN Capspay.Eo_Eor_Employee eoremp ON ps.eor_employee_id = eoremp.eor_employee_id
-                                                                  AND eoremp.is_deleted = 0 -- PS Added 12/14/2013 
-                     WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
-                                AND tch.is_deleted = 0
-                                AND zz.adjustment_type = 'CREDIT_DEBIT'
-                                AND ISNULL(zz.is_check_reissue, 0) = 0
-                                AND (DATEDIFF(DAY, ig.pay_date, ig_old.pay_date) > 6 -- Ticket --2389 - PS 3/11/2014
-                                      OR DATEDIFF(DAY, ig.pay_date, ig_old.pay_date) < 0
-                                      OR DATEPART(Dw, ig.pay_date) < DATEPART(Dw, ig_old.pay_date)
-                                      OR DATEDIFF(DAY, CONVERT(DATE, GETDATE()), ig_old.pay_date) > 6
-                                      OR DATEDIFF(DAY, CONVERT(DATE, GETDATE()), ig_old.pay_date) < 0
-                                      OR DATEPART(Dw, GETDATE()) < DATEPART(Dw, ig_old.pay_date))
-                     GROUP      BY
-                      ps.invoice_group_id,
-                      ps.pay_sheet_id) sel ON sel.pay_sheet_id_old = psd.pay_sheet_id
-                                              AND sel.pay_sheet_id_old = psd.pay_sheet_id
-          WHERE      psd.is_deleted = 0
-                     AND psd.eor_employee_garnishment_id IS NOT NULL
-                     AND sel.is_force_garnishments_refund = 0
-          ORDER      BY
-            timecard_header_id,
-            eor_employee_garnishment_id
+          SELECT timecard_header_id,
+                 eor_employee_garnishment_id,
+                 deduction_type_id,
+                 deduction_date,
+                 note,
+                 amount,
+                 amount_calculated_on,
+                 calc_by,
+                 calc_rate,
+                 is_not_taken,
+                 is_one_time_deduction,
+                 is_zero_net,
+                 is_deleted,
+                 update_count,
+                 created_on,
+                 updated_on,
+                 updated_by
+          FROM   #tmp_tc_pos_deductions
 
           --
           -- 
