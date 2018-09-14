@@ -684,6 +684,7 @@ BEGIN
                                  ''''
                              );
 
+			SET @pql= REPLACE(REPLACE(@pql,'[',''),']','')
             EXEC sp_executesql @pql;
 
             SET @rql = REPLACE(@rql, ',', ','','',');
