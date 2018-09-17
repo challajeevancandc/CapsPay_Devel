@@ -300,7 +300,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 									ytdGarnishmentAmount = ytdGarnishmentAmount.add(prevIrsLevyGarnishmentAmount);
 									// Already paid for this period. Take full amount.
-									if (ytdGarnishmentAmount.compareTo(BigDecimal.ZERO) > 0 && garnishmentDto.getFinalAmount().subtract(ytdGarnishmentAmount).compareTo(subNetAmount) <= 0) {
+									if (garnishmentDto.getFinalAmount().subtract(ytdGarnishmentAmount).compareTo(subNetAmount) <= 0) {
 										garnishmentAmount = garnishmentDto.getFinalAmount().subtract(ytdGarnishmentAmount);
 										
 										if (garnishmentDto.getFinalAmount().subtract(ytdGarnishmentAmount).compareTo(subNetAmount.subtract(garnishmentDto.getAmountDue())) > 0) {
