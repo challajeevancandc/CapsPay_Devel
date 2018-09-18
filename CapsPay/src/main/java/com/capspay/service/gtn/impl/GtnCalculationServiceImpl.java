@@ -11,6 +11,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -1138,5 +1139,19 @@ import com.symmetry.ste.FederalFilingStatus;
 		invoiceLog.setUpdateUser(updateUser);
 		gtnCalculationDao.saveInvoiceLog(invoiceLog);
 	}
+
+	@Override
+	public void loadEmployeeNonSymmetryTaxFlatList(GtnGrossData gtnData, String type) {
+		logger.info("GtnCalculationServiceImpl -> loadEmployeeNonSymmetryTaxFlatList");
+		List<GtnYtdTaxGrossDto> billingTaxFlatList = new ArrayList<GtnYtdTaxGrossDto>();
+		gtnData.getEorBillingTaxFlatList().clear();
+		billingTaxFlatList = gtnCalculationDao.loadEmployeeNonSymmetryTaxFlatList(gtnData, type);
+		if (billingTaxFlatList != null && !billingTaxFlatList.isEmpty()) {
+			for (GtnYtdTaxGrossDto gtnYtdTaxGrossDto : billingTaxFlatList) {
+				gtnData.getEorBillingTaxFlatList().put(gtnYtdTaxGrossDto.getTaxType(), gtnYtdTaxGrossDto);
+			}
+		}
+	}
+
 }
 
