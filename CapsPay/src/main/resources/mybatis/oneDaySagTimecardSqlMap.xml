@@ -468,12 +468,7 @@
     
 		SELECT          aex.expense_definition_id AS expenseDefinitionId,
 		                aex.am_pay_code AS amPayCode,
-		                <if test="expenseCode == 'CAR'">
-		                	COALESCE(scale.scale_rate, 0) AS scaleRate,
-		                </if>
-		                <if test="expenseCode != 'CAR'">
-		                	COALESCE(scale.scale_rate, aex.scale_rate) AS scaleRate,
-		                </if>
+		                COALESCE(scale.scale_rate, aex.scale_rate) AS scaleRate,
 		                0 AS expenseAssignmentId,
 		                0 AS clientId,
 		                COALESCE(aexa.tk1_val, '') AS tk1Value,
@@ -524,12 +519,7 @@
     <select id="getExpenseDefAndAssignmentList" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.ExpenseScaleRateData">
 		SELECT          aex.expense_definition_id AS expenseDefinitionId,
 		                aex.am_pay_code AS amPayCode,
-		                <if test="expenseCode == 'CAR'">
-		                	COALESCE(scale.scale_rate, 0) AS scaleRate,
-		                </if>
-		                <if test="expenseCode != 'CAR'">
-		                	COALESCE(scale.scale_rate, aex.scale_rate) AS scaleRate,
-		                </if>
+		                COALESCE(scale.scale_rate, aex.scale_rate) AS scaleRate,
 		                COALESCE(aexa.expense_assignment_id, 0) AS expenseAssignmentId,
 		                COALESCE(aexa.client_id, 0) AS clientId,
 		                COALESCE(aexa.tk1_val, '') AS tk1Value,
