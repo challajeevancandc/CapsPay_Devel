@@ -1,9 +1,6 @@
 SET QUOTED_IDENTIFIER ON
-
 GO
-
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_non_symmetry_billing_tax_list] @P_Invoice_Group_Id BIGINT,
@@ -86,15 +83,7 @@ AS
                           ISNULL(loc.geocode, '99-999-999999') AS geocode,
                           ISNULL(loc.city, '') AS city,
                           ISNULL(loc.zip, '') AS zip,
-                          tax.is_based_on_worked_hours AS isBasedOnWorkedHours,
-                          flat_cap_d AS flatCapDaily,
-                          flat_cap_w AS flatCapWeekly,
-                          flat_cap_bw AS flatCapBiWeekly,
-                          flat_cap_sm AS flatCapSemiMonthly,
-                          flat_cap_m AS flatCapMonthly,
-                          flat_cap_q AS flatCapQuarterly,
-                          flat_cap_sa AS flatCapSemiAnnual,
-                          flat_cap_a AS flatCapAnnual
+                          tax.is_based_on_worked_hours AS isBasedOnWorkedHours
           FROM            Capspay.Pr_Tax_Non_Symmetry tax
           INNER JOIN      Capspay.Pr_Tax_Type tax_type ON tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_deleted = 0
@@ -163,4 +152,4 @@ AS
       END CATCH
   END
 
-GO 
+GO
