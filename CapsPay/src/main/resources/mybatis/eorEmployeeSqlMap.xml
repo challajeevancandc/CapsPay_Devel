@@ -834,28 +834,51 @@
   	</select>
   	
   	<select id="getEorEmployeeHeadTaxOptOutList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto">
-  		SELECT  empht.eor_employee_head_tax_opt_out_id AS eorEmployeeHeadTaxOptOutId,
-		        empht.tax_non_symmetry_id AS nonSymmetryTaxId,
-		        prtt.description AS taxTypeDescription,
-		        empht.eor_employee_id AS eorEmployeeId,
-				empht.effective_date AS effectiveDate,
-		        empht.notes AS notes,
-		        empht.is_deleted AS deleted,
-		        empht.update_count AS updateCount,
-		        empht.updated_on AS updateDatetime,
-		        empht.updated_by AS updateUser,
-		        sys.user_id AS userId
-		FROM    CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out empht
-		        INNER JOIN CapsPay.Pr_Tax_Non_Symmetry nst ON nst.tax_non_symmetry_id = empht.tax_non_symmetry_id
-		                                                      AND nst.is_deleted = 0
-		        INNER JOIN CapsPay.Pr_Tax_Type prtt ON prtt.tax_type_id = nst.tax_type_id
-		                                               AND prtt.is_deleted = 0
-		        INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = empht.updated_by
-		                                                    AND sys.is_deleted = 0
-		WHERE   empht.is_deleted = 0
-		        AND empht.eor_employee_id = #{eorEmployeeId}
-		ORDER BY prtt.description,
-				 empht.effective_date;
+		SELECT     empht.eor_employee_head_tax_opt_out_id AS eorEmployeeHeadTaxOptOutId,
+		           empht.tax_non_symmetry_id AS nonSymmetryTaxId,
+		           prtt.description AS taxTypeDescription,
+		           empht.eor_employee_id AS eorEmployeeId,
+		           empht.effective_date AS effectiveDate,
+		           empht.notes AS notes,
+		           empht.is_deleted AS deleted,
+		           empht.update_count AS updateCount,
+		           empht.updated_on AS updateDatetime,
+		           empht.updated_by AS updateUser,
+		           sys.user_id AS userId
+		FROM       CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out empht
+		INNER JOIN CapsPay.Pr_Tax_Non_Symmetry nst ON nst.tax_non_symmetry_id = empht.tax_non_symmetry_id
+		                                              AND nst.is_deleted = 0
+		INNER JOIN CapsPay.Pr_Tax_Type prtt ON prtt.tax_type_id = nst.tax_type_id
+		                                       AND prtt.is_deleted = 0
+		INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = empht.updated_by
+		                                            AND sys.is_deleted = 0
+		WHERE      empht.is_deleted = 0
+		           AND empht.eor_employee_id = #{eorEmployeeId}
+		UNION ALL
+		SELECT     empht.eor_employee_head_tax_opt_out_id AS eorEmployeeHeadTaxOptOutId,
+		           empht.tax_non_symmetry_id AS nonSymmetryTaxId,
+		           prtt.description AS taxTypeDescription,
+		           empht.eor_employee_id AS eorEmployeeId,
+		           empht.effective_date AS effectiveDate,
+		           empht.notes AS notes,
+		           empht.is_deleted AS deleted,
+		           empht.update_count AS updateCount,
+		           empht.updated_on AS updateDatetime,
+		           empht.updated_by AS updateUser,
+		           sys.user_id AS userId
+		FROM       CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out empht
+		INNER JOIN CapsPay.Pr_Tax_Type nst ON nst.tax_type_id = empht.tax_non_symmetry_id
+		                                      AND nst.is_deleted = 0
+		INNER JOIN CapsPay.Pr_Tax_Type prtt ON prtt.tax_type_id = nst.tax_type_id
+		                                       AND prtt.is_deleted = 0
+		INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = empht.updated_by
+		                                            AND sys.is_deleted = 0
+		WHERE      empht.is_deleted = 0
+		           AND empht.eor_employee_id = #{eorEmployeeId}
+		ORDER      BY
+		  prtt.description,
+		  empht.effective_date 
+
   	</select>
 </mapper>
 
