@@ -733,7 +733,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				int isOptOut = 0;
-				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxTypeId());
+				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxId());
 				
 				if (eorTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId(), GtnConstants.EOR);
@@ -833,7 +833,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (billingTaxList != null && !billingTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData billingTax : billingTaxList) {
 				int isOptOut = 0;
-				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxTypeId());
+				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxId());
 				
 				if (billingTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId(), GtnConstants.BILLING);

@@ -133,13 +133,22 @@
 	</update>
 	
 	<select id="getHeadTaxComboList" resultType="com.capspay.dto.combo.HeadTaxComboDto">
-  		SELECT  nst.tax_non_symmetry_id AS nonSymmetryTaxId,
-		        nst.tax_type_id AS taxTypeId,
-		        prtt.description AS taxTypeDescription
-		FROM    CapsPay.Pr_Tax_Non_Symmetry nst
-		        INNER JOIN CapsPay.Pr_Tax_Type prtt ON prtt.tax_type_id = nst.tax_type_id
-		                                               AND prtt.is_deleted = 0
-		WHERE   nst.is_deleted = 0
-		        AND nst.is_allow_eor_opt_out = 1;
+	  SELECT     nst.tax_non_symmetry_id AS nonSymmetryTaxId,
+	             nst.tax_type_id AS taxTypeId,
+	             prtt.description AS taxTypeDescription
+	  FROM       CapsPay.Pr_Tax_Non_Symmetry nst
+	  INNER JOIN CapsPay.Pr_Tax_Type prtt ON prtt.tax_type_id = nst.tax_type_id
+	                                         AND prtt.is_deleted = 0
+	  WHERE      nst.is_deleted = 0
+	             AND nst.is_allow_eor_opt_out = 1
+				 AND prtt.Is_Symmetry = -1
+	  UNION
+	  SELECT st.tax_type_id AS nonSymmetryTaxId,
+	         st.tax_type_id AS taxTypeId,
+	         st.description AS taxTypeDescription
+	  FROM   CapsPay.Pr_Tax_Type st
+	  WHERE  st.is_deleted = 0
+	          AND st.is_symmetry = 1
+	         AND st.is_allow_eor_opt_out = 1; 
   	</select>
 </mapper>
