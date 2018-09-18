@@ -1,0 +1,599 @@
+DROP PROCEDURE [CapsPay].[usp_gtn_get_compable_gross_list]
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_compable_gross_list] @P_Invoice_Group_Id BIGINT
+AS
+  BEGIN
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
+
+      BEGIN Try
+          IF @P_Invoice_Group_Id IS NULL
+            RETURN;
+
+          IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+            DROP TABLE #tmp_gross_lines
+
+          SELECT *
+          INTO   #tmp_gross_lines
+          FROM   Capspay.Vw_Gross_Lines
+          WHERE  invoice_group_id = @P_Invoice_Group_Id
+                 AND is_compable = 1
+                 AND is_deleted = 0
+
+          CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
+            ON #tmp_gross_lines(timecard_header_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_schedule_occupation_id
+            ON #tmp_gross_lines(schedule_occupation_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_project_location_id
+            ON #tmp_gross_lines(project_location_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_project_employee_id
+            ON #tmp_gross_lines(project_employee_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_work_state_geocode
+            ON #tmp_gross_lines(work_state, geocode)
+
+          IF OBJECT_ID('tempdb..#tmp_compable_gross_list') IS NOT NULL
+            DROP TABLE #tmp_compable_gross_list
+
+          SELECT          ig.client_id AS idClient,
+                          emp.pay_frequency AS payFrequency,
+                          wcstate.[state] AS statewc,
+                          wcstate.wc_group_id AS idWcGroup,
+                          wcstate.rate AS rate,
+                          emp.eor_employee_id AS idEorEmployee,
+                          emp_m.ssn AS ssn,
+                          emp_type.employee_type AS employeeType,
+                          ps.pay_sheet_id AS idPaySheet,
+                          ivs.invoice_sheet_id AS idInvoiceSheet,
+                          pb.batch_id AS idBatch,
+                          tch.start_of_week AS startOfWeek,
+                          tcg.work_start_date AS workStartDate,
+                          -- Ticket 1216 Need to break for multiple Work Weeks
+                          YEAR(tcg.work_start_date) * 100 + DATEPART(Week, tcg.work_start_date) AS workWeek,
+                          tch.timecard_header_id AS idTimecardHeader,
+                          YEAR(tch.start_of_week) AS workYear,
+                          CASE
+                            WHEN COALESCE(MAX(tcg.geocode), '') > ' ' THEN
+                              MAX(tcg.geocode)
+                            ELSE
+                              '99-999-999999'
+                          END AS workGeoCode,
+                          MAX(st.[state_code]) AS state,
+                          tcg.pay_type AS payCode,
+                          tcg.pay_rate AS payRate,
+                          tcg.multiplier AS multiplier,
+                          --tcg.schedule_occcupation_id
+                          tcg.schedule_occupation_id AS idScheduleOccupation,
+                          COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0) AS idclientProdJobNum,
+                          tcg.tk1_val AS tk1,
+                          tcg.tk2_val AS tk2,
+                          tcg.tk3_val AS tk3,
+                          tcg.tk4_val AS tk4,
+                          tcg.tk5_val AS tk5,
+                          tcg.tk6_val AS tk6,
+                          tcg.tk7_val AS tk7,
+                          tcg.tk8_val AS tk8,
+                          tcg.tk9_val AS tk9,
+                          tcg.tk10_val AS tk10,
+                          MAX(wcstate.wc_code_id) AS idwcCode,
+                          wcstate.is_based_on_hours AS isBasedOnHours,
+                          MAX(iif(wcg.is_ot_premium = 1, 1, 0)) AS isExcludeOtPremium,
+                          MAX(iif(wcg.is_exclude_corp = 1, 1, 0)) AS isExcludeCorpGroup,
+                          wcstate.is_exclude_corp AS isExcludeCorp,
+                          0 AS isEmployeeWorkersComp,
+                          wcstate.rate AS wcRate,
+                          wcstate.limit AS wclimit,
+                          SUM(CASE
+                                WHEN tcg.actual_work_hours > 0 THEN
+                                  tcg.actual_work_hours
+                                ELSE
+                                  tcg.pay_units
+                              END) AS sumCompableHours,
+                          SUM(CASE
+                                WHEN wcg.is_ot_premium = 0 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.is_expense = 1 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.actual_work_hours = 0
+                                     AND tcg.pay_units = 0 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.pay_type = '940'
+                                      OR tcg.pay_type = '47' THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.pay_type = '950' THEN
+                                  (tcg.pay_amount * 0.666667)
+                                WHEN tcg.pay_rate = tcg.hourly_pay_rate
+                                     AND tch.rate_units = 'D'
+                                     AND isnull(tch.timecard_type_id, 0) != 5
+                                     AND tcg.scale = 1 THEN
+                                  (tcg.pay_amount)
+                                WHEN tch.rate_units = 'W'
+                                     AND tcg.actual_work_hours = 1
+                                     AND isnull(tch.timecard_type_id, 0) != 5 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.actual_work_hours > 0 THEN
+                                  (tcg.actual_work_hours * tcg.hourly_pay_rate)
+                                WHEN tcg.scale = 1 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.scale > 1 THEN
+                                  (tcg.pay_amount / tcg.scale)
+                                ELSE
+                                  (tcg.pay_units * tcg.hourly_pay_rate)
+                              END) AS sumCompableAmount
+          INTO            #tmp_compable_gross_list
+          FROM            Capspay.Pr_Invoice_Group ig
+          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                     AND ps.is_deleted = 0
+                                                     AND ig.invoice_group_id = @P_Invoice_Group_Id
+                                                     AND ig.is_sent_to_accounting = 0
+          INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                                    AND inv.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                 AND pb.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
+                                                          AND ivs.eor_employee_id = ps.eor_employee_id
+                                                          AND ivs.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                            AND tch.is_deleted = 0
+                                                            AND pb.batch_id = tch.batch_id
+          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+          --                                               AND tcd.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+          --AND tcd.timecard_day_id = tcg.timecard_day_id
+          --AND tcg.is_compable = 1
+          --AND tcg.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
+                                                                  AND proj_loc.is_deleted = 0
+          INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+                                                     AND loc.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
+                                                                              OR tcha.is_adjust_billing = 1)
+                                                                        AND tcha.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                     AND proj.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
+                                                  AND cl.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
+                                                         AND ig.eor_id = emp.eor_id
+                                                         AND emp.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                                  AND emp_m.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee_Address perm_addr ON ps.eor_employee_id = perm_addr.eor_employee_id
+                                                                       AND perm_addr.is_deleted = 0
+                                                                       AND perm_addr.eor_employee_address_id = ps.eor_employee_address_res_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON ps.eor_employee_id = w4fed.eor_employee_id
+                                                                  AND w4fed.is_deleted = 0
+                                                                  AND w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
+          INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+                                                               AND emp_type.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Tax_States st ON st.[state_code] = CASE
+                                                                          WHEN tcg.work_state = 'WA' THEN
+                                                                            'WA' -- Can't opt out or in of WA
+                                                                          WHEN cl.is_force_wc_on_res = 1
+                                                                               AND COALESCE(w4fed.is_specify_sui_state, 0) = 1
+                                                                               AND w4fed.sui_state != 'WA' THEN
+                                                                            w4fed.sui_state
+                                                                          WHEN cl.is_force_wc_on_res = 1
+                                                                               AND perm_addr.country = 'US'
+                                                                               AND perm_addr.[state] != 'WA' THEN
+                                                                            perm_addr.[state]
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND COALESCE(w4fed.is_specify_sui_state, 0) = 1
+                                                                               AND w4fed.sui_state != 'WA' THEN
+                                                                            w4fed.sui_state
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND perm_addr.country = 'US'
+                                                                               AND perm_addr.[state] != 'WA' THEN
+                                                                            perm_addr.[state]
+                                                                          WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                               AND perm_addr.country != 'US' THEN
+                                                                            'XX'
+                                                                          ELSE
+                                                                            tcg.work_state
+                                                                        END
+          INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+                                                                      AND sched_occ.is_deleted = 0
+          INNER JOIN      Capspay.Ax_Work_Comp_Def wcdef ON proj.contract_type_id = wcdef.contract_type_id
+                                                            AND sched_occ.wcomp_type_code = wcdef.work_comp_type
+                                                            AND wcdef.is_deleted = 0
+          INNER JOIN      Capspay.Ax_Work_Comp_Mapping wcmap ON wcdef.ax_work_comp_def_id = wcmap.ax_work_comp_def_id
+                                                                AND st.[state_code] = wcmap.[state]
+                                                                AND wcmap.is_deleted = 0
+          INNER JOIN      Capspay.Cf_Wc_Group wcg ON wcg.wc_group_id = COALESCE(proj.wc_group_id, cl.wc_group_id)
+                                                     AND (emp_type.employee_type_id != 2
+                                                           OR wcg.is_exclude_corp = 0)
+                                                     AND wcg.is_active = 1
+                                                     AND wcg.is_deleted = 0
+          INNER JOIN      Capspay.Cf_Wc_State wcstate ON wcg.wc_group_id = wcstate.wc_group_id
+                                                         AND st.[state_code] = wcstate.[state]
+                                                         AND wcstate.is_deleted = 0
+                                                         AND COALESCE(wcstate.is_employee_workers_comp, 0) = 0
+          WHERE           ig.is_sent_to_accounting = 0
+                          AND ig.is_deleted = 0
+                          AND ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND wcstate.wc_state_id = (SELECT     TOP(1) wcstate2.wc_state_id
+                                                     FROM       Capspay.Cf_Wc_State wcstate2
+                                                     INNER JOIN Capspay.Cf_Wc_Code wccode ON wccode.wc_code_id = wcstate2.wc_code_id
+                                                                                             AND wccode.is_deleted = 0
+                                                     INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.[state] = wcmap2.[state]
+                                                                                                       AND wcmap2.am_wcomp_code = wccode.wc_code
+                                                                                                       AND wcmap2.is_deleted = 0
+                                                     INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
+                                                                                                   AND wcdef2.is_deleted = 0
+                                                     WHERE      COALESCE(wcstate2.is_employee_workers_comp, 0) = 0
+                                                                AND wcstate2.wc_group_id = wcstate.wc_group_id
+                                                                AND wcstate2.[state] = wcstate.[state]
+                                                                AND wcstate2.[state] = st.[state_code]
+                                                                AND wcstate2.is_deleted = 0
+                                                                AND CONVERT(DATE, COALESCE(wcstate2.effective_date, '2099-12-31')) <= CONVERT(DATE, COALESCE(ig.pay_date, GETDATE()))
+                                                                AND wcdef2.contract_type_id = proj.contract_type_id
+                                                                AND wcdef2.work_comp_type = sched_occ.wcomp_type_code
+                                                     ORDER      BY
+                                                      COALESCE(wcstate2.effective_date, '2099-12-31') DESC,
+                                                      wcstate2.updated_on DESC)
+          GROUP           BY
+            ig.client_id,
+            emp.eor_employee_id,
+            emp_m.ssn,
+            emp.pay_frequency,
+            emp_type.employee_type,
+            ps.pay_sheet_id,
+            ivs.invoice_sheet_id,
+            -- Ticket 1216 Need to break for multiple Work Weeks
+            YEAR(tcg.work_start_date) * 100 + DATEPART(Week, tcg.work_start_date),
+            -- Ticket 1772 Need to reset running total for cutoffs on change of State
+            wcstate.[state],
+            pb.batch_id,
+            tch.start_of_week,
+            tcg.work_start_date,
+            tch.timecard_header_id,
+            tcg.pay_type,
+            tcg.pay_rate,
+            tcg.multiplier,
+            tcg.schedule_occupation_id,
+            COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0),
+            tcg.tk1_val,
+            tcg.tk2_val,
+            tcg.tk3_val,
+            tcg.tk4_val,
+            tcg.tk5_val,
+            tcg.tk6_val,
+            tcg.tk7_val,
+            tcg.tk8_val,
+            tcg.tk9_val,
+            tcg.tk10_val,
+            wcstate.wc_group_id,
+            wcstate.is_based_on_hours,
+            wcstate.is_exclude_corp,
+            wcstate.rate,
+            wcstate.limit
+
+          INSERT INTO #tmp_compable_gross_list
+          SELECT          ig.client_id AS idClient,
+                          emp.pay_frequency AS payFrequency,
+                          wcstate.state AS statewc,
+                          wcstate.wc_group_id AS idWcGroup,
+                          wcstate.rate AS rate,
+                          emp.eor_employee_id AS idEorEmployee,
+                          emp_m.ssn AS ssn,
+                          emp_type.employee_type AS employeeType,
+                          ps.pay_sheet_id AS idPaySheet,
+                          ivs.invoice_sheet_id AS idInvoiceSheet,
+                          tch.batch_id AS idBatch,
+                          tch.start_of_week AS startOfWeek,
+                          MIN(tcg.work_start_date) AS workStartDate,
+                          -- Ticket 1216 Need to break for multiple Work Weeks
+                          YEAR(tcg.work_start_date) * 100 + DATEPART(Week, tcg.work_start_date) AS workWeek,
+                          tch.timecard_header_id AS idTimecardHeader,
+                          YEAR(tch.start_of_week) AS workYear,
+                          CASE
+                            WHEN COALESCE(MAX(tcg.geocode), '') > ' ' THEN
+                              MAX(tcg.geocode)
+                            ELSE
+                              '99-999-999999'
+                          END AS workGeoCode,
+                          MAX(st.state_code) AS state,
+                          MAX(tcg.pay_type) AS payCode,
+                          MAX(tcg.pay_rate) AS payRate,
+                          MAX(tcg.multiplier) AS multiplier,
+                          tcg.schedule_occupation_id AS idScheduleOccupation,
+                          COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0) AS idclientProdJobNum,
+                          tcg.tk1_val AS tk1,
+                          tcg.tk2_val AS tk2,
+                          tcg.tk3_val AS tk3,
+                          tcg.tk4_val AS tk4,
+                          tcg.tk5_val AS tk5,
+                          tcg.tk6_val AS tk6,
+                          tcg.tk7_val AS tk7,
+                          tcg.tk8_val AS tk8,
+                          tcg.tk9_val AS tk9,
+                          tcg.tk10_val AS tk10,
+                          MAX(wcstate.wc_code_id) AS idwcCode,
+                          wcstate.is_based_on_hours AS isBasedOnHours,
+                          MAX(iif(wcg.is_ot_premium = 1, 1, 0)) AS isExcludeOtPremium,
+                          MAX(iif(wcg.is_exclude_corp = 1, 1, 0)) AS isExcludeCorpGroup,
+                          wcstate.is_exclude_corp AS isExcludeCorp,
+                          1 AS isEmployeeWorkersComp,
+                          wcstate.rate AS wcRate,
+                          wcstate.limit AS wclimit,
+                          SUM(CASE
+                                WHEN tcg.actual_work_hours > 0 THEN
+                                  tcg.actual_work_hours
+                                ELSE
+                                  tcg.pay_units
+                              END) AS sumCompableHours,
+                          SUM(CASE
+                                WHEN wcg.is_ot_premium = 0 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.is_expense = 1 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.actual_work_hours = 0
+                                     AND tcg.pay_units = 0 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.pay_type = '940'
+                                      OR tcg.pay_type = '47' THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.pay_type = '950' THEN
+                                  (tcg.pay_amount * 0.666667)
+                                WHEN tcg.pay_rate = tcg.hourly_pay_rate
+                                     AND tch.rate_units = 'D'
+                                     AND isnull(tch.timecard_type_id, 0) != 5
+                                     AND tcg.scale = 1 THEN
+                                  (tcg.pay_amount)
+                                WHEN tch.rate_units = 'W'
+                                     AND tcg.actual_work_hours = 1
+                                     AND isnull(tch.timecard_type_id, 0) != 5 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.actual_work_hours > 0 THEN
+                                  (tcg.actual_work_hours * tcg.hourly_pay_rate)
+                                WHEN tcg.scale = 1 THEN
+                                  (tcg.pay_amount)
+                                WHEN tcg.scale > 1 THEN
+                                  (tcg.pay_amount / tcg.scale)
+                                ELSE
+                                  (tcg.pay_units * tcg.hourly_pay_rate)
+                              END) AS sumCompableAmount
+          FROM            Capspay.Pr_Invoice_Group ig
+          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                     AND ps.is_deleted = 0
+                                                     AND ig.invoice_group_id = @P_Invoice_Group_Id
+                                                     AND ig.is_sent_to_accounting = 0
+          INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                                    AND inv.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                 AND pb.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
+                                                          AND ivs.eor_employee_id = ps.eor_employee_id
+                                                          AND ivs.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                            AND pb.batch_id = tch.batch_id
+                                                            AND tch.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                  AND tcd.timecard_day_id = tcg.timecard_day_id
+                                                  AND tcg.is_compable = 1
+                                                  AND tcg.is_deleted = 0
+          INNER JOIN      Capspay.Su_Location loc ON isnull(tcd.location_id, tch.location_id) = loc.location_id
+                                                     AND loc.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = proj_loc.project_location_id
+                                                                  AND proj_loc.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
+                                                                              OR tcha.is_adjust_billing = 1)
+                                                                        AND tch.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                     AND proj.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
+                                                  AND cl.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
+                                                         AND ig.eor_id = emp.eor_id
+                                                         AND emp.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                                  AND emp_m.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee_Address perm_addr ON ps.eor_employee_id = perm_addr.eor_employee_id
+                                                                       AND perm_addr.is_deleted = 0
+                                                                       AND perm_addr.eor_employee_address_id = ps.eor_employee_address_res_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON ps.eor_employee_id = w4fed.eor_employee_id
+                                                                  AND w4fed.is_deleted = 0
+                                                                  AND w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
+          INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+                                                               AND emp_type.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Tax_States st ON st.state_code = CASE
+                                                                        WHEN tcg.work_state = 'WA' THEN
+                                                                          'WA' -- Can't opt out or in of WA
+                                                                        WHEN cl.is_force_wc_on_res = 1
+                                                                             AND COALESCE(w4fed.is_specify_sui_state, 0) = 1
+                                                                             AND w4fed.sui_state != 'WA' THEN
+                                                                          w4fed.sui_state
+                                                                        WHEN cl.is_force_wc_on_res = 1
+                                                                             AND perm_addr.country = 'US'
+                                                                             AND perm_addr.state != 'WA' THEN
+                                                                          perm_addr.state
+                                                                        --                     WHEN cl.is_force_wc_on_res = 1 AND perm_addr.country != 'US' THEN 'XX'					-- Just ignore when Res not in US
+                                                                        WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                             AND COALESCE(w4fed.is_specify_sui_state, 0) = 1
+                                                                             AND w4fed.sui_state != 'WA' THEN
+                                                                          w4fed.sui_state
+                                                                        WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                             AND perm_addr.country = 'US'
+                                                                             AND perm_addr.state != 'WA' THEN
+                                                                          perm_addr.state
+                                                                        WHEN COALESCE(tcg.geocode, '') <= ' '
+                                                                             AND perm_addr.country != 'US' THEN
+                                                                          'XX'
+                                                                        ELSE
+                                                                          tcg.work_state
+                                                                      END
+          INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+                                                                      AND sched_occ.is_deleted = 0
+          INNER JOIN      Capspay.Ax_Work_Comp_Def wcdef ON proj.contract_type_id = wcdef.contract_type_id
+                                                            AND sched_occ.wcomp_type_code = wcdef.work_comp_type
+                                                            AND wcdef.is_deleted = 0
+          INNER JOIN      Capspay.Ax_Work_Comp_Mapping wcmap ON wcdef.ax_work_comp_def_id = wcmap.ax_work_comp_def_id
+                                                                AND st.state_code = wcmap.state
+                                                                AND wcmap.is_deleted = 0
+          INNER JOIN      Capspay.Cf_Wc_Group wcg ON wcg.wc_group_id = COALESCE(proj.wc_group_id, cl.wc_group_id)
+                                                     AND (emp_type.employee_type != 'CORP'
+                                                           OR wcg.is_exclude_corp = 0)
+                                                     AND wcg.is_active = 1
+                                                     AND wcg.is_deleted = 0
+          INNER JOIN      Capspay.Cf_Wc_State wcstate --use index (ix2_cf_wc_state_wc_group2)  --(ix3_cf_wc_state)
+          ON wcg.wc_group_id = wcstate.wc_group_id
+             AND st.state_code = wcstate.state
+             AND wcstate.is_deleted = 0
+             AND COALESCE(wcstate.is_employee_workers_comp, 0) = 1
+          WHERE           ig.is_sent_to_accounting = 0
+                          AND ig.is_deleted = 0
+                          AND ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND wcstate.wc_state_id = (SELECT     TOP(1) wcstate2.wc_state_id
+                                                     FROM       Capspay.Cf_Wc_State wcstate2
+                                                     INNER JOIN Capspay.Cf_Wc_Code wccode ON wccode.wc_code_id = wcstate2.wc_code_id
+                                                                                             AND wccode.is_deleted = 0
+                                                     INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.state = wcmap2.state
+                                                                                                       AND wcmap2.am_wcomp_code = wccode.wc_code
+                                                                                                       AND wcmap2.is_deleted = 0
+                                                     INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
+                                                                                                   AND wcdef2.is_deleted = 0
+                                                     WHERE      COALESCE(wcstate2.is_employee_workers_comp, 0) = 1
+                                                                AND wcstate2.wc_group_id = wcstate.wc_group_id
+                                                                AND wcstate2.state = wcstate.state
+                                                                AND wcstate2.state = st.state_code
+                                                                AND wcstate2.is_deleted = 0
+                                                                AND CONVERT(DATE, COALESCE(wcstate2.effective_date, '2099-12-31')) <= CONVERT(DATE, COALESCE(ig.pay_date, GETDATE()))
+                                                                AND wcdef2.contract_type_id = proj.contract_type_id
+                                                                AND wcdef2.work_comp_type = sched_occ.wcomp_type_code
+                                                     ORDER      BY
+                                                      COALESCE(wcstate2.effective_date, '2099-12-31') DESC,
+                                                      wcstate2.updated_on DESC)
+          GROUP           BY
+            ig.client_id,
+            emp.eor_employee_id,
+            emp_m.ssn,
+            emp.pay_frequency,
+            emp_type.employee_type,
+            ps.pay_sheet_id,
+            ivs.invoice_sheet_id,
+            -- Ticket 1216 Need to break for multiple Work Weeks
+            YEAR(tcg.work_start_date) * 100 + DATEPART(Week, tcg.work_start_date),
+            -- Ticket 1772 Need to reset running total for cutoffs on change of State
+            wcstate.state,
+            tch.batch_id,
+            tch.start_of_week,
+            --tcg.work_start_date,
+            tch.timecard_header_id,
+            --tcg.pay_type,
+            --tcg.pay_rate,
+            --tcg.multiplier,
+            tcg.schedule_occupation_id,
+            COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0),
+            tcg.tk1_val,
+            tcg.tk2_val,
+            tcg.tk3_val,
+            tcg.tk4_val,
+            tcg.tk5_val,
+            tcg.tk6_val,
+            tcg.tk7_val,
+            tcg.tk8_val,
+            tcg.tk9_val,
+            tcg.tk10_val,
+            wcstate.wc_group_id,
+            wcstate.is_based_on_hours,
+            wcstate.is_exclude_corp,
+            wcstate.rate,
+            wcstate.limit
+
+          SELECT ideoremployee,
+                 ssn,
+                 employeetype,
+                 idpaysheet,
+                 idinvoicesheet,
+                 idbatch,
+                 startofweek,
+                 workstartdate,
+                 workweek,
+                 idtimecardheader,
+                 workyear,
+                 workgeocode,
+                 state,
+                 paycode,
+                 payrate,
+                 multiplier,
+                 idscheduleoccupation,
+                 idclientprodjobnum,
+                 tk1,
+                 tk2,
+                 tk3,
+                 tk4,
+                 tk5,
+                 tk6,
+                 tk7,
+                 tk8,
+                 tk9,
+                 tk10,
+                 idwccode,
+                 isbasedonhours,
+                 isexcludeotpremium,
+                 isexcludecorpgroup,
+                 isexcludecorp,
+                 isemployeeworkerscomp,
+                 wcrate,
+                 wclimit,
+                 sumcompablehours,
+                 sumcompableamount
+          FROM   #tmp_compable_gross_list
+          ORDER  BY
+            isemployeeworkerscomp,
+            idclient,
+            ideoremployee,
+            ssn,
+            payfrequency,
+            employeetype,
+            idpaysheet,
+            idinvoicesheet,
+            -- Ticket 1216 Need to break for multiple Work Weeks
+            workweek,
+            -- Ticket 1772 Need to reset running total for cutoffs on change of State
+            statewc,
+            idbatch,
+            startofweek,
+            workstartdate,
+            idtimecardheader,
+            paycode,
+            payrate,
+            multiplier,
+            idscheduleoccupation,
+            idclientprodjobnum,
+            tk1,
+            tk2,
+            tk3,
+            tk4,
+            tk5,
+            tk6,
+            tk7,
+            tk8,
+            tk9,
+            tk10,
+            idwcgroup,
+            isbasedonhours,
+            isexcludecorp,
+            rate,
+            wclimit
+
+          IF OBJECT_ID('tempdb..#tmp_compable_gross_list') IS NOT NULL
+            DROP TABLE #tmp_compable_gross_list
+      END Try
+
+      BEGIN Catch
+          THROW;
+      END Catch
+  END
+
+Go 
