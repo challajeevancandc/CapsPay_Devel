@@ -72,15 +72,7 @@
 		           t1.eor_id AS eorId,
 		           eor.corp_code AS corpCode,
 		           prtt.sort_order,
-		           t1.is_based_on_worked_hours AS isBasedOnWorkedHours,
-		           t1.flat_cap_d AS flatCapDaily,
-		           t1.flat_cap_w AS flatCapWeekly,
-		           t1.flat_cap_bw AS flatCapBiWeekly,
-		           t1.flat_cap_sm AS flatCapSemiMonthly,
-		           t1.flat_cap_m AS flatCapMonthly,
-		           t1.flat_cap_q AS flatCapQuarterly,
-		           t1.flat_cap_sa AS flatCapSemiAnnual,
-		           t1.flat_cap_a AS flatCapAnnual
+		           t1.is_based_on_worked_hours AS isBasedOnWorkedHours
 		FROM       capspay.Pr_Tax_Non_Symmetry t1
 		INNER JOIN capspay.Pr_Tax_Type prtt ON prtt.tax_type_id = t1.tax_type_id
 		LEFT JOIN  capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
