@@ -46,7 +46,7 @@ public class Invoice implements Serializable {
 	private Integer updatedBy;
 	
 	@Column(name = "Payment_Due_On")
-	private Date paymentDueOn;
+	private String paymentDueOn;
 	
 	@Column(name = "Is_Payment_On_Hold")
 	private Integer isPaymentOnHold = 0;
@@ -121,11 +121,11 @@ public class Invoice implements Serializable {
 		this.updatedBy = updatedBy;
 	}
 
-	public Date getPaymentDueOn() {
+	public String getPaymentDueOn() {
 		return paymentDueOn;
 	}
 
-	public void setPaymentDueOn(Date paymentDueOn) {
+	public void setPaymentDueOn(String paymentDueOn) {
 		this.paymentDueOn = paymentDueOn;
 	}
 

@@ -1,6 +1,9 @@
 package com.capspay.dao.eor.impl;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -44,6 +47,17 @@ public class InvoiceBalanceDaoImpl implements InvoiceBalanceDao {
 		logger.info("InvoiceBalanceDaoImpl -> updateInvoiceBalance");
 		invoice = entityManager.merge(invoice);
 		return invoice;
+	}
+	
+	@Override
+	public void addPaymentRecord(Long invoiceId, BigDecimal paymentRecordAmount, String paymentRecordNotes, Integer updatedBy) {
+		logger.info("InvoiceBalanceDaoImpl -> addPaymentRecord");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("invoiceId", invoiceId);
+		parameterMap.put("paymentRecordAmount", paymentRecordAmount);
+		parameterMap.put("paymentRecordNotes", paymentRecordNotes);
+		parameterMap.put("updatedBy", updatedBy);
+		sessionTemplate.update("invoiceBalanceSqlMap.addPaymentRecord", parameterMap);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

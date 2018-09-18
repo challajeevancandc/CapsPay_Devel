@@ -47,4 +47,8 @@
 		        AND COALESCE(cl.credit_terms, '') != ''
 		        AND inv.invoice_num = #{invoiceNumber};
     </select>
+    
+    <update id="addPaymentRecord" parameterType="java.util.Map" >
+		EXEC CapsPay.usp_ar_add_payment_record #{invoiceId}, #{paymentRecordAmount}, #{paymentRecordNotes}, #{updatedBy}
+    </update>
 </mapper>

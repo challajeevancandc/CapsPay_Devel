@@ -53,7 +53,7 @@ public class InvoiceBalanceServiceImpl extends ConcurrencyControllServiceUtility
 			invoice.setUpdatedOn(new Date());
 			invoice = invoiceBalanceDao.updateInvoiceBalance(invoice);
 			BeanUtils.copyProperties(invoice, invoiceBalanceDto);
-			
+			invoiceBalanceDao.addPaymentRecord(invoiceBalanceDto.getInvoiceId(), invoiceBalanceDto.getPaymentRecordAmount(), invoiceBalanceDto.getPaymentRecordNotes(), invoiceBalanceDto.getUpdatedBy());
 			return invoiceBalanceDto;
 		} catch (Exception e) {
 			e.printStackTrace();
