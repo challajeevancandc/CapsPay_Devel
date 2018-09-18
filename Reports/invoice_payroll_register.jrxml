@@ -216,6 +216,7 @@ $P{pIsGtnProcess}]]>
 	<field name="ded_rate" class="java.math.BigDecimal"/>
 	<field name="ded_gross" class="java.math.BigDecimal"/>
 	<field name="Client_Prod_Job_Num_Id" class="java.lang.String"/>
+	<field name="prev_garn_amnt" class="java.math.BigDecimal"/>
 	<variable name="employee_count" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[($P{pAggregateBy} == new String("Invoice")) ? "Invoice" : "Other"]]></variableExpression>
 	</variable>
@@ -385,6 +386,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
         ($V{CTsubTotal2} == null ? new BigDecimal(0) : $V{CTsubTotal2}).subtract
             ($V{CTsubTotal5} == null ? new BigDecimal(0) : $V{CTsubTotal5})
 )]]></variableExpression>
+	</variable>
+	<variable name="prevGarnAmnt" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{prev_garn_amnt}]]></variableExpression>
 	</variable>
 	<group name="G1 - client-project" isStartNewPage="true">
 		<groupExpression><![CDATA[$F{Client_Name} + $F{Proj_Name}]]></groupExpression>
@@ -1171,7 +1175,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{CTsubTotal6}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[($V{CTsubTotal6}).add($V{prevGarnAmnt})]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement uuid="13c492a4-0d8e-46e7-9185-414e5768d0cb" x="63" y="0" width="100" height="10"/>
