@@ -236,6 +236,7 @@ AS
                                    AND tx.tax_type = @V_Tax_Type))
                          AND ps.eor_employee_id = @P_eor_employee_Id
                          AND tx.timecard_header_id != @P_Timecard_Header_Id
+<<<<<<< HEAD
                   GROUP  BY
                     ps.eor_employee_id,
                     isnull(tx.tax_type_id, @P_Tax_Type_Id),
@@ -295,8 +296,17 @@ AS
                          AND ps.eor_employee_id = @P_eor_employee_Id
                          AND tx.timecard_header_id != @P_Timecard_Header_Id
                          AND tx.amount != 0
+||||||| 322d1bc6e7... re #3933 Changes for Employer flag
+                         AND ((cp.client_id = ig.client_id
+                               AND tt.is_employer = 1)
+                               OR tt.is_employer = 0)
+                         AND tx.amount != 0
+=======
+					AND tx.Amount != 0
+>>>>>>> parent of 322d1bc6e7... re #3933 Changes for Employer flag
                   GROUP  BY
                     ps.eor_employee_id,
+<<<<<<< HEAD
                     isnull(tx.tax_type_id, @P_Tax_Type_Id),
                     tch.start_of_week
               END
@@ -332,6 +342,11 @@ AS
                   GROUP  BY
                     ps.eor_employee_id,
                     isnull(tx.tax_type_id, @P_Tax_Type_Id),
+||||||| 322d1bc6e7... re #3933 Changes for Employer flag
+                    ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
+=======
+                    isnull(tx.tax_type_id, @P_Tax_Type_Id),
+>>>>>>> parent of 322d1bc6e7... re #3933 Changes for Employer flag
                     tch.start_of_week
               END
 
