@@ -37,7 +37,6 @@ AS
       DECLARE @V_Tc_Count INT = 0;
       DECLARE @V_Timecard_Header_Id BIGINT = 0;
       DECLARE @V_Start_Of_Week DATE;
-      DECLARE @V_eor_employee_Id INT = 0;
 
       SET @V_Tax_Type = (SELECT tax_type
                          FROM   CapsPay.Pr_Tax_Type
@@ -129,21 +128,12 @@ AS
                                                         AND ig.is_deleted = 0
                   JOIN   CapsPay.Tc_Timecard_Header tc ON tc.eor_employee_id = tch.eor_employee_id
                                                           AND tc.is_deleted = 0
-                  JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tc.batch_id
-                                                AND pb.is_deleted = 0
-                  JOIN   CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
-                                                  AND cp.is_deleted = 0
-                  JOIN   CapsPay.Pr_Tax_Type tt ON tt.tax_type_id = tx.tax_type_id
-                                                   AND tt.is_deleted = 0
                   WHERE  tx.is_deleted = 0
                          AND tc.timecard_header_id = @V_Timecard_Header_Id
                          AND ((ig.is_checks_printed = 1
                                AND tx.tax_type_id = @P_Tax_Type_Id)
                                OR (tc.batch_id = tch.batch_id
                                    AND tx.tax_type = @V_Tax_Type))
-                         AND ((cp.client_id = ig.client_id
-                               AND tt.is_employer = 1)
-                               OR tt.is_employer = 0)
                          AND ps.eor_employee_id = @P_eor_employee_Id
                          AND tx.timecard_header_id != @V_Timecard_Header_Id
                          AND tx.amount != 0
@@ -172,21 +162,12 @@ AS
                                                         AND ig.is_deleted = 0
                   JOIN   CapsPay.Tc_Timecard_Header tc ON tc.eor_employee_id = tch.eor_employee_id
                                                           AND tc.is_deleted = 0
-                  JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tc.batch_id
-                                                AND pb.is_deleted = 0
-                  JOIN   CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
-                                                  AND cp.is_deleted = 0
-                  JOIN   CapsPay.Pr_Tax_Type tt ON tt.tax_type_id = tx.tax_type_id
-                                                   AND tt.is_deleted = 0
                   WHERE  tx.is_deleted = 0
                          AND tc.timecard_header_id = @V_Timecard_Header_Id
                          AND ((ig.is_checks_printed = 1
                                AND tx.tax_type_id = @P_Tax_Type_Id)
                                OR (tc.batch_id = tch.batch_id
                                    AND tx.tax_type = @V_Tax_Type))
-                         AND ((cp.client_id = ig.client_id
-                               AND tt.is_employer = 1)
-                               OR tt.is_employer = 0)
                          AND ps.eor_employee_id = @P_eor_employee_Id
                          AND tx.timecard_header_id != @V_Timecard_Header_Id
                   GROUP  BY
@@ -466,8 +447,6 @@ AS
 
             SET @V_Start_Of_Week = (SELECT start_of_week
                                     FROM   #tmp_current_data)
-            SET @V_eor_employee_Id = (SELECT eor_employee_id
-                                      FROM   #tmp_current_data)
 
             IF NOT EXISTS (SELECT 1
                            FROM   #tmp_tax_amount)
@@ -477,7 +456,7 @@ AS
                                tax_type_id,
                                start_of_week,
                                oldamount)
-                  SELECT @V_eor_employee_Id,
+                  SELECT @P_eor_employee_Id,
                          @P_Tax_Type_Id,
                          @V_Start_Of_Week,
                          ns.tax_rate
