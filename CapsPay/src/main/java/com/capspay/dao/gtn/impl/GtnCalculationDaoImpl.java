@@ -24,7 +24,6 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
-import com.capspay.dto.gtn.GtnFlatTaxDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
@@ -674,66 +673,4 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("taxTypeId", taxTypeId);
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.optOutTax", params);
 	}
-<<<<<<< HEAD
-<<<<<<< HEAD
-
-	@Override
-	public GtnFlatTaxDto getFlatTaxLimit(Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId, String type) {
-		logger.info("GtnCalculationDaoImpl -> getFlatTaxLimit");
-		
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("taxTypeId", taxTypeId);
-		
-		if (type.equals(GtnConstants.EOR)) {
-			params.put("isEor", 1);
-		} else {
-			params.put("isEor", 0);
-		}
-		
-		return sessionTemplate.selectOne("gtnCalculationSqlMap.getFlatTaxLimit", params);
-	}
-||||||| 5a9eceb0e5... re #3933 Reverting Changes for Pay date
-=======
-
-	@Override
-	public List<GtnYtdTaxGrossDto> loadEmployeeNonSymmetryTaxFlatList(GtnGrossData gtnData, String type) {
-		logger.info("GtnCalculationDaoImpl -> loadEmployeeNonSymmetryTaxFlatList");
-		
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorId", gtnData.getEorId());
-		params.put("invoiceGroupId", gtnData.getInvoiceGroupId());
-		params.put("eorEmployeeId", gtnData.getEorEmployeeId());
-		params.put("payDate", gtnData.getPayDate());
-		params.put("payFrequency", gtnData.getPayFrequncey());
-		
-		if (GtnConstants.EOR.equals(type)) {
-			return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeEorTaxFlatList", params);
-		} else {
-			return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeBillingTaxFlatList", params);
-		}
-	}
->>>>>>> parent of 5a9eceb0e5... re #3933 Reverting Changes for Pay date
-||||||| ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
-
-	@Override
-	public List<GtnYtdTaxGrossDto> loadEmployeeNonSymmetryTaxFlatList(GtnGrossData gtnData, String type) {
-		logger.info("GtnCalculationDaoImpl -> loadEmployeeNonSymmetryTaxFlatList");
-		
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorId", gtnData.getEorId());
-		params.put("invoiceGroupId", gtnData.getInvoiceGroupId());
-		params.put("eorEmployeeId", gtnData.getEorEmployeeId());
-		params.put("payDate", gtnData.getPayDate());
-		params.put("payFrequency", gtnData.getPayFrequncey());
-		
-		if (GtnConstants.EOR.equals(type)) {
-			return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeEorTaxFlatList", params);
-		} else {
-			return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeBillingTaxFlatList", params);
-		}
-	}
-=======
->>>>>>> parent of ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
 }

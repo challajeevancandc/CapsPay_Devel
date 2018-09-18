@@ -44,7 +44,6 @@ import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
-import com.capspay.dto.gtn.GtnFlatTaxDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
@@ -733,16 +732,10 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				int isOptOut = 0;
-				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxTypeId());
-				
-				if (eorTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
-					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId(), GtnConstants.EOR);
-					if (gtnFlatTaxDto != null) {
-						eorTax.setTaxAmount(gtnFlatTaxDto.getTaxAmount());
-					}
-				}
+					isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(),
+							eorTax.getTaxTypeId());
 		        
-				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) != 0) {
+				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) !=0) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
 					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId());
 					if (validtaxAmount == null) {
@@ -834,13 +827,6 @@ import com.symmetry.ste.FederalFilingStatus;
 			for (GtnCalculatedTaxData billingTax : billingTaxList) {
 				int isOptOut = 0;
 				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxTypeId());
-				
-				if (billingTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
-					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId(), GtnConstants.BILLING);
-					if (gtnFlatTaxDto != null) {
-						billingTax.setTaxAmount(gtnFlatTaxDto.getTaxAmount());
-					}
-				}
 
 				if (billingTax.getIsHeadTax() == 1 && billingTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) !=0) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
