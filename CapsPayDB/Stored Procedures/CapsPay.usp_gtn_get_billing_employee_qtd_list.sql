@@ -1,6 +1,6 @@
 SET QUOTED_IDENTIFIER ON
+GO
 SET ANSI_NULLS ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_qtd_list] @P_Eor_Id           TINYINT,
@@ -8,25 +8,24 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_qtd_list] @P_Eor_Id    
                                                                    @P_Eor_Employee_Id  INT,
                                                                    @P_Pay_Date         DATE
 AS
-    SET NOCOUNT ON;
-    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    SET Nocount ON;
+    SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
       DECLARE @V_Client_Billing_Pool_Id SMALLINT
       DECLARE @V_Client_Id INT
 
-      BEGIN TRY
+      BEGIN Try
           IF @P_Eor_Id IS NULL
               OR @P_Invoice_Group_Id IS NULL
               OR @P_Eor_Employee_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          SELECT     @V_Client_Billing_Pool_Id = cl.client_billing_pool_id,
-                     @V_Client_Id = ig.client_id
-          FROM       Capspay.Pr_Invoice_Group ig
-          INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
-                                             AND ig.invoice_group_id = @P_Invoice_Group_Id
+          SET @V_Client_Billing_Pool_Id = (SELECT     cl.client_billing_pool_id
+                                           FROM       Capspay.Pr_Invoice_Group ig
+                                           INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
+                                                                              AND ig.invoice_group_id = @P_Invoice_Group_Id)
 
           SELECT          tax.tax_type_id AS taxTypeId,
                           tax_type.tax_type AS taxType,
@@ -44,13 +43,13 @@ AS
                                                      AND ps.eor_employee_id = @P_Eor_Employee_Id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
                                                      AND ((SUBSTRING(CAST(ps.pay_year_month AS VARCHAR), 5, 6) BETWEEN '01' AND '03'
-                                                           AND DATEPART(QUARTER, @P_Pay_Date) = 1)
+                                                           AND DATEPART(Quarter, @P_Pay_Date) = 1)
                                                            OR (SUBSTRING(CAST(ps.pay_year_month AS VARCHAR), 5, 6) BETWEEN '04' AND '06'
-                                                               AND DATEPART(QUARTER, @P_Pay_Date) = 2)
+                                                               AND DATEPART(Quarter, @P_Pay_Date) = 2)
                                                            OR (SUBSTRING(CAST(ps.pay_year_month AS VARCHAR), 5, 6) BETWEEN '07' AND '09'
-                                                               AND DATEPART(QUARTER, @P_Pay_Date) = 3)
+                                                               AND DATEPART(Quarter, @P_Pay_Date) = 3)
                                                            OR (SUBSTRING(CAST(ps.pay_year_month AS VARCHAR), 5, 6) BETWEEN '10' AND '12'
-                                                               AND DATEPART(QUARTER, @P_Pay_Date) = 4))
+                                                               AND DATEPART(Quarter, @P_Pay_Date) = 4))
                                                      AND ps.pay_date <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
@@ -87,11 +86,11 @@ AS
             tax_type.[description],
             country,
             [state]
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-GO 
+GO
