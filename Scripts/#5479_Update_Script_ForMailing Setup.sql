@@ -15,10 +15,11 @@ IF(@V_Db_name = 'Caps_Pay_Payroll_Dev_Redesign' OR  @V_Db_name = 'Caps_Pay_Payro
       UPDATE CapsPay.Sys_Security_User
       SET    email = NULL
       WHERE  is_deleted = 0
-             AND user_id NOT IN ('pdevi', 'apuppala', 'svangara', 'pchollangi',
+             AND ((user_id NOT IN ('pdevi', 'apuppala', 'svangara', 'pchollangi',
                                  'ckanchi', 'sasealu', 'vnooli', 'lparasa',
                                  'panasani', 'DPERERA', 'RTRAN', 'ALOBDELL',
-                                 'SHOWARD', 'VDEROLA')
+                                 'SHOWARD', 'VDEROLA'))
+								 OR Email NOT LIKE '%@capspayroll.com%')
   END
 ELSE IF (@V_Db_name = 'Caps_Pay_Payroll_STAGE'
      OR @V_Db_name = 'Caps_Pay_Payroll_UAT')
@@ -35,8 +36,9 @@ ELSE IF (@V_Db_name = 'Caps_Pay_Payroll_STAGE'
       UPDATE CapsPay.Sys_Security_User
       SET    email = NULL
       WHERE  is_deleted = 0
-             AND user_id NOT IN ('pdevi', 'apuppala', 'svangara', 'pchollangi',
+             AND ((user_id NOT IN ('pdevi', 'apuppala', 'svangara', 'pchollangi',
                                  'ckanchi', 'sasealu', 'vnooli', 'lparasa',
                                  'panasani', 'DPERERA', 'RTRAN', 'ALOBDELL',
-                                 'SHOWARD', 'VDEROLA')
+                                 'SHOWARD', 'VDEROLA'))
+								 OR Email NOT LIKE '%@capspayroll.com%')
   END
