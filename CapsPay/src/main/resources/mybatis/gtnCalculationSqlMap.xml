@@ -626,9 +626,22 @@
 		        WHERE     timecard_header_id = #{timecardHeaderId}
 		                  AND non.tax_type_id =  #{taxTypeId})a 
 	 </select>
+<<<<<<< HEAD
 	 
 	 <select id="getFlatTaxLimit" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFlatTaxDto">
 		 EXEC CapsPay.usp_get_non_symmetry_flat_tax_limit #{timecardHeaderId}, #{eorEmployeeId}, #{taxTypeId}, #{isEor};
 	 </select>
 	 
+||||||| ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
+	 
+	 <select id="getEmployeeBillingTaxFlatList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		 EXEC CapsPay.usp_employee_billing_tax_flat_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}, #{payFrequency};
+	 </select>
+	 
+	 <select id="getEmployeeEorTaxFlatList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		 EXEC CapsPay.usp_employee_eor_tax_flat_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}, #{payFrequency};
+	 </select>	 
+	 
+=======
+>>>>>>> parent of ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
 </mapper>

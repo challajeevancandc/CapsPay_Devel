@@ -2109,6 +2109,7 @@ public class GtnGrossData implements Serializable {
 	public void setPrevNYPFLAmount(BigDecimal prevNYPFLAmount) {
 		this.prevNYPFLAmount = prevNYPFLAmount;
 	}
+<<<<<<< HEAD
 
 <<<<<<< HEAD
 	public List<GtnCalculatedTaxData> getCalculatedFlatTaxList() {
@@ -2143,5 +2144,16 @@ public class GtnGrossData implements Serializable {
 		this.eorBillingTaxFlatList = eorBillingTaxFlatList;
 	}
 >>>>>>> parent of d44ee34134... re #3933 Changes for Multiple TC in One Batch
+||||||| ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
+
+	public Map<String, GtnYtdTaxGrossDto> getEorBillingTaxFlatList() {
+		return eorBillingTaxFlatList;
+	}
+
+	public void setEorBillingTaxFlatList(Map<String, GtnYtdTaxGrossDto> eorBillingTaxFlatList) {
+		this.eorBillingTaxFlatList = eorBillingTaxFlatList;
+	}
+=======
+>>>>>>> parent of ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
 	
 }

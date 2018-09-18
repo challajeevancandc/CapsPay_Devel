@@ -29,7 +29,6 @@ import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
-import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
@@ -53,7 +52,6 @@ import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
-import com.capspay.utils.GtnConstants;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -677,6 +675,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.optOutTax", params);
 	}
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 	@Override
 	public GtnFlatTaxDto getFlatTaxLimit(Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId, String type) {
@@ -716,4 +715,25 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		}
 	}
 >>>>>>> parent of 5a9eceb0e5... re #3933 Reverting Changes for Pay date
+||||||| ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
+
+	@Override
+	public List<GtnYtdTaxGrossDto> loadEmployeeNonSymmetryTaxFlatList(GtnGrossData gtnData, String type) {
+		logger.info("GtnCalculationDaoImpl -> loadEmployeeNonSymmetryTaxFlatList");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", gtnData.getEorId());
+		params.put("invoiceGroupId", gtnData.getInvoiceGroupId());
+		params.put("eorEmployeeId", gtnData.getEorEmployeeId());
+		params.put("payDate", gtnData.getPayDate());
+		params.put("payFrequency", gtnData.getPayFrequncey());
+		
+		if (GtnConstants.EOR.equals(type)) {
+			return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeEorTaxFlatList", params);
+		} else {
+			return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeBillingTaxFlatList", params);
+		}
+	}
+=======
+>>>>>>> parent of ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
 }

@@ -16,7 +16,6 @@ import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
-import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
@@ -186,6 +185,7 @@ public interface GtnCalculationDao {
 	
     BigDecimal validTax(Long invoiceGroupIId,Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId);
 <<<<<<< HEAD
+<<<<<<< HEAD
     
 	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
 	
@@ -198,5 +198,13 @@ public interface GtnCalculationDao {
     
     List<GtnYtdTaxGrossDto> loadEmployeeNonSymmetryTaxFlatList(GtnGrossData gtnData, String type);
 >>>>>>> parent of 5a9eceb0e5... re #3933 Reverting Changes for Pay date
+||||||| ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
+	
+    int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
+    
+    List<GtnYtdTaxGrossDto> loadEmployeeNonSymmetryTaxFlatList(GtnGrossData gtnData, String type);
+=======
+	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
+>>>>>>> parent of ecab656d31... re #3933 Changes for Non Symmetry Flat cap Fields
 
 }
