@@ -9,23 +9,6 @@ CREATE PROCEDURE [CapsPay].[usp_get_non_symmetry_flat_tax_limit] @P_Timecard_Hea
                                                                  @P_Is_Eor             BIT
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-      DECLARE @V_batch_count INT = 0;
-
-      SET @V_batch_count = (SELECT COUNT(DISTINCT pb.batch_id)
-                            FROM   CapsPay.Tc_Timecard_Header tch
-                            JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                              AND ps.is_deleted = 0
-                            JOIN   CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
-                                                                  AND ig.is_deleted = 0
-                            JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                            JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                          AND pb.is_deleted = 0
-                            WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
-                                   AND tch.is_deleted = 0)
-
       IF OBJECT_ID('tempdb..#tmp_old_data') IS NOT NULL
         DROP TABLE #tmp_old_data
 
@@ -44,32 +27,92 @@ AS
       IF OBJECT_ID('tempdb..#tmp_aggr_data') IS NOT NULL
         DROP TABLE #tmp_aggr_data
 
-      IF @V_batch_count > 1
-        BEGIN
-            EXECUTE CapsPay.usp_get_non_symmetry_flat_tax_limit_for_consolidate
-              @P_Timecard_Header_Id,
-              @P_eor_employee_Id,
-              @P_Tax_Type_Id,
-              @P_Is_Eor
-        END
-      ELSE
-        BEGIN
-            DECLARE @V_Current_Count INT = 0;
-            DECLARE @V_Old_Count INT = 0;
-            DECLARE @V_Tax_Type VARCHAR(50);
+      IF OBJECT_ID('tempdb..#tmp_consol_data') IS NOT NULL
+        DROP TABLE #tmp_consol_data
 
-            SET @V_Tax_Type = (SELECT tax_type
-                               FROM   CapsPay.Pr_Tax_Type
-                               WHERE  tax_type_id = @P_Tax_Type_Id
-                                      AND is_deleted = 0)
+      IF OBJECT_ID('tempdb..#tmp_old_consol_data') IS NOT NULL
+        DROP TABLE #tmp_old_consol_data
 
-            CREATE TABLE #tmp_old_data
-              (
-                 eor_employee_id INT,
-                 tax_type_id     INT,
-                 start_of_week   DATE,
-                 oldamount       DECIMAL(18, 2)
-              )
+      IF OBJECT_ID('tempdb..#tmp_calc_data') IS NOT NULL
+        DROP TABLE #tmp_calc_data
+
+      DECLARE @V_Current_Count INT = 0;
+      DECLARE @V_Old_Count INT = 0;
+      DECLARE @V_Tax_Type VARCHAR(50);
+      DECLARE @V_Tc_Count INT = 0;
+      DECLARE @V_Timecard_Header_Id BIGINT = 0;
+      DECLARE @V_Start_Of_Week DATE;
+      DECLARE @V_eor_employee_Id INT = 0;
+
+      SET @V_Tax_Type = (SELECT tax_type
+                         FROM   CapsPay.Pr_Tax_Type
+                         WHERE  tax_type_id = @P_Tax_Type_Id
+                                AND is_deleted = 0)
+
+      CREATE TABLE #tmp_old_data
+        (
+           eor_employee_id INT,
+           tax_type_id     INT,
+           start_of_week   DATE,
+           oldamount       DECIMAL(18, 2)
+        )
+
+      CREATE TABLE #tmp_calc_data
+        (
+           eor_employee_id    INT,
+           tax_type_id        INT,
+           start_of_week      DATE,
+           amount             DECIMAL(18, 2),
+           timecard_header_id BIGINT
+        )
+
+      SELECT DISTINCT
+             hdr.start_of_week,
+             hdr.timecard_header_id,
+             ROW_NUMBER()
+               OVER (
+                 ORDER BY hdr.start_of_week, hdr.timecard_header_id) AS rowNum
+      INTO   #tmp_consol_data
+      FROM   CapsPay.Tc_Timecard_Header hdr
+      JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = hdr.pay_sheet_id
+                                        AND ps.is_deleted = 0
+      WHERE  ps.invoice_group_id = (SELECT DISTINCT
+                                           pps.invoice_group_id
+                                    FROM   CapsPay.Tc_Timecard_Header tch
+                                    JOIN   CapsPay.Ps_Pay_Sheet pps ON pps.pay_sheet_id = tch.pay_sheet_id
+                                                                       AND pps.is_deleted = 0
+                                    WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+                                           AND pps.is_deleted = 0)
+             AND hdr.is_deleted = 0
+      ORDER  BY
+        hdr.timecard_header_id
+
+      SET @V_Tc_Count = (SELECT COUNT(*)
+                         FROM   #tmp_consol_data)
+
+      WHILE @V_Tc_Count > 0
+        BEGIN
+            SET @V_Timecard_Header_Id = (SELECT timecard_header_id
+                                         FROM   #tmp_consol_data
+                                         WHERE  rownum = @V_Tc_Count)
+
+            IF OBJECT_ID('tempdb..#tmp_current_data') IS NOT NULL
+              DROP TABLE #tmp_current_data
+
+            IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
+              DROP TABLE #tmp_final_data
+
+            IF OBJECT_ID('tempdb..#tmp_tax_amount') IS NOT NULL
+              DROP TABLE #tmp_tax_amount
+
+            IF OBJECT_ID('tempdb..#tmp_cap_data') IS NOT NULL
+              DROP TABLE #tmp_cap_data
+
+            IF OBJECT_ID('tempdb..#tmp_aggr_data') IS NOT NULL
+              DROP TABLE #tmp_aggr_data
+
+            IF OBJECT_ID('tempdb..#tmp_old_consol_data') IS NOT NULL
+              DROP TABLE #tmp_old_consol_data
 
             IF ISNULL(@P_Is_Eor, 0) = 0
               BEGIN
@@ -98,7 +141,7 @@ AS
                   JOIN   CapsPay.Pr_Tax_Type tt ON tt.tax_type_id = tx.tax_type_id
                                                    AND tt.is_deleted = 0
                   WHERE  tx.is_deleted = 0
-                         AND tc.timecard_header_id = @P_Timecard_Header_Id
+                         AND tc.timecard_header_id = @V_Timecard_Header_Id
                          AND ((ig.is_checks_printed = 1
                                AND tx.tax_type_id = @P_Tax_Type_Id)
                                OR (tc.batch_id = tch.batch_id
@@ -107,7 +150,7 @@ AS
                                AND tt.is_employer = 1)
                                OR tt.is_employer = 0)
                          AND ps.eor_employee_id = @P_eor_employee_Id
-                         AND tx.timecard_header_id != @P_Timecard_Header_Id
+                         AND tx.timecard_header_id != @V_Timecard_Header_Id
                          AND tx.amount != 0
                   GROUP  BY
                     ps.eor_employee_id,
@@ -141,17 +184,16 @@ AS
                   JOIN   CapsPay.Pr_Tax_Type tt ON tt.tax_type_id = tx.tax_type_id
                                                    AND tt.is_deleted = 0
                   WHERE  tx.is_deleted = 0
-                         AND tc.timecard_header_id = @P_Timecard_Header_Id
+                         AND tc.timecard_header_id = @V_Timecard_Header_Id
                          AND ((ig.is_checks_printed = 1
                                AND tx.tax_type_id = @P_Tax_Type_Id)
                                OR (tc.batch_id = tch.batch_id
                                    AND tx.tax_type = @V_Tax_Type))
-                         AND ps.eor_employee_id = @P_eor_employee_Id
-                         AND tx.timecard_header_id != @P_Timecard_Header_Id
                          AND ((cp.client_id = ig.client_id
                                AND tt.is_employer = 1)
                                OR tt.is_employer = 0)
-                         AND tx.amount != 0
+                         AND ps.eor_employee_id = @P_eor_employee_Id
+                         AND tx.timecard_header_id != @V_Timecard_Header_Id
                   GROUP  BY
                     ps.eor_employee_id,
                     ISNULL(tx.tax_type_id, @P_Tax_Type_Id),
@@ -166,7 +208,7 @@ AS
             FROM   CapsPay.Tc_Timecard_Header tch
             JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                               AND ps.is_deleted = 0
-            WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+            WHERE  tch.timecard_header_id = @V_Timecard_Header_Id
                    AND tch.is_deleted = 0
             ORDER  BY
               ps.eor_employee_id,
@@ -416,34 +458,89 @@ AS
                                                      annualAmount )) AS unpvt
                     WHERE  amount >= 0) AS minValues ON cte.tax_type_id = minValues.tax_type_id
 
-            SELECT taxtypeid,
-                   eoremployeeid,
-                   MIN(taxamount) AS taxAmount,
-                   startofweek
+            SELECT eoremployeeid,
+                   taxtypeid,
+                   startofweek,
+                   MIN(taxamount) AS taxAmount
+            INTO   #tmp_old_consol_data
             FROM   #tmp_tax_amount
             GROUP  BY
               taxtypeid,
               eoremployeeid,
               startofweek
+
+            SET @V_Start_Of_Week = (SELECT start_of_week
+                                    FROM   #tmp_current_data)
+            SET @V_eor_employee_Id = (SELECT eor_employee_id
+                                      FROM   #tmp_current_data)
+
+            IF NOT EXISTS (SELECT 1
+                           FROM   #tmp_tax_amount)
+              BEGIN
+                  INSERT INTO #tmp_old_data
+                              (eor_employee_id,
+                               tax_type_id,
+                               start_of_week,
+                               oldamount)
+                  SELECT @V_eor_employee_Id,
+                         @P_Tax_Type_Id,
+                         @V_Start_Of_Week,
+                         ns.tax_rate
+                  FROM   CapsPay.Pr_Tax_Non_Symmetry ns
+                  WHERE  ns.tax_type_id = @P_Tax_Type_Id
+              END
+
+            INSERT INTO #tmp_calc_data
+                        (eor_employee_id,
+                         tax_type_id,
+                         start_of_week,
+                         amount,
+                         timecard_header_id)
+            SELECT    eor_employee_id,
+                      @P_Tax_Type_Id,
+                      start_of_week,
+                      IIF(@V_Tc_Count > 1
+                          AND old.taxamount IS NULL, 0, old.taxamount),
+                      timecard_header_id
+            FROM      #tmp_current_data crnt
+            LEFT JOIN #tmp_old_consol_data old ON crnt.eor_employee_id = eoremployeeid
+                                                  AND crnt.start_of_week = old.startofweek
+
+            SET @V_Tc_Count = @V_Tc_Count - 1
         END
-  END
 
-IF OBJECT_ID('tempdb..#tmp_old_data') IS NOT NULL
-  DROP TABLE #tmp_old_data
+      SELECT tax_type_id AS taxTypeId,
+             eor_employee_id AS eorEmployeeId,
+             amount AS taxAmount,
+             start_of_week AS startOfWeek
+      FROM   #tmp_calc_data
+      WHERE  timecard_header_id = @P_Timecard_Header_Id
+             AND amount IS NOT NULL
 
-IF OBJECT_ID('tempdb..#tmp_current_data') IS NOT NULL
-  DROP TABLE #tmp_current_data
+      IF OBJECT_ID('tempdb..#tmp_old_data') IS NOT NULL
+        DROP TABLE #tmp_old_data
 
-IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
-  DROP TABLE #tmp_final_data
+      IF OBJECT_ID('tempdb..#tmp_current_data') IS NOT NULL
+        DROP TABLE #tmp_current_data
 
-IF OBJECT_ID('tempdb..#tmp_tax_amount') IS NOT NULL
-  DROP TABLE #tmp_tax_amount
+      IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
+        DROP TABLE #tmp_final_data
 
-IF OBJECT_ID('tempdb..#tmp_cap_data') IS NOT NULL
-  DROP TABLE #tmp_cap_data
+      IF OBJECT_ID('tempdb..#tmp_tax_amount') IS NOT NULL
+        DROP TABLE #tmp_tax_amount
 
-IF OBJECT_ID('tempdb..#tmp_aggr_data') IS NOT NULL
-  DROP TABLE #tmp_aggr_data
+      IF OBJECT_ID('tempdb..#tmp_cap_data') IS NOT NULL
+        DROP TABLE #tmp_cap_data
 
-GO 
+      IF OBJECT_ID('tempdb..#tmp_aggr_data') IS NOT NULL
+        DROP TABLE #tmp_aggr_data
+
+      IF OBJECT_ID('tempdb..#tmp_consol_data') IS NOT NULL
+        DROP TABLE #tmp_consol_data
+
+      IF OBJECT_ID('tempdb..#tmp_old_consol_data') IS NOT NULL
+        DROP TABLE #tmp_old_consol_data
+
+      IF OBJECT_ID('tempdb..#tmp_calc_data') IS NOT NULL
+        DROP TABLE #tmp_calc_data
+  END 
