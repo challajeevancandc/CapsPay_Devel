@@ -115,9 +115,11 @@ AS
       LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.client_id = sr.client_id
                                                              AND sr.rule_id = csr.sick_time_rule_id
                                                              AND csr.is_deleted = 0
+                                                             AND csr.is_active = 1
       LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.client_id = sr.client_id
                                                                   AND cesr.eor_employee_id = sr.eor_employee_id
                                                                   AND cesr.is_deleted = 0
+                                                                  AND cesr.is_apply_sick_time = 1
 
       CREATE TABLE #tresult
         (
