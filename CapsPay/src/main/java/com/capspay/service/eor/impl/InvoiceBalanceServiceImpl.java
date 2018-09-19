@@ -1,5 +1,6 @@
 package com.capspay.service.eor.impl;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -8,9 +9,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.capspay.dao.eor.InvoiceBalanceDao;
-import com.capspay.dto.combo.ClientProjectCreditTermDto;
 import com.capspay.dto.eor.InvoiceBalanceDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -28,12 +29,6 @@ public class InvoiceBalanceServiceImpl extends ConcurrencyControllServiceUtility
 	public List<InvoiceBalanceDto> getInvoiceBalance(Integer invoiceNumber) throws Exception {
 		logger.info("InvoiceBalanceServiceImpl -> getInvoiceBalance");		
 		return invoiceBalanceDao.getInvoiceBalance(invoiceNumber);
-	}
-	
-	@Override
-	public List<ClientProjectCreditTermDto> getClientOrProjectCreditTermComboList(Integer invoiceNumber) throws Exception {
-		logger.info("InvoiceBalanceServiceImpl -> getClientOrProjectCreditTermComboList");		
-		return invoiceBalanceDao.getClientOrProjectCreditTermComboList(invoiceNumber);
 	}
 
 	@Override
@@ -53,7 +48,10 @@ public class InvoiceBalanceServiceImpl extends ConcurrencyControllServiceUtility
 			invoice.setUpdatedOn(new Date());
 			invoice = invoiceBalanceDao.updateInvoiceBalance(invoice);
 			BeanUtils.copyProperties(invoice, invoiceBalanceDto);
-			invoiceBalanceDao.addPaymentRecord(invoiceBalanceDto.getInvoiceId(), invoiceBalanceDto.getPaymentRecordAmount(), invoiceBalanceDto.getPaymentRecordNotes(), invoiceBalanceDto.getUpdatedBy());
+			if (invoiceBalanceDto.getPaymentRecordAmount().compareTo(BigDecimal.ZERO) > 0 && !StringUtils.isEmpty(invoiceBalanceDto.getPaymentRecordNotes()))
+			{
+				invoiceBalanceDao.addPaymentRecord(invoiceBalanceDto.getInvoiceId(), invoiceBalanceDto.getPaymentRecordAmount(), invoiceBalanceDto.getPaymentRecordNotes(), invoiceBalanceDto.getUpdatedBy());
+			}			
 			return invoiceBalanceDto;
 		} catch (Exception e) {
 			e.printStackTrace();

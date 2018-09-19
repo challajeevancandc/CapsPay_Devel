@@ -16,7 +16,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 		var me = this;
 		me.lookupReference('invoiceBalanceForm').reset();
 		me.lookupReference('invoiceSavebtn').disable();
-		me.lookupReference('invoiceCreditTerms').getStore().removeAll();
 	},
 	onEnterClick : function(button, e, options) {
 		var me = this;
@@ -28,11 +27,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 		var me = this;
 		var invoiceNumber = me.lookupReference('invoiceNumber').getValue();
 		if (!Ext.isEmpty(invoiceNumber)) {
-			var creditTermStore = me.getStore('clientProjectCreditTermList');
-			creditTermStore.getProxy().setExtraParams({
-				'invoiceNumber' : invoiceNumber
-			});
-			creditTermStore.load();
 			var paramsObject = {
 				invoiceNumber : invoiceNumber
 			};

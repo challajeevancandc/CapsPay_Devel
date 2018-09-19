@@ -59,11 +59,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceForm', {
 			allowBlank : false,
 			reference : 'invoiceCreditTerms',
 			name : 'creditTerms',
-			valueField : 'creditTerms',
-			displayField : 'creditTerms',
+			valueField : 'value',
+			displayField : 'description',
 			queryMode : 'local',
 			bind : {
-				store : '{clientProjectCreditTermList}'
+				store : '{creditTermsComboList}'
+			},
+			listConfig : {
+				minWidth : 500
 			},
 			labelWidth : 120,
 			maxWidth : 300

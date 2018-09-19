@@ -21,33 +21,7 @@
 		          AND inv.invoice_num = #{invoiceNumber}
 		          AND invgrp.is_sent_to_accounting = 1
     </select>
-    
-    <select id="getClientOrProjectCreditTermComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientProjectCreditTermDto">
-		SELECT DISTINCT
-		        COALESCE(proj.credit_terms, '') AS creditTerms
-		FROM    CapsPay.Pr_Invoice inv
-		        JOIN CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-		                                    AND pb.is_deleted = 0
-		        JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
-		                                        AND proj.is_deleted = 0
-		WHERE   inv.is_deleted = 0
-		        AND COALESCE(proj.credit_terms, '') != ''
-		        AND inv.invoice_num = #{invoiceNumber}
-		UNION
-		SELECT DISTINCT
-		        COALESCE(cl.credit_terms, '') AS creditTerms
-		FROM    CapsPay.Pr_Invoice inv
-		        JOIN CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-		                                    AND pb.is_deleted = 0
-		        JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
-		                                        AND proj.is_deleted = 0
-		        JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-		                                     AND cl.is_deleted = 0
-		WHERE   inv.is_deleted = 0
-		        AND COALESCE(cl.credit_terms, '') != ''
-		        AND inv.invoice_num = #{invoiceNumber};
-    </select>
-    
+       
     <update id="addPaymentRecord" parameterType="java.util.Map" >
 		EXEC CapsPay.usp_ar_add_payment_record #{invoiceId}, #{paymentRecordAmount}, #{paymentRecordNotes}, #{updatedBy}
     </update>
