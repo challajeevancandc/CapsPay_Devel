@@ -281,7 +281,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
-				//runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
+				runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
 			}
 			
 			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 0);
@@ -330,7 +330,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				
 				if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
-					//runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
+					runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 				}
 				
 				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
