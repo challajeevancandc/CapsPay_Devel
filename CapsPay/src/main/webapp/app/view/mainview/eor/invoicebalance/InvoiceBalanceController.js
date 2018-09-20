@@ -12,6 +12,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
+	initViewModel : function(viewModel) {
+		var me = this;
+		if (!Permission.getIsMasterAdmin()) {
+			me.lookupReference('invoiceSavebtn').disable();
+		}
+	},
 	onInvoiceClearBtnClick : function() {
 		var me = this;
 		me.lookupReference('invoiceBalanceForm').reset();
@@ -52,7 +58,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 							Ext.apply(invoiceBalanceRecord.data, result[0]);
 							invoiceBalanceForm.loadRecord(invoiceBalanceRecord);
 							Ext.MessageBox.hide();
-							me.lookupReference('invoiceSavebtn').enable();
+							if (Permission.getIsMasterAdmin()) {
+								me.lookupReference('invoiceSavebtn').enable();
+							}
 						} else {
 							Helper.showMessage('Error', 'No Data found with this Invoice # ' + invoiceNumber + '.', null, Ext.MessageBox.ERROR);
 						}
