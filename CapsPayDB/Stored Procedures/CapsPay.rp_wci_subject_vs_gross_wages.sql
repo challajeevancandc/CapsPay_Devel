@@ -17,11 +17,10 @@ CREATE PROCEDURE [CapsPay].[rp_wci_subject_vs_gross_wages] @P_Office            
                                         @P_Work_Date_From      DATE,
                                         @P_Work_Date_To        DATE,
                                         @P_Invoice_State       TINYINT,--  0 = sent to A/C; 1 = finalized only (default), but not sent to A/C; 2 = unfinalized; 3 = Any State 
-                                        @P_Show_Batch_Comments SMALLINT,-- show batch comments (0 = default)
                                         @P_Order_By            VARCHAR(50),
 										@P_Rpt_Fmt			   VARCHAR(50),
-                                        @P_Eor                 TINYINT,
-                                        @P_User_Id             INT
+                                        @P_User_Id             VARCHAR(50),
+                                        @P_Eor                 VARCHAR(50)
 AS
   BEGIN
       SET Nocount ON;
@@ -59,8 +58,7 @@ AS
 
 
 	  /*
-
-
+exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'646461',N'646461',NULL,NULL,NULL,NULL,N'3',N'Invoice',N'txt',N'707',N'1'	  
 			DECLARE @RC int
 			DECLARE @P_Office tinyint
 			DECLARE @P_Client_Id varchar(max)
@@ -76,11 +74,11 @@ AS
 			DECLARE @P_Work_Date_From date
 			DECLARE @P_Work_Date_To date
 			DECLARE @P_Invoice_State tinyint
-			DECLARE @P_Show_Batch_Comments smallint
 			DECLARE @P_Order_By varchar(50)
 			DECLARE @P_Rpt_Fmt VARCHAR(50) = 'TXT'
-			DECLARE @P_Eor tinyint = 1
 			DECLARE @P_User_Id int = 707
+			DECLARE @P_Eor tinyint = 1
+		
 
 			EXECUTE @RC = [CapsPay].[rp_wci_subject_vs_gross_wages] 
 			   @P_Office
@@ -97,11 +95,10 @@ AS
 			  ,@P_Work_Date_From
 			  ,@P_Work_Date_To
 			  ,@P_Invoice_State
-			  ,@P_Show_Batch_Comments
 			  ,@P_Order_By
 			  ,@P_Rpt_Fmt
-			  ,@P_Eor
 			  ,@P_User_Id
+			  ,@P_Eor
 	  */
 
       IF isnull(@P_Eor, 0) = 0 -- test/dev  
@@ -134,7 +131,6 @@ AS
       IF @P_Order_By IS NULL
         SET @P_Order_By = 'Invoice'
 
-      SET @Swgv_Includecomments = isnull(@P_Show_Batch_Comments, 0)
 
       ----------------------------------------------------------------------------------------------------
       -- temp tables
@@ -600,6 +596,7 @@ AS
       --  final resultset
       --  --------------------------
 
+		ALTER TABLE #tResultsFinal DROP COLUMN eor_employee_id, invoice_group_id, invoice_id, client_id, timecard_header_id, wci_pay_code_count, wci_class_count;
 
 		DECLARE C1 CURSOR FOR SELECT name from tempdb.sys.columns where object_id = object_id('tempdb..#tResultsFinal') ORDER BY column_id
 		OPEN C1;
