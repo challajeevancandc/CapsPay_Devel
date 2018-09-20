@@ -456,7 +456,8 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 	  [Production Company Name] = LEFT(cli.client_name, 100),
 	  [Project #] = proj.CC_Project,
 	  [Project Name] = LEFT(proj.proj_name, 100),
-      eor_employee_id = tch.Eor_Employee_Id
+      eor_employee_id = tch.Eor_Employee_Id,
+	  [Payroll Company] = eor.Corp_Code
 	  FROM #tResultsFinal t
 	  JOIN CapsPay.tc_timecard_header tch
 	  ON t.timecard_header_id = tch.timecard_header_id
@@ -469,6 +470,10 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 		AND proj.is_deleted = 0
 	  JOIN CapsPay.Cl_Client cli
 	  on proj.client_id = cli.client_id
+	  and cli.is_deleted = 0
+	  JOIN CapsPay.aa_eor eor
+		on cli.eor_id = eor.eor_id
+		and eor.is_deleted = 0
 	  JOIN CapsPay.eo_eor_employee ee
 	  ON ee.Eor_Employee_Id = tch.Eor_Employee_Id
 	  AND ee.is_deleted = 0
