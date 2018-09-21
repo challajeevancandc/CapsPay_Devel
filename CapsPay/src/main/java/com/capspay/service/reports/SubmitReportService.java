@@ -45,6 +45,4 @@ public interface SubmitReportService {
 	void updateBatchInvoiceOffice(Long invoiceGroupId) throws Exception;
 	
 	Integer getReportId (String reportCode);
-	
-	public void updateReports() throws Exception;
 }

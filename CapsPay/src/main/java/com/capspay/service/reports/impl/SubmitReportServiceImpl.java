@@ -2450,9 +2450,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("SubmitReportServiceImpl -> updateBatchInvoiceOffice");
 		submitReportDao.updateBatchInvoiceOffice(invoiceGroupId);
 	}
-	public void updateReports() throws Exception {
-		submitReportDao.updateReports();
-	}
+	
 	public String getBatchEntryAuditReportName(Integer projectId) {
 		return submitReportDao.getBatchEntryAuditReportName(projectId);
 	}

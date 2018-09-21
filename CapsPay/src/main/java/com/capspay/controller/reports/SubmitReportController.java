@@ -96,14 +96,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		List<ReportComboDto> reportComboDtos = this.submitReportService.getSubmitReportComboList();
 		return reportComboDtos;
 	}
-	
-	@RequestMapping(value = "/submitReportController/updateReports", method = RequestMethod.GET)
-	@ResponseBody
-	public void updatereports() throws Exception {
-		logger.info("SubmitReportController -> testing");
-		 this.submitReportService.updateReports();
-		
-	}
+
 	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, Integer eorId) throws Exception {

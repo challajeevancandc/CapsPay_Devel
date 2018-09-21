@@ -50,10 +50,6 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public void updateReports() {
-		sessionTemplate.update("reportSqlMap.updateReport");
-	}
-	@Override
 	public List<ReportParamsDto> getSubmitReportParams(String reportCode) {
 		logger.info("SubmitReportDaoImpl -> getSubmitReportParams");
 		List<ReportParamsDto> reportParamsList = new ArrayList<ReportParamsDto>();

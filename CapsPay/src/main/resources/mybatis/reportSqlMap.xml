@@ -251,11 +251,5 @@
 		                                          AND pb.Is_Deleted = 0
 		WHERE   invg.Invoice_Group_Id = #{invoiceGroupId};    
     </update>
-    <update id="updateReport" parameterType="java.lang.Long">
-		UPDATE CapsPay.Rp_Report
-		SET    update_count = update_count + 1
-		WHERE  report_code = 'TJ_TRANSAUDIT' 
-
-    </update>
 	
 </mapper>
