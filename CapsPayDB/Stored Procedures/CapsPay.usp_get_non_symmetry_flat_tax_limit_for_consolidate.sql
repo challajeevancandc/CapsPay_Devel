@@ -47,6 +47,7 @@ AS
       DECLARE @V_Start_Of_Week DATE;
       DECLARE @V_eor_employee_Id INT = 0;
       DECLARE @V_Tax_Rate DECIMAL(18, 2) = 0;
+      DECLARE @V_Tax_Amount DECIMAL(18, 2) = 0;
 
       SET @V_Tax_Rate = (SELECT tax_rate
                          FROM   CapsPay.Pr_Tax_Non_Symmetry
@@ -503,6 +504,14 @@ AS
             LEFT JOIN #tmp_old_consol_data old ON crnt.eor_employee_id = eoremployeeid
                                                   AND crnt.start_of_week = old.startofweek
 
+            SET @V_Tax_Amount = (SELECT    IIF(old.taxamount IS NULL
+                                               AND @V_Is_first_Tc = 1
+                                               AND NOT EXISTS (SELECT 1
+                                                               FROM   #tmp_old_data), @V_Tax_Rate, old.taxamount)
+                                 FROM      #tmp_current_data crnt
+                                 LEFT JOIN #tmp_old_consol_data old ON crnt.eor_employee_id = eoremployeeid
+                                                                       AND crnt.start_of_week = old.startofweek)
+
             INSERT INTO #tmp_old_data
                         (eor_employee_id,
                          tax_type_id,
@@ -511,10 +520,7 @@ AS
             SELECT @V_eor_employee_Id,
                    @P_Tax_Type_Id,
                    @V_Start_Of_Week,
-                   IIF(ns.tax_rate IS NULL
-                       AND @V_Is_first_Tc = 1, @V_Tax_Rate, ns.tax_rate)
-            FROM   CapsPay.Pr_Tax_Non_Symmetry ns
-            WHERE  ns.tax_type_id = @P_Tax_Type_Id
+                   @V_Tax_Amount
 
             SET @V_Tc_Count = @V_Tc_Count - 1
             SET @V_Is_first_Tc = 0;
