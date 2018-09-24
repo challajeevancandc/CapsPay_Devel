@@ -1,9 +1,17 @@
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+
+GO
+
 CREATE PROCEDURE [CapsPay].[usp_get_non_symmetry_flat_tax_limit_for_consolidate] @P_Timecard_Header_Id BIGINT,
                                                                                  @P_eor_employee_Id    INT,
                                                                                  @P_Tax_Type_Id        INT,
                                                                                  @P_Is_Eor             BIT
 AS
   BEGIN
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
       IF OBJECT_ID('tempdb..#tmp_old_data') IS NOT NULL
         DROP TABLE #tmp_old_data
 
@@ -38,7 +46,12 @@ AS
       DECLARE @V_Timecard_Header_Id BIGINT = 0;
       DECLARE @V_Start_Of_Week DATE;
       DECLARE @V_eor_employee_Id INT = 0;
+      DECLARE @V_Tax_Rate DECIMAL(18, 2) = 0;
 
+      SET @V_Tax_Rate = (SELECT tax_rate
+                         FROM   CapsPay.Pr_Tax_Non_Symmetry
+                         WHERE  tax_type_id = @P_Tax_Type_Id
+                                AND is_deleted = 0)
       SET @V_Tax_Type = (SELECT tax_type
                          FROM   CapsPay.Pr_Tax_Type
                          WHERE  tax_type_id = @P_Tax_Type_Id
@@ -66,7 +79,7 @@ AS
              hdr.timecard_header_id,
              ROW_NUMBER()
                OVER (
-                 ORDER BY hdr.start_of_week, hdr.timecard_header_id) AS rowNum
+                 ORDER BY hdr.start_of_week DESC) AS rowNum
       INTO   #tmp_consol_data
       FROM   CapsPay.Tc_Timecard_Header hdr
       JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = hdr.pay_sheet_id
@@ -80,16 +93,19 @@ AS
                                            AND pps.is_deleted = 0)
              AND hdr.is_deleted = 0
       ORDER  BY
-        hdr.timecard_header_id
+        hdr.start_of_week DESC
 
       SET @V_Tc_Count = (SELECT COUNT(*)
                          FROM   #tmp_consol_data)
+
+      DECLARE @V_Is_first_Tc BIT = 0;
 
       WHILE @V_Tc_Count > 0
         BEGIN
             SET @V_Timecard_Header_Id = (SELECT timecard_header_id
                                          FROM   #tmp_consol_data
                                          WHERE  rownum = @V_Tc_Count)
+            SET @V_Is_first_Tc = 1;
 
             IF OBJECT_ID('tempdb..#tmp_current_data') IS NOT NULL
               DROP TABLE #tmp_current_data
@@ -469,22 +485,6 @@ AS
             SET @V_eor_employee_Id = (SELECT eor_employee_id
                                       FROM   #tmp_current_data)
 
-            IF NOT EXISTS (SELECT 1
-                           FROM   #tmp_tax_amount)
-              BEGIN
-                  INSERT INTO #tmp_old_data
-                              (eor_employee_id,
-                               tax_type_id,
-                               start_of_week,
-                               oldamount)
-                  SELECT @V_eor_employee_Id,
-                         @P_Tax_Type_Id,
-                         @V_Start_Of_Week,
-                         ns.tax_rate
-                  FROM   CapsPay.Pr_Tax_Non_Symmetry ns
-                  WHERE  ns.tax_type_id = @P_Tax_Type_Id
-              END
-
             INSERT INTO #tmp_calc_data
                         (eor_employee_id,
                          tax_type_id,
@@ -494,13 +494,30 @@ AS
             SELECT    eor_employee_id,
                       @P_Tax_Type_Id,
                       start_of_week,
-                      old.taxamount,
+                      IIF(old.taxamount IS NULL
+                          AND @V_Is_first_Tc = 1
+                          AND NOT EXISTS (SELECT 1
+                                          FROM   #tmp_old_data), @V_Tax_Rate, old.taxamount),
                       timecard_header_id
             FROM      #tmp_current_data crnt
             LEFT JOIN #tmp_old_consol_data old ON crnt.eor_employee_id = eoremployeeid
                                                   AND crnt.start_of_week = old.startofweek
 
+            INSERT INTO #tmp_old_data
+                        (eor_employee_id,
+                         tax_type_id,
+                         start_of_week,
+                         oldamount)
+            SELECT @V_eor_employee_Id,
+                   @P_Tax_Type_Id,
+                   @V_Start_Of_Week,
+                   IIF(ns.tax_rate IS NULL
+                       AND @V_Is_first_Tc = 1, @V_Tax_Rate, ns.tax_rate)
+            FROM   CapsPay.Pr_Tax_Non_Symmetry ns
+            WHERE  ns.tax_type_id = @P_Tax_Type_Id
+
             SET @V_Tc_Count = @V_Tc_Count - 1
+            SET @V_Is_first_Tc = 0;
         END
 
       SELECT tax_type_id AS taxTypeId,
