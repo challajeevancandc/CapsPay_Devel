@@ -16,5 +16,4 @@ ALTER TABLE [CapsPay].[Eo_Eor_Employee_Head_Tax_Opt_Out] ADD CONSTRAINT [PK_Eo_E
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Head_Tax_Opt_Out] ADD CONSTRAINT [FK_Eo_Eor_Employee_Head_Tax_Opt_Out_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
-ALTER TABLE [CapsPay].[Eo_Eor_Employee_Head_Tax_Opt_Out] ADD CONSTRAINT [FK_Eo_Eor_Employee_Head_Tax_Opt_Out_Tax_Non_Symmetry_Id_Pr_Tax_Non_Symmetry] FOREIGN KEY ([Tax_Non_Symmetry_Id]) REFERENCES [CapsPay].[Pr_Tax_Non_Symmetry] ([Tax_Non_Symmetry_Id])
-GO
+
