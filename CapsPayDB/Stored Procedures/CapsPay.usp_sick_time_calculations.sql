@@ -763,11 +763,11 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
 SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
 
 /*Partial Houors 1**********************************************************************************************************************************/
-UPDATE procData SET procData.Total_Sick_Time_Availble=IIF(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available+procData.partial_hours<=ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year),procData.Total_Sick_Time_Availble+procData.partial_hours,
+UPDATE procData SET procData.Total_Sick_Time_Availble=IIF(ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)=0,procData.Total_Sick_Time_Availble+procData.partial_hours,IIF(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available+procData.partial_hours<=ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year),procData.Total_Sick_Time_Availble+procData.partial_hours,
 IIF(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available+procData.partial_hours>ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)
 AND procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available<ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year),
 procData.Total_Sick_Time_Availble+(ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)-(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available)),
-ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)))
+ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
 	FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
       JOIN      #tmp_sick_accrual_rule rle ON rle.rule_id = procData.rule_id
                                                       AND rle.is_deleted = 0 AND rle.Is_Active=1
@@ -810,11 +810,11 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)))
 									 AND prev_data = 1
 						  );
 
-UPDATE procData SET procData.Total_Sick_Time_Availble=IIF(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available+procData.partial_hours<=ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year),procData.Total_Sick_Time_Availble+procData.partial_hours,
+UPDATE procData SET procData.Total_Sick_Time_Availble=IIF(ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)=0,procData.Total_Sick_Time_Availble+procData.partial_hours,IIF(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available+procData.partial_hours<=ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year),procData.Total_Sick_Time_Availble+procData.partial_hours,
 IIF(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available+procData.partial_hours>ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)
 AND procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available<ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year),
 procData.Total_Sick_Time_Availble+(ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)-(procData.Total_Sick_Time_Availble+procData.prev_year_sick_time_available)),
-ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year)))
+ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
 	FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
       JOIN      #tmp_sick_accrual_rule rle ON rle.rule_id = procData.rule_id
                                                       AND rle.is_deleted = 0 AND rle.Is_Active=1
