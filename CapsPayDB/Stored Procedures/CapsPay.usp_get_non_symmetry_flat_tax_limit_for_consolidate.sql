@@ -48,6 +48,8 @@ AS
       DECLARE @V_eor_employee_Id INT = 0;
       DECLARE @V_Tax_Rate DECIMAL(18, 2) = 0;
       DECLARE @V_Tax_Amount DECIMAL(18, 2) = 0;
+      DECLARE @V_Work_Period INT = 0;
+      DECLARE @V_Is_first_Tc BIT = 0;
 
       SET @V_Tax_Rate = (SELECT tax_rate
                          FROM   CapsPay.Pr_Tax_Non_Symmetry
@@ -57,6 +59,41 @@ AS
                          FROM   CapsPay.Pr_Tax_Type
                          WHERE  tax_type_id = @P_Tax_Type_Id
                                 AND is_deleted = 0)
+      SET @V_Work_Period = (SELECT          DISTINCT
+                                            CASE
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
+                                                work_period_d
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
+                                                work_period_w
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
+                                                work_period_bw
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
+                                                work_period_sm
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
+                                                work_period_m
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
+                                                work_period_q
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
+                                                work_period_sa
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
+                                                work_period_a
+                                              ELSE
+                                                work_period_w
+                                            END AS Workperiod
+                            FROM            CapsPay.Ps_Pay_Sheet ps
+                            JOIN            CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                                              AND tch.is_deleted = 0
+                            JOIN            CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
+                                                                           AND emp.is_deleted = 0
+                            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
+                                                                                          AND (ISNULL(tch.timecard_header_adjusted_from_id, 0) = 0
+                                                                                                OR (tcha.is_adjust_billing = 1
+                                                                                                    AND @P_Is_Eor = 0)
+                                                                                                OR (tcha.is_adjust_eor = 1
+                                                                                                    AND @P_Is_Eor = 1))
+                                                                                          AND tcha.is_deleted = 0
+                            WHERE           tch.timecard_header_id = @P_Timecard_Header_Id
+                                            AND ps.is_deleted = 0)
 
       CREATE TABLE #tmp_old_data
         (
@@ -72,7 +109,8 @@ AS
            tax_type_id        INT,
            start_of_week      DATE,
            amount             DECIMAL(18, 2),
-           timecard_header_id BIGINT
+           timecard_header_id BIGINT,
+           work_period        INT
         )
 
       SELECT DISTINCT
@@ -98,8 +136,6 @@ AS
 
       SET @V_Tc_Count = (SELECT COUNT(*)
                          FROM   #tmp_consol_data)
-
-      DECLARE @V_Is_first_Tc BIT = 0;
 
       WHILE @V_Tc_Count > 0
         BEGIN
@@ -212,20 +248,50 @@ AS
                     tch.start_of_week
               END
 
-            SELECT DISTINCT
-                   ps.eor_employee_id,
-                   tch.timecard_header_id,
-                   tch.start_of_week
-            INTO   #tmp_current_data
-            FROM   CapsPay.Tc_Timecard_Header tch
-            JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                              AND ps.is_deleted = 0
-            WHERE  tch.timecard_header_id = @V_Timecard_Header_Id
-                   AND tch.is_deleted = 0
-            ORDER  BY
+            SELECT          DISTINCT
+                            ps.eor_employee_id,
+                            tch.timecard_header_id,
+                            tch.start_of_week,
+                            CASE
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
+                                work_period_d
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
+                                work_period_w
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
+                                work_period_bw
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
+                                work_period_sm
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
+                                work_period_m
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
+                                work_period_q
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
+                                work_period_sa
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
+                                work_period_a
+                              ELSE
+                                work_period_w
+                            END AS Workperiod
+            INTO            #tmp_current_data
+            FROM            CapsPay.Tc_Timecard_Header tch
+            JOIN            CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                       AND ps.is_deleted = 0
+            JOIN            CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
+                                                           AND emp.is_deleted = 0
+            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
+                                                                          AND (ISNULL(tch.timecard_header_adjusted_from_id, 0) = 0
+                                                                                OR (tcha.is_adjust_billing = 1
+                                                                                    AND @P_Is_Eor = 0)
+                                                                                OR (tcha.is_adjust_eor = 1
+                                                                                    AND @P_Is_Eor = 1))
+                                                                          AND tcha.is_deleted = 0
+            WHERE           tch.timecard_header_id = @V_Timecard_Header_Id
+                            AND tch.is_deleted = 0
+            ORDER           BY
               ps.eor_employee_id,
               tch.timecard_header_id,
-              tch.start_of_week
+              tch.start_of_week,
+              workperiod
 
             SELECT CASE
                      WHEN old.oldamount > 0
@@ -491,7 +557,8 @@ AS
                          tax_type_id,
                          start_of_week,
                          amount,
-                         timecard_header_id)
+                         timecard_header_id,
+                         work_period)
             SELECT    eor_employee_id,
                       @P_Tax_Type_Id,
                       start_of_week,
@@ -499,7 +566,8 @@ AS
                           AND @V_Is_first_Tc = 1
                           AND NOT EXISTS (SELECT 1
                                           FROM   #tmp_old_data), @V_Tax_Rate, old.taxamount),
-                      timecard_header_id
+                      timecard_header_id,
+                      crnt.workperiod
             FROM      #tmp_current_data crnt
             LEFT JOIN #tmp_old_consol_data old ON crnt.eor_employee_id = eoremployeeid
                                                   AND crnt.start_of_week = old.startofweek
@@ -528,11 +596,24 @@ AS
 
       SELECT tax_type_id AS taxTypeId,
              eor_employee_id AS eorEmployeeId,
-             amount AS taxAmount,
-             start_of_week AS startOfWeek
+             SUM(amount) AS taxAmount,
+             work_period,
+             MAX(start_of_week) AS start_of_week
+      INTO   #tmp_final_calc_data
       FROM   #tmp_calc_data
-      WHERE  timecard_header_id = @P_Timecard_Header_Id
-             AND amount IS NOT NULL
+      GROUP  BY
+        eor_employee_id,
+        tax_type_id,
+        work_period
+
+      SELECT taxtypeid,
+             eoremployeeid,
+             taxamount,
+             start_of_week AS startOfWeek
+      FROM   #tmp_final_calc_data
+      WHERE  work_period = @V_Work_Period
+             AND eoremployeeid = @P_eor_employee_Id
+             AND taxamount IS NOT NULL
 
       IF OBJECT_ID('tempdb..#tmp_old_data') IS NOT NULL
         DROP TABLE #tmp_old_data
@@ -560,4 +641,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_calc_data') IS NOT NULL
         DROP TABLE #tmp_calc_data
-  END 
+  END
+
+GO 
