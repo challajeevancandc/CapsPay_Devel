@@ -40,5 +40,5 @@ ELSE IF (@V_Db_name = 'Caps_Pay_Payroll_STAGE'
                                  'ckanchi', 'sasealu', 'vnooli', 'lparasa',
                                  'panasani', 'DPERERA', 'RTRAN', 'ALOBDELL',
                                  'SHOWARD', 'VDEROLA'))
-								 OR Email NOT LIKE '%@capspayroll.com%')
+								 AND ISNULL(Email,'') NOT LIKE '%@capspayroll.com%')
   END
