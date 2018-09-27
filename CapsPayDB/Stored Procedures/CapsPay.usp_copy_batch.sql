@@ -23,6 +23,7 @@ AS
       DECLARE @V_Copy_To_Diff_Project BIT;
       DECLARE @V_Copy_To_Diff_Client BIT;
       DECLARE @V_Is_Allow_Employee_Punches BIT;
+      DECLARE @V_Is_Extras_Batch BIT;
 
       BEGIN TRY
           IF @P_New_Batch_Id IS NULL
@@ -32,6 +33,9 @@ AS
 
           BEGIN TRANSACTION;
 
+          SET @V_Is_Extras_Batch = (SELECT IIF(batch_type = 'Extras', 1, 0)
+                                    FROM   CapsPay.Pa_Batch
+                                    WHERE  batch_id = @P_New_Batch_Id)
           SET @V_Batches_Work_Start_Date_Diff = (SELECT     DATEDIFF(DAY, Pb_old.work_start_date, Pb_new.work_start_date)
                                                  FROM       Capspay.Pa_Batch pb_old
                                                  INNER JOIN Capspay.Pa_Batch pb_new ON Pb_old.batch_id = @P_Old_Batch_Id
@@ -56,7 +60,7 @@ AS
                      AND Pb_new.is_deleted = 0
           ORDER      BY
             Pb_old.project_id
-	    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 
           IF @V_Batch_Status IS NULL
               OR @V_Batch_Status != 'Open'
@@ -628,7 +632,7 @@ AS
                           0 AS Total_expenses,
                           0 AS Total_otherpay,
                           Tch.estimated_gross,
-                          Tch.pay_freq,
+                          IIF(@V_Is_Extras_Batch = 1, 'D', Tch.pay_freq),
                           Tch.voucher_number,
                           --tch.wcomp_type_code,
                           --tch.union_id,

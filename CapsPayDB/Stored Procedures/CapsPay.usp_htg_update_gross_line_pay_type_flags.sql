@@ -19,6 +19,12 @@ AS
             RETURN;
         END;
 
+      DECLARE @V_Batch_Type VARCHAR(15);
+
+      SET @V_Batch_Type = (SELECT batch_type
+                           FROM   CapsPay.Pa_Batch
+                           WHERE  batch_id = @P_Batch_Id)
+
       BEGIN TRY
           UPDATE tch
           SET    tch.Is_Sick_Time_Accrual = 1
@@ -34,13 +40,25 @@ AS
                  AND tch.is_sick_time_accrual = 0
                  AND cc.is_sick_time_accrual = 1
 
-          UPDATE tch
-          SET    tch.Pay_Freq = emp.pay_frequency
-          FROM   CapsPay.Tc_Timecard_Header tch
-                 JOIN CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-                                                     AND emp.is_deleted = 0
-          WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
-                 AND tch.timecard_type_id IN (1, 5)
+          IF @V_Batch_Type = 'Extras'
+            BEGIN
+                UPDATE tch
+                SET    pay_freq = 'D'
+                FROM   CapsPay.Tc_Timecard_Header tch
+                WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+                       AND tch.batch_id = @P_Batch_Id
+                       AND tch.is_deleted = 0
+            END
+          ELSE
+            BEGIN
+                UPDATE tch
+                SET    tch.Pay_Freq = emp.pay_frequency
+                FROM   CapsPay.Tc_Timecard_Header tch
+                       JOIN CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+                                                           AND emp.is_deleted = 0
+                WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+                       AND tch.timecard_type_id IN (1, 5)
+            END
 
           --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross
@@ -108,7 +126,7 @@ AS
                                                                                                    not_null_count
                                                                                                END DESC,
                                                                                                sort_order DESC
-                                                                                              OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+                                                                                             OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
                                                                                              )
                   WHERE           tch.batch_id = @P_Batch_Id
                                   AND tch.timecard_header_id = @P_Timecard_Header_Id
