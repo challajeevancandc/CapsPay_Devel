@@ -44,7 +44,7 @@ CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry]
 [Updated_By] [int] NULL,
 [Is_Head_Tax] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__Is_He__17282C5B] DEFAULT ((0)),
 [Is_Allow_EOR_Opt_Out] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__Is_Al__181C5094] DEFAULT ((0)),
-[Is_Based_On_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__Is_Ba__786E9B11] DEFAULT ((0))
+[Is_Based_On_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__is_ba__466D2B29] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] ADD CONSTRAINT [PK_Pr_Tax_Non_Symmetry] PRIMARY KEY CLUSTERED  ([Tax_Non_Symmetry_Id]) ON [PRIMARY]
