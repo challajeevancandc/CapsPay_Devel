@@ -15,6 +15,8 @@ CREATE PROCEDURE [CapsPay].[rp_time_sheet] @P_Client_Id             VARCHAR(MAX)
                                           @P_User_Id               BIGINT
 AS
   BEGIN
+  SET NOCOUNT ON;
+  SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @Field_Delimiter VARCHAR(2);
       DECLARE @DataSql NVARCHAR(Max);
 
