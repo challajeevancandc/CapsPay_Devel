@@ -309,7 +309,7 @@ AS
                WHEN row_type = 'GROUP_HEADER_2' THEN
                  'accountmate_db'
                WHEN row_type = 'GROUP_SUBTOTAL' THEN
-                 CONCAT('Total for ', accountmate_db, ':')
+                 concat('Total for ', accountmate_db, ':')
                WHEN row_type = 'GROUP_FOOTER_1' THEN
                  SPACE(50)
                WHEN row_type = 'GROUP_FOOTER_2' THEN
@@ -355,13 +355,13 @@ AS
                WHEN row_type = 'GROUP_HEADER_3' THEN
                  'Type'
                WHEN row_type = 'GROUP_SUBTOTAL' THEN
-                 FORMAT(invoice_count, '###,###')
+                 format(invoice_count, '###,###')
                WHEN row_type = 'GROUP_FOOTER_1' THEN
                  SPACE(50)
                WHEN row_type = 'GROUP_FOOTER_2' THEN
                  SPACE(50)
                WHEN row_type = 'REPORT_TOTALS_2' THEN
-                 FORMAT(invoice_count, '###,###')
+                 format(invoice_count, '###,###')
              END AS C,
              CASE
                WHEN row_type = 'REPORT_HEADER_1' THEN
@@ -371,7 +371,7 @@ AS
                WHEN row_type = 'REPORT_HEADER_3' THEN
                  SPACE(50)
                WHEN row_type = 'DETAIL' THEN
-                 FORMAT(invoice_date, 'MM/dd/yyyy')
+                 format(invoice_date, 'MM/dd/yyyy')
                WHEN row_type = 'REPORT_HEADER_2' THEN
                  SPACE(50)
                WHEN row_type = 'GROUP_HEADER_2' THEN
@@ -443,7 +443,7 @@ AS
                WHEN row_type = 'REPORT_HEADER_3' THEN
                  SPACE(50)
                WHEN row_type = 'DETAIL' THEN
-                 FORMAT(invoice_total, '#,###,###,##0.00')
+                 format(invoice_total, '#,###,###,##0.00')
                WHEN row_type = 'REPORT_HEADER_2' THEN
                  SPACE(50)
                WHEN row_type = 'GROUP_HEADER_2' THEN
@@ -455,9 +455,9 @@ AS
                WHEN row_type = 'GROUP_FOOTER_2' THEN
                  SPACE(50)
                WHEN row_type = 'GROUP_SUBTOTAL' THEN
-                 FORMAT(invoice_total, '#,###,###,##0.00')
+                 format(invoice_total, '#,###,###,##0.00')
                WHEN row_type = 'REPORT_TOTALS_2' THEN
-                 FORMAT(invoice_total, '#,###,###,##0.00')
+                 format(invoice_total, '#,###,###,##0.00')
              END AS G
       INTO   ##ar_summary_report
       FROM   @Report_Out
@@ -468,11 +468,11 @@ AS
         am_customer_num,
         invoice_num
 
-      SELECT CONCAT('"', RTRIM(a), '",', '"', RTRIM(b), '",', '"', RTRIM(c), '",', '"', RTRIM(d), '",', '"', RTRIM(e), '",', '"', RTRIM(f), '",', '"', RTRIM(g), '"') AS AR_Summary_Report_CAPS
+      SELECT concat('"', RTRIM(a), '",', '"', RTRIM(b), '",', '"', RTRIM(c), '",', '"', RTRIM(d), '",', '"', RTRIM(e), '",', '"', RTRIM(f), '",', '"', RTRIM(g), '"') AS AR_Summary_Report_CAPS
       INTO   ##ar_summary_report_csv
       FROM   ##ar_summary_report;
 
-      SET @Message_Body = CONCAT(@Message_Body, '');
+      SET @Message_Body = concat(@Message_Body, '');
       SET @File_Name = REPLACE(@File_Name, 'ar_CAPS_', 'ar_summary_CAPS_')
 --         @Recipients = N'accounts_receivable@castandcrew.com; Kiran.Gaddam@castandcrew.com; Elina.Bekkerman@castandcrew.com; Sharon.Babkes@castandcrew.com;',
 	  SELECT * FROM ##AR_Summary_Report_csv;
@@ -497,8 +497,4 @@ AS
       IF OBJECT_ID('tempdb..##AR_Summary_Report_csv') IS NOT NULL
         DROP TABLE ##ar_summary_report_csv
   END
-
-
-GO
-
 

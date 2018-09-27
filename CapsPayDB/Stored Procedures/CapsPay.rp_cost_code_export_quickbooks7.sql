@@ -535,9 +535,9 @@ AS
               data_record,
               overhead_type_description)
       SELECT 2 AS record_order,
-             [CapsPay].rpad(ISNULL((tk1_val_fringe), ''), 16, ' ')
+             [CapsPay].rpad(isnull((tk1_val_fringe), ''), 16, ' ')
              + @Swgv_Field_Delimiter
-             + [CapsPay].rpad(ISNULL(CONVERT(VARCHAR, po_number), ''), 10, ' ')
+             + [CapsPay].rpad(isnull(CONVERT(VARCHAR, po_number), ''), 10, ' ')
              + @Swgv_Field_Delimiter
              + [CapsPay].rpad('', 3, ' ')
              + @Swgv_Field_Delimiter
@@ -555,13 +555,13 @@ AS
                                             SPACE(8)
                                           ELSE
                                             CONVERT(VARCHAR, check_date, 1)
-                                        END) + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL((formatted_social_security), ''), 11, ' ') + @Swgv_Field_Delimiter + RIGHT(
+                                        END) + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull((formatted_social_security), ''), 11, ' ') + @Swgv_Field_Delimiter + RIGHT(
              REPLICATE(' ', 15)
-             + LEFT(ISNULL(CONVERT(VARCHAR, transaction_amount), ''), 15), 15) + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL(LTRIM(RTRIM(check_number)), '000000'), 10, ' ') + @Swgv_Field_Delimiter +
-             [CapsPay].rpad(ISNULL((invoice_number), ''), 10, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL((overhead_type_description), ''), 30, ' ') + @Swgv_Field_Delimiter +
-             [CapsPay].rpad(ISNULL((employee_address1), ''), 25, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL((employee_address2), ''), 25, ' ') + @Swgv_Field_Delimiter +
-             [CapsPay].rpad(ISNULL((employee_city), ''), 20, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(ISNULL((employee_state), ''), 2, ' ') + @Swgv_Field_Delimiter +
-             [CapsPay].rpad(ISNULL((employee_zip), ''), 5, ' '),
+             + LEFT(isnull(CONVERT(VARCHAR, transaction_amount), ''), 15), 15) + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull(LTRIM(RTRIM(check_number)), '000000'), 10, ' ') + @Swgv_Field_Delimiter +
+             [CapsPay].rpad(isnull((invoice_number), ''), 10, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull((overhead_type_description), ''), 30, ' ') + @Swgv_Field_Delimiter +
+             [CapsPay].rpad(isnull((employee_address1), ''), 25, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull((employee_address2), ''), 25, ' ') + @Swgv_Field_Delimiter +
+             [CapsPay].rpad(isnull((employee_city), ''), 20, ' ') + @Swgv_Field_Delimiter + [CapsPay].rpad(isnull((employee_state), ''), 2, ' ') + @Swgv_Field_Delimiter +
+             [CapsPay].rpad(isnull((employee_zip), ''), 5, ' '),
              overhead_type_description
       FROM   #tresultfringes tResult
       ORDER  BY
@@ -592,8 +592,4 @@ AS
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
   END
-
-
-GO
-
 

@@ -3715,15 +3715,15 @@ GO
              item_amount,
              CASE
                WHEN LEFT(gl_account, 1) = '4' THEN
-                 CONCAT(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
                WHEN LEFT(gl_account, 1) = '5' THEN
-                 CONCAT(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
                WHEN LEFT(gl_account, 1) = '6' THEN
-                 CONCAT(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
                WHEN LEFT(gl_account, 1) = '8' THEN
-                 CONCAT(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
                WHEN LEFT(gl_account, 2) = '99' THEN
-                 CONCAT(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
+                 concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
                ELSE
                  gl_account
              END AS GL_Account
@@ -3787,11 +3787,11 @@ GO
 
       IF OBJECT_ID('tempdb.dbo.tmpKeys') IS NOT NULL
         DROP TABLE tempdb.dbo.tmpKeys
-	  SELECT * INTO tempdb.dbo.tmpKeys FROM #tmpKeys
+	  SELECT * INTO tempdb.dbo.tmpKeys from #tmpKeys
 
       IF OBJECT_ID('tempdb.dbo.tmp_net_pay') IS NOT NULL
         DROP TABLE tempdb.dbo.tmp_net_pay
-	  SELECT * INTO tempdb.dbo.tmp_net_pay FROM #tmp_net_pay
+	  SELECT * INTO tempdb.dbo.tmp_net_pay from #tmp_net_pay
 
 
 
@@ -3828,8 +3828,4 @@ GO
         DROP TABLE #tmptotals
   ----------------------------------------------------------------------------------------------------
   END
-
-
-GO
-
 

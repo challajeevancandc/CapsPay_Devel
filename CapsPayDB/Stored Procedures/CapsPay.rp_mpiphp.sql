@@ -5,10 +5,10 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_mpiphp] @P_Office            VARCHAR(50),
-                                      @P_Client_Id         VARCHAR(MAX),
+                                      @P_Client_Id         VARCHAR(Max),
                                       @P_Union_From        VARCHAR(50),
                                       @P_Contract_From     VARCHAR(50),
-                                      @P_Project_Id        VARCHAR(MAX),
+                                      @P_Project_Id        VARCHAR(Max),
                                       @P_Job_From          VARCHAR(50),
                                       @P_Invoice_Num_From  BIGINT,
                                       @P_Invoice_Num_To    BIGINT,
@@ -2274,7 +2274,3 @@ AS
         DROP TABLE #tmp_fringe_effective_scale_rate
   ----------------------------------------------------------------------------------------------------
   END; 
-
-GO
-
-

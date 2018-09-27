@@ -804,22 +804,22 @@ INSERT #texport
              (record_order,
               data_record)
 SELECT 4,
-             CONCAT(
+             concat(
              @Str_Field_Delimiter_Fbeginend, '30930', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 @Str_Field_Delimiter_Fbeginend,'', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 '0', @Field_Delimiter, 
-			 CONVERT(VARCHAR, ISNULL((ISNULL(transaction_amount, 0)), 0)), @Field_Delimiter,
+			 CONVERT(VARCHAR, isnull((ISNULL(transaction_amount, 0)), 0)), @Field_Delimiter,
 			 @Str_Field_Delimiter_Fbeginend,
 				CASE WHEN check_date IS NULL THEN
 				SPACE(8)
 				ELSE
-				FORMAT(check_date, 'MM/dd/yy')
+				format(check_date, 'MM/dd/yy')
 				END , @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
              @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
-			 @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(RIGHT(RTRIM(LTRIM(ISNULL((invoice_number), ''))), 6), 10, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
+			 @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(RIGHT(RTRIM(LTRIM(isnull((invoice_number), ''))), 6), 10, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 @Str_Field_Delimiter_Fbeginend, ' ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 '0', @Field_Delimiter, 
 			 '0', @Field_Delimiter, 
@@ -849,7 +849,7 @@ SELECT 4,
 				CASE WHEN check_date IS NULL THEN
 				SPACE(8)
 				ELSE
-				FORMAT(check_date, 'MM/dd/yy')
+				format(check_date, 'MM/dd/yy')
 				END , @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, 
 			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
 			 @Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
@@ -892,4 +892,5 @@ DROP TABLE #tmpkeys3
 
 IF OBJECT_ID('tempdb..#tDirectDeposit') IS NOT NULL
 DROP TABLE #tdirectdeposit
-END
+END 
+GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_telemax2] TO [db_executor]

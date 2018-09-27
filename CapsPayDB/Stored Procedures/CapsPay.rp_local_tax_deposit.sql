@@ -263,7 +263,7 @@ AS
               END
             ELSE
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ';    ');
               END
         END
 
@@ -278,7 +278,7 @@ AS
               END
             ELSE
               BEGIN
-                  SET @Paramstr = CONCAT(@Paramstr, ';    ');
+                  SET @Paramstr = concat(@Paramstr, ';    ');
               END
         END
 
@@ -1220,7 +1220,7 @@ AS
         END,
         crectype,
         employee_type,
-        IIF(@Pshowadjustment = 2, pay_sheet_id, 0),
+        iif(@Pshowadjustment = 2, pay_sheet_id, 0),
         CASE
           WHEN @Paggregateby = 'Check' THEN
             check_number
@@ -1269,8 +1269,4 @@ AS
         DROP TABLE #tmp_project_id
   ----------------------------------------------------------------------------------------------------
   END
-
-
-GO
-
 

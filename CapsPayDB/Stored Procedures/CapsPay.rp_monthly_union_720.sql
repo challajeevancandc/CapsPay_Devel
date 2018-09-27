@@ -1966,7 +1966,7 @@ AS
              coffice,
              ccontno,
              cconttype,
-             FORMAT(dcheck, 'M/d/yy') AS dcheck,
+             format(dcheck, 'M/d/yy') AS dcheck,
              cpono,
              cempno,
              cssn,
@@ -2044,6 +2044,3 @@ AS
   ----------------------------------------------------------------------------------------------------
   
   END
-GO
-
-
