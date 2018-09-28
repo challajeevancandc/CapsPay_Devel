@@ -62,7 +62,7 @@ AS
                  @P_Pay_Date,
                  emp_w4_fed.effective_date,
                  DATEPART(Yyyy, @P_Pay_Date) AS pay_year,
-                 CONCAT(DATEPART(Yyyy, @P_Pay_Date), FORMAT(DATEPART(MONTH, @P_Pay_Date), '00')) AS payYearMonth,
+                 concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(MONTH, @P_Pay_Date), '00')) AS payYearMonth,
                  DATEPART(Yyyy, @P_Pay_Date) * 1000 + DATEPART(Dd, @P_Pay_Date) AS payPeriodDay,
                  DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Wk, @P_Pay_Date) AS payPeriodWeek,
                  DATEPART(Yyyy, @P_Pay_Date) * 100 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS payPeriodBw,
@@ -72,7 +72,7 @@ AS
                                                        ELSE
                                                          (DATEPART(Mm, @P_Pay_Date) * 2)
                                                      END AS payPeriodSm,
-                 CONCAT(DATEPART(Yyyy, @P_Pay_Date), DATEPART(MONTH, @P_Pay_Date)) AS payPeriodMonth,
+                 concat(DATEPART(Yyyy, @P_Pay_Date), DATEPART(MONTH, @P_Pay_Date)) AS payPeriodMonth,
                  DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Qq, @P_Pay_Date) AS payPeriodQ,
                  DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
                                                        WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
@@ -86,6 +86,8 @@ AS
                  emp.is_pay_to_agent,
                  emp.agent_id,
                  CASE
+                   WHEN bat.batch_type = 'Extras' THEN
+                     'D'
                    WHEN (SELECT COUNT(DISTINCT tch_pf.pay_freq)
                          FROM   CapsPay.Tc_Timecard_Header tch_pf
                          WHERE  tch_pf.batch_id = tch.batch_id
@@ -110,8 +112,8 @@ AS
                  emp_m.last_name,
                  emp_m.first_name,
                  emp_m.middle_initial,
-                 IIF(emp.employee_type_id = 2, CONCAT(ISNULL(Loc_corp.corp_name, ''), ' /FSO ', emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
-                 CONCAT(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name)) AS payee,
+                 iif(emp.employee_type_id = 2, concat(isnull(Loc_corp.corp_name, ''), ' /FSO ', emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
+                 concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name)) AS payee,
                  emp_addr_res.eor_employee_address_id,
                  emp_addr_mail.eor_employee_address_id,
                  emp_w4_fed.eor_employee_w4_fed_id,
@@ -178,7 +180,7 @@ AS
       SELECT     inv.invoice_id AS invoiceId,
                  @P_Pay_Date,
                  DATEPART(Yyyy, @P_Pay_Date) AS pay_year,
-                 CONCAT(DATEPART(Yyyy, @P_Pay_Date), FORMAT(DATEPART(MONTH, @P_Pay_Date), '00')) AS payYearMonth,
+                 concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(MONTH, @P_Pay_Date), '00')) AS payYearMonth,
                  tch.project_employee_id AS projectEmployeeId,
                  COALESCE(tch.eor_employee_id, em.eor_employee_id) AS eorEmployeeId,
                  0,
