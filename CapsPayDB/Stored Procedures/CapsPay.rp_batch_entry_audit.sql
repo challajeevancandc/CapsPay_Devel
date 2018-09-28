@@ -329,10 +329,10 @@ AS
                             Tch.start_of_week,
                             ISNULL(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
                             CASE
-                              WHEN ISNULL(Ps.pay_frequency, emp.pay_frequency) IS NULL THEN
+                              WHEN COALESCE(Ps.pay_frequency, IIF(ISNULL(tch.Pay_Freq,'') = '', NULL, tch.Pay_Freq) , emp.pay_frequency) IS NULL THEN
                                 'W'
                               ELSE
-                                ISNULL(Ps.pay_frequency, emp.pay_frequency)
+                                COALESCE(Ps.pay_frequency, IIF(ISNULL(tch.Pay_Freq,'') = '', NULL, tch.Pay_Freq) , emp.pay_frequency)
                             END AS Pay_frequency,
                             CASE
                               WHEN Ig.pay_date IS NULL THEN
@@ -530,10 +530,10 @@ AS
                             Tch.start_of_week,
                             ISNULL(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
                             CASE
-                              WHEN ISNULL(Ps.pay_frequency, emp.pay_frequency) IS NULL THEN
+                              WHEN COALESCE(Ps.pay_frequency, IIF(ISNULL(tch.Pay_Freq,'') = '', NULL, tch.Pay_Freq) , emp.pay_frequency) IS NULL THEN
                                 'W'
                               ELSE
-                                ISNULL(Ps.pay_frequency, emp.pay_frequency)
+                                COALESCE(Ps.pay_frequency, IIF(ISNULL(tch.Pay_Freq,'') = '', NULL, tch.Pay_Freq) , emp.pay_frequency)
                             END AS Pay_frequency,
                             CASE
                               WHEN Ig.pay_date IS NULL THEN
