@@ -215,6 +215,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} else if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
 				// Submit to CAPS (Received by CAPS)
 				timecardDao.submitBatch(batchId, updateUser);
+				timecardDao.updateSubmittedDateInBatch(batchId);
 				// send email
 				if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitC")) {
 					sendMail(batchId, "submit", EMPTY_STRING);
@@ -222,6 +223,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				
 			} else if (action.equalsIgnoreCase("complete") || action.equalsIgnoreCase("completeF")) {
 				timecardDao.completeBatch(batchId, updateUser);
+				timecardDao.updateSubmittedDateInBatch(batchId);
 				// send mail
 				sendMail(batchId, "complete", EMPTY_STRING);
 				

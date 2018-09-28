@@ -343,6 +343,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		List<String> errors = sessionTemplate.selectList("timecardSqlMap.getBatchErrors", params);
 		return errors;
 	}
+	
+	@Override
+	public void updateSubmittedDateInBatch(Long batchId) {
+		logger.info("TimecardDaoImpl -> updateSubmittedDateInBatch");
+		sessionTemplate.update("timecardSqlMap.updateSubmittedDateInBatch", batchId);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

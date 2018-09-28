@@ -69,4 +69,6 @@ public interface TimecardDao {
 	ClientUserEmailDto getBatchDetails(Long batchId);
 	
 	List<String> getBatchErrors(Long batchId);
+	
+	void updateSubmittedDateInBatch(Long batchId);
 }

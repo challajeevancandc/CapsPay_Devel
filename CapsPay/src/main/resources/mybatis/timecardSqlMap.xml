@@ -642,8 +642,18 @@
 		        AND pb.Is_Deleted = 0    
      </select>
      
-     
      <select id="getBatchErrors" parameterType="java.util.Map" resultType = "java.lang.String">
 	 	EXEC Capspay.usp_approve_batch #{batchId};
-	</select>
+	 </select>
+	 
+	 <update id="updateSubmittedDateInBatch" parameterType = "java.lang.Long">
+	 	UPDATE pa
+		SET    pa.Submitted_Date_Time = (SELECT MAX(tch.created_on)
+		                                 FROM   CapsPay.Tc_Timecard_Header tch
+		                                 WHERE  tch.is_deleted = 0
+		                                        AND tch.batch_id = #{batchId})
+		FROM   CapsPay.Pa_Batch pa
+		WHERE  pa.batch_id = #{batchId}
+		       AND pa.submitted_date_time IS NULL 
+	 </update>
 </mapper>

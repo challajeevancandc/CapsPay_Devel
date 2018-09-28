@@ -882,12 +882,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtNoteMessage').setText('');
 			}
 			
-			if (selectedRecord.get('isEtcBatch') == 1) {
+			/*if (selectedRecord.get('isEtcBatch') == 1) {
 				me.lookupReference('txtSubmittedDate').disable();
 				me.lookupReference('txtArrivalDate').disable();
 			} else {
 				me.lookupReference('txtSubmittedDate').enable();
 				me.lookupReference('txtArrivalDate').enable();
+			}*/
+			
+			if (!Ext.isEmpty(me.lookupReference('txtSubmittedDate').getValue())) {
+				me.lookupReference('txtSubmittedDate').disable();
+			}
+			if (!Ext.isEmpty(me.lookupReference('txtArrivalDate').getValue())) {
+				me.lookupReference('txtArrivalDate').disable();
 			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -1085,7 +1092,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.dueDate = batchesForm1.dueDate;
 		formValues.payDate = me.lookupReference('payDate').getValue();
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
-		formValues.submittedDate = batchesForm1.submittedDate;
+		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
 		formValues.arrivalDate = batchesForm1.arrivalDate;
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
