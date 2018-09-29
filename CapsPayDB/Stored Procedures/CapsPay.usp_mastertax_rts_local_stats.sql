@@ -13,7 +13,6 @@ AS
       /*   step #4 */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
       DECLARE
         @Month1_Start  DATETIME,
         @Month1_End    DATETIME,
@@ -134,7 +133,7 @@ AS
            [eor_id]          [BIGINT],
            [mastertax_eor]   [VARCHAR](10) DEFAULT (''),
            [state]           [VARCHAR](2) DEFAULT (''),
-           [mastertax_code]  [VARCHAR](10) DEFAULT (''),
+           [mastertax_code]  [VARCHAR](30) DEFAULT (''),
            [pay_year]        [INT] DEFAULT (NULL),
            [eor_employee_id] [BIGINT] DEFAULT ('0'),
            [ssn]             [VARCHAR](10) DEFAULT (''),
@@ -208,7 +207,7 @@ AS
       SELECT     #keys.eor_id,
                  LEFT(#keys.mastertax_eor, 10),
                  LEFT(#keys.state, 2),
-                 LEFT(#keys.mastertax_code, 10),
+                 LEFT(#keys.mastertax_code, 30),
                  CONVERT(INT, #keys.cyear),
                  #keys.eor_employee_id,
                  LEFT(#keys.ssn, 10),
@@ -274,7 +273,7 @@ AS
       SELECT     #keys.eor_id,
                  LEFT(#keys.mastertax_eor, 10),
                  LEFT(#keys.state, 2),
-                 LEFT(#keys.mastertax_code, 10),
+                 LEFT(#keys.mastertax_code, 30),
                  CONVERT(INT, #keys.cyear),
                  #keys.eor_employee_id,
                  LEFT(#keys.ssn, 10),
@@ -340,7 +339,7 @@ AS
       SELECT     #keys.eor_id,
                  LEFT(#keys.mastertax_eor, 10),
                  LEFT(#keys.state, 2),
-                 LEFT(#keys.mastertax_code, 10),
+                 LEFT(#keys.mastertax_code, 30),
                  CONVERT(INT, #keys.cyear),
                  #keys.eor_employee_id,
                  LEFT(#keys.ssn, 10),
