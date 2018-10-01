@@ -44,6 +44,9 @@ Ext.define('CapsPay.model.client.ClientEmployeeSickTimeAccrual', {
 		name : 'frontLoadHours',
 		type : 'int'
 	}, {
+		name : 'isForceEligibility',
+		type : 'int'
+	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {

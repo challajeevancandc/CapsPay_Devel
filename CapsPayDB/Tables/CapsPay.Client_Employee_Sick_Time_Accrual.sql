@@ -11,7 +11,8 @@ CREATE TABLE [CapsPay].[Client_Employee_Sick_Time_Accrual]
 [Update_Count] [int] NULL CONSTRAINT [DF__Client_Em__Updat__3D82DF6D] DEFAULT ((0)),
 [Is_Deleted] [bit] NULL CONSTRAINT [DF__Client_Em__Is_De__3E7703A6] DEFAULT ((0)),
 [Available_Balance_Cap] [int] NOT NULL CONSTRAINT [DF__Client_Em__Avail__153FE3E9] DEFAULT ((0)),
-[Front_Load_Hours] [int] NULL CONSTRAINT [DF__Client_Em__Front__16340822] DEFAULT (NULL)
+[Front_Load_Hours] [int] NULL CONSTRAINT [DF__Client_Em__Front__16340822] DEFAULT (NULL),
+[Is_Force_Eligibility] [bit] NOT NULL DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Client_Employee_Sick_Time_Accrual] ADD CONSTRAINT [PK__Client_E__31F920790A6C8FA3] PRIMARY KEY CLUSTERED  ([Client_Employee_Sick_Time_Accrual_Id]) ON [PRIMARY]

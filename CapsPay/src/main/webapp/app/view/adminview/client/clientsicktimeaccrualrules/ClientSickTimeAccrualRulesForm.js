@@ -294,6 +294,14 @@ Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickT
 								maxWidth : 250,
 								labelWidth : 150,
 								name : 'isPayout'
+							}, {
+								xtype : 'checkbox',
+								fieldLabel : 'Force Eligibility',
+								inputValue : 1,
+								uncheckedValue : 0,
+								maxWidth : 250,
+								labelWidth : 150,
+								name : 'isForceEligibility'
 							}]
 				}]
 	}, {

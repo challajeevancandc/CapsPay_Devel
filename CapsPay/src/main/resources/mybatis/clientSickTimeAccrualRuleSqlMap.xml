@@ -17,37 +17,38 @@
     <select id="getClientSickTimeAccrualRulesList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.ClientSickTimeAccrualRulesDto">
 		SELECT     cs.client_sick_time_accrual_rule_id AS clientSickTimeAccrualRuleId,
 		           cs.sick_time_rule_id AS sickTimeAccrualRuleId,
-		           st.Rule_Name AS ruleName,
+		           st.rule_name AS ruleName,
 		           cs.client_id AS clientId,
 		           cs.max_accrual_per_year AS maximumAccrualPerYear,
-				   cs.Effective_Date AS effectiveDate,
-				   cs.Employee_Min_Work_Hours AS employeeMinimumWorkHours,
-				   cs.Employee_Min_Work_Days AS employeeMinimumWorkDays,
-				   cs.Employee_Min_Weekly_Work_Hours AS employeeMinimumWeeklyWorkHours,
-				   cs.Min_Employees_Count AS minimumEmployeeCount,
-				   cs.Max_Employee_Count AS maximumEmployeeCount,
-				   cs.Accrual_Min_Hours AS accrualMinimumHours,
-				   cs.Accrual_Rate AS accrualRate,
-				   cs.Is_Balance_Carry_Over AS isBalanceCarryOver,
-				   cs.Is_Payout AS isPayout,
-				   cs.Is_Carry_On_Rehire AS isCarryOnRehire,
-				   cs.Rehired_Days AS rehiredDays,
-				   cs.Wait_Period_Days AS waitPeriodDays,
-				   cs.Is_Active AS isActive,
-				   cs.Is_Show_On_Check_Stub AS isShowOnCheckStub,
-				   cs.Balance_Carry_Over_Cap AS balanceCarryOverCap,
-				   cs.Available_Balance_Cap AS availableBalanceCap,
-				   cs.Front_Load_All_Employees AS frontLoadAllEmployees,
-				   cs.updated_on AS updateDatetime,
+		           cs.effective_date AS effectiveDate,
+		           cs.employee_min_work_hours AS employeeMinimumWorkHours,
+		           cs.employee_min_work_days AS employeeMinimumWorkDays,
+		           cs.employee_min_weekly_work_hours AS employeeMinimumWeeklyWorkHours,
+		           cs.min_employees_count AS minimumEmployeeCount,
+		           cs.max_employee_count AS maximumEmployeeCount,
+		           cs.accrual_min_hours AS accrualMinimumHours,
+		           cs.accrual_rate AS accrualRate,
+		           cs.is_balance_carry_over AS isBalanceCarryOver,
+		           cs.is_payout AS isPayout,
+		           cs.is_carry_on_rehire AS isCarryOnRehire,
+		           cs.rehired_days AS rehiredDays,
+		           cs.wait_period_days AS waitPeriodDays,
+		           cs.is_active AS isActive,
+		           cs.is_show_on_check_stub AS isShowOnCheckStub,
+		           cs.balance_carry_over_cap AS balanceCarryOverCap,
+		           cs.available_balance_cap AS availableBalanceCap,
+		           cs.front_load_all_employees AS frontLoadAllEmployees,
+		           cs.updated_on AS updateDatetime,
 		           cs.updated_by AS updateUser,
 		           cs.update_count AS updateCount,
-		           su.User_Id AS userId
+		           su.user_id AS userId,
+		           cs.is_force_eligibility AS isForceEligibility
 		FROM       Capspay.Client_Sick_Time_Accrual_Rule cs
 		INNER JOIN Capspay.Sys_Security_User su ON su.security_user_id = cs.updated_by
-		INNER JOIN CapsPay.Sick_Time_Accrual_Rule st ON st.Rule_Id = cs.sick_time_rule_id
-														AND st.Is_Deleted = 0
+		INNER JOIN CapsPay.Sick_Time_Accrual_Rule st ON st.rule_id = cs.sick_time_rule_id
+		                                                AND st.is_deleted = 0
 		WHERE      cs.client_id = #{clientId}
-		           AND cs.is_deleted = 0 
+		           AND cs.is_deleted = 0
     </select>
     
 </mapper>

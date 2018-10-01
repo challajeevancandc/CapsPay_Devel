@@ -28,10 +28,8 @@ public class InvoiceBalanceController {
 	List<InvoiceBalanceDto> getInvoiceBalance(Integer invoiceNumber) {
 		List<InvoiceBalanceDto>  results = new ArrayList<InvoiceBalanceDto>();
 		try {
-			logger.info("InvoiceBalanceController -> getInvoiceBalance");
-			
+			logger.info("InvoiceBalanceController -> getInvoiceBalance");			
 			results =  invoiceBalanceService.getInvoiceBalance(invoiceNumber);
-
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

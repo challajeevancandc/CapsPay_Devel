@@ -40,8 +40,8 @@ VALUES  ( 'SAG_EXPORT_XML',
           NULL,
           0,
           0,
-          'XML',
-          NULL
+          'XML,CSV',
+          'rp_sagpphp_new' 
         );
 
 

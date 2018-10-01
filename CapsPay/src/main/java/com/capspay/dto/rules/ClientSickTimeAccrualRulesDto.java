@@ -36,6 +36,7 @@ public class ClientSickTimeAccrualRulesDto implements Serializable {
 	private String userId;
 	private Date updateDatetime;
 	private Integer updateCount = 0;
+	private Integer isForceEligibility = 0;
 
 	public Integer getClientSickTimeAccrualRuleId() {
 		return clientSickTimeAccrualRuleId;
@@ -259,6 +260,14 @@ public class ClientSickTimeAccrualRulesDto implements Serializable {
 
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
+	}
+
+	public Integer getIsForceEligibility() {
+		return isForceEligibility;
+	}
+
+	public void setIsForceEligibility(Integer isForceEligibility) {
+		this.isForceEligibility = isForceEligibility;
 	}
 
 }

@@ -839,6 +839,40 @@ AS
             RETURN;
         END;
 
+      INSERT INTO @V_Error_Msg
+      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has Auto scale rate less than Expense Rate') AS error_message,
+             0
+      FROM   (SELECT STUFF((SELECT    DISTINCT
+                                      CONCAT(',', tch.timecard_header_id)
+                            FROM      CapsPay.Tc_Timecard_Header tch
+                            JOIN      CapsPay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                                                                AND tce.is_deleted = 0
+                            JOIN      CapsPay.As_Expense_Definition def ON def.expense_definition_id = tce.expense_definition_id
+                                                                           AND def.is_deleted = 0
+                            LEFT JOIN CapsPay.As_Expense_Scale_Rate sclr ON sclr.contract_id = tch.contract_id
+                                                                            AND sclr.expense_definition_id = tce.expense_definition_id
+                                                                            AND sclr.is_deleted = 0
+                            WHERE     tch.is_deleted = 0
+                                      AND tch.batch_id = @P_Batch_Id
+                                      AND tch.timecard_type_id = 1
+                                      AND ISNULL(sclr.scale_rate, def.Scale_Rate) > tce.expense_amount
+                                      AND tch.is_auto = 1
+                                      AND def.expense_code = 'CAR'
+                            ORDER     BY
+                             CONCAT(',', tch.timecard_header_id)
+                            FOR XML PATH('')), 1, 1, '') AS tcs) AS a
+      WHERE  a.tcs IS NOT NULL;
+
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
+
       IF EXISTS (SELECT 1
                  FROM   @V_Error_Msg
                  WHERE  iswarning = 1)

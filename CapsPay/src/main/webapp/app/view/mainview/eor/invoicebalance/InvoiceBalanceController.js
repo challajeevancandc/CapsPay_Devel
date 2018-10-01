@@ -12,6 +12,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
+	initViewModel : function(viewModel) {
+		var me = this;
+		if (!Permission.getIsMasterAdmin()) {
+			me.lookupReference('invoiceSavebtn').disable();
+		}
+	},
 	onInvoiceClearBtnClick : function() {
 		var me = this;
 		me.lookupReference('invoiceBalanceForm').reset();
@@ -44,11 +50,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 						me.lookupReference('invoiceSavebtn').disable();
 						if (result.length > 0) {
 							result[0].updatedOn = Ext.util.Format.date(new Date(result[0].updatedOn), Helper.getDefaultDateTimeFormat());
+							result[0].paymentDueOn = Ext.util.Format.date(new Date(result[0].paymentDueOn), Helper.getDefaultDateFormat());
+							if (Ext.isEmpty(result[0].paymentRecordAmount)) {
+								result[0].paymentRecordAmount = 0;
+							}
 							var invoiceBalanceRecord = Ext.create('CapsPay.model.eor.InvoiceBalance', {});
 							Ext.apply(invoiceBalanceRecord.data, result[0]);
 							invoiceBalanceForm.loadRecord(invoiceBalanceRecord);
 							Ext.MessageBox.hide();
-							me.lookupReference('invoiceSavebtn').enable();
+							if (Permission.getIsMasterAdmin()) {
+								me.lookupReference('invoiceSavebtn').enable();
+							}
 						} else {
 							Helper.showMessage('Error', 'No Data found with this Invoice # ' + invoiceNumber + '.', null, Ext.MessageBox.ERROR);
 						}
