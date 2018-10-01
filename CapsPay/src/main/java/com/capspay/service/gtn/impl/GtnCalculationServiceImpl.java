@@ -734,10 +734,14 @@ import com.symmetry.ste.FederalFilingStatus;
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				int isOptOut = 0;
 <<<<<<< HEAD
+<<<<<<< HEAD
 					isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(),
 							eorTax.getTaxTypeId());
 =======
 				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxId());
+=======
+				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxTypeId());
+>>>>>>> b677bfe62... Revert "#5457 Opt out changes for NYPFL"
 				
 				if (eorTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId(), GtnConstants.EOR);
@@ -838,7 +842,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (billingTaxList != null && !billingTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData billingTax : billingTaxList) {
 				int isOptOut = 0;
-				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxId());
+				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxTypeId());
 				
 				if (billingTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId(), GtnConstants.BILLING);

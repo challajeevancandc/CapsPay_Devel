@@ -185,7 +185,7 @@ public interface GtnCalculationDao {
 	
     BigDecimal validTax(Long invoiceGroupIId,Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId);
     
-	int isOptOUtTax(Long timecardHeaderId, String taxTypeId);
+	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
 	
 	GtnFlatTaxDto getFlatTaxLimit(Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId, String type);
 

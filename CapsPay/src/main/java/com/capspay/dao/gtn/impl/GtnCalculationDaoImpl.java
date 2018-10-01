@@ -668,7 +668,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return  sessionTemplate.selectOne("gtnCalculationSqlMap.validTax", params);
 	}
 	@Override
-	public 	int isOptOUtTax(Long timecardHeaderId, String taxTypeId) {
+	public 	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId) {
 		logger.info("GtnCalculationDaoImpl -> isOptOUtTax");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
