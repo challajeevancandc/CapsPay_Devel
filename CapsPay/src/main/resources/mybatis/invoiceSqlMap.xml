@@ -50,7 +50,7 @@
 		                                                              '')))) > 0
 		                                               THEN proj.credit_terms
 		                                               ELSE cl.credit_terms
-		                                          END = 'COD ACH'
+		                                          END LIKE 'COD%'
 		                                    )
 		                    ) t1 )
 		    SELECT 'ACH Debit has not been confirmed for this ACH Invoice. Please return this batch to the appropriate Manager.' AS message;
