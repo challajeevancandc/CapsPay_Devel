@@ -207,11 +207,16 @@
 		FROM   Capspay.Pr_tax_type WITH (NOLOCK) 
 		WHERE  is_deleted = 0
 <<<<<<< HEAD
+<<<<<<< HEAD
 		       AND is_exclude_eor = 0
 		        AND tax_type != '36-000-0000-FLI-000';
 =======
 		       AND is_exclude_eor = 0;
 >>>>>>> af9a5bbe4... #5457 - Changes for NYPFL from nonsymmetry to symmetry
+=======
+		       AND is_exclude_eor = 0
+		       AND tax_type != '36-000-0000-FLI-000'; 
+>>>>>>> c786cef4f... Revert "#5457 - Changes for NYPFL from nonsymmetry to symmetry"
 	</select>
 	
 	<select id="getBillingTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
@@ -221,12 +226,17 @@
 		WHERE  is_deleted = 0
 			   AND is_exclude_billing = 0
 <<<<<<< HEAD
+<<<<<<< HEAD
 			   AND is_employer = 1
 			   AND tax_type != '36-000-0000-FLI-000';
 =======
 			   AND is_employer = 1;
 >>>>>>> af9a5bbe4... #5457 - Changes for NYPFL from nonsymmetry to symmetry
 			    
+=======
+			   AND is_employer = 1
+			   AND tax_type != '36-000-0000-FLI-000' 
+>>>>>>> c786cef4f... Revert "#5457 - Changes for NYPFL from nonsymmetry to symmetry"
 	</select>
 	
 	<select id="getEorEmployeePaymentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.gtn.GtnEmployeePaymentDto">
