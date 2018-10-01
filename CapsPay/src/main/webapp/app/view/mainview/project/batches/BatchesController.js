@@ -757,7 +757,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		me.lookupReference('BatchTypeCmb').enable();
 		
-		me.lookupReference('txtSubmittedDate').enable();
+//		me.lookupReference('txtSubmittedDate').enable();
 		me.lookupReference('txtArrivalDate').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
@@ -890,9 +890,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtArrivalDate').enable();
 			}*/
 			
-			if (!Ext.isEmpty(me.lookupReference('txtSubmittedDate').getValue())) {
-				me.lookupReference('txtSubmittedDate').disable();
-			}
 			if (!Ext.isEmpty(me.lookupReference('txtArrivalDate').getValue())) {
 				me.lookupReference('txtArrivalDate').disable();
 			}
@@ -1093,7 +1090,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.payDate = me.lookupReference('payDate').getValue();
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
-		formValues.arrivalDate = batchesForm1.arrivalDate;
+		formValues.arrivalDate = me.lookupReference('txtArrivalDate').getValue();
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
 			formValues.locationId = locationCmb.getSelectedRecord().get('locationId');
@@ -1140,10 +1137,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var batchTypeCmb = me.lookupReference('BatchTypeCmb');
 		var locationCmb = me.lookupReference('locationCmb');
 		var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
+		var txtArrivalDate = me.lookupReference('txtArrivalDate');
+		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
 			if (txtDueDate.getRawValue().length < 10) {
 				Helper.showMessage('Error', 'You must enter a due date for the batch as MM/DD/YYYY', null, Ext.MessageBox.ERROR);
 				txtDueDate.focus();
+				return false;
+			}
+			if (txtArrivalDate.getRawValue().length < 19) {
+				Helper.showMessage('Error', 'This batch can not be saved without an arrival date and time', null, Ext.MessageBox.ERROR);
+				txtArrivalDate.focus();
+				return false;
+			}
+			if (txtArrivalDate.getRawValue() > Ext.Date.format(timestamp ,'Y-m-d H:i:s')) {
+				Helper.showMessage('Error', 'The Arrival Date and Time entered cannot be future date and/or time', null, Ext.MessageBox.ERROR);
+				txtArrivalDate.focus();
 				return false;
 			}
 			if (batchTypeCmb.getRawValue().length < 1) {
