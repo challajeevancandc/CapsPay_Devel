@@ -11,6 +11,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnFlatTaxDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
@@ -183,6 +184,9 @@ public interface GtnCalculationDao {
 	void deletePsPaymentsByPaySheetId(Long paySheetId);
 	
     BigDecimal validTax(Long invoiceGroupIId,Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId);
+    
 	int isOptOUtTax(Long timecardHeaderId, Integer taxTypeId);
+	
+	GtnFlatTaxDto getFlatTaxLimit(Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId, String type);
 
 }

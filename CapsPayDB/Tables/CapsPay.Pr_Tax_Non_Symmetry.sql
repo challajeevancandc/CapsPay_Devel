@@ -1,3 +1,5 @@
+-- Columns
+
 CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry]
 (
 [Tax_Non_Symmetry_Id] [smallint] NOT NULL IDENTITY(54, 1) NOT FOR REPLICATION,
@@ -44,11 +46,23 @@ CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry]
 [Updated_By] [int] NULL,
 [Is_Head_Tax] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__Is_He__17282C5B] DEFAULT ((0)),
 [Is_Allow_EOR_Opt_Out] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__Is_Al__181C5094] DEFAULT ((0)),
-[Is_Based_On_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__is_ba__466D2B29] DEFAULT ((0))
+[is_based_on_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Tax_No__is_ba__466D2B29] DEFAULT ((0)),
+[Flat_Cap_D] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___2E60976E] DEFAULT ((0.00)),
+[Flat_Cap_W] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___2F54BBA7] DEFAULT ((0.00)),
+[Flat_Cap_Bw] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___3048DFE0] DEFAULT ((0.00)),
+[Flat_Cap_Sm] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___313D0419] DEFAULT ((0.00)),
+[Flat_Cap_M] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___32312852] DEFAULT ((0.00)),
+[Flat_Cap_Q] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___33254C8B] DEFAULT ((0.00)),
+[Flat_Cap_Sa] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___341970C4] DEFAULT ((0.00)),
+[Flat_Cap_A] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___350D94FD] DEFAULT ((0.00))
 ) ON [PRIMARY]
 GO
+-- Constraints and Indexes
+
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] ADD CONSTRAINT [PK_Pr_Tax_Non_Symmetry] PRIMARY KEY CLUSTERED  ([Tax_Non_Symmetry_Id]) ON [PRIMARY]
 GO
+-- Foreign Keys
+
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Employee_Type_Id_Aa_Employee_Type] FOREIGN KEY ([Employee_Type_Id]) REFERENCES [CapsPay].[Aa_Employee_Type] ([Employee_Type_Id])
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])

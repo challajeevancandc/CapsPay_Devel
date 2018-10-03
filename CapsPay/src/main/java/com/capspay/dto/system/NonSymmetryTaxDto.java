@@ -66,9 +66,82 @@ public class NonSymmetryTaxDto implements Serializable {
 	private String employeeType;
 	private String userId;
 	private Integer isBasedOnWorkedHours;
+	
+	private BigDecimal flatCapDaily;
+	private BigDecimal flatCapWeekly;
+	private BigDecimal flatCapBiWeekly;
+	private BigDecimal flatCapSemiMonthly;
+	private BigDecimal flatCapMonthly;
+	private BigDecimal flatCapQuarterly;
+	private BigDecimal flatCapSemiAnnual;
+	private BigDecimal flatCapAnnual;
 
 	private List<NonSymmetryTaxEmployeeTypeDto> nonSymmetryTaxEmployeeTypeDtoList;
 	private List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList;
+
+	public BigDecimal getFlatCapDaily() {
+		return flatCapDaily;
+	}
+
+	public void setFlatCapDaily(BigDecimal flatCapDaily) {
+		this.flatCapDaily = flatCapDaily;
+	}
+
+	public BigDecimal getFlatCapWeekly() {
+		return flatCapWeekly;
+	}
+
+	public void setFlatCapWeekly(BigDecimal flatCapWeekly) {
+		this.flatCapWeekly = flatCapWeekly;
+	}
+
+	public BigDecimal getFlatCapBiWeekly() {
+		return flatCapBiWeekly;
+	}
+
+	public void setFlatCapBiWeekly(BigDecimal flatCapBiWeekly) {
+		this.flatCapBiWeekly = flatCapBiWeekly;
+	}
+
+	public BigDecimal getFlatCapSemiMonthly() {
+		return flatCapSemiMonthly;
+	}
+
+	public void setFlatCapSemiMonthly(BigDecimal flatCapSemiMonthly) {
+		this.flatCapSemiMonthly = flatCapSemiMonthly;
+	}
+
+	public BigDecimal getFlatCapMonthly() {
+		return flatCapMonthly;
+	}
+
+	public void setFlatCapMonthly(BigDecimal flatCapMonthly) {
+		this.flatCapMonthly = flatCapMonthly;
+	}
+
+	public BigDecimal getFlatCapQuarterly() {
+		return flatCapQuarterly;
+	}
+
+	public void setFlatCapQuarterly(BigDecimal flatCapQuarterly) {
+		this.flatCapQuarterly = flatCapQuarterly;
+	}
+
+	public BigDecimal getFlatCapSemiAnnual() {
+		return flatCapSemiAnnual;
+	}
+
+	public void setFlatCapSemiAnnual(BigDecimal flatCapSemiAnnual) {
+		this.flatCapSemiAnnual = flatCapSemiAnnual;
+	}
+
+	public BigDecimal getFlatCapAnnual() {
+		return flatCapAnnual;
+	}
+
+	public void setFlatCapAnnual(BigDecimal flatCapAnnual) {
+		this.flatCapAnnual = flatCapAnnual;
+	}
 
 	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;

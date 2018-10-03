@@ -530,6 +530,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Wage Min SA',
 						name : 'wageMinimumSemiAnnual'
+					},{
+						xtype : 'customnumberfield',
+						fieldLabel : 'Flat Cap D',
+						name : 'flatCapDaily'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Flat Cap W',
+						name : 'flatCapWeekly'
 					}]
 				}, {
 					columnWidth : .50,
@@ -559,6 +567,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Wage Base SA',
 						name : 'wageBaseSemiAnnual'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Flat Cap BW',
+						name : 'flatCapBiWeekly'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Flat Cap SM',
+						name : 'flatCapSemiMonthly'
 					}]
 				}]
 			}, {
@@ -602,6 +618,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						cls : 'taxCls',
 						fieldLabel : 'Wage Min A',
 						name : 'wageMinimumAnnual'
+					},{
+						xtype : 'customnumberfield',
+						fieldLabel : 'Flat Cap M',
+						name : 'flatCapMonthly'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Flat Cap Q',
+						name : 'flatCapQuarterly'
 					}]
 				}, {
 					columnWidth : .50,
@@ -636,6 +660,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						cls : 'taxCls',
 						fieldLabel : 'Wage Base A',
 						name : 'wageBaseAnnual'
+					},{
+						xtype : 'customnumberfield',
+						fieldLabel : 'Flat Cap SA',
+						name : 'flatCapSemiAnnual'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Flat Cap A',
+						name : 'flatCapAnnual'
 					}]
 				}]
 			}]

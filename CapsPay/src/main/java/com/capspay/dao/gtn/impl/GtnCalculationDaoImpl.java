@@ -24,6 +24,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnFlatTaxDto;
 import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
@@ -51,6 +52,7 @@ import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
+import com.capspay.utils.GtnConstants;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -672,5 +674,23 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("taxTypeId", taxTypeId);
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.optOutTax", params);
+	}
+
+	@Override
+	public GtnFlatTaxDto getFlatTaxLimit(Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId, String type) {
+		logger.info("GtnCalculationDaoImpl -> getFlatTaxLimit");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("taxTypeId", taxTypeId);
+		
+		if (type.equals(GtnConstants.EOR)) {
+			params.put("isEor", 1);
+		} else {
+			params.put("isEor", 0);
+		}
+		
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getFlatTaxLimit", params);
 	}
 }
