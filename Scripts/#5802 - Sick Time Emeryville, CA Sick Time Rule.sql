@@ -25,7 +25,7 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Rule (   Rule_Name ,
                                                Updated_By ,
                                                Update_Count
                                            )
-            SELECT 'CA BERKELEY SICK TIME' ,
+            SELECT 'EMERYVILLE SICK TIME' ,
                    'CA' ,
                    'EMERYVILLE' ,
                    '2015-07-02' ,
