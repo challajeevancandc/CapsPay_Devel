@@ -18,5 +18,7 @@ public interface ContractService {
 
 	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception;
 	
+	List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId) throws Exception;
+	
 	List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId) throws Exception;
 }

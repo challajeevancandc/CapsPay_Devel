@@ -78,6 +78,7 @@ public class ContractController extends ErrorHandlingController {
 		logger.info("ContractController -> getContractListByContractType");
 		return this.contractService.getContractListByContractType(contractType);
 	}
+	
 	@RequestMapping(value = "/contractController/getContractComboListForClient", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception {
@@ -85,6 +86,19 @@ public class ContractController extends ErrorHandlingController {
 		List<ContractComboDto> contractComboDtoList = null;
 		try {
 			contractComboDtoList = this.contractService.getContractComboListForClient(clientId, contractType, projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractComboDtoList;
+	}
+	
+	@RequestMapping(value = "/contractController/getContractComboListForHourcard", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId) throws Exception {
+		logger.info("ContractController -> getContractComboListForHourcard");
+		List<ContractComboDto> contractComboDtoList = null;
+		try {
+			contractComboDtoList = this.contractService.getContractComboListForHourcard(clientId, contractType, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

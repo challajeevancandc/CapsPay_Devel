@@ -23,5 +23,7 @@ public interface ContractDao {
 
 	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId);
 	
+	List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId);
+	
 	List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId);
 }

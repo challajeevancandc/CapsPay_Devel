@@ -116,6 +116,18 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 	
 	@Override
+	public List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId) throws Exception {
+		logger.info("contractsServiceImpl -> getContractComboListForHourcard");
+		try {
+			List<ContractComboDto> contractComboDto = contractDao.getContractComboListForHourcard(clientId, contractType, projectId);
+			return contractComboDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
 	public List<ContractComboDto> getContractListByContractType(String contractType) throws Exception {
 		logger.info("contractsServiceImpl -> getContractListByContractType");
 		try {

@@ -89,6 +89,16 @@ public class ContractDaoImpl implements ContractDao {
 	}
 	
 	@Override
+	public List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId) {
+		logger.info("ContractDaoImpl -> getContractComboListForHourcard");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("contractType", contractType);
+		parameterMap.put("projectId", projectId);
+		return sessionTemplate.selectList("contractSqlMap.getContractComboListForHourcard", parameterMap);
+	}
+	
+	@Override
 	public List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId) {
 		logger.info("ContractDaoImpl -> getContractTypeComboList");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();

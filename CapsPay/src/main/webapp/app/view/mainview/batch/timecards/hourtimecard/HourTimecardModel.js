@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'contractController/getContractComboListForClient',
+				url : 'contractController/getContractComboListForHourcard',
 				reader : {
 					type : 'json',
 					rootProperty : ''
