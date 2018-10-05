@@ -3,10 +3,10 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                  @P_Rerun_Start_Date  VARCHAR(100),
-                                                  @P_Rerun_End_Date    VARCHAR(100),
-                                                  @P_SSN               VARCHAR(20)
+ALTER PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
+                                                   @P_Rerun_Start_Date  VARCHAR(100),
+                                                   @P_Rerun_End_Date    VARCHAR(100),
+                                                   @P_SSN               VARCHAR(20)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -226,8 +226,9 @@ AS
                                                                          AND ce_rle.is_deleted = 0
                                                                          AND ce_rle.is_apply_sick_time = 1
 
-          SELECT    DISTINCT
-                    srle.rule_id,
+          SELECT    srle.rule_id,
+                    csrle.client_sick_time_rule_id,
+                    cerle.client_employee_sick_time_rule_id,
                     srle.rule_name,
                     srle.state,
                     srle.city,
@@ -612,8 +613,8 @@ AS
                                                               AND sr.is_active = 1
                                                               AND (ps.client_id = sr.clientid
                                                                     OR sr.clientid = 0)
-                                                              AND (ps.eor_employee_id = sr.eoremployeeid
-                                                                    OR sr.eoremployeeid = 0)
+                                                              AND ((ps.eor_employee_id = sr.eoremployeeid)
+                                                                    OR (sr.eoremployeeid = 0 AND sr.client_employee_sick_time_rule_id IS NULL))
                           JOIN   CapsPay.Sick_Time_Accrual_Processed_Data spa ON spa.eor_employee_id = spw.eor_employee_id
                                                                                  AND spa.client_id = spw.client_id
                                                                                  AND spa.rule_id = sr.rule_id
@@ -820,11 +821,11 @@ AS
                                                                         AND empd2.client_id = sp.client_id
                                                                         AND sp.work_state = empd2.work_state
                                                                         AND sp.city = empd2.city
-                                                                        /*
-																		/*below condition is failing for adjustments when adjusted with reduced first worked date with before rehire date*/
-																		AND (sp.rehire_date IS NULL
-                                                                              OR empd2.work_start_date >= sp.rehire_date)*/
-																			  ) AS a
+                 /*
+                 /*below condition is failing for adjustments when adjusted with reduced first worked date with before rehire date*/
+                 AND (sp.rehire_date IS NULL
+                       OR empd2.work_start_date >= sp.rehire_date)*/
+                 ) AS a
           GROUP  BY
             client_id,
             eor_employee_id,
@@ -845,9 +846,11 @@ AS
                                                         AND tch.is_deleted = 0
                  JOIN CapsPay.Tc_Timecard_Header tchto ON tchto.timecard_header_adjusted_from_id = tch.timecard_header_id
                                                           AND tchto.is_deleted = 0
-				JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tchto.Pay_Sheet_Id AND ps.Is_Deleted=0
-				JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
-				WHERE ig.Is_Sent_To_Accounting=1
+                 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tchto.pay_sheet_id
+                                                 AND ps.is_deleted = 0
+                 JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+                                                     AND ig.is_deleted = 0
+          WHERE  ig.is_sent_to_accounting = 1
 
           UPDATE Ed
           SET    ed.prev_work_end_date = a.pwe
@@ -862,8 +865,8 @@ AS
                               AND timecard_header_adjusted_to_id IS NULL) AS a ON a.timecard_header_id = ed.timecard_header_id
                                                                                   AND a.work_start_date = ed.work_start_date
                                                                                   AND a.work_end_date = ed.work_end_date
-																				  AND a.Work_State=ed.Work_State
-																				  AND a.city = ed.city;
+                                                                                  AND a.work_state = ed.work_state
+                                                                                  AND a.city = ed.city;
 
           SELECT ROW_NUMBER()
                    OVER(
@@ -1058,7 +1061,6 @@ AS
                                      AND ps.eor_employee_id = tch.eor_employee_id
           WHERE  tch.is_deleted = 0;
 
-
           SET @V_Prev_Data = CASE
                                WHEN EXISTS (SELECT 1
                                             FROM   #tmp_tch_id tch
@@ -1156,6 +1158,7 @@ AS
                        YEAR(ISNULL(@P_Start_Date, @minworkeddate)) - 1,
                        2,
                        1; --sending iteration as 2 by default as the data is of current year
+
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
@@ -1206,6 +1209,7 @@ AS
                        YEAR(@minworkeddate),
                        2,
                        0; --sending iteration as 2 by default as the data is of current year
+
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
