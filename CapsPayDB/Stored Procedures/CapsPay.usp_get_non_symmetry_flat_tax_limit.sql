@@ -4,30 +4,15 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_non_symmetry_flat_tax_limit] @P_Timecard_Header_Id BIGINT,
-                                                                 @P_eor_employee_Id    INT,
-                                                                 @P_Tax_Type_Id        INT,
-                                                                 @P_Is_Eor             BIT
+                                                                @P_eor_employee_Id    INT,
+                                                                @P_Tax_Type_Id        INT,
+                                                                @P_Is_Eor             BIT
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @V_Tc_Count INT = 0;
-
-      SET @V_Tc_Count = (SELECT COUNT(DISTINCT tch_new.timecard_header_id)
-                         FROM   CapsPay.Tc_Timecard_Header tch
-                         JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                           AND ps.is_deleted = 0
-                         JOIN   CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
-                                                               AND ig.is_deleted = 0
-                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                         JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                       AND pb.is_deleted = 0
-                         JOIN   CapsPay.Tc_Timecard_Header tch_new ON tch_new.batch_id = pb.batch_id
-                                                                      AND tch_new.is_deleted = 0
-                                                                      AND tch_new.eor_employee_id = ps.eor_employee_id
-                         WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
-                                AND tch.is_deleted = 0)
 
       IF OBJECT_ID('tempdb..#tmp_old_data') IS NOT NULL
         DROP TABLE #tmp_old_data
@@ -47,7 +32,37 @@ AS
       IF OBJECT_ID('tempdb..#tmp_aggr_data') IS NOT NULL
         DROP TABLE #tmp_aggr_data
 
-      PRINT @V_Tc_Count
+      IF OBJECT_ID('tempdb..#tmp_non_sym_data') IS NOT NULL
+        DROP TABLE #tmp_non_sym_data
+
+      SELECT sym.tax_rate,
+             sym.state
+      INTO   #tmp_non_sym_data
+      FROM   CapsPay.Pr_Tax_Non_Symmetry sym
+      WHERE  sym.is_deleted = 0
+             AND sym.tax_type_id = @P_Tax_Type_Id
+
+      SET @V_Tc_Count = (SELECT COUNT(DISTINCT tch_new.timecard_header_id)
+                         FROM   CapsPay.Tc_Timecard_Header tch
+                         JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                           AND ps.is_deleted = 0
+                         JOIN   CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
+                                                               AND ig.is_deleted = 0
+                         JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+                         JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                       AND pb.is_deleted = 0
+                         JOIN   CapsPay.Tc_Timecard_Header tch_new ON tch_new.batch_id = pb.batch_id
+                                                                      AND tch_new.is_deleted = 0
+                                                                      AND tch_new.eor_employee_id = ps.eor_employee_id
+                         JOIN   CapsPay.Tc_Timecard_Gross tcg_new ON tcg_new.timecard_header_id = tch_new.timecard_header_id
+                                                                     AND tcg_new.is_deleted = 0
+                         JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                 AND tcg.is_deleted = 0
+                         JOIN   #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
+                                                           AND sym.state = tcg_new.work_state)
+                                                           OR sym.state = ' ')
+                         WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+                                AND tch.is_deleted = 0)
 
       IF @V_Tc_Count > 1
         BEGIN
