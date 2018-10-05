@@ -500,6 +500,59 @@ AS
                 FROM   CapsPay.Tc_Timecard_Gross tcg
                        JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
                 WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
+                -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                SELECT *
+                INTO   #tmp_emp_greater_1_pay_3
+                FROM   (SELECT eor_employee_id,
+                               Work_End_Date
+                        FROM   #tmp
+                        WHERE  (isexempt = 1
+                                 OR eor_id = 3)
+                               AND is_negative_adjustment = 0
+                               AND EXISTS(SELECT 1
+                                          FROM   CapsPay.Tc_Timecard_Header tch
+                                          WHERE  tch.timecard_header_id = #tmp.timecard_header_adjusted_from_id
+                                                 AND tch.is_deleted = 0
+                                                 AND tch.is_sick_time_processed = 1)
+                        GROUP  BY
+                          eor_employee_id,
+                          Work_End_Date
+                        HAVING
+                          SUM(g_hours) > 1
+                        UNION
+                        SELECT eor_employee_id,
+                               Work_End_Date
+                        FROM   #tmp
+                        WHERE  (isexempt = 1
+                                 OR eor_id = 3)
+                        GROUP  BY
+                          eor_employee_id,
+                          Work_End_Date
+                        HAVING
+                          SUM(g_hours) > 1) AS a
+						  
+                UPDATE #tmp
+                SET    sick_time_hours = g_hours,
+                       iscalculated = 1
+                WHERE  isexempt = 0 --AND is_negative_adjustment=0
+                       AND eor_id != 3;
+
+                UPDATE #tmp
+                SET    sick_time_hours = g_hours,
+                       iscalculated = 2
+                FROM   #tmp
+                       JOIN #tmp_emp_greater_1_pay_3 ON #tmp_emp_greater_1_pay_3.eor_employee_id = #tmp.eor_employee_id
+                                                      AND #tmp_emp_greater_1_pay_3.Work_End_Date = #tmp.Work_End_Date
+                WHERE  (isexempt = 1
+                         OR eor_id = 3) --AND is_negative_adjustment=0
+                       AND iscalculated = 1;
+
+                UPDATE tcg
+                SET    tcg.Sick_Time_Hours = #tmp.sick_time_hours
+                FROM   CapsPay.Tc_Timecard_Gross tcg
+                       JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
+                WHERE  tcg.sick_time_hours != #tmp.sick_time_hours
+				AND IsCalculated=2;
 
                 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
                 IF OBJECT_ID('tempdb..#tmp_emp_greater_1_pay2') IS NOT NULL
@@ -563,7 +616,8 @@ AS
                 FROM   CapsPay.Tc_Timecard_Gross tcg
                        JOIN #tmp ON #tmp.timecard_gross_id = tcg.timecard_gross_id
                 WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
-            -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+        -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
             END
 
           -----------------------------------------------------------------------------------------------------
