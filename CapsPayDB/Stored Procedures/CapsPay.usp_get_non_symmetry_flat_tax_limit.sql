@@ -4,9 +4,9 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_non_symmetry_flat_tax_limit] @P_Timecard_Header_Id BIGINT,
-                                                                @P_eor_employee_Id    INT,
-                                                                @P_Tax_Type_Id        INT,
-                                                                @P_Is_Eor             BIT
+                                                                 @P_eor_employee_Id    INT,
+                                                                 @P_Tax_Type_Id        INT,
+                                                                 @P_Is_Eor             BIT
 AS
   BEGIN
       SET NOCOUNT ON;

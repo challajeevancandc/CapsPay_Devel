@@ -4,9 +4,9 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_non_symmetry_flat_tax_limit_for_consolidate] @P_Timecard_Header_Id BIGINT,
-                                                                                 @P_eor_employee_Id    INT,
-                                                                                 @P_Tax_Type_Id        INT,
-                                                                                 @P_Is_Eor             BIT
+                                                                                @P_eor_employee_Id    INT,
+                                                                                @P_Tax_Type_Id        INT,
+                                                                                @P_Is_Eor             BIT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -38,6 +38,9 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_calc_data') IS NOT NULL
         DROP TABLE #tmp_calc_data
+
+      IF OBJECT_ID('tempdb..#tmp_final_calc_data') IS NOT NULL
+        DROP TABLE #tmp_final_calc_data
 
       DECLARE @V_Current_Count INT = 0;
       DECLARE @V_Old_Count INT = 0;
@@ -121,6 +124,11 @@ AS
                  ORDER BY hdr.start_of_week DESC) AS rowNum
       INTO   #tmp_consol_data
       FROM   CapsPay.Tc_Timecard_Header hdr
+      JOIN   CapsPay.Tc_Timecard_Gross tcg ON hdr.timecard_header_id IN (tcg.timecard_header_id)
+                                              AND tcg.is_deleted = 0
+      JOIN   #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
+                                        AND sym.state = tcg.work_state)
+                                        OR sym.state = ' ')
       JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = hdr.pay_sheet_id
                                         AND ps.is_deleted = 0
       WHERE  ps.invoice_group_id = (SELECT DISTINCT
@@ -176,6 +184,11 @@ AS
                   FROM   CapsPay.Tc_Timecard_Billing_Tax tx
                   JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tx.timecard_header_id
                                                            AND tch.is_deleted = 0
+                  JOIN   CapsPay.Tc_Timecard_Gross tcg ON tch.timecard_header_id IN (tcg.timecard_header_id)
+                                                          AND tcg.is_deleted = 0
+                  JOIN   #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
+                                                    AND sym.state = tcg.work_state)
+                                                    OR sym.state = ' ')
                   JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
                   JOIN   CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
@@ -219,6 +232,11 @@ AS
                   FROM   CapsPay.Ps_Eor_Tax tx
                   JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tx.timecard_header_id
                                                            AND tch.is_deleted = 0
+                  JOIN   CapsPay.Tc_Timecard_Gross tcg ON tch.timecard_header_id IN (tcg.timecard_header_id)
+                                                          AND tcg.is_deleted = 0
+                  JOIN   #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
+                                                    AND sym.state = tcg.work_state)
+                                                    OR sym.state = ' ')
                   JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                     AND ps.is_deleted = 0
                   JOIN   CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
@@ -641,6 +659,9 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_calc_data') IS NOT NULL
         DROP TABLE #tmp_calc_data
+
+      IF OBJECT_ID('tempdb..#tmp_final_calc_data') IS NOT NULL
+        DROP TABLE #tmp_final_calc_data
   END
 
 GO 
