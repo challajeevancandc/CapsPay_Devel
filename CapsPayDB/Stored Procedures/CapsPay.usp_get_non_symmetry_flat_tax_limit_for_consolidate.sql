@@ -376,8 +376,7 @@ AS
                           AND (IIF(DATEPART(MONTH, cur.start_of_week) < 7, 1, 2) = IIF(DATEPART(MONTH, old.start_of_week) < 7, 1, 2)) THEN
                        old.oldamount
                      ELSE
-                       IIF(nsym.flat_cap_sa > 0
-                           AND nsym.tax_rate > nsym.flat_cap_sa, nsym.flat_cap_sa, nsym.tax_rate)
+                       0
                    END AS saAmount,
                    ------------------------------------------------------------------------------------
                    CASE
