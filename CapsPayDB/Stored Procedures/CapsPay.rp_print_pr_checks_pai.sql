@@ -1189,13 +1189,19 @@ AS
                  ps.pay_period_d,
                  ps.invoice_group_id,
                  ig.finalized_date,
-                 YEAR(ig.finalized_date) AS finalized_year
+                 YEAR(ig.finalized_date) AS finalized_year,
+				 CONVERT(BIGINT,NULL) AS Pay_Sheet_Reprint_Id
       INTO       #tmp_emp_paysheet_gross
       FROM       #tmp_filter_ps_pay_sheet_master filt_ps
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = filt_ps.pay_sheet_id
       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
       WHERE      ig.is_deleted = 0
                  AND ps.is_deleted = 0;
+
+		UPDATE Empgross
+		SET    empgross.pay_sheet_reprint_id = ps.pay_sheet_reprint_id
+		FROM   #tmp_emp_paysheet_gross empgross
+			   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = empgross.pay_sheet_id 
 
       CREATE INDEX Ix_pay_sheet_id_tmp_emp_paysheet_gross
         ON #tmp_emp_paysheet_gross ( pay_sheet_id );
@@ -1238,7 +1244,8 @@ AS
                                           ps.pay_sheet_id
                                FROM       Capspay.Ps_Pay_Sheet ps
                                INNER JOIN #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
-                               WHERE      ps.is_deleted = 0) ps
+                               WHERE      ps.is_deleted = 0
+							   AND ISNULL(ps.Pay_Sheet_Id, 0) NOT IN (SELECT Pay_Sheet_Reprint_Id FROM #tmp_emp_paysheet_gross WHERE Pay_Sheet_Reprint_Id IS NOT NULL)) ps
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
@@ -1266,7 +1273,8 @@ AS
                                           ps.pay_sheet_id
                                FROM       Capspay.Ps_Pay_Sheet ps
                                INNER JOIN #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
-                               WHERE      ps.is_deleted = 0) ps
+                               WHERE      ps.is_deleted = 0
+							   AND ISNULL(ps.Pay_Sheet_Id, 0) NOT IN (SELECT Pay_Sheet_Reprint_Id FROM #tmp_emp_paysheet_gross WHERE Pay_Sheet_Reprint_Id IS NOT NULL)) ps
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
@@ -1294,7 +1302,8 @@ AS
                                           ps.pay_sheet_id
                                FROM       Capspay.Ps_Pay_Sheet ps
                                INNER JOIN #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
-                               WHERE      ps.is_deleted = 0) ps
+                               WHERE      ps.is_deleted = 0
+							   AND ISNULL(ps.Pay_Sheet_Id, 0) NOT IN (SELECT Pay_Sheet_Reprint_Id FROM #tmp_emp_paysheet_gross WHERE Pay_Sheet_Reprint_Id IS NOT NULL)) ps
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                 AND tch.is_deleted = 0
               INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
