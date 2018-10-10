@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 
 GO
-CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair_ev]
+CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair_sm]
     @P_Invoice_Group_Ids VARCHAR(MAX) ,  
     @P_Rerun_Start_Date VARCHAR(100) ,  
     @P_Rerun_End_Date VARCHAR(100)  
