@@ -206,7 +206,8 @@
 		       description AS description
 		FROM   Capspay.Pr_tax_type WITH (NOLOCK) 
 		WHERE  is_deleted = 0
-		       AND is_exclude_eor = 0;
+		       AND is_exclude_eor = 0
+		        AND tax_type != '36-000-0000-FLI-000';
 	</select>
 	
 	<select id="getBillingTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
@@ -215,7 +216,8 @@
 		FROM   Capspay.Pr_Tax_Type WITH (NOLOCK)
 		WHERE  is_deleted = 0
 			   AND is_exclude_billing = 0
-			   AND is_employer = 1;
+			   AND is_employer = 1
+			   AND tax_type != '36-000-0000-FLI-000';
 			    
 	</select>
 	
@@ -604,48 +606,26 @@
 	</update>
 	
 	 <select id="validTax" parameterType="java.util.Map" resultType="java.math.BigDecimal">
-			EXEC [CapsPay].[usp_get_validTax_amount] #{invoiceGroupIId},#{timecardHeaderId},#{eorEmployeeId},#{taxTypeId};
+		EXEC [CapsPay].[usp_get_validTax_amount] #{invoiceGroupIId},#{timecardHeaderId},#{eorEmployeeId},#{taxTypeId};
 	 </select>	
 	 
 	 <select id="optOutTax" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT MAX(optouttax)
-		FROM   (SELECT CASE
-		                 WHEN COUNT(A.timecard_header_id) >= 1 THEN
-		                   1
-		                 ELSE
-		                   0
-		               END AS optOutTax
-		        FROM   (SELECT    Tch.timecard_header_id AS Timecard_header_id
-		                FROM      Capspay.Tc_Timecard_Header tch
-		                JOIN      Capspay.Eo_Eor_Employee ee ON Ee.eor_employee_id = Tch.eor_employee_id
-		                                                        AND Ee.is_deleted = 0
-		                LEFT JOIN Capspay.Eo_Eor_Employee_Head_Tax_Opt_Out eoropt ON Eoropt.eor_employee_id = Ee.eor_employee_id
-		                                                                             AND Eoropt.is_deleted = 0
-		                LEFT JOIN Capspay.Pr_Tax_Non_Symmetry non ON Non.tax_non_symmetry_id = Eoropt.tax_non_symmetry_id
-		                                                             AND Non.is_deleted = 0
-		                LEFT JOIN capspay.Pr_Tax_Type tt ON tt.tax_type_id = non.tax_type_id
-		                                                    AND tt.is_deleted = 0
-		                WHERE     timecard_header_id = #{timecardHeaderId}
-		                          AND tt.tax_type = #{taxTypeId})a
-		        UNION
-		        SELECT CASE
-		                 WHEN COUNT(A.timecard_header_id) >= 1 THEN
-		                   1
-		                 ELSE
-		                   0
-		               END AS optOutTax
-		        FROM   (SELECT    Tch.timecard_header_id AS Timecard_header_id
-		                FROM      Capspay.Tc_Timecard_Header tch
-		                JOIN      Capspay.Eo_Eor_Employee ee ON Ee.eor_employee_id = Tch.eor_employee_id
-		                                                        AND Ee.is_deleted = 0
-		                LEFT JOIN Capspay.Eo_Eor_Employee_Head_Tax_Opt_Out eoropt ON Eoropt.eor_employee_id = Ee.eor_employee_id
-		                                                                             AND Eoropt.is_deleted = 0
-		                LEFT JOIN Capspay.Pr_Tax_Type non ON Non.tax_type_id = Eoropt.tax_non_symmetry_id
+		SELECT CASE
+		         WHEN COUNT(A.timecard_header_id) >= 1 THEN
+		           1
+		         ELSE
+		           0
+		       END
+		FROM   (SELECT    Tch.timecard_header_id AS Timecard_header_id
+		        FROM      Capspay.Tc_Timecard_Header tch
+		        JOIN      Capspay.Eo_Eor_Employee ee ON Ee.eor_employee_id = Tch.eor_employee_id
+		                                                AND Ee.is_deleted = 0
+		        LEFT JOIN Capspay.Eo_Eor_Employee_Head_Tax_Opt_Out eoropt ON Eoropt.eor_employee_id = Ee.eor_employee_id
+		                                                                     AND Eoropt.is_deleted = 0
+		        LEFT JOIN Capspay.Pr_Tax_Non_Symmetry non ON Non.tax_non_symmetry_id = Eoropt.tax_non_symmetry_id
 		                                                     AND Non.is_deleted = 0
-		                WHERE     timecard_header_id = #{timecardHeaderId}
-		                          AND non.is_symmetry = 1
-		                          AND non.tax_type = #{taxTypeId})a)b 
-
+		        WHERE     timecard_header_id = #{timecardHeaderId}
+		                  AND non.tax_type_id = #{taxTypeId})a 
 						  
 	 </select>
 	 
