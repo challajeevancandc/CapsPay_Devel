@@ -136,6 +136,9 @@
 	<select id="getHeadTaxComboList" resultType="com.capspay.dto.combo.HeadTaxComboDto">
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 1f15a2ad0... re #3933 Changes reverted for 5457
 		SELECT     nst.tax_non_symmetry_id AS nonSymmetryTaxId,
 		           nst.tax_type_id AS taxTypeId,
 		           prtt.description AS taxTypeDescription
@@ -144,6 +147,7 @@
 		                                       AND prtt.is_deleted = 0
 		WHERE      nst.is_deleted = 0
 		           AND nst.is_allow_eor_opt_out = 1; 
+<<<<<<< HEAD
 =======
 	  SELECT     nst.tax_non_symmetry_id AS nonSymmetryTaxId,
 	             nst.tax_type_id AS taxTypeId,
@@ -173,6 +177,8 @@
 		WHERE   nst.is_deleted = 0
 		        AND nst.is_allow_eor_opt_out = 1;
 >>>>>>> b677bfe62... Revert "#5457 Opt out changes for NYPFL"
+=======
+>>>>>>> 1f15a2ad0... re #3933 Changes reverted for 5457
   	</select>
 =======
     <select id="getHeadTaxComboList" resultType="com.capspay.dto.combo.HeadTaxComboDto">
