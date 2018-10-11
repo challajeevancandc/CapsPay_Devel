@@ -74,7 +74,7 @@ INSERT INTO CapsPay.Sick_Time_City_Zip_Code_Mapping (   State ,
                                                         effective_date
                                                     )
 VALUES (   'CA' ,      -- State - varchar(50)
-           'BERKELEY' ,      -- City - varchar(100)
+           'EMERYVILLE' ,      -- City - varchar(100)
            '' ,      -- County - varchar(100)
            '94662' ,      -- zip_from - varchar(10)
            '94662' ,      -- zip_to - varchar(10)
