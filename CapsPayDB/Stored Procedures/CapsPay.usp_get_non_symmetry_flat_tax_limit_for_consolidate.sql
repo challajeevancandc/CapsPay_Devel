@@ -116,33 +116,44 @@ AS
            work_period        INT
         )
 
-      SELECT DISTINCT
-             hdr.start_of_week,
-             hdr.timecard_header_id,
-             ROW_NUMBER()
-               OVER (
-                 ORDER BY hdr.start_of_week DESC) AS rowNum
-      INTO   #tmp_consol_data
-      FROM   CapsPay.Tc_Timecard_Header hdr
-      JOIN   CapsPay.Tc_Timecard_Gross tcg ON hdr.timecard_header_id IN (tcg.timecard_header_id)
-                                              AND tcg.is_deleted = 0
-      JOIN   #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
-                                        AND sym.state = tcg.work_state)
-                                        OR sym.state = ' ')
-      JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = hdr.pay_sheet_id
-                                        AND ps.is_deleted = 0
-      WHERE  ps.invoice_group_id = (SELECT DISTINCT
-                                           pps.invoice_group_id
-                                    FROM   CapsPay.Tc_Timecard_Header tch
-                                    JOIN   CapsPay.Ps_Pay_Sheet pps ON pps.pay_sheet_id = tch.pay_sheet_id
-                                                                       AND pps.is_deleted = 0
-                                    WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
-                                           AND pps.is_deleted = 0)
-             AND hdr.is_deleted = 0
-      ORDER  BY
+      SELECT    DISTINCT
+                hdr.start_of_week,
+                hdr.timecard_header_id,
+                tcha.is_negative_adjustment
+      INTO      #tmp_tch_data
+      FROM      CapsPay.Tc_Timecard_Header hdr
+      LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = hdr.timecard_header_id
+                                                              AND tcha.is_deleted = 0
+      JOIN      CapsPay.Tc_Timecard_Gross tcg ON hdr.timecard_header_id IN (tcg.timecard_header_id)
+                                                 AND tcg.is_deleted = 0
+      JOIN      #tmp_non_sym_data sym ON ((sym.state = tcg.work_state
+                                           AND sym.state = tcg.work_state)
+                                           OR sym.state = ' ')
+      JOIN      CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = hdr.pay_sheet_id
+                                           AND ps.is_deleted = 0
+      WHERE     ps.invoice_group_id = (SELECT DISTINCT
+                                              pps.invoice_group_id
+                                       FROM   CapsPay.Tc_Timecard_Header tch
+                                       JOIN   CapsPay.Ps_Pay_Sheet pps ON pps.pay_sheet_id = tch.pay_sheet_id
+                                                                          AND pps.is_deleted = 0
+                                       WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
+                                              AND pps.is_deleted = 0)
+                AND hdr.is_deleted = 0
+      ORDER     BY
         hdr.start_of_week DESC
 
-      SET @V_Tc_Count = (SELECT COUNT(*)
+      SELECT start_of_week,
+             timecard_header_id,
+             ROW_NUMBER()
+               OVER (
+                 ORDER BY start_of_week DESC) AS rowNum
+      INTO   #tmp_consol_data
+      FROM   #tmp_tch_data
+      WHERE  ISNULL(is_negative_adjustment, 0) = 0
+      ORDER  BY
+        start_of_week DESC
+
+      SET @V_Tc_Count = (SELECT COUNT(DISTINCT timecard_header_id)
                          FROM   #tmp_consol_data)
 
       WHILE @V_Tc_Count > 0
