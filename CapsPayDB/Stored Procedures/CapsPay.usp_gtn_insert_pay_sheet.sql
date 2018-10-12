@@ -227,6 +227,38 @@ AS
              -- AND em.is_deleted = 0
              AND ig.invoice_group_id = @P_Invoice_Group_Id
 
+    	INSERT CapsPay.Eo_Eor_Employee_Pay_Sheet_W4
+		   (eor_employee_w4_state_id,
+			pay_sheet_id,
+			eor_employee_id,
+			state,
+			effective_date,
+			internal_param_name,
+			value,
+			Is_Deleted)
+	SELECT     estate.eor_employee_w4_state_id,
+			   sheet.pay_sheet_id,
+			   sheet.eor_employee_id,
+			   estate.state,
+			   estate.internal_param_name,
+			   estate.value,
+			   0
+	FROM       Capspay.Pr_Invoice_Group ig
+	INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.invoice_group_id = ig.invoice_group_id
+	INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+	INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+	INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+												 AND tch.eor_employee_id = sheet.eor_employee_id
+	INNER JOIN Capspay.Eo_Eor_Employee_W4_State estate ON estate.eor_employee_id = sheet.eor_employee_id
+														  AND estate.is_deleted = 0
+	WHERE      ig.is_deleted = 0
+			   AND sheet.is_deleted = 0
+			   AND inv.is_deleted = 0
+			   AND pb.is_deleted = 0
+			   AND tch.is_deleted = 0
+			   AND ig.invoice_group_id = @P_Invoice_Group_Id 
+
+
       --Update tc_expense pay_type flags;
       UPDATE Capspay.Tc_Expense
       SET    is_vacation = Pt.is_vacation,

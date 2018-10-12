@@ -1,4 +1,4 @@
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
+ALTER PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
                                                 @P_Invoice_Group_Id_From BIGINT,
@@ -23,9 +23,9 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      DECLARE @V_Earnings_Rows_Per_Page INT = 15;
 
       DECLARE @V_Is_Prod INT = 1;
-      DECLARE @V_Earnings_Rows_Per_Page INT = 15;
       DECLARE @V_Deduction_Rows_Per_Page INT = 20;
       DECLARE @V_Contribution_Rows_Per_Page INT = 5;
       DECLARE @V_Max_Counter INT;
@@ -2184,13 +2184,41 @@ AS
                                                     AND #zz_Ig_Employee_State_W4.info_date = COALESCE(t1.finalized_date, t1.check_date)
                                                     AND #zz_Ig_Employee_State_W4.w4_key IN ('Regular Allowances', 'Total Allowances');
 
-      UPDATE #tworking
-      SET    #tworking.state_allowance = 'Exempt'
-      FROM   #tworking t1
-             INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
-                                                                     AND w4_state.state = t1.employee_state
-      WHERE  w4_state.internal_param_name = 'Exempt'
-             AND value = 'true'
+		UPDATE #tworking
+		SET    #tworking.state_allowance = 'Exempt'
+		FROM   #tworking t1
+			   INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
+																	   AND w4_state.state = t1.employee_state
+			   LEFT JOIN CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State payState ON payState.pay_sheet_id = t1.pay_sheet_id
+																				AND payState.is_deleted = 0
+		WHERE  w4_state.internal_param_name = 'Exempt'
+			   AND w4_state.value = 'true'
+			   AND w4_state.is_deleted = 0
+			   AND payState.pay_sheet_id IS NULL
+
+		UPDATE #tworking
+		SET    #tworking.state_allowance = 'Exempt'
+		FROM   #tworking t1
+			   INNER JOIN Capspay.Eo_Eor_Employee_Pay_Sheet_W4_State w4_state ON w4_state.pay_sheet_id = t1.pay_sheet_id
+																				 AND w4_state.eor_employee_id = t1.eor_employee_id
+																				 AND w4_state.is_deleted = 0
+		WHERE  w4_state.internal_param_name = 'Exempt'
+			   AND value = 'true'
+			   AND w4_state.is_deleted = 0
+
+		UPDATE #tworking
+		SET    #tworking.state_allowance = 'Exempt'
+		FROM   #tworking t1
+			   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = t1.pay_sheet_id
+													 AND ps.is_deleted = 0
+			   INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON w4_fed.eor_employee_w4_fed_id = ps.eor_employee_id
+																   AND w4_fed.eor_employee_id = t1.eor_employee_id
+																   AND w4_fed.is_deleted = 0
+			   LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
+																	  AND w4_state.is_deleted = 0
+
+		WHERE  w4_state.eor_employee_w4_state_id IS NULL 
+
 
       --  BUILD CHECK STUB NOTES
       SELECT *
