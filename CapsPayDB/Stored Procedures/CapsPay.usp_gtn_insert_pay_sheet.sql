@@ -226,8 +226,8 @@ AS
              -- AND epe.is_deleted = 0
              -- AND em.is_deleted = 0
              AND ig.invoice_group_id = @P_Invoice_Group_Id
-
-    	INSERT CapsPay.Eo_Eor_Employee_Pay_Sheet_W4
+			 
+    	INSERT CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State
 		   (eor_employee_w4_state_id,
 			pay_sheet_id,
 			eor_employee_id,
@@ -240,6 +240,7 @@ AS
 			   sheet.pay_sheet_id,
 			   sheet.eor_employee_id,
 			   estate.state,
+			   estate.Effective_Date,
 			   estate.internal_param_name,
 			   estate.value,
 			   0
