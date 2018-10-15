@@ -7,13 +7,13 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_excel] @P_Client_Ids        VARCHAR(MAX),-- Client Number
-                                                             @P_Invoice_Date_From DATE,-- invoice date
-                                                             @P_Invoice_Date_To   DATE,-- invoice date    
-                                                             @P_Ssn_From          VARCHAR(50),-- SSN
-                                                             @P_Ssn_To            VARCHAR(50),-- SSN
-                                                             @P_Rpt_Fmt           VARCHAR(10),-- Report Format
-                                                             @P_User_Id           INT,-- USER ID 
-                                                             @P_Eor_Id            SMALLINT-- peor
+                                                            @P_Invoice_Date_From DATE,-- invoice date
+                                                            @P_Invoice_Date_To   DATE,-- invoice date    
+                                                            @P_Ssn_From          VARCHAR(50),-- SSN
+                                                            @P_Ssn_To            VARCHAR(50),-- SSN
+                                                            @P_Rpt_Fmt           VARCHAR(10),-- Report Format
+                                                            @P_User_Id           INT,-- USER ID 
+                                                            @P_Eor_Id            SMALLINT-- peor
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -98,9 +98,9 @@ AS
                 sr.client_id,
                 sr.eor_employee_id,
                 CASE
-                  WHEN ISNULL(cesr.available_balance_cap, 0) > 0 THEN
+                  WHEN cesr.available_balance_cap IS NOT NULL THEN
                     cesr.available_balance_cap
-                  WHEN ISNULL(csr.available_balance_cap, 0) > 0 THEN
+                  WHEN csr.available_balance_cap IS NOT NULL THEN
                     csr.available_balance_cap
                   ELSE
                     srle.available_balance_cap

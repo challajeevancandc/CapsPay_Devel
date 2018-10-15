@@ -4,9 +4,9 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                   @P_Rerun_Start_Date  VARCHAR(100),
-                                                   @P_Rerun_End_Date    VARCHAR(100),
-                                                   @P_SSN               VARCHAR(20)
+                                                  @P_Rerun_Start_Date  VARCHAR(100),
+                                                  @P_Rerun_End_Date    VARCHAR(100),
+                                                  @P_SSN               VARCHAR(20)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -638,6 +638,7 @@ BEGIN
           INTO   #tmp_client_cap
           FROM   CapsPay.Cl_Client
           WHERE  am_customer_num = 'warn23'
+                 AND 1 = 2
 
           -----------------------------------------------------------------------------------------------------
           IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
@@ -6202,6 +6203,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                        YEAR(ISNULL(@P_Start_Date, @minworkeddate)) - 1,
                        2,
                        1; --sending iteration as 2 by default as the data is of current year
+
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,
@@ -6252,6 +6254,7 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
                        YEAR(@minworkeddate),
                        2,
                        0; --sending iteration as 2 by default as the data is of current year
+
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing]
                   @P_Invoice_Group_Ids,

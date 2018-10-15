@@ -95,9 +95,9 @@ AS
                 sr.client_id,
                 sr.eor_employee_id,
                 CASE
-                  WHEN ISNULL(cesr.available_balance_cap, 0) > 0 THEN
+                  WHEN cesr.available_balance_cap IS NOT NULL THEN
                     cesr.available_balance_cap
-                  WHEN ISNULL(csr.available_balance_cap, 0) > 0 THEN
+                  WHEN csr.available_balance_cap IS NOT NULL THEN
                     csr.available_balance_cap
                   ELSE
                     srle.available_balance_cap
