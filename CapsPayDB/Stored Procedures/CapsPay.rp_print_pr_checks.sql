@@ -1331,7 +1331,7 @@ AS
                                                    AND emp_ps.finalized_date >= ig.finalized_date
                                                    AND emp_ps.finalized_year = YEAR(ig.finalized_date)
       WHERE      emp_ps.pay_sheet_id <> ps.pay_sheet_id
-                  OR (emp_ps.pay_sheet_id = ps.pay_sheet_id
+                  OR (emp_ps.pay_sheet_id = ps.pay_sheet_id AND emp_ps.Pay_Sheet_Reprint_Id IS NULL
                       AND tcg.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts. 
       GROUP      BY
         emp_ps.pay_sheet_id,
