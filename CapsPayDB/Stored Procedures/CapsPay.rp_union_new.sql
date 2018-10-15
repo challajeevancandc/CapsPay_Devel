@@ -2527,9 +2527,8 @@ AS
 		SET    pay_amount = IIF(ISNULL(tf.SCHWG_fringe_quantity,0)!=0,tf.SCHWG_fringe_quantity,IIF(ISNULL(tf.GROSS_fringe_quantity,0)!=0,tf.GROSS_fringe_quantity,ISNULL(Other_fringe_quantity,tcg.pay_amount)))
 		FROM   #tmp_gross_results tcg
 			   INNER JOIN (SELECT timecard_header_id,schedule_occupation_id,
-							MAX(timecard_day_id) as timecard_day_id,
 							SUM(schwg_fringe_quantity) AS schwg_fringe_quantity,
-							 SUM(gross_fringe_quantity) AS gross_fringe_quantity,
+							 MAX(gross_fringe_quantity) AS gross_fringe_quantity,
 							 SUM(other_fringe_quantity) AS other_fringe_quantity
 							 FROM   #tmp_fr_quantity
 							 where is_dga = 0
