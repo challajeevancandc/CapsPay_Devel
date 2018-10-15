@@ -1,4 +1,4 @@
-ALTER PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
                                                 @P_Invoice_Group_Id_From BIGINT,
@@ -2217,7 +2217,7 @@ AS
 			   LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
 																	  AND w4_state.is_deleted = 0
 
-		WHERE  w4_state.eor_employee_w4_state_id IS NULL 
+		WHERE  w4_state.eor_employee_w4_state_id IS NULL AND (w4_fed.Is_Fwt_Exempt = 1 OR (w4_fed.Num_Allowances = 5 AND w4_fed.Filing_Status = 1)) 
 
 
       --  BUILD CHECK STUB NOTES
