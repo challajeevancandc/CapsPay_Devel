@@ -8,6 +8,7 @@ CREATE TABLE #table_list
     );
 
 INSERT INTO #table_list
+
             SELECT 1 ,
                    'Tc_Timecard_Gross_Alloc'
             UNION ALL
@@ -17,11 +18,14 @@ INSERT INTO #table_list
             SELECT 3 ,
                    'Tc_Timecard_Deduction_Alloc'
             UNION ALL
+            SELECT 4 ,
+                   'Eo_Eor_Employee_Garnishment_Credit'
+            UNION ALL
             SELECT 5 ,
-                   'Tc_Timecard_Deduction'
+                   'Eo_Eor_Employee_Minor_Trust_Fund_Credit'
             UNION ALL
             SELECT 6 ,
-                   'Tc_Fringe'
+                   'Tc_Timecard_Deduction'
             UNION ALL
             SELECT 7 ,
                    'Tc_Timecard_Billing_Workers_Comp'
@@ -42,87 +46,186 @@ INSERT INTO #table_list
                    'Tc_Timecard_Gross'
             UNION ALL
             SELECT 13 ,
-                   'Tc_Expense'
+                   'Tc_Fringe'
             UNION ALL
             SELECT 14 ,
-                   'Tc_Timecard_Header_Adjustment'
+                   'Tc_Expense'
             UNION ALL
             SELECT 15 ,
-                   'Tc_Timecard_Header_Tk'
+                   'Tc_Timecard_Header_Adjustment'
             UNION ALL
             SELECT 16 ,
-                   'Tc_Timecard_Day'
+                   'Tc_Timecard_Header_Tk'
             UNION ALL
             SELECT 17 ,
-                   'Ps_Eor_Tax'
+                   'Tc_Timecard_Day'
             UNION ALL
             SELECT 18 ,
-                   'Tc_Timecard_Header'
+                   'Ps_Eor_Tax'
             UNION ALL
             SELECT 19 ,
-                   'Pa_Batch_Billing'
+                   'Tc_Timecard_Header'
             UNION ALL
             SELECT 20 ,
-                   'Pa_Batch'
+                   'Pa_Batch_Billing'
             UNION ALL
             SELECT 21 ,
-                   'Pr_Invoice'
+                   'Pa_Batch_Deduction'
             UNION ALL
             SELECT 22 ,
-                   'Pr_Invoice_Messages'
+                   'Pa_Batch_Defaults'
             UNION ALL
             SELECT 23 ,
-                   'Pr_Invoice_Sheet'
+                   'Pa_Batch_Expense_Costcode_Mapping'
             UNION ALL
             SELECT 24 ,
-                   'Ps_Deduction'
+                   'Pa_Batch_Fee'
             UNION ALL
             SELECT 25 ,
-                   'Ps_Payment'
+                   'Pa_Batch_Gross_Costcode_Mapping'
             UNION ALL
             SELECT 26 ,
-                   'Ps_Pay_Sheet'
+                   'Pa_Batch_Other_Pay_Costcode_Mapping'
             UNION ALL
             SELECT 27 ,
-                   'Pr_Invoice_Group'
+                   'Rp_Submit_Report_Audit'
             UNION ALL
             SELECT 28 ,
-                   'Su_Text'
+                   'Pa_Batch'
             UNION ALL
             SELECT 29 ,
+                   'Pr_Invoice'
+            UNION ALL
+            SELECT 30 ,
+                   'Pr_Invoice_Messages'
+            UNION ALL
+            SELECT 31 ,
+                   'Pr_Invoice_Sheet'
+            UNION ALL
+            SELECT 32 ,
+                   'Ps_Deduction'
+            UNION ALL
+            SELECT 33 ,
+                   'Ps_Payment'
+            UNION ALL
+            SELECT 34 ,
+                   'Ps_Pay_Sheet'
+            UNION ALL
+            SELECT 35 ,
+                   'Pr_Invoice_Group'
+            UNION ALL
+            SELECT 36 ,
+                   'Su_Text'
+            UNION ALL
+            SELECT 37 ,
                    'Tc_Timecard_Msgs';
 
-IF OBJECT_ID('tempdb..#tmp_fk') IS NOT NULL
-DROP TABLE #tmp_fk
+SELECT DISTINCT Tc_Fringe_Payout_Id
+INTO #Tc_Fringe_Payout_Id
+FROM CapsPay.Tc_Timecard_Gross tcg
+WHERE tcg.Tc_Fringe_Payout_Id IS NOT NULL
 
-CREATE TABLE #tmp_fk(ID INT IDENTITY,NCScript VARCHAR(1000),CScript VARCHAR(1000))
+SELECT *
+INTO #tcfTimecard_Day_Id
+FROM (
+SELECT DISTINCT Timecard_Day_Id
+FROM CapsPay.Tc_Fringe tcf
+WHERE tcf.Timecard_Day_Id IS NOT NULL
+UNION ALL
+SELECT DISTINCT Timecard_Day_Id
+FROM CapsPay.Tc_Timecard_Gross
+WHERE Timecard_Day_Id IS NOT NULL
+) AS a
 
-INSERT INTO #tmp_fk
-SELECT DISTINCT
-       'Alter table CapsPay.'
-       + OBJECT_NAME(fk.parent_object_id)
-       + ' NOCHECK Constraint ' + fk.NAME AS NOCHECKScript,
-       'Alter table CapsPay.'
-       + OBJECT_NAME(fk.parent_object_id)
-       + ' CHECK Constraint ' + fk.NAME AS CHECKScript
-FROM   sys.foreign_keys fk
-JOIN   sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
---WHERE  OBJECT_NAME(fk.parent_object_id) IN (SELECT tablename FROM #table_list)
 
-DECLARE @fkcount INT=(SELECT COUNT(*) FROM #tmp_fk);
-DECLARE @fki INT=1
+SELECT *
+INTO #tcdTimecard_Header_Id
+FROM (
+SELECT DISTINCT tcd.Timecard_Header_Id
+FROM CapsPay.Tc_Timecard_Day tcd
+WHERE tcd.Timecard_Header_Id IS NOT NULL
+UNION ALL
+SELECT DISTINCT Timecard_Header_Id
+FROM CapsPay.Tc_Expense
+WHERE Timecard_Header_Id IS NOT NULL
+UNION ALL
+SELECT DISTINCT Timecard_Header_Id
+FROM CapsPay.Tc_Other_Pay
+WHERE Timecard_Header_Id IS NOT NULL
+) AS a
+
+
+
+SELECT DISTINCT tc_ded.Batch_Deduction_Id
+INTO #tcdBatch_Deduction_Id
+FROM CapsPay.Tc_Timecard_Deduction tc_ded
+WHERE tc_ded.Batch_Deduction_Id IS NOT NULL
+
+SELECT *
+INTO #psTc_Timecard_Header
+FROM (
+SELECT DISTINCT Pay_Sheet_Id
+FROM CapsPay.Tc_Timecard_Header
+WHERE Pay_Sheet_Id IS NOT NULL
+UNION ALL
+SELECT Pay_Sheet_Reprint_Id
+FROM CapsPay.Ps_Pay_Sheet
+WHERE Pay_Sheet_Reprint_Id IS NOT NULL
+UNION ALL
+SELECT DISTINCT Pay_Sheet_Id
+FROM CapsPay.Ps_Payment
+WHERE Pay_Sheet_Id IS NOT NULL
+) AS a
+
+SELECT *
+INTO #pbBatch_Id
+FROM (
+SELECT DISTINCT Batch_Id
+FROM CapsPay.Tc_Timecard_Header
+WHERE Batch_Id IS NOT NULL
+UNION ALL
+SELECT DISTINCT Batch_Id
+FROM CapsPay.Pa_Batch_Defaults
+WHERE Batch_Id IS NOT NULL) AS a
+
+SELECT *
+INTO #psInvoice_Group_Id
+FROM (
+SELECT DISTINCT Invoice_Group_Id
+FROM CapsPay.Ps_Pay_Sheet
+WHERE Pay_Sheet_Id IS NOT NULL
+UNION ALL
+SELECT Invoice_Group_Id
+FROM CapsPay.Pr_Invoice
+WHERE Invoice_Group_Id IS NOT NULL
+) AS a
+
+
+SELECT *
+INTO #psPs_Payment_Id
+FROM (
+SELECT DISTINCT Ps_Payment_Void_From_Id
+FROM CapsPay.Ps_Payment 
+WHERE Ps_Payment_Void_From_Id IS NOT NULL
+UNION ALL
+SELECT DISTINCT Ps_Payment_Reissue_From_Id
+FROM CapsPay.Ps_Payment 
+WHERE Ps_Payment_Reissue_From_Id IS NOT NULL
+) AS a
+
+DELETE FROM 
+CapsPay.Tc_Timecard_Billing_Workers_Comp_wc_code_New_Old_Id
+WHERE EXISTS(SELECT 1 FROM CapsPay.Tc_Timecard_Billing_Workers_Comp_wc_code_New_Old_Id)
+
+SELECT *
+INTO #pbInvoice_Id
+FROM
+(SELECT DISTINCT Invoice_Id
+FROM CapsPay.Pa_Batch
+WHERE Invoice_Id IS NOT NULL) AS a
+
+
 DECLARE @sql NVARCHAR(4000);
-
-WHILE (@fki<=@fkcount)
-BEGIN
-
-SELECT @sql=NCScript FROM #tmp_fk WHERE id=@fki
-
---PRINT @sql;
-EXEC sp_executesql @sql;
-
-SET @fki=@fki+1;
-END
 
 DECLARE @i INT = 1;
 DECLARE @c INT = (   SELECT COUNT(*)
@@ -137,7 +240,6 @@ WHILE ( @i <= @c )
 
         WHILE @r > 0 AND @Max_Delete_Rows_Counter<=300000
             BEGIN
-
                 BEGIN TRANSACTION;
                 SET @sql = (   SELECT 'Delete top(10000) From capspay.'
                                       + tablename
@@ -149,11 +251,22 @@ WHILE ( @i <= @c )
                                             'Created_On' ,
                                             'Updated_On') + ')<='
                                       + CONVERT(VARCHAR, YEAR(GETDATE()) - 2)
+									  +IIF(tablename='Tc_Timecard_Deduction',
+									  ' AND Timecard_deduction_id not in (SELECT DISTINCT Timecard_Deduction_Id FROM CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit WHERE Is_Deleted=0)',
+IIF(tablename='Pr_Invoice',' AND Invoice_id not in (Select * From #pbInvoice_Id)',
+IIF(tablename='Pr_Invoice_Group',' AND Invoice_Group_id not in  (select * From #psInvoice_Group_Id)',
+IIF(tablename='Ps_Pay_Sheet',' AND pay_sheet_id not in (select * From #psTc_Timecard_Header)',
+IIF(tablename='Ps_Payment',' AND ISNULL(ps_payment_id,0) not in (Select * From #psPs_Payment_Id)',
+IIF(tablename='Pa_Batch',' AND Batch_Id not in (Select * From #pbBatch_Id)',
+IIF(tablename='tc_fringe',' AND tc_fringe_id not in (SELECT * From #Tc_Fringe_Payout_Id)',
+IIF(tablename='Tc_Timecard_Day',' AND Timecard_Day_Id not in (SELECT * From #tcfTimecard_Day_Id) and timecard_day_id not in (Select DISTINCT * FROM #tcgTimecard_Day_Id)',
+IIF(tablename='Tc_Timecard_Header',' AND Timecard_Header_Id not in (SELECT * From #tcdTimecard_Header_Id)',
+IIF(tablename='Pa_Batch_Deduction',' AND Batch_Deduction_Id not in (SELECT * From #tcdBatch_Deduction_Id)',''))))))))))
                                FROM   #table_list
                                WHERE  id = @i
                            );
 
-                --PRINT @sql;
+                PRINT @sql;
                 EXEC sp_executesql @sql;
                 SET @r = @@ROWCOUNT;
                 --PRINT 'r is ' + CONVERT(VARCHAR(10), @r);
@@ -161,20 +274,9 @@ WHILE ( @i <= @c )
                 COMMIT TRANSACTION;
 
             END;
-        --PRINT 'r is ' + CONVERT(VARCHAR(10), @r) + ', i is '
-        --      + CONVERT(VARCHAR(10), @i);
+        PRINT 'r is ' + CONVERT(VARCHAR(10), @r) + ', i is '
+              + CONVERT(VARCHAR(10), @i);
         SET @r = 1;
 		SET @Max_Delete_Rows_Counter = 0;
         SET @i = @i + 1;
     END
-SET @fki=1;
-WHILE (@fki<=@fkcount)
-BEGIN
-
-SELECT @sql=CScript FROM #tmp_fk WHERE id=@fki
-
---PRINT @sql;
-EXEC sp_executesql @sql;
-
-SET @fki=@fki+1;
-END
