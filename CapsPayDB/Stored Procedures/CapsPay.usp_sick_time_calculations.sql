@@ -10848,6 +10848,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                                                  OR (rle.eoremployeeid IS NULL
                                                      AND rle.clientid IS NULL))-- Standard sick rule
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> 5a82e4faf2... re #3714 Changes for Client Employee sick time
 
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
@@ -10892,6 +10893,10 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
 
 =======
 >>>>>>> 9475ee5ab4... re #3714 Fixed Issues
+||||||| parent of 11225d1a6b... re #3714 Changes for Accrual Rate
+=======
+
+>>>>>>> 11225d1a6b... re #3714 Changes for Accrual Rate
       SELECT sick.eoremployeeid,
              sick.clientid,
              sick.rule_id,
@@ -12427,28 +12432,31 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
       UPDATE procData
       SET    procData.Total_Worked_Hours = IIF(calcData.isrehire = 1, calcData.totalworkedhours, procData.total_worked_hours
                                                                                                  + calcData.totalworkedhours),
-             procData.Total_Sick_Time_Availble = IIF(rle.front_load_hours > 0, rle.front_load_hours, IIF(calcData.isrehire = 0, IIF((procData.total_sick_time_availble
-                                                                                                                                     + calcData.totalsicktimeavailable
-                                                                                                                                     + prevyearsicktimeavailable) > calcData.max_accrual_per_year
-                                                                                                                                    AND calcData.max_accrual_per_year > 0
-                                                                                                                                    AND (procData.total_sick_time_availble
-                                                                                                                                         + calcData.totalsicktimeavailable) <
-                                                                                                                                        calcData.max_accrual_per_year,
-                                                                                                                                                                    procData.total_sick_time_availble +
-                                                                                                                                                                    (calcData.max_accrual_per_year -
-                                                                                                                                                                     (procData.total_sick_time_availble
-                                                                                                                                                                      + prevyearsicktimeavailable)),
-                                                                                                                                                                      IIF(
-                                                                                                                                (
-                                                                                                                                procData.total_sick_time_availble
-                                                                                                                                + calcData.totalsicktimeavailable) >
-                                                                                                                                calcData.max_accrual_per_year
-                                                                                                                                                              AND
-                                                                                                                                calcData.max_accrual_per_year > 0,
-                                                                                                                                calcData.max_accrual_per_year,
-                                                                                                                                procData.total_sick_time_availble
-                                                                                                                                + calcData.totalsicktimeavailable)),
-             calcData.totalsicktimeavailable)),
+             procData.Total_Sick_Time_Availble = IIF(rle.front_load_hours > 0, CASE
+                                                                                 WHEN calcData.max_accrual_per_year > 0
+                                                                                      AND rle.front_load_hours >= calcData.max_accrual_per_year THEN
+                                                                                   calcData.max_accrual_per_year
+                                                                                 ELSE
+                                                                                   rle.front_load_hours
+                                                                               END, IIF(calcData.isrehire = 0, IIF((procData.total_sick_time_availble
+                                                                                                                    + calcData.totalsicktimeavailable
+                                                                                                                    + prevyearsicktimeavailable) > calcData.max_accrual_per_year
+                                                                                                                   AND calcData.max_accrual_per_year > 0
+                                                                                                                   AND (procData.total_sick_time_availble
+                                                                                                                        + calcData.totalsicktimeavailable) < calcData.max_accrual_per_year,
+                                                                                                               procData.total_sick_time_availble +
+                                                                                                               (calcData.max_accrual_per_year -
+                                                                                                                (procData.total_sick_time_availble
+                                                                                                                 + prevyearsicktimeavailable)),
+                                                                                                                                                                             IIF(
+                                                                                                               (
+                                                                                                               procData.total_sick_time_availble
+                                                                                                               + calcData.totalsicktimeavailable) > calcData.max_accrual_per_year
+                                                                                                               AND
+                                                                                                               calcData.max_accrual_per_year > 0,
+                                                                                                               calcData.max_accrual_per_year, procData.total_sick_time_availble
+                                                                                                                                              + calcData.totalsicktimeavailable)),
+                                                                                    calcData.totalsicktimeavailable)),
              procData.Total_Sick_Time_Taken = IIF(calcData.isrehire = 0, procData.total_sick_time_taken
                                                                          + calcData.totalsicktimetaken, calcData.totalsicktimetaken),
              procData.prev_year_sick_time_available = IIF(rle.front_load_hours > 0, 0, IIF(calcData.isrehire = 0, procData.prev_year_sick_time_available, 0)),
@@ -12797,8 +12805,9 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
                   + procData.prev_year_sick_time_available) < ISNULL(warncap.max_accrual_per_year, rle.max_accrual_per_year)
 
       UPDATE procData
-      SET    procData.partial_hours = ((procData.total_worked_hours / IIF(ISNULL(warncap.accrual_min_hours, rle.accrual_min_hours) != 0, ISNULL(warncap.accrual_min_hours, rle.accrual_min_hours), 1)) -
-                                              procData.total_sick_time_availble)
+      SET    procData.partial_hours = (((procData.total_worked_hours / IIF(ISNULL(warncap.accrual_min_hours, rle.accrual_min_hours) != 0, ISNULL(warncap.accrual_min_hours, rle.accrual_min_hours), 1))
+                                        *
+                                                                         IIF(warncap.client_id IS NOT NULL, 1, rle.accrual_rate)) - procData.total_sick_time_availble)
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
              JOIN #tmp_sick_accrual_rule rle ON rle.rule_id = procData.rule_id
                                                 AND rle.is_deleted = 0
