@@ -3,6 +3,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 SET QUOTED_IDENTIFIER ON
+<<<<<<< HEAD
 
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -67,6 +68,12 @@ GO
 SET QUOTED_IDENTIFIER ON;
 =======
 SET QUOTED_IDENTIFIER ON
+||||||| parent of 34a61e413f... re #3714 Fixed Front load hours
+
+GO
+
+=======
+>>>>>>> 34a61e413f... re #3714 Fixed Front load hours
 SET ANSI_NULLS ON
 >>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
 
@@ -74,8 +81,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                       @P_Rerun_Start_Date  VARCHAR(100),
-                                                       @P_Rerun_End_Date    VARCHAR(100)
+                                                        @P_Rerun_Start_Date  VARCHAR(100),
+                                                        @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -10400,7 +10407,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
       DELETE FROM #tmp_sick_time_details
       WHERE  row_num IN (SELECT     a.row_num
                          FROM       #tmp_sick_time_details a
-                         INNER JOIN (SELECT MAX(row_num) AS row_num,
+                         INNER JOIN (SELECT MIN(row_num) AS row_num,
                                             eoremployeeid,
                                             clientid,
                                             rule_id
@@ -10410,7 +10417,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                                       clientid,
                                       rule_id
                                      HAVING
-                                      COUNT(rule_id) > 1) b ON a.row_num < b.row_num
+                                      COUNT(rule_id) > 1) b ON a.row_num > b.row_num
                                                                AND a.rule_id = b.rule_id
                                                                AND a.clientid = b.clientid
                                                                AND b.eoremployeeid = a.eoremployeeid)
@@ -11708,11 +11715,13 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
       JOIN   #tmp_sick_time_details sdt ON sdt.rule_id = fdt.rule_id
                                            AND sdt.clientid = fdt.clientid
                                            AND sdt.eoremployeeid = fdt.eoremployeeid
+      ORDER  BY
+        client_employee_sick_time_accrual_id
 
       DELETE FROM #tmp_final_data
       WHERE  row_num IN (SELECT     a.row_num
                          FROM       #tmp_final_data a
-                         INNER JOIN (SELECT MAX(row_num) AS row_num,
+                         INNER JOIN (SELECT MIN(row_num) AS row_num,
                                             eoremployeeid,
                                             clientid,
                                             rule_id
@@ -11722,7 +11731,7 @@ CREATE INDEX IX_#tmp_final_data_Rule_Id ON #tmp_final_data(Rule_Id)
                                       clientid,
                                       rule_id
                                      HAVING
-                                      COUNT(rule_id) > 1) b ON a.row_num < b.row_num
+                                      COUNT(rule_id) > 1) b ON a.row_num > b.row_num
                                                                AND a.rule_id = b.rule_id
                                                                AND a.clientid = b.clientid
                                                                AND b.eoremployeeid = a.eoremployeeid)
