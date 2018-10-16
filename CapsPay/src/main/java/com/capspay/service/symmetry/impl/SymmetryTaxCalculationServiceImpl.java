@@ -187,7 +187,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					// TODO: add muni code
 					// ste.setStateMiscellaneousParameters(locationGrossDetail.getLocationCode(), "PREDOMINANT_CITY", locationGrossDetail.getLocationCode().substring(locationGrossDetail.getLocationCode().lastIndexOf("-") + 1));
 				} else if (locationStateCode.equals("53")) {
-					// TODO: Check washigton insrurrace
+					//Check Washington insurance
+					ste.setECET(locationStateCode, Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
+					ste.getECETCalc(locationStateCode);
+					ste.getECETSupplementalCalc(locationStateCode);
+					ste.setEmployerFLI(locationStateCode, Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
+					ste.getEmployerFLICalc(locationStateCode);
+					ste.getEmployerFLISupplementalCalc(locationStateCode);
+//					ste.setOption(OptionType.WASHINGTON_FLI_OVERRIDE, "TRUE");
 				} else if (locationStateCode.equals("54")) {
 					// West Virginia Municipal Occupation Fee
 					ste.setWVOccupationalParameters(locationGrossDetail.getLocationCode(), gtnData.getIsExemptLocal() == 1, locationStateCode.equals(gtnData.getResStateCode()), 0, Money.zero());
