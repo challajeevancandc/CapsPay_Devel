@@ -1,13 +1,13 @@
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_earnings_los_angeles] @P_Pay_Sheet_Id              BIGINT,
-                                                                     @P_Is_Separate_Expense_Check BIT,
-                                                                     @P_Void_Status               INT,
-                                                                     @P_Return_Rows               BIGINT,
-                                                                     @P_Check_Page                BIGINT
+                                                         @P_Is_Separate_Expense_Check BIT,
+                                                         @P_Void_Status               INT,
+                                                         @P_Return_Rows               BIGINT,
+                                                         @P_Check_Page                BIGINT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-  BEGIN
+ BEGIN
       DECLARE @V_Check_Page BIGINT
       DECLARE @V_Return_Rows BIGINT
       DECLARE @V_Offset BIGINT
@@ -28,14 +28,12 @@ AS
         DROP TABLE #taccrual3
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
-        DROP TABLE #tmp_gross_lines1
-
+        DROP TABLE #tmp_gross_lines1	 
+	 
       IF OBJECT_ID('tempdb..#accrued_hours') IS NOT NULL
         DROP TABLE #accrued_hours
-
-      IF OBJECT_ID('tempdb..#tresultser') IS NOT NULL
+		      IF OBJECT_ID('tempdb..#tresultser') IS NOT NULL
         DROP TABLE #tresultser
-
       ----------------------------------------------------------------------------------------------------
       SELECT *
       INTO   #tmp_gross_lines1
@@ -240,8 +238,8 @@ AS
            work_state1              VARCHAR(50),
            city1                    VARCHAR(100),
            hours1                   DECIMAL(8, 2),
-           accrued_hours            DECIMAL(8, 2)
-        )
+		   accrued_hours            DECIMAL(8, 2)
+         )
 
       CREATE TABLE #taccrual
         (
@@ -250,7 +248,7 @@ AS
            work_state          VARCHAR(50),
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
-           accrued_hours       DECIMAL(8, 2),
+		   accrued_hours            DECIMAL(8, 2),
            row_num             INT
         )
 
@@ -260,9 +258,10 @@ AS
            work_state          VARCHAR(50),
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
-           accrued_hours       DECIMAL(8, 2),
+		   accrued_hours            DECIMAL(8, 2),
            rule_id             INT
         )
+
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
@@ -387,44 +386,17 @@ AS
                    work_state,
                    city,
                    hours,
-                   accrued_hours,
+				   accrued_hours,
                    rule_id)
       SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
                  Stapd.work_state,
                  Stapd.city,
                  SUM(IIF(((Stapd.prev_year_sick_time_available
-                           + Stapd.total_sick_time_availble) > (CASE
-                                                                  WHEN cesr.available_balance_cap IS NOT NULL
-                                                                       AND cesr.available_balance_cap > 0 THEN
-                                                                    cesr.available_balance_cap
-                                                                  WHEN csr.available_balance_cap IS NOT NULL
-                                                                       AND csr.available_balance_cap > 0 THEN
-                                                                    csr.available_balance_cap
-                                                                  ELSE
-                                                                    sick.available_balance_cap
-                                                                END)
-                          AND (CASE
-                                 WHEN cesr.available_balance_cap IS NOT NULL
-                                      AND cesr.available_balance_cap > 0 THEN
-                                   cesr.available_balance_cap
-                                 WHEN csr.available_balance_cap IS NOT NULL
-                                      AND csr.available_balance_cap > 0 THEN
-                                   csr.available_balance_cap
-                                 ELSE
-                                   sick.available_balance_cap
-                               END) != 0), (CASE
-                                              WHEN cesr.available_balance_cap IS NOT NULL
-                                                   AND cesr.available_balance_cap > 0 THEN
-                                                cesr.available_balance_cap
-                                              WHEN csr.available_balance_cap IS NOT NULL
-                                                   AND csr.available_balance_cap > 0 THEN
-                                                csr.available_balance_cap
-                                              ELSE
-                                                sick.available_balance_cap
-                                            END) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-                                                                                + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
-                 SUM(Stapd.prev_year_sick_time_available
-                     + Stapd.total_sick_time_availble) AS accrued_hours,
+                           + Stapd.total_sick_time_availble) > Sick.available_balance_cap
+                          AND sick.available_balance_cap != 0), sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                                                          + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
+ SUM(Stapd.prev_year_sick_time_available
+                           + Stapd.total_sick_time_availble) AS accrued_hours,
                  Stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -449,12 +421,12 @@ AS
                              AND Stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
                                                       FROM   #tworking1)
-                             AND Stapd.work_state = 'CA'
+							 AND Stapd.work_state = 'CA'
                              AND (Stapd.city IN (SELECT DISTINCT
                                                         city
                                                  FROM   #tworking1)
                                    OR Stapd.city = '')
-                             AND Stapd.city = 'LOS ANGELES'
+                             AND Stapd.city = 'LOS ANGELES'							 
                   GROUP      BY
                    Sheet.eor_employee_id,
                    Ig.client_id,
@@ -462,17 +434,10 @@ AS
                    Stapd.city,
                    Stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
                                         AND Stapd.is_eligible = 1
+
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
-      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.sick_time_rule_id = sick.rule_id
-                                                              AND csr.client_id = t1.client_id
-                                                              AND csr.is_deleted = 0
-												  AND csr.Is_Active = 1
-      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.eor_employee_id = t1.eor_employee_id
-                                                                   AND Sick.rule_id = cesr.sick_time_rule_id
-													  AND cesr.Is_Deleted = 0
-													  AND cesr.Is_Apply_Sick_Time = 1
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
@@ -483,12 +448,12 @@ AS
                    work_state,
                    city,
                    hours,
-                   accrued_hours)
+				   accrued_hours)
       SELECT employee_accrual_id,
              work_state,
              city,
              hours,
-             accrued_hours
+			 accrued_hours
       FROM   #taccrual2
       ORDER  BY
         work_state
@@ -519,13 +484,15 @@ AS
                    work_state1,
                    city1,
                    hours1,
-                   accrued_hours)
-      SELECT 1,
-             A1.work_state,
-             A1.city,
-             A1.hours,
-             A1.accrued_hours
-      FROM   #taccrual a1
+				    accrued_hours                  )
+      SELECT          1,
+                      A1.work_state,
+                      A1.city,
+                      A1.hours,
+					  A1.accrued_hours
+                     
+      FROM            #taccrual a1
+    
 
       SET @V_Check_Page = CASE
                             WHEN @P_Check_Page IS NULL
@@ -562,7 +529,7 @@ AS
            work_state1          VARCHAR(50),
            city1                VARCHAR(100),
            hours1               DECIMAL(8, 2),
-           accrued_hours        DECIMAL(8, 2)
+		   accrued_hours        DECIMAL(8, 2)
         );
 
       INSERT INTO #tresultser
@@ -583,7 +550,7 @@ AS
              work_state1,
              city1,
              hours1,
-             accrued_hours
+			 accrued_hours             
       FROM   #tworking1
       WHERE  is_accrual = 0
               OR (is_accrual = 1
@@ -593,10 +560,11 @@ AS
         is_accrual,
         work_start_date,
         timecard_gross_id
-      OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
-
+	 OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
       SET @V_Sql = 'Select * From #tresultser';
+
 
       EXEC sp_executesql
         @Statement = @V_Sql;
+
   END 

@@ -13,7 +13,7 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data] @P_Client_Ids        VARC
                                                        @P_Ssn_To            VARCHAR(50),-- SSN
                                                        @P_Eor_Id            SMALLINT-- peor
 AS
-  BEGIN
+BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -25,15 +25,6 @@ AS
         @P_Ssn_To = '606347599', -- varchar(50)
         @P_Eor_Id = 1 -- bigint
       */
-      IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
-        DROP TABLE #tmp_employee_sick_time_data
-
-      IF OBJECT_ID('tempdb..#tmp_bal_cap') IS NOT NULL
-        DROP TABLE #tmp_bal_cap
-
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
-
       DECLARE @Sql NVARCHAR(MAX);
 
       IF @P_Invoice_Date_From IS NULL
@@ -53,6 +44,16 @@ AS
       EXEC sp_executesql
         @Sql;
 
+      IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
+        DROP TABLE #tmp_employee_sick_time_data
+
+IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
+DROP TABLE #tmp_client_cap
+
+SELECT Client_Id,Am_Customer_Num,25 AS Accrual_Min_Hours,80 AS Max_Accrual_Per_Year,80 AS Available_Balance_Cap,1 AS Rule_Id,'CA' AS Work_State, '' AS City
+INTO #tmp_client_cap
+FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
+
       SELECT     s_data.client_id,
                  s_data.eor_employee_id,
                  s_data.work_state,
@@ -63,7 +64,7 @@ AS
                  SUM(s_data.total_sick_time_taken) total_sick_time_taken,
                  SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
                  s_data.is_eligible,
-                 s_data.rule_id
+				 s_data.rule_id
       INTO       #tmp_employee_sick_time_data
       FROM       Capspay.Sick_Time_Accrual_Processed_Data s_data
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
@@ -73,6 +74,7 @@ AS
       WHERE      emp.is_deleted = 0
                  AND cl.is_deleted = 0
                  AND s_data.is_deleted = 0
+                 -- AND s_data.client_id = 9243
                  AND emp.eor_id = @P_Eor_Id
                  AND (@P_Client_Ids IS NULL
                        OR (cl.client_id IN (SELECT client_id
@@ -89,50 +91,21 @@ AS
         s_data.city,
         s_data.is_eligible,
         s_data.last_run_date,
-        s_data.rule_id
-
-      SELECT    DISTINCT
-                sr.client_id,
-                sr.eor_employee_id,
-                CASE
-                  WHEN ISNULL(cesr.available_balance_cap, 0) > 0 THEN
-                    cesr.available_balance_cap
-                  WHEN ISNULL(csr.available_balance_cap, 0) > 0 THEN
-                    csr.available_balance_cap
-                  ELSE
-                    srle.available_balance_cap
-                END AS available_balance_cap,
-                sr.work_state,
-                sr.rule_id,
-                sr.city
-      INTO      #tmp_bal_cap
-      FROM      #tmp_employee_sick_time_data sr
-      JOIN      CapsPay.Sick_Time_Accrual_Rule srle ON srle.rule_id = sr.rule_id
-                                                       AND srle.is_deleted = 0
-      LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.client_id = sr.client_id
-                                                             AND sr.rule_id = csr.sick_time_rule_id
-                                                             AND csr.is_deleted = 0
-      LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.client_id = sr.client_id
-                                                                  AND cesr.eor_employee_id = sr.eor_employee_id
-                                                                  AND cesr.is_deleted = 0
-                                                                  AND cesr.sick_time_rule_id = sr.rule_id
-                                                                  AND cesr.is_apply_sick_time = 1
+		s_data.rule_id
 
       SELECT     tmp_sdata.client_id AS clientId,
                  tmp_sdata.eor_employee_id AS eorEmployeeId,
                  emp_master.ssn AS ssn,
                  tmp_sdata.work_state AS workState,
                  tmp_sdata.city AS city,
-                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours,
-                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble, 2)) AS totalHoursAccrued,
-                 CONVERT(DECIMAL(18, 2), ROUND(IIF(((tmp_sdata.prev_year_sick_time_available
-                                                     + tmp_sdata.total_sick_time_availble) > COALESCE(sick.available_balance_cap, 0.00)
-                                                    AND COALESCE(sick.available_balance_cap, 0.00) != 0), COALESCE(sick.available_balance_cap, 0.00) - tmp_sdata.total_sick_time_taken,
-                                               tmp_sdata.prev_year_sick_time_available
-                                               + tmp_sdata.total_sick_time_availble -
-                                               tmp_sdata.total_sick_time_taken), 2)) AS totalSickTimeAvailable,
-                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken, 2)) AS totalSickTimeTaken,
-                 CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available, 2)) AS remainingSickTime,
+                 CONVERT(DECIMAL(18,2),ROUND(tmp_sdata.total_worked_hours,2)) AS workedHours,
+                 CONVERT(DECIMAL(18,2),ROUND(tmp_sdata.total_sick_time_availble,2)) AS totalHoursAccrued,
+				 CONVERT(DECIMAL(18,2),ROUND(IIF(((tmp_sdata.prev_year_sick_time_available
+						  + tmp_sdata.total_sick_time_availble) > COALESCE(warn.Available_balance_cap, sick.Available_balance_cap, 0.00)
+						 AND COALESCE(warn.Available_balance_cap, sick.Available_balance_cap, 0.00) != 0), COALESCE(warn.Available_balance_cap, sick.Available_balance_cap, 0.00) - tmp_sdata.total_sick_time_taken, tmp_sdata.prev_year_sick_time_available
+																														 + tmp_sdata.total_sick_time_availble - tmp_sdata.total_sick_time_taken),2)) AS totalSickTimeAvailable,
+                 CONVERT(DECIMAL(18,2),ROUND(tmp_sdata.total_sick_time_taken,2)) AS totalSickTimeTaken,
+                 CONVERT(DECIMAL(18,2),ROUND(tmp_sdata.prev_year_sick_time_available,2)) AS remainingSickTime,
                  emp_master.last_name AS lastName,
                  emp_master.first_name AS firstName,
                  cl.client_name AS clientName,
@@ -144,14 +117,12 @@ AS
                      'N'
                  END AS isEligible
       FROM       #tmp_employee_sick_time_data tmp_sdata
-      INNER JOIN #tmp_bal_cap sick ON sick.rule_id = tmp_sdata.rule_id
-                                      AND sick.eor_employee_id = tmp_sdata.eor_employee_id
-                                      AND sick.client_id = tmp_sdata.client_id
-      -- AND sick.is_deleted = 0
+	  INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick ON sick.Rule_Id = tmp_sdata.rule_id AND sick.Is_Deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tmp_sdata.eor_employee_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
                                                               AND emp_master.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON cl.client_id = tmp_sdata.client_id
+	  LEFT JOIN #tmp_client_cap warn ON warn.Client_Id=tmp_sdata.Client_Id AND warn.Rule_Id=tmp_sdata.rule_id
       WHERE      emp.is_deleted = 0
                  AND cl.is_deleted = 0
       ORDER      BY
@@ -163,4 +134,5 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
         DROP TABLE #tmp_employee_sick_time_data;
-  END 
+  END
+

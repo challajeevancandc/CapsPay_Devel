@@ -1,9 +1,7 @@
 SET ANSI_NULLS ON
-
 GO
 
 SET QUOTED_IDENTIFIER ON
-
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
@@ -50,20 +48,12 @@ AS
       IF OBJECT_ID('tempdb..#tresultserf') IS NOT NULL
         DROP TABLE #tresultserf;
 
-      IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
-        DROP TABLE #tmp_client_cap
+	IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
+	DROP TABLE #tmp_client_cap
 
-      SELECT client_id,
-             am_customer_num,
-             25 AS Accrual_Min_Hours,
-             80 AS Max_Accrual_Per_Year,
-             80 AS Available_Balance_Cap,
-             1 AS Rule_Id,
-             'CA' AS Work_State,
-             '' AS City
-      INTO   #tmp_client_cap
-      FROM   CapsPay.Cl_Client
-      WHERE  am_customer_num = 'warn23'
+	SELECT Client_Id,Am_Customer_Num,25 AS Accrual_Min_Hours,80 AS Max_Accrual_Per_Year,80 AS Available_Balance_Cap,1 AS Rule_Id,'CA' AS Work_State, '' AS City
+	INTO #tmp_client_cap
+	FROM CapsPay.Cl_Client WHERE Am_Customer_Num='warn23'
 
       ----------------------------------------------------------------------------------------------------
       SELECT *
@@ -474,7 +464,7 @@ AS
                                                           AND tcg.timecard_expense_id IS NOT NULL
       LEFT JOIN  Capspay.Su_Location Loc ON Tcg.location_id = Loc.location_id
                                             AND Loc.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Project_Location Ploc ON Ploc.project_id = Ig.project_id
+      LEFT JOIN Capspay.Cl_Project_Location Ploc ON Ploc.project_id = Ig.project_id
                                                      AND Ploc.project_location_id = tcg.project_location_id
                                                      AND ploc.is_deleted = 0
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = Ploc.state
@@ -501,14 +491,14 @@ AS
             SET    tk1_name = 'Event',
                    tk1_val = ccgd.description
             FROM   #tWorkingerf
-                   INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tworkingerf.eor_id
-                                                          AND ISNULL(ccd.tk1_val, '') = ISNULL(#tworkingerf.pay_card_gross_tk1_val, '')
+                   INNER JOIN Capspay.Cc_Cost_Code ccd ON ccd.eor_id = #tWorkingerf.eor_id
+                                                          AND ISNULL(ccd.tk1_val, '') = ISNULL(#tWorkingerf.pay_card_gross_tk1_val, '')
                                                           AND ccd.is_deleted = 0
-                   INNER JOIN Capspay.Cc_Cost_Group ccg ON ccg.eor_id = #tworkingerf.eor_id
-                                                           AND ccg.cost_group_id = #tworkingerf.cost_group_id
+                   INNER JOIN Capspay.Cc_Cost_Group ccg ON ccg.eor_id = #tWorkingerf.eor_id
+                                                           AND ccg.cost_group_id = #tWorkingerf.cost_group_id
                                                            AND ccg.acct_type = ccd.acct_type
                                                            AND ccg.is_deleted = 0
-                   INNER JOIN Capspay.Cc_Cat_Type cct ON cct.eor_id = #tworkingerf.eor_id
+                   INNER JOIN Capspay.Cc_Cat_Type cct ON cct.eor_id = #tWorkingerf.eor_id
                                                          AND cct.is_deleted = 0
                    INNER JOIN Capspay.Cc_Cost_Group_Detail ccgd ON ccgd.cost_group_id = ccg.cost_group_id
                                                                    AND ccgd.cost_code_id = ccd.cost_code_id
@@ -570,7 +560,7 @@ AS
       UPDATE #tWorkingerft
       SET    consecutive_group_id = #working_Table.consecutive_group_calc_id
       FROM   #tWorkingerft
-             JOIN #working_table ON #tworkingerft.table_id = #working_Table.table_id;
+             JOIN #working_table ON #tWorkingerft.table_id = #working_Table.table_id;
 
       ----------------------------------------------------------
       INSERT INTO #tWorkingerfcons
@@ -618,12 +608,11 @@ AS
       INNER JOIN (SELECT pay_sheet_id,
                          MIN(work_start_date) AS work_start_date,
                          MAX(work_end_date) AS work_end_date,
-                         #tworkingerft.consecutive_group_id
+						 #tWorkingerft.consecutive_group_id
                   FROM   #tWorkingerft
                   GROUP  BY
                    pay_sheet_id,
-                   #tworkingerft.consecutive_group_id) AS t2 ON t2.pay_sheet_id = t1.pay_sheet_id
-                                                                AND t2.consecutive_group_id = t1.consecutive_group_id
+				   #tWorkingerft.consecutive_group_id) AS t2 ON t2.pay_sheet_id = t1.pay_sheet_id AND t2.consecutive_group_id = t1.consecutive_group_id
       ORDER      BY
         work_start_date,
         work_end_date;
@@ -638,36 +627,9 @@ AS
                  Stapd.work_state,
                  Stapd.city,
                  SUM(IIF(((Stapd.prev_year_sick_time_available
-                           + Stapd.total_sick_time_availble) > (CASE
-                                                                  WHEN cesr.available_balance_cap IS NOT NULL
-                                                                       AND cesr.available_balance_cap > 0 THEN
-                                                                    cesr.available_balance_cap
-                                                                  WHEN csr.available_balance_cap IS NOT NULL
-                                                                       AND csr.available_balance_cap > 0 THEN
-                                                                    csr.available_balance_cap
-                                                                  ELSE
-                                                                    sick.available_balance_cap
-                                                                END)
-                          AND (CASE
-                                 WHEN cesr.available_balance_cap IS NOT NULL
-                                      AND cesr.available_balance_cap > 0 THEN
-                                   cesr.available_balance_cap
-                                 WHEN csr.available_balance_cap IS NOT NULL
-                                      AND csr.available_balance_cap > 0 THEN
-                                   csr.available_balance_cap
-                                 ELSE
-                                   sick.available_balance_cap
-                               END) != 0), (CASE
-                                              WHEN cesr.available_balance_cap IS NOT NULL
-                                                   AND cesr.available_balance_cap > 0 THEN
-                                                cesr.available_balance_cap
-                                              WHEN csr.available_balance_cap IS NOT NULL
-                                                   AND csr.available_balance_cap > 0 THEN
-                                                csr.available_balance_cap
-                                              ELSE
-                                                sick.available_balance_cap
-                                            END) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-                                                                                + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
+                           + Stapd.total_sick_time_availble) > ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap)
+                          AND ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap) != 0), ISNULL(warn.Available_Balance_Cap,Sick.available_balance_cap) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                                                          + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
                  Stapd.rule_id
       FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
       INNER JOIN (SELECT     Sheet.eor_employee_id,
@@ -705,14 +667,7 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND sick.is_deleted = 0
-      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.sick_time_rule_id = sick.rule_id
-                                                              AND csr.client_id = stapd.client_id
-                                                              AND csr.is_deleted = 0
-                                                              AND csr.is_active = 1
-      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.eor_employee_id = stapd.eor_employee_id
-                                                                   AND Sick.rule_id = cesr.sick_time_rule_id
-                                                                   AND cesr.is_deleted = 0
-                                                                   AND cesr.is_apply_sick_time = 1
+	  LEFT JOIN #tmp_client_cap warn ON warn.Client_Id = stapd.Client_Id AND warn.Rule_Id = stapd.rule_id
       GROUP      BY
         stapd.work_state,
         stapd.city,
@@ -809,78 +764,78 @@ AS
            hours3               DECIMAL(8, 2)
         );
 
-      INSERT INTO #tresultserf
-      SELECT MIN(work_start_date) AS Work_start_date,
-             MAX(work_end_date) AS Work_end_date,
-             union_number,
-             work_state,
-             sort_order,
-             earnings_description,
-             MAX(tk1_name) AS Tk1_name,
-             MAX(tk1_val) AS Tk1_val,
-             SUM(units) AS Units,
-             SUM(pen_units) AS Pen_units,
-             MAX(rate) AS Rate,
-             is_hide_rate,
-             SUM(earnings_amount) AS Earnings_amount,
-             is_accrual,
-             pay_date,
-             work_state1,
-             city1,
-             hours1,
-             work_state2,
-             city2,
-             hours2,
-             work_state3,
-             city3,
-             hours3
-      FROM   #tWorkingerfcons
-      GROUP  BY
-        union_number,
-        work_state,
-        sort_order,
-        earnings_description,
-        is_hide_rate,
-        consecutive_group_id,
-        is_accrual,
-        accrual_order,
-        pay_date,
-        work_state1,
-        city1,
-        hours1,
-        work_state2,
-        city2,
-        hours2,
-        work_state3,
-        city3,
-        hours3
-      ORDER  BY
-        is_accrual,
-        accrual_order,
-        work_start_date,
-        is_hide_rate,
-        sort_order,
-        work_state1;
 
-      SET @V_Check_Page = (CASE
-                             WHEN @P_Check_Page IS NULL
-                                   OR @P_Check_Page < 1 THEN
-                               1
-                             ELSE
-                               @P_Check_Page
-                           END);
-      SET @V_Return_Rows = (CASE
-                              WHEN @P_Return_Rows IS NULL THEN
-                                1000
-                              ELSE
-                                @P_Return_Rows
-                            END);
-      SET @V_Offset = ((@V_Check_Page - 1) * @V_Return_Rows);
-      SET @V_Sql = CONCAT('Select * From #tresultserf Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
+        INSERT INTO #tresultserf
+                    SELECT   MIN(work_start_date) AS Work_start_date ,
+                             MAX(work_end_date) AS Work_end_date ,
+                             union_number ,
+                             work_state ,
+                             sort_order ,
+                             earnings_description ,
+                             MAX(tk1_name) AS Tk1_name ,
+                             MAX(tk1_val) AS Tk1_val ,
+                             SUM(units) AS Units ,
+                             SUM(pen_units) AS Pen_units ,
+                             MAX(rate) AS Rate ,
+                             is_hide_rate ,
+                             SUM(earnings_amount) AS Earnings_amount ,
+                             is_accrual ,
+                             pay_date ,
+                             work_state1 ,
+                             city1 ,
+                             hours1 ,
+                             work_state2 ,
+                             city2 ,
+                             hours2 ,
+                             work_state3 ,
+                             city3 ,
+                             hours3
+                    FROM     #tWorkingerfcons
+                    GROUP BY union_number ,
+                             work_state ,
+                             sort_order ,
+                             earnings_description ,
+                             is_hide_rate ,
+                             consecutive_group_id ,
+                             is_accrual ,
+                             accrual_order ,
+                             pay_date ,
+                             work_state1 ,
+                             city1 ,
+                             hours1 ,
+                             work_state2 ,
+                             city2 ,
+                             hours2 ,
+                             work_state3 ,
+                             city3 ,
+                             hours3
+                    ORDER BY is_accrual ,
+                             accrual_order ,
+                             Work_start_date ,
+                             is_hide_rate ,
+                             sort_order,
+							 work_state1;
 
-      --Print(@V_Sql)
-      EXEC sp_executesql
-        @Statement = @V_Sql;
+        SET @V_Check_Page = ( CASE WHEN @P_Check_Page IS NULL
+                                        OR @P_Check_Page < 1 THEN 1
+                                   ELSE @P_Check_Page
+                              END
+                            );
+        SET @V_Return_Rows = ( CASE WHEN @P_Return_Rows IS NULL THEN 1000
+                                    ELSE @P_Return_Rows
+                               END
+                             );
+        SET @V_Offset = (( @V_Check_Page - 1 ) * @V_Return_Rows );
+        SET @V_Sql = CONCAT(
+                               'Select * From #tresultserf Order By id OFFSET ' ,
+                               @V_Offset ,
+                               ' ROWS FETCH NEXT ' ,
+                               @V_Return_Rows ,
+                               ' ROWS ONLY'
+                           );
+
+        --Print(@V_Sql)
+        EXEC sp_executesql @Statement = @V_Sql;
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
@@ -907,4 +862,7 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO 
+
+GO
+
+

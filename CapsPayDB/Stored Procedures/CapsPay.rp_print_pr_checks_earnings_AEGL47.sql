@@ -1,8 +1,8 @@
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_earnings_aegl47] @P_Pay_Sheet_Id              BIGINT,
-                                                               @P_Is_Separate_Expense_Check BIT,
-                                                               @P_Void_Status               INT,
-                                                               @P_Return_Rows               BIGINT,
-                                                               @P_Check_Page                BIGINT
+                                                                @P_Is_Separate_Expense_Check BIT,
+                                                                @P_Void_Status               INT,
+                                                                @P_Return_Rows               BIGINT,
+                                                                @P_Check_Page                BIGINT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -12,7 +12,6 @@ AS
       DECLARE @V_Return_Rows BIGINT
       DECLARE @V_Offset BIGINT
       DECLARE @V_Sql NVARCHAR(4000);
-
       ----------------------------------------------------------------------------------------------------
       -- Temp tables      
       IF OBJECT_ID('tempdb..#tworking1') IS NOT NULL
@@ -445,36 +444,9 @@ AS
                  Stapd.work_state,
                  Stapd.city,
                  SUM((IIF(((Stapd.prev_year_sick_time_available
-                            + Stapd.total_sick_time_availble) > (CASE
-                                                                   WHEN cesr.available_balance_cap IS NOT NULL
-                                                                        AND cesr.available_balance_cap > 0 THEN
-                                                                     cesr.available_balance_cap
-                                                                   WHEN csr.available_balance_cap IS NOT NULL
-                                                                        AND csr.available_balance_cap > 0 THEN
-                                                                     csr.available_balance_cap
-                                                                   ELSE
-                                                                     sick.available_balance_cap
-                                                                 END)
-                           AND (CASE
-                                  WHEN cesr.available_balance_cap IS NOT NULL
-                                       AND cesr.available_balance_cap > 0 THEN
-                                    cesr.available_balance_cap
-                                  WHEN csr.available_balance_cap IS NOT NULL
-                                       AND csr.available_balance_cap > 0 THEN
-                                    csr.available_balance_cap
-                                  ELSE
-                                    sick.available_balance_cap
-                                END) != 0), (CASE
-                                               WHEN cesr.available_balance_cap IS NOT NULL
-                                                    AND cesr.available_balance_cap > 0 THEN
-                                                 cesr.available_balance_cap
-                                               WHEN csr.available_balance_cap IS NOT NULL
-                                                    AND csr.available_balance_cap > 0 THEN
-                                                 csr.available_balance_cap
-                                               ELSE
-                                                 sick.available_balance_cap
-                                             END) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-                                                                                 + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
+                            + Stapd.total_sick_time_availble) > ISNULL(Sick.available_balance_cap, 0.00)
+                           AND Sick.available_balance_cap != 0), Sick.available_balance_cap - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
+                                                                                                                           + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
                  SUM(IIF(acc_hours.total_sick_time_availble IS NOT NULL, Stapd.total_sick_time_availble - acc_hours.total_sick_time_availble, Stapd.total_sick_time_availble)) AS accrued_hours,
                  SUM(IIF(acc_hours.total_sick_time_taken IS NOT NULL, Stapd.total_sick_time_taken - acc_hours.total_sick_time_taken, Stapd.total_sick_time_taken)) AS taken_hours,
                  Stapd.rule_id
@@ -482,7 +454,7 @@ AS
       INNER JOIN (SELECT     Sheet.eor_employee_id,
                              Ig.client_id,
                              work_state,
-                             Stapd.city,
+                            Stapd.city,
                              MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
                              MAX(Stapd.last_paid_date) AS Last_paid_date
                   FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
@@ -522,43 +494,37 @@ AS
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
-      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.sick_time_rule_id = sick.rule_id
-                                                              AND csr.client_id = t1.client_id
-                                                              AND csr.is_active = 1
-      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.client_id = t1.client_id
-                                                                   AND cesr.eor_employee_id = t1.eor_employee_id
-                                                                   AND cesr.sick_time_rule_id = sick.rule_id
-                                                                   AND cesr.is_deleted = 0
-                                                                   AND cesr.is_apply_sick_time = 1
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
         Stapd.rule_id
 
-      IF NOT EXISTS (SELECT 1
-                     FROM   #taccrual2)
-        BEGIN
-            INSERT INTO #taccrual2
-                        (employee_accrual_id,
-                         work_state,
-                         city,
-                         hours,
-                         accrued_hours,
-                         taken_hours,
-                         rule_id)
-            SELECT NULL,
-                   state,
-                   city,
-                   0,
-                   0,
-                   0,
-                   rule_id
-            FROM   CapsPay.Sick_Time_Accrual_Rule
-            WHERE  state = 'WA'
-                   AND city = 'SEATTLE'
-                   AND is_deleted = 0
-                   AND is_active = 1;
-        END;
+		IF NOT EXISTS (   SELECT 1
+						  FROM   #taccrual2
+					  )
+			BEGIN
+				INSERT INTO #taccrual2 (   employee_accrual_id ,
+										   work_state ,
+										   city ,
+										   hours ,
+										   accrued_hours ,
+										   taken_hours ,
+										   rule_id
+									   )
+							SELECT NULL ,
+								   State ,
+								   City ,
+								   0 ,
+								   0 ,
+								   0 ,
+								   Rule_Id
+							FROM   CapsPay.Sick_Time_Accrual_Rule
+							WHERE  State = 'WA'
+								   AND City = 'SEATTLE'
+								   AND Is_Deleted = 0
+								   AND Is_Active = 1;
+
+			END;
 
       INSERT INTO #taccrual
                   (employee_accrual_id,
@@ -627,7 +593,7 @@ AS
                                @P_Return_Rows
                            END
       SET @V_Offset = (@V_Check_Page - 1) * @V_Return_Rows;
-
+	  
       CREATE TABLE #tresults
         (
            id                   INT IDENTITY,
@@ -679,10 +645,10 @@ AS
         is_accrual,
         work_start_date,
         timecard_gross_id
-      OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
-
-      SET @V_Sql = 'Select * From #tresults'
+     OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
+	 SET @V_Sql = 'Select * From #tresults'
 
       EXEC sp_executesql
         @Statement = @V_Sql;
   END 
+
