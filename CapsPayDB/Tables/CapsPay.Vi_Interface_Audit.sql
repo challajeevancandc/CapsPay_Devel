@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Vi_Interface_Audit]
 (
-[Interface_Audit_Id] [bigint] NOT NULL,
+[Interface_Audit_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Interface_Batch_Id] [bigint] NOT NULL,
 [Status] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
 [Msg] [varchar] (MAX) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
