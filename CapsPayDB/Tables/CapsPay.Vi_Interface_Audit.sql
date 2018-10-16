@@ -3,7 +3,7 @@ CREATE TABLE [CapsPay].[Vi_Interface_Audit]
 [Interface_Audit_Id] [bigint] NOT NULL,
 [Interface_Batch_Id] [bigint] NOT NULL,
 [Status] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
-[Msg] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Msg] [varchar] (MAX) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Created_On] [datetime] NULL CONSTRAINT [DF_Vi_Interface_Audit_Created_On] DEFAULT (getdate())
 ) ON [PRIMARY]
 GO
