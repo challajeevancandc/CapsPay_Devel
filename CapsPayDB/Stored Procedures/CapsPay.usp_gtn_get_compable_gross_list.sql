@@ -32,7 +32,7 @@ AS
                schedule_occupation_id INT,
                client_prod_job_num_id INT,
                actual_work_hours      DECIMAL(9, 2),
-               pay_units              DECIMAL(9, 2),
+               pay_units              DECIMAL(20, 6),
                pay_amount             DECIMAL(20, 6),
                hourly_pay_rate        DECIMAL(20, 6),
                scale                  DECIMAL(16, 4),
