@@ -1,5 +1,9 @@
 package com.capspay.service.batch.Impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.PERCENT;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA;
+
 import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -35,7 +39,9 @@ import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.CoordinatorDataDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
@@ -52,11 +58,6 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
-
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.PERCENT;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA;
-
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
@@ -781,7 +782,33 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		
 		if (errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
 			timecardDao.approveBatch(batchId, userId);
-		} 
+		}
 		return errors;
+	}
+	
+	@Override
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn) throws Exception {
+		logger.info("TimecardServiceImpl -> ssnCloneTimecardSearch");
+		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = new ArrayList<EorEmployeeCloneSSNListDto>();
+		List<EorEmployeeCloneSSNListDto> eorEmployeeSSNForCloneList = new ArrayList<EorEmployeeCloneSSNListDto>();
+		eorEmployeeCloneSSNList = timecardDao.getSSNListForCloneTimecards(ssn);
+		if (eorEmployeeCloneSSNList != null) {
+			for (EorEmployeeCloneSSNListDto eorEmployeeSSN : eorEmployeeCloneSSNList) {
+				List<EorEmployeeSearchDto> employeeSearchDto = eorEmployeeDao.getEorEmployeeSearchByParams(eorId, "SSN", eorEmployeeSSN.getSsn(), 0, 100, "lastName asc");
+				employeeSearchDto.remove(employeeSearchDto.size() - 1);
+				EorEmployeeCloneSSNListDto eorEmployeeSSNCloneDto = new EorEmployeeCloneSSNListDto();
+				eorEmployeeSSNCloneDto.setSsn(eorEmployeeSSN.getSsn());
+				eorEmployeeSSNCloneDto.setIsMatch(eorEmployeeSSN.getIsMatch());
+				eorEmployeeSSNCloneDto.setEorEmployeeSearchDto(employeeSearchDto);
+				eorEmployeeSSNForCloneList.add(eorEmployeeSSNCloneDto);
+			}
+		}
+		return eorEmployeeSSNForCloneList;
+	}
+
+	@Override
+	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
+		logger.info("TimecardServiceImpl -> cloneTimecards");
+		return timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
 	}
 }

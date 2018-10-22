@@ -8,6 +8,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.model.timecard.TimecardHeader;
@@ -71,4 +72,8 @@ public interface TimecardDao {
 	List<String> getBatchErrors(Long batchId);
 	
 	void updateSubmittedDateInBatch(Long batchId);
+	
+	List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String ssn);
+	
+	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser);
 }

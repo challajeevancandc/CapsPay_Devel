@@ -1018,3 +1018,18 @@ input[role=combobox] + div.saki-gms-clear {
 .x-viewport, .x-viewport>.x-body {
 	position: fixed !important;
 }
+
+.add-icon {
+	background-image: url('../../resources/images/add.png') !important;
+	font-family: icomoon;
+    content: '\e99d' !important;
+    font-size: 13px;
+    color: #2a7dc6;
+}
+
+.skip-icon {
+	background-image: url('../../resources/images/skip.png') !important;
+	font-family: icomoon;
+    content: '\e99c' !important;
+    font-size: 13px;
+}

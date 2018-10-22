@@ -9,6 +9,7 @@ import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 
@@ -62,5 +63,9 @@ public interface TimecardService {
 	public Map<String, String> generateBatchEntryAuditReport(Map<String, Object> parameters) throws Exception;
 	
 	List<String> approveBatch(Long batchId, Integer userId);
+	
+	List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn) throws Exception;
+		
+	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception;
 	
 }

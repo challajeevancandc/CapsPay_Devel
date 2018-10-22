@@ -21,6 +21,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.model.timecard.TimecardHeader;
@@ -337,7 +338,6 @@ public class TimecardDaoImpl implements TimecardDao {
 	@Override
 	public List<String> getBatchErrors(Long batchId) {
 		logger.info("TimecardDaoImpl -> getBatchDetails");
-		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		List<String> errors = sessionTemplate.selectList("timecardSqlMap.getBatchErrors", params);
@@ -350,6 +350,26 @@ public class TimecardDaoImpl implements TimecardDao {
 		sessionTemplate.update("timecardSqlMap.updateSubmittedDateInBatch", batchId);
 	}
 
+	@Override
+	public List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String ssn) {
+		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
+		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = new ArrayList<EorEmployeeCloneSSNListDto>();
+		eorEmployeeCloneSSNList = sessionTemplate.selectList("timecardSqlMap.getSSNListForCloneTimecards", ssn);
+		return eorEmployeeCloneSSNList;
+	}
+	
+	@Override
+	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("eorEmployeeIds", eorEmployeeIds);
+		params.put("updateUser", updateUser);
+		params.put("errorMsg", "");
+		String msg = sessionTemplate.selectOne("timecardSqlMap.cloneTimecards", params);
+		return msg;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

@@ -138,6 +138,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				iconCls : 'addTimecard-icon',
 				handler : 'onNewHourcardBtnClick',
 				reference : 'newHourcardBtn'
+			},			
+			{
+				xtype : 'button',
+				text : 'Clone Timecard',
+				iconCls : 'unions-icon',
+				disabled : true,
+				handler : 'onCloneTimecardBtnClick',
+				reference : 'cloneTimecardBtn'
 			},
 
 			/*

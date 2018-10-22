@@ -28,6 +28,7 @@ import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -503,6 +504,23 @@ public class TimecardController extends ErrorHandlingController {
 	public List<String> approveBatch(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveBatch");
 		return timecardService.approveBatch(batchId, userId);
+	}
+	
+	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn) throws Exception {
+		logger.info("TimecardController -> ssnCloneTimecardSearch");
+		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = new ArrayList<EorEmployeeCloneSSNListDto>();
+		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, ssn);
+		return eorEmployeeCloneSSNList;
+	}
+	
+	@RequestMapping(value = "/timecardController/cloneTimecards", method = RequestMethod.POST)
+	@ResponseBody
+	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
+		logger.info("TimecardController -> cloneSSNTimecard");
+		String msg = timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
+		return msg;
 	}
 	
 }

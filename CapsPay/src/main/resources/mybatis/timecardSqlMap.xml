@@ -656,4 +656,12 @@
 		WHERE  pa.batch_id = #{batchId}
 		       AND pa.submitted_date_time IS NULL 
 	 </update>
+	 
+	 <select id="getSSNListForCloneTimecards" parameterType="java.lang.String" resultType = "com.capspay.dto.eor.EorEmployeeCloneSSNListDto">
+	 	EXEC CapsPay.usp_get_SSN_List_For_Clone_Timecards #{ssn};
+	 </select>
+	 
+	 <select id="cloneTimecards" parameterType="java.util.Map" resultType = "java.lang.String">
+	 	EXEC Capspay.usp_clone_timecards #{timecardHeaderId}, #{eorEmployeeIds}, #{updateUser}, #{errorMsg};
+	 </select>
 </mapper>
