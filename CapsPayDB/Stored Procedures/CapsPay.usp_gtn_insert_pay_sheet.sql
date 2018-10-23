@@ -250,7 +250,7 @@ AS
 	INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
 	INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
 												 AND tch.eor_employee_id = sheet.eor_employee_id
-	INNER JOIN Capspay.Eo_Eor_Employee_W4_State estate ON estate.eor_employee_id = sheet.eor_employee_id
+	LEFT JOIN Capspay.Eo_Eor_Employee_W4_State estate ON estate.eor_employee_id = sheet.eor_employee_id
 														  AND estate.is_deleted = 0
 	WHERE      ig.is_deleted = 0
 			   AND sheet.is_deleted = 0
