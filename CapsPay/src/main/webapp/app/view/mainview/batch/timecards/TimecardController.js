@@ -1613,7 +1613,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				} else {
 					matchBtn.hide();
 				}
-				if (me.lookupReference('timecardGrid').getSelection().length == 1 && batchStatus == "Open") {
+				if ((me.lookupReference('timecardGrid').getSelection().length == 1 && batchStatus == "Open")
+						&& (selectedRecord.get('timecardType') == '1DSAG' || selectedRecord.get('timecardType') == 'HRC')) {
 					me.lookupReference('cloneTimecardBtn').setDisabled(false);
 				} else {
 					me.lookupReference('cloneTimecardBtn').setDisabled(true);

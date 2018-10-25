@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecardCon
 		var regExp = /^\d{9}$/;
 		if (!regExp.test(ssn)) {
 			Helper.showMessage('Invalid Search', "SSN must be a valid with 9 digits.", null, Ext.MessageBox.INFO);
+			txtSSN.focus();
 			return;
 		}
 		var cloneTimecardGrid = me.lookupReference('cloneTimecardGrid');
@@ -59,20 +60,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecardCon
     onCloneBtnClick : function() {
     	var me = this;
     	var cloneTimecardStore = me.lookupReference('cloneTimecardGrid').getStore();
-    	var ssnList = [];
-    	var ssn = "";
-    	for (var i = 0; i < cloneTimecardStore.getCount(); i++) {
-    		ssnList[i] = cloneTimecardStore.getData().getAt(i).get('ssn');
-    		if (ssn.length > 0)
-    			ssn += ', ';
-    		ssn += cloneTimecardStore.getData().getAt(i).get('ssn');
+    	if (cloneTimecardStore.getCount() < 1) {
+    		Helper.showMessage('Error', "You cannot enter clone the timecard without SSN", null, Ext.MessageBox.ALERT);
+    	} else {
+	    	var ssnList = [];
+	    	var ssn = "";
+	    	for (var i = 0; i < cloneTimecardStore.getCount(); i++) {
+	    		ssnList[i] = cloneTimecardStore.getData().getAt(i).get('ssn');
+	    		if (ssn.length > 0)
+	    			ssn += ', ';
+	    		ssn += cloneTimecardStore.getData().getAt(i).get('ssn');
+	    	}
+	    	var paramsObject = {
+	    			eorId : Helper.getEorId(),
+	    			ssn : ssn
+			};
+	    	Helper.showProgressWin("Validating the SSNs, please wait...", "Loading..");
+	    	me.sendAjaxRequestForSSNCloneTimecardSearch('timecardController/ssnCloneTimecardSearch', paramsObject);
     	}
-    	var paramsObject = {
-    			eorId : Helper.getEorId(),
-    			ssn : ssn
-		};
-    	Helper.showProgressWin("Validating the SSNs, please wait...", "Loading..");
-    	me.sendAjaxRequestForSSNCloneTimecardSearch('timecardController/ssnCloneTimecardSearch', paramsObject);
     },
     
     sendAjaxRequestForSSNCloneTimecardSearch : function(serviceUrl, paramsObject) {
