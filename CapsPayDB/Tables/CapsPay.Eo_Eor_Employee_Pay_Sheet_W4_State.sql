@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Eo_Eor_Employee_Pay_Sheet_W4_State](
 	[Eor_Employee_Pay_Sheet_W4__Id] [BIGINT] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
-	[Eor_Employee_W4_State_Id] [BIGINT] NOT NULL,
+	[Eor_Employee_W4_State_Id] [BIGINT] NULL,
 	[Pay_sheet_id] [BIGINT] NULL,
 	[Eor_Employee_Id] [INT] NULL,
 	[State] [VARCHAR](2) NULL,

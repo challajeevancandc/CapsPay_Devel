@@ -2197,27 +2197,27 @@ AS
 			   AND payState.pay_sheet_id IS NULL
 
 		UPDATE #tworking
-		SET    #tworking.state_allowance = 'Exempt'
-		FROM   #tworking t1
-			   INNER JOIN Capspay.Eo_Eor_Employee_Pay_Sheet_W4_State w4_state ON w4_state.pay_sheet_id = t1.pay_sheet_id
-																				 AND w4_state.eor_employee_id = t1.eor_employee_id
-																				 AND w4_state.is_deleted = 0
-		WHERE  w4_state.internal_param_name = 'Exempt'
-			   AND value = 'true'
-			   AND w4_state.is_deleted = 0
-
-		UPDATE #tworking
-		SET    #tworking.state_allowance = 'Exempt'
+		SET    #tworking.state_allowance = (CASE
+											  WHEN w4_state.internal_param_name = 'Exempt'
+												   AND value = 'true' THEN
+												'Exempt'
+											  WHEN w4_state.eor_employee_w4_state_id IS NULL
+												   AND fed.is_fwt_exempt = 1 THEN
+												'Exempt'
+											  WHEN w4_state.eor_employee_w4_state_id IS NULL
+												   AND fed.is_fwt_exempt != 1
+												   AND fed.filing_status = 1 THEN
+												CONVERT(VARCHAR(20),fed.num_allowances)
+											END)
 		FROM   #tworking t1
 			   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = t1.pay_sheet_id
 													 AND ps.is_deleted = 0
-			   INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON w4_fed.eor_employee_w4_fed_id = ps.eor_employee_id
-																   AND w4_fed.eor_employee_id = t1.eor_employee_id
-																   AND w4_fed.is_deleted = 0
-			   LEFT JOIN CapsPay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
-																	  AND w4_state.is_deleted = 0
+			   INNER JOIN Capspay.Eo_Eor_Employee_Pay_Sheet_W4_State w4_state ON w4_state.pay_sheet_id = t1.pay_sheet_id
+																				 AND w4_state.eor_employee_id = t1.eor_employee_id
+																				 AND w4_state.is_deleted = 0
+			   INNER JOIN CapsPay.Eo_Eor_Employee_W4_Fed fed ON fed.eor_employee_id = t1.eor_employee_id
+																AND fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id  AND fed.Is_Deleted=0
 
-		WHERE  w4_state.eor_employee_w4_state_id IS NULL AND (w4_fed.Is_Fwt_Exempt = 1 OR (w4_fed.Num_Allowances = 5 AND w4_fed.Filing_Status = 1)) 
       --  BUILD CHECK STUB NOTES
       SELECT *
       INTO   #tworkingclone2
