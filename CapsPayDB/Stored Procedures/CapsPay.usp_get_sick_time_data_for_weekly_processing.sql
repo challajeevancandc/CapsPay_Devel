@@ -31,8 +31,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                          @P_Rerun_Start_Date  VARCHAR(100),
-                                                                          @P_Rerun_End_Date    VARCHAR(100)
+                                                                         @P_Rerun_Start_Date  VARCHAR(100),
+                                                                         @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
 
@@ -9554,8 +9554,7 @@ GO
       IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
         DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
 
-      SELECT     DISTINCT
-                 t1.client_id,
+      SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
                  sickRule.city,
@@ -9574,7 +9573,7 @@ GO
                  t1.processed_week_number,
                  t1.total_worked_hours,
                  sickRule.rule_id
-      INTO       #tmp_sick_time_accrual_caps_weekly_data
+      INTO       #tmp_sick_time_weekly_data
       FROM       #tmp_weekly_final_data t1
       INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = t1.work_state
                                                     AND (ISNULL(sickRule.city, '') = ISNULL(t1.city, '')
@@ -9588,6 +9587,98 @@ GO
                                                               AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
                                                           OR (sickRule.eoremployeeid IS NULL
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule;
+      SELECT client_id,
+             eor_employee_id,
+             work_state,
+             city,
+             worked_hours,
+             sick_time_applied_hours,
+             work_end_date,
+             eor_hire_date,
+             rehire_date,
+             pay_date,
+             number_of_employees,
+             numberofworkdays,
+             totalnumberofworkdays,
+             last_run_date,
+             is_processed,
+             first_worked_date,
+             processed_week_number,
+             total_worked_hours,
+             rule_id
+      INTO   #tmp_ca_without_city
+      FROM   #tmp_sick_time_weekly_data
+      WHERE  city IS NULL
+              OR city = ''
+
+      SELECT DISTINCT
+             client_id,
+             eor_employee_id,
+             work_state,
+             city,
+             worked_hours,
+             sick_time_applied_hours,
+             work_end_date,
+             eor_hire_date,
+             rehire_date,
+             pay_date,
+             number_of_employees,
+             numberofworkdays,
+             totalnumberofworkdays,
+             last_run_date,
+             is_processed,
+             first_worked_date,
+             processed_week_number,
+             total_worked_hours,
+             rule_id
+      INTO   #tmp_ca_with_city
+      FROM   #tmp_sick_time_weekly_data
+      WHERE  city IS NOT NULL
+             AND city != ''
+
+      SELECT *
+      INTO   #tmp_sick_time_accrual_caps_weekly_data
+      FROM   (SELECT client_id,
+                     eor_employee_id,
+                     work_state,
+                     city,
+                     worked_hours,
+                     sick_time_applied_hours,
+                     work_end_date,
+                     eor_hire_date,
+                     rehire_date,
+                     pay_date,
+                     number_of_employees,
+                     numberofworkdays,
+                     totalnumberofworkdays,
+                     last_run_date,
+                     is_processed,
+                     first_worked_date,
+                     processed_week_number,
+                     total_worked_hours,
+                     rule_id
+              FROM   #tmp_ca_without_city
+              UNION ALL
+              SELECT client_id,
+                     eor_employee_id,
+                     work_state,
+                     city,
+                     worked_hours,
+                     sick_time_applied_hours,
+                     work_end_date,
+                     eor_hire_date,
+                     rehire_date,
+                     pay_date,
+                     number_of_employees,
+                     numberofworkdays,
+                     totalnumberofworkdays,
+                     last_run_date,
+                     is_processed,
+                     first_worked_date,
+                     processed_week_number,
+                     total_worked_hours,
+                     rule_id
+              FROM   #tmp_ca_with_city) AS a
 
       UPDATE Sw
       SET    sw.totalnumberofworkdays = empd.totalnumberofworkdays
