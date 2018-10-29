@@ -8742,6 +8742,7 @@ GO
       IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
         DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
 
+<<<<<<< HEAD
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
@@ -8772,6 +8773,19 @@ GO
                                                           OR sickRule.clientid = 0)
                                                     AND (t1.eor_employee_id = sickRule.eoremployeeid
                                                           OR sickRule.eoremployeeid = 0);
+||||||| parent of 92c9a47a30... re #3714 Fixed Issues
+CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
+                                                                          @P_Rerun_Start_Date  VARCHAR(100),
+                                                                          @P_Rerun_End_Date    VARCHAR(100)
+AS
+    SET NOCOUNT ON;
+=======
+CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
+                                                                         @P_Rerun_Start_Date  VARCHAR(100),
+                                                                         @P_Rerun_End_Date    VARCHAR(100)
+AS
+    SET NOCOUNT ON;
+>>>>>>> 92c9a47a30... re #3714 Fixed Issues
 
       UPDATE Sw
       SET    sw.totalnumberofworkdays = empd.totalnumberofworkdays
