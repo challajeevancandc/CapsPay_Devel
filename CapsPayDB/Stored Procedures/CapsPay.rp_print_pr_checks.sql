@@ -2204,8 +2204,7 @@ AS
 												   AND fed.is_fwt_exempt = 1 THEN
 												'Exempt'
 											  WHEN w4_state.eor_employee_w4_state_id IS NULL
-												   AND fed.is_fwt_exempt != 1
-												   AND fed.filing_status = 1 THEN
+												   AND fed.is_fwt_exempt != 1 THEN
 												CONVERT(VARCHAR(20),fed.num_allowances)
 											END)
 		FROM   #tworking t1
