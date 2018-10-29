@@ -444,7 +444,7 @@ AS
                              AND Ig.is_deleted = 0
                              AND Stapd.is_deleted = 0
                              AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
-                             --AND Stapd.last_paid_date < Sheet.pay_date
+                             AND Stapd.last_paid_date < Sheet.pay_date
                              AND sickrule.is_show_on_check_stub = 1
                              AND Stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
@@ -460,7 +460,7 @@ AS
                    work_state,
                    Stapd.city,
                    Stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
-                                        --AND Stapd.is_eligible = 1
+                                        AND Stapd.is_eligible = 1
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
                                                         AND Sick.is_deleted = 0
