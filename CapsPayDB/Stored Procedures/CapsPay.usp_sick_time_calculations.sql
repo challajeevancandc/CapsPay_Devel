@@ -14407,6 +14407,7 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
                                                 END) AS prevyearsicktimeavailable,
 =======
                 sickRule.iseligible,
+<<<<<<< HEAD
                 sickRule.prevyearsicktimeavailable AS prevyearsicktimeavailable,
 >>>>>>> 9475ee5ab4... re #3714 Fixed Issues
                 /*CASE WHEN EXISTS (   SELECT 1
@@ -14416,11 +14417,35 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
                                  ) THEN 0
                      ELSE partialHours
                 END ,*/
+||||||| parent of 4b68a3ef5e... re #3714 Changes for PYC
+                sickRule.prevyearsicktimeavailable AS prevyearsicktimeavailable,
+                /*CASE WHEN EXISTS (   SELECT 1
+                                     FROM   #tmpyear
+                                     WHERE  iteration = 1
+                                            AND prev_data = 1
+                                 ) THEN 0
+                     ELSE partialHours
+                END ,*/
+=======
+                CASE
+                  WHEN EXISTS (SELECT 1
+                               FROM   #tmpyear
+                               WHERE  iteration = 1
+                                      AND prev_data = 1) THEN
+                    IIF (sickRule.is_balance_carry_over = 1
+                         AND sickRule.balance_carry_over_cap > 0
+                         AND (sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken) >= sickRule.balance_carry_over_cap, sickRule.balance_carry_over_cap, (
+                    sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken))
+                  ELSE
+                    prevyearsicktimeavailable
+                END AS prevyearsicktimeavailable,
+>>>>>>> 4b68a3ef5e... re #3714 Changes for PYC
                 0 AS partialHours,
                 sickRule.rule_id,
                 @V_Week_number,
                 1
       FROM      #tmp_final_data sickRule
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -14498,6 +14523,11 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
       LEFT JOIN #tmp_client_cap warncap ON warncap.client_id = sickRule.clientid
                                            AND sickRule.rule_id = warncap.rule_id
 >>>>>>> 5a82e4faf2... re #3714 Changes for Client Employee sick time
+||||||| parent of 4b68a3ef5e... re #3714 Changes for PYC
+      LEFT JOIN #tmp_client_cap warncap ON warncap.client_id = sickRule.clientid
+                                           AND sickRule.rule_id = warncap.rule_id
+=======
+>>>>>>> 4b68a3ef5e... re #3714 Changes for PYC
       WHERE     sickRule.employeeaccrualid IS NULL;
 >>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
 
