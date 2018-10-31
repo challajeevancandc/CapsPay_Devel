@@ -44,7 +44,7 @@ AS
 
             SET @SQL = N'INSERT INTO #tmp_emp_List '
                        + @V_Eor_Employee_Id_List;
-            PRINT @SQL;
+            --PRINT @SQL;
 
             EXEC sp_executesql @SQL;
 
@@ -54,6 +54,14 @@ AS
             CREATE TABLE #tmp_employee_details
                 (
                     Clone_Timecard_Header_Id BIGINT ,
+                    Clone_Eor_Employee_Id BIGINT ,
+                    Clone_Employee_Id BIGINT NULL ,
+                    Clone_Project_Employee_Id BIGINT NULL ,
+                    Clone_Contract_Id INT NULL ,
+                    Clone_Union_Contract_Id INT NULL ,
+                    Clone_Schedule_Id INT NULL ,
+                    Clone_Schedule_Occupation_Id INT NULL ,
+                    Clone_Occupation_Id INT NULL ,
                     Eor_Employee_Id BIGINT ,
                     Employee_Id BIGINT NULL ,
                     Project_Employee_Id BIGINT NULL ,
@@ -65,17 +73,50 @@ AS
                 );
 
             INSERT INTO #tmp_employee_details (   Clone_Timecard_Header_Id ,
+                                                  Clone_Eor_Employee_Id ,
+                                                  Clone_Employee_Id ,
+                                                  Clone_Project_Employee_Id ,
+                                                  Clone_Contract_Id ,
+                                                  Clone_Union_Contract_Id ,
+                                                  Clone_Schedule_Id ,
+                                                  Clone_Schedule_Occupation_Id ,
+                                                  Clone_Occupation_Id ,
                                                   Eor_Employee_Id
                                               )
                         SELECT @P_Clone_Timecard_Header_Id ,
-                               *
-                        FROM   #tmp_emp_List;
+                               NULL ,
+                               NULL ,
+                               tcg.Project_Employee_Id ,
+                               tcg.Contract_Id ,
+                               uncont.Union_Contract_Id ,
+                               schedocc.Schedule_Id ,
+                               schedocc.Schedule_Occupation_Id ,
+                               tcg.Occupation_Id ,
+                               emp.Eor_Employee_Id
+                        FROM   #tmp_emp_List emp
+                               JOIN CapsPay.Tc_Timecard_Gross tcg ON 1 = 1
+                                                                     AND tcg.Is_Deleted = 0
+                               JOIN CapsPay.Hg_Union_Contract uncont ON uncont.Contract_Id = tcg.Contract_Id
+                                                                        AND uncont.Union_Local_Id = tcg.Union_Local_Id
+                                                                        AND uncont.Is_Deleted = 0
+                               JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+                                                                               AND schedocc.Is_Deleted = 0
+                        WHERE  tcg.Timecard_Header_Id = @P_Clone_Timecard_Header_Id;
 
+            UPDATE emp
+            SET    emp.Clone_Eor_Employee_Id = cl_emp.Eor_Employee_Id ,
+                   emp.Clone_Employee_Id = cl_emp.Employee_Id
+            FROM   #tmp_employee_details emp
+                   JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = emp.Clone_Project_Employee_Id
+                                                                AND proj_emp.Is_Deleted = 0
+                   JOIN CapsPay.Em_Employee cl_emp ON cl_emp.Employee_Id = proj_emp.Employee_Id
+                                                      AND cl_emp.Is_Deleted = 0;
 
             UPDATE empd
             SET    empd.Employee_Id = cl_emp.Employee_Id
             FROM   #tmp_emp_List emp
                    JOIN CapsPay.Em_Employee cl_emp ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
+                                                      AND cl_emp.Is_Deleted = 0
                    JOIN #tmp_employee_details empd ON empd.Eor_Employee_Id = emp.Eor_Employee_Id
             WHERE  cl_emp.Client_Id = @V_Client_Id;
 
@@ -86,8 +127,13 @@ AS
                    empd.Schedule_Id = proj_emp.Schedule_Id
             FROM   #tmp_emp_List emp
                    JOIN CapsPay.Em_Employee cl_emp ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
+                                                      AND cl_emp.Is_Deleted = 0
                    JOIN #tmp_employee_details empd ON empd.Eor_Employee_Id = emp.Eor_Employee_Id
                    JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Employee_Id = cl_emp.Employee_Id
+                                                                AND proj_emp.Is_Deleted = 0
+                                                                AND proj_emp.Contract_Id = empd.Clone_Contract_Id
+                                                                AND proj_emp.Union_Contract_Id = empd.Clone_Union_Contract_Id
+                                                                AND proj_emp.Schedule_Id = empd.Clone_Schedule_Id
             WHERE  cl_emp.Client_Id = @V_Client_Id
                    AND proj_emp.Project_Id = @V_Project_Id;
 
@@ -185,6 +231,8 @@ AS
                                                            AND occ.Schedule_Occupation_Id = empd.Schedule_Occupation_Id
             WHERE  occ.Is_Deleted = 0;
 
+
+            -- Client Employee creation
             IF EXISTS (   SELECT 1
                           FROM   #tmp_employee_details
                           WHERE  Employee_Id IS NULL
@@ -233,9 +281,12 @@ AS
                     SET    empd.Employee_Id = emp.Employee_Id
                     FROM   #tmp_employee_details empd
                            JOIN CapsPay.Em_Employee emp ON emp.Eor_Employee_Id = empd.Eor_Employee_Id
+                                                           AND emp.Is_Deleted = 0
                     WHERE  empd.Employee_Id IS NULL
                            AND emp.Client_Id = @V_Client_Id;
                 END;
+
+            -- Project Employee creation
             IF EXISTS (   SELECT 1
                           FROM   #tmp_employee_details
                           WHERE  Project_Employee_Id IS NULL
@@ -291,18 +342,22 @@ AS
                     UPDATE empd
                     SET    empd.Contract_Id = projemp.Contract_Id ,
                            empd.Union_Contract_Id = projemp.Union_Contract_Id ,
-                           empd.Schedule_Id = projemp.Schedule_Id
+                           empd.Schedule_Id = projemp.Schedule_Id ,
+                           empd.Project_Employee_Id = projemp.Project_Employee_Id
                     FROM   #tmp_employee_details empd
                            JOIN CapsPay.Em_Employee emp ON emp.Eor_Employee_Id = empd.Eor_Employee_Id
                                                            AND emp.Is_Deleted = 0
                            JOIN CapsPay.Em_Project_Employee projemp ON projemp.Employee_Id = emp.Employee_Id
                                                                        AND projemp.Is_Deleted = 0
-                    WHERE  empd.Employee_Id IS NULL
-                           AND emp.Client_Id = @V_Client_Id;
+                    WHERE  empd.Project_Employee_Id IS NULL
+                           AND emp.Client_Id = @V_Client_Id
+                           AND projemp.Project_Id = @V_Project_Id;
                 END;
+
+            -- Occupation creation
             IF EXISTS (   SELECT 1
                           FROM   #tmp_employee_details
-                          WHERE  Employee_Id IS NULL
+                          WHERE  Occupation_Id IS NULL
                       )
                 BEGIN
 
@@ -415,6 +470,7 @@ AS
 
                 END;
 
+            -- TC Header creation
             INSERT INTO CapsPay.Tc_Timecard_Header (   Location_Id ,
                                                        Project_Location_Id ,
                                                        Client_Prod_Job_Num_Id ,
@@ -489,7 +545,7 @@ AS
                                Tch.Start_Of_Week ,
                                Tch.Contract_Id ,
                                Tch.Is_No_Pension ,
-                               empd.Occupation_Id ,
+                               a.Occupation_Id ,
                                Tch.Pay_Rate ,
                                Tch.Rate_Units ,
                                Tch.Hourly_Pay_Rate ,
@@ -524,7 +580,7 @@ AS
                                GETDATE() AS Updated_on ,
                                @P_User_Id AS Updated_by ,
                                Tch.Batch_Id ,
-                               empd.Project_Employee_Id AS Project_employee_id ,
+                               a.Project_Employee_Id AS Project_employee_id ,
                                empd.Eor_Employee_Id AS Eor_employee_id ,
                                NULL AS Timecard_header_adjusted_from_id ,
                                Tch.Is_Reduce_Fwt_To_Avoid_Recoup AS Is_reduce_fwt_to_avoid_recoup ,
@@ -550,9 +606,19 @@ AS
                                0 AS Is_Sick_Time_Processed
                         FROM   CapsPay.Tc_Timecard_Header Tch
                                INNER JOIN #tmp_employee_details empd ON empd.Clone_Timecard_Header_Id = Tch.Timecard_Header_Id
+                               INNER JOIN (   SELECT   Clone_Timecard_Header_Id ,
+                                                       Eor_Employee_Id ,
+                                                       MAX(Project_Employee_Id) AS Project_Employee_Id ,
+                                                       MAX(Occupation_Id) AS Occupation_Id
+                                              FROM     #tmp_employee_details
+                                              GROUP BY Clone_Timecard_Header_Id ,
+                                                       Eor_Employee_Id
+                                          ) AS a ON a.Clone_Timecard_Header_Id = empd.Clone_Timecard_Header_Id
+                                                    AND a.Eor_Employee_Id = empd.Eor_Employee_Id
                         WHERE  Tch.Is_Deleted = 0
                                AND Tch.Timecard_Header_Id = @P_Clone_Timecard_Header_Id;
 
+            -- TC Header TK creation
             INSERT INTO CapsPay.Tc_Timecard_Header_Tk (   Timecard_Header_Id ,
                                                           Tk1_Val ,
                                                           Tk2_Val ,
@@ -590,6 +656,7 @@ AS
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
+            -- TC Header Adjustment creation
             INSERT INTO CapsPay.Tc_Timecard_Header_Adjustment (   Timecard_Header_Id ,
                                                                   Is_Negative_Adjustment ,
                                                                   Is_Adjust_Billing ,
@@ -638,7 +705,7 @@ AS
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
-
+            -- TC Day creation
             INSERT INTO CapsPay.Tc_Timecard_Day (   Timecard_Header_Id ,
                                                     G_Grid_Index ,
                                                     Tk1_Val ,
@@ -912,9 +979,13 @@ AS
                                INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = clone_tch.Timecard_Header_Id
                                                                          AND tcd.Is_Deleted = 0
                                INNER JOIN #tmp_employee_details empd ON empd.Clone_Timecard_Header_Id = clone_tch.Timecard_Header_Id
+                                                                        AND empd.Eor_Employee_Id = tch.Eor_Employee_Id
+                                                                        --AND empd.Clone_Occupation_Id=tcd.Occupation_Id
+                                                                        AND empd.Clone_Schedule_Occupation_Id = tcd.Schedule_Occupation_Id
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
+            -- TC Gross creation
             INSERT INTO CapsPay.Tc_Timecard_Gross (   Timecard_Header_Id ,
                                                       Timecard_Day_Id ,
                                                       Tk1_Val ,
@@ -1101,11 +1172,26 @@ AS
                                                                            AND tcg.Timecard_Day_Id = clone_tcd.Timecard_Day_Id
                                                                            AND tcg.Is_Deleted = 0
                                INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Temp_Id = clone_tcd.Timecard_Day_Id
+                                                                         AND tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                         AND tcd.Schedule_Occupation_Id = clone_tcd.Schedule_Occupation_Id
+                                                                         AND tcd.Location_Id = clone_tcd.Location_Id
+                                                                         AND tcd.Project_Location_Id = clone_tcd.Project_Location_Id
                                                                          AND tcd.Is_Deleted = 0
                                INNER JOIN #tmp_employee_details empd ON empd.Clone_Timecard_Header_Id = clone_tch.Timecard_Header_Id
+                               JOIN CapsPay.Hg_Union_Contract uncont ON uncont.Union_Contract_Id = empd.Union_Contract_Id
+                                                                        AND uncont.Is_Deleted = 0
+                                                                        AND empd.Eor_Employee_Id = tch.Eor_Employee_Id
+                                                                        AND tcg.Project_Employee_Id = empd.Clone_Project_Employee_Id
+                                                                        AND tcg.Schedule_Occupation_Id = empd.Clone_Schedule_Occupation_Id
+                                                                        AND tcg.Occupation_Id = empd.Clone_Occupation_Id
+                                                                        AND tcg.Contract_Id = empd.Clone_Contract_Id
+                                                                        AND uncont.Union_Local_Id = tcg.Union_Local_Id
+                                                                        --AND tcg.Location_Id = tcd.Location_Id
+                                                                        AND tcg.Project_Location_Id = tcd.Project_Location_Id
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
+            -- TC Fringe creation
             INSERT INTO CapsPay.Tc_Fringe (   Fr_Fringe_Line_Id ,
                                               Timecard_Header_Id ,
                                               Timecard_Day_Id ,
@@ -1169,12 +1255,15 @@ AS
                                INNER JOIN CapsPay.Tc_Timecard_Day clone_tcd ON clone_tcd.Timecard_Header_Id = clone_tch.Timecard_Header_Id
                                                                                AND clone_tcd.Is_Deleted = 0
                                INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Temp_Id = clone_tcd.Timecard_Day_Id
+                                                                         AND tcd.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                          AND tcd.Is_Deleted = 0
                                INNER JOIN CapsPay.Tc_Fringe clone_tcf ON clone_tcf.Timecard_Day_Id = clone_tcd.Timecard_Day_Id
                                                                          AND clone_tcf.Is_Deleted = 0
+                                                                         AND clone_tcf.Schedule_Occupation_Id = clone_tcd.Schedule_Occupation_Id
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
+            -- TC Expense creation
             INSERT INTO CapsPay.Tc_Expense (   Expense_Definition_Id ,
                                                Timecard_Header_Id ,
                                                Client_Prod_Job_Num_Id ,
@@ -1278,6 +1367,7 @@ AS
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
+            -- TC Other Pay creation
             INSERT INTO CapsPay.Tc_Other_Pay (   Other_Pay_Definition_Id ,
                                                  Timecard_Header_Id ,
                                                  Timecard_Day_Id ,
@@ -1371,6 +1461,7 @@ AS
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
+            -- TC Deduction creation
             INSERT INTO CapsPay.Tc_Timecard_Deduction (   Timecard_Header_Id ,
                                                           Deduction_Type_Id ,
                                                           Eor_Employee_Deduction_Id ,
@@ -1450,10 +1541,6 @@ AS
 
 
             --Updating temp id null for reuse
-            UPDATE CapsPay.Tc_Timecard_Header
-            SET    Tc_Timecard_Header.Temp_Id = NULL
-            WHERE  Tc_Timecard_Header.Temp_Id = @P_Clone_Timecard_Header_Id;
-
             UPDATE CapsPay.Tc_Timecard_Day
             SET    Temp_Id = NULL
             FROM   CapsPay.Tc_Timecard_Day Tcd
@@ -1488,6 +1575,10 @@ AS
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id
                                                                 AND tch.Is_Deleted = 0
             WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
+
+            UPDATE CapsPay.Tc_Timecard_Header
+            SET    Tc_Timecard_Header.Temp_Id = NULL
+            WHERE  Tc_Timecard_Header.Temp_Id = @P_Clone_Timecard_Header_Id;
 
             COMMIT TRAN;
         END TRY
