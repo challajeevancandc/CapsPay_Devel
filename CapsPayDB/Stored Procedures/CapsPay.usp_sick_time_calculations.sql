@@ -81,8 +81,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                       @P_Rerun_Start_Date  VARCHAR(100),
-                                                       @P_Rerun_End_Date    VARCHAR(100)
+                                                        @P_Rerun_Start_Date  VARCHAR(100),
+                                                        @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -11546,6 +11546,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                     aggr.rehiredate
                   ELSE
                     NULL
+<<<<<<< HEAD
                 END AS rehireDate
 <<<<<<< HEAD
 >>>>>>> 5a82e4faf2... re #3714 Changes for Client Employee sick time
@@ -11553,6 +11554,13 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
 ||||||| parent of 9475ee5ab4... re #3714 Fixed Issues
       INTO      #tmp_final_data
 =======
+||||||| parent of 0de01387d6... re #3714 PYC Changes
+                END AS rehireDate
+=======
+                END AS rehireDate,
+                rle.is_balance_carry_over,
+                rle.balance_carry_over_cap
+>>>>>>> 0de01387d6... re #3714 PYC Changes
       INTO      #tmp_f_data
 >>>>>>> 9475ee5ab4... re #3714 Fixed Issues
       FROM      #tmp_aagrt aggr
@@ -12627,9 +12635,69 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
              client_employee_sick_time_accrual_id,
              ROW_NUMBER()
                OVER (
+<<<<<<< HEAD
                  ORDER BY client_employee_sick_time_accrual_id DESC) AS rowNum
       INTO   #tmp_final_raw_data
       FROM   #tmp_final_sick_Data
+||||||| parent of 0de01387d6... re #3714 PYC Changes
+                 ORDER BY ISNULL(sdt.client_employee_sick_time_accrual_id, 0) DESC) AS row_num
+      INTO   #tmp_final_data
+      FROM   #tmp_f_data fdt
+      JOIN   #tmp_sick_time_details sdt ON sdt.rule_id = fdt.rule_id
+                                           AND sdt.clientid = fdt.clientid
+                                           AND sdt.eoremployeeid = fdt.eoremployeeid
+
+      DELETE FROM #tmp_final_data
+      WHERE  row_num IN (SELECT     a.row_num
+                         FROM       #tmp_final_data a
+                         INNER JOIN (SELECT MIN(row_num) AS row_num,
+                                            eoremployeeid,
+                                            clientid,
+                                            rule_id
+                                     FROM   #tmp_final_data
+                                     GROUP  BY
+                                      eoremployeeid,
+                                      clientid,
+                                      rule_id
+                                     HAVING
+                                      COUNT(rule_id) > 1) b ON a.row_num > b.row_num
+                                                               AND a.rule_id = b.rule_id
+                                                               AND a.clientid = b.clientid
+                                                               AND b.eoremployeeid = a.eoremployeeid)
+
+      CREATE INDEX IX_#tmp_final_data_employeeaccrualid
+        ON #tmp_final_data(employeeaccrualid)
+=======
+                 ORDER BY ISNULL(sdt.client_employee_sick_time_accrual_id, 0) DESC) AS row_num
+      INTO   #tmp_final_data
+      FROM   #tmp_f_data fdt
+      JOIN   #tmp_sick_time_details sdt ON sdt.rule_id = fdt.rule_id
+                                           AND sdt.clientid = fdt.clientid
+                                           AND sdt.eoremployeeid = fdt.eoremployeeid
+      ORDER  BY
+        client_employee_sick_time_accrual_id
+
+      DELETE FROM #tmp_final_data
+      WHERE  row_num IN (SELECT     a.row_num
+                         FROM       #tmp_final_data a
+                         INNER JOIN (SELECT MIN(row_num) AS row_num,
+                                            eoremployeeid,
+                                            clientid,
+                                            rule_id
+                                     FROM   #tmp_final_data
+                                     GROUP  BY
+                                      eoremployeeid,
+                                      clientid,
+                                      rule_id
+                                     HAVING
+                                      COUNT(rule_id) > 1) b ON a.row_num > b.row_num
+                                                               AND a.rule_id = b.rule_id
+                                                               AND a.clientid = b.clientid
+                                                               AND b.eoremployeeid = a.eoremployeeid)
+
+      CREATE INDEX IX_#tmp_final_data_employeeaccrualid
+        ON #tmp_final_data(employeeaccrualid)
+>>>>>>> 0de01387d6... re #3714 PYC Changes
 
       DELETE FROM #tmp_final_raw_data
       WHERE  rownum IN (SELECT     a.rownum
@@ -13953,6 +14021,7 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       SELECT    sickRule.clientid,
                 sickRule.eoremployeeid,
                 sickRule.workstate,
@@ -14840,6 +14909,165 @@ ISNULL(warncap.max_accrual_per_year,rle.max_accrual_per_year))))
                  0
              END = 1;
 =======
+||||||| parent of 0de01387d6... re #3714 PYC Changes
+      SELECT    DISTINCT
+                sickRule.clientid,
+                sickRule.eoremployeeid,
+                sickRule.workstate,
+                sickRule.city,
+                CASE
+                  WHEN EXISTS (SELECT 1
+                               FROM   #tmpyear
+                               WHERE  iteration = 1
+                                      AND prev_data = 1) THEN
+                    0
+                  ELSE
+                    sickRule.totalworkedhours
+                END AS totalworkedhours,
+                CASE
+                  WHEN EXISTS (SELECT 1
+                               FROM   #tmpyear
+                               WHERE  iteration = 1
+                                      AND prev_data = 1) THEN
+                    0
+                  ELSE
+                    sickRule.totalsicktimeavailable
+                END AS totalsicktimeavailable,
+                CASE
+                  WHEN EXISTS (SELECT 1
+                               FROM   #tmpyear
+                               WHERE  iteration = 1
+                                      AND prev_data = 1) THEN
+                    0
+                  ELSE
+                    sickRule.totalsicktimetaken
+                END AS totalsicktimetaken,
+                sickRule.lastworkeddate,
+                sickRule.lastpaiddate,
+                sickRule.rehiredate,
+                GETDATE(),
+                sickRule.employeeworkdays,
+                sickRule.iseligible,
+                CASE
+                  WHEN EXISTS (SELECT 1
+                               FROM   #tmpyear
+                               WHERE  iteration = 1
+                                      AND prev_data = 1) THEN
+                    IIF (sickRule.is_balance_carry_over = 1
+                         AND sickRule.balance_carry_over_cap > 0
+                         AND (sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken) >= sickRule.balance_carry_over_cap, sickRule.balance_carry_over_cap, (
+                    sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken))
+                  ELSE
+                    prevyearsicktimeavailable
+                END AS prevyearsicktimeavailable,
+                0 AS partialHours,
+                sickRule.rule_id,
+                @V_Week_number,
+                1
+      FROM      #tmp_final_data sickRule
+      WHERE     sickRule.employeeaccrualid IS NULL;
+
+      SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
+
+      INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   total_worked_hours,
+                   total_sick_time_availble,
+                   total_sick_time_taken,
+                   last_worked_date,
+                   last_paid_date,
+                   rehire_date,
+                   last_run_date,
+                   num_worked_days,
+                   is_eligible,
+                   prev_year_sick_time_available,
+                   partial_hours,
+                   rule_id,
+                   is_deleted,
+                   processed_week_number)
+=======
+      SELECT DISTINCT
+             sickRule.clientid,
+             sickRule.eoremployeeid,
+             sickRule.workstate,
+             sickRule.city,
+             CASE
+               WHEN EXISTS (SELECT 1
+                            FROM   #tmpyear
+                            WHERE  iteration = 1
+                                   AND prev_data = 1) THEN
+                 0
+               ELSE
+                 sickRule.totalworkedhours
+             END AS totalworkedhours,
+             CASE
+               WHEN EXISTS (SELECT 1
+                            FROM   #tmpyear
+                            WHERE  iteration = 1
+                                   AND prev_data = 1) THEN
+                 0
+               ELSE
+                 sickRule.totalsicktimeavailable
+             END AS totalsicktimeavailable,
+             CASE
+               WHEN EXISTS (SELECT 1
+                            FROM   #tmpyear
+                            WHERE  iteration = 1
+                                   AND prev_data = 1) THEN
+                 0
+               ELSE
+                 sickRule.totalsicktimetaken
+             END AS totalsicktimetaken,
+             sickRule.lastworkeddate,
+             sickRule.lastpaiddate,
+             sickRule.rehiredate,
+             GETDATE(),
+             sickRule.employeeworkdays,
+             sickRule.iseligible,
+             CASE
+               WHEN EXISTS (SELECT 1
+                            FROM   #tmpyear
+                            WHERE  iteration = 1
+                                   AND prev_data = 1) THEN
+                 IIF (sickRule.is_balance_carry_over = 1
+                      AND sickRule.balance_carry_over_cap > 0
+                      AND (sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken) >= sickRule.balance_carry_over_cap, sickRule.balance_carry_over_cap, (
+                                                               sickRule.totalsicktimeavailable - sickRule.totalsicktimetaken))
+               ELSE
+                 prevyearsicktimeavailable
+             END AS prevyearsicktimeavailable,
+             0 AS partialHours,
+             sickRule.rule_id,
+             @V_Week_number,
+             1
+      FROM   #tmp_final_data sickRule
+      WHERE  sickRule.employeeaccrualid IS NULL;
+
+      SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
+
+      INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   total_worked_hours,
+                   total_sick_time_availble,
+                   total_sick_time_taken,
+                   last_worked_date,
+                   last_paid_date,
+                   rehire_date,
+                   last_run_date,
+                   num_worked_days,
+                   is_eligible,
+                   prev_year_sick_time_available,
+                   partial_hours,
+                   rule_id,
+                   is_deleted,
+                   processed_week_number)
+>>>>>>> 0de01387d6... re #3714 PYC Changes
       SELECT    sickRule.clientid,
                 sickRule.eoremployeeid,
                 sickRule.workstate,
