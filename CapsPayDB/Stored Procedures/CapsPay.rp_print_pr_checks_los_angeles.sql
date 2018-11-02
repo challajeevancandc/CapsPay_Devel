@@ -2196,18 +2196,20 @@ AS
 			   AND w4_state.is_deleted = 0
 			   AND payState.pay_sheet_id IS NULL
 
-		UPDATE #tworking
-		SET    #tworking.state_allowance = (CASE
-											  WHEN w4_state.internal_param_name = 'Exempt'
-												   AND value = 'true' THEN
-												'Exempt'
-											  WHEN w4_state.eor_employee_w4_state_id IS NULL
-												   AND fed.is_fwt_exempt = 1 THEN
-												'Exempt'
-											  WHEN w4_state.eor_employee_w4_state_id IS NULL
-												   AND fed.is_fwt_exempt != 1 THEN
-												CONVERT(VARCHAR(20),fed.num_allowances)
-											END)
+		UPDATE T1
+		SET    t1.state_allowance = (CASE
+									   WHEN w4_state.internal_param_name = 'Exempt'
+											AND w4_state.value = 'true' THEN
+										 'Exempt'
+									   WHEN w4_state.eor_employee_w4_state_id IS NULL
+											AND fed.is_fwt_exempt = 1 THEN
+										 'Exempt'
+									   WHEN w4_state.eor_employee_w4_state_id IS NULL
+											AND fed.is_fwt_exempt != 1 THEN
+										 CONVERT(VARCHAR(20), fed.num_allowances)
+									   ELSE
+										 CONVERT(VARCHAR(20), fed.num_allowances)
+									 END)
 		FROM   #tworking t1
 			   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = t1.pay_sheet_id
 													 AND ps.is_deleted = 0
@@ -2215,7 +2217,10 @@ AS
 																				 AND w4_state.eor_employee_id = t1.eor_employee_id
 																				 AND w4_state.is_deleted = 0
 			   INNER JOIN CapsPay.Eo_Eor_Employee_W4_Fed fed ON fed.eor_employee_id = t1.eor_employee_id
-																AND fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id  AND fed.Is_Deleted=0
+																AND fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
+																AND fed.is_deleted = 0
+		WHERE  ((w4_state.internal_param_name = 'EXEMPT')
+				 OR w4_state.eor_employee_w4_state_id IS NULL) 
 
       --  BUILD CHECK STUB NOTES
       SELECT *
