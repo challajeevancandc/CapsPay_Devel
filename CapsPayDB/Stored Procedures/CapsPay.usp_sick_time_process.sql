@@ -1,6 +1,6 @@
-SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
-
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
@@ -734,6 +734,7 @@ END
                                                                          AND ce_rle.is_deleted = 0
                                                                          AND ce_rle.is_apply_sick_time = 1
 
+<<<<<<< HEAD
           SELECT    DISTINCT
                     srle.rule_id,
                     srle.rule_name,
@@ -863,6 +864,200 @@ END
           FROM      #tmp_main_sick_accrual_rule srle
           LEFT JOIN #tmp_client_sick_accrual_rule csrle ON srle.rule_id = csrle.client_sick_time_rule_id
           LEFT JOIN #tmp_client_employee_sick_accrual_rule cerle ON srle.rule_id = cerle.client_employee_sick_time_rule_id
+||||||| parent of 8a282d614a... 3711 effective date scenario
+          SELECT *
+          INTO   #tmp_sick_accrual_rule
+          FROM   (SELECT rule_id,
+                         state,
+                         city,
+                         effective_date,
+                         employee_min_work_hours,
+                         employee_min_work_days,
+                         employee_min_weekly_work_hours,
+                         min_employees_count,
+                         max_employee_count,
+                         accrual_min_hours,
+                         accrual_rate,
+                         max_accrual_per_year,
+                         is_balance_carry_over,
+                         is_payout,
+                         is_carry_on_rehire,
+                         rehired_days,
+                         wait_period_days,
+                         is_show_on_check_stub,
+                         balance_carry_over_cap,
+                         available_balance_cap,
+                         0 AS front_load_hours,
+                         is_active,
+                         is_deleted,
+                         NULL AS clientid,
+                         NULL AS eoremployeeid,
+                         0 AS isforceeligibility,
+                         NULL AS client_sick_time_rule_id,
+                         NULL AS Client_Employee_Sick_Time_Accrual_Id
+                  FROM   #tmp_main_sick_accrual_rule
+                  UNION ALL
+                  SELECT sick_time_rule_id AS Rule_Id,
+                         NULL AS state,
+                         NULL AS city,
+                         effective_date,
+                         employee_min_work_hours,
+                         employee_min_work_days,
+                         employee_min_weekly_work_hours,
+                         min_employees_count,
+                         max_employee_count,
+                         accrual_min_hours,
+                         accrual_rate,
+                         max_accrual_per_year,
+                         is_balance_carry_over,
+                         is_payout,
+                         is_carry_on_rehire,
+                         rehired_days,
+                         wait_period_days,
+                         is_show_on_check_stub,
+                         balance_carry_over_cap,
+                         available_balance_cap,
+                         0 AS front_load_hours,
+                         1 AS is_active,
+                         0 AS is_deleted,
+                         client_id AS clientid,
+                         NULL AS eoremployeeid,
+                         0 AS isforceeligibility,
+                         client_sick_time_accrual_rule_id AS client_sick_time_rule_id,
+                         NULL AS Client_Employee_Sick_Time_Accrual_Id
+                  FROM   #tmp_client_sick_accrual_rule
+                  UNION ALL
+                  SELECT    rule_id,
+                            state,
+                            city,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.effective_date, srle.effective_date) AS Effective_Date,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.employee_min_work_hours, srle.employee_min_work_hours) AS employee_min_work_hours,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.employee_min_work_days, srle.employee_min_work_days) AS employee_min_work_days,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.employee_min_weekly_work_hours, srle.employee_min_weekly_work_hours) AS employee_min_weekly_work_hours,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.min_employees_count, srle.min_employees_count) AS min_employees_count,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.max_employee_count, srle.max_employee_count) AS max_employee_count,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.accrual_min_hours, srle.accrual_min_hours) AS accrual_min_hours,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.accrual_rate, srle.accrual_rate) AS accrual_rate,
+                            cerle.max_accrual_per_year,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_balance_carry_over, srle.is_balance_carry_over) AS is_balance_carry_over,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_payout, srle.is_payout) AS is_payout,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_carry_on_rehire, srle.is_carry_on_rehire) AS is_carry_on_rehire,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.rehired_days, srle.rehired_days) AS rehired_days,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.wait_period_days, srle.wait_period_days) AS wait_period_days,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_show_on_check_stub, srle.is_show_on_check_stub) AS is_show_on_check_stub,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.balance_carry_over_cap, srle.balance_carry_over_cap) AS balance_carry_over_cap,
+                            cerle.available_balance_cap,
+                            cerle.front_load_hours,
+                            cerle.is_apply_sick_time AS Is_Active,
+                            srle.is_deleted,
+                            cerle.client_id,
+                            cerle.eor_employee_id,
+                            cerle.is_force_eligibility,
+                            NULL AS Client_Sick_Time_Accrual_Rule_Id,
+                            cerle.client_employee_sick_time_accrual_id
+                  FROM      #tmp_client_employee_sick_accrual_rule cerle
+                  JOIN      #tmp_main_sick_accrual_rule srle ON srle.rule_id = cerle.sick_time_rule_id
+                  LEFT JOIN #tmp_client_sick_accrual_rule csrle ON cerle.sick_time_rule_id = csrle.sick_time_rule_id) AS a
+=======
+          SELECT *
+          INTO   #tmp_sick_accrual_rule
+          FROM   (SELECT rule_id,
+                         state,
+                         city,
+                         effective_date,
+                         employee_min_work_hours,
+                         employee_min_work_days,
+                         employee_min_weekly_work_hours,
+                         min_employees_count,
+                         max_employee_count,
+                         accrual_min_hours,
+                         accrual_rate,
+                         max_accrual_per_year,
+                         is_balance_carry_over,
+                         is_payout,
+                         is_carry_on_rehire,
+                         rehired_days,
+                         wait_period_days,
+                         is_show_on_check_stub,
+                         balance_carry_over_cap,
+                         available_balance_cap,
+                         0 AS front_load_hours,
+                         is_active,
+                         is_deleted,
+                         NULL AS clientid,
+                         NULL AS eoremployeeid,
+                         0 AS isforceeligibility,
+                         NULL AS client_sick_time_rule_id,
+                         NULL AS Client_Employee_Sick_Time_Accrual_Id,
+						 'Standard' AS Record_type
+                  FROM   #tmp_main_sick_accrual_rule
+                  UNION ALL				  
+                  SELECT csr.sick_time_rule_id AS Rule_Id,
+                         sr.State AS state,
+                         sr.City AS city,
+                         csr.effective_date,
+                         csr.employee_min_work_hours,
+                         csr.employee_min_work_days,
+                         csr.employee_min_weekly_work_hours,
+                         csr.min_employees_count,
+                         csr.max_employee_count,
+                         csr.accrual_min_hours,
+                         csr.accrual_rate,
+                         csr.max_accrual_per_year,
+                         csr.is_balance_carry_over,
+                         csr.is_payout,
+                         csr.is_carry_on_rehire,
+                         csr.rehired_days,
+                         csr.wait_period_days,
+                         csr.is_show_on_check_stub,
+                         csr.balance_carry_over_cap,
+                         csr.available_balance_cap,
+                         csr.Front_Load_All_Employees AS front_load_hours,
+                         1 AS is_active,
+                         0 AS is_deleted,
+                         csr.client_id AS clientid,
+                         NULL AS eoremployeeid,
+                         csr.Is_Force_Eligibility AS isforceeligibility,
+                         csr.client_sick_time_accrual_rule_id AS client_sick_time_rule_id,
+                         NULL AS Client_Employee_Sick_Time_Accrual_Id,
+						 'Client' AS Record_type
+                  FROM   #tmp_client_sick_accrual_rule csr
+				  JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = csr.Sick_Time_Rule_Id AND sr.Is_Deleted=0 AND sr.Is_Active=1
+				  
+                  UNION ALL
+                  SELECT    rule_id,
+                            state,
+                            city,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.effective_date, srle.effective_date) AS Effective_Date,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.employee_min_work_hours, srle.employee_min_work_hours) AS employee_min_work_hours,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.employee_min_work_days, srle.employee_min_work_days) AS employee_min_work_days,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.employee_min_weekly_work_hours, srle.employee_min_weekly_work_hours) AS employee_min_weekly_work_hours,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.min_employees_count, srle.min_employees_count) AS min_employees_count,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.max_employee_count, srle.max_employee_count) AS max_employee_count,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.accrual_min_hours, srle.accrual_min_hours) AS accrual_min_hours,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.accrual_rate, srle.accrual_rate) AS accrual_rate,
+                            cerle.max_accrual_per_year,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_balance_carry_over, srle.is_balance_carry_over) AS is_balance_carry_over,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_payout, srle.is_payout) AS is_payout,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_carry_on_rehire, srle.is_carry_on_rehire) AS is_carry_on_rehire,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.rehired_days, srle.rehired_days) AS rehired_days,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.wait_period_days, srle.wait_period_days) AS wait_period_days,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.is_show_on_check_stub, srle.is_show_on_check_stub) AS is_show_on_check_stub,
+                            IIF(csrle.client_sick_time_accrual_rule_id IS NOT NULL, csrle.balance_carry_over_cap, srle.balance_carry_over_cap) AS balance_carry_over_cap,
+                            cerle.available_balance_cap,
+                            cerle.front_load_hours,
+                            cerle.is_apply_sick_time AS Is_Active,
+                            srle.is_deleted,
+                            cerle.client_id,
+                            cerle.eor_employee_id,
+                            cerle.is_force_eligibility,
+                            NULL AS Client_Sick_Time_Accrual_Rule_Id,
+                            cerle.client_employee_sick_time_accrual_id,
+							'Client_Employee' AS Record_type
+                  FROM      #tmp_client_employee_sick_accrual_rule cerle
+                  JOIN      #tmp_main_sick_accrual_rule srle ON srle.rule_id = cerle.sick_time_rule_id
+                  LEFT JOIN #tmp_client_sick_accrual_rule csrle ON cerle.sick_time_rule_id = csrle.sick_time_rule_id) AS a
+>>>>>>> 8a282d614a... 3711 effective date scenario
 
           IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
             DROP TABLE #tmp_client_cap
@@ -2435,5 +2630,10 @@ GO
 =======
   END;
 
+<<<<<<< HEAD
 GO 
 >>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
+||||||| parent of 8a282d614a... 3711 effective date scenario
+GO 
+=======
+>>>>>>> 8a282d614a... 3711 effective date scenario

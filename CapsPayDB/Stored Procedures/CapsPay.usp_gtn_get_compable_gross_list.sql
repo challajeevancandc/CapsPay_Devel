@@ -103,7 +103,7 @@ AS
                                  tcg.pay_type_code AS Pay_type_code,
                                  tcg.pay_type,
                                  ISNULL(tcga.Split_Units, tcg.g_mult) AS Multiplier,
-                                 ISNULL(tcga.split_hours, tcg.g_hours) AS Pay_units,
+                                 ISNULL(CONVERT(DECIMAL(20,6),tcga.split_hours), tcg.g_hours) AS Pay_units,
                                  ISNULL(tcga.split_gross, tcg.g_gross) AS Pay_amount,
                                  tcg.actual_work_hours,
                                  tcg.scale,
