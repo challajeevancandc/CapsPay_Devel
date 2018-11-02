@@ -44,7 +44,11 @@ CREATE TABLE [CapsPay].[Cf_Fee_Type]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Cf_Fee_Type_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Cf_Fee_Type_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Debit_Glacct_Id] [int] NULL,
+[Credit_Glacct_Id] [int] NULL,
+[Caps_sw_rate] [decimal] (16, 6) NULL,
+[Pai_sw_rate] [decimal] (16, 6) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cf_Fee_Type] ADD CONSTRAINT [PK_Cf_Fee_Type] PRIMARY KEY CLUSTERED  ([Fee_Type_Id]) ON [PRIMARY]
