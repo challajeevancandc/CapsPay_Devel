@@ -312,8 +312,7 @@ AS
 
 		  SELECT *
 		  FROM   #tmp_results1
-		  WHERE  deductioncode IS NULL
-		  		OR deductioncode != '36-000-0000-FLI-000' 
+		  WHERE  ISNULL(deductioncode, '') != '36-000-0000-FLI-000' 
 
       END TRY
 
