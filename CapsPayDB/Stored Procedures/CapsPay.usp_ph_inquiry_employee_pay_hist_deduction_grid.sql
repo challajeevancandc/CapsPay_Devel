@@ -310,9 +310,11 @@ AS
                                            WHERE  deductioncode = 'OSET'), 0.00)
           WHERE  #tmp_Results1.eoremployeeid IS NULL
 
-          SELECT *
-          FROM   #tmp_results1
-          WHERE  eoremployeeid IS NOT NULL
+		  SELECT *
+		  FROM   #tmp_results1
+		  WHERE  deductioncode IS NULL
+		  		OR deductioncode != '36-000-0000-FLI-000' 
+
       END TRY
 
       BEGIN CATCH
