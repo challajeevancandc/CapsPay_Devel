@@ -743,8 +743,6 @@ AS
                 intdata.city
       INTO      #tmp_no_prev_list
       FROM      #tmp_int_data intdata
-      --JOIN      CapsPay.Sick_Time_Accrual_Rule sickrule ON sickrule.city = intdata.city
-      --                                                     AND sickrule.state = intdata.workstate
       LEFT JOIN #tmp_prev_hours prev ON intdata.clientid = prev.client_id
                                         AND intdata.eoremployeeid = prev.eor_employee_id
                                         AND intdata.rule_id = prev.rule_id
@@ -1142,6 +1140,7 @@ AS
              eor_employee_id,
              SUM(worked_hours) AS Worked_Hours
       FROM   #tmp_new_employee_work_hours
+	  WHERE EXISTS(SELECT 1 FROM #tmpyear WHERE prev_data=1)
       GROUP  BY
         client_id,
         rule_id,

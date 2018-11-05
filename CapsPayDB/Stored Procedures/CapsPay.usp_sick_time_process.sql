@@ -1286,7 +1286,10 @@ END
             ON #tmp_hist(client_id, eor_employee_id, rule_id)
             INCLUDE(Last_Worked_Date)
 
-          SELECT *
+          SELECT client_id,
+                         rule_id,
+                         eor_employee_id,
+                         SUM(total_worked_hours) AS total_worked_hours
           INTO   #tmp_prev_hours
           FROM   (SELECT sp.client_id,
                          sp.rule_id,
@@ -1325,8 +1328,11 @@ END
                           GROUP  BY
                            spw.client_id,
                            spw.eor_employee_id,
-                           sr.rule_id) AS a ON a.accrual_data_id = sp.accrual_data_id) AS b;
-
+                           sr.rule_id) AS a ON a.accrual_data_id = sp.accrual_data_id) AS b
+						   GROUP BY client_id,
+                         rule_id,
+                         eor_employee_id
+						   
           SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,
                  ISNULL(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
                  ISNULL(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
