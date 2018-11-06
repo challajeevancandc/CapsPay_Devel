@@ -36,9 +36,9 @@ AS
         @P_Eor_Id = 1
 
       EXEC [CapsPay].[rp_cost_code_export_psl3_xl]
-        @P_Invoice_Number_From = '1000773330',
-        @P_Invoice_Number_To = '1000773330',
-        @P_Rpt_Format = 'CSV',
+        @P_Invoice_Number_From = '1000687897',
+        @P_Invoice_Number_To = '1000687897',
+        @P_Rpt_Format = 'TXT',
         @P_User_Id = 707,
         @P_Eor_Id = 1
 		
@@ -306,6 +306,7 @@ AS
 
 	  UPDATE #tworking SET overhead_type = LEFT(ISNULL(overhead_type_description, SPACE(10)), 10) WHERE LEN(RTRIM(ISNULL(overhead_type, ''))) = 0
 	  UPDATE #tworking SET overhead_type = 'EARNINGS' WHERE record_type = 'Earnings' AND  LEN(RTRIM(ISNULL(overhead_type, ''))) = 0
+	  UPDATE #tworking SET overhead_type = LEFT(ISNULL(fringe_code, SPACE(10)), 10) WHERE record_type = 'Fringe' AND LEN(RTRIM(ISNULL(overhead_type, ''))) = 0;
 
       INSERT INTO #tresult
                   (record_type,
