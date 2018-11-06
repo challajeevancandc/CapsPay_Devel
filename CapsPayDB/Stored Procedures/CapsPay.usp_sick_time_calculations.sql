@@ -79,7 +79,6 @@ SET ANSI_NULLS ON
 
 >>>>>>> effb16187e... re #3711 changes For Client Sick time Rule to CapspayDb Folder
 GO
-
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                         @P_Rerun_Start_Date  VARCHAR(100),
                                                         @P_Rerun_End_Date    VARCHAR(100)
@@ -767,7 +766,7 @@ AS
              JOIN #tmp_emp_min_prev_date AS a ON a.rule_id = rg.rule_id
                                                  AND a.client_id = rg.client_id
                                                  AND a.eor_employee_id = rg.eor_employee_id
-                                                 /*AND rg.is_new = 1*/
+                                                 AND rg.is_new = 1
                                                  AND (rg.first_start_date != a.minworkstartdate
                                                        OR rg.last_worked_date != a.prev_work_end_date);
 >>>>>>> f751487e55... 3714 updated changes
@@ -2507,7 +2506,15 @@ AS
         aggr.available_balance_cap IS NULL
 		)
         
+<<<<<<< HEAD
 
+||||||| parent of 3b454a1009... 3714 rehire fix
+
+		
+=======
+		SELECT * FROM #tmp_for_rehiregapcheck
+		SELECT * FROM #tmp_aagrt
+>>>>>>> 3b454a1009... 3714 rehire fix
       SELECT    DISTINCT
                 aggr.employeeaccrualid,
                 aggr.eoremployeeid,
@@ -12243,6 +12250,7 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
 <<<<<<< HEAD
 <<<<<<< HEAD
                 CASE
+<<<<<<< HEAD
                   WHEN (rle.is_carry_on_rehire = 1
                         AND rgp.dg > rle.rehired_days) THEN
                     1
@@ -12269,6 +12277,13 @@ ISNULL(clsick.is_carry_on_rehire, sick.is_carry_on_rehire) AS is_carry_on_rehire
                 CASE
                   WHEN (rle.is_carry_on_rehire = 1
                         AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, lastworkeddate)) > rle.rehired_days) THEN
+||||||| parent of 3b454a1009... 3714 rehire fix
+                  WHEN (aggr.is_carry_on_rehire = 1
+                        AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > aggr.rehired_days) THEN
+=======
+                  WHEN (aggr.is_carry_on_rehire = 1
+                        AND DATEDIFF(DAY, rgp.last_worked_date, rgp.first_start_date) > aggr.rehired_days) THEN
+>>>>>>> 3b454a1009... 3714 rehire fix
                     1
                   ELSE
                     0
