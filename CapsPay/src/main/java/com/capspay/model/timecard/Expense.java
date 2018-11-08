@@ -100,6 +100,9 @@ public class Expense implements Serializable {
 	
 	@Column(name = "Pay_Type_Id")
 	private Integer payTypeId;
+	
+	@Column(name = "Project_Employee_Expense_Id")
+	private Integer projectEmployeeExpenseId;
 
 	public Long getTimecardExpenseId() {
 		return timecardExpenseId;
@@ -315,6 +318,14 @@ public class Expense implements Serializable {
 
 	public void setPayTypeId(Integer payTypeId) {
 		this.payTypeId = payTypeId;
+	}
+
+	public Integer getProjectEmployeeExpenseId() {
+		return projectEmployeeExpenseId;
+	}
+
+	public void setProjectEmployeeExpenseId(Integer projectEmployeeExpenseId) {
+		this.projectEmployeeExpenseId = projectEmployeeExpenseId;
 	}
 	
 }

@@ -227,6 +227,9 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			}, {
 				xtype : 'hiddenfield',
 				name : 'updateCount'
+			}, {
+				xtype : 'hiddenfield',
+				name : 'projectEmployeeExpenseId'
 			},
 			// end
 			{

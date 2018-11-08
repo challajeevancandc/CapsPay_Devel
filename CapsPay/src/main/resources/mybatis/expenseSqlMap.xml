@@ -30,7 +30,8 @@
 	        t1.updated_On AS updateDatetime,
 	        t1.Updated_By AS updateUser ,
 	        t1.Expense_Location AS expenseLocation ,
-	        t1.Project_Location_Id AS projectLocationId
+	        t1.Project_Location_Id AS projectLocationId,
+		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId
 	FROM    CapsPay.Tc_Expense t1 WITH (NOLOCK) 
 	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
@@ -67,7 +68,8 @@
 	        t1.Updated_By AS updateUser ,
 	        t1.updated_On AS updateDatetime,
 	        t1.Expense_Location AS expenseLocation ,
-	        t1.Project_Location_Id AS projectLocationId
+	        t1.Project_Location_Id AS projectLocationId,
+		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId
 	FROM    CapsPay.Tc_Expense t1 WITH (NOLOCK) 
 	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
@@ -296,4 +298,30 @@
 		EXEC CapsPay.usp_htg_update_expense_line_pay_type_flags  #{timecardHeaderId}
     </select>
 	
+	<select id="getExpenseListByProjEmp" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">
+		SELECT expns.project_employee_expense_id AS projectEmployeeExpenseId,
+		       expns.expense_definition_id AS expenseDefinitionId,
+		       expns.project_employee_id AS projectEmployeeId,
+		       expns.tk1_val AS tk1Value,
+		       expns.tk2_val AS tk2Value,
+		       expns.tk3_val AS tk3Value,
+		       expns.tk4_val AS tk4Value,
+		       expns.tk5_val AS tk5Value,
+		       expns.tk6_val AS tk6Value,
+		       expns.tk7_val AS tk7Value,
+		       expns.tk8_val AS tk8Value,
+		       expns.tk9_val AS tk9Value,
+		       expns.tk10_val AS tk10Value,
+		       expns.expense_rate AS expenseRate,
+		       expns.expense_quantity AS expenseQuantity,
+		       expns.expense_taxable AS expenseTaxable,
+		       expns.Occupation_Id AS expenseOccupationId
+		FROM   CapsPay.Em_Project_Employee_Expense expns
+		LEFT JOIN CapsPay.Tc_Expense tce ON expns.Project_Employee_Expense_Id = tce.Project_Employee_Expense_Id AND tce.Is_Deleted = 0
+		WHERE  expns.project_employee_id = #{projectEmployeeId}
+		       AND expns.occupation_id = #{occupationId}
+		       AND expns.is_deleted = 0 
+			   AND tce.project_employee_expense_id IS NULL	
+	</select>
+		
 </mapper>

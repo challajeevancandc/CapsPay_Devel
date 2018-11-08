@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.timecard.ExpenseAsignmentDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.timecard.Expense;
@@ -159,6 +160,15 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		
 		sessionTemplate.update("expenseSqlMap.deleteAllExpenseForTimecard", params);
 		
+	}
+
+	@Override
+	public List<ProjectEmployeeExpenseDto> getExpenseListByProjEmp( Integer projectEmployeeId, Integer occupationId) {
+		logger.info("ExpenseDaoImpl -> getExpenseListByProjEmp");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("occupationId", occupationId);
+		return sessionTemplate.selectList("expenseSqlMap.getExpenseListByProjEmp", params);
 	}	
 
 }
