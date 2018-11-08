@@ -3832,7 +3832,7 @@ GO
                                    WHERE  cl.is_active = 1
                                           AND cl.is_deleted = 0);
 
-	  SELECT tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.city,MAX(sickrule.effective_date) AS effective_date
+	  SELECT tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.Work_Start_Date,tcg.Work_End_Date,tcg.city,MAX(sickrule.effective_date) AS effective_date
 	  INTO #tmp_sick_rule_effective_date
 	  FROM #zz_hourly_cards_list tcg
 	  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.Work_State
@@ -3847,8 +3847,8 @@ GO
                                                           OR (sickRule.eoremployeeid IS NULL
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  WHERE tcg.Work_Start_Date>=sickrule.effective_date
-	  GROUP BY tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.city
-
+	  GROUP BY tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.city,tcg.Work_Start_Date,tcg.Work_End_Date
+	  
 	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id
 	  FROM #zz_hourly_cards_list tcg
 	  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.Work_State
@@ -3863,7 +3863,7 @@ GO
                                                           OR (sickRule.eoremployeeid IS NULL
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
-	  AND sreff.effective_date=sickrule.effective_date
+	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
 
       -- Hard code for warner brothers
       UPDATE #zz_hourly_cards_list
