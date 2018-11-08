@@ -882,17 +882,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtNoteMessage').setText('');
 			}
 			
-			/*if (selectedRecord.get('isEtcBatch') == 1) {
-				me.lookupReference('txtSubmittedDate').disable();
-				me.lookupReference('txtArrivalDate').disable();
-			} else {
-				me.lookupReference('txtSubmittedDate').enable();
-				me.lookupReference('txtArrivalDate').enable();
-			}*/
-			
-			if (!Ext.isEmpty(me.lookupReference('txtArrivalDate').getValue())) {
-				me.lookupReference('txtArrivalDate').disable();
-			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
