@@ -800,7 +800,7 @@
                 $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Check = ")))]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="0c0ab19e-85f3-4c9b-8e93-3757639e33f6" x="323" y="13" width="28" height="12"/>
+				<reportElement uuid="0c0ab19e-85f3-4c9b-8e93-3757639e33f6" x="323" y="13" width="34" height="12"/>
 				<textElement textAlignment="Right" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
