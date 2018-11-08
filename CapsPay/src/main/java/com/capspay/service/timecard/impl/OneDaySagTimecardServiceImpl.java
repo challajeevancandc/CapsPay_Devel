@@ -1034,6 +1034,15 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				oneDaySagHeaderDto.setExpenseList(expenseList);
 			}
 			
+			crewTimecardDto.setOccupationId(oneDaySagHeaderDto.getOccupationId());
+			List<ExpenseDto> projEmpExpenseList = timecardIoService.checkExistingProjectEmployeeExpenses(crewTimecardDto);
+			
+			if (oneDaySagHeaderDto.getExpenseList() != null) {
+				oneDaySagHeaderDto.getExpenseList().addAll(projEmpExpenseList);
+			} else {
+				oneDaySagHeaderDto.setExpenseList(projEmpExpenseList);
+			}
+			
 			//save expense 
 			if (oneDaySagHeaderDto.getExpenseList() != null) {
 				Expense expense = new Expense();

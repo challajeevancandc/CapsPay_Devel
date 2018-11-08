@@ -1,7 +1,10 @@
 package com.capspay.service.timecard;
 
+import java.util.List;
+
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.ExpenseDto;
 
 public interface TimecardIoService {
 
@@ -18,4 +21,7 @@ public interface TimecardIoService {
 	void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception;
 	
 	void updateSickTimeHours(Long timecardHeaderId) throws Exception;
+	
+	List<ExpenseDto> checkExistingProjectEmployeeExpenses(CrewTimecardHeaderDto crewTimecardDto)  throws Exception;
+	
 }
