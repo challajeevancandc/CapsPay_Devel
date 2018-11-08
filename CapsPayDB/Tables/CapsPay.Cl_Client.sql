@@ -62,7 +62,8 @@ CREATE TABLE [CapsPay].[Cl_Client]
 [ACH_Debit_Consolidate_To_One_Transaction] [bit] NOT NULL CONSTRAINT [cl_client_ACH_Debit_Consolidate_To_One_Transaction] DEFAULT ((0)),
 [ACH_Debit_Special_Requirements] [bit] NOT NULL CONSTRAINT [cl_client_ACH_Debit_Special_Requirements] DEFAULT ((0)),
 [ACH_Debit_Notes] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Cl_Client_ACH_Debit_Notes] DEFAULT (''),
-[is_Negative_Sick_Time_Warning] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Negative_Sick_Time_Warning] DEFAULT ((1))
+[is_Negative_Sick_Time_Warning] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Negative_Sick_Time_Warning] DEFAULT ((1)),
+[Client_Sick_Time_Pool_Id] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
@@ -104,6 +105,8 @@ GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Billing_Pool_Id_Cl_Client_Billing_Pool] FOREIGN KEY ([Client_Billing_Pool_Id]) REFERENCES [CapsPay].[Cl_Client_Billing_Pool] ([Client_Billing_Pool_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Parent_Id_Cl_Client] FOREIGN KEY ([Client_Parent_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Sick_Time_Pool_Id_Cl_Client_Sick_Time_Pool] FOREIGN KEY ([Client_Sick_Time_Pool_Id]) REFERENCES [CapsPay].[Cl_Client_Sick_Time_Pool] ([Client_Sick_Time_Pool_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Type_Id_Cl_Client_Type] FOREIGN KEY ([Client_Type_Id]) REFERENCES [CapsPay].[Cl_Client_Type] ([Client_Type_Id])
 GO

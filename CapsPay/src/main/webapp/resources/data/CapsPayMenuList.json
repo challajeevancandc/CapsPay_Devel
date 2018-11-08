@@ -102,7 +102,8 @@
 	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofday",securableName : "HgChangeOfDay", categoryName : 'rules-category', isHelpFile : true},
 	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment",securableName : "HgChangeOfDayAssignment", categoryName : 'rules-category', isHelpFile : true},
 	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment",securableName : "HgProdFeeAssignment", categoryName : 'rules-category', isHelpFile : true},
-	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category', isHelpFile : false}
+	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category', isHelpFile : false},
+	{'text':"Client Sick Time Pool",'leaf':true,'iconCls':"table-icon","xtype":"rules-clientsicktimepool",securableName : "ClClientSickTimePool", categoryName : 'rules-category', isHelpFile : false}
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'setup-category',
