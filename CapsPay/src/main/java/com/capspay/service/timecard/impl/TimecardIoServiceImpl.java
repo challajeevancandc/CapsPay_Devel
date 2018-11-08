@@ -750,40 +750,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		crewTimecardDto.setTotalEmployeeGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 	}
 
-	/*private List<ExpenseDto> checkExistingProjectEmployeeExpenses(CrewTimecardHeaderDto crewTimecardDto) {
-		logger.info("CrewTimecardServiceImpl -> checkExistingProjectEmployeeExpenses");
-		List<ProjectEmployeeExpenseDto> projEmpExpenseList = expenseDao.getExpenseListByProjEmp(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getOccupationId());
-		List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
-		
-		if (!projEmpExpenseList.isEmpty() && projEmpExpenseList != null) {
-			for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projEmpExpenseList) {
-				ExpenseDto expenseDto = new ExpenseDto();
-				expenseDto.setExpenseDefinitionId(projectEmployeeExpenseDto.getExpenseDefinitionId());
-				expenseDto.setTk1Value(projectEmployeeExpenseDto.getTk1Value());
-				expenseDto.setTk2Value(projectEmployeeExpenseDto.getTk2Value());
-				expenseDto.setTk3Value(projectEmployeeExpenseDto.getTk3Value());
-				expenseDto.setTk4Value(projectEmployeeExpenseDto.getTk4Value());
-				expenseDto.setTk5Value(projectEmployeeExpenseDto.getTk5Value());
-				expenseDto.setTk6Value(projectEmployeeExpenseDto.getTk6Value());
-				expenseDto.setTk7Value(projectEmployeeExpenseDto.getTk7Value());
-				expenseDto.setTk8Value(projectEmployeeExpenseDto.getTk8Value());
-				expenseDto.setTk9Value(projectEmployeeExpenseDto.getTk9Value());
-				expenseDto.setTk10Value(projectEmployeeExpenseDto.getTk10Value());
-				expenseDto.setExpenseRate(projectEmployeeExpenseDto.getExpenseRate());
-				expenseDto.setExpenseQuantity(projectEmployeeExpenseDto.getExpenseQuantity());
-				expenseDto.setExpenseTaxable(projectEmployeeExpenseDto.getExpenseTaxable());	
-				expenseDto.setExpenseDate(crewTimecardDto.getStartOfWeek());
-				expenseDto.setLocationId(crewTimecardDto.getLocationId());
-				expenseDto.setProjectLocationId(crewTimecardDto.getProjectLocationId());
-				expenseDto.setExpenseCode(projectEmployeeExpenseDto.getExpenseCode());
-				expenseDto.setExpenseName(projectEmployeeExpenseDto.getExpenseName());
-				expenseDto.setProjectEmployeeExpenseId(projectEmployeeExpenseDto.getProjectEmployeeExpenseId());
-				expenseList.add(expenseDto);
-			}
-		}
-		return expenseList;
-	}*/
-
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void deleteTimecardGross(final Long timecardHeaderId, final Integer updateUser) throws Exception {
