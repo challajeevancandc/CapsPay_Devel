@@ -26,8 +26,6 @@ AS
                            WHERE  batch_id = @P_Batch_Id)
 
       BEGIN TRY
-<<<<<<< HEAD
-<<<<<<< HEAD
           UPDATE tch
           SET    tch.Is_Sick_Time_Accrual = 1
           FROM   CapsPay.Tc_Timecard_Header tch
@@ -62,44 +60,6 @@ AS
                        AND tch.timecard_type_id IN (1, 5)
             END
 
-||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
-=======
-          -- Update sick_time flag in TCH
-          UPDATE tch
-          SET    tch.Is_Sick_Time_Accrual = 1
-          FROM   CapsPay.Tc_Timecard_Header tch
-                 JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                             AND pb.is_deleted = 0
-                 JOIN CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
-                                               AND cp.is_deleted = 0
-                 JOIN CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
-                                              AND cc.is_deleted = 0
-          WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
-                 AND pb.batch_id = @P_Batch_Id
-                 AND tch.is_sick_time_accrual = 0
-                 AND cp.is_sick_time_accrual = 1
-                 AND cc.is_sick_time_accrual = 1
-
->>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
-||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
-=======
-          -- Update sick_time flag in TCH
-          UPDATE tch
-          SET    tch.Is_Sick_Time_Accrual = 1
-          FROM   CapsPay.Tc_Timecard_Header tch
-                 JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                             AND pb.is_deleted = 0
-                 JOIN CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
-                                               AND cp.is_deleted = 0
-                 JOIN CapsPay.Cl_Client cc ON cc.client_id = cp.client_id
-                                              AND cc.is_deleted = 0
-          WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
-                 AND pb.batch_id = @P_Batch_Id
-                 AND tch.is_sick_time_accrual = 0
-                 AND cp.is_sick_time_accrual = 1
-                 AND cc.is_sick_time_accrual = 1
-
->>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
           --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross
           SET    Tc_timecard_gross.pay_type = pay.sugm_pay_type
@@ -166,19 +126,7 @@ AS
                                                                                                    not_null_count
                                                                                                END DESC,
                                                                                                sort_order DESC
-<<<<<<< HEAD
-<<<<<<< HEAD
                                                                                              OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
-																			OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-=======
-                                                                                               OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
->>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
-||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
-																			OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-=======
-                                                                                               OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
->>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                                                                                              )
                   WHERE           tch.batch_id = @P_Batch_Id
                                   AND tch.timecard_header_id = @P_Timecard_Header_Id
@@ -192,8 +140,6 @@ AS
 
           --Update tc_gross pay_type flags;
           UPDATE Capspay.Tc_Timecard_Gross
-<<<<<<< HEAD
-<<<<<<< HEAD
           SET    is_other_pay = ISNULL(pt.is_other_pay, 0),
                  is_vacationable = ISNULL(pt.is_vacation, 0),
                  is_taxable = ISNULL(pt.is_taxable, 0),
@@ -213,84 +159,6 @@ AS
                  rev_mask_corp = ISNULL(pt.rev_mask_corp, 0),
                  pay_type_id = ISNULL(pt.pay_type_id, 2336),
                  is_worked_hours = pt.is_worked_hours,
-||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
-          SET    is_other_pay = ISNULL(Pt.is_other_pay, 0),
-                 is_vacationable = ISNULL(Pt.is_vacation, 0),
-                 is_taxable = ISNULL(Pt.is_taxable, 0),
-                 is_expense = ISNULL(Pt.is_expense, 0),
-                 is_multiple = ISNULL(Pt.is_multiple, 0),
-                 is_holidayable = ISNULL(Pt.is_holiday, 0),
-                 is_pensionable = ISNULL(Pt.is_fringeable, 0),
-                 is_compable = ISNULL(Pt.is_compable, 0),
-                 is_usage = ISNULL(Pt.is_usage, 0),
-                 is_misc = ISNULL(Pt.is_misc, 0),
-                 is_feesable = ISNULL(Pt.is_feesable, 0),
-                 is_commissionable = ISNULL(Pt.is_commissionable, 0),
-                 is_supplemental_pay = ISNULL(Pt.is_supplemental_pay, 0),
-                 exp_mask = ISNULL(Pt.exp_mask, 0),
-                 exp_mask_corp = ISNULL(Pt.exp_mask_corp, 0),
-                 rev_mask = ISNULL(Pt.rev_mask, 0),
-                 rev_mask_corp = ISNULL(Pt.rev_mask_corp, 0),
-                 pay_type_id = ISNULL(Pt.pay_type_id, 2336),
-=======
-          SET    is_other_pay = ISNULL(pt.is_other_pay, 0),
-                 is_vacationable = ISNULL(pt.is_vacation, 0),
-                 is_taxable = ISNULL(pt.is_taxable, 0),
-                 is_expense = ISNULL(pt.is_expense, 0),
-                 is_multiple = ISNULL(pt.is_multiple, 0),
-                 is_holidayable = ISNULL(pt.is_holiday, 0),
-                 is_pensionable = ISNULL(pt.is_fringeable, 0),
-                 is_compable = ISNULL(pt.is_compable, 0),
-                 is_usage = ISNULL(pt.is_usage, 0),
-                 is_misc = ISNULL(pt.is_misc, 0),
-                 is_feesable = ISNULL(pt.is_feesable, 0),
-                 is_commissionable = ISNULL(pt.is_commissionable, 0),
-                 is_supplemental_pay = ISNULL(pt.is_supplemental_pay, 0),
-                 exp_mask = ISNULL(pt.exp_mask, 0),
-                 exp_mask_corp = ISNULL(pt.exp_mask_corp, 0),
-                 rev_mask = ISNULL(pt.rev_mask, 0),
-                 rev_mask_corp = ISNULL(pt.rev_mask_corp, 0),
-                 pay_type_id = ISNULL(pt.pay_type_id, 2336),
->>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
-||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
-          SET    is_other_pay = ISNULL(Pt.is_other_pay, 0),
-                 is_vacationable = ISNULL(Pt.is_vacation, 0),
-                 is_taxable = ISNULL(Pt.is_taxable, 0),
-                 is_expense = ISNULL(Pt.is_expense, 0),
-                 is_multiple = ISNULL(Pt.is_multiple, 0),
-                 is_holidayable = ISNULL(Pt.is_holiday, 0),
-                 is_pensionable = ISNULL(Pt.is_fringeable, 0),
-                 is_compable = ISNULL(Pt.is_compable, 0),
-                 is_usage = ISNULL(Pt.is_usage, 0),
-                 is_misc = ISNULL(Pt.is_misc, 0),
-                 is_feesable = ISNULL(Pt.is_feesable, 0),
-                 is_commissionable = ISNULL(Pt.is_commissionable, 0),
-                 is_supplemental_pay = ISNULL(Pt.is_supplemental_pay, 0),
-                 exp_mask = ISNULL(Pt.exp_mask, 0),
-                 exp_mask_corp = ISNULL(Pt.exp_mask_corp, 0),
-                 rev_mask = ISNULL(Pt.rev_mask, 0),
-                 rev_mask_corp = ISNULL(Pt.rev_mask_corp, 0),
-                 pay_type_id = ISNULL(Pt.pay_type_id, 2336),
-=======
-          SET    is_other_pay = ISNULL(pt.is_other_pay, 0),
-                 is_vacationable = ISNULL(pt.is_vacation, 0),
-                 is_taxable = ISNULL(pt.is_taxable, 0),
-                 is_expense = ISNULL(pt.is_expense, 0),
-                 is_multiple = ISNULL(pt.is_multiple, 0),
-                 is_holidayable = ISNULL(pt.is_holiday, 0),
-                 is_pensionable = ISNULL(pt.is_fringeable, 0),
-                 is_compable = ISNULL(pt.is_compable, 0),
-                 is_usage = ISNULL(pt.is_usage, 0),
-                 is_misc = ISNULL(pt.is_misc, 0),
-                 is_feesable = ISNULL(pt.is_feesable, 0),
-                 is_commissionable = ISNULL(pt.is_commissionable, 0),
-                 is_supplemental_pay = ISNULL(pt.is_supplemental_pay, 0),
-                 exp_mask = ISNULL(pt.exp_mask, 0),
-                 exp_mask_corp = ISNULL(pt.exp_mask_corp, 0),
-                 rev_mask = ISNULL(pt.rev_mask, 0),
-                 rev_mask_corp = ISNULL(pt.rev_mask_corp, 0),
-                 pay_type_id = ISNULL(pt.pay_type_id, 2336),
->>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                  g_pension_hours = CASE
                                      WHEN ISNULL(pt.is_fringeable, 0) = 0 THEN
                                        0
@@ -312,8 +180,6 @@ AS
                  AND Tcg.timecard_header_id = @P_Timecard_Header_Id
 
           UPDATE Capspay.Tc_Expense
-<<<<<<< HEAD
-<<<<<<< HEAD
           SET    is_vacation = pt.is_vacation,
                  is_taxable = pt.is_taxable,
                  is_expense = pt.is_expense,
@@ -335,92 +201,6 @@ AS
                  scale = pt.scale,
                  is_session = pt.is_other_pay,
                  is_worked_hours = pt.is_worked_hours,
-||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
-          SET    is_vacation = Pt.is_vacation,
-                 is_taxable = Pt.is_taxable,
-                 is_expense = Pt.is_expense,
-                 is_multiple = Pt.is_multiple,
-                 is_holiday = Pt.is_holiday,
-                 is_fringeable = Pt.is_fringeable,
-                 is_compable = Pt.is_compable,
-                 is_usage = Pt.is_usage,
-                 is_misc = Pt.is_misc,
-                 is_feesable = Pt.is_feesable,
-                 is_commissionable = Pt.is_commissionable,
-                 is_supplemental_pay = Pt.is_supplemental_pay,
-                 exp_mask = Pt.exp_mask,
-                 exp_mask_corp = Pt.exp_mask_corp,
-                 rev_mask = Pt.rev_mask,
-                 rev_mask_corp = Pt.rev_mask_corp,
-                 pay_type_id = Pt.pay_type_id,
-                 sort_order = Pt.sort_order,
-                 scale = Pt.scale,
-                 is_session = Pt.is_other_pay,
-=======
-          SET    is_vacation = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holiday = pt.is_holiday,
-                 is_fringeable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp,
-                 pay_type_id = pt.pay_type_id,
-                 sort_order = pt.sort_order,
-                 scale = pt.scale,
-                 is_session = pt.is_other_pay,
->>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
-||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
-          SET    is_vacation = Pt.is_vacation,
-                 is_taxable = Pt.is_taxable,
-                 is_expense = Pt.is_expense,
-                 is_multiple = Pt.is_multiple,
-                 is_holiday = Pt.is_holiday,
-                 is_fringeable = Pt.is_fringeable,
-                 is_compable = Pt.is_compable,
-                 is_usage = Pt.is_usage,
-                 is_misc = Pt.is_misc,
-                 is_feesable = Pt.is_feesable,
-                 is_commissionable = Pt.is_commissionable,
-                 is_supplemental_pay = Pt.is_supplemental_pay,
-                 exp_mask = Pt.exp_mask,
-                 exp_mask_corp = Pt.exp_mask_corp,
-                 rev_mask = Pt.rev_mask,
-                 rev_mask_corp = Pt.rev_mask_corp,
-                 pay_type_id = Pt.pay_type_id,
-                 sort_order = Pt.sort_order,
-                 scale = Pt.scale,
-                 is_session = Pt.is_other_pay,
-=======
-          SET    is_vacation = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holiday = pt.is_holiday,
-                 is_fringeable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp,
-                 pay_type_id = pt.pay_type_id,
-                 sort_order = pt.sort_order,
-                 scale = pt.scale,
-                 is_session = pt.is_other_pay,
->>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                  expense_rate = CASE
                                   WHEN tce.expense_quantity = 0
                                        AND timecard_type_id = 1 THEN
@@ -447,8 +227,6 @@ AS
                  AND tch.timecard_header_id = @P_Timecard_Header_Id;
 
           UPDATE Capspay.Tc_Other_Pay
-<<<<<<< HEAD
-<<<<<<< HEAD
           SET    is_vacation = pt.is_vacation,
                  is_taxable = pt.is_taxable,
                  is_expense = pt.is_expense,
@@ -470,92 +248,6 @@ AS
                  scale = pt.scale,
                  is_session = pt.is_other_pay,
                  is_worked_hours = pt.is_worked_hours,
-||||||| parent of 7bdd599a7c... re #3714 #3711 Reverted Changes
-          SET    is_vacation = Pt.is_vacation,
-                 is_taxable = Pt.is_taxable,
-                 is_expense = Pt.is_expense,
-                 is_multiple = Pt.is_multiple,
-                 is_holiday = Pt.is_holiday,
-                 is_fringeable = Pt.is_fringeable,
-                 is_compable = Pt.is_compable,
-                 is_usage = Pt.is_usage,
-                 is_misc = Pt.is_misc,
-                 is_feesable = Pt.is_feesable,
-                 is_commissionable = Pt.is_commissionable,
-                 is_supplemental_pay = Pt.is_supplemental_pay,
-                 exp_mask = Pt.exp_mask,
-                 exp_mask_corp = Pt.exp_mask_corp,
-                 rev_mask = Pt.rev_mask,
-                 rev_mask_corp = Pt.rev_mask_corp,
-                 pay_type_id = Pt.pay_type_id,
-                 sort_order = Pt.sort_order,
-                 scale = Pt.scale,
-                 is_session = Pt.is_other_pay,
-=======
-          SET    is_vacation = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holiday = pt.is_holiday,
-                 is_fringeable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp,
-                 pay_type_id = pt.pay_type_id,
-                 sort_order = pt.sort_order,
-                 scale = pt.scale,
-                 is_session = pt.is_other_pay,
->>>>>>> 7bdd599a7c... re #3714 #3711 Reverted Changes
-||||||| parent of 74fb353597... re #3714 #3711 Reverted Changes
-          SET    is_vacation = Pt.is_vacation,
-                 is_taxable = Pt.is_taxable,
-                 is_expense = Pt.is_expense,
-                 is_multiple = Pt.is_multiple,
-                 is_holiday = Pt.is_holiday,
-                 is_fringeable = Pt.is_fringeable,
-                 is_compable = Pt.is_compable,
-                 is_usage = Pt.is_usage,
-                 is_misc = Pt.is_misc,
-                 is_feesable = Pt.is_feesable,
-                 is_commissionable = Pt.is_commissionable,
-                 is_supplemental_pay = Pt.is_supplemental_pay,
-                 exp_mask = Pt.exp_mask,
-                 exp_mask_corp = Pt.exp_mask_corp,
-                 rev_mask = Pt.rev_mask,
-                 rev_mask_corp = Pt.rev_mask_corp,
-                 pay_type_id = Pt.pay_type_id,
-                 sort_order = Pt.sort_order,
-                 scale = Pt.scale,
-                 is_session = Pt.is_other_pay,
-=======
-          SET    is_vacation = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holiday = pt.is_holiday,
-                 is_fringeable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp,
-                 pay_type_id = pt.pay_type_id,
-                 sort_order = pt.sort_order,
-                 scale = pt.scale,
-                 is_session = pt.is_other_pay,
->>>>>>> 74fb353597... re #3714 #3711 Reverted Changes
                  other_pay_rate = CASE
                                     WHEN tco.other_pay_quantity = 0 THEN
                                       ISNULL(tco.other_pay_total_gross, 0.000000)
