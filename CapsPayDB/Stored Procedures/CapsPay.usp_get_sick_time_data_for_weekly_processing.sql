@@ -467,7 +467,7 @@ AS
              t.worked_hours,
              t.total_worked_hours,
              t.location_id,
-             t.city,
+             ISNULL(t.city,'') AS city,
              t.zip,
              t.work_state,
              t.pay_date,
@@ -614,7 +614,7 @@ AS
              SUM(worked_hours) AS worked_hours,
              SUM(sick_time_applied_hours) AS sick_time_applied_hours,
              t1.work_state,
-             t1.city,
+             ISNULL(t1.city,'') AS city,
              MAX(t1.pay_date) AS pay_date,
 			 t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
       INTO   #zz_hourly_cards_list_final
@@ -623,7 +623,7 @@ AS
         t1.client_id,
         t1.eor_employee_id,
         t1.work_state,
-        t1.city,t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
+        ISNULL(t1.city,''),t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
 		
       IF EXISTS (SELECT 1
                  FROM   #tmp_final_data tcf
@@ -671,7 +671,7 @@ AS
              wdata.eor_employee_id,
              wdata.client_id,
              wdata.work_state,
-             wdata.city
+             ISNULL(wdata.city,'') AS city
       INTO   #tmp_prev_work_start_date
       FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
       JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
@@ -698,7 +698,7 @@ AS
       SELECT client_id,
              eor_employee_id,
              work_state,
-             city,
+             ISNULL(city,'') AS city,
              SUM(a.numberofworkdays) AS numberOfWorkDays,
              SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
       INTO   #empdays
@@ -728,12 +728,12 @@ AS
         eor_employee_id,
         work_state,
         city;
-
+		
       SELECT     DISTINCT
                  t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
-                 t1.city,
+                 ISNULL(t1.city,'') AS city,
                  t1.worked_hours,
                  t1.sick_time_applied_hours,
                  t1.work_end_date,
@@ -857,7 +857,7 @@ AS
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
-                 NULL as city,
+                 '' as city,
                  t1.worked_hours,
                  t1.sick_time_applied_hours,
                  t1.work_end_date,
@@ -874,12 +874,12 @@ AS
                  t1.total_worked_hours,
                  t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id      
       FROM       #tmp_weekly_final_data t1
-	  WHERE t1.Work_State='CA' AND t1.city!=''
+	  WHERE t1.Work_State='CA' AND ISNULL(t1.city,'')!=''
 	  UNION ALL
 	        SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
-                 t1.city,
+                 ISNULL(t1.city,''),
                  t1.worked_hours,
                  t1.sick_time_applied_hours,
                  t1.work_end_date,
@@ -918,8 +918,7 @@ AS
              rule_id,client_sick_time_rule_id,client_employee_sick_time_accrual_id
       INTO   #tmp_ca_without_city
       FROM   #tmp_sick_time_weekly_data
-      WHERE  city IS NULL
-              OR city = ''
+      WHERE  ISNULL(city,'')=''
 
       SELECT DISTINCT
              client_id,
@@ -943,8 +942,7 @@ AS
              rule_id,client_sick_time_rule_id,client_employee_sick_time_accrual_id
       INTO   #tmp_ca_with_city
       FROM   #tmp_sick_time_weekly_data
-      WHERE  city IS NOT NULL
-             AND city != ''
+      WHERE  ISNULL(city,'')!= ''
 			 
       SELECT *
       INTO   #tmp_sick_time_accrual_caps_weekly_data
@@ -989,7 +987,7 @@ AS
                      total_worked_hours,
                      rule_id,client_sick_time_rule_id,client_employee_sick_time_accrual_id
               FROM   #tmp_ca_with_city) AS a
-
+			  
       UPDATE Sw
       SET    sw.totalnumberofworkdays = empd.totalnumberofworkdays
       FROM   #tmp_sick_time_accrual_caps_weekly_data sw
@@ -1000,7 +998,7 @@ AS
       WHERE  empd.city = ''
              AND Sw.work_state = 'CA'
              AND Sw.totalnumberofworkdays != empd.totalnumberofworkdays
-			 
+
 			 UPDATE sw SET sw.Rule_Id=sr.rule_id
 			 FROM #tmp_sick_time_accrual_caps_weekly_data sw
 			 JOIN #tmp_sick_accrual_rule sr ON sw.Work_State=sr.state

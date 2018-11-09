@@ -756,7 +756,7 @@ AS
                      AND ig.is_sent_to_accounting = 1
                      AND sheet.pay_date >= '2014-01-01'
                      AND tcg.work_start_date >= '2014-01-01'
-
+					 
           IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
             DROP TABLE #employee_work_days;
 
@@ -989,7 +989,7 @@ AS
             oewd.eor_employee_id,
             oewd.work_state,
             oewd.city
-
+			
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 
