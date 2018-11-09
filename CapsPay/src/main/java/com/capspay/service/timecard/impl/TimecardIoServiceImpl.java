@@ -1075,7 +1075,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				expenseDto.setExpenseRate(projectEmployeeExpenseDto.getExpenseRate());
 				expenseDto.setExpenseQuantity(projectEmployeeExpenseDto.getExpenseQuantity());
 				expenseDto.setExpenseTaxable(projectEmployeeExpenseDto.getExpenseTaxable());	
-				expenseDto.setExpenseDate(crewTimecardDto.getStartOfWeek());
+				expenseDto.setExpenseDate(crewTimecardDto.getTimecardDayList().get(0).getGridDate());
 				expenseDto.setLocationId(crewTimecardDto.getLocationId());
 				expenseDto.setProjectLocationId(crewTimecardDto.getProjectLocationId());
 				expenseDto.setExpenseCode(projectEmployeeExpenseDto.getExpenseCode());
