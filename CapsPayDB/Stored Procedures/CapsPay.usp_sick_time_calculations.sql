@@ -324,7 +324,7 @@ AS
       ORDER     BY
         t1.eor_employee_id;
 		
-      SELECT    intdata.clientid,
+/*      SELECT    intdata.clientid,
                 intdata.eoremployeeid,
                 intdata.rule_id,
                 intdata.workstate,
@@ -369,19 +369,40 @@ AS
                      FROM   #tmp_new_employee_work_hours new
                      WHERE  new.eor_employee_id = #tmp_Prev_Hours.eor_employee_id
                             AND new.client_id = #tmp_Prev_Hours.client_id
-                            AND new.rule_id = #tmp_Prev_Hours.rule_id);
+                            AND new.rule_id = #tmp_Prev_Hours.rule_id);*/
 
-      INSERT INTO #tmp_prev_hours
       SELECT client_id,
-             rule_id,
              eor_employee_id,
-             SUM(worked_hours) AS Worked_Hours
-      FROM   #tmp_new_employee_work_hours
-	  WHERE EXISTS(SELECT 1 FROM #tmpyear WHERE prev_data=1)
+             work_state,
+             ISNULL(city,'') AS city,
+             SUM(total_worked_hours) AS total_worked_hours
+      INTO   #emphours
+      FROM   (SELECT client_id,
+                     eor_employee_id,
+                     Sick_Time_Hours AS total_worked_hours,
+                     work_state,
+                     city
+              FROM   #employee_work_days_final
+              WHERE  is_deleted = 0) AS a
       GROUP  BY
         client_id,
-        rule_id,
-        eor_employee_id;
+        eor_employee_id,
+        work_state,
+        city;
+
+      
+      SELECT emph.client_id,
+             sr.rule_id,
+             emph.eor_employee_id,
+             SUM(emph.total_worked_hours) AS Worked_Hours
+			 INTO #tmp_prev_hours
+      FROM   #emphours emph
+	  JOIN #tmp_sick_accrual_rule sr ON emph.work_state=sr.state AND emph.city=sr.city
+	  WHERE sr.record_type='Standard'
+      GROUP  BY
+        emph.client_id,
+             sr.rule_id,
+             emph.eor_employee_id;
 
       SET @V_Week_number = (SELECT MIN(processed_week_number)
                             FROM   #tmp_int_data);
@@ -601,7 +622,7 @@ AS
                 empDetail.clientid,
                 empDetail.firstworkeddate AS firstWorkedDate,
                 CONVERT(DECIMAL(18, 6), empDetail.emptotalworkedhrs) AS empTotalWorkedHrs,
-                CONVERT(DECIMAL(18, 6), prev.total_worked_hours) AS prevHours,
+                CONVERT(DECIMAL(18, 6), prev.Worked_Hours) AS prevHours,
                 CONVERT(DECIMAL(18, 6), empDetail.sicktimeappliedhours) AS currentSickTimeTaken,
                 empDetail.rehiredate
       INTO      #tmp_sick_details

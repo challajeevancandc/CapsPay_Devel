@@ -608,7 +608,7 @@ AS
             ON #tmp_hist(client_id, eor_employee_id, rule_id)
             INCLUDE(Last_Worked_Date)
 
-          SELECT client_id,
+          /*SELECT client_id,
                          rule_id,
                          eor_employee_id,
                          SUM(total_worked_hours) AS total_worked_hours
@@ -656,7 +656,7 @@ AS
                            sr.rule_id) AS a ON a.accrual_data_id = sp.accrual_data_id) AS b
 						   GROUP BY client_id,
                          rule_id,
-                         eor_employee_id
+                         eor_employee_id*/
 						   
           SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,
                  ISNULL(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,

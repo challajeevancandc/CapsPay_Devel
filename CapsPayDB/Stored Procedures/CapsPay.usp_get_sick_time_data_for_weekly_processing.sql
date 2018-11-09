@@ -700,7 +700,7 @@ AS
              work_state,
              ISNULL(city,'') AS city,
              SUM(a.numberofworkdays) AS numberOfWorkDays,
-             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,SUM(Sick_Time_Hours) AS total_worked_hours
+             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
       INTO   #empdays
       FROM   (SELECT client_id,
                      eor_employee_id,
@@ -718,7 +718,7 @@ AS
                        ELSE
                          0
                      END AS numberOfWorkDays,
-                     totalnumberofworkdays AS totalNumberOfWorkDays,Sick_Time_Hours,
+                     totalnumberofworkdays AS totalNumberOfWorkDays,
                      work_state,
                      city
               FROM   #employee_work_days_final
@@ -744,7 +744,7 @@ AS
                  COALESCE(t3.totalnumberofworkdays, 0) AS totalNumberOfWorkDays,
                  ISNULL(IIF(t1.work_start_date < prev.work_start_date, t1.work_start_date, prev.work_start_date), t1.work_start_date) AS first_worked_date,
                  @V_Week_number AS Processed_Week_Number,
-                 COALESCE(t3.total_worked_hours,0) AS total_worked_hours,
+                 t1.total_worked_hours,
                  CONVERT(DATE, NULL) AS Rehired_Date,
 				 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
       INTO       #tmp_weekly_final_data
