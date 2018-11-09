@@ -163,11 +163,13 @@ public class ExpenseDaoImpl implements ExpenseDao {
 	}
 
 	@Override
-	public List<ProjectEmployeeExpenseDto> getExpenseListByProjEmp( Integer projectEmployeeId, Integer occupationId) {
+	public List<ProjectEmployeeExpenseDto> getExpenseListByProjEmp( Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId) {
 		logger.info("ExpenseDaoImpl -> getExpenseListByProjEmp");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("projectEmployeeId", projectEmployeeId);
 		params.put("occupationId", occupationId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		
 		return sessionTemplate.selectList("expenseSqlMap.getExpenseListByProjEmp", params);
 	}	
 
