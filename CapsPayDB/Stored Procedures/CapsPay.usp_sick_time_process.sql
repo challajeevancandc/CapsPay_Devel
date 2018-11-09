@@ -725,7 +725,7 @@ AS
                      tch.timecard_header_id,
                      tcg.work_state,
                      tcg.work_start_date AS Work_Start_Date,
-                     tcg.work_end_date AS Work_End_Date,
+                     tcg.work_end_date AS Work_End_Date,tcg.Sick_Time_Hours,
                      ISNULL(tcha.is_negative_adjustment, 0) AS is_negative_line,
                      ISNULL(zip.city, '')AS city,
                      tch.is_sick_time_processed,
@@ -767,7 +767,7 @@ AS
                  work_state,
                  CONVERT(DATE, NULL) AS Prev_Work_End_Date,
                  work_start_date,
-                 work_end_date,
+                 work_end_date,SUM(a.Sick_Time_Hours) AS Sick_Time_Hours,
                  SUM(CASE
                        WHEN is_sick_time_processed = 0 THEN
                          CASE
@@ -801,7 +801,7 @@ AS
                              tch.timecard_header_id,
                              tcg.work_state,
                              tcg.work_start_date AS Work_Start_Date,
-                             tcg.work_end_date AS Work_End_Date,
+                             tcg.work_end_date AS Work_End_Date,tcg.Sick_Time_Hours,
                              ISNULL(tcha.is_negative_adjustment, 0) AS is_negative_line,
                              ISNULL(zip.city, '') AS city,
                              tch.is_sick_time_processed,
@@ -846,7 +846,7 @@ AS
                          empd2.timecard_header_id,
                          empd2.work_state,
                          empd2.work_start_date,
-                         empd2.work_end_date,
+                         empd2.work_end_date,empd2.Sick_Time_Hours,
                          empd2.is_negative_line,
                          empd2.city,
                          empd2.is_sick_time_processed,
