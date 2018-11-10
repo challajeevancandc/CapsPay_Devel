@@ -3,6 +3,7 @@ package com.capspay.dao.rules;
 import java.util.List;
 
 import com.capspay.dto.combo.ClientComboDto;
+import com.capspay.dto.combo.ClientSickTimePoolComboDto;
 import com.capspay.dto.rules.ClientSickTimePoolDto;
 import com.capspay.model.rules.ClientSickTimePool;
 
@@ -12,7 +13,7 @@ public interface ClientSickTimePoolDao {
 
     ClientSickTimePool saveOrUpdateClientSickTimePool(ClientSickTimePool clientSickTimePool);
 
-    /*List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Integer eorId);*/
+    List<ClientSickTimePoolComboDto> getClientSickTimePoolComboList(Integer eorId);
 
     List<ClientComboDto> getSubscribedClientList(Integer clientSickTimePoolId, Integer eorId) throws Exception;
 

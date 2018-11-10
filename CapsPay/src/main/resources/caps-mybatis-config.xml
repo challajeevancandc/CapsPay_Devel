@@ -185,6 +185,7 @@
 		<mapper resource="mybatis/clientRebatesSqlMap.xml"/>
 		<mapper resource="mybatis/departmentSqlMap.xml"/>
 		<mapper resource="mybatis/clientSickTimePoolSqlMap.xml"/>
+		<mapper resource="mybatis/poolSickTimeAccrualRuleSqlMap.xml"/>
 		
 	</mappers>
 	

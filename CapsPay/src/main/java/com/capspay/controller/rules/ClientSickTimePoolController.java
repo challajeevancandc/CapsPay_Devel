@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ClientComboDto;
+import com.capspay.dto.combo.ClientSickTimePoolComboDto;
 import com.capspay.dto.rules.ClientSickTimePoolDto;
 import com.capspay.service.rules.ClientSickTimePoolService;
 
@@ -69,7 +70,7 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 		return clientSickTimePoolService.getUnSubscribedClientList(clientSickTimePoolId, eorId);
 	}
 
-	/*@RequestMapping(value = "/clientSickTimePoolController/getClientSickTimePoolComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientSickTimePoolController/getClientSickTimePoolComboList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ClientSickTimePoolComboDto> getClientSickTimePoolComboList(Integer eorId) throws Exception {
 		logger.info("ClientSickTimePoolController -> getClientSickTimePoolComboList");
@@ -80,7 +81,7 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 			throw e;
 		}
 		return clientSickTimePoolComboList;
-	}*/
+	}
 
 	public void setClientSickTimePoolService(ClientSickTimePoolService clientSickTimePoolService) {
 		this.clientSickTimePoolService = clientSickTimePoolService;
