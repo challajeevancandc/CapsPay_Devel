@@ -14,28 +14,6 @@ AS
   BEGIN
       /*      
       EXEC [CapsPay].[rp_cost_code_export_psl3_xl]
-        @P_Invoice_Number_From = '1000775870',
-        @P_Invoice_Number_To = '1000775870',
-        @P_Rpt_Format = 'TXT',
-        @P_User_Id = 707,
-        @P_Eor_Id = 1
-      
-      EXEC [CapsPay].[rp_cost_code_export_psl3_xl]
-        @P_Invoice_Number_From = '1000777339',
-        @P_Invoice_Number_To = '1000777339',
-        @P_Rpt_Format = 'CSV',
-        @P_User_Id = 707,
-        @P_Eor_Id = 1
-      
-
-      EXEC [CapsPay].[rp_cost_code_export_psl3_xl]
-        @P_Invoice_Number_From = '1000777842',
-        @P_Invoice_Number_To = '1000777842',
-        @P_Rpt_Format = 'CSV',
-        @P_User_Id = 707,
-        @P_Eor_Id = 1
-
-      EXEC [CapsPay].[rp_cost_code_export_psl3_xl]
         @P_Invoice_Number_From = '1000687897',
         @P_Invoice_Number_To = '1000687897',
         @P_Rpt_Format = 'TXT',
@@ -306,7 +284,7 @@ AS
 
 	  UPDATE #tworking SET overhead_type = LEFT(ISNULL(overhead_type_description, SPACE(10)), 10) WHERE LEN(RTRIM(ISNULL(overhead_type, ''))) = 0
 	  UPDATE #tworking SET overhead_type = 'EARNINGS' WHERE record_type = 'Earnings' AND  LEN(RTRIM(ISNULL(overhead_type, ''))) = 0
-	  UPDATE #tworking SET overhead_type = LEFT(ISNULL(fringe_code, SPACE(10)), 10) WHERE record_type = 'Fringe' AND LEN(RTRIM(ISNULL(overhead_type, ''))) = 0;
+	  UPDATE #tworking SET overhead_type = LEFT(ISNULL(fringe_code, SPACE(4)), 10) WHERE record_type = 'Fringe' AND LEN(RTRIM(ISNULL(overhead_type, ''))) = 0;
 
       INSERT INTO #tresult
                   (record_type,
@@ -346,7 +324,7 @@ AS
                     ELSE
                       tk1_val_fringe
                   END) AS tk1,
-                 employee_first_name + ' ' + employee_last_name AS employee_name,
+                 CONCAT('WE', ' ', format(week_ending_date, 'MM/dd'), ' ', LEFT(overhead_type, 4), ' ', employee_last_name, ', ', employee_first_name) AS employee_name,
                  Eo_Eor_Employee_Master.ssn,
                  isnull(transaction_amount, 0) AS transaction_amount,
                  check_date,
@@ -383,7 +361,7 @@ AS
                  tk3_val AS lcLocation,
                  tk4_val AS setcode,
 				 tk5_val as insurance,
-                 CASE WHEN LEN(RTRIM(ISNULL(tk6_val, ''))) = 0 THEN LEFT(overhead_type, 4) ELSE tk6_val END as ff1column,
+				 tk6_val as ff1column,
 				 tk7_val as ff2column,
 				 tk8_val as ff3column,
 				 tk9_val as ff4column,
@@ -524,19 +502,19 @@ AS
              (record_order,
               data_record)
 	  SELECT 2,
-					CONCAT(@Str_Field_Delimiter_Fbeginend, pcaccount, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
-					@Str_Field_Delimiter_Fbeginend, series, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
-					@Str_Field_Delimiter_Fbeginend, location, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
-					@Str_Field_Delimiter_Fbeginend, setcode, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
-					@Str_Field_Delimiter_Fbeginend, f1099, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
-					@Str_Field_Delimiter_Fbeginend, Insurance, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
+					CONCAT(@Str_Field_Delimiter_Fbeginend, left(isnull(pcaccount, ''), 20), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
+					@Str_Field_Delimiter_Fbeginend, left(isnull(series, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
+					@Str_Field_Delimiter_Fbeginend, left(isnull(location, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
+					@Str_Field_Delimiter_Fbeginend, left(isnull(setcode, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
+					@Str_Field_Delimiter_Fbeginend, left(isnull(f1099, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
+					@Str_Field_Delimiter_Fbeginend, left(isnull(Insurance, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
 					@Str_Field_Delimiter_Fbeginend, left(isnull(ff1column, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
 					@Str_Field_Delimiter_Fbeginend, left(isnull(ff2column, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
 					@Str_Field_Delimiter_Fbeginend, left(isnull(ff3column, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
 					@Str_Field_Delimiter_Fbeginend, left(isnull(ff4column, ''), 4), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
-					@Str_Field_Delimiter_Fbeginend, invoice_number, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
-					@Str_Field_Delimiter_Fbeginend, employee_name, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
-					@Str_Field_Delimiter_Fbeginend, transaction_amount, @Str_Field_Delimiter_Fbeginend)
+					@Str_Field_Delimiter_Fbeginend, '', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
+					@Str_Field_Delimiter_Fbeginend, left(isnull(employee_name, ''), 30), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, 
+					@Str_Field_Delimiter_Fbeginend, isnull(transaction_amount, 0), @Str_Field_Delimiter_Fbeginend)
 		FROM #tresultfinal;
 
       SELECT data_record
@@ -546,7 +524,6 @@ AS
         rec_id
 
       --Clearing temp table---
---	  select * from #tworking
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
