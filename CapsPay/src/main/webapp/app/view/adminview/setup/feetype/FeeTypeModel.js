@@ -181,6 +181,32 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 				}
 			}
 		},
+		debitGlAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		creditGlAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 
 		wcTypeComboList : {
 			model : 'CapsPay.model.system.WcType',

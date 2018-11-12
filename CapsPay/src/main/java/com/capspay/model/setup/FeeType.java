@@ -150,6 +150,18 @@ public class FeeType implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Debit_Glacct_Id")
+	private Integer debitGLAccountId;
+	
+	@Column(name = "Credit_Glacct_Id")
+	private Integer creditGLAccountId;
+	
+	@Column(name = "Caps_sw_rate")
+	private BigDecimal capsSWRate;
+	
+	@Column(name = "Pai_sw_rate")
+	private BigDecimal paiSWRate;
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -513,6 +525,38 @@ public class FeeType implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getDebitGLAccountId() {
+		return debitGLAccountId;
+	}
+
+	public void setDebitGLAccountId(Integer debitGLAccountId) {
+		this.debitGLAccountId = debitGLAccountId;
+	}
+
+	public Integer getCreditGLAccountId() {
+		return creditGLAccountId;
+	}
+
+	public void setCreditGLAccountId(Integer creditGLAccountId) {
+		this.creditGLAccountId = creditGLAccountId;
+	}
+
+	public BigDecimal getCapsSWRate() {
+		return capsSWRate;
+	}
+
+	public void setCapsSWRate(BigDecimal capsSWRate) {
+		this.capsSWRate = capsSWRate;
+	}
+
+	public BigDecimal getPaiSWRate() {
+		return paiSWRate;
+	}
+
+	public void setPaiSWRate(BigDecimal paiSWRate) {
+		this.paiSWRate = paiSWRate;
 	}
 
 }

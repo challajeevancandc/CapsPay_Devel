@@ -61,7 +61,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			feeWorkersCompensationListStore.getProxy().setExtraParams({
 				feeTypeId : selectedRecord.get('feeTypeId')
 			});
-			// feeWorkersCompensationListStore.load();
 
 			feeWorkersCompensationListStore.load(function(records, operation, success) {
 				if (success) {
@@ -84,7 +83,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 					}
 				}
 			});
-
 		}
 	},
 
@@ -94,6 +92,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		me.currentForm = me.lookupReference('feeTypeForm');
 		me.currentGrid = me.lookupReference('feeTypeGrid');
 		var feeTypesForm = me.lookupReference('feeTypesForm').getValues();
+		
+		feeTypesForm.feeTypeId = feeTypesForm.feeTypeId[0];
+		feeTypesForm.updateCount = feeTypesForm.updateCount[0];
+		delete feeTypesForm.feeWorkersCompensationId;
+		
 		if (me.lookupReference('glAccountCmb').getSelectedRecord()) {
 			feeTypesForm.glAccount = me.lookupReference('glAccountCmb').getSelectedRecord().get('glAccount');
 		}
@@ -117,7 +120,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		feeTypesForm.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
 
 		var formFieldValues = feeTypesForm;
-		// if(this.currentForm.isValid()) {
 		if (me.currentForm.isValid() && me.isFeeTypeValid()) {
 			// update the record
 			if (formFieldValues.feeTypeId != null && formFieldValues.feeTypeId != '') {
@@ -132,7 +134,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		var me = this;
 		if (me.lookupReference('cbBasedOnWcomp').getValue() && me.lookupReference('workersCompensationType').getValue().length <= 0) {
 			Helper.showMessage('Error', 'You must select at least one WComp Type', null, Ext.MessageBox.ERROR);
-			// cmbWCompType1.focus();
 			return false;
 		}
 		return true;

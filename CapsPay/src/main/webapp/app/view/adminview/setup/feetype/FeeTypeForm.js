@@ -20,7 +20,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	},
 	items : [{
 		xtype : 'form',
-		// border : false,
 		reference : 'feeTypesForm',
 		items : [
 		/* hidden field is used to save the form */
@@ -39,7 +38,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			anchor : '70%'
 		},
 		/* eof the hidden field */
-
 		{
 			xtype : 'container',
 			layout : 'column',
@@ -218,6 +216,94 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					listeners : {
 						change : 'isBasedOnWorkersCompensationTypeChecked'
 					}
+				}, {
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					fieldLabel : 'Exclude?',
+					labelWidth : 170,
+					hidden : true,
+					reference : 'isExcludeWorkersCompensationTypeCb',
+					name : 'isExcludeWorkersCompensationType'
+				}, {
+					xtype : 'form',
+					reference : 'feeTypeWCompForm',
+					maxWidth : 430,
+					height : 200,
+					hidden : true,
+					items : [{
+						xtype : 'customtextfield',
+						fieldLabel : 'Fee WComp Id',
+						hidden : true,
+						reference : 'txtFeeWorkersCompensationId',
+						name : 'feeWorkersCompensationId'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Fee Type Id',
+						hidden : true,
+						name : 'feeTypeId'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'UpdateCount',
+						hidden : true,
+						name : 'updateCount'
+					}, {
+						xtype : 'itemselector',
+						submitValue : false,
+						id : 'feetype-itemSelector',
+						reference : 'workersCompensationType',
+						border : false,
+						scrollable : true,
+						height : 180,
+						buttons : ['add', 'remove'],
+						store : {
+							model : 'CapsPay.model.system.WcType',
+							autoLoad : true,
+							proxy : {
+								type : 'ajax',
+								url : 'wcTypeController/getWcTypeComboListByContractType',
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+						displayField : 'workersCompensationType',
+						valueField : 'workersCompensationType',
+						name : 'workersCompensationType',
+						msgTarget : 'side',
+						fromTitle : 'Unselected WComp Type',
+						toTitle : 'Selected WComp Type'
+					}]
+				}, {
+					xtype : 'displayfield',
+					height : 8,
+					visible : false,
+					bind : {
+						hidden : '{cbBasedOnWcomp.checked}'
+					}
+				}, {
+					xtype : 'container',
+					layout : 'hbox',
+					padding : '5 5 0 0',
+					items : [{
+						xtype : 'displayfield',
+						labelWidth : 170,
+						fieldLabel : 'Last updated By'
+					}, {
+						xtype : 'displayfield',
+						name : 'userId'
+					}, {
+						xtype : 'displayfield',
+						labelSeparator : '',
+						margin : '0 0 0 10',
+						labelWidth : 15,
+						fieldLabel : ' @ '
+					}, {
+						xtype : 'displayfield',
+						margin : '0 0 0 10',
+						name : 'updateDatetime'
+					}]
 				}]
 			}, {
 				columnWidth : 0.6,
@@ -367,9 +453,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						labelAlign : 'top',
 						labelSeparator : '',
 						name : 'notBeforePayDate'
-					}
-
-					]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					layout : 'hbox',
@@ -528,111 +612,70 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						maxValue : 9999999,
 						name : 'capTotalInvoiceAmount'
 					}]
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'GL Debit Acct (SW)',
+					labelWidth : 160,
+					maxWidth : 435,
+					bind : {
+						store : '{debitGlAccountList}'
+					},
+					valueField : 'glAccountId',
+					displayField : 'glAccountName',
+					queryMode : 'local',
+					name : 'debitGLAccountId'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'GL Credit Acct (SW)',
+					labelWidth : 160,
+					maxWidth : 435,
+					bind : {
+						store : '{creditGlAccountList}'
+					},
+					valueField : 'glAccountId',
+					displayField : 'glAccountName',
+					queryMode : 'local',
+					name : 'creditGLAccountId'
+				}, {
+
+					xtype : 'fieldcontainer',
+					layout : 'hbox',
+					anchor : '100%',
+					defaults : {
+						labelWidth : 150,
+						maxWidth : 130,
+						width : '50%'
+					},
+					items : [{
+						fieldLabel : 'Blank',
+						style : 'visibility : hidden;',
+						labelWidth : 160,
+						maxWidth : 150,
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'CAPS % (SW)',
+						decimalPrecision : 2,
+						margin : '0 0 0 15',
+						labelAlign : 'top',
+						maxLength : 16,
+						maxValue : 9999999,
+						labelSeparator : '',
+						name : 'capsSWRate'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'PAI % (SW)',
+						decimalPrecision : 2,
+						margin : '0 0 0 10',
+						labelAlign : 'top',
+						maxLength : 16,
+						maxValue : 9999999,
+						labelSeparator : '',
+						name : 'paiSWRate'
+					}]
 				}]
-			}
-
-			]
-		}, {
-			xtype : 'tbspacer',
-			height : 5,
-			anchor : '100%'
-		}, {
-			xtype : 'checkbox',
-			inputValue : 1,
-			uncheckedValue : 0,
-			fieldLabel : 'Exclude?',
-			labelWidth : 170,
-			hidden : true,
-			reference : 'isExcludeWorkersCompensationTypeCb',
-			name : 'isExcludeWorkersCompensationType'
-		}]
-	}, {
-		xtype : 'form',
-		reference : 'feeTypeWCompForm',
-		// border : false,
-		maxWidth : 430,
-		height : 200,
-		// layout: 'fit',
-		hidden : true,
-		items : [{
-			xtype : 'customtextfield',
-			fieldLabel : 'Fee WComp Id',
-			hidden : true,
-			reference : 'txtFeeWorkersCompensationId',
-			name : 'feeWorkersCompensationId'// ,
-		// anchor : '70%'
-		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'Fee Type Id',
-			hidden : true,
-			name : 'feeTypeId'// ,
-		// anchor : '70%'
-		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'UpdateCount',
-			hidden : true,
-			name : 'updateCount'// ,
-		// anchor : '70%'
-		}, {
-			xtype : 'itemselector',
-			submitValue : false,
-			id : 'feetype-itemSelector',
-			reference : 'workersCompensationType',
-			border : false,
-			scrollable : true,
-			height : 180,
-			// anchor: '100%',
-			buttons : ['add', 'remove'],
-			store : {
-				model : 'CapsPay.model.system.WcType',
-				autoLoad : true,
-				proxy : {
-					type : 'ajax',
-					url : 'wcTypeController/getWcTypeComboListByContractType',
-					reader : {
-						type : 'json',
-						rootProperty : ''
-					}
-				}
-			},
-			displayField : 'workersCompensationType',
-			valueField : 'workersCompensationType',
-			name : 'workersCompensationType',
-			msgTarget : 'side',
-			fromTitle : 'Unselected WComp Type',
-			toTitle : 'Selected WComp Type'
-		}]
-	},
-
-	{
-		xtype : 'displayfield',
-		// anchor : '100%',
-		height : 8,
-		visible : false,
-		bind : {
-			hidden : '{cbBasedOnWcomp.checked}'
-		}
-	}, {
-		xtype : 'container',
-		layout : 'hbox',
-		padding : '5 5 0 0',
-		items : [{
-			xtype : 'displayfield',
-			labelWidth : 170,
-			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'displayfield',
-			name : 'userId'
-		}, {
-			xtype : 'displayfield',
-			labelSeparator : '',
-			margin : '0 0 0 10',
-			labelWidth : 15,
-			fieldLabel : ' @ '
-		}, {
-			xtype : 'displayfield',
-			margin : '0 0 0 10',
-			name : 'updateDatetime'
+			}]
 		}]
 	}]
 });
