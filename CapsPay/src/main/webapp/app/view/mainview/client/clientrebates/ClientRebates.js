@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.mainview.client.clientrebates.ClientRebates', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		/*permissionType : 'ClClientRebates',*/
+		permissionType : 'ClClientRebates',
 		reference : 'clientRebatesForm'		
 	}],
 	listeners : {
