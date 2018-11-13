@@ -2199,7 +2199,7 @@ AS
 											AND fed.is_fwt_exempt != 1 THEN
 										 CONVERT(VARCHAR(20), fed.num_allowances)
 									   ELSE
-										 CONVERT(VARCHAR(20), fed.num_allowances)
+										 t1.state_allowance
 									 END)
 		FROM   #tworking t1
 			   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = t1.pay_sheet_id
