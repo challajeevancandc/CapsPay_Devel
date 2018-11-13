@@ -660,7 +660,8 @@ AS
                              work_state,
                              Stapd.city,
                              MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
-                             MAX(stapd.last_paid_date) AS last_paid_date
+                             MAX(stapd.last_paid_date) AS last_paid_date,
+                             MAX(Stapd.last_worked_date) AS Last_Worked_Date
                   FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
                   INNER JOIN Capspay.Sick_Time_Accrual_Rule sickrule ON Sickrule.rule_id = Stapd.rule_id
                                                                         AND sickrule.is_deleted = 0
@@ -694,6 +695,7 @@ AS
                                                               AND csr.client_id = stapd.client_id
                                                               AND csr.is_deleted = 0
                                                               AND csr.is_active = 1
+                                                              AND t1.last_worked_date >= csr.effective_date
       LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.eor_employee_id = stapd.eor_employee_id
                                                                    AND Sick.rule_id = cesr.sick_time_rule_id
                                                                    AND cesr.is_deleted = 0

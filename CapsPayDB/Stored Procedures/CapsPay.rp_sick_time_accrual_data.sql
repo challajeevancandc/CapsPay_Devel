@@ -63,7 +63,8 @@ AS
                  SUM(s_data.total_sick_time_taken) total_sick_time_taken,
                  SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
                  s_data.is_eligible,
-                 s_data.rule_id
+                 s_data.rule_id,
+                 s_data.last_worked_date
       INTO       #tmp_employee_sick_time_data
       FROM       Capspay.Sick_Time_Accrual_Processed_Data s_data
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
@@ -89,7 +90,8 @@ AS
         s_data.city,
         s_data.is_eligible,
         s_data.last_run_date,
-        s_data.rule_id
+        s_data.rule_id,
+        s_data.last_worked_date
 
       SELECT    DISTINCT
                 sr.client_id,
@@ -113,6 +115,7 @@ AS
                                                              AND sr.rule_id = csr.sick_time_rule_id
                                                              AND csr.is_deleted = 0
                                                              AND csr.is_active = 1
+                                                             AND sr.last_worked_date >= csr.effective_date
       LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.client_id = sr.client_id
                                                                   AND cesr.eor_employee_id = sr.eor_employee_id
                                                                   AND cesr.is_deleted = 0
