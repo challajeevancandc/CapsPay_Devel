@@ -129,7 +129,7 @@ AS
                    temp_id,
                    is_deleted,
                    update_count,
-				   created_on,
+                   created_on,
                    updated_on,
                    updated_by,
                    batch_id,
@@ -195,7 +195,7 @@ AS
                  tch.timecard_header_id AS Temp_Id,
                  0 AS is_deleted,
                  0 AS Update_Count,
-				 GETDATE() AS Created_On,
+                 GETDATE() AS Created_On,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  @P_Cred_Debt_Batch_Id,
@@ -788,7 +788,8 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id AND tcd_new.Timecard_Header_Id = tch_new.Timecard_Header_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
+                                                    AND tcd_new.timecard_header_id = tch_new.timecard_header_id
                                                     AND tcd_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
@@ -863,7 +864,8 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id AND tcd_new.Timecard_Header_Id = tch_new.Timecard_Header_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
+                                                    AND tcd_new.timecard_header_id = tch_new.timecard_header_id
                                                     AND tcd_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
@@ -916,7 +918,8 @@ AS
                    rev_mask_corp,
                    exp_mask_corp,
                    is_supplemental_pay,
-                   pay_type_id)
+                   pay_type_id,
+                   project_employee_expense_id)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -965,7 +968,8 @@ AS
                  tce.rev_mask_corp,
                  tce.exp_mask_corp,
                  tce.is_supplemental_pay,
-                 tce.pay_type_id
+                 tce.pay_type_id,
+                 tce.project_employee_expense_id
       FROM       Capspay.Tc_Expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -1237,7 +1241,7 @@ AS
                    temp_id,
                    is_deleted,
                    update_count,
-				   created_on,
+                   created_on,
                    updated_on,
                    updated_by,
                    batch_id,
@@ -1304,7 +1308,7 @@ AS
                  tch.timecard_header_id AS Temp_Id,
                  0 AS is_deleted,
                  0 AS Update_Count,
-				 GETDATE() AS Created_On,
+                 GETDATE() AS Created_On,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  @P_Cred_Debt_Batch_Id,
@@ -1896,7 +1900,8 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id AND tcd_new.Timecard_Header_Id = tch_new.Timecard_Header_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
+                                                    AND tcd_new.timecard_header_id = tch_new.timecard_header_id
                                                     AND tcd_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
@@ -1970,7 +1975,8 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id AND tcd_new.Timecard_Header_Id = tch_new.Timecard_Header_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
+                                                    AND tcd_new.timecard_header_id = tch_new.timecard_header_id
                                                     AND tcd_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
@@ -2023,7 +2029,8 @@ AS
                    rev_mask_corp,
                    exp_mask_corp,
                    is_supplemental_pay,
-                   pay_type_id)
+                   pay_type_id,
+                   project_employee_expense_id)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -2072,7 +2079,8 @@ AS
                  tce.rev_mask_corp,
                  tce.exp_mask_corp,
                  tce.is_supplemental_pay,
-                 tce.pay_type_id
+                 tce.pay_type_id,
+                 tce.project_employee_expense_id
       FROM       Capspay.Tc_Expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0

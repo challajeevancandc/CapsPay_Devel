@@ -115,7 +115,7 @@ AS
                    temp_id,
                    is_deleted,
                    update_count,
-				   created_on,
+                   created_on,
                    updated_on,
                    updated_by,
                    batch_id,
@@ -180,7 +180,7 @@ AS
                  tch.timecard_header_id AS Temp_Id,
                  0 AS is_deleted,
                  0 AS Update_Count,
-				 GETDATE() AS Created_On,
+                 GETDATE() AS Created_On,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  @P_Reissue_Batch_Id,
@@ -859,8 +859,8 @@ AS
                    expense_location,
                    project_location_id,
                    is_split,
-                                   Schedule_Occupation_Id ,
-                                   Work_State ,
+                   schedule_occupation_id,
+                   work_state,
                    sort_order,
                    is_multiple,
                    is_usage,
@@ -880,7 +880,8 @@ AS
                    rev_mask_corp,
                    exp_mask_corp,
                    is_supplemental_pay,
-                   pay_type_id)
+                   pay_type_id,
+                   project_employee_expense_id)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -908,8 +909,8 @@ AS
                  tce.expense_location,
                  tce.project_location_id,
                  tce.is_split,
-				 tce.Schedule_Occupation_Id,
-				 tce.Work_State,
+                 tce.schedule_occupation_id,
+                 tce.work_state,
                  tce.sort_order,
                  tce.is_multiple,
                  tce.is_usage,
@@ -929,7 +930,8 @@ AS
                  tce.rev_mask_corp,
                  tce.exp_mask_corp,
                  tce.is_supplemental_pay,
-                 tce.pay_type_id
+                 tce.pay_type_id,
+                 tce.project_employee_expense_id
       FROM       Capspay.Tc_Expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -961,8 +963,8 @@ AS
                    updated_on,
                    updated_by,
                    temp_id,
-				   Schedule_Occupation_Id,
-				   Work_State,
+                   schedule_occupation_id,
+                   work_state,
                    sort_order,
                    is_multiple,
                    is_usage,
@@ -1006,8 +1008,8 @@ AS
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  tco.timecard_other_pay_id AS Temp_Id,
-				 tco.Schedule_Occupation_Id,
-				 tco.Work_State,
+                 tco.schedule_occupation_id,
+                 tco.work_state,
                  sort_order,
                  is_multiple,
                  is_usage,
@@ -1194,7 +1196,7 @@ AS
                    temp_id,
                    is_deleted,
                    update_count,
-				   created_on,
+                   created_on,
                    updated_on,
                    updated_by,
                    batch_id,
@@ -1259,7 +1261,7 @@ AS
                  tch.timecard_header_id AS Temp_Id,
                  0 AS is_deleted,
                  0 AS Update_Count,
-				 GETDATE() AS Created_On,
+                 GETDATE() AS Created_On,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  @P_Reissue_Batch_Id,
@@ -1936,8 +1938,8 @@ AS
                    expense_location,
                    project_location_id,
                    is_split,
-                                   Schedule_Occupation_Id ,
-                                   Work_State ,
+                   schedule_occupation_id,
+                   work_state,
                    sort_order,
                    is_multiple,
                    is_usage,
@@ -1957,7 +1959,8 @@ AS
                    rev_mask_corp,
                    exp_mask_corp,
                    is_supplemental_pay,
-                   pay_type_id)
+                   pay_type_id,
+                   project_employee_expense_id)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -1985,8 +1988,8 @@ AS
                  tce.expense_location,
                  tce.project_location_id,
                  tce.is_split,
-				 tce.Schedule_Occupation_Id,
-				 tce.Work_State,
+                 tce.schedule_occupation_id,
+                 tce.work_state,
                  tce.sort_order,
                  tce.is_multiple,
                  tce.is_usage,
@@ -2006,7 +2009,8 @@ AS
                  tce.rev_mask_corp,
                  tce.exp_mask_corp,
                  tce.is_supplemental_pay,
-                 tce.pay_type_id
+                 tce.pay_type_id,
+                 tce.project_employee_expense_id
       FROM       Capspay.Tc_Expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -2038,8 +2042,8 @@ AS
                    updated_on,
                    updated_by,
                    temp_id,
-				   Schedule_Occupation_Id,
-				   Work_State,
+                   schedule_occupation_id,
+                   work_state,
                    sort_order,
                    is_multiple,
                    is_usage,
@@ -2083,8 +2087,8 @@ AS
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  tco.timecard_other_pay_id AS Temp_Id,
-				 tco.Schedule_Occupation_Id,
-				 tco.Work_State,
+                 tco.schedule_occupation_id,
+                 tco.work_state,
                  sort_order,
                  is_multiple,
                  is_usage,

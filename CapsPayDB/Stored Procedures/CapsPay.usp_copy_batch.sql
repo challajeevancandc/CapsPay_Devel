@@ -7,8 +7,8 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_copy_batch] @P_Old_Batch_Id BIGINT,
-                                           @P_New_Batch_Id BIGINT,
-                                           @P_User_Id      INT
+                                            @P_New_Batch_Id BIGINT,
+                                            @P_User_Id      INT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -60,7 +60,7 @@ AS
                      AND Pb_new.is_deleted = 0
           ORDER      BY
             Pb_old.project_id
-		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+	    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 
           IF @V_Batch_Status IS NULL
               OR @V_Batch_Status != 'Open'
@@ -523,7 +523,6 @@ AS
           WHERE           @V_Copy_To_Diff_Project = 1
                           AND Zz.project_employee_id_new IS NOT NULL
                           AND Occ_new.occupation_id IS NULL; -- check for existing occupations
-
           -- Now insert the new timecard-headers, marking idTemp as the original idtimecard_header
           INSERT INTO Capspay.Tc_Timecard_Header
                       (location_id,
@@ -1096,7 +1095,8 @@ AS
                        update_count,
                        updated_on,
                        updated_by,
-                       project_location_id)
+                       project_location_id,
+                       project_employee_expense_id)
           SELECT     Proj_emp_exp_new.expense_definition_id,
                      Zz.timecard_header_id_new AS Idtimecard_header,
                      Proj_emp_exp_new.tk1_val,
@@ -1118,7 +1118,8 @@ AS
                      0 AS Update_count,
                      GETDATE() AS Updated_on,
                      @P_User_Id AS Updated_by,
-                     Tch.project_location_id AS Project_location_id
+                     Tch.project_location_id AS Project_location_id,
+                     project_employee_expense_id
           FROM       Capspay.Em_Project_Employee_Expense proj_emp_exp_new
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.project_employee_id = Proj_emp_exp_new.project_employee_id
                                                        AND Tch.is_deleted = 0
@@ -1152,7 +1153,8 @@ AS
                        update_count,
                        updated_on,
                        updated_by,
-                       project_location_id)
+                       project_location_id,
+                       project_employee_expense_id)
           SELECT     Tce.expense_definition_id,
                      Zz.timecard_header_id_new AS Idtimecard_header,
                      Tce.tk1_val,
@@ -1174,7 +1176,8 @@ AS
                      0 AS Update_count,
                      GETDATE() AS Updated_on,
                      @P_User_Id AS Updated_by,
-                     Tce.project_location_id AS Project_location_id
+                     Tce.project_location_id AS Project_location_id,
+                     tce.project_employee_expense_id
           FROM       Capspay.Tc_Expense tce
           INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
           WHERE      Tce.is_deleted = 0

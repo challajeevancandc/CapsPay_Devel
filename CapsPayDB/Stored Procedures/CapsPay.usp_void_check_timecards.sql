@@ -908,7 +908,8 @@ AS
                    rev_mask_corp,
                    exp_mask_corp,
                    is_supplemental_pay,
-                   pay_type_id)
+                   pay_type_id,
+			    Project_Employee_Expense_Id)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -955,7 +956,8 @@ AS
                  tce.rev_mask_corp,
                  tce.exp_mask_corp,
                  tce.is_supplemental_pay,
-                 tce.pay_type_id
+                 tce.pay_type_id,
+			  tce.Project_Employee_Expense_Id
       FROM       Capspay.Tc_Expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
