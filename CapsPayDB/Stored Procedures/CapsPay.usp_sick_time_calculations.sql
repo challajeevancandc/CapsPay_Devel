@@ -1569,6 +1569,55 @@ AS
                     0
                 END = 1;
 
+      INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
+                  (client_id,
+                   eor_employee_id,
+                   work_state,
+                   city,
+                   total_worked_hours,
+                   total_sick_time_availble,
+                   total_sick_time_taken,
+                   last_worked_date,
+                   last_paid_date,
+                   rehire_date,
+                   last_run_date,
+                   num_worked_days,
+                   is_eligible,
+                   prev_year_sick_time_available,
+                   partial_hours,
+                   rule_id,
+                   is_deleted,
+                   processed_week_number)
+      SELECT    sp.Client_Id,
+                sp.Eor_Employee_Id,
+                sp.Work_State,
+                sp.City,
+                sp.Total_Worked_Hours AS totalworkedhours,
+                sp.Total_Sick_Time_Availble AS totalsicktimeavailable,
+                sp.Total_Sick_Time_Taken AS totalsicktimetaken,
+                sp.Last_Worked_Date,
+                sp.Last_Paid_Date,
+                sp.Rehire_Date,
+                sp.Last_Run_Date,
+                sp.Num_Worked_Days,
+                sp.Is_Eligible,
+                sp.prev_year_sick_time_available AS prevyearsicktimeavailable,
+                sp.partial_hours,
+                sp.rule_id,
+                0,
+                @V_Week_number
+      FROM      #tmp_final_data sickRule
+	  JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON sp.Eor_Employee_Id=sickRule.eorEmployeeId AND sp.rule_id = sickRule.Rule_Id AND sp.Client_Id=sickRule.clientId
+      WHERE     CASE
+                  WHEN EXISTS (SELECT 1
+                               FROM   #tmpyear
+                               WHERE  iteration = 1
+                                      AND prev_data = 1) THEN
+                    1
+                  ELSE
+                    0
+                END = 1;
+
       IF OBJECT_ID('tempdb.#tmp_emp_sick_rule') IS NOT NULL
         DROP TABLE #tmp_emp_sick_rule;
 
