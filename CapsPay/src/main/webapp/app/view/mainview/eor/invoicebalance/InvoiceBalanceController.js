@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 
 	initViewModel : function(viewModel) {
 		var me = this;
-		if (!Permission.getIsMasterAdmin()) {
+		if (!Permission.getIsMasterAdmin() && !(Permission.isUserAuthorized('InvoiceBalance_AR', null))) {
 			me.lookupReference('invoiceSavebtn').disable();
 		}
 	},
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceController', 
 							Ext.apply(invoiceBalanceRecord.data, result[0]);
 							invoiceBalanceForm.loadRecord(invoiceBalanceRecord);
 							Ext.MessageBox.hide();
-							if (Permission.getIsMasterAdmin()) {
+							if (Permission.getIsMasterAdmin() || (Permission.isUserAuthorized('InvoiceBalance_AR', null))) {
 								me.lookupReference('invoiceSavebtn').enable();
 							}
 						} else {
