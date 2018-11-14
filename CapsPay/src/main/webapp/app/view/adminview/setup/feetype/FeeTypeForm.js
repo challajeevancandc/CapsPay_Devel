@@ -680,7 +680,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						fieldLabel : 'Blank',
 						style : 'visibility : hidden;',
 						labelWidth : 160,
-						maxWidth : 150,
+						maxWidth : 150
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'CAPS % (SW)',
