@@ -209,6 +209,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 		       AND is_exclude_eor = 0
 		        AND tax_type != '36-000-0000-FLI-000';
 =======
@@ -222,6 +223,9 @@
 		       AND is_exclude_eor = 0
 		        AND tax_type != '36-000-0000-FLI-000';
 >>>>>>> c84219fff... re #3933 Changes reverted for 5457
+=======
+		       AND is_exclude_eor = 0;
+>>>>>>> 5731f230a... #5457 NYPFL changes for symmetry calculation
 	</select>
 	
 	<select id="getBillingTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
@@ -230,6 +234,7 @@
 		FROM   Capspay.Pr_Tax_Type WITH (NOLOCK)
 		WHERE  is_deleted = 0
 			   AND is_exclude_billing = 0
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -242,6 +247,9 @@
 			   AND is_employer = 1
 			   AND tax_type != '36-000-0000-FLI-000';
 >>>>>>> c84219fff... re #3933 Changes reverted for 5457
+=======
+			   AND is_employer = 1;			   
+>>>>>>> 5731f230a... #5457 NYPFL changes for symmetry calculation
 			    
 =======
 			   AND is_employer = 1
