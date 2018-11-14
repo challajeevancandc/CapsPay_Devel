@@ -6,7 +6,7 @@ SET ANSI_NULLS ON;
 
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
+ALTER PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                                          @P_Rerun_Start_Date  VARCHAR(100),
                                                                          @P_Rerun_End_Date    VARCHAR(100)
 AS
@@ -428,6 +428,11 @@ INSERT INTO #zz_hourly_cards_list
                    AND ISNULL(city, '') != ''
                    AND ISNULL(Client_Id, 0) != 10057;
  
+       -- Hard code for warner brothers
+      UPDATE #zz_hourly_cards_list
+      SET    city = ''
+      WHERE  work_state = 'CA'
+             AND client_id = 10057;
 
 	  SELECT tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.Work_Start_Date,tcg.Work_End_Date,tcg.city,MAX(sickrule.effective_date) AS effective_date
 	  INTO #tmp_sick_rule_effective_date
@@ -479,12 +484,6 @@ INSERT INTO #zz_hourly_cards_list
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
 	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
-
-      -- Hard code for warner brothers
-      UPDATE #zz_hourly_cards_list
-      SET    city = ''
-      WHERE  work_state = 'CA'
-             AND client_id = 10057;
 
       IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
         DROP TABLE #tmp_final_data;

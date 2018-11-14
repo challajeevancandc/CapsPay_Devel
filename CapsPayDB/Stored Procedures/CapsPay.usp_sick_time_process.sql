@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
+ALTER PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                   @P_Rerun_Start_Date  VARCHAR(100),
                                                   @P_Rerun_End_Date    VARCHAR(100),
                                                   @P_SSN               VARCHAR(20)
@@ -341,8 +341,16 @@ AS
           FROM   CapsPay.Cl_Client
           WHERE  am_customer_num = 'warn23'
                  AND 1 = 2
-
+				
           -----------------------------------------------------------------------------------------------------
+
+		  UPDATE tcg SET tcg.Sick_Time_Hours=tcg.G_Hours
+		  FROM #tmp_paysheet ps
+		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.pay_sheet_id AND tch.Is_Deleted=0
+		  JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+		  JOIN CapsPay.Pr_Pay_Type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id AND pt.Is_Deleted=0
+		  WHERE tcg.Sick_Time_Hours=0 AND ISNULL(tcg.G_Hours,0)!=0 AND (pt.Is_Sicktime_Accrual=1 OR tcg.Is_Pay_Type_Sick_Time_Accrual=1 OR pt.pay_type IN ('SICK', '91', '432', '328', '004'))
+
           IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
             DROP TABLE #tmp;
 
