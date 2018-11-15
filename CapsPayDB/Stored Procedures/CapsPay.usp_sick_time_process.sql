@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                   @P_Rerun_Start_Date  VARCHAR(100),
                                                   @P_Rerun_End_Date    VARCHAR(100),
                                                   @P_SSN               VARCHAR(20)
