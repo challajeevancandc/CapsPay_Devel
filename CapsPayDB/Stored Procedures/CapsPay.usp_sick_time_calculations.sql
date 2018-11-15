@@ -559,24 +559,6 @@ AS
                  ORDER BY sick.client_employee_sick_time_accrual_id DESC) AS row_num
       INTO   #tmp_sick_time_details
       FROM   #tmp_sick_rls sick
-	  
-      --DELETE FROM #tmp_sick_time_details
-      --WHERE  row_num IN (SELECT     a.row_num
-      --                   FROM       #tmp_sick_time_details a
-      --                   INNER JOIN (SELECT MIN(row_num) AS row_num,
-      --                                      eoremployeeid,
-      --                                      clientid,
-      --                                      rule_id
-      --                               FROM   #tmp_sick_time_details
-      --                               GROUP  BY
-      --                                eoremployeeid,
-      --                                clientid,
-      --                                rule_id
-      --                               HAVING
-      --                                COUNT(rule_id) > 1) b ON a.row_num > b.row_num
-      --                                                         AND a.rule_id = b.rule_id
-      --                                                         AND a.clientid = b.clientid
-      --                                                         AND b.eoremployeeid = a.eoremployeeid)
 
       SELECT (CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) / CONVERT(DECIMAL(18, 6), IIF(MAX(t1.accrual_min_hours) = 0, 1, MAX(t1.accrual_min_hours)))) * CONVERT(DECIMAL(18, 6), MAX(t1.accrual_rate))
              AS
@@ -872,41 +854,38 @@ AS
                     aggr.totalworkedhours
                 END AS totalworkedhours,
                 CONVERT(DECIMAL(18, 6), IIF(aggr.front_load_hours > 0, (CASE
-                                                                         WHEN COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) > 0
-                                                                              AND aggr.front_load_hours >= COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) THEN
-                                                                           COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year)
+                                                                         WHEN aggr.max_accrual_per_year > 0
+                                                                              AND aggr.front_load_hours >= aggr.max_accrual_per_year THEN
+                                                                           aggr.max_accrual_per_year
                                                                          ELSE
                                                                            aggr.front_load_hours
                                                                        END), CASE
                                                                                WHEN (aggr.is_carry_on_rehire = 1
                                                                                      AND DATEDIFF(DAY, aggr.prevworkeddate, ISNULL(rgp.first_start_date, aggr.lastworkeddate)) > aggr.rehired_days) THEN
-                                                                                 IIF(aggr.calculated_sick_time > COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year)
-                                                                                     AND COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) > 0,
-                                                                                 COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year),
+                                                                                 IIF(aggr.calculated_sick_time > aggr.max_accrual_per_year
+                                                                                     AND aggr.max_accrual_per_year > 0,
+                                                                                 aggr.max_accrual_per_year,
                                                                                  aggr.calculated_sick_time)
-                                                                               WHEN COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) > 0
+                                                                               WHEN aggr.max_accrual_per_year > 0
                                                                                     AND (maxreachedemp.total_sick_time_availble
                                                                                          + IIF(/*this is for reduced work hours in adjustment batches*/aggr.calculated_sick_time<0,
                                                                                          aggr.calculated_sick_time,
                                                                                          0) +
                                                                                          + IIF( maxreachedemp.prev_year_sick_time_available < 0, 0, maxreachedemp.prev_year_sick_time_available) >=
-                                                                                         COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year)) THEN
+                                                                                         aggr.max_accrual_per_year) THEN
                                                                                  0
                                                                                ELSE
                                                                                  CASE
-                                                                                   WHEN COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) > 0
-                                                                                        AND (aggr.prevyearsicktimeavailable >= COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year))
+                                                                                   WHEN aggr.max_accrual_per_year > 0
+                                                                                        AND (aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year)
                                                                                  THEN
                                                                                      0
-                                                                                   WHEN COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) > 0
+                                                                                   WHEN aggr.max_accrual_per_year > 0
                                                                                         AND (aggr.calculated_sick_time
-                                                                                             + aggr.prevyearsicktimeavailable >= COALESCE(maxreachedemp.max_accrual_per_year,
-                                                                                            aggr.max_accrual_per_year))
+                                                                                             + aggr.prevyearsicktimeavailable >= aggr.max_accrual_per_year)
                                                                                  THEN
-                                                                                     IIF(COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) > aggr.prevyearsicktimeavailable,
-                                                                                     IIF(aggr.prevyearsicktimeavailable < 0, COALESCE(
-                                                                                     maxreachedemp.max_accrual_per_year,
-                                                                                     aggr.max_accrual_per_year), COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) - (
+                                                                                     IIF(aggr.max_accrual_per_year > aggr.prevyearsicktimeavailable,
+                                                                                     IIF(aggr.prevyearsicktimeavailable < 0, aggr.max_accrual_per_year, aggr.max_accrual_per_year - (
                                                                                      ISNULL(aggr.prevyearsicktimeavailable, 0)
                                                                                      + ISNULL(
                                                                                      sprocess.total_sick_time_availble, 0))), 0)
@@ -930,7 +909,7 @@ AS
                                           ELSE
                                             aggr.totalsicktimetaken
                                         END) AS totalsicktimetaken,
-                COALESCE(maxreachedemp.max_accrual_per_year, aggr.max_accrual_per_year) AS max_accrual_per_year,
+                aggr.max_accrual_per_year AS max_accrual_per_year,
                 aggr.currenttotal,
                 CONVERT(DECIMAL(18, 6), IIF(aggr.front_load_hours > 0, 0, (CASE
                                                                             WHEN (aggr.is_carry_on_rehire = 1
@@ -999,8 +978,7 @@ AS
                         sp.rule_id,
                         sp.total_sick_time_availble,
                         sp.total_sick_time_taken,
-                        sp.prev_year_sick_time_available,
-                        aggrt.max_accrual_per_year AS max_accrual_per_year
+                        sp.prev_year_sick_time_available
                  FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sp
                  JOIN   (SELECT sph.client_id,
                                 sph.eor_employee_id,
