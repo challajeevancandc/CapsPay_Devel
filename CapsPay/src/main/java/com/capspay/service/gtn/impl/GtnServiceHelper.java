@@ -93,7 +93,7 @@ public class GtnServiceHelper {
 		grossDetail.setLocationCode(grossRow.getWorkGeoCode());
 		grossDetail.setWorkCity(grossRow.getWorkCity());
 		grossDetail.setWorkState(grossRow.getWorkState());
-		if ((grossRow.getWorkState().equals("NY") && (gtnData.getEorId() != 3 && !gtnData.getResState().equals("NY"))) || (grossRow.getWorkState().equals("WA") && (gtnData.getEorId() != 3 && !gtnData.getResState().equals("WA")))) {
+		if (grossRow.getWorkState().equals("NY") && (gtnData.getEorId() != 3 && !gtnData.getResState().equals("NY"))) {
 			gtnData.setIsFLIwages(1);
 		}
 		
