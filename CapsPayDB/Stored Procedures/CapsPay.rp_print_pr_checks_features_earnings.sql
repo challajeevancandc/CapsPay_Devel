@@ -624,6 +624,9 @@ AS
                  Stapd.city,
                  SUM(IIF(((Stapd.prev_year_sick_time_available
                            + Stapd.total_sick_time_availble) > (CASE
+																	WHEN poolclrule.available_balance_cap IS NOT NULL
+																		AND poolclrule.available_balance_cap > 0 THEN
+																		poolclrule.available_balance_cap
                                                                   WHEN cesr.available_balance_cap IS NOT NULL
                                                                        AND cesr.available_balance_cap > 0 THEN
                                                                     cesr.available_balance_cap
@@ -643,6 +646,9 @@ AS
                                  ELSE
                                    sick.available_balance_cap
                                END) != 0), (CASE
+											WHEN poolclrule.available_balance_cap IS NOT NULL
+												AND poolclrule.available_balance_cap > 0 THEN
+												poolclrule.available_balance_cap
                                               WHEN cesr.available_balance_cap IS NOT NULL
                                                    AND cesr.available_balance_cap > 0 THEN
                                                 cesr.available_balance_cap
@@ -700,6 +706,9 @@ AS
                                                                    AND Sick.rule_id = cesr.sick_time_rule_id
                                                                    AND cesr.is_deleted = 0
                                                                    AND cesr.is_apply_sick_time = 1
+      LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = stapd.Client_Id AND cl.Is_Deleted=0
+	  LEFT JOIN CapsPay.Cl_Client_Sick_Time_Pool clpool ON clpool.Client_Sick_Time_Pool_Id=cl.Client_Sick_Time_Pool_Id AND clpool.Is_Deleted=0 AND clpool.Eor_Id=cl.Eor_Id AND clpool.Is_Active=1
+	  LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id AND poolclrule.Is_Active=1 AND poolclrule.Is_Deleted=0	  AND t1.last_worked_date >= poolclrule.effective_date
       GROUP      BY
         stapd.work_state,
         stapd.city,
