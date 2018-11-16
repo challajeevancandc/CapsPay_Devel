@@ -65,12 +65,34 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			reference : 'refDescription'
 		}]
 	}, {
+		xtype : 'fieldcontainer',
+		anchor : '100%',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			fieldLabel : 'Benefit Group Id',
+			maxWidth : 250,
+			labelWidth : 130,
+			maxLength : 10,
+			width : '25%',
+			name : 'benefitGrpId'
+		}, {
+			xtype : 'customtextfield',
+			margin : '0 0 0 20',
+			fieldLabel : 'Signatory Name',
+			maxLength : 90,
+//			allowBlank : false,
+			width : '30%',
+			name : 'signatoryName',
+			reference : 'refSignatoryName'
+		}]
+	/*
 		xtype : 'customtextfield',
 		fieldLabel : 'Benefit Group Id',
 		maxWidth : 250,
 		maxLength : 10,
 		width : '25%',
-		name : 'benefitGrpId'
+		name : 'benefitGrpId'*/
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Picture Length',

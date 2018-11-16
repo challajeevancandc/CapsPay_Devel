@@ -90,9 +90,15 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 	isValidContent : function() {
 		var me = this;
 		var benefitGroupCmb = me.lookupReference('benefitGroupCmb').getRawValue();
-		if ((benefitGroupCmb == "SAGPPHP" || benefitGroupCmb == "AFTRA") && Ext.isEmpty(me.lookupReference('xmlContractTypeCmb').getValue())) {
-			Helper.showMessage("Error", "'XML CONTRACT TYPE' must be chosen for SAGPPHP or AFTRA benefit group", null, Ext.MessageBox.ERROR);
-			return false;
+		if ((benefitGroupCmb == "SAGPPHP" || benefitGroupCmb == "AFTRA")) {
+			if (Ext.isEmpty(me.lookupReference('xmlContractTypeCmb').getValue())) {
+				Helper.showMessage("Error", "'XML CONTRACT TYPE' must be chosen for SAGPPHP or AFTRA benefit group", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+			if (Ext.isEmpty(me.lookupReference('refSignatoryName').getValue())) {
+				Helper.showMessage("Error", "Signatory Name cannot be empty for SAGPPHP and AFTRA benefit group", null, Ext.MessageBox.ERROR);
+				return false;
+			}
 		}
 		return true;
 	},

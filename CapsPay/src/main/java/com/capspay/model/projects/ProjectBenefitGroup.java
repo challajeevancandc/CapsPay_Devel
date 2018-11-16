@@ -59,6 +59,9 @@ public class ProjectBenefitGroup implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Signatory_Name")
+	private String signatoryName;
 
 	public Integer getProjectBenefitGroupId() {
 		return projectBenefitGroupId;
@@ -170,5 +173,13 @@ public class ProjectBenefitGroup implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getSignatoryName() {
+		return signatoryName;
+	}
+
+	public void setSignatoryName(String signatoryName) {
+		this.signatoryName = signatoryName;
 	}
 }

@@ -93,6 +93,11 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			dataIndex : 'benefitGroupId',
 			hidden : true,
 			minWidth : 100
+		}, {
+			text : 'Signatory Name',
+			dataIndex : 'signatoryName',
+			hidden : true,
+			minWidth : 100
 		}],
 		bind : {
 			store : '{projectBenefitGroupList}'
