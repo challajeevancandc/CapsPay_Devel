@@ -339,7 +339,11 @@ AS
       ORDER     BY
         t1.eor_employee_id;
 		
+<<<<<<< HEAD
 /*      SELECT    intdata.clientid,
+=======
+      /*SELECT    intdata.clientid,
+>>>>>>> fdf0dbd90... 6056 merge client sick time changes
                 intdata.eoremployeeid,
                 intdata.rule_id,
                 intdata.workstate,
@@ -405,7 +409,10 @@ AS
         work_state,
         city;
 
+<<<<<<< HEAD
       
+=======
+>>>>>>> fdf0dbd90... 6056 merge client sick time changes
       SELECT emph.client_id,
              sr.rule_id,
              emph.eor_employee_id,

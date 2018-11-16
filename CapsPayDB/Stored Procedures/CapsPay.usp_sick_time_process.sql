@@ -390,7 +390,11 @@ AS
                  AND 1 = 2
 				
           -----------------------------------------------------------------------------------------------------
+<<<<<<< HEAD
 
+=======
+		  
+>>>>>>> fdf0dbd90... 6056 merge client sick time changes
 		  UPDATE tcg SET tcg.Sick_Time_Hours=tcg.G_Hours
 		  FROM #tmp_paysheet ps
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.pay_sheet_id AND tch.Is_Deleted=0
