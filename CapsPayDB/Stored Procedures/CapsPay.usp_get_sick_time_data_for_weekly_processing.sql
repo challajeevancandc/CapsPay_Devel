@@ -6,7 +6,7 @@ SET ANSI_NULLS ON;
 
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                                          @P_Rerun_Start_Date  VARCHAR(100),
                                                                          @P_Rerun_End_Date    VARCHAR(100)
 AS
@@ -513,7 +513,7 @@ INSERT INTO #zz_hourly_cards_list
                                  ) ,
                            t.Work_Start_Date
                        ) AS daysgap ,
-               ROW_NUMBER() OVER ( PARTITION BY t.Eor_Employee_Id
+               ROW_NUMBER() OVER ( PARTITION BY t.Eor_Employee_Id,t.Work_State,t.city
                                    ORDER BY t.Work_End_Date
                                  ) AS rownum ,
              t.schedule_occupation_id,
@@ -541,16 +541,17 @@ INSERT INTO #zz_hourly_cards_list
 
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
-
-      SELECT mr.eor_employee_id,
+		
+      SELECT mr.eor_employee_id,mr.Work_State,mr.city,
              t.rownum
       INTO   #empmaxrecord
       FROM   #tmp_final_data t
-      JOIN   (SELECT eor_employee_id,
+      JOIN   (SELECT eor_employee_id,Work_State,city,
                      MAX(rownum) AS maxrownum
               FROM   #tmp_final_data
               GROUP  BY
-               eor_employee_id) AS mr ON mr.eor_employee_id = t.eor_employee_id
+               eor_employee_id,Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
+			   AND mr.Work_State = t.Work_State AND mr.city = t.city
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
              AND t.rehired_days > 0
@@ -560,8 +561,9 @@ INSERT INTO #zz_hourly_cards_list
       SET    t.is_delete = 1
       FROM   #tmp_final_data t
              INNER JOIN #empmaxrecord e ON t.eor_employee_id = e.eor_employee_id
+			 AND e.Work_State = t.Work_State AND e.city = t.city
       WHERE  T.rownum < e.rownum;
-
+	  
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list_final;
 		
