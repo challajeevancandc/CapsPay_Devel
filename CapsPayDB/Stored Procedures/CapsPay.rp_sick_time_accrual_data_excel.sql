@@ -128,6 +128,7 @@ AS
       LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sr.Client_Id AND cl.Is_Deleted=0
 	  LEFT JOIN CapsPay.Cl_Client_Sick_Time_Pool clpool ON clpool.Client_Sick_Time_Pool_Id=cl.Client_Sick_Time_Pool_Id AND clpool.Is_Deleted=0 AND clpool.Eor_Id=cl.Eor_Id AND clpool.Is_Active=1
 	  LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id AND poolclrule.Is_Active=1 AND poolclrule.Is_Deleted=0	  AND sr.last_worked_date >= poolclrule.effective_date
+	  AND poolclrule.Sick_Time_Rule_Id=sr.rule_id
 
       CREATE TABLE #tresult
         (
