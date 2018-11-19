@@ -93,7 +93,8 @@ AS
         s_data.work_state,
         s_data.city,
         s_data.is_eligible,
-        s_data.rule_id
+        s_data.rule_id,
+		s_data.last_worked_date
 
       SELECT    DISTINCT
                 sr.client_id,
