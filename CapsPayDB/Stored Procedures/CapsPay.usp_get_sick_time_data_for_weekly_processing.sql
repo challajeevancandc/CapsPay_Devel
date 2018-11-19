@@ -581,7 +581,7 @@ INSERT INTO #zz_hourly_cards_list
              t.work_start_date,
              t.work_end_date,
                ISNULL(
-                         LAG(t.Work_End_Date) OVER ( PARTITION BY t.Eor_Employee_Id,t.Work_State,t.city
+                         LAG(t.Work_End_Date) OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
                                                    ORDER BY t.Work_End_Date
                                                  ) ,
                          t.Work_Start_Date
@@ -589,14 +589,18 @@ INSERT INTO #zz_hourly_cards_list
                DATEDIFF(
                            DAY ,
                            ISNULL(
-                                     LAG(t.Work_End_Date) OVER ( PARTITION BY t.Eor_Employee_Id,t.Work_State,t.city
+                                     LAG(t.Work_End_Date) OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
                                                                ORDER BY t.Work_End_Date
                                                              ) ,
                                      t.Work_Start_Date
                                  ) ,
                            t.Work_Start_Date
                        ) AS daysgap ,
+<<<<<<< HEAD
                ROW_NUMBER() OVER ( PARTITION BY t.Eor_Employee_Id,t.Work_State,t.city
+=======
+               ROW_NUMBER() OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
+>>>>>>> 3541800de... 6056 rehire fix
                                    ORDER BY t.Work_End_Date
                                  ) AS rownum ,
              t.schedule_occupation_id,
@@ -671,6 +675,7 @@ INSERT INTO #zz_hourly_cards_list
 >>>>>>> 842a870f9... 6056 rule ids mapping
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
+<<<<<<< HEAD
 		
       SELECT mr.eor_employee_id,mr.Work_State,mr.city,
              t.rownum
@@ -682,6 +687,19 @@ INSERT INTO #zz_hourly_cards_list
               GROUP  BY
                eor_employee_id,Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
 			   AND mr.Work_State = t.Work_State AND mr.city = t.city
+=======
+
+      SELECT mr.eor_employee_id,mr.Client_Id,mr.Work_State,mr.city,
+             t.rownum
+      INTO   #empmaxrecord
+      FROM   #tmp_final_data t
+      JOIN   (SELECT eor_employee_id,Client_Id,Work_State,city,
+                     MAX(rownum) AS maxrownum
+              FROM   #tmp_final_data
+              GROUP  BY
+               eor_employee_id,Client_Id,Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
+			   AND mr.Client_Id = t.Client_Id AND mr.Work_State = t.Work_State AND t.city=mr.city
+>>>>>>> 3541800de... 6056 rehire fix
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
              AND t.rehired_days > 0
@@ -691,7 +709,11 @@ INSERT INTO #zz_hourly_cards_list
       SET    t.is_delete = 1
       FROM   #tmp_final_data t
              INNER JOIN #empmaxrecord e ON t.eor_employee_id = e.eor_employee_id
+<<<<<<< HEAD
 			 AND e.Work_State = t.Work_State AND e.city = t.city
+=======
+			 AND e.Client_Id = t.Client_Id AND e.Work_State = t.Work_State AND e.city = t.city
+>>>>>>> 3541800de... 6056 rehire fix
       WHERE  T.rownum < e.rownum;
 	  
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
@@ -1013,6 +1035,7 @@ INSERT INTO #zz_hourly_cards_list
                  t1.total_worked_hours,
                  t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
       FROM       #tmp_weekly_final_data t1) AS a
+<<<<<<< HEAD
 
       --UPDATE Sw
       --SET    sw.totalnumberofworkdays = empd.totalnumberofworkdays
@@ -1053,6 +1076,8 @@ INSERT INTO #zz_hourly_cards_list
 			 --JOIN CapsPay.#tmp_sick_accrual_rule csr ON csr.Pool_Sick_Time_Accrual_Rule_Id = sw.Pool_Sick_Time_Accrual_Rule_Id AND sw.Client_Id=csr.clientid AND sw.Rule_Id=csr.rule_id
 			 --WHERE csr.record_type='Client_Sick_Pool'
 >>>>>>> 842a870f9... 6056 rule ids mapping
+=======
+>>>>>>> 3541800de... 6056 rehire fix
 			 
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,
