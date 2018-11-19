@@ -451,23 +451,6 @@ INSERT INTO #zz_hourly_cards_list
 	  WHERE tcg.Work_Start_Date>=sickrule.effective_date
 	  GROUP BY tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.city,tcg.Work_Start_Date,tcg.Work_End_Date
 
-	  --SELECT tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.Work_Start_Date,tcg.Work_End_Date,'' AS city,MAX(sickrule.effective_date) AS effective_date
-	  --INTO #tmp_sick_rule_no_city_effective_date
-	  --FROM #zz_hourly_cards_list tcg
-	  --INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.Work_State
-   --                                                 AND sickRule.is_deleted = 0
-   --                                                 AND sickrule.is_active = 1
-   --                                                 AND sickRule.city = ''
-   --                                                 AND ((tcg.Eor_Employee_Id = sickRule.eoremployeeid
-   --                                                       AND tcg.Client_Id = sickRule.clientid
-   --                                                       AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-   --                                                       OR (tcg.Client_Id = sickRule.clientid
-   --                                                           AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-   --                                                       OR (sickRule.eoremployeeid IS NULL
-   --                                                           AND sickRule.clientid IS NULL))-- Standard sick rule
-	  --WHERE tcg.Work_Start_Date>=sickrule.effective_date
-	  --GROUP BY tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.city,tcg.Work_Start_Date,tcg.Work_End_Date
-
 	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,tcg.rehired_days=sickrule.rehired_days,
 	  tcg.is_carry_on_rehire=sickrule.is_carry_on_rehire
 	  FROM #zz_hourly_cards_list tcg
@@ -866,35 +849,7 @@ INSERT INTO #zz_hourly_cards_list
                  t1.processed_week_number,
                  t1.total_worked_hours,
                  t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id      
-      FROM       #tmp_weekly_final_data t1) AS a
-
-			  
-      UPDATE Sw
-      SET    sw.totalnumberofworkdays = empd.totalnumberofworkdays
-      FROM   #tmp_sick_time_accrual_caps_weekly_data sw
-             JOIN #empdays empd ON sw.client_id = empd.client_id
-                                   AND sw.eor_employee_id = empd.eor_employee_id
-                                   AND sw.work_state = empd.work_state
-                                   AND sw.city = empd.city
-      WHERE  empd.city = ''
-             AND Sw.work_state = 'CA'
-             AND Sw.totalnumberofworkdays != empd.totalnumberofworkdays
-
-			 UPDATE sw SET sw.Rule_Id=sr.rule_id
-			 FROM #tmp_sick_time_accrual_caps_weekly_data sw
-			 JOIN #tmp_sick_accrual_rule sr ON sw.Work_State=sr.state
-			 WHERE ISNULL(sw.city,'')=''
-			 AND sr.record_type='Standard'
-			 
-			 UPDATE sw SET sw.client_employee_sick_time_accrual_id= csr.Client_Employee_Sick_Time_Accrual_Id
-			 FROM #tmp_sick_time_accrual_caps_weekly_data sw
-			 JOIN CapsPay.#tmp_sick_accrual_rule csr ON csr.Client_Employee_Sick_Time_Accrual_Id = sw.client_employee_sick_time_accrual_id AND sw.Rule_Id=csr.rule_id AND sw.Client_Id=csr.clientid AND sw.Eor_Employee_Id=csr.eoremployeeid
-			 WHERE csr.record_type='Client_Employee'
-			 
-			 UPDATE sw SET sw.client_sick_time_rule_id= csr.client_sick_time_rule_id
-			 FROM #tmp_sick_time_accrual_caps_weekly_data sw
-			 JOIN CapsPay.#tmp_sick_accrual_rule csr ON csr.client_sick_time_rule_id = sw.client_sick_time_rule_id AND sw.Rule_Id=csr.rule_id AND sw.Client_Id=csr.clientid
-			 WHERE csr.record_type='Client'		 
+      FROM       #tmp_weekly_final_data t1) AS a	 
 			 
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,
