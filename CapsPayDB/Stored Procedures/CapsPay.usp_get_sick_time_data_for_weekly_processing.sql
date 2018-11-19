@@ -528,6 +528,7 @@ INSERT INTO #zz_hourly_cards_list
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 	  
       -- Hard code for warner brothers
@@ -542,6 +543,8 @@ INSERT INTO #zz_hourly_cards_list
 =======
 	  --SELECT * FROM #tmp_sick_accrual_rule
 	  --SELECT * FROM #tmp_sick_rule_effective_date
+=======
+>>>>>>> 8afcb73d4... 6056 pool sick time
 	  
 	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,
 	  tcg.Pool_Sick_Time_Accrual_Rule_Id=sickrule.Pool_Sick_Time_Accrual_Rule_Id,tcg.rehired_days=sickrule.rehired_days,
