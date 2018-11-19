@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule]
 (
-[Client_Sick_Time_Accrual_Rule_Id] [int] NOT NULL IDENTITY(1, 1),
+[Client_Sick_Time_Accrual_Rule_Id] [int] NOT NULL IDENTITY(4, 1) NOT FOR REPLICATION,
 [Sick_Time_Rule_Id] [int] NULL,
 [Client_Id] [int] NULL,
 [Max_Accrual_Per_Year] [int] NULL,
@@ -28,6 +28,8 @@ CREATE TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule]
 [Front_Load_All_Employees] [int] NULL CONSTRAINT [DF__Client_Si__Front__2BEE3F17] DEFAULT (NULL),
 [Is_Force_Eligibility] [bit] NOT NULL DEFAULT ((0))
 ) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule] ADD CONSTRAINT [PK_Client_Sick_Time_Accrual_Rule] PRIMARY KEY CLUSTERED  ([Client_Sick_Time_Accrual_Rule_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule] ADD CONSTRAINT [FK_Client_Sick_Time_Accrual_Rule_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
