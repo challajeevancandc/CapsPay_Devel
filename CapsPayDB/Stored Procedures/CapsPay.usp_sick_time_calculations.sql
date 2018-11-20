@@ -175,6 +175,7 @@ AS
                      ISNULL(empd.prev_work_end_date, empd.work_end_date) AS Prev_Work_End_Date
               FROM   #employee_work_days_final empd
 <<<<<<< HEAD
+<<<<<<< HEAD
                                                   
 =======
               JOIN   #tmp_sick_accrual_rule sr ON empd.work_state = sr.state
@@ -192,6 +193,22 @@ AS
                                                   AND sr.is_active = 1
                                                   AND empd.is_deleted = 0
 >>>>>>> d28236779... 6056 sick time changes
+=======
+              --JOIN   #tmp_sick_accrual_rule sr ON empd.work_state = sr.state
+              --                                    AND empd.city = sr.city
+              --                                    AND ((sr.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL
+														--AND empd.Client_Id=sr.clientid) 
+													 --   OR (empd.eor_employee_id = sr.eoremployeeid
+              --                                          AND empd.client_id = sr.clientid
+              --                                          AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
+              --                                          OR (empd.client_id = sr.clientid
+              --                                              AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
+              --                                          OR (sr.eoremployeeid IS NULL
+              --                                              AND sr.clientid IS NULL))-- Standard sick rule
+              --                                    AND sr.is_deleted = 0
+              --                                    AND sr.is_active = 1
+                                                  --AND empd.is_deleted = 0
+>>>>>>> 1547e8439... 6056 employee total work hours fix
               WHERE  YEAR(work_start_date) = (SELECT DISTINCT
                                                      curyear
                                               FROM   #tmpyear
@@ -1091,6 +1108,7 @@ AS
                  ORDER BY ISNULL(Pool_Sick_Time_Accrual_Rule_Id, 0) DESC,ISNULL(client_employee_sick_time_accrual_id, 0) DESC,ISNULL(client_sick_time_rule_id, 0) DESC,ISNULL(Rule_Id, 0) DESC) AS row_num
       INTO   #tmp_pre_final_data
       FROM   #tmp_f_data fdt
+<<<<<<< HEAD
 
 <<<<<<< HEAD
 	  UPDATE pf SET pf.Client_Sick_Time_Rule_Id=ipf.Client_Sick_Time_Rule_Id
@@ -1098,6 +1116,9 @@ AS
 	  JOIN #tmp_pre_final_data ipf ON ipf.Rule_Id = pf.Rule_Id AND ipf.eorEmployeeId = pf.eorEmployeeId AND ipf.clientId = pf.clientId
 	  WHERE pf.Client_Sick_Time_Rule_Id IS NULL AND ipf.Client_Sick_Time_Rule_Id IS NOT NULL
 =======
+=======
+	  
+>>>>>>> 1547e8439... 6056 employee total work hours fix
 	  UPDATE pf SET pf.Pool_Sick_Time_Accrual_Rule_Id=ipf.Pool_Sick_Time_Accrual_Rule_Id
 	  FROM #tmp_pre_final_data pf
 	  JOIN #tmp_pre_final_data ipf ON ipf.Rule_Id = pf.Rule_Id AND ipf.eorEmployeeId = pf.eorEmployeeId AND ipf.clientId = pf.clientId

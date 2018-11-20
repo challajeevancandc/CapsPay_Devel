@@ -833,14 +833,22 @@ INSERT INTO #zz_hourly_cards_list
       WHERE  Pws.work_start_date != fempwd.work_start_date
 
       SELECT client_id,
+<<<<<<< HEAD
              eor_employee_id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
+=======
+             eor_employee_id,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
+>>>>>>> 1547e8439... 6056 employee total work hours fix
              work_state,
              ISNULL(city,'') AS city,
              SUM(a.numberofworkdays) AS numberOfWorkDays,
              SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
       INTO   #empdays
       FROM   (SELECT client_id,
+<<<<<<< HEAD
                      eor_employee_id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
+=======
+                     eor_employee_id,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
+>>>>>>> 1547e8439... 6056 employee total work hours fix
                      CASE
                        WHEN YEAR(work_start_date) = (SELECT DISTINCT
                                                             CASE
@@ -865,6 +873,7 @@ INSERT INTO #zz_hourly_cards_list
         eor_employee_id,
         work_state,
 <<<<<<< HEAD
+<<<<<<< HEAD
         city,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id
 
 		UPDATE empd SET empd.totalNumberOfWorkDays=a.totalNumberOfWorkDays
@@ -875,6 +884,9 @@ INSERT INTO #zz_hourly_cards_list
 =======
         city;
 >>>>>>> d28236779... 6056 sick time changes
+=======
+        city,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id
+>>>>>>> 1547e8439... 6056 employee total work hours fix
 		
       SELECT     DISTINCT
                  t1.client_id,
@@ -913,6 +925,10 @@ INSERT INTO #zz_hourly_cards_list
                                 AND t3.eor_employee_id = t1.eor_employee_id	
                                 AND t1.work_state = t3.work_state
                                 AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
+<<<<<<< HEAD
+=======
+								AND ISNULL(t1.Pool_Sick_Time_Accrual_Rule_Id,0)=ISNULL(t3.Pool_Sick_Time_Accrual_Rule_Id,0)
+>>>>>>> 1547e8439... 6056 employee total work hours fix
 								AND ISNULL(t1.client_employee_sick_time_accrual_id,0)=ISNULL(t3.client_employee_sick_time_accrual_id,0)
 								AND ISNULL(t1.client_sick_time_rule_id,0)=ISNULL(t3.client_sick_time_rule_id,0)
 								AND t1.Rule_Id=t3.Rule_Id
