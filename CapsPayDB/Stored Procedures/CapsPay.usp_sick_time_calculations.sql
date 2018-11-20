@@ -1014,6 +1014,10 @@ AS
       INTO   #tmp_pre_final_data
       FROM   #tmp_f_data fdt
 
+	  UPDATE pf SET pf.Client_Sick_Time_Rule_Id=ipf.Client_Sick_Time_Rule_Id
+	  FROM #tmp_pre_final_data pf
+	  JOIN #tmp_pre_final_data ipf ON ipf.Rule_Id = pf.Rule_Id AND ipf.eorEmployeeId = pf.eorEmployeeId AND ipf.clientId = pf.clientId
+	  WHERE pf.Client_Sick_Time_Rule_Id IS NULL AND ipf.Client_Sick_Time_Rule_Id IS NOT NULL
 
 	  SELECT MAX(COALESCE(f.Client_Employee_Sick_Time_Accrual_Id,f.Client_Sick_Time_Rule_Id,0)) AS hrule_id,f.Rule_Id,f.clientId,f.eorEmployeeId,
 	  SUM(f.totalworkedhours) AS totalworkedhours,SUM(f.totalsicktimeavailable) AS totalsicktimeavailable,SUM(f.totalsicktimetaken) AS totalsicktimetaken,
