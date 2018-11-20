@@ -2,6 +2,7 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 
 GO
+
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                         @P_Rerun_Start_Date  VARCHAR(100),
                                                         @P_Rerun_End_Date    VARCHAR(100)
@@ -161,30 +162,19 @@ AS
                      empd.eor_employee_id,
                      empd.work_state,
                      empd.city,
-                     sr.rule_id,
-                     sr.rehired_days,
-                     sr.is_carry_on_rehire,
+                     empd.rule_id,
+                     empd.rehired_days,
+                     empd.is_carry_on_rehire,
                      empd.work_start_date AS minworkstartdate,
                      ISNULL(empd.prev_work_end_date, empd.work_end_date) AS Prev_Work_End_Date
               FROM   #employee_work_days_final empd
-              JOIN   #tmp_sick_accrual_rule sr ON empd.work_state = sr.state
-                                                  AND empd.city = sr.city
-                                                  AND ((empd.eor_employee_id = sr.eoremployeeid
-                                                        AND empd.client_id = sr.clientid
-                                                        AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                        OR (empd.client_id = sr.clientid
-                                                            AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                        OR (sr.eoremployeeid IS NULL
-                                                            AND sr.clientid IS NULL))-- Standard sick rule
-                                                  AND sr.is_deleted = 0
-                                                  AND sr.is_active = 1
-                                                  AND empd.is_deleted = 0
+                                                  
               WHERE  YEAR(work_start_date) = (SELECT DISTINCT
                                                      curyear
                                               FROM   #tmpyear
                                               WHERE  iteration = 2)
-                     AND sr.is_carry_on_rehire = 1
-                     AND DATEDIFF(DAY, empd.prev_work_end_date, empd.work_start_date) > sr.rehired_days) AS a
+                     AND empd.is_carry_on_rehire = 1 AND empd.is_deleted = 0
+                     AND DATEDIFF(DAY, empd.prev_work_end_date, empd.work_start_date) > empd.rehired_days) AS a
       GROUP  BY
         a.client_id,
         a.eor_employee_id,
@@ -848,7 +838,7 @@ AS
                 aggr.city,
                 CASE
                   WHEN (aggr.is_carry_on_rehire = 1
-                        AND DATEDIFF(DAY, aggr.prevworkeddate, aggr.lastworkeddate) > aggr.rehired_days) THEN
+                        AND DATEDIFF(DAY, rgp.last_worked_date, rgp.first_start_date) > aggr.rehired_days) THEN
                     CAST(aggr.emptotalworkedhrs AS DECIMAL(10, 2))
                   ELSE
                     aggr.totalworkedhours
