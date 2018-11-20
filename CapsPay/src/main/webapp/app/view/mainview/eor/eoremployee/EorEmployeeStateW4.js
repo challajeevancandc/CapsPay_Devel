@@ -168,26 +168,43 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 					name : 'effectiveDate',
 					width : '80%'
 				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'Head Tax',
-					labelWidth : 80,
-					valueField : 'nonSymmetryTaxId',
-					displayField : 'taxTypeDescription',
-					queryMode : 'local',
-					forceSelection : true,
-					width : '50%',
-					maxWidth : 300,
-					bind : {
-						store : '{headTaxComboList}'
+					xtype : 'fieldcontainer',
+//					margin : '10 0',
+					layout : {
+						type : 'hbox',
+						pack : 'start'
 					},
-					listConfig : {
-						minWidth : 200
-					},
-					allowBlank : false,
-					reference : 'headTaxCmb',
-					name : 'nonSymmetryTaxId'
-				}, {
+					items : [{
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Head Tax',
+						labelWidth : 80,
+						valueField : 'nonSymmetryTaxId',
+						displayField : 'taxTypeDescription',
+						queryMode : 'local',
+						forceSelection : true,
+						width : '50%',
+						maxWidth : 300,
+						bind : {
+							store : '{headTaxComboList}'
+						},
+						listConfig : {
+							minWidth : 200
+						},
+						allowBlank : false,
+						reference : 'headTaxCmb',
+						name : 'nonSymmetryTaxId'
+					}, {
+						xtype : 'checkbox',
+						margin : '0 0 0 10',
+						labelWidth : 50,
+						fieldLabel : 'InActive',
+						inputValue : 1,
+						uncheckedValue : 0,
+						reference : 'InActive',
+						name : 'inActive'
+					}]
+				},	{
 					xtype : 'customtextarea',
 					fieldLabel : 'Notes',
 					labelWidth : 80,
