@@ -801,8 +801,8 @@ AS
                  a.timecard_header_adjusted_from_id,
                  a.is_negative_line,
                  a.timecard_header_adjusted_to_id,NULL AS Rule_Id,NULL AS client_employee_sick_time_accrual_id,NULL AS client_sick_time_rule_id,
-				 0 AS is_carry_on_rehire,
-				 0 AS rehired_days
+				 CONVERT(INT, NULL) AS is_carry_on_rehire,
+				 CONVERT(INT, NULL) AS rehired_days
           INTO   #employee_work_days
           FROM   (SELECT     DISTINCT
                              ig.client_id AS client_id,
