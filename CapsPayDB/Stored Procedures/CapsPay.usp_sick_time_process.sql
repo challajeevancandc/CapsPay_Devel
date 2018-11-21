@@ -863,9 +863,14 @@ AS
 				 CONVERT(INT, NULL) AS rehired_days
 =======
                  a.timecard_header_adjusted_to_id,NULL AS Rule_Id,NULL AS Pool_Sick_Time_Accrual_Rule_Id,NULL AS client_employee_sick_time_accrual_id,NULL AS client_sick_time_rule_id,
+<<<<<<< HEAD
 				 0 AS is_carry_on_rehire,
 				 0 AS rehired_days
 >>>>>>> 1547e8439... 6056 employee total work hours fix
+=======
+				 CONVERT(INT,NULL) AS is_carry_on_rehire,
+				 CONVERT(INT,NULL) AS rehired_days
+>>>>>>> 2145608f9... 6056 null rehire days and total work days fix
           INTO   #employee_work_days
           FROM   (SELECT     DISTINCT
                              ig.client_id AS client_id,

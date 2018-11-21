@@ -886,7 +886,16 @@ INSERT INTO #zz_hourly_cards_list
 >>>>>>> d28236779... 6056 sick time changes
 =======
         city,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id
+<<<<<<< HEAD
 >>>>>>> 1547e8439... 6056 employee total work hours fix
+=======
+
+		UPDATE empd SET empd.totalNumberOfWorkDays=a.totalNumberOfWorkDays
+		FROM #empdays empd
+		JOIN (SELECT client_id,eor_employee_id,rule_id,SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
+		FROM #empdays
+		GROUP BY client_id,eor_employee_id,rule_id) a ON empd.eor_employee_id=a.eor_employee_id AND empd.client_id=a.client_id AND empd.rule_id=a.rule_id
+>>>>>>> 2145608f9... 6056 null rehire days and total work days fix
 		
       SELECT     DISTINCT
                  t1.client_id,
