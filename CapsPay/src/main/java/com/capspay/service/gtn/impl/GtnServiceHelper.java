@@ -1666,7 +1666,7 @@ public class GtnServiceHelper {
 		gtnData.setLocationGrossDetails(new ArrayList<GtnGrossDataDetail>());
 		gtnData.setStateGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
 		gtnData.setStateSuppGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
-		gtnData.setCalculatedTaxes(new ArrayList<GtnCalculatedTaxData>());
+		gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
 	}
 	
 	public static BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
