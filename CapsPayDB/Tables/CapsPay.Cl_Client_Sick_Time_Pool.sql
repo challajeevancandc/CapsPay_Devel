@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Cl_Client_Sick_Time_Pool]
 (
-[Client_Sick_Time_Pool_Id] [int] NOT NULL IDENTITY(1, 1),
+[Client_Sick_Time_Pool_Id] [int] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Eor_Id] [tinyint] NOT NULL,
 [Pool_Name] [varchar] (40) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Description] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
