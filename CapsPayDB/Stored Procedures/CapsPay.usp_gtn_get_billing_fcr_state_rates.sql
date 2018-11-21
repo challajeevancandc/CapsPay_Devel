@@ -1,16 +1,19 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_fcr_state_rates] @P_Invoice_Group_Id BIGINT,
                                                                  @P_Pay_Date         DATE
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
@@ -40,17 +43,17 @@ AS
           INNER JOIN Capspay.Pr_Tax_States tax_states ON futa_cr_bill.[state] = tax_states.state_code
                                                          AND tax_states.is_deleted = 0
           WHERE      [year] = YEAR(@Pay_Date)
-                     AND rate > 0.00
+                     AND rate >= 0.00
                      AND CAST(effective_date AS DATE) <= @Pay_Date
                      AND futa_cr_bill.is_deleted = 0
           ORDER      BY
             tax_states.state_num,
             futa_cr_bill.effective_date DESC
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-GO
+GO 
