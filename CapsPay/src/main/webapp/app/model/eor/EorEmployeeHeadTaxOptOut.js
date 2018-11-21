@@ -43,10 +43,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeHeadTaxOptOut', {
 	}, {
 		name : 'userId',
 		type : 'string'
-	},
-	 {
+	}, {
 		name : 'inActive',
 		type : 'int'
-	},
-	]
+	}]
 });
