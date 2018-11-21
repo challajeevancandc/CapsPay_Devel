@@ -111,7 +111,7 @@
 		FROM    Capspay.pr_futa_credit_reduction_billing pfcrb WITH (NOLOCK) 
 		        INNER JOIN Capspay.pr_tax_states st  WITH (NOLOCK) ON pfcrb.state = st.state_code
 		WHERE   year = YEAR(#{payDate})
-		        AND rate > 0.00
+		        AND rate >= 0.00
 		        AND effective_date <= #{payDate}
 		        AND pfcrb.is_deleted = 0
 		ORDER BY state_num,

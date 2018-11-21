@@ -461,7 +461,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		for (GtnCalculatedTaxData calculatedTax : calculatedTaxes) {
 			if (calculatedTax.getTaxId().endsWith("-000-0000-ER_SUTA-000") 
 					&& (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0)
-					&& getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
+					&& getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).compareTo(BigDecimal.ZERO) >= 0) {
 				
 				String taxDesc =  gtnData.getApplicableTaxList().get("00-000-0000-ER_FUTA-SUP") + " - " + calculatedTax.getTaxId().substring(0, 2);
 				
