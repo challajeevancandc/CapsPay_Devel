@@ -703,6 +703,12 @@ INSERT INTO #zz_hourly_cards_list
         eor_employee_id,
         work_state,
         city,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id
+
+		UPDATE empd SET empd.totalNumberOfWorkDays=a.totalNumberOfWorkDays
+		FROM #empdays empd
+		JOIN (SELECT client_id,eor_employee_id,rule_id,SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
+		FROM #empdays
+		GROUP BY client_id,eor_employee_id,rule_id) a ON empd.eor_employee_id=a.eor_employee_id AND empd.client_id=a.client_id AND empd.rule_id=a.rule_id
 		
       SELECT     DISTINCT
                  t1.client_id,
