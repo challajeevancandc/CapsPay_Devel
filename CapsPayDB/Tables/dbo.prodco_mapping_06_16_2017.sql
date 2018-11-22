@@ -1,6 +1,6 @@
 CREATE TABLE [dbo].[prodco_mapping_06_16_2017]
 (
-[id] [bigint] NOT NULL IDENTITY(1, 1),
+[id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [client_id] [bigint] NULL,
 [cc_prodco] [int] NULL,
 [project_id] [bigint] NULL,
