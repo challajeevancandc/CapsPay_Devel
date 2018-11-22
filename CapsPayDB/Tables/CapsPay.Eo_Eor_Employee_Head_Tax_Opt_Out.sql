@@ -5,12 +5,12 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Head_Tax_Opt_Out]
 [Eor_Employee_Id] [int] NULL,
 [Effective_Date] [date] NULL,
 [Notes] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__Eo_Eor_Em__Notes__1BECE178] DEFAULT (NULL),
-[InActive] [BIT] NOT NULL DEFAULT 0,
 [Updated_On] [datetime] NULL CONSTRAINT [DF__Eo_Eor_Em__Updat__1CE105B1] DEFAULT (getdate()),
 [Created_On] [datetime] NULL CONSTRAINT [DF__Eo_Eor_Em__Creat__1DD529EA] DEFAULT (getdate()),
 [Updated_By] [int] NULL,
 [Update_Count] [int] NULL,
-[Is_Deleted] [bit] NULL CONSTRAINT [DF__Eo_Eor_Em__Is_De__1EC94E23] DEFAULT ((0))
+[Is_Deleted] [bit] NULL CONSTRAINT [DF__Eo_Eor_Em__Is_De__1EC94E23] DEFAULT ((0)),
+[InActive] [BIT] NOT NULL DEFAULT 0
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Head_Tax_Opt_Out] ADD CONSTRAINT [PK_Eo_Eor_Employee_Head_Tax_Opt_Out] PRIMARY KEY CLUSTERED  ([Eor_Employee_Head_Tax_Opt_Out_Id]) ON [PRIMARY]
