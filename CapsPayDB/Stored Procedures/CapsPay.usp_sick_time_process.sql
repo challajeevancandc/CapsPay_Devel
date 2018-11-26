@@ -953,7 +953,7 @@ AS
                                                  AND ps.is_deleted = 0
                  JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                      AND ig.is_deleted = 0
-          WHERE  ig.is_sent_to_accounting = 1
+          WHERE  ig.is_sent_to_accounting = 1		  
 
           UPDATE Ed
           SET    ed.prev_work_end_date = a.pwe
@@ -1162,6 +1162,16 @@ AS
           JOIN   #tmp_paysheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                      AND ps.eor_employee_id = tch.eor_employee_id
           WHERE  tch.is_deleted = 0;
+
+		  SELECT DISTINCT empd.client_id,empd.eor_employee_id,empd.Rule_Id,1 AS is_only_void
+		  INTO #onliy_void_list
+		  FROM #employee_work_days empd
+		  INNER JOIN #tmp_tch_id tch on empd.timecard_header_id=tch.timecard_header_id
+		  WHERE NOT EXISTS(SELECT 1
+		  FROM #employee_work_days iempd
+		  INNER JOIN #tmp_tch_id itch on iempd.timecard_header_id=itch.timecard_header_id
+		  WHERE empd.eor_employee_id= iempd.eor_employee_id AND empd.Rule_Id=iempd.Rule_Id AND empd.client_id=iempd.client_id
+		  AND iempd.is_negative_line=0)
 
           SET @V_Prev_Data = CASE
                                WHEN EXISTS (SELECT 1

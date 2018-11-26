@@ -828,7 +828,7 @@ AS
 		aggr.is_show_on_check_stub IS NULL OR
         aggr.available_balance_cap IS NULL
 		)
-
+		
       SELECT    DISTINCT
                 aggr.employeeaccrualid,
                 aggr.eoremployeeid,
@@ -912,7 +912,7 @@ AS
                   WHEN (aggr.employee_min_work_hours > 0
                          OR aggr.employee_min_work_days > 0
                          OR aggr.wait_period_days > 0)
-                       AND ((ISNULL(aggr.totalworkedhours, 0)
+                       AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.totalworkedhours, 0))
                              + ISNULL(aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
                              OR (ISNULL(aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
@@ -995,8 +995,8 @@ AS
 											AND aggrt.Rule_Id=sp.rule_id
                 ) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
                                       AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
-                                      AND maxreachedemp.rule_id = aggr.rule_id;
-
+                                      AND maxreachedemp.rule_id = aggr.rule_id
+		LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
       SELECT fdt.*,
              ROW_NUMBER()
                OVER (
