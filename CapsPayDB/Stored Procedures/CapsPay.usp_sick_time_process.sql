@@ -666,59 +666,6 @@ AS
           CREATE INDEX IX_#tmp_hist_client_eor_employee_id_rule_id_last_worked_date
             ON #tmp_hist(client_id, eor_employee_id, rule_id)
             INCLUDE(Last_Worked_Date)
-
-          /*SELECT client_id,
-                         rule_id,
-                         eor_employee_id,
-                         SUM(total_worked_hours) AS total_worked_hours
-          INTO   #tmp_prev_hours
-          FROM   (SELECT sp.client_id,
-                         sp.rule_id,
-                         ps.eor_employee_id,
-                         sp.total_worked_hours
-                  FROM   CapsPay.Sick_Time_Accrual_Processed_Data sp
-                  JOIN   #tmp_paysheet ps ON ps.eor_employee_id = sp.eor_employee_id
-                                             AND ps.client_id = sp.client_id
-                  WHERE  sp.total_worked_hours != 0
-                  UNION ALL
-                  SELECT sp.client_id,
-                         a.rule_id,
-                         a.eor_employee_id,
-                         sp.total_worked_hours
-                  FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sp
-                  JOIN   (SELECT spw.client_id,
-                                 spw.eor_employee_id,
-                                 sr.rule_id,
-                                 MAX(spw.accrual_data_id) AS Accrual_Data_Id
-                          FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data spw
-                          JOIN   #tmp_paysheet ps ON ps.client_id = spw.client_id
-                                                     AND ps.eor_employee_id = spw.eor_employee_id
-                          JOIN   #tmp_sick_accrual_rule sr ON sr.state = spw.work_state
-                                                              AND sr.city = spw.city
-                                                              AND sr.is_deleted = 0
-                                                              AND sr.is_active = 1
-                                                              AND ((sr.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL
-															  AND ps.client_id=sr.clientid)															  
-																	OR															  
-															      (ps.eor_employee_id = sr.eoremployeeid
-                                                                    AND ps.client_id = sr.clientid
-                                                                    AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                    OR (ps.client_id = sr.clientid
-                                                                        AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                    OR (sr.eoremployeeid IS NULL
-                                                                        AND sr.clientid IS NULL))-- Standard sick rule
-                          JOIN   CapsPay.Sick_Time_Accrual_Processed_Data spa ON spa.eor_employee_id = spw.eor_employee_id
-                                                                                 AND spa.client_id = spw.client_id
-                                                                                 AND spa.rule_id = sr.rule_id
-                          WHERE  spa.total_worked_hours = 0
-                                 AND spw.total_worked_hours != 0
-                          GROUP  BY
-                           spw.client_id,
-                           spw.eor_employee_id,
-                           sr.rule_id) AS a ON a.accrual_data_id = sp.accrual_data_id) AS b
-						   GROUP BY client_id,
-                         rule_id,
-                         eor_employee_id*/
 						   
           SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,
                  ISNULL(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
@@ -1364,7 +1311,11 @@ AS
 		  FROM #employee_work_days iempd
 		  INNER JOIN #tmp_tch_id itch on iempd.timecard_header_id=itch.timecard_header_id
 		  WHERE empd.eor_employee_id= iempd.eor_employee_id AND empd.Rule_Id=iempd.Rule_Id AND empd.client_id=iempd.client_id
+<<<<<<< HEAD
 		  AND iempd.is_negative_line=0)
+=======
+		  AND iempd.is_negative_line=0);
+>>>>>>> 12730f42a... 6056 only void scenario for eligibility
 
           SET @V_Prev_Data = CASE
                                WHEN EXISTS (SELECT 1

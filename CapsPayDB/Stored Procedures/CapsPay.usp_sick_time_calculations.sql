@@ -355,6 +355,7 @@ AS
                                                  FROM   #tmpyear)
       ORDER     BY
         t1.eor_employee_id;
+<<<<<<< HEAD
 		
 <<<<<<< HEAD
 /*      SELECT    intdata.clientid,
@@ -406,6 +407,8 @@ AS
                      WHERE  new.eor_employee_id = #tmp_Prev_Hours.eor_employee_id
                             AND new.client_id = #tmp_Prev_Hours.client_id
                             AND new.rule_id = #tmp_Prev_Hours.rule_id);*/
+=======
+>>>>>>> 12730f42a... 6056 only void scenario for eligibility
 
       SELECT client_id,
              eor_employee_id,
@@ -1101,7 +1104,12 @@ AS
                 ) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
                                       AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
                                       AND maxreachedemp.rule_id = aggr.rule_id
+<<<<<<< HEAD
 		LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
+=======
+	 LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
+
+>>>>>>> 12730f42a... 6056 only void scenario for eligibility
       SELECT fdt.*,
              ROW_NUMBER()
                OVER (
