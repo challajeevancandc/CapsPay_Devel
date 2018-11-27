@@ -206,26 +206,7 @@
 		       description AS description
 		FROM   Capspay.Pr_tax_type WITH (NOLOCK) 
 		WHERE  is_deleted = 0
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-		       AND is_exclude_eor = 0
-		        AND tax_type != '36-000-0000-FLI-000';
-=======
 		       AND is_exclude_eor = 0;
->>>>>>> af9a5bbe4... #5457 - Changes for NYPFL from nonsymmetry to symmetry
-=======
-		       AND is_exclude_eor = 0
-		       AND tax_type != '36-000-0000-FLI-000'; 
->>>>>>> c786cef4f... Revert "#5457 - Changes for NYPFL from nonsymmetry to symmetry"
-=======
-		       AND is_exclude_eor = 0
-		        AND tax_type != '36-000-0000-FLI-000';
->>>>>>> c84219fff... re #3933 Changes reverted for 5457
-=======
-		       AND is_exclude_eor = 0;
->>>>>>> 5731f230a... #5457 NYPFL changes for symmetry calculation
 	</select>
 	
 	<select id="getBillingTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
@@ -234,27 +215,8 @@
 		FROM   Capspay.Pr_Tax_Type WITH (NOLOCK)
 		WHERE  is_deleted = 0
 			   AND is_exclude_billing = 0
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-			   AND is_employer = 1
-			   AND tax_type != '36-000-0000-FLI-000';
-=======
-			   AND is_employer = 1;
->>>>>>> af9a5bbe4... #5457 - Changes for NYPFL from nonsymmetry to symmetry
-=======
-			   AND is_employer = 1
-			   AND tax_type != '36-000-0000-FLI-000';
->>>>>>> c84219fff... re #3933 Changes reverted for 5457
-=======
 			   AND is_employer = 1;			   
->>>>>>> 5731f230a... #5457 NYPFL changes for symmetry calculation
 			    
-=======
-			   AND is_employer = 1
-			   AND tax_type != '36-000-0000-FLI-000' 
->>>>>>> c786cef4f... Revert "#5457 - Changes for NYPFL from nonsymmetry to symmetry"
 	</select>
 	
 	<select id="getEorEmployeePaymentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.gtn.GtnEmployeePaymentDto">
@@ -657,29 +619,13 @@
 		        JOIN      Capspay.Eo_Eor_Employee ee ON Ee.eor_employee_id = Tch.eor_employee_id
 		                                                AND Ee.is_deleted = 0
 		        LEFT JOIN Capspay.Eo_Eor_Employee_Head_Tax_Opt_Out eoropt ON Eoropt.eor_employee_id = Ee.eor_employee_id
-		                                                                     AND Eoropt.is_deleted = 0
+		                                                                     AND Eoropt.is_deleted = 0 and Eoropt.inactive != 1
 		        LEFT JOIN Capspay.Pr_Tax_Non_Symmetry non ON Non.tax_non_symmetry_id = Eoropt.tax_non_symmetry_id
 		                                                     AND Non.is_deleted = 0
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
+		        LEFT JOIN CapsPay.Pr_Tax_Type taxType ON taxType.Tax_Type_Id = non.Tax_Type_Id AND taxType.Is_Deleted = 0
 		        WHERE     timecard_header_id = #{timecardHeaderId}
-		                  AND non.tax_type_id = #{taxTypeId})a 
-=======
-		                WHERE     timecard_header_id = #{timecardHeaderId}
-		                          AND non.is_symmetry = 1
-		                          AND non.tax_type = #{taxTypeId})a)b 
-
->>>>>>> eae481b46... #5457 Opt out changes for NYPFL
-=======
-		        WHERE     timecard_header_id = #{timecardHeaderId}
-		                  AND non.tax_type_id = #{taxTypeId})a 
->>>>>>> c84219fff... re #3933 Changes reverted for 5457
+		                  AND taxType.Tax_Type = #{taxType})a 
 						  
-=======
-		        WHERE     timecard_header_id = #{timecardHeaderId}
-		                  AND non.tax_type_id =  #{taxTypeId})a 
->>>>>>> b677bfe62... Revert "#5457 Opt out changes for NYPFL"
 	 </select>
 	 
 	 <select id="getFlatTaxLimit" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFlatTaxDto">

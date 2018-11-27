@@ -733,15 +733,6 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				int isOptOut = 0;
-<<<<<<< HEAD
-<<<<<<< HEAD
-					isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(),
-							eorTax.getTaxTypeId());
-=======
-				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxId());
-=======
-				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxTypeId());
->>>>>>> b677bfe62... Revert "#5457 Opt out changes for NYPFL"
 				
 				if (eorTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId(), GtnConstants.EOR);
@@ -749,9 +740,10 @@ import com.symmetry.ste.FederalFilingStatus;
 						eorTax.setTaxAmount(gtnFlatTaxDto.getTaxAmount());
 					}
 				}
->>>>>>> eae481b46... #5457 Opt out changes for NYPFL
-		        
-				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) !=0) {
+				
+				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxTypeId());
+				
+				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) != 0) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
 					validtaxAmount = gtnCalculationDao.validTax(gtnData.getInvoiceGroupId(), eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId());
 					if (validtaxAmount == null) {
