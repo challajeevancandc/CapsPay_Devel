@@ -1289,7 +1289,7 @@ AS
       FROM   CapsPay.Sick_Time_Accrual_Processed_Data procData
       JOIN   #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                          AND calcData.employeeaccrualid IS NOT NULL
-      WHERE  procData.is_deleted = 0	  
+      WHERE  procData.is_deleted = 0
 
       UPDATE procData
       SET    procData.Total_Worked_Hours = IIF(rdata.isrehire = 1, rdata.totalworkedhours, procData.total_worked_hours
@@ -1305,7 +1305,7 @@ AS
                                                                                                                    + prevyearsicktimeavailable) > rdata.calcdata_max_accrual_per_year
                                                                                                                   AND rdata.calcdata_max_accrual_per_year > 0
                                                                                                                   AND (procData.total_sick_time_availble
-                                                                                                                       + rdata.totalsicktimeavailable) < rdata.calcdata_max_accrual_per_year,
+                                                                                                                       + rdata.totalsicktimeavailable+ prevyearsicktimeavailable) < rdata.calcdata_max_accrual_per_year,
                                                                                                               procData.total_sick_time_availble + (rdata.calcdata_max_accrual_per_year -
                                                                                                                                                    (procData.total_sick_time_availble
                                                                                                                                                     + prevyearsicktimeavailable)),
@@ -1345,7 +1345,7 @@ AS
 
       /* -- Update Existing Processed Data*/
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
-	  
+
       UPDATE procData
       SET    procData.Total_Sick_Time_Availble = IIF(rdata.front_load_hours > 0, rdata.front_load_hours, IIF(ISNULL(rdata.rle_max_accrual_per_year, 0) = 0, procData.total_sick_time_availble
                                                                                                                                                             + procData.partial_hours,
@@ -1385,6 +1385,8 @@ AS
              AND ISNULL(procData.partial_hours, 0) > 0
              AND (procData.total_sick_time_availble
                   + procData.prev_year_sick_time_available) < ISNULL(rdata.rle_max_accrual_per_year, 0)
+
+				  
 				  
       UPDATE procData
       SET    procData.partial_hours = (((procData.total_worked_hours*rdata.accrual_rate) / (IIF(ISNULL(rdata.accrual_min_hours, 0) != 0, rdata.accrual_min_hours, 1))) - procData.total_sick_time_availble)
