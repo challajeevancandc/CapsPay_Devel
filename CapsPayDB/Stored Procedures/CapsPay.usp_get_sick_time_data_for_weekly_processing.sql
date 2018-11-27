@@ -113,16 +113,8 @@ AS
 				 NULL AS Rule_Id,
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
-<<<<<<< HEAD
-<<<<<<< HEAD
-				 NULL AS rehired_days,NULL AS is_carry_on_rehire
-=======
-				 NULL AS Pool_Sick_Time_Accrual_Rule_Id
->>>>>>> d28236779... 6056 sick time changes
-=======
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
       INTO       #zz_hourly_cards_list
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
@@ -217,16 +209,8 @@ AS
 				 NULL AS Rule_Id,
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
-<<<<<<< HEAD
-<<<<<<< HEAD
-				 NULL AS rehired_days,NULL AS is_carry_on_rehire
-=======
-				 NULL AS Pool_Sick_Time_Accrual_Rule_Id
->>>>>>> d28236779... 6056 sick time changes
-=======
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -330,16 +314,8 @@ AS
 				 NULL AS Rule_Id,
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
-<<<<<<< HEAD
-<<<<<<< HEAD
-				 NULL AS rehired_days,NULL AS is_carry_on_rehire
-=======
-				 NULL AS Pool_Sick_Time_Accrual_Rule_Id
->>>>>>> d28236779... 6056 sick time changes
-=======
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -377,47 +353,7 @@ AS
                                           state
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
-                                          AND is_deleted = 0);	 
-										  
-										  
-INSERT INTO #zz_hourly_cards_list
-            SELECT Timecard_Header_Id ,
-                   Batch_Id ,
-                   Client_Id ,
-                   Project_Id ,
-                   Union_Local_Id ,
-                   Eor_Employee_Id ,
-                   Work_Start_Date ,
-                   Work_End_Date ,
-                   Schedule_Occupation_Id ,
-                   Pay_Type_Code ,
-                   Actual_Work_Hours ,
-                   worked_hours ,
-                   total_worked_hours ,
-                   location_id ,
-                   '' AS city ,
-                   Zip ,
-                   Work_State ,
-                   Pay_Date ,
-                   Timecard_Type_Id ,
-                   is_worked_hours ,
-                   woe_worked_hours ,
-                   woe_total_worked_hours ,
-                   is_exempt ,
-                   is_adjustment ,
-                   Rule_Id ,
-                   client_sick_time_rule_id ,
-                   client_employee_sick_time_accrual_id,rehired_days,is_carry_on_rehire
-            FROM   #zz_hourly_cards_list
-            WHERE  Work_State = 'CA'
-                   AND ISNULL(city, '') != ''
-                   AND ISNULL(Client_Id, 0) != 10057;
- 
-       -- Hard code for warner brothers
-      UPDATE #zz_hourly_cards_list
-      SET    city = ''
-      WHERE  work_state = 'CA'
-             AND client_id = 10057;
+                                          AND is_deleted = 0);
 
 INSERT INTO #zz_hourly_cards_list
             SELECT Timecard_Header_Id ,
@@ -475,39 +411,10 @@ INSERT INTO #zz_hourly_cards_list
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  WHERE tcg.Work_Start_Date>=sickrule.effective_date
 	  GROUP BY tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.city,tcg.Work_Start_Date,tcg.Work_End_Date
-<<<<<<< HEAD
-
-	  SELECT tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.Work_Start_Date,tcg.Work_End_Date,'' AS city,MAX(sickrule.effective_date) AS effective_date
-	  INTO #tmp_sick_rule_no_city_effective_date
-	  FROM #zz_hourly_cards_list tcg
-	  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.Work_State
-                                                    AND sickRule.is_deleted = 0
-                                                    AND sickrule.is_active = 1
-                                                    AND sickRule.city = ''
-                                                    AND ((tcg.Eor_Employee_Id = sickRule.eoremployeeid
-                                                          AND tcg.Client_Id = sickRule.clientid
-                                                          AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                          OR (tcg.Client_Id = sickRule.clientid
-                                                              AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                          OR (sickRule.eoremployeeid IS NULL
-                                                              AND sickRule.clientid IS NULL))-- Standard sick rule
-	  WHERE tcg.Work_Start_Date>=sickrule.effective_date
-	  GROUP BY tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.city,tcg.Work_Start_Date,tcg.Work_End_Date
-<<<<<<< HEAD
-
-	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,tcg.rehired_days=sickrule.rehired_days,
-	  tcg.is_carry_on_rehire=sickrule.is_carry_on_rehire
-=======
-	  
-	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,
-	  tcg.Pool_Sick_Time_Accrual_Rule_Id=sickrule.Pool_Sick_Time_Accrual_Rule_Id
->>>>>>> d28236779... 6056 sick time changes
-=======
 	  
 	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,
 	  tcg.Pool_Sick_Time_Accrual_Rule_Id=sickrule.Pool_Sick_Time_Accrual_Rule_Id,tcg.rehired_days=sickrule.rehired_days,
 	  tcg.is_carry_on_rehire=sickrule.is_carry_on_rehire
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
 	  FROM #zz_hourly_cards_list tcg
 	  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.Work_State
                                                     AND sickRule.is_deleted = 0
@@ -525,26 +432,6 @@ INSERT INTO #zz_hourly_cards_list
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
 	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-	  
-      -- Hard code for warner brothers
-      UPDATE #zz_hourly_cards_list
-      SET    city = ''
-      WHERE  work_state = 'CA'
-             AND client_id = 10057;
->>>>>>> d28236779... 6056 sick time changes
-=======
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
-
-=======
-	  --SELECT * FROM #tmp_sick_accrual_rule
-	  --SELECT * FROM #tmp_sick_rule_effective_date
-=======
->>>>>>> 8afcb73d4... 6056 pool sick time
 	  
 	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,
 	  tcg.Pool_Sick_Time_Accrual_Rule_Id=sickrule.Pool_Sick_Time_Accrual_Rule_Id,tcg.rehired_days=sickrule.rehired_days,
@@ -567,7 +454,6 @@ INSERT INTO #zz_hourly_cards_list
 	  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
 	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
 	  
->>>>>>> 842a870f9... 6056 rule ids mapping
       IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
         DROP TABLE #tmp_final_data;
 
@@ -596,11 +482,7 @@ INSERT INTO #zz_hourly_cards_list
                                  ) ,
                            t.Work_Start_Date
                        ) AS daysgap ,
-<<<<<<< HEAD
-               ROW_NUMBER() OVER ( PARTITION BY t.Eor_Employee_Id,t.Work_State,t.city
-=======
                ROW_NUMBER() OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
->>>>>>> 3541800de... 6056 rehire fix
                                    ORDER BY t.Work_End_Date
                                  ) AS rownum ,
              t.schedule_occupation_id,
@@ -615,48 +497,8 @@ INSERT INTO #zz_hourly_cards_list
              t.pay_date,
              t.timecard_type_id,
              t.is_worked_hours,
-<<<<<<< HEAD
-<<<<<<< HEAD
 			 t.rehired_days AS rehired_days,
 			 t.is_carry_on_rehire AS is_carry_on_rehire,
-=======
-				 ISNULL((SELECT TOP 1 sickRule.rehired_days
-				 FROM #tmp_sick_accrual_rule sickRule 
-				 WHERE sickRule.state = t.work_state
-					AND sickRule.is_deleted = 0
-					AND sickrule.is_active = 1
-					AND sickRule.city = COALESCE(t.city, '')
-					AND ((t.client_id=sickrule.clientid AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
-					(t.eor_employee_id = sickRule.eoremployeeid
-							AND t.client_id = sickRule.clientid
-							AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-							OR (t.client_id = sickRule.clientid
-								AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-							OR (sickRule.eoremployeeid IS NULL
-								AND sickRule.clientid IS NULL))
-								AND t.work_start_date >= sickRule.effective_date),0) AS rehired_days,
-				 ISNULL((SELECT TOP 1 sickRule.is_carry_on_rehire
-				 FROM #tmp_sick_accrual_rule sickRule 
-				 WHERE sickRule.state = t.work_state
-					AND sickRule.is_deleted = 0
-					AND sickrule.is_active = 1
-					AND sickRule.city = COALESCE(t.city, '')
-					AND ((t.client_id=sickrule.clientid AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
-					(t.eor_employee_id = sickRule.eoremployeeid
-							AND t.client_id = sickRule.clientid
-							AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-							OR (t.client_id = sickRule.clientid
-								AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-							OR (sickRule.eoremployeeid IS NULL
-								AND sickRule.clientid IS NULL))
-								AND t.work_start_date >= sickRule.effective_date),0) AS is_carry_on_rehire,
->>>>>>> d28236779... 6056 sick time changes
-             --sa.rehired_days,
-             --sa.is_carry_on_rehire,
-=======
-			 t.rehired_days AS rehired_days,
-			 t.is_carry_on_rehire AS is_carry_on_rehire,
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
              0 AS is_delete,
 			 t.Rule_Id,
 			 t.client_sick_time_rule_id,
@@ -664,30 +506,9 @@ INSERT INTO #zz_hourly_cards_list
 			 t.Pool_Sick_Time_Accrual_Rule_Id
       INTO   #tmp_final_data
       FROM   #zz_hourly_cards_list t
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-
->>>>>>> d28236779... 6056 sick time changes
-
-=======
 	  
->>>>>>> 842a870f9... 6056 rule ids mapping
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
-<<<<<<< HEAD
-		
-      SELECT mr.eor_employee_id,mr.Work_State,mr.city,
-             t.rownum
-      INTO   #empmaxrecord
-      FROM   #tmp_final_data t
-      JOIN   (SELECT eor_employee_id,Work_State,city,
-                     MAX(rownum) AS maxrownum
-              FROM   #tmp_final_data
-              GROUP  BY
-               eor_employee_id,Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
-			   AND mr.Work_State = t.Work_State AND mr.city = t.city
-=======
 
       SELECT mr.eor_employee_id,mr.Client_Id,mr.Work_State,mr.city,
              t.rownum
@@ -699,7 +520,6 @@ INSERT INTO #zz_hourly_cards_list
               GROUP  BY
                eor_employee_id,Client_Id,Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
 			   AND mr.Client_Id = t.Client_Id AND mr.Work_State = t.Work_State AND t.city=mr.city
->>>>>>> 3541800de... 6056 rehire fix
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
              AND t.rehired_days > 0
@@ -709,13 +529,9 @@ INSERT INTO #zz_hourly_cards_list
       SET    t.is_delete = 1
       FROM   #tmp_final_data t
              INNER JOIN #empmaxrecord e ON t.eor_employee_id = e.eor_employee_id
-<<<<<<< HEAD
-			 AND e.Work_State = t.Work_State AND e.city = t.city
-=======
 			 AND e.Client_Id = t.Client_Id AND e.Work_State = t.Work_State AND e.city = t.city
->>>>>>> 3541800de... 6056 rehire fix
       WHERE  T.rownum < e.rownum;
-	  
+
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list_final;
 		
@@ -767,15 +583,7 @@ INSERT INTO #zz_hourly_cards_list
         t1.client_id,
         t1.eor_employee_id,
         t1.work_state,
-<<<<<<< HEAD
-<<<<<<< HEAD
-        ISNULL(t1.city,''),t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
-=======
-        t1.city,t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
->>>>>>> d28236779... 6056 sick time changes
-=======
         ISNULL(t1.city,''),t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
 		
       IF EXISTS (SELECT 1
                  FROM   #tmp_final_data tcf
@@ -807,12 +615,7 @@ INSERT INTO #zz_hourly_cards_list
       SELECT MIN(wdata.first_worked_date) AS work_start_date,
              wdata.eor_employee_id,
              wdata.client_id,
-<<<<<<< HEAD
-             wdata.work_state,
-             ISNULL(wdata.city,'') AS city
-=======
              wdata.Rule_Id
->>>>>>> d28236779... 6056 sick time changes
       INTO   #tmp_prev_work_start_date
       FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
       JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
@@ -833,22 +636,14 @@ INSERT INTO #zz_hourly_cards_list
       WHERE  Pws.work_start_date != fempwd.work_start_date
 
       SELECT client_id,
-<<<<<<< HEAD
-             eor_employee_id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
-=======
              eor_employee_id,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
->>>>>>> 1547e8439... 6056 employee total work hours fix
              work_state,
              ISNULL(city,'') AS city,
              SUM(a.numberofworkdays) AS numberOfWorkDays,
-             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
+             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,SUM(Sick_Time_Hours) AS total_worked_hours
       INTO   #empdays
       FROM   (SELECT client_id,
-<<<<<<< HEAD
-                     eor_employee_id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
-=======
                      eor_employee_id,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
->>>>>>> 1547e8439... 6056 employee total work hours fix
                      CASE
                        WHEN YEAR(work_start_date) = (SELECT DISTINCT
                                                             CASE
@@ -863,7 +658,7 @@ INSERT INTO #zz_hourly_cards_list
                        ELSE
                          0
                      END AS numberOfWorkDays,
-                     totalnumberofworkdays AS totalNumberOfWorkDays,
+                     totalnumberofworkdays AS totalNumberOfWorkDays,Sick_Time_Hours,
                      work_state,
                      city
               FROM   #employee_work_days_final
@@ -872,30 +667,13 @@ INSERT INTO #zz_hourly_cards_list
         client_id,
         eor_employee_id,
         work_state,
-<<<<<<< HEAD
-<<<<<<< HEAD
-        city,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id
-
-		UPDATE empd SET empd.totalNumberOfWorkDays=a.totalNumberOfWorkDays
-		FROM #empdays empd
-		JOIN (SELECT client_id,eor_employee_id,rule_id,SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
-		FROM #empdays
-		GROUP BY client_id,eor_employee_id,rule_id) a ON empd.eor_employee_id=a.eor_employee_id AND empd.client_id=a.client_id AND empd.rule_id=a.rule_id
-=======
-        city;
->>>>>>> d28236779... 6056 sick time changes
-=======
         city,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id
-<<<<<<< HEAD
->>>>>>> 1547e8439... 6056 employee total work hours fix
-=======
 
 		UPDATE empd SET empd.totalNumberOfWorkDays=a.totalNumberOfWorkDays
 		FROM #empdays empd
 		JOIN (SELECT client_id,eor_employee_id,rule_id,SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
 		FROM #empdays
 		GROUP BY client_id,eor_employee_id,rule_id) a ON empd.eor_employee_id=a.eor_employee_id AND empd.client_id=a.client_id AND empd.rule_id=a.rule_id
->>>>>>> 2145608f9... 6056 null rehire days and total work days fix
 		
       SELECT     DISTINCT
                  t1.client_id,
@@ -912,7 +690,7 @@ INSERT INTO #zz_hourly_cards_list
                  COALESCE(t3.totalnumberofworkdays, 0) AS totalNumberOfWorkDays,
                  ISNULL(IIF(t1.work_start_date < prev.work_start_date, t1.work_start_date, prev.work_start_date), t1.work_start_date) AS first_worked_date,
                  @V_Week_number AS Processed_Week_Number,
-                 t1.total_worked_hours,
+                 COALESCE(t3.total_worked_hours,0) AS total_worked_hours,
                  CONVERT(DATE, NULL) AS Rehired_Date,
 				 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
       INTO       #tmp_weekly_final_data
@@ -934,10 +712,7 @@ INSERT INTO #zz_hourly_cards_list
                                 AND t3.eor_employee_id = t1.eor_employee_id	
                                 AND t1.work_state = t3.work_state
                                 AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
-<<<<<<< HEAD
-=======
 								AND ISNULL(t1.Pool_Sick_Time_Accrual_Rule_Id,0)=ISNULL(t3.Pool_Sick_Time_Accrual_Rule_Id,0)
->>>>>>> 1547e8439... 6056 employee total work hours fix
 								AND ISNULL(t1.client_employee_sick_time_accrual_id,0)=ISNULL(t3.client_employee_sick_time_accrual_id,0)
 								AND ISNULL(t1.client_sick_time_rule_id,0)=ISNULL(t3.client_sick_time_rule_id,0)
 								AND t1.Rule_Id=t3.Rule_Id
@@ -1002,48 +777,13 @@ INSERT INTO #zz_hourly_cards_list
 												   
       IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
         DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
-	
 	SELECT *
 	INTO       #tmp_sick_time_accrual_caps_weekly_data
 	FROM (
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
-<<<<<<< HEAD
-<<<<<<< HEAD
-                 ISNULL(t1.city,'') as city,
-                 t1.worked_hours,
-                 t1.sick_time_applied_hours,
-                 t1.work_end_date,
-                 t1.eor_hire_date,
-                 CONVERT(DATE, NULL) AS rehire_date,
-                 t1.pay_date,
-                 t1.number_of_employees,
-                 t1.numberofworkdays,
-                 t1.totalnumberofworkdays,
-                 FORMAT(GETDATE(), 'yyyy-MM-dd') AS last_run_date,
-                 0 AS is_processed,
-                 t1.first_worked_date,
-                 t1.processed_week_number,
-                 t1.total_worked_hours,
-<<<<<<< HEAD
-                 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id      
-      FROM       #tmp_weekly_final_data t1) AS a	 
-=======
-                 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
-      FROM       #tmp_weekly_final_data t1
-	  WHERE t1.Work_State='CA' AND t1.city!=''
-	  UNION ALL
-	        SELECT     t1.client_id,
-                 t1.eor_employee_id,
-                 t1.work_state,
-                 t1.city,
-=======
-                 '' as city,
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
-=======
                  t1.city as city,
->>>>>>> 842a870f9... 6056 rule ids mapping
                  t1.worked_hours,
                  t1.sick_time_applied_hours,
                  t1.work_end_date,
@@ -1060,49 +800,6 @@ INSERT INTO #zz_hourly_cards_list
                  t1.total_worked_hours,
                  t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
       FROM       #tmp_weekly_final_data t1) AS a
-<<<<<<< HEAD
-
-      --UPDATE Sw
-      --SET    sw.totalnumberofworkdays = empd.totalnumberofworkdays
-      --FROM   #tmp_sick_time_accrual_caps_weekly_data sw
-      --       JOIN #empdays empd ON sw.client_id = empd.client_id
-      --                             AND sw.eor_employee_id = empd.eor_employee_id
-      --                             AND sw.work_state = empd.work_state
-      --                             AND sw.city = empd.city
-      --WHERE  empd.city = ''
-      --       AND Sw.work_state = 'CA'
-      --       AND Sw.totalnumberofworkdays != empd.totalnumberofworkdays
-			 
-			 --UPDATE sw SET sw.Rule_Id=sr.rule_id
-			 --FROM #tmp_sick_time_accrual_caps_weekly_data sw
-			 --JOIN #tmp_sick_accrual_rule sr ON sw.Work_State=sr.state
-			 --WHERE ISNULL(sw.city,'')=''
-			 --AND sr.record_type='Standard'
-
-			 --UPDATE sw SET sw.client_sick_time_rule_id= csr.client_sick_time_rule_id
-			 --FROM #tmp_sick_time_accrual_caps_weekly_data sw
-			 --JOIN CapsPay.#tmp_sick_accrual_rule csr ON csr.client_sick_time_rule_id = sw.client_sick_time_rule_id AND sw.Rule_Id=csr.rule_id AND sw.Client_Id=csr.clientid
-			 --WHERE csr.record_type='Client'	
-			 
-			 --UPDATE sw SET sw.client_employee_sick_time_accrual_id= csr.Client_Employee_Sick_Time_Accrual_Id
-			 --FROM #tmp_sick_time_accrual_caps_weekly_data sw
-			 --JOIN CapsPay.#tmp_sick_accrual_rule csr ON csr.Client_Employee_Sick_Time_Accrual_Id = sw.client_employee_sick_time_accrual_id AND sw.Rule_Id=csr.rule_id AND sw.Client_Id=csr.clientid AND sw.Eor_Employee_Id=csr.eoremployeeid
-			 --WHERE csr.record_type='Client_Employee'
-			 
-<<<<<<< HEAD
-			 UPDATE sw SET sw.Pool_Sick_Time_Accrual_Rule_Id= csr.Pool_Sick_Time_Accrual_Rule_Id
-			 FROM #tmp_sick_time_accrual_caps_weekly_data sw
-			 JOIN CapsPay.#tmp_sick_accrual_rule csr ON csr.Pool_Sick_Time_Accrual_Rule_Id = sw.Pool_Sick_Time_Accrual_Rule_Id AND sw.Client_Id=csr.clientid AND sw.Rule_Id=csr.rule_id
-			 WHERE csr.record_type='Client_Sick_Pool'
->>>>>>> d28236779... 6056 sick time changes
-=======
-			 --UPDATE sw SET sw.Pool_Sick_Time_Accrual_Rule_Id= csr.Pool_Sick_Time_Accrual_Rule_Id
-			 --FROM #tmp_sick_time_accrual_caps_weekly_data sw
-			 --JOIN CapsPay.#tmp_sick_accrual_rule csr ON csr.Pool_Sick_Time_Accrual_Rule_Id = sw.Pool_Sick_Time_Accrual_Rule_Id AND sw.Client_Id=csr.clientid AND sw.Rule_Id=csr.rule_id
-			 --WHERE csr.record_type='Client_Sick_Pool'
->>>>>>> 842a870f9... 6056 rule ids mapping
-=======
->>>>>>> 3541800de... 6056 rehire fix
 			 
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,

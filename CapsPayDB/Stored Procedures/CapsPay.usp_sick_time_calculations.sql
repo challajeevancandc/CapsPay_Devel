@@ -2,7 +2,6 @@ SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 
 GO
-
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                         @P_Rerun_Start_Date  VARCHAR(100),
                                                         @P_Rerun_End_Date    VARCHAR(100)
@@ -174,26 +173,6 @@ AS
                      empd.work_start_date AS minworkstartdate,
                      ISNULL(empd.prev_work_end_date, empd.work_end_date) AS Prev_Work_End_Date
               FROM   #employee_work_days_final empd
-<<<<<<< HEAD
-<<<<<<< HEAD
-                                                  
-=======
-              JOIN   #tmp_sick_accrual_rule sr ON empd.work_state = sr.state
-                                                  AND empd.city = sr.city
-                                                  AND ((sr.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL
-														AND empd.Client_Id=sr.clientid) 
-													    OR (empd.eor_employee_id = sr.eoremployeeid
-                                                        AND empd.client_id = sr.clientid
-                                                        AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                        OR (empd.client_id = sr.clientid
-                                                            AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                        OR (sr.eoremployeeid IS NULL
-                                                            AND sr.clientid IS NULL))-- Standard sick rule
-                                                  AND sr.is_deleted = 0
-                                                  AND sr.is_active = 1
-                                                  AND empd.is_deleted = 0
->>>>>>> d28236779... 6056 sick time changes
-=======
               --JOIN   #tmp_sick_accrual_rule sr ON empd.work_state = sr.state
               --                                    AND empd.city = sr.city
               --                                    AND ((sr.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL
@@ -208,7 +187,6 @@ AS
               --                                    AND sr.is_deleted = 0
               --                                    AND sr.is_active = 1
                                                   --AND empd.is_deleted = 0
->>>>>>> 1547e8439... 6056 employee total work hours fix
               WHERE  YEAR(work_start_date) = (SELECT DISTINCT
                                                      curyear
                                               FROM   #tmpyear
@@ -355,60 +333,6 @@ AS
                                                  FROM   #tmpyear)
       ORDER     BY
         t1.eor_employee_id;
-<<<<<<< HEAD
-		
-<<<<<<< HEAD
-/*      SELECT    intdata.clientid,
-=======
-      /*SELECT    intdata.clientid,
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
-                intdata.eoremployeeid,
-                intdata.rule_id,
-                intdata.workstate,
-                intdata.city
-      INTO      #tmp_no_prev_list
-      FROM      #tmp_int_data intdata
-      LEFT JOIN #tmp_prev_hours prev ON intdata.clientid = prev.client_id
-                                        AND intdata.eoremployeeid = prev.eor_employee_id
-                                        AND intdata.rule_id = prev.rule_id
-      WHERE     prev.eor_employee_id IS NULL;
-	  
-      CREATE TABLE #tmp_new_employee_work_hours
-        (
-           client_id       BIGINT,
-           eor_employee_id BIGINT,
-           work_state      VARCHAR(100),
-           city            VARCHAR(100),
-           worked_hours    DECIMAL(18, 6),
-           accrual_data_id BIGINT,
-           rule_id         INT
-        );
-
-      INSERT INTO #tmp_new_employee_work_hours
-      SELECT sw.client_id,
-             sw.eor_employee_id,
-             sw.work_state,
-             sw.city,
-             sw.worked_hours,
-             sw.accrual_data_id,
-             #tmp_no_prev_list.rule_id
-      FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
-      JOIN   #tmp_no_prev_list ON #tmp_No_Prev_List.city = sw.city
-                                  AND sw.work_state = sw.work_state
-                                  AND sw.client_id = clientid
-                                  AND eoremployeeid = sw.eor_employee_id
-      WHERE  NOT EXISTS (SELECT 1
-                         FROM   #tmp_new_employee_work_hours nsw
-                         WHERE  nsw.accrual_data_id = sw.accrual_data_id);
-
-      DELETE FROM #tmp_prev_hours
-      WHERE  EXISTS (SELECT 1
-                     FROM   #tmp_new_employee_work_hours new
-                     WHERE  new.eor_employee_id = #tmp_Prev_Hours.eor_employee_id
-                            AND new.client_id = #tmp_Prev_Hours.client_id
-                            AND new.rule_id = #tmp_Prev_Hours.rule_id);*/
-=======
->>>>>>> 12730f42a... 6056 only void scenario for eligibility
 
       SELECT client_id,
              eor_employee_id,
@@ -429,10 +353,6 @@ AS
         work_state,
         city;
 
-<<<<<<< HEAD
-      
-=======
->>>>>>> fdf0dbd90... 6056 merge client sick time changes
       SELECT emph.client_id,
              sr.rule_id,
              emph.eor_employee_id,
@@ -609,11 +529,7 @@ AS
                  ORDER BY sick.Pool_Sick_Time_Accrual_Rule_Id DESC) AS row_num
       INTO   #tmp_sick_time_details
       FROM   #tmp_sick_rls sick
-<<<<<<< HEAD
-
-=======
 	  
->>>>>>> d28236779... 6056 sick time changes
       SELECT (CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) / CONVERT(DECIMAL(18, 6), IIF(MAX(t1.accrual_min_hours) = 0, 1, MAX(t1.accrual_min_hours)))) * CONVERT(DECIMAL(18, 6), MAX(t1.accrual_rate))
              AS
              Calculated_Sick_Time,
@@ -1104,34 +1020,19 @@ AS
                 ) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
                                       AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
                                       AND maxreachedemp.rule_id = aggr.rule_id
-<<<<<<< HEAD
-		LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
-=======
 	 LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
 
->>>>>>> 12730f42a... 6056 only void scenario for eligibility
       SELECT fdt.*,
              ROW_NUMBER()
                OVER (
                  ORDER BY ISNULL(Pool_Sick_Time_Accrual_Rule_Id, 0) DESC,ISNULL(client_employee_sick_time_accrual_id, 0) DESC,ISNULL(client_sick_time_rule_id, 0) DESC,ISNULL(Rule_Id, 0) DESC) AS row_num
       INTO   #tmp_pre_final_data
       FROM   #tmp_f_data fdt
-<<<<<<< HEAD
-
-<<<<<<< HEAD
-	  UPDATE pf SET pf.Client_Sick_Time_Rule_Id=ipf.Client_Sick_Time_Rule_Id
-	  FROM #tmp_pre_final_data pf
-	  JOIN #tmp_pre_final_data ipf ON ipf.Rule_Id = pf.Rule_Id AND ipf.eorEmployeeId = pf.eorEmployeeId AND ipf.clientId = pf.clientId
-	  WHERE pf.Client_Sick_Time_Rule_Id IS NULL AND ipf.Client_Sick_Time_Rule_Id IS NOT NULL
-=======
-=======
 	  
->>>>>>> 1547e8439... 6056 employee total work hours fix
 	  UPDATE pf SET pf.Pool_Sick_Time_Accrual_Rule_Id=ipf.Pool_Sick_Time_Accrual_Rule_Id
 	  FROM #tmp_pre_final_data pf
 	  JOIN #tmp_pre_final_data ipf ON ipf.Rule_Id = pf.Rule_Id AND ipf.eorEmployeeId = pf.eorEmployeeId AND ipf.clientId = pf.clientId
 	  WHERE pf.Pool_Sick_Time_Accrual_Rule_Id IS NULL AND ipf.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL
->>>>>>> 842a870f9... 6056 rule ids mapping
 
 	  UPDATE pf SET pf.Client_Sick_Time_Rule_Id=ipf.Client_Sick_Time_Rule_Id
 	  FROM #tmp_pre_final_data pf
