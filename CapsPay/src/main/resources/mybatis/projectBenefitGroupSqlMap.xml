@@ -23,7 +23,8 @@
 			    t1.updated_on AS updateDatetime,
 		        su.user_id AS userId,
 		        t1.sag_xml_contract_type_id AS xmlContractTypeId,
-				sxct.sag_xml_contract_type_name AS xmlContractTypeName
+				sxct.sag_xml_contract_type_name AS xmlContractTypeName,
+				t1.Signatory_Name AS signatoryName
 		FROM    capspay.cl_project_benefit_grp t1
 				LEFT JOIN capspay.cl_benefit_project_mapping bpm ON t1.benefit_project_id = bpm.benefit_project_id AND bpm.is_deleted = 0
 				LEFT JOIN capspay.cl_benefit_sub_project_mapping bspm ON t1.benefit_sub_project_id = bspm.benefit_sub_project_id AND bspm.is_deleted = 0
