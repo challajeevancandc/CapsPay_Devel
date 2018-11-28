@@ -72,7 +72,8 @@ AS
 					AND sickRule.is_deleted = 0
 					AND sickrule.is_active = 1
 					AND sickRule.city = COALESCE(map.city, '')
-					AND ((sheet.eor_employee_id = sickRule.eoremployeeid
+					AND ((sheet.client_id=sickrule.clientid AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
+					(sheet.eor_employee_id = sickRule.eoremployeeid
 							AND sheet.client_id = sickRule.clientid
 							AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
 							OR (sheet.client_id = sickRule.clientid
@@ -112,6 +113,7 @@ AS
 				 NULL AS Rule_Id,
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
+				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire
       INTO       #zz_hourly_cards_list
       FROM       #tmp_paysheet sheet
@@ -134,17 +136,6 @@ AS
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
-      --LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-      --                                              AND sickRule.is_deleted = 0
-      --                                              AND sickrule.is_active = 1
-      --                                              AND sickRule.city = COALESCE(map.city, '')
-      --                                              AND ((sheet.eor_employee_id = sickRule.eoremployeeid
-      --                                                    AND sheet.client_id = sickRule.clientid
-      --                                                    AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-      --                                                    OR (sheet.client_id = sickRule.clientid
-      --                                                        AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-      --                                                    OR (sickRule.eoremployeeid IS NULL
-      --                                                        AND sickRule.clientid IS NULL))-- Standard sick rule
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      pt.is_sicktime_accrual = 1
@@ -183,7 +174,8 @@ AS
 					AND sickRule.is_deleted = 0
 					AND sickrule.is_active = 1
 					AND sickRule.city = COALESCE(map.city, '')
-					AND ((sheet.eor_employee_id = sickRule.eoremployeeid
+					AND ((sheet.client_id=sickrule.clientid AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
+					(sheet.eor_employee_id = sickRule.eoremployeeid
 							AND sheet.client_id = sickRule.clientid
 							AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
 							OR (sheet.client_id = sickRule.clientid
@@ -191,12 +183,6 @@ AS
 							OR (sickRule.eoremployeeid IS NULL
 								AND sickRule.clientid IS NULL))
 								AND tcg.work_start_date >= sickRule.effective_date) THEN tcg.Sick_Time_Hours ELSE 0 END AS worked_hours,
-                 --CASE
-                 --  WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
-                 --    COALESCE(tcg.sick_time_hours, 0)
-                 --  ELSE
-                 --    0
-                 --END AS worked_hours,
                  COALESCE(tcg.sick_time_hours, 0) AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
@@ -223,6 +209,7 @@ AS
 				 NULL AS Rule_Id,
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
+				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
@@ -253,17 +240,6 @@ AS
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
-      --INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-      --                                              AND sickRule.is_deleted = 0
-      --                                              AND sickrule.is_active = 1
-      --                                              AND sickRule.city = COALESCE(map.city, '')
-      --                                              AND ((sheet.eor_employee_id = sickRule.eoremployeeid
-      --                                                    AND sheet.client_id = sickRule.clientid
-      --                                                    AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-      --                                                    OR (sheet.client_id = sickRule.clientid
-      --                                                        AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-      --                                                    OR (sickRule.eoremployeeid IS NULL
-      --                                                        AND sickRule.clientid IS NULL))-- Standard sick rule
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      tch.timecard_type_id = 5
@@ -302,7 +278,8 @@ AS
 					AND sickRule.is_deleted = 0
 					AND sickrule.is_active = 1
 					AND sickRule.city = COALESCE(map.city, '')
-					AND ((sheet.eor_employee_id = sickRule.eoremployeeid
+					AND ((sheet.client_id=sickrule.clientid AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
+					(sheet.eor_employee_id = sickRule.eoremployeeid
 							AND sheet.client_id = sickRule.clientid
 							AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
 							OR (sheet.client_id = sickRule.clientid
@@ -310,12 +287,6 @@ AS
 							OR (sickRule.eoremployeeid IS NULL
 								AND sickRule.clientid IS NULL))
 								AND tcg.work_start_date >= sickRule.effective_date) THEN tcg.Sick_Time_Hours ELSE 0 END AS worked_hours,
-                 --CASE
-                 --  WHEN tcg.work_start_date >= sickRule.effective_date THEN
-                 --    tcg.sick_time_hours
-                 --  ELSE
-                 --    0
-                 --END AS worked_hours,
                  tcg.sick_time_hours AS total_worked_hours,
                  COALESCE(tcg.location_id, tch.location_id) AS location_id,
                  COALESCE(map.city, '') AS city,
@@ -343,6 +314,7 @@ AS
 				 NULL AS Rule_Id,
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
+				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
@@ -365,17 +337,6 @@ AS
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
-      --INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-      --                                              AND sickRule.is_deleted = 0
-      --                                              AND sickrule.is_active = 1
-      --                                              AND sickRule.city = COALESCE(map.city, '')
-      --                                              AND ((sheet.eor_employee_id = sickRule.eoremployeeid
-      --                                                    AND sheet.client_id = sickRule.clientid
-      --                                                    AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-      --                                                    OR (sheet.client_id = sickRule.clientid
-      --                                                        AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-      --                                                    OR (sickRule.eoremployeeid IS NULL
-      --                                                        AND sickRule.clientid IS NULL))-- Standard sick rule
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      pt.pay_type IN ('SICK', '91', '432', '328', '004')
@@ -392,9 +353,8 @@ AS
                                           state
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
-                                          AND is_deleted = 0);	 
-										  
-										  
+                                          AND is_deleted = 0);
+
 INSERT INTO #zz_hourly_cards_list
             SELECT Timecard_Header_Id ,
                    Batch_Id ,
@@ -422,12 +382,12 @@ INSERT INTO #zz_hourly_cards_list
                    is_adjustment ,
                    Rule_Id ,
                    client_sick_time_rule_id ,
-                   client_employee_sick_time_accrual_id,rehired_days,is_carry_on_rehire
+                   client_employee_sick_time_accrual_id,Pool_Sick_Time_Accrual_Rule_Id,rehired_days,is_carry_on_rehire
             FROM   #zz_hourly_cards_list
             WHERE  Work_State = 'CA'
                    AND ISNULL(city, '') != ''
                    AND ISNULL(Client_Id, 0) != 10057;
- 
+
        -- Hard code for warner brothers
       UPDATE #zz_hourly_cards_list
       SET    city = ''
@@ -441,7 +401,8 @@ INSERT INTO #zz_hourly_cards_list
                                                     AND sickRule.is_deleted = 0
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
-                                                    AND ((tcg.Eor_Employee_Id = sickRule.eoremployeeid
+                                                    AND ((tcg.client_id=sickrule.clientid AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
+													(tcg.Eor_Employee_Id = sickRule.eoremployeeid
                                                           AND tcg.Client_Id = sickRule.clientid
                                                           AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
                                                           OR (tcg.Client_Id = sickRule.clientid
@@ -450,15 +411,19 @@ INSERT INTO #zz_hourly_cards_list
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  WHERE tcg.Work_Start_Date>=sickrule.effective_date
 	  GROUP BY tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.city,tcg.Work_Start_Date,tcg.Work_End_Date
-
-	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,tcg.rehired_days=sickrule.rehired_days,
+	  
+	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,
+	  tcg.Pool_Sick_Time_Accrual_Rule_Id=sickrule.Pool_Sick_Time_Accrual_Rule_Id,tcg.rehired_days=sickrule.rehired_days,
 	  tcg.is_carry_on_rehire=sickrule.is_carry_on_rehire
 	  FROM #zz_hourly_cards_list tcg
 	  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.Work_State
                                                     AND sickRule.is_deleted = 0
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
-                                                    AND ((tcg.Eor_Employee_Id = sickRule.eoremployeeid
+													AND ISNULL(tcg.city,'')!=''
+                                                    AND ((tcg.client_id=sickrule.clientid
+													AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
+													(tcg.Eor_Employee_Id = sickRule.eoremployeeid
                                                           AND tcg.Client_Id = sickRule.clientid
                                                           AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
                                                           OR (tcg.Client_Id = sickRule.clientid
@@ -467,7 +432,28 @@ INSERT INTO #zz_hourly_cards_list
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
 	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
-
+	  
+	  UPDATE tcg SET tcg.Rule_Id=sickrule.rule_id,tcg.client_sick_time_rule_id=sickrule.client_sick_time_rule_id,tcg.client_employee_sick_time_accrual_id=sickrule.client_employee_sick_time_accrual_id,
+	  tcg.Pool_Sick_Time_Accrual_Rule_Id=sickrule.Pool_Sick_Time_Accrual_Rule_Id,tcg.rehired_days=sickrule.rehired_days,
+	  tcg.is_carry_on_rehire=sickrule.is_carry_on_rehire
+	  FROM #zz_hourly_cards_list tcg
+	  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.Work_State
+                                                    AND sickRule.is_deleted = 0
+                                                    AND sickrule.is_active = 1
+                                                    AND sickRule.city = COALESCE(tcg.city, '')
+													AND ISNULL(tcg.city,'')=''
+                                                    AND ((tcg.client_id=sickrule.clientid
+													AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
+													(tcg.Eor_Employee_Id = sickRule.eoremployeeid
+                                                          AND tcg.Client_Id = sickRule.clientid
+                                                          AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
+                                                          OR (tcg.Client_Id = sickRule.clientid
+                                                              AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
+                                                          OR (sickRule.eoremployeeid IS NULL
+                                                              AND sickRule.clientid IS NULL))-- Standard sick rule
+	  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
+	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
+	  
       IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
         DROP TABLE #tmp_final_data;
 
@@ -481,7 +467,7 @@ INSERT INTO #zz_hourly_cards_list
              t.work_start_date,
              t.work_end_date,
                ISNULL(
-                         LAG(t.Work_End_Date) OVER ( PARTITION BY t.Eor_Employee_Id,t.Work_State,t.city
+                         LAG(t.Work_End_Date) OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
                                                    ORDER BY t.Work_End_Date
                                                  ) ,
                          t.Work_Start_Date
@@ -489,14 +475,14 @@ INSERT INTO #zz_hourly_cards_list
                DATEDIFF(
                            DAY ,
                            ISNULL(
-                                     LAG(t.Work_End_Date) OVER ( PARTITION BY t.Eor_Employee_Id,t.Work_State,t.city
+                                     LAG(t.Work_End_Date) OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
                                                                ORDER BY t.Work_End_Date
                                                              ) ,
                                      t.Work_Start_Date
                                  ) ,
                            t.Work_Start_Date
                        ) AS daysgap ,
-               ROW_NUMBER() OVER ( PARTITION BY t.Eor_Employee_Id,t.Work_State,t.city
+               ROW_NUMBER() OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
                                    ORDER BY t.Work_End_Date
                                  ) AS rownum ,
              t.schedule_occupation_id,
@@ -513,28 +499,27 @@ INSERT INTO #zz_hourly_cards_list
              t.is_worked_hours,
 			 t.rehired_days AS rehired_days,
 			 t.is_carry_on_rehire AS is_carry_on_rehire,
-             --sa.rehired_days,
-             --sa.is_carry_on_rehire,
              0 AS is_delete,
 			 t.Rule_Id,
 			 t.client_sick_time_rule_id,
-			 t.client_employee_sick_time_accrual_id
+			 t.client_employee_sick_time_accrual_id,
+			 t.Pool_Sick_Time_Accrual_Rule_Id
       INTO   #tmp_final_data
       FROM   #zz_hourly_cards_list t
-
+	  
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
-		
-      SELECT mr.eor_employee_id,mr.Work_State,mr.city,
+
+      SELECT mr.eor_employee_id,mr.Client_Id,mr.Work_State,mr.city,
              t.rownum
       INTO   #empmaxrecord
       FROM   #tmp_final_data t
-      JOIN   (SELECT eor_employee_id,Work_State,city,
+      JOIN   (SELECT eor_employee_id,Client_Id,Work_State,city,
                      MAX(rownum) AS maxrownum
               FROM   #tmp_final_data
               GROUP  BY
-               eor_employee_id,Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
-			   AND mr.Work_State = t.Work_State AND mr.city = t.city
+               eor_employee_id,Client_Id,Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
+			   AND mr.Client_Id = t.Client_Id AND mr.Work_State = t.Work_State AND t.city=mr.city
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
              AND t.rehired_days > 0
@@ -544,9 +529,9 @@ INSERT INTO #zz_hourly_cards_list
       SET    t.is_delete = 1
       FROM   #tmp_final_data t
              INNER JOIN #empmaxrecord e ON t.eor_employee_id = e.eor_employee_id
-			 AND e.Work_State = t.Work_State AND e.city = t.city
+			 AND e.Client_Id = t.Client_Id AND e.Work_State = t.Work_State AND e.city = t.city
       WHERE  T.rownum < e.rownum;
-	  
+
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list_final;
 		
@@ -576,7 +561,7 @@ INSERT INTO #zz_hourly_cards_list
                  t1.work_state,
                  t1.city,
                  t1.pay_date AS pay_date,
-                 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
+                 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
       INTO       #zz_hrc_list_final
       FROM       #tmp_final_data t1
       WHERE      t1.is_delete = 0
@@ -591,14 +576,14 @@ INSERT INTO #zz_hourly_cards_list
              t1.work_state,
              ISNULL(t1.city,'') AS city,
              MAX(t1.pay_date) AS pay_date,
-			 t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
+			 t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
       INTO   #zz_hourly_cards_list_final
       FROM   #zz_hrc_list_final t1
       GROUP  BY
         t1.client_id,
         t1.eor_employee_id,
         t1.work_state,
-        ISNULL(t1.city,''),t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
+        ISNULL(t1.city,''),t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
 		
       IF EXISTS (SELECT 1
                  FROM   #tmp_final_data tcf
@@ -610,33 +595,18 @@ INSERT INTO #zz_hourly_cards_list
             SET    zf.work_end_date = a.work_end_date
             FROM   #zz_hourly_cards_list_final zf
                    JOIN (SELECT     tcf.client_id,
-                                    tcf.eor_employee_id,
-                                    MAX(tcf.work_end_date) AS Work_End_Date,
-                                    tcf.work_state,
-                                    tcf.city
+                                    tcf.eor_employee_id,tcf.Rule_Id,
+                                    MAX(tcf.work_end_date) AS Work_End_Date
                          FROM       #tmp_final_data tcf
                          LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tcf.timecard_header_id
                                                                                   AND tcha.is_deleted = 0
-                         INNER JOIN #tmp_sick_accrual_rule t2 ON COALESCE(t2.city, '') = COALESCE(tcf.city, '')
-                                                                 AND tcf.work_state = t2.state
-                                                                 AND t2.is_deleted = 0
-                                                                 AND t2.is_active = 1
-                                                                 AND ((tcf.eor_employee_id = t2.eoremployeeid
-                                                                       AND tcf.client_id = t2.clientid
-                                                                       AND t2.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                       OR (tcf.client_id = t2.clientid
-                                                                           AND t2.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                       OR (t2.eoremployeeid IS NULL
-                                                                           AND t2.clientid IS NULL))-- Standard sick rule
                          WHERE      ISNULL(tcha.is_negative_adjustment, 0) = 0
                          GROUP      BY
                           tcf.client_id,
                           tcf.eor_employee_id,
-                          tcf.work_state,
-                          tcf.city) AS a ON a.client_id = zf.client_id
+                          tcf.Rule_Id) AS a ON a.client_id = zf.client_id
                                             AND a.eor_employee_id = zf.eor_employee_id
-                                            AND a.work_state = zf.work_state
-                                            AND ISNULL(a.city, '') = ISNULL(zf.city, '');
+											AND a.Rule_Id = zf.Rule_Id;
         END;
 
       SET @V_Week_number = (SELECT DATEPART(wk, (SELECT MIN(pay_date)
@@ -645,40 +615,35 @@ INSERT INTO #zz_hourly_cards_list
       SELECT MIN(wdata.first_worked_date) AS work_start_date,
              wdata.eor_employee_id,
              wdata.client_id,
-             wdata.work_state,
-             ISNULL(wdata.city,'') AS city
+             wdata.Rule_Id
       INTO   #tmp_prev_work_start_date
       FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data wdata
       JOIN   #zz_hourly_cards_list_final fdata ON wdata.eor_employee_id = fdata.eor_employee_id
                                                   AND wdata.client_id = fdata.client_id
-                                                  AND wdata.work_state = fdata.work_state
-                                                  AND (wdata.city = fdata.city
-                                                        OR wdata.city = '')
+												  AND fdata.Rule_Id = wdata.Rule_Id
                                                   AND wdata.is_deleted = 0
       GROUP  BY
         wdata.eor_employee_id,
         wdata.client_id,
-        wdata.work_state,
-        wdata.city;
+        wdata.Rule_Id;
 
       UPDATE Pws
       SET    pws.work_start_date = fempwd.work_start_date
       FROM   #first_work_date_empwd fempwd
              JOIN #tmp_prev_work_start_date pws ON fempwd.client_id = pws.client_id
                                                    AND fempwd.eor_employee_id = pws.eor_employee_id
-                                                   AND fempwd.work_state = pws.work_state
-                                                   AND fempwd.city = pws.city
+                                                   AND fempwd.rule_id = pws.Rule_Id
       WHERE  Pws.work_start_date != fempwd.work_start_date
 
       SELECT client_id,
-             eor_employee_id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
+             eor_employee_id,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
              work_state,
              ISNULL(city,'') AS city,
              SUM(a.numberofworkdays) AS numberOfWorkDays,
-             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
+             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,SUM(Sick_Time_Hours) AS total_worked_hours
       INTO   #empdays
       FROM   (SELECT client_id,
-                     eor_employee_id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
+                     eor_employee_id,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id,
                      CASE
                        WHEN YEAR(work_start_date) = (SELECT DISTINCT
                                                             CASE
@@ -693,7 +658,7 @@ INSERT INTO #zz_hourly_cards_list
                        ELSE
                          0
                      END AS numberOfWorkDays,
-                     totalnumberofworkdays AS totalNumberOfWorkDays,
+                     totalnumberofworkdays AS totalNumberOfWorkDays,Sick_Time_Hours,
                      work_state,
                      city
               FROM   #employee_work_days_final
@@ -702,7 +667,7 @@ INSERT INTO #zz_hourly_cards_list
         client_id,
         eor_employee_id,
         work_state,
-        city,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id
+        city,Pool_Sick_Time_Accrual_Rule_Id,client_employee_sick_time_accrual_id,client_sick_time_rule_id,rule_id
 
 		UPDATE empd SET empd.totalNumberOfWorkDays=a.totalNumberOfWorkDays
 		FROM #empdays empd
@@ -725,9 +690,9 @@ INSERT INTO #zz_hourly_cards_list
                  COALESCE(t3.totalnumberofworkdays, 0) AS totalNumberOfWorkDays,
                  ISNULL(IIF(t1.work_start_date < prev.work_start_date, t1.work_start_date, prev.work_start_date), t1.work_start_date) AS first_worked_date,
                  @V_Week_number AS Processed_Week_Number,
-                 t1.total_worked_hours,
+                 COALESCE(t3.total_worked_hours,0) AS total_worked_hours,
                  CONVERT(DATE, NULL) AS Rehired_Date,
-				 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id
+				 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
       INTO       #tmp_weekly_final_data
       FROM       #zz_hourly_cards_list_final t1
       INNER JOIN CapsPay.Eo_Eor_Employee ee WITH ( NOLOCK ) ON ee.eor_employee_id = t1.eor_employee_id
@@ -742,12 +707,12 @@ INSERT INTO #zz_hourly_cards_list
                    ig.client_id) t2 ON t2.client_id = t1.client_id
       LEFT JOIN  #tmp_prev_work_start_date AS prev ON prev.eor_employee_id = t1.eor_employee_id
                                                       AND prev.client_id = t1.client_id
-                                                      AND prev.work_state = t1.work_state
-                                                      AND prev.city = t1.city
+                                                      AND prev.Rule_Id = t1.Rule_Id
       LEFT JOIN  #empdays t3 ON t3.client_id = t1.client_id
-                                AND t3.eor_employee_id = t1.eor_employee_id
+                                AND t3.eor_employee_id = t1.eor_employee_id	
                                 AND t1.work_state = t3.work_state
                                 AND ISNULL(t1.city, '') = ISNULL(t3.city, '')
+								AND ISNULL(t1.Pool_Sick_Time_Accrual_Rule_Id,0)=ISNULL(t3.Pool_Sick_Time_Accrual_Rule_Id,0)
 								AND ISNULL(t1.client_employee_sick_time_accrual_id,0)=ISNULL(t3.client_employee_sick_time_accrual_id,0)
 								AND ISNULL(t1.client_sick_time_rule_id,0)=ISNULL(t3.client_sick_time_rule_id,0)
 								AND t1.Rule_Id=t3.Rule_Id
@@ -759,18 +724,7 @@ INSERT INTO #zz_hourly_cards_list
       FROM   #tmp_for_rehiregapcheck rg
              JOIN #zz_hourly_cards_list_final zf ON zf.client_id = rg.client_id
                                                     AND zf.eor_employee_id = rg.eor_employee_id
-             JOIN #tmp_sick_accrual_rule sr ON sr.state = zf.work_state
-                                               AND sr.city = zf.city
-                                               AND sr.rule_id = rg.rule_id
-                                               AND sr.is_deleted = 0
-                                               AND sr.is_active = 1
-                                               AND ((zf.eor_employee_id = sr.eoremployeeid
-                                                     AND zf.client_id = sr.clientid
-                                                     AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                     OR (zf.client_id = sr.clientid
-                                                         AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                     OR (sr.eoremployeeid IS NULL
-                                                         AND sr.clientid IS NULL))-- Standard sick rule
+													AND rg.rule_id=zf.Rule_Id
       WHERE  YEAR(first_start_date) != (SELECT CASE
                                                  WHEN iteration = 1
                                                       AND prev_data = 1 THEN
@@ -784,27 +738,16 @@ INSERT INTO #zz_hourly_cards_list
       WITH lwdcheck
            AS (SELECT sw.client_id,
                       sw.eor_employee_id,
-                      sr.rule_id,
+                      sw.rule_id,
                       MAX(sw.last_worked_date) AS Last_Worked_Date
                FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
-               JOIN   #tmp_sick_accrual_rule sr ON sr.city = sw.city
-                                                   AND sr.state = sw.work_state
-                                                   AND sr.is_active = 1
-                                                   AND sr.is_deleted = 0
-                                                   AND ((sw.eor_employee_id = sr.eoremployeeid
-                                                         AND sw.client_id = sr.clientid
-                                                         AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                         OR (sw.client_id = sr.clientid
-                                                             AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                         OR (sr.eoremployeeid IS NULL
-                                                             AND sr.clientid IS NULL))-- Standard sick rule
                JOIN   #tmp_for_rehiregapcheck rg ON rg.client_id = sw.client_id
                                                     AND rg.eor_employee_id = sw.eor_employee_id
-                                                    AND rg.rule_id = sr.rule_id
+                                                    AND rg.rule_id = sw.rule_id
                GROUP  BY
                 sw.client_id,
                 sw.eor_employee_id,
-                sr.rule_id)
+                sw.rule_id)
       UPDATE Org
       SET    org.last_worked_date = a.last_worked_date,
              org.dg = ISNULL(DATEDIFF(DAY, a.last_worked_date, Org.first_start_date), 1)
@@ -830,19 +773,17 @@ INSERT INTO #zz_hourly_cards_list
       FROM   #tmp_weekly_final_data wf
              JOIN #first_work_date_empwd fempwd ON fempwd.client_id = wf.client_id
                                                    AND wf.eor_employee_id = fempwd.eor_employee_id
-                                                   AND wf.work_state = fempwd.work_state
-                                                   AND wf.city = fempwd.city
+                                                   AND wf.Rule_Id = fempwd.rule_id
 												   
       IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
         DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
-	
 	SELECT *
 	INTO       #tmp_sick_time_accrual_caps_weekly_data
 	FROM (
       SELECT     t1.client_id,
                  t1.eor_employee_id,
                  t1.work_state,
-                 ISNULL(t1.city,'') as city,
+                 t1.city as city,
                  t1.worked_hours,
                  t1.sick_time_applied_hours,
                  t1.work_end_date,
@@ -857,8 +798,8 @@ INSERT INTO #zz_hourly_cards_list
                  t1.first_worked_date,
                  t1.processed_week_number,
                  t1.total_worked_hours,
-                 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id      
-      FROM       #tmp_weekly_final_data t1) AS a	 
+                 t1.rule_id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
+      FROM       #tmp_weekly_final_data t1) AS a
 			 
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,
@@ -878,7 +819,7 @@ INSERT INTO #zz_hourly_cards_list
                    first_worked_date,
                    processed_week_number,
                    total_worked_hours,
-                   total_worked_days,Rule_Id,Client_Sick_Time_Rule_Id,Client_Employee_Sick_Time_Accrual_Id)
+                   total_worked_days,Rule_Id,Client_Sick_Time_Rule_Id,Client_Employee_Sick_Time_Accrual_Id,Pool_Sick_Time_Accrual_Rule_Id)
       SELECT client_id,
              eor_employee_id,
              work_state,
@@ -896,7 +837,7 @@ INSERT INTO #zz_hourly_cards_list
              first_worked_date,
              processed_week_number,
              total_worked_hours,
-             totalnumberofworkdays,Rule_Id,client_sick_time_rule_id,client_employee_sick_time_accrual_id
+             totalnumberofworkdays,Rule_Id,client_sick_time_rule_id,client_employee_sick_time_accrual_id,Pool_Sick_Time_Accrual_Rule_Id
       FROM   #tmp_sick_time_accrual_caps_weekly_data;
   END;
 

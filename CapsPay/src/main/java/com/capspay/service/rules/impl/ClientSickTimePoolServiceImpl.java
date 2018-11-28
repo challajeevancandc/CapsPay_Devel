@@ -1,5 +1,6 @@
 package com.capspay.service.rules.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.rules.ClientSickTimePoolDao;
 import com.capspay.dto.combo.ClientComboDto;
+import com.capspay.dto.combo.ClientSickTimePoolComboDto;
 import com.capspay.dto.rules.ClientSickTimePoolDto;
 import com.capspay.model.rules.ClientSickTimePool;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -83,16 +85,21 @@ public class ClientSickTimePoolServiceImpl extends ConcurrencyControllServiceUti
 
 	}
 
-	/*
-	 * @Override public List<ClientSickTimePoolComboDto>
-	 * getClientSickTimePoolComboList(final Integer eorId) throws Exception {
-	 * logger.info("ClientSickTimePoolServiceImpl -> getClientSickTimePoolComboList"
-	 * ); List<ClientSickTimePoolComboDto> clientSickTimePoolComboList = new
-	 * ArrayList<ClientSickTimePoolComboDto>(); try { clientSickTimePoolComboList =
-	 * this.clientSickTimePoolDao.getClientSickTimePoolComboList(eorId); } catch
-	 * (Exception e) { logger.error(e.getMessage()); e.printStackTrace(); throw e; }
-	 * return clientSickTimePoolComboList; }
-	 */
+	
+	@Override
+	public List<ClientSickTimePoolComboDto> getClientSickTimePoolComboList(final Integer eorId) throws Exception {
+		logger.info("ClientSickTimePoolServiceImpl -> getClientSickTimePoolComboList");
+		List<ClientSickTimePoolComboDto> clientSickTimePoolComboList = new ArrayList<ClientSickTimePoolComboDto>();
+		try {
+			clientSickTimePoolComboList = this.clientSickTimePoolDao.getClientSickTimePoolComboList(eorId);
+		} catch (Exception e) {
+			logger.error(e.getMessage());
+			e.printStackTrace();
+			throw e;
+		}
+		return clientSickTimePoolComboList;
+	}
+	 
 
 	@Override
 	public List<ClientComboDto> getSubscribedClientList(final Integer clientSickTimePoolId, final Integer eorId) throws Exception {

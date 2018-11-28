@@ -24,18 +24,15 @@
 		        t1.Is_Active;
     </select>
     
-    <!-- <select id="getClientBillingPoolComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientBillingPoolComboDto">
-		SELECT  t1.client_billing_pool_id AS clientBillingPoolId ,
+    <select id="getClientSickTimePoolComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientSickTimePoolComboDto">
+		SELECT  t1.Client_Sick_Time_Pool_Id AS clientSickTimePoolId ,
 		        t1.pool_name AS poolName ,
-		        t1.eor_id AS eorId ,
-		        t1.is_deleted AS deleted ,
-		        t1.update_count AS updateCount ,
-		        t1.updated_by AS updateUser
-		FROM    capspay.cl_client_billing_pool t1
+		        t1.eor_id AS eorId
+		FROM    capspay.Cl_Client_Sick_Time_Pool t1
 		WHERE   is_deleted = 0
 		        AND eor_id = #{eorId}
 		ORDER BY t1.pool_name;
-    </select> -->
+    </select>
     
     <select id="getSubscribedClientList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientComboDto">
 		SELECT client_id AS clientId,

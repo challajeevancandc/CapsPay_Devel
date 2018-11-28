@@ -9,4 +9,5 @@ import com.symmetry.ste.STEPayrollCalculator;
 
 public interface SymmetryTaxCalculationService {
 	List<GtnCalculatedTaxData> calculateTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException;
+	List<GtnCalculatedTaxData> calculateFLITaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException;
 }

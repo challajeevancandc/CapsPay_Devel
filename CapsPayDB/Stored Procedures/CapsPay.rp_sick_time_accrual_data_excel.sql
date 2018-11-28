@@ -100,7 +100,8 @@ AS
                 sr.client_id,
                 sr.eor_employee_id,
                 CASE
-                  WHEN cesr.available_balance_cap IS NOT NULL THEN
+                  WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN poolclrule.Available_Balance_Cap
+				  WHEN cesr.available_balance_cap IS NOT NULL THEN
                     cesr.available_balance_cap
                   WHEN csr.available_balance_cap IS NOT NULL THEN
                     csr.available_balance_cap
@@ -123,7 +124,11 @@ AS
                                                                   AND cesr.eor_employee_id = sr.eor_employee_id
                                                                   AND cesr.is_deleted = 0
                                                                   AND cesr.sick_time_rule_id = sr.rule_id
-                                                                  AND cesr.is_apply_sick_time = 1
+                                                                  AND cesr.is_apply_sick_time = 1																  
+      LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sr.Client_Id AND cl.Is_Deleted=0
+	  LEFT JOIN CapsPay.Cl_Client_Sick_Time_Pool clpool ON clpool.Client_Sick_Time_Pool_Id=cl.Client_Sick_Time_Pool_Id AND clpool.Is_Deleted=0 AND clpool.Eor_Id=cl.Eor_Id AND clpool.Is_Active=1
+	  LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id AND poolclrule.Is_Active=1 AND poolclrule.Is_Deleted=0	  AND sr.last_worked_date >= poolclrule.effective_date
+	  AND poolclrule.Sick_Time_Rule_Id=sr.rule_id
 
       CREATE TABLE #tresult
         (

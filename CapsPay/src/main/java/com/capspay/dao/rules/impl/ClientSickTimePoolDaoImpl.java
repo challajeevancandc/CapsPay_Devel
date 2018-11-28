@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ClientSickTimePoolDao;
 import com.capspay.dto.combo.ClientComboDto;
+import com.capspay.dto.combo.ClientSickTimePoolComboDto;
 import com.capspay.dto.rules.ClientSickTimePoolDto;
 import com.capspay.model.rules.ClientSickTimePool;
 
@@ -45,16 +46,15 @@ public class ClientSickTimePoolDaoImpl implements ClientSickTimePoolDao {
 		return clientSickTimePool;
 	}
 
-	/*
-	 * @Override public List<ClientBillingPoolComboDto>
-	 * getClientBillingPoolComboList(Integer eorId) {
-	 * logger.info("ClientBillingPoolDaoImpl -> getClientBillingPoolComboList");
-	 * List<ClientBillingPoolComboDto> clientBillingPoolComboList = new
-	 * ArrayList<ClientBillingPoolComboDto>(); clientBillingPoolComboList =
-	 * sessionTemplate.selectList(
-	 * "clientBillingPoolSqlMap.getClientBillingPoolComboList", eorId); return
-	 * clientBillingPoolComboList; }
-	 */
+	
+	@Override
+	public List<ClientSickTimePoolComboDto> getClientSickTimePoolComboList(Integer eorId) {
+		logger.info("ClientBillingPoolDaoImpl -> getClientSickTimePoolComboList");
+		List<ClientSickTimePoolComboDto> clientSickTimePoolComboList = new ArrayList<ClientSickTimePoolComboDto>();
+		clientSickTimePoolComboList = sessionTemplate.selectList("clientSickTimePoolSqlMap.getClientSickTimePoolComboList", eorId);
+		return clientSickTimePoolComboList;
+	}
+	 
 
 	@Override
 	public List<ClientComboDto> getSubscribedClientList(final Integer clientSickTimePoolId, final Integer eorId)
