@@ -951,7 +951,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
 						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
 						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
-						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) {
+						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")
+						|| taxCalculation.getUniqueTaxID().contains("ER_FLI")) {
 					boolean isValidTax = true;
 					String taxDescription = EMPTY_STRING;
 					int pos = -1;
@@ -1125,7 +1126,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
 										|| taxCalculation.getUniqueTaxID().contains("ER_SDI")
 										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
-										|| (taxCalculation.getUniqueTaxID().contains("FLI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))))) {
+										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
 					continue;
 			    }
 				
