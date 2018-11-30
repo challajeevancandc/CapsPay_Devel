@@ -858,13 +858,7 @@ AS
                 aggr.rule_id,aggr.Client_Sick_Time_Rule_Id,aggr.Client_Employee_Sick_Time_Accrual_Id,aggr.Pool_Sick_Time_Accrual_Rule_Id,
                 aggr.workstate,
                 aggr.city,
-                CASE
-                  WHEN (aggr.is_carry_on_rehire = 1
-                        AND DATEDIFF(DAY, rgp.last_worked_date, rgp.first_start_date) > aggr.rehired_days) THEN
-                    CAST(aggr.emptotalworkedhrs AS DECIMAL(10, 2))
-                  ELSE
-                    aggr.totalworkedhours
-                END AS totalworkedhours,
+                aggr.totalworkedhours AS totalworkedhours,
                 CONVERT(DECIMAL(18, 6), IIF(aggr.front_load_hours > 0, (CASE
                                                                          WHEN aggr.max_accrual_per_year > 0
                                                                               AND aggr.front_load_hours >= aggr.max_accrual_per_year THEN
