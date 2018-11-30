@@ -10,6 +10,7 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
+  
       IF OBJECT_ID('tempdb..#tmp_cesrle') IS NOT NULL
         DROP TABLE #tmp_cesrle;
 
@@ -173,20 +174,6 @@ AS
                      empd.work_start_date AS minworkstartdate,
                      ISNULL(empd.prev_work_end_date, empd.work_end_date) AS Prev_Work_End_Date
               FROM   #employee_work_days_final empd
-              --JOIN   #tmp_sick_accrual_rule sr ON empd.work_state = sr.state
-              --                                    AND empd.city = sr.city
-              --                                    AND ((sr.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL
-														--AND empd.Client_Id=sr.clientid) 
-													 --   OR (empd.eor_employee_id = sr.eoremployeeid
-              --                                          AND empd.client_id = sr.clientid
-              --                                          AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-              --                                          OR (empd.client_id = sr.clientid
-              --                                              AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-              --                                          OR (sr.eoremployeeid IS NULL
-              --                                              AND sr.clientid IS NULL))-- Standard sick rule
-              --                                    AND sr.is_deleted = 0
-              --                                    AND sr.is_active = 1
-                                                  --AND empd.is_deleted = 0
               WHERE  YEAR(work_start_date) = (SELECT DISTINCT
                                                      curyear
                                               FROM   #tmpyear
@@ -201,7 +188,7 @@ AS
         a.rule_id,
         a.rehired_days,
         a.is_carry_on_rehire;
-
+		
       UPDATE Rg
       SET    rg.first_start_date = a.minworkstartdate,
              dg = DATEDIFF(DAY, a.prev_work_end_date, a.minworkstartdate),
@@ -213,6 +200,17 @@ AS
                                                  AND rg.is_new = 1
                                                  AND (rg.first_start_date != a.minworkstartdate
                                                        OR rg.last_worked_date != a.prev_work_end_date);
+
+      UPDATE Rg
+      SET    
+             dg = DATEDIFF(DAY, a.prev_work_end_date, a.minworkstartdate),
+             rg.last_worked_date = a.prev_work_end_date
+      FROM   #tmp_for_rehiregapcheck rg
+             JOIN #tmp_emp_min_prev_date AS a ON a.rule_id = rg.rule_id
+                                                 AND a.client_id = rg.client_id
+                                                 AND a.eor_employee_id = rg.eor_employee_id
+                                                 AND (rg.last_worked_date != a.prev_work_end_date)
+												 
 
       UPDATE osw
       SET    osw.Total_Worked_Days = osw.employee_work_days,
@@ -1021,7 +1019,8 @@ AS
                                       AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
                                       AND maxreachedemp.rule_id = aggr.rule_id
 	 LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
-
+	 
+	 
       SELECT fdt.*,
              ROW_NUMBER()
                OVER (
@@ -1191,7 +1190,7 @@ AS
       JOIN   #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                          AND calcData.employeeaccrualid IS NOT NULL
       WHERE  procData.is_deleted = 0
-
+  
       UPDATE procData
       SET    procData.Total_Worked_Hours = IIF(rdata.isrehire = 1, rdata.totalworkedhours, procData.total_worked_hours
                                                                                            + rdata.totalworkedhours),
@@ -1206,10 +1205,11 @@ AS
                                                                                                                    + prevyearsicktimeavailable) > rdata.calcdata_max_accrual_per_year
                                                                                                                   AND rdata.calcdata_max_accrual_per_year > 0
                                                                                                                   AND (procData.total_sick_time_availble
-                                                                                                                       + rdata.totalsicktimeavailable+ prevyearsicktimeavailable) < rdata.calcdata_max_accrual_per_year,
+                                                                                                                       + rdata.totalsicktimeavailable) < rdata.calcdata_max_accrual_per_year,
+																													   IIF(procData.prev_year_sick_time_available>rdata.calcdata_max_accrual_per_year,0,
                                                                                                               procData.total_sick_time_availble + (rdata.calcdata_max_accrual_per_year -
                                                                                                                                                    (procData.total_sick_time_availble
-                                                                                                                                                    + prevyearsicktimeavailable)),
+                                                                                                                                                    + prevyearsicktimeavailable))),
                                                                                                               IIF((procData.total_sick_time_availble
                                                                                                                    + rdata.totalsicktimeavailable) > rdata.calcdata_max_accrual_per_year
                                                                                                                   AND rdata.calcdata_max_accrual_per_year > 0, rdata.calcdata_max_accrual_per_year,
