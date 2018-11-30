@@ -16,6 +16,8 @@ ALTER TABLE [CapsPay].[Pr_Invoice_Messages] ADD CONSTRAINT [PK_Pr_Invoice_Messag
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Messages_Invoice_Group_Id] ON [CapsPay].[Pr_Invoice_Messages] ([Invoice_Group_Id]) INCLUDE ([Invoice_Id], [Invoice_Messages_Id], [Is_Deleted], [Message], [Message_Type], [Severity]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Messages_Is_Deleted] ON [CapsPay].[Pr_Invoice_Messages] ([Is_Deleted]) INCLUDE ([Invoice_Messages_Id],[Created_On],Invoice_Id) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Messages_Is_Deleted_Invoice_Group_Id_Message_Type] ON [CapsPay].[Pr_Invoice_Messages] ([Is_Deleted], [Invoice_Group_Id], [Message_Type]) INCLUDE ([Message], [Severity]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Messages_Is_Deleted_Invoice_Group_Id_Severity] ON [CapsPay].[Pr_Invoice_Messages] ([Is_Deleted], [Invoice_Group_Id], [Severity]) ON [PRIMARY]

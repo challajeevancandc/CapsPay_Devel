@@ -61,7 +61,7 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Deduction_Invoice_Group_Id_Is_Dele
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Deduction_Is_Active_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Deduction] ([Is_Active], [Is_Deleted]) INCLUDE ([Client_Id], [Deduction_Type_Id], [Effective_Date], [Eor_Employee_Deduction_Id], [Eor_Employee_Id], [Invoice_Group_Id], [Pay_Cycle], [Union_Local_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Deduction_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Deduction] ([Is_Deleted]) INCLUDE ([Calc_By], [Cap_Check_Amt], [Cap_Lifetime_Amt], [Cap_Ytd_Amt], [Client_Id], [Deduction_Type_Id], [Description], [Effective_Date], [Eor_Employee_Deduction_Id], [Eor_Employee_Id], [Invoice_Group_Id], [Pay_Cycle], [Pr_Vendor_Id], [Union_Local_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Deduction_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Deduction] ([Is_Deleted]) INCLUDE ([Calc_By], [Cap_Check_Amt], [Cap_Lifetime_Amt], [Cap_Ytd_Amt], [Client_Id], [Deduction_Type_Id], [Description], [Effective_Date], [Eor_Employee_Deduction_Id], [Eor_Employee_Id], [Invoice_Group_Id], [Pay_Cycle], [Pr_Vendor_Id], [Union_Local_Id],[Updated_On]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Deduction_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO

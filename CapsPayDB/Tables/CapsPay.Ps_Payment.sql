@@ -60,6 +60,8 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Ps_Payment_Void_From_Id_Is_Deleted] ON 
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Ps_Payment_Void_From_Id_Payment_Type_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Ps_Payment_Void_From_Id], [Payment_Type], [Is_Deleted]) INCLUDE ([Amount], [Check_Number], [Pay_Sheet_Id], [Payment_Status], [Ps_Payment_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Timecard_Header_Void_Id] ON [CapsPay].[Ps_Payment] ([Timecard_Header_Void_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Updated_By] ON [CapsPay].[Ps_Payment] ([Updated_By]) INCLUDE ([Acct_Type], [Amount], [Bank_Acct], [Bank_Id], [Bank_Name], [Bank_Route], [Check_Number], [Cleared_Datetime], [Created_On], [Is_Deleted], [Is_Sep_Expense], [Limit_Amount], [Memo_Line], [Pay_Sheet_Id], [Payment_Number], [Payment_Status], [Payment_Type], [Ps_Payment_Id], [Ps_Payment_Reissue_From_Id], [Ps_Payment_Void_From_Id], [Timecard_Header_Void_Id], [Update_Count], [Updated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Updated_On] ON [CapsPay].[Ps_Payment] ([Updated_On]) INCLUDE ([Ps_Payment_Id], [Updated_By]) ON [PRIMARY]

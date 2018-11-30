@@ -57,7 +57,7 @@ ALTER TABLE [CapsPay].[Tc_Expense] ADD CONSTRAINT [PK_Tc_Expense] PRIMARY KEY CL
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Expense_Date_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Expense_Date], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Expense_Amount], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Pay_Type_Id], [Timecard_Expense_Id], [Timecard_Header_Id], [Tk1_Val])
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Expense_Amount], [Expense_Date], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Pay_Type_Id], [Timecard_Expense_Id], [Timecard_Header_Id], [Tk1_Val])
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted] ON [CapsPay].[Tc_Expense] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [Expense_Amount], [Expense_Date], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Pay_Type_Id], [Timecard_Expense_Id], [Timecard_Header_Id], [Tk1_Val], [Location_Id], [Project_Location_Id], [Is_Taxable], [Is_Compable], [Is_Fringeable], [Is_Feesable], [project_employee_expense_id],[Updated_On],[Updated_By])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Expense_Date] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Expense_Date]) INCLUDE ([Expense_Amount], [Expense_Definition_Id], [Expense_Quantity], [Expense_Rate], [Location_Id], [Timecard_Expense_Id], [Timecard_Header_Id])
 GO

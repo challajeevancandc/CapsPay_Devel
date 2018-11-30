@@ -29,7 +29,7 @@ CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Billing_Batch_Id_Is_Deleted] ON [CapsPay]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Billing_Fee_Type_Id_Is_Deleted] ON [CapsPay].[Pa_Batch_Billing] ([Fee_Type_Id], [Is_Deleted]) INCLUDE ([Amount], [Batch_Id], [Calc_By], [Description]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Billing_Is_Deleted] ON [CapsPay].[Pa_Batch_Billing] ([Is_Deleted]) INCLUDE ([Amount], [Batch_Id], [Calc_By], [Description], [Fee_Type_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Billing_Is_Deleted] ON [CapsPay].[Pa_Batch_Billing] ([Is_Deleted]) INCLUDE ([Amount], [Batch_Id], [Calc_By], [Description], [Fee_Type_Id],[Batch_Billing_Id],[Updated_On],[Updated_By],[Created_On]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Billing] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Billing_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO

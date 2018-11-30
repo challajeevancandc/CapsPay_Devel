@@ -64,6 +64,8 @@ CREATE NONCLUSTERED INDEX [IX_Vi_Interface_Timecard_Performance_Type_Contract_Id
 GO
 CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Timecard] ON [CapsPay].[Vi_Interface_Timecard] ([Ssn]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX IX_Vi_Interface_Timecard_Timecard_Header_Id ON [CapsPay].[Vi_Interface_Timecard] ([Timecard_Header_Id])
+GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [FK_Vi_Interface_Timecard_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [FK_Vi_Interface_Timecard_Interface_Batch_Id_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES [CapsPay].[Vi_Interface_Batch] ([Interface_Batch_Id])

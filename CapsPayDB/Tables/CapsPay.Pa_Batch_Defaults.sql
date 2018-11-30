@@ -34,5 +34,7 @@ ALTER TABLE [CapsPay].[Pa_Batch_Defaults] ADD CONSTRAINT [PK_Pa_Batch_Defaults] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Defaults_Batch_Id_Is_Deleted] ON [CapsPay].[Pa_Batch_Defaults] ([Batch_Id], [Is_Deleted]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Defaults_Is_Deleted] ON [CapsPay].[Pa_Batch_Defaults] ([Is_Deleted]) INCLUDE ([Batch_Defaults_Id],[Updated_On]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Pa_Batch_Defaults] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Defaults_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
