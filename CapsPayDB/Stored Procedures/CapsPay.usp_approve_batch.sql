@@ -433,6 +433,7 @@ AS
                                                            AND tcg.work_end_date <= COALESCE(frd.expiry_date, '2099-12-31')
                                                            AND tcg.work_start_date >= frd.effective_date
                                                            AND frd.is_deleted = 0
+                                                           AND frd.amount > 0
       LEFT JOIN       CapsPay.Tc_Fringe frnge ON frnge.fr_fringe_line_id = frl.fr_fringe_line_id
                                                  AND frnge.timecard_header_id = tcg.timecard_header_id
                                                  AND frnge.is_deleted = 0
