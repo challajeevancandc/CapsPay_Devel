@@ -1049,7 +1049,7 @@ AS
             oewd.eor_employee_id,
             oewd.work_state,
             oewd.city,oewd.Rule_Id
-
+			
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 

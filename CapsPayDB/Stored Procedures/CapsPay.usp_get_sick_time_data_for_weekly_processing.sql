@@ -114,12 +114,14 @@ AS
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
-				 NULL AS rehired_days,NULL AS is_carry_on_rehire
-      INTO       #zz_hourly_cards_list
+				 NULL AS rehired_days,NULL AS is_carry_on_rehire,
+				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id
+				 INTO #zz_hourly_cards_list
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
+	  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -210,11 +212,13 @@ AS
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
-				 NULL AS rehired_days,NULL AS is_carry_on_rehire
+				 NULL AS rehired_days,NULL AS is_carry_on_rehire,
+				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
+	  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
                                                                   AND YEAR(tcg.work_start_date) = (SELECT CASE
@@ -315,11 +319,13 @@ AS
 				 NULL AS client_sick_time_rule_id,
 				 NULL AS client_employee_sick_time_accrual_id,
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
-				 NULL AS rehired_days,NULL AS is_carry_on_rehire
+				 NULL AS rehired_days,NULL AS is_carry_on_rehire,
+				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
                                                                    AND tch.is_sick_time_processed = 0
+	  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -382,7 +388,7 @@ INSERT INTO #zz_hourly_cards_list
                    is_adjustment ,
                    Rule_Id ,
                    client_sick_time_rule_id ,
-                   client_employee_sick_time_accrual_id,Pool_Sick_Time_Accrual_Rule_Id,rehired_days,is_carry_on_rehire
+                   client_employee_sick_time_accrual_id,Pool_Sick_Time_Accrual_Rule_Id,rehired_days,is_carry_on_rehire,is_void,Timecard_Header_Adjusted_From_Id
             FROM   #zz_hourly_cards_list
             WHERE  Work_State = 'CA'
                    AND ISNULL(city, '') != ''
@@ -453,6 +459,11 @@ INSERT INTO #zz_hourly_cards_list
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
 	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
+
+	  UPDATE tcg SET tcg.is_void=1
+	  FROM #zz_hourly_cards_list tcg
+	  JOIN #zz_hourly_cards_list voidtcg ON tcg.Timecard_Header_Id=voidtcg.Timecard_Header_Adjusted_From_Id
+	  WHERE voidtcg.is_void=1
 	  
       IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
         DROP TABLE #tmp_final_data;
@@ -506,6 +517,8 @@ INSERT INTO #zz_hourly_cards_list
 			 t.Pool_Sick_Time_Accrual_Rule_Id
       INTO   #tmp_final_data
       FROM   #zz_hourly_cards_list t
+	  WHERE is_void=0
+	  
 	  
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
@@ -531,7 +544,7 @@ INSERT INTO #zz_hourly_cards_list
              INNER JOIN #empmaxrecord e ON t.eor_employee_id = e.eor_employee_id
 			 AND e.Client_Id = t.Client_Id AND e.Work_State = t.Work_State AND e.city = t.city
       WHERE  T.rownum < e.rownum;
-
+	  
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list_final;
 		
