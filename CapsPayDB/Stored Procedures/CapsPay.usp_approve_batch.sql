@@ -429,6 +429,10 @@ AS
                                                     AND frr.is_deleted = 0
       INNER JOIN      Capspay.Fr_Fringe_Line frl ON frr.fr_fringe_rule_id = frl.fr_fringe_rule_id
                                                     AND frl.is_deleted = 0
+      INNER JOIN      Capspay.Fr_Fringe_Line_Detail frd ON frl.fr_fringe_line_id = frd.fr_fringe_line_id
+                                                           AND tcg.work_end_date <= COALESCE(frd.expiry_date, '2099-12-31')
+                                                           AND tcg.work_start_date >= frd.effective_date
+                                                           AND frd.is_deleted = 0
       LEFT JOIN       CapsPay.Tc_Fringe frnge ON frnge.fr_fringe_line_id = frl.fr_fringe_line_id
                                                  AND frnge.timecard_header_id = tcg.timecard_header_id
                                                  AND frnge.is_deleted = 0
