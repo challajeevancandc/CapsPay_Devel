@@ -728,7 +728,7 @@ AS
 
           SELECT     DISTINCT
                      ig.client_id AS client_id,
-                     sheet.eor_employee_id AS eor_employee_id,
+                     sheet.eor_employee_id AS eor_employee_id,sheet.Pay_Sheet_Id,
                      tch.batch_id,
                      tch.timecard_header_id,
                      tcg.work_state,
@@ -769,7 +769,7 @@ AS
             DROP TABLE #employee_work_days;
 
           SELECT client_id,
-                 eor_employee_id,
+                 eor_employee_id,a.Pay_Sheet_Id,
                  batch_id,
                  timecard_header_id,
                  work_state,
@@ -802,11 +802,12 @@ AS
                  a.is_negative_line,
                  a.timecard_header_adjusted_to_id,NULL AS Rule_Id,NULL AS Pool_Sick_Time_Accrual_Rule_Id,NULL AS client_employee_sick_time_accrual_id,NULL AS client_sick_time_rule_id,
 				 CONVERT(INT,NULL) AS is_carry_on_rehire,
-				 CONVERT(INT,NULL) AS rehired_days
+				 CONVERT(INT,NULL) AS rehired_days,
+				 0 AS is_current_hours
           INTO   #employee_work_days
           FROM   (SELECT     DISTINCT
                              ig.client_id AS client_id,
-                             sheet.eor_employee_id AS eor_employee_id,
+                             sheet.eor_employee_id AS eor_employee_id,sheet.Pay_Sheet_Id,
                              tch.batch_id,
                              tch.timecard_header_id,
                              tcg.work_state,
@@ -851,7 +852,7 @@ AS
                   UNION ALL
                   SELECT DISTINCT
                          empd2.client_id AS client_id,
-                         empd2.eor_employee_id AS eor_employee_id,
+                         empd2.eor_employee_id AS eor_employee_id,empd2.Pay_Sheet_Id,
                          empd2.batch_id,
                          empd2.timecard_header_id,
                          empd2.work_state,
@@ -874,7 +875,7 @@ AS
                  ) AS a
           GROUP  BY
             client_id,
-            eor_employee_id,
+            eor_employee_id,a.Pay_Sheet_Id,
             batch_id,
             timecard_header_id,
             work_start_date,
@@ -884,6 +885,10 @@ AS
             a.timecard_header_adjusted_from_id,
             a.is_negative_line,
             a.timecard_header_adjusted_to_id
+
+			UPDATE empd SET empd.is_current_hours=1
+			FROM #employee_work_days empd
+			JOIN #tmp_paysheet ps ON ps.Eor_Employee_Id = empd.eor_employee_id AND ps.pay_sheet_id = empd.Pay_Sheet_Id
 
           UPDATE Empd
           SET    empd.timecard_header_adjusted_to_id = tchto.timecard_header_id

@@ -344,7 +344,8 @@ AS
                      work_state,
                      city
               FROM   #employee_work_days_final
-              WHERE  is_deleted = 0) AS a
+              WHERE  is_deleted = 0
+			  AND is_current_hours=0) AS a
       GROUP  BY
         client_id,
         eor_employee_id,
@@ -1012,9 +1013,8 @@ AS
                 ) AS maxreachedemp ON maxreachedemp.client_id = aggr.clientid
                                       AND maxreachedemp.eor_employee_id = aggr.eoremployeeid
                                       AND maxreachedemp.rule_id = aggr.rule_id
-	 LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
-	 
-	 
+	 LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id	 
+
       SELECT fdt.*,
              ROW_NUMBER()
                OVER (
