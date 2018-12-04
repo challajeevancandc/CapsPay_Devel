@@ -459,6 +459,11 @@ AS
                                                               AND sickRule.clientid IS NULL))-- Standard sick rule
 	  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
 	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
+
+	  UPDATE tcg SET tcg.is_void=1
+	  FROM #zz_hourly_cards_list tcg
+	  JOIN #zz_hourly_cards_list voidtcg ON tcg.Timecard_Header_Id=voidtcg.Timecard_Header_Adjusted_From_Id
+	  WHERE voidtcg.is_void=1
 	  
 	  UPDATE tcg SET tcg.is_void=1
 	  FROM #zz_hourly_cards_list tcg
