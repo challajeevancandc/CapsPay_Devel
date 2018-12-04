@@ -198,7 +198,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 						xtype : 'checkbox',
 						margin : '0 0 0 10',
 						labelWidth : 50,
-						fieldLabel : 'InActive',
+						fieldLabel : 'Inactive',
 						inputValue : 1,
 						uncheckedValue : 0,
 						reference : 'InActive',
