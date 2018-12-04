@@ -2184,53 +2184,6 @@ AS
                                                     AND #zz_Ig_Employee_State_W4.info_date = COALESCE(t1.finalized_date, t1.check_date)
                                                     AND #zz_Ig_Employee_State_W4.w4_key IN ('Regular Allowances', 'Total Allowances');
 
-<<<<<<< HEAD
-    UPDATE #tworking
-      SET    #tworking.state_allowance = 'Exempt'
-      FROM   #tworking t1
-             INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
-                                                                     AND w4_state.state = t1.employee_state
-      WHERE  w4_state.internal_param_name = 'Exempt'
-             AND value = 'true'
-||||||| parent of b4819a4359... #5223 Exempt status changes in all checkstubs
-		UPDATE #tworking
-		SET    #tworking.state_allowance = 'Exempt'
-		FROM   #tworking t1
-			   INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON w4_state.eor_employee_id = t1.eor_employee_id
-																	   AND w4_state.state = t1.employee_state
-			   LEFT JOIN CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State payState ON payState.pay_sheet_id = t1.pay_sheet_id
-																				AND payState.is_deleted = 0
-		WHERE  w4_state.internal_param_name = 'Exempt'
-			   AND w4_state.value = 'true'
-			   AND w4_state.is_deleted = 0
-			   AND payState.pay_sheet_id IS NULL
-
-		UPDATE T1
-		SET    t1.state_allowance = (CASE
-									   WHEN w4_state.internal_param_name = 'Exempt'
-											AND w4_state.value = 'true' THEN
-										 'Exempt'
-									   WHEN w4_state.eor_employee_w4_state_id IS NULL
-											AND fed.is_fwt_exempt = 1 THEN
-										 'Exempt'
-									   WHEN w4_state.eor_employee_w4_state_id IS NULL
-											AND fed.is_fwt_exempt != 1 THEN
-										 CONVERT(VARCHAR(20), fed.num_allowances)
-									   ELSE
-										  t1.state_allowance
-									 END)
-		FROM   #tworking t1
-			   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = t1.pay_sheet_id
-													 AND ps.is_deleted = 0
-			   INNER JOIN Capspay.Eo_Eor_Employee_Pay_Sheet_W4_State w4_state ON w4_state.pay_sheet_id = t1.pay_sheet_id
-																				 AND w4_state.eor_employee_id = t1.eor_employee_id
-																				 AND w4_state.is_deleted = 0
-			   INNER JOIN CapsPay.Eo_Eor_Employee_W4_Fed fed ON fed.eor_employee_id = t1.eor_employee_id
-																AND fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
-																AND fed.is_deleted = 0
-		WHERE  ((w4_state.internal_param_name = 'EXEMPT')
-				 OR w4_state.eor_employee_w4_state_id IS NULL) 
-=======
 		UPDATE #tworking
 		SET    #tworking.state_allowance = 'Exempt'
 		FROM   #tworking t1
@@ -2276,7 +2229,6 @@ AS
 														  AND t1.taxterminationdate >= GETDATE()
 														  AND t1.stateabbrev NOT IN('', 'FED')
 														  AND t1.internaluseonly = 0))) 
->>>>>>> b4819a4359... #5223 Exempt status changes in all checkstubs
 
 
 
