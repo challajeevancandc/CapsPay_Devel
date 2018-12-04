@@ -2196,7 +2196,7 @@ AS
 			   AND w4_state.is_deleted = 0
 			   AND payState.pay_sheet_id IS NULL
 
-		UPDATE T1
+		UPDATE t1
 		SET    t1.state_allowance = (CASE
 									   WHEN w4_state.internal_param_name = 'Exempt'
 											AND w4_state.value = 'true' THEN
@@ -2208,7 +2208,7 @@ AS
 											AND fed.is_fwt_exempt != 1 THEN
 										 CONVERT(VARCHAR(20), fed.num_allowances)
 									   ELSE
-										  t1.state_allowance
+										 t1.state_allowance
 									 END)
 		FROM   #tworking t1
 			   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = t1.pay_sheet_id
@@ -2220,7 +2220,16 @@ AS
 																AND fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
 																AND fed.is_deleted = 0
 		WHERE  ((w4_state.internal_param_name = 'EXEMPT')
-				 OR w4_state.eor_employee_w4_state_id IS NULL) 
+				 OR (w4_state.eor_employee_w4_state_id IS NULL
+					 AND t1.employee_state IN (SELECT     DISTINCT
+														  t1.stateabbrev AS state
+											   FROM       SymmetryTaxes.dbo.State_Parms t1
+											   INNER JOIN capspay.Pr_Tax_States st ON t1.stateno = st.state_num
+											   WHERE      t1.taxactivationdate <= GETDATE()
+														  AND t1.taxterminationdate >= GETDATE()
+														  AND t1.stateabbrev NOT IN('', 'FED')
+														  AND t1.internaluseonly = 0))) 
+
 
       --  BUILD CHECK STUB NOTES
       SELECT *
