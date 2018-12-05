@@ -1741,7 +1741,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 			
 			// Check for EHT & POP Taxes
-			if (tax.getUniqueTaxID().contains("ER_EHT")) {
+			if (tax.getUniqueTaxID().contains("ER_EHT") || tax.getUniqueTaxID().contains("ER_FLI")) {
 			 	gtnData.setHasHeadTaxes(1);
 			} else if (tax.getUniqueTaxID().contains("ER_POP-")) {
 				gtnData.setHasPopTaxes(1);
