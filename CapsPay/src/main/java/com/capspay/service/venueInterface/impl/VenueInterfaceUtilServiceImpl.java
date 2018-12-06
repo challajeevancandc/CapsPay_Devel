@@ -185,7 +185,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 					timecard.setProjectLocationId(location.getProjectLocationId());
 				} else {
 					// Check if there is state+zip specific location - otherwise use the first row
-					ProjectLocationComboDto location = stateZipMap.get(timecard.getWorkState() + timecard.getWorkZip());
+					ProjectLocationComboDto location = stateZipMap.get(timecard.getWorkState() + timecard.getWorkZip().trim());
 					
 					if (location == null) {
 						location = stateZipMap.values().toArray(projectLocationComboDto)[0];
