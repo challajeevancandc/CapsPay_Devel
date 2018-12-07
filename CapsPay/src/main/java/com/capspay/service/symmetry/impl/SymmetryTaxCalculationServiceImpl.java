@@ -1119,8 +1119,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if ((taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
 						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
 						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
-						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) 
-						
+						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")
+						|| taxCalculation.getUniqueTaxID().contains("ER_FLI")) 						
 						|| (((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")) || gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1)
 								&& (taxCalculation.getUniqueTaxID().contains("SUTA")  
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
