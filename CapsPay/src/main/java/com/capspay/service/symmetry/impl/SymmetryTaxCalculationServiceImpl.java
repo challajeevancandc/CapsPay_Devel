@@ -951,7 +951,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
 						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
 						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
-						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) {
+						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")
+						|| taxCalculation.getUniqueTaxID().contains("ER_FLI")) {
 					boolean isValidTax = true;
 					String taxDescription = EMPTY_STRING;
 					int pos = -1;
@@ -1118,14 +1119,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if ((taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
 						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
 						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
-						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) 
-						
+						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")
+						|| taxCalculation.getUniqueTaxID().contains("ER_FLI")) 						
 						|| (((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")) || gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1)
 								&& (taxCalculation.getUniqueTaxID().contains("SUTA")  
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
 										|| taxCalculation.getUniqueTaxID().contains("ER_SDI")
 										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
-										|| (taxCalculation.getUniqueTaxID().contains("FLI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))))) {
+										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
 					continue;
 			    }
 				
@@ -1741,7 +1742,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 			
 			// Check for EHT & POP Taxes
-			if (tax.getUniqueTaxID().contains("ER_EHT")) {
+			if (tax.getUniqueTaxID().contains("ER_EHT") || (tax.getUniqueTaxID().contains("ER_FLI") && gtnData.getEorId() == 3)) {
 			 	gtnData.setHasHeadTaxes(1);
 			} else if (tax.getUniqueTaxID().contains("ER_POP-")) {
 				gtnData.setHasPopTaxes(1);
