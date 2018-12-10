@@ -90,7 +90,7 @@ AS
                   )
 
                 SET @Sql='INSERT INTO #tmp_union_local_id Select '
-                         + REPLACE(@P_Union_Local_Id_From, ',', ' UNION ALL Select ')
+                         + REPLACE(@P_Union_Id_From, ',', ' UNION ALL Select ')
 
                 EXEC sp_executesql
                   @Sql
@@ -941,9 +941,58 @@ AS
                        AND (@P_Invoice_Group_Id_From IS NULL
                              OR (inv_grp.invoice_group_id >= @P_Invoice_Group_Id_From
                                  AND inv_grp.invoice_group_id <= @P_Invoice_Group_Id_To))
+                       AND (@P_Invoice_Id_From IS NULL
+                             OR (Inv.invoice_id >= @P_Invoice_Id_From
+                                 AND Inv.invoice_id <= @P_Invoice_Id_To))
+                       AND (@P_Invoice_Number_From IS NULL
+                             OR (Inv.invoice_num >= @P_Invoice_Number_From
+                                 AND Inv.invoice_num <= @P_Invoice_Number_To))
+                       AND (@P_Batch_Id_From IS NULL
+                             OR (batch.batch_id >= @P_Batch_Id_From
+                                 AND batch.batch_id <= @P_Batch_Id_To))
+                       AND (@P_Invoice_Date_From IS NULL
+                             OR (inv_grp.pay_date >= @P_Invoice_Date_From
+                                 AND inv_grp.pay_date <= @P_Invoice_Date_To))
+                       AND (@P_Office_Id_From IS NULL
+                             OR (inv_grp.invoice_office_id >= @P_Office_Id_From
+                                 AND inv_grp.invoice_office_id <= @P_Office_Id_To))
+                       AND (@P_Process_Center_Name_From IS NULL
+                             OR (office.process_center_name >= @P_Process_Center_Name_From
+                                 AND office.process_center_name <= @P_Process_Center_Name_To))
+                       AND (@P_Client_Id IS NULL
+                             OR (cli.client_id IN (SELECT *
+                                                   FROM   #tmp_client_id)))
+                       AND (@P_Project_Id IS NULL
+                             OR (proj.project_id IN (SELECT *
+                                                     FROM   #tmp_project_id)))
+                       AND (@P_Union_Local_Id_From IS NULL
+                             OR (tched.union_local_id IN (SELECT union_local_id
+                                                          FROM   #tmp_union_local_id)))
+                       AND (@P_Union_Id_From IS NULL
+                             OR (unLoc.union_local_id IN (SELECT union_local_id
+                                                          FROM   #tmp_union_local_id)))
+                       AND (@P_Contract_Id_From IS NULL
+                             OR (tcHed.contract_id IN (SELECT contract_id
+                                                       FROM   #tmp_contract_id)))
+                       AND (@P_Contract_Name_From IS NULL
+                             OR (Cont.contract_name >= @P_Contract_Name_From
+                                 AND Cont.contract_name <= @P_Contract_Name_To))
+                       AND (@P_Check_Date_From IS NULL
+                             OR (sheet.pay_date >= @P_Check_Date_From
+                                 AND sheet.pay_date <= @P_Check_Date_To))
+                       AND (@P_Work_Start_Date_From IS NULL
+                             OR (other.Other_Pay_Date >= @P_Work_Start_Date_From
+                                 AND other.Other_Pay_Date <= @P_Work_Start_Date_To))
+                       AND (@P_Work_State_From IS NULL
+                             OR (loc.loc_state IN (SELECT work_state_id
+                                                   FROM   #tmp_work_state_id)))
                        AND (inv_grp.is_sent_to_accounting = 1
-                             OR (@P_Invoice_Group_Id_From IS NOT NULL
-                                 AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To))
+                             OR ((@P_Invoice_Group_Id_From IS NOT NULL
+                                  AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
+                                  OR (@P_Invoice_Number_From IS NOT NULL
+                                      AND @P_Invoice_Number_From = @P_Invoice_Number_To)
+                                  OR (@P_Batch_Id_From IS NOT NULL
+                                      AND @P_Batch_Id_From = @P_Batch_Id_To)))
           ELSE
             INSERT INTO #stt_earnings
                         (idpay_card_gross,

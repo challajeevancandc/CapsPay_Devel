@@ -12,7 +12,7 @@
 	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pBatch_from" class="java.lang.String"/>
 	<parameter name="pBatch_to" class="java.lang.String"/>
-	<parameter name="pUnionRange_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pUnion_from" class="java.lang.String"/>
 	<parameter name="pContract_from" class="java.lang.String"/>
 	<parameter name="pInvoiceDate_from" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pInvoiceDate_to" class="java.lang.String" isForPrompting="false"/>
@@ -37,7 +37,7 @@ $P{pInvoice_from},
 $P{pInvoice_to},
 $P{pBatch_from},
 $P{pBatch_to},
-$P{pUnionRange_from},
+$P{pUnion_from},
 $P{pContract_from},
 $P{pInvoiceDate_from},
 $P{pInvoiceDate_to},

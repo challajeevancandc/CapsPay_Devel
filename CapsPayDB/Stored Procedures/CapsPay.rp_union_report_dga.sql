@@ -967,9 +967,9 @@ AS
         @P_Office_Id,
         @P_Client_Id,
         @P_Project_Id,
-        NULL,-- union local id
-        NULL,-- union local id
-        @P_Union_Id,-- union id
+        @P_Union_Id,-- union local id
+        @P_Union_Id,-- union local id
+        NULL,-- union id
         NULL,-- union id
         NULL,-- contract id
         NULL,-- contract id
