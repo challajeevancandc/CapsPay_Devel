@@ -5,7 +5,6 @@
 <mapper namespace="venueInterfaceTimecardSqlMap">
     
     <select id="getVenueInterfaceTimecardListForBatch" parameterType ="java.lang.Long" resultType="com.capspay.dto.venueInterface.VenueInterfaceTimecardDto">
-    
 		SELECT     DISTINCT
 		           t1.interface_timecard_id AS interfaceTimecardId,
 		           t1.interface_batch_id AS interfaceTimecardId,
@@ -48,32 +47,33 @@
 		           t1.misc_amount AS miscAmount,
 		           t1.status AS status,
 		           t1.msg AS msg,
-		           hgso.schedule_occupation_id as contractUnionScheduleOccupationId,
-		           hgso.schedule_id as contractUnionScheduleId,
-		           uc.union_contract_id as contractUnionId,
-		           ul.union_local_id as unionLocalId,
+		           hgso.schedule_occupation_id AS contractUnionScheduleOccupationId,
+		           hgso.schedule_id AS contractUnionScheduleId,
+		           uc.union_contract_id AS contractUnionId,
+		           ul.union_local_id AS unionLocalId,
 		           hgso.description AS occupationDescription,
 		           t1.client_prod_job_num AS clientProdJobNumberId,
-				   t1.updated_By AS updateUser
+		           t1.project_location_id AS projectLocationId,
+		           t1.location_id AS locationId,
+		           t1.updated_by AS updateUser
 		FROM       Capspay.Vi_Interface_Timecard t1 WITH (NOLOCK)
 		INNER JOIN Capspay.Ax_Union_Local ul WITH (NOLOCK) ON ul.union_id = RTRIM(LTRIM(t1.union_code))
-		                                        AND ul.is_deleted = 0
+		                                                      AND ul.is_deleted = 0
 		INNER JOIN Capspay.Hg_Union_Contract uc WITH (NOLOCK) ON uc.contract_id = t1.contract_id
-		                                           AND uc.union_local_id = ul.union_local_id
-		                                           AND uc.is_deleted = 0
+		                                                         AND uc.union_local_id = ul.union_local_id
+		                                                         AND uc.is_deleted = 0
 		INNER JOIN Capspay.Hg_Schedule s WITH (NOLOCK) ON uc.union_contract_id = s.union_contract_id
-		                                    AND s.is_deleted = 0
+		                                                  AND s.is_deleted = 0
 		INNER JOIN Capspay.Hg_Schedule_Occupation hgso WITH (NOLOCK) ON hgso.schedule_id = s.schedule_id
-		                                                  AND hgso.is_deleted = 0
-		                                                  AND hgso.occ_code = t1.performance_type
-		                                                  AND hgso.is_active = 1
+		                                                                AND hgso.is_deleted = 0
+		                                                                AND hgso.occ_code = t1.performance_type
+		                                                                AND hgso.is_active = 1
 		WHERE      t1.is_deleted = 0
 		           AND t1.interface_batch_id = #{interfaceBatchId}
-		ORDER  BY
+		ORDER      BY
 		  t1.ssn,
 		  t1.work_start_date,
 		  t1.work_division; 
-
     </select>
     
    	<update id="updateVenueInterfaceBatchStatus" parameterType = "java.util.Map">
