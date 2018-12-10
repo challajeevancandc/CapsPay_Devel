@@ -573,10 +573,10 @@ AS
                                              AND acc_hours.city = stapd.city AND acc_hours.is_pool=0
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
-                                                        AND Sick.is_deleted = 0 AND sick.is_show_on_check_stub=1
+                                                        AND Sick.is_deleted = 0
       LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.sick_time_rule_id = sick.rule_id
                                                               AND csr.client_id = t1.client_id
-                                                              AND csr.is_active = 1 AND csr.Is_Show_On_Check_Stub = 1
+                                                              AND csr.is_active = 1
                                                               AND t1.last_worked_date >= csr.effective_date
       LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.client_id = t1.client_id
                                                                    AND cesr.eor_employee_id = t1.eor_employee_id
@@ -585,6 +585,7 @@ AS
                                                                    AND cesr.is_apply_sick_time = 1
       LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = stapd.Client_Id AND cl.Is_Deleted=0
 	  WHERE cl.Client_Sick_Time_Pool_Id IS NULL
+	  AND ((csr.Client_Sick_Time_Accrual_Rule_Id IS NULL AND sick.is_show_on_check_stub=1) OR csr.Is_Show_On_Check_Stub=1)
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
@@ -668,11 +669,11 @@ AS
                                              AND acc_hours.city = stapd.city AND acc_hours.is_pool=1
       INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
                                                         AND ISNULL(Sick.city, '') = ISNULL(Stapd.city, '')
-                                                        AND Sick.is_deleted = 0 AND sick.is_show_on_check_stub=1
+                                                        AND Sick.is_deleted = 0
 	  LEFT JOIN CapsPay.Cl_Client_Sick_Time_Pool clpool ON clpool.Client_Sick_Time_Pool_Id=stapd.Client_Sick_Time_Pool_Id AND clpool.Is_Deleted=0 AND clpool.Is_Active=1
 	  LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id AND poolclrule.Sick_Time_Rule_Id=stapd.rule_id AND poolclrule.Is_Active=1 AND poolclrule.Is_Deleted=0	  AND t1.last_worked_date >= poolclrule.effective_date
-	  AND poolclrule.Is_Show_On_Check_Stub=1
 	  WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
+	  AND ((poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NULL AND sick.is_show_on_check_stub=1) OR ISNULL(poolclrule.Is_Show_On_Check_Stub,0)=1)
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
