@@ -741,7 +741,7 @@ import com.symmetry.ste.FederalFilingStatus;
 					}
 				}
 				
-				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxId());
+				isOptOut = gtnCalculationDao.isOptOUtTax(eorTax.getTimecardHeaderId(), eorTax.getTaxTypeId());
 				
 				if (eorTax.getIsHeadTax() == 1 && eorTax.getWageBaseWeek().compareTo(BigDecimal.ZERO) != 0) {
 					BigDecimal validtaxAmount = BigDecimal.ZERO;
@@ -834,7 +834,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (billingTaxList != null && !billingTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData billingTax : billingTaxList) {
 				int isOptOut = 0;
-				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxId());
+				isOptOut = gtnCalculationDao.isOptOUtTax(billingTax.getTimecardHeaderId(), billingTax.getTaxTypeId());
 				
 				if (billingTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(billingTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), billingTax.getTaxTypeId(), GtnConstants.BILLING);

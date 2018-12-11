@@ -45,8 +45,6 @@ public class GtnGrossData implements Serializable {
 	private Integer taxTypeId;
 	private Integer prevEorEmployeeId = 0;
 	private BigDecimal prevNYPFLAmount = BigDecimal.ZERO;
-	private int isFLIwages;
-	private int isFLIProcess;
 	
 
 	// Employee Information
@@ -294,9 +292,6 @@ public class GtnGrossData implements Serializable {
 	private List<GtnCalculatedTaxData> calculatedTaxList = new ArrayList<GtnCalculatedTaxData>();
 	
 	private List<GtnCalculatedTaxData> calculatedFlatTaxList = new ArrayList<GtnCalculatedTaxData>();
-	
-	
-	private List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 	
 	private BigDecimal futaSubjectWages = BigDecimal.ZERO;  
 	private BigDecimal additionalFuta = BigDecimal.ZERO;
@@ -2124,30 +2119,5 @@ public class GtnGrossData implements Serializable {
 	public void setCalculatedFlatTaxList(List<GtnCalculatedTaxData> calculatedFlatTaxList) {
 		this.calculatedFlatTaxList = calculatedFlatTaxList;
 	}
-
-	public int getIsFLIwages() {
-		return isFLIwages;
-	}
-
-	public void setIsFLIwages(int isFLIwages) {
-		this.isFLIwages = isFLIwages;
-	}
-
-	public int getIsFLIProcess() {
-		return isFLIProcess;
-	}
-
-	public void setIsFLIProcess(int isFLIProcess) {
-		this.isFLIProcess = isFLIProcess;
-	}
-
-	public List<GtnCalculatedTaxData> getCalculatedTaxes() {
-		return calculatedTaxes;
-	}
-
-	public void setCalculatedTaxes(List<GtnCalculatedTaxData> calculatedTaxes) {
-		this.calculatedTaxes = calculatedTaxes;
-	}
-	
 	
 }
