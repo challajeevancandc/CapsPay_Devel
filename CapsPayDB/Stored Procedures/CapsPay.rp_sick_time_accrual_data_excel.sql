@@ -68,14 +68,15 @@ AS
                  SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
                  s_data.is_eligible,
                  s_data.rule_id,
-                 s_data.last_worked_date
+                 s_data.last_worked_date,
+				 0 AS is_pool
       INTO       #tmp_employee_sick_time_data
       FROM       Capspay.Sick_Time_Accrual_Processed_Data s_data
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
                                                               AND emp_master.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON cl.client_id = s_data.client_id
-      WHERE      emp.is_deleted = 0
+      WHERE      emp.is_deleted = 0 and cl.Client_Sick_Time_Pool_Id IS NULL
                  AND cl.is_deleted = 0
                  AND s_data.is_deleted = 0
                  AND emp.eor_id = @P_Eor_Id
@@ -93,14 +94,55 @@ AS
         s_data.work_state,
         s_data.city,
         s_data.is_eligible,
+        s_data.last_run_date,
         s_data.rule_id,
-		s_data.last_worked_date
+        s_data.last_worked_date
+
+	  INSERT INTO #tmp_employee_sick_time_data
+      SELECT     s_data.Client_Sick_Time_Pool_Id,
+                 s_data.eor_employee_id,
+                 s_data.work_state,
+                 s_data.city,
+                 SUM(s_data.total_worked_hours) AS total_worked_hours,
+                 SUM(s_data.num_worked_days) AS total_worked_days,
+                 SUM(s_data.total_sick_time_availble) AS total_sick_time_availble,
+                 SUM(s_data.total_sick_time_taken) total_sick_time_taken,
+                 SUM(s_data.prev_year_sick_time_available) AS prev_year_sick_time_available,
+                 s_data.is_eligible,
+                 s_data.rule_id,
+                 s_data.last_worked_date,
+				 1 AS is_pool      
+      FROM       Capspay.Pool_Sick_Time_Accrual_Processed_Data s_data
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
+                                                              AND emp_master.is_deleted = 0
+      INNER JOIN CapsPay.Cl_Client_Sick_Time_Pool cl_sick_pool ON cl_sick_pool.Client_Sick_Time_Pool_Id = s_data.Client_Sick_Time_Pool_Id	  
+      WHERE      emp.is_deleted = 0
+                 --AND cl.is_deleted = 0
+                 AND s_data.is_deleted = 0
+                 AND emp.eor_id = @P_Eor_Id
+                 AND (@P_Client_Ids IS NULL
+                       OR (cl_sick_pool.Client_Sick_Time_Pool_Id IN (SELECT client_id
+                                            FROM   #tmp_client_id)))
+                 AND (@P_Ssn_From IS NULL
+                       OR (emp_master.ssn >= @P_Ssn_From
+                           AND emp_master.ssn <= @P_Ssn_To))
+                 AND s_data.last_run_date > @P_Invoice_Date_From
+                 AND s_data.last_run_date <= @P_Invoice_Date_To
+      GROUP      BY
+        s_data.Client_Sick_Time_Pool_Id,
+        s_data.eor_employee_id,
+        s_data.work_state,
+        s_data.city,
+        s_data.is_eligible,
+        s_data.last_run_date,
+        s_data.rule_id,
+        s_data.last_worked_date
 
       SELECT    DISTINCT
                 sr.client_id,
                 sr.eor_employee_id,
                 CASE
-                  WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN poolclrule.Available_Balance_Cap
 				  WHEN cesr.available_balance_cap IS NOT NULL THEN
                     cesr.available_balance_cap
                   WHEN csr.available_balance_cap IS NOT NULL THEN
@@ -110,7 +152,8 @@ AS
                 END AS available_balance_cap,
                 sr.work_state,
                 sr.rule_id,
-                sr.city
+                sr.city,
+				sr.is_pool
       INTO      #tmp_bal_cap
       FROM      #tmp_employee_sick_time_data sr
       JOIN      CapsPay.Sick_Time_Accrual_Rule srle ON srle.rule_id = sr.rule_id
@@ -124,11 +167,30 @@ AS
                                                                   AND cesr.eor_employee_id = sr.eor_employee_id
                                                                   AND cesr.is_deleted = 0
                                                                   AND cesr.sick_time_rule_id = sr.rule_id
-                                                                  AND cesr.is_apply_sick_time = 1																  
+                                                                  AND cesr.is_apply_sick_time = 1
+	  WHERE sr.is_pool=0
+
+      INSERT INTO      #tmp_bal_cap
+	  SELECT    DISTINCT
+                sr.client_id,
+                sr.eor_employee_id,
+                CASE
+                  WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN poolclrule.Available_Balance_Cap
+                  ELSE
+                    srle.available_balance_cap
+                END AS available_balance_cap,
+                sr.work_state,
+                sr.rule_id,
+                sr.city,
+				sr.is_pool      
+      FROM      #tmp_employee_sick_time_data sr
+      JOIN      CapsPay.Sick_Time_Accrual_Rule srle ON srle.rule_id = sr.rule_id
+                                                       AND srle.is_deleted = 0
       LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sr.Client_Id AND cl.Is_Deleted=0
 	  LEFT JOIN CapsPay.Cl_Client_Sick_Time_Pool clpool ON clpool.Client_Sick_Time_Pool_Id=cl.Client_Sick_Time_Pool_Id AND clpool.Is_Deleted=0 AND clpool.Eor_Id=cl.Eor_Id AND clpool.Is_Active=1
-	  LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id AND poolclrule.Is_Active=1 AND poolclrule.Is_Deleted=0	  AND sr.last_worked_date >= poolclrule.effective_date
+	  LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = sr.Client_Id AND poolclrule.Is_Active=1 AND sr.rule_id=poolclrule.Sick_Time_Rule_Id AND poolclrule.Is_Deleted=0	  AND sr.last_worked_date >= poolclrule.effective_date
 	  AND poolclrule.Sick_Time_Rule_Id=sr.rule_id
+	  WHERE sr.is_pool=1
 
       CREATE TABLE #tresult
         (
@@ -197,12 +259,50 @@ AS
       INNER JOIN CapsPay.#tmp_Bal_Cap sick ON sick.rule_id = s_data.rule_id
                                               AND sick.eor_employee_id = s_data.eor_employee_id
                                               AND sick.client_id = s_data.client_id
+											  AND sick.is_pool = s_data.is_pool
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
                                                               AND emp_master.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON cl.client_id = s_data.client_id
-      WHERE      emp.is_deleted = 0
+      WHERE      emp.is_deleted = 0 AND s_data.is_pool=0
                  AND cl.is_deleted = 0
+	  UNION ALL
+      SELECT     s_data.client_id AS clientId,
+                 s_data.eor_employee_id AS eorEmployeeId,
+                 emp_master.ssn AS ssn,
+                 s_data.work_state AS workState,
+                 s_data.city AS city,
+                 s_data.total_worked_hours AS workedHours,
+                 s_data.total_sick_time_availble AS totalHoursAccrued,
+                 IIF(((s_data.prev_year_sick_time_available
+                       + s_data.total_sick_time_availble) > COALESCE(sick.available_balance_cap, 0.00)
+                      AND COALESCE(sick.available_balance_cap, 0.00) != 0), COALESCE(sick.available_balance_cap, 0.00) - s_data.total_sick_time_taken,
+                 s_data.prev_year_sick_time_available
+                 + s_data.total_sick_time_availble - s_data.total_sick_time_taken)
+                 AS totalSickTimeAvailable,
+                 s_data.total_sick_time_taken AS totalSickTimeTaken,
+                 s_data.prev_year_sick_time_available AS remainingSickTime,
+                 emp_master.last_name AS lastName,
+                 emp_master.first_name AS firstName,
+                 cl_sick_pool.Pool_Name AS clientName,
+                 cl_sick_pool.Pool_Name AS customerNumber,
+                 CASE
+                   WHEN s_data.is_eligible = 1 THEN
+                     'Y'
+                   ELSE
+                     'N'
+                 END AS isEligible
+      FROM       #tmp_employee_sick_time_data s_data
+      INNER JOIN CapsPay.#tmp_Bal_Cap sick ON sick.rule_id = s_data.rule_id
+                                              AND sick.eor_employee_id = s_data.eor_employee_id
+                                              AND sick.client_id = s_data.client_id
+											  AND sick.is_pool = s_data.is_pool
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = s_data.eor_employee_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp.eor_employee_master_id
+                                                              AND emp_master.is_deleted = 0
+      INNER JOIN CapsPay.Cl_Client_Sick_Time_Pool cl_sick_pool ON cl_sick_pool.Client_Sick_Time_Pool_Id=s_data.Client_Id
+      WHERE      emp.is_deleted = 0 AND s_data.is_pool=1
+                 AND cl_sick_pool.is_deleted = 0
       ORDER      BY
         emp_master.last_name,
         emp_master.first_name

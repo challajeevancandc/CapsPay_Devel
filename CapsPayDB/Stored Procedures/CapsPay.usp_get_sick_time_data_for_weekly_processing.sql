@@ -57,7 +57,7 @@ AS
 
       SELECT     tcg.timecard_header_id,
                  tch.batch_id,
-                 cpl.client_id,
+                 cpl.client_id,cl.Client_Sick_Time_Pool_Id,
                  pb.project_id,
                  tcg.union_local_id,
                  sheet.eor_employee_id,
@@ -157,11 +157,11 @@ AS
                                    WHERE  is_active = 1
                                           AND is_deleted = 0)
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328');
-
+				 
       INSERT INTO #zz_hourly_cards_list
       SELECT     tcg.timecard_header_id,
                  tch.batch_id,
-                 cpl.client_id,
+                 cpl.client_id,cl.Client_Sick_Time_Pool_Id,
                  pb.project_id,
                  tcg.union_local_id,
                  sheet.eor_employee_id,
@@ -267,7 +267,7 @@ AS
       INSERT INTO #zz_hourly_cards_list
       SELECT     tcg.timecard_header_id,
                  tch.batch_id,
-                 cpl.client_id,
+                 cpl.client_id,cl.Client_Sick_Time_Pool_Id,
                  pb.project_id,
                  tcg.union_local_id,
                  sheet.eor_employee_id,
@@ -361,10 +361,10 @@ AS
                                    WHERE  is_active = 1
                                           AND is_deleted = 0);
 
-INSERT INTO #zz_hourly_cards_list
+			INSERT INTO #zz_hourly_cards_list
             SELECT Timecard_Header_Id ,
                    Batch_Id ,
-                   Client_Id ,
+                   Client_Id ,Client_Sick_Time_Pool_Id,
                    Project_Id ,
                    Union_Local_Id ,
                    Eor_Employee_Id ,
@@ -399,7 +399,7 @@ INSERT INTO #zz_hourly_cards_list
       SET    city = ''
       WHERE  work_state = 'CA'
              AND client_id = 10057;
-
+			 
 	  SELECT tcg.Client_Id,tcg.Eor_Employee_Id,tcg.Work_State,tcg.Work_Start_Date,tcg.Work_End_Date,tcg.city,MAX(sickrule.effective_date) AS effective_date
 	  INTO #tmp_sick_rule_effective_date
 	  FROM #zz_hourly_cards_list tcg
@@ -407,7 +407,7 @@ INSERT INTO #zz_hourly_cards_list
                                                     AND sickRule.is_deleted = 0
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
-                                                    AND ((tcg.client_id=sickrule.clientid AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
+                                                    AND ((tcg.Client_Sick_Time_Pool_Id=sickrule.Client_Sick_Time_Pool_Id AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
 													(tcg.Eor_Employee_Id = sickRule.eoremployeeid
                                                           AND tcg.Client_Id = sickRule.clientid
                                                           AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
@@ -427,7 +427,7 @@ INSERT INTO #zz_hourly_cards_list
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
 													AND ISNULL(tcg.city,'')!=''
-                                                    AND ((tcg.client_id=sickrule.clientid
+                                                    AND ((tcg.Client_Sick_Time_Pool_Id=sickrule.Client_Sick_Time_Pool_Id
 													AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
 													(tcg.Eor_Employee_Id = sickRule.eoremployeeid
                                                           AND tcg.Client_Id = sickRule.clientid
@@ -448,7 +448,7 @@ INSERT INTO #zz_hourly_cards_list
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
 													AND ISNULL(tcg.city,'')=''
-                                                    AND ((tcg.client_id=sickrule.clientid
+                                                    AND ((tcg.Client_Sick_Time_Pool_Id=sickrule.Client_Sick_Time_Pool_Id
 													AND sickrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL) OR
 													(tcg.Eor_Employee_Id = sickRule.eoremployeeid
                                                           AND tcg.Client_Id = sickRule.clientid
@@ -465,20 +465,25 @@ INSERT INTO #zz_hourly_cards_list
 	  JOIN #zz_hourly_cards_list voidtcg ON tcg.Timecard_Header_Id=voidtcg.Timecard_Header_Adjusted_From_Id
 	  WHERE voidtcg.is_void=1
 	  
+	  UPDATE tcg SET tcg.is_void=1
+	  FROM #zz_hourly_cards_list tcg
+	  JOIN #zz_hourly_cards_list voidtcg ON tcg.Timecard_Header_Id=voidtcg.Timecard_Header_Adjusted_From_Id
+	  WHERE voidtcg.is_void=1
+	  
       IF OBJECT_ID('tempdb..#tmp_final_data') IS NOT NULL
         DROP TABLE #tmp_final_data;
 
       SELECT DISTINCT
              t.timecard_header_id,
              t.batch_id,
-             t.client_id,
+             t.client_id,t.Client_Sick_Time_Pool_Id,
              t.project_id,
              t.union_local_id,
              t.eor_employee_id,
              t.work_start_date,
              t.work_end_date,
                ISNULL(
-                         LAG(t.Work_End_Date) OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
+                         LAG(t.Work_End_Date) OVER ( PARTITION BY IIF(Client_Sick_Time_Pool_Id IS NOT NULL, 1, t.Client_Id),t.Eor_Employee_Id,t.Work_State,t.city
                                                    ORDER BY t.Work_End_Date
                                                  ) ,
                          t.Work_Start_Date
@@ -486,14 +491,14 @@ INSERT INTO #zz_hourly_cards_list
                DATEDIFF(
                            DAY ,
                            ISNULL(
-                                     LAG(t.Work_End_Date) OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
+                                     LAG(t.Work_End_Date) OVER ( PARTITION BY IIF(Client_Sick_Time_Pool_Id IS NOT NULL, 1, t.Client_Id),t.Eor_Employee_Id,t.Work_State,t.city
                                                                ORDER BY t.Work_End_Date
                                                              ) ,
                                      t.Work_Start_Date
                                  ) ,
                            t.Work_Start_Date
                        ) AS daysgap ,
-               ROW_NUMBER() OVER ( PARTITION BY t.Client_Id,t.Eor_Employee_Id,t.Work_State,t.city
+               ROW_NUMBER() OVER ( PARTITION BY IIF(Client_Sick_Time_Pool_Id IS NOT NULL, 1, t.Client_Id),t.Eor_Employee_Id,t.Work_State,t.city
                                    ORDER BY t.Work_End_Date
                                  ) AS rownum ,
              t.schedule_occupation_id,
@@ -523,33 +528,33 @@ INSERT INTO #zz_hourly_cards_list
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
 
-      SELECT mr.eor_employee_id,mr.Client_Id,mr.Work_State,mr.city,
+      SELECT mr.eor_employee_id,mr.Client_Sick_Time_Pool_Id,mr.Client_Id,mr.Work_State,mr.city,
              t.rownum
       INTO   #empmaxrecord
       FROM   #tmp_final_data t
-      JOIN   (SELECT eor_employee_id,Client_Id,Work_State,city,
+      JOIN   (SELECT eor_employee_id,ISNULL(Client_Sick_Time_Pool_Id,0) AS Client_Sick_Time_Pool_Id,IIF(Client_Sick_Time_Pool_Id IS NOT NULL, 0, Client_Id) AS Client_Id,Work_State,city,
                      MAX(rownum) AS maxrownum
               FROM   #tmp_final_data
-              GROUP  BY
-               eor_employee_id,Client_Id,Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
-			   AND mr.Client_Id = t.Client_Id AND mr.Work_State = t.Work_State AND t.city=mr.city
+              GROUP  BY ISNULL(Client_Sick_Time_Pool_Id,0),
+               eor_employee_id,IIF(Client_Sick_Time_Pool_Id IS NOT NULL, 0, Client_Id),Work_State,city) AS mr ON mr.eor_employee_id = t.eor_employee_id
+			   AND ISNULL(mr.Client_Id,0) = IIF(t.Client_Sick_Time_Pool_Id IS NOT NULL, 0, t.Client_Id) AND ISNULL(mr.Client_Sick_Time_Pool_Id,0) = ISNULL(t.Client_Sick_Time_Pool_Id,0) AND mr.Work_State = t.Work_State AND t.city=mr.city
       WHERE  t.daysgap >= t.rehired_days
              AND t.is_carry_on_rehire = 1
              AND t.rehired_days > 0
              AND t.is_worked_hours = 1;
-
+			 			 
       UPDATE T
       SET    t.is_delete = 1
       FROM   #tmp_final_data t
              INNER JOIN #empmaxrecord e ON t.eor_employee_id = e.eor_employee_id
-			 AND e.Client_Id = t.Client_Id AND e.Work_State = t.Work_State AND e.city = t.city
+			 AND e.Client_Id = IIF(t.Client_Sick_Time_Pool_Id IS NOT NULL,0,t.Client_Id) AND e.Work_State = t.Work_State AND e.city = t.city AND e.Client_Sick_Time_Pool_Id = t.Client_Sick_Time_Pool_Id
       WHERE  T.rownum < e.rownum;
 	  
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list_final') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list_final;
 		
       SELECT     
-                 t1.client_id,
+                 t1.client_id,t1.Client_Sick_Time_Pool_Id,
                  t1.eor_employee_id,
                  t1.work_start_date AS work_start_date,
                  t1.work_end_date AS work_end_date,
@@ -579,7 +584,7 @@ INSERT INTO #zz_hourly_cards_list
       FROM       #tmp_final_data t1
       WHERE      t1.is_delete = 0
 	  
-      SELECT t1.client_id,
+      SELECT t1.client_id,t1.Client_Sick_Time_Pool_Id,
              t1.eor_employee_id,
              MIN(t1.work_start_date) AS work_start_date,
              MAX(t1.work_end_date) AS work_end_date,
@@ -593,7 +598,7 @@ INSERT INTO #zz_hourly_cards_list
       INTO   #zz_hourly_cards_list_final
       FROM   #zz_hrc_list_final t1
       GROUP  BY
-        t1.client_id,
+        t1.client_id,t1.Client_Sick_Time_Pool_Id,
         t1.eor_employee_id,
         t1.work_state,
         ISNULL(t1.city,''),t1.Rule_Id,t1.client_sick_time_rule_id,t1.client_employee_sick_time_accrual_id,t1.Pool_Sick_Time_Accrual_Rule_Id
@@ -752,6 +757,24 @@ INSERT INTO #zz_hourly_cards_list
                                                END
                                         FROM   #tmpyear);
 
+      UPDATE Rg
+      SET    rg.first_start_date = zf.work_start_date,
+             rg.dg = ISNULL(DATEDIFF(DAY, Rg.last_worked_date, zf.work_start_date), 1)
+      FROM   #tmp_for_rehiregapcheck_pool rg
+             JOIN (SELECT Client_Sick_Time_Pool_Id,Eor_Employee_Id,Rule_Id,MIN(work_start_date) AS work_start_date
+			 FROM #zz_hourly_cards_list_final
+			 GROUP BY Client_Sick_Time_Pool_Id,Eor_Employee_Id,Rule_Id) zf ON zf.Client_Sick_Time_Pool_Id=rg.Client_Sick_Time_Pool_Id
+                                                    AND zf.eor_employee_id = rg.eor_employee_id
+													AND rg.rule_id=zf.Rule_Id
+      WHERE  YEAR(first_start_date) != (SELECT CASE
+                                                 WHEN iteration = 1
+                                                      AND prev_data = 1 THEN
+                                                   preyear
+                                                 ELSE
+                                                   curyear
+                                               END
+                                        FROM   #tmpyear);
+
   ;
       WITH lwdcheck
            AS (SELECT sw.client_id,
@@ -783,6 +806,39 @@ INSERT INTO #zz_hourly_cards_list
                                           FROM   #tmpyear
                                           WHERE  iteration = 1
                                                  AND prev_data = 1)) AS a ON org.client_id = a.client_id
+                                                                             AND org.eor_employee_id = a.eor_employee_id
+                                                                             AND org.rule_id = a.rule_id;
+; WITH lwdpoolcheck_pool
+           AS (SELECT cl.Client_Sick_Time_Pool_Id,
+                      sw.eor_employee_id,
+                      sw.rule_id,
+                      MAX(sw.last_worked_date) AS Last_Worked_Date
+               FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
+			   JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sw.Client_Id AND cl.Is_Deleted=0
+               JOIN   #tmp_for_rehiregapcheck_pool rg ON rg.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id
+                                                    AND rg.eor_employee_id = sw.eor_employee_id
+                                                    AND rg.rule_id = sw.rule_id
+               GROUP  BY
+                cl.Client_Sick_Time_Pool_Id,
+                sw.eor_employee_id,
+                sw.rule_id)
+      UPDATE Org
+      SET    org.last_worked_date = a.last_worked_date,
+             org.dg = ISNULL(DATEDIFF(DAY, a.last_worked_date, Org.first_start_date), 1)
+      FROM   #tmp_for_rehiregapcheck_pool org
+             JOIN (SELECT sw.Client_Sick_Time_Pool_Id,
+                          sw.eor_employee_id,
+                          sw.rule_id,
+                          sw.last_worked_date AS Last_Worked_Date
+                   FROM   lwdpoolcheck_pool sw
+                   JOIN   #tmp_for_rehiregapcheck_pool rg ON rg.Client_Sick_Time_Pool_Id = sw.Client_Sick_Time_Pool_Id
+                                                        AND rg.eor_employee_id = sw.eor_employee_id
+                                                        AND rg.rule_id = sw.rule_id
+                   WHERE  sw.last_worked_date != rg.last_worked_date
+                          AND NOT EXISTS (SELECT 1
+                                          FROM   #tmpyear
+                                          WHERE  iteration = 1
+                                                 AND prev_data = 1)) AS a ON org.Client_Sick_Time_Pool_Id = a.Client_Sick_Time_Pool_Id
                                                                              AND org.eor_employee_id = a.eor_employee_id
                                                                              AND org.rule_id = a.rule_id;
 
