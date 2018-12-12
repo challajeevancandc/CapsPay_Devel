@@ -515,7 +515,7 @@
                 '' AS effectiveDate
         FROM    SymmetryTaxes.dbo.state_parms t1
                 INNER JOIN capspay.pr_tax_states st ON t1.stateno = st.State_Num
-		WHERE <![CDATA[ t1.taxEffectiveDate <= GETDATE()
+		WHERE <![CDATA[ t1.taxactivationdate <= GETDATE()
 		       AND t1.taxterminationdate >= GETDATE()]]>
 		       AND t1.stateabbrev NOT IN(${value}, 'FED')
 		       AND t1.internaluseonly = 0
@@ -690,7 +690,7 @@
 		                                         AND t1.Is_Deleted = 0
 		                                         AND t1.Effective_Date = #{effectiveDate}
 		LEFT JOIN capspay.sys_security_user t3 ON t3.Security_User_Id = t1.Updated_By
-		WHERE     t0.taxEffectiveDate <= GETDATE()
+		WHERE     t0.taxactivationdate <= GETDATE()
 		          AND t0.taxterminationdate >= GETDATE()
 		          AND t0.stateabbrev = #{state}
 		ORDER     BY
