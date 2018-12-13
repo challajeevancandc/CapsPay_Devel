@@ -224,9 +224,7 @@ AS
              JOIN #tmp_emp_min_prev_date AS a ON a.rule_id = rg.rule_id
                                                  AND a.client_id = rg.client_id
                                                  AND a.eor_employee_id = rg.eor_employee_id
-                                                 AND (rg.last_worked_date != a.prev_work_end_date)
-												 
-
+                                                 AND (rg.last_worked_date != a.prev_work_end_date)												 
       UPDATE osw
       SET    osw.Total_Worked_Days = osw.employee_work_days,
              osw.first_worked_date = ISNULL(mp.minworkstartdate, osw.first_worked_date),
@@ -1044,10 +1042,6 @@ AS
 		aggr.is_show_on_check_stub IS NULL OR
         aggr.available_balance_cap IS NULL
 		)
-		SELECT eorEmployeeId,Rule_Id,client_sick_time_pool_id,SUM(employeeWorkDays) AS employeeWorkDays,SUM(currentWorkDays) AS currentWorkDays
-		INTO #pool_days
-		FROM #tmp_aagrt WHERE is_pool=1
-		GROUP BY eorEmployeeId,Rule_Id,client_sick_time_pool_id		
 		
       SELECT    DISTINCT
                 aggr.employeeaccrualid,aggr.Pool_Accrual_Id,
@@ -1878,9 +1872,9 @@ AS
                 CASE
                   WHEN ((aggr.is_carry_on_rehire = 1)
                         AND rgp.dg > aggr.rehired_days) THEN
-                    pd.currentWorkDays
+                    poolmindays.numberOfWorkDays
                   ELSE
-                    pd.employeeWorkDays
+                    poolmindays.totalNumberOfWorkDays
                 END AS employeeworkdays,
                 aggr.lastworkeddate,
                 aggr.lastpaiddate,
@@ -1906,7 +1900,7 @@ AS
                          OR aggr.wait_period_days > 0)
                        AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.totalworkedhours, 0))
                              +  COALESCE(existpool.worked_hours,aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
-                             OR (ISNULL(aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
+                             OR (COALESCE(poolmindays.totalNumberOfWorkDays,aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
                            )
                        AND (aggr.isforceeligibility = 0) THEN -- Rehire days
@@ -1954,7 +1948,6 @@ AS
       LEFT JOIN #tmp_for_rehiregapcheck_pool rgp ON aggr.eoremployeeid = rgp.eor_employee_id
                                                AND rgp.client_sick_time_pool_id = aggr.client_sick_time_pool_id
                                                AND aggr.rule_id = rgp.rule_id
-LEFT JOIN #pool_days pd ON pd.client_sick_time_pool_id = aggr.client_sick_time_pool_id AND pd.eorEmployeeId = aggr.eorEmployeeId AND pd.Rule_Id = aggr.Rule_Id
       LEFT JOIN (SELECT DISTINCT
                         sp.Client_Sick_Time_Pool_Id,
                         sp.eor_employee_id,
@@ -1992,6 +1985,8 @@ LEFT JOIN #pool_days pd ON pd.client_sick_time_pool_id = aggr.client_sick_time_p
 	 LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
 	 LEFT JOIN #tmp_existing_hours_pool existpool ON existpool.client_sick_time_pool_id=aggr.client_sick_time_pool_id AND aggr.eorEmployeeId=existpool.eor_employee_id
 	 AND existpool.rule_id=aggr.Rule_Id
+	 LEFT JOIN #pool_work_days poolmindays ON aggr.client_sick_time_pool_id=poolmindays.client_sick_time_pool_id AND aggr.eorEmployeeId=poolmindays.eor_employee_id
+	 AND aggr.Rule_Id=poolmindays.Rule_Id
 	 WHERE aggr.is_pool=1
 	 
       SELECT fdt.*,

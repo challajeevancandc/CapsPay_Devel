@@ -660,7 +660,7 @@ AS
         wdata.eor_employee_id,
         fdata.Client_Sick_Time_Pool_Id,
         wdata.Rule_Id,fdata.Work_State,fdata.city
-
+		
 		
       UPDATE Pws
       SET    pws.work_start_date = fempwd.work_start_date
@@ -758,10 +758,20 @@ AS
 								AND t1.Rule_Id=t3.Rule_Id
       WHERE      ee.is_deleted = 0;
 
-	  UPDATE twfd SET twfd.first_worked_date=ISNULL(prevpool.work_start_date,twfd.first_worked_date)
+
+	  UPDATE twfd SET twfd.first_worked_date=COALESCE(prevpool.work_start_date,fwdpool.Work_Start_Date, twfd.first_worked_date)
 	  FROM #tmp_weekly_final_data twfd
-	  INNER JOIN #tmp_prev_work_start_date_pool prevpool ON prevpool.Eor_Employee_Id = twfd.Eor_Employee_Id and prevpool.Client_Sick_Time_Pool_Id=twfd.Client_Sick_Time_Pool_Id
+	  LEFT JOIN #tmp_prev_work_start_date prevpool ON prevpool.Eor_Employee_Id = twfd.Eor_Employee_Id and prevpool.Client_Sick_Time_Pool_Id=twfd.Client_Sick_Time_Pool_Id	  
 	  AND prevpool.Work_State = twfd.Work_State AND prevpool.city = twfd.city
+	  LEFT JOIN #first_work_date_empwd fwdpool ON fwdpool.eor_employee_id=twfd.Eor_Employee_Id AND fwdpool.Client_Sick_Time_Pool_Id=twfd.Client_Sick_Time_Pool_Id
+	  AND fwdpool.Work_State = twfd.Work_State AND fwdpool.city = twfd.city
+
+	  UPDATE twfd SET twfd.first_worked_date=COALESCE(prevpool.work_start_date,fwdpool.Work_Start_Date,twfd.first_worked_date)
+	  FROM #tmp_weekly_final_data twfd
+	  LEFT JOIN #tmp_prev_work_start_date_pool prevpool ON prevpool.Eor_Employee_Id = twfd.Eor_Employee_Id and prevpool.Client_Sick_Time_Pool_Id=twfd.Client_Sick_Time_Pool_Id	  
+	  AND prevpool.Work_State = twfd.Work_State AND prevpool.city = twfd.city
+	  LEFT JOIN #first_work_date_empwd_pool fwdpool ON fwdpool.eor_employee_id=twfd.Eor_Employee_Id AND fwdpool.Client_Sick_Time_Pool_Id=twfd.Client_Sick_Time_Pool_Id
+	  AND fwdpool.Work_State = twfd.Work_State AND fwdpool.city = twfd.city
 	  
       UPDATE Rg
       SET    rg.first_start_date = zf.work_start_date,

@@ -812,7 +812,7 @@ AS
 			INTO       #pre_employee_work_days2
 			FROM (
           SELECT     DISTINCT
-                     ig.client_id AS client_id,cl.Client_Sick_Time_Pool_Id,
+                     cl.client_id AS client_id,cl.Client_Sick_Time_Pool_Id,
                      sheet.eor_employee_id AS eor_employee_id,sheet.Pay_Sheet_Id,
                      tch.batch_id,
                      tch.timecard_header_id,tcg.Timecard_Gross_Id,
@@ -825,9 +825,7 @@ AS
                      tch.timecard_header_adjusted_from_id,
                      NULL AS Timecard_Header_Adjusted_To_Id
           FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
-          INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
-          INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
-                                                                    AND ig.client_id = ps.client_id
+          INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id                                                                           
           INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
           --AND tch.Is_Sick_Time_Processed = 0
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -841,7 +839,11 @@ AS
           INNER JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
                                                                     AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                           OR ISNULL(zip.city, '') = '')
-		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
+		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id AND inv.Is_Deleted=0
+		  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id AND ig.Is_Deleted=0
           WHERE      sheet.is_deleted = 0
                      AND ig.is_deleted = 0
                      AND tch.is_deleted = 0
@@ -851,7 +853,7 @@ AS
                      AND tcg.work_start_date >= '2014-01-01'
 		  UNION ALL
           SELECT     DISTINCT
-                     ig.client_id AS client_id,cl.Client_Sick_Time_Pool_Id,
+                     cl.client_id AS client_id,cl.Client_Sick_Time_Pool_Id,
                      sheet.eor_employee_id AS eor_employee_id,sheet.Pay_Sheet_Id,
                      tch.batch_id,
                      tch.timecard_header_id,tcg.Timecard_Gross_Id,
@@ -865,8 +867,6 @@ AS
                      NULL AS Timecard_Header_Adjusted_To_Id
           FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
           INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
-          INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
-                                                                    AND ig.client_id = ps.client_id
           INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
           --AND tch.Is_Sick_Time_Processed = 0
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -881,7 +881,11 @@ AS
 		  LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = sr.State
                                                                     AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                           OR ISNULL(zip.city, '') = '')
-		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0 AND zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL
+		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0 AND zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id AND inv.Is_Deleted=0
+		  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id AND ig.Is_Deleted=0
           WHERE      sheet.is_deleted = 0
                      AND ig.is_deleted = 0
                      AND tch.is_deleted = 0
@@ -893,14 +897,13 @@ AS
 			SELECT sw.Client_Id,sw.Eor_Employee_Id,sw.Work_State,sw.City,sw.Rule_Id,sw.Worked_Hours
 			INTO #tmp_existing_hours
 			FROM CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
-			JOIN #tmp_paysheet ps ON ps.client_id = sw.Client_Id AND ps.eor_employee_id = sw.Eor_Employee_Id
+			JOIN #tmp_paysheet ps ON ps.client_id = sw.Client_Id AND ps.eor_employee_id = sw.Eor_Employee_Id			
 
-			SELECT cl.Client_Sick_Time_Pool_Id,sw.Eor_Employee_Id,sw.Work_State,sw.City,sw.Rule_Id,SUM(sw.Worked_Hours) AS Worked_Hours
+			SELECT sw.Client_Sick_Time_Pool_Id,sw.Eor_Employee_Id,sw.Work_State,sw.City,sw.Rule_Id,SUM(sw.Worked_Hours) AS Worked_Hours
 			INTO #tmp_existing_hours_pool
 			FROM CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
-			JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sw.Client_Id AND cl.Is_Deleted=0
-			JOIN (SELECT DISTINCT Client_Sick_Time_Pool_Id,eor_employee_id FROM #tmp_paysheet) ps ON ps.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id AND ps.eor_employee_id = sw.Eor_Employee_Id
-			GROUP BY cl.Client_Sick_Time_Pool_Id,sw.Eor_Employee_Id,sw.Work_State,sw.City,sw.Rule_Id
+			JOIN (SELECT DISTINCT Client_Sick_Time_Pool_Id,eor_employee_id FROM #tmp_paysheet) ps ON ps.Client_Sick_Time_Pool_Id = sw.Client_Sick_Time_Pool_Id AND ps.eor_employee_id = sw.Eor_Employee_Id
+			GROUP BY sw.Client_Sick_Time_Pool_Id,sw.Eor_Employee_Id,sw.Work_State,sw.City,sw.Rule_Id
 
           IF OBJECT_ID('tempdb..#employee_work_days') IS NOT NULL
             DROP TABLE #employee_work_days;
@@ -943,7 +946,7 @@ AS
 				 0 AS is_current_hours
           INTO   #employee_work_days
           FROM   (SELECT     DISTINCT
-                             ig.client_id AS client_id,cl.Client_Sick_Time_Pool_Id,
+                             cl.client_id AS client_id,cl.Client_Sick_Time_Pool_Id,
                              sheet.eor_employee_id AS eor_employee_id,sheet.Pay_Sheet_Id,
                              tch.batch_id,
                              tch.timecard_header_id,tcg.Timecard_Gross_Id,
@@ -957,8 +960,6 @@ AS
                              NULL AS Timecard_Header_Adjusted_To_Id
                   FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
                   INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
-                  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = sheet.invoice_group_id
-                                                                            AND ig.client_id = ps.client_id
                   INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
                   --AND tch.Is_Sick_Time_Processed = 0
                   LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -972,7 +973,11 @@ AS
                   LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
                                                                             AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR ISNULL(zip.city, '') = '')
-                  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id AND cl.Is_Deleted=0
+				  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+				  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+				  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
+				  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id AND inv.Is_Deleted=0
+				  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id AND ig.Is_Deleted=0
 				  WHERE      sheet.is_deleted = 0
                              AND ig.is_deleted = 0
                              AND tch.is_deleted = 0
@@ -984,7 +989,7 @@ AS
                              AND NOT EXISTS (SELECT 1
                                              FROM   CapsPay.Sick_Time_Accrual_Processed_Data sw
                                              WHERE  sw.eor_employee_id = sheet.eor_employee_id
-                                                    AND ps.client_id = sw.client_id
+                                                    AND cl.client_id = sw.client_id
                                                     AND sw.work_state = tcg.work_state
                                                     AND sw.city = zip.city)
                   UNION ALL
@@ -1006,6 +1011,7 @@ AS
                                                                         AND empd2.client_id = sp.client_id
                                                                         AND sp.work_state = empd2.work_state
                                                                         AND sp.city = empd2.city
+
                  /*
                  /*below condition is failing for adjustments when adjusted with reduced first worked date with before rehire date*/
                  AND (sp.rehire_date IS NULL
@@ -1188,10 +1194,24 @@ AS
             oewd.work_state,
             oewd.city,oewd.Rule_Id
 
-			SELECT Client_Sick_Time_Pool_Id,eor_employee_id,Work_State,city,Rule_Id,MIN(Work_Start_Date) AS Work_Start_Date,MAX(Work_End_Date) AS Work_End_Date
+			SELECT Client_Sick_Time_Pool_Id,eor_employee_id,Work_State,city,MIN(Work_Start_Date) AS Work_Start_Date,MAX(Work_End_Date) AS Work_End_Date
 			INTO #first_work_date_empwd_pool
 			FROM #first_work_date_empwd
-			GROUP BY Client_Sick_Time_Pool_Id,eor_employee_id,Work_State,city,Rule_Id
+			GROUP BY Client_Sick_Time_Pool_Id,eor_employee_id,Work_State,city
+
+			SELECT   Client_Sick_Time_Pool_Id ,
+					 eor_employee_id ,
+					 Work_State ,
+					 city ,Rule_Id,
+					 SUM(numberOfWorkDays) AS numberOfWorkDays ,
+					 SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
+					 INTO #pool_work_days
+			FROM     #employee_work_dys_fnl
+			WHERE    is_deleted = 0
+			GROUP BY Client_Sick_Time_Pool_Id ,
+					 eor_employee_id ,
+					 Work_State ,
+					 city,Rule_Id
 			
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
