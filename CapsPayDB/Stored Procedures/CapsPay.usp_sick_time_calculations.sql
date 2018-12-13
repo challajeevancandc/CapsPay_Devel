@@ -38,7 +38,7 @@ AS
                  WHERE     rg.eor_employee_id IS NULL)
         BEGIN
             SELECT    DISTINCT
-                      ps.client_id,
+                      ps.client_id,sw.client_sick_time_pool_id,
                       ps.eor_employee_id
             INTO      #tmp_first_time_working_employees
             FROM      #tmp_paysheet ps
@@ -62,14 +62,14 @@ AS
             WHERE     rg.eor_employee_id IS NULL;
 
             INSERT INTO #tmp_for_rehiregapcheck
-            SELECT a.client_id,
+            SELECT a.client_id,a.client_sick_time_pool_id,
                    a.eor_employee_id,
                    MIN(a.first_start_date) AS first_start_date,
                    MAX(a.last_worked_date) AS last_worked_date,
                    a.rule_id,
                    0 AS dg,
                    1 AS is_new
-            FROM   (SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,
+            FROM   (SELECT ISNULL(cur.client_id, hist.client_id) AS Client_Id,hist.client_sick_time_pool_id,
                            ISNULL(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
                            ISNULL(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
                            hist.last_worked_date,
@@ -145,27 +145,31 @@ AS
                                      AND a.eor_employee_id = nrg.eor_employee_id
                                      AND a.rule_id = nrg.rule_id)
             GROUP  BY
-              a.client_id,
+              a.client_id,a.client_sick_time_pool_id,
               a.eor_employee_id,
               a.rule_id;
 
             UPDATE #tmp_for_rehiregapcheck
             SET    dg = ISNULL(DATEDIFF(DAY, last_worked_date, first_start_date), 1)
             WHERE  is_new = 1
-
+			
 			INSERT INTO #tmp_for_rehiregapcheck_pool(Client_Sick_Time_Pool_Id,eor_employee_id,rule_id,first_start_date,last_worked_date,is_new)
-			SELECT cl.Client_Sick_Time_Pool_Id,rg.eor_employee_id,rg.rule_id, MIN(rg.first_start_date) AS first_start_date,MAX(rg.last_worked_date) AS last_worked_date,1
+			SELECT rg.Client_Sick_Time_Pool_Id,rg.eor_employee_id,rg.rule_id, MIN(rg.first_start_date) AS first_start_date,MAX(rg.last_worked_date) AS last_worked_date,1
 			FROM #tmp_for_rehiregapcheck rg
-			JOIN CapsPay.Cl_Client cl ON rg.client_id=cl.Client_Id
 			WHERE is_new=1
-			GROUP BY cl.Client_Sick_Time_Pool_Id,rg.eor_employee_id,rg.rule_id
+			AND NOT EXISTS(SELECT 1
+			FROM #tmp_for_rehiregapcheck_pool ipo
+			WHERE ipo.Client_Sick_Time_Pool_Id=rg.Client_Sick_Time_Pool_Id
+			AND ipo.eor_employee_id=rg.eor_employee_id
+			AND ipo.rule_id=rg.rule_id)
+			GROUP BY rg.Client_Sick_Time_Pool_Id,rg.eor_employee_id,rg.rule_id
 
 			UPDATE prg SET    dg = ISNULL(DATEDIFF(DAY, last_worked_date, first_start_date), 1)
 			FROM #tmp_for_rehiregapcheck_pool prg
 			WHERE prg.is_new=1
         END;
-
-      SELECT a.client_id,
+		
+      SELECT a.client_id,a.Client_Sick_Time_Pool_Id,
              a.eor_employee_id,
              a.work_state,
              a.city,
@@ -175,7 +179,7 @@ AS
              MIN(a.minworkstartdate) AS minworkstartdate,
              MAX(a.prev_work_end_date) AS Prev_Work_End_Date
       INTO   #tmp_emp_min_prev_date
-      FROM   (SELECT empd.client_id,
+      FROM   (SELECT empd.client_id,empd.Client_Sick_Time_Pool_Id,
                      empd.eor_employee_id,
                      empd.work_state,
                      empd.city,
@@ -192,7 +196,7 @@ AS
                      AND empd.is_carry_on_rehire = 1 AND empd.is_deleted = 0
                      AND DATEDIFF(DAY, empd.prev_work_end_date, empd.work_start_date) > empd.rehired_days) AS a
       GROUP  BY
-        a.client_id,
+        a.client_id,a.Client_Sick_Time_Pool_Id,
         a.eor_employee_id,
         a.work_state,
         a.city,
@@ -274,7 +278,7 @@ AS
 
       -- Get Employee Weekly Work Details
       SELECT    DISTINCT
-                t1.client_id clientId,cl.Client_Sick_Time_Pool_Id AS client_sick_time_pool_id,
+                t1.client_id clientId,t1.Client_Sick_Time_Pool_Id AS client_sick_time_pool_id,
                 t1.eor_employee_id AS eorEmployeeId,
                 t1.work_state AS workState,
                 ISNULL(CASE
@@ -347,7 +351,7 @@ AS
 
 	  INSERT INTO      #tmp_int_data
       SELECT    DISTINCT
-                t1.client_id clientId,cl.Client_Sick_Time_Pool_Id AS client_sick_time_pool_id,
+                t1.client_id clientId,t1.Client_Sick_Time_Pool_Id AS client_sick_time_pool_id,
                 t1.eor_employee_id AS eorEmployeeId,
                 t1.work_state AS workState,
                 ISNULL(CASE
@@ -390,8 +394,7 @@ AS
                     ORDER BY t1.eor_employee_id, t1.client_id ) AS rowNumber,
                 t1.total_worked_days AS Total_Worked_Days,t1.rule_id,t1.Client_Sick_Time_Rule_Id,t1.Client_Employee_Sick_Time_Accrual_Id,t1.Pool_Sick_Time_Accrual_Rule_Id,t2.Pool_Accrual_Id AS Pool_Accrual_Id      
       FROM      CapsPay.Sick_Time_Accrual_Caps_Weekly_Data t1
-	  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = t1.Client_Id AND cl.Is_Deleted=0
-      LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data t2 ON cl.Client_Sick_Time_Pool_Id = t2.Client_Sick_Time_Pool_Id
+      LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data t2 ON t1.Client_Sick_Time_Pool_Id = t2.Client_Sick_Time_Pool_Id
                                                                AND t2.is_deleted = 0
                                                                AND t1.eor_employee_id = t2.eor_employee_id
                                                                AND t1.work_state = t2.work_state
@@ -403,7 +406,7 @@ AS
                                                                                               AND t4.work_state = t2.work_state
                                                                                               AND COALESCE(t4.city, '') = COALESCE(t2.city, '')
                                                                                               AND t4.is_deleted = 0)
-      WHERE     t1.is_processed = 0 AND cl.Client_Sick_Time_Pool_Id IS NOT NULL
+      WHERE     t1.is_processed = 0 AND t1.Client_Sick_Time_Pool_Id IS NOT NULL
                 AND t1.is_deleted = 0
                 AND YEAR(t1.last_worked_date) = (SELECT CASE
                                                           WHEN iteration = 1
@@ -451,7 +454,7 @@ AS
         eor_employee_id,
         work_state,
         city;
-
+		
       SELECT emph.client_id,
              sr.rule_id,
              emph.eor_employee_id,
@@ -463,26 +466,36 @@ AS
       GROUP  BY
         emph.client_id,
              sr.rule_id,
-             emph.eor_employee_id;
+             emph.eor_employee_id;			 
 
+			 INSERT INTO #tmp_prev_hours
+			 SELECT sw.client_id,sw.rule_id,sw.eor_employee_id,SUM(worked_hours) AS worked_hours
+			 FROM #tmp_existing_hours SW
+			 WHERE NOT EXISTS(SELECT 1 FROM #tmp_prev_hours ip
+			 WHERE ip.client_id=SW.client_id AND ip.rule_id=SW.rule_id
+			 AND ip.eor_employee_id=SW.eor_employee_id)
+			 GROUP BY sw.client_id,sw.rule_id,sw.eor_employee_id
+
+			 
       SET @V_Week_number = (SELECT MIN(processed_week_number)
                             FROM   #tmp_int_data);
 
       IF OBJECT_ID('tempdb.#tmp_sick_data') IS NOT NULL
         TRUNCATE TABLE #tmp_sick_data;
 
+
       SELECT eoremployeeid,
              clientid,client_sick_time_pool_id,
              workstate,
              city,Rule_Id,Client_Sick_Time_Rule_Id,Client_Employee_Sick_Time_Accrual_Id,Pool_Sick_Time_Accrual_Rule_Id,
-             MAX(totalsicktimetaken) AS totalSickTimeTaken,
+             SUM(totalsicktimetaken) AS totalSickTimeTaken,
              SUM(CONVERT(DECIMAL(18, 6), workedhours)) AS workedHours,
              SUM(CONVERT(DECIMAL(18, 6), emptotalworkedhrs)) AS empTotalWorkedHrs,
              SUM(CONVERT(DECIMAL(18, 6), sicktimeappliedhours)) AS sickTimeAppliedHours,
-             MAX(Total_Worked_Days) AS employeeWorkDays,
-             MAX(CONVERT(DECIMAL(18, 6), totalworkedhours)) AS totalWorkedHours,
-             MAX(CONVERT(DECIMAL(18, 6), totalsicktimeavailable)) AS totalSickTimeAvailable,
-             MAX(CONVERT(DECIMAL(18, 6), prevyearsicktimeavailable)) AS prevYearSickTimeAvailable,
+             SUM(Total_Worked_Days) AS employeeWorkDays,
+             SUM(CONVERT(DECIMAL(18, 6), totalworkedhours)) AS totalWorkedHours,
+             SUM(CONVERT(DECIMAL(18, 6), totalsicktimeavailable)) AS totalSickTimeAvailable,
+             SUM(CONVERT(DECIMAL(18, 6), prevyearsicktimeavailable)) AS prevYearSickTimeAvailable,
              SUM(currentworkdays) AS currentWorkDays,
              MAX(rownumber) AS rowNumber,
              MIN(firstworkeddate) AS firstWorkedDate
@@ -493,16 +506,24 @@ AS
         clientid,
         workstate,
         city,Rule_Id,Client_Sick_Time_Rule_Id,Client_Employee_Sick_Time_Accrual_Id,Pool_Sick_Time_Accrual_Rule_Id,client_sick_time_pool_id
-		
 
-      UPDATE Pws
-      SET    pws.firstworkeddate = fempwd.work_start_date
-      FROM   #first_work_date_empwd fempwd
-             JOIN #tmp_sick_data pws ON fempwd.client_id = pws.clientid
-                                        AND fempwd.eor_employee_id = pws.eoremployeeid
-                                        AND fempwd.work_state = pws.workstate
-                                        AND fempwd.city = pws.city
-      WHERE  Pws.firstworkeddate != fempwd.work_start_date
+      --UPDATE Pws
+      --SET    pws.firstworkeddate = fempwd.work_start_date
+      --FROM   #first_work_date_empwd fempwd
+      --       JOIN #tmp_sick_data pws ON fempwd.client_id = pws.clientid
+      --                                  AND fempwd.eor_employee_id = pws.eoremployeeid
+      --                                  AND fempwd.work_state = pws.workstate
+      --                                  AND fempwd.city = pws.city
+      --WHERE  Pws.firstworkeddate != fempwd.work_start_date
+
+      --UPDATE Pws
+      --SET    pws.firstworkeddate = fempwd.work_start_date
+      --FROM   #first_work_date_empwd_pool fempwd
+      --       JOIN #tmp_sick_data pws ON fempwd.client_sick_time_pool_id = pws.client_sick_time_pool_id
+      --                                  AND fempwd.eor_employee_id = pws.eoremployeeid
+      --                                  AND fempwd.work_state = pws.workstate
+      --                                  AND fempwd.city = pws.city
+      --WHERE  Pws.firstworkeddate != fempwd.work_start_date AND pws.client_sick_time_pool_id IS NOT NULL
 
       IF OBJECT_ID('tempdb.#tmp_emp_weekly_work_details') IS NOT NULL
         TRUNCATE TABLE #tmp_emp_weekly_work_details;
@@ -538,7 +559,7 @@ AS
                                   AND t2.clientid = t1.clientid
                                   AND t2.workstate = t1.workstate
                                   AND t2.city = t1.city;
-
+								  
       UPDATE Empwd
       SET    empwd.lastworkeddate = a.lastworkeddate
       FROM   (SELECT intdata.clientid,
@@ -750,7 +771,7 @@ AS
 								   AND ISNULL(tmp.client_sick_time_rule_id,0) = ISNULL(sick.Client_Sick_Time_Rule_Id,0)
 								   AND ISNULL(tmp.Client_Employee_Sick_Time_Accrual_Id,0) = ISNULL(sick.Client_Employee_Sick_Time_Accrual_Id,0)
 								   AND ISNULL(tmp.Pool_Sick_Time_Accrual_Rule_Id,0) = ISNULL(sick.Pool_Sick_Time_Accrual_Rule_Id,0)
-															   
+						
       SELECT sick.eoremployeeid,
              sick.clientid,sick.client_sick_time_pool_id,
              sick.rule_id,sick.Client_Sick_Time_Rule_Id,sick.client_employee_sick_time_accrual_id,sick.Pool_Sick_Time_Accrual_Rule_Id,
@@ -1026,8 +1047,7 @@ AS
 		SELECT eorEmployeeId,Rule_Id,client_sick_time_pool_id,SUM(employeeWorkDays) AS employeeWorkDays,SUM(currentWorkDays) AS currentWorkDays
 		INTO #pool_days
 		FROM #tmp_aagrt WHERE is_pool=1
-		GROUP BY eorEmployeeId,Rule_Id,client_sick_time_pool_id
-		
+		GROUP BY eorEmployeeId,Rule_Id,client_sick_time_pool_id		
 		
       SELECT    DISTINCT
                 aggr.employeeaccrualid,aggr.Pool_Accrual_Id,
@@ -1107,7 +1127,7 @@ AS
                          OR aggr.employee_min_work_days > 0
                          OR aggr.wait_period_days > 0)
                        AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.totalworkedhours, 0))
-                             + ISNULL(aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
+                             + COALESCE(aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
                              OR (ISNULL(aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
                            )
@@ -1803,12 +1823,10 @@ AS
                          ELSE
                            0
                        END = 1;			
-		END
-		
+		END	
 ------------------------------------------------------------------------------------------------------------------------
 ----------------------------------Pool Sick Time Start------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------------------------
-
       SELECT    DISTINCT
                 aggr.employeeaccrualid,aggr.Pool_Accrual_Id,
                 aggr.eoremployeeid,
@@ -1887,7 +1905,7 @@ AS
                          OR aggr.employee_min_work_days > 0
                          OR aggr.wait_period_days > 0)
                        AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.totalworkedhours, 0))
-                             + ISNULL(aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
+                             +  COALESCE(existpool.worked_hours,aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
                              OR (ISNULL(aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
                            )
@@ -1972,7 +1990,9 @@ LEFT JOIN #pool_days pd ON pd.client_sick_time_pool_id = aggr.client_sick_time_p
                                       AND pmaxreachedemp.eor_employee_id = aggr.eoremployeeid
                                       AND pmaxreachedemp.rule_id = aggr.rule_id
 	 LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id=aggr.eorEmployeeId AND ovl.client_id=aggr.clientId AND ovl.rule_id=aggr.Rule_Id
-	 WHERE aggr.is_pool=1	 
+	 LEFT JOIN #tmp_existing_hours_pool existpool ON existpool.client_sick_time_pool_id=aggr.client_sick_time_pool_id AND aggr.eorEmployeeId=existpool.eor_employee_id
+	 AND existpool.rule_id=aggr.Rule_Id
+	 WHERE aggr.is_pool=1
 	 
       SELECT fdt.*,
              ROW_NUMBER()
@@ -2031,7 +2051,7 @@ LEFT JOIN #pool_days pd ON pd.client_sick_time_pool_id = aggr.client_sick_time_p
 	  FROM #tmp_pre_pool_final_data f
 	  GROUP BY --COALESCE(f.Client_Employee_Sick_Time_Accrual_Id,f.Client_Sick_Time_Rule_Id,0),
 	  f.Rule_Id,f.clientId,f.eorEmployeeId,f.Client_Sick_Time_Pool_Id,f.is_pool
-
+	  
 	  
 		UPDATE ft SET 
 		  ft.available_balance_cap=pft.available_balance_cap,

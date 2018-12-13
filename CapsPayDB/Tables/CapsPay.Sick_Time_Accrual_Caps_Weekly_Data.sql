@@ -23,7 +23,8 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data]
 Rule_Id INT NULL,
 Client_Sick_Time_Rule_Id INT NULL,
 Client_Employee_Sick_Time_Accrual_Id INT NULL,
-Pool_Sick_Time_Accrual_Rule_Id INT NULL
+Pool_Sick_Time_Accrual_Rule_Id INT NULL,
+Client_Sick_Time_Pool_Id INT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data] ADD CONSTRAINT [PK_Sick_Time_Accrual_Caps_Weekly_Data] PRIMARY KEY CLUSTERED  ([Accrual_Data_Id]) ON [PRIMARY]
