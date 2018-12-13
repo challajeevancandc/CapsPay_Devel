@@ -206,7 +206,7 @@
 			</staticText>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="8ee57499-6c7e-468e-9ce1-98cf82f1b0af" x="0" y="1" width="73" height="9"/>
 				<textElement>
