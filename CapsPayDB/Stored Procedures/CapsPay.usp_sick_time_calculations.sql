@@ -1900,7 +1900,13 @@ AS
                          OR aggr.wait_period_days > 0)
                        AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.totalworkedhours, 0))
                              +  COALESCE(existpool.worked_hours,aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
-                             OR (COALESCE(poolmindays.totalNumberOfWorkDays,aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
+                             OR (COALESCE(CASE
+											WHEN ((aggr.is_carry_on_rehire = 1)
+													AND rgp.dg > aggr.rehired_days) THEN
+												poolmindays.numberOfWorkDays
+											ELSE
+												poolmindays.totalNumberOfWorkDays
+											END,aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
                            )
                        AND (aggr.isforceeligibility = 0) THEN -- Rehire days
@@ -1988,7 +1994,7 @@ AS
 	 LEFT JOIN #pool_work_days poolmindays ON aggr.client_sick_time_pool_id=poolmindays.client_sick_time_pool_id AND aggr.eorEmployeeId=poolmindays.eor_employee_id
 	 AND aggr.Rule_Id=poolmindays.Rule_Id
 	 WHERE aggr.is_pool=1
-	 
+
       SELECT fdt.*,
              ROW_NUMBER()
                OVER (
