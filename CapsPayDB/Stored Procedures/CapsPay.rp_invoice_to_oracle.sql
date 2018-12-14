@@ -2,7 +2,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER OFF
 GO
-ALTER PROCEDURE [CapsPay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
+CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle] (@P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
                                                    @P_Proj_Name_From        VARCHAR(100),
@@ -38,14 +38,14 @@ DECLARE @P_Client_Name_From varchar(100)
 DECLARE @P_Client_Name_To varchar(100)
 DECLARE @P_Proj_Name_From varchar(100)
 DECLARE @P_Proj_Name_To varchar(100)
-DECLARE @P_Invoice_Group_Id_From int=510531
-DECLARE @P_Invoice_Group_Id_To int=510531
+DECLARE @P_Invoice_Group_Id_From int
+DECLARE @P_Invoice_Group_Id_To int
 DECLARE @P_Invoice_Number_From bigint
 DECLARE @P_Invoice_Number_To bigint
 DECLARE @P_Batch_Id_From int
 DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date
-DECLARE @P_Invoice_Date_To date
+DECLARE @P_Invoice_Date_From date='2018-11-05'
+DECLARE @P_Invoice_Date_To date='2018-11-05'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Invoice_State smallint
@@ -198,7 +198,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       --  --------------------------
       SELECT *
       INTO   #tmpkeys
-      FROM   (SELECT     inv_grp.invoice_group_id,
+      FROM   (SELECT     inv_grp.eor_id,
+						 inv_grp.invoice_group_id,
                          inv.invoice_id,
 						 CONVERT(INT, 0) AS invoice_id_count
               FROM       [CapsPay].Pr_Invoice_Group inv_grp (NOLOCK)
@@ -258,7 +259,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                              )
                          AND inv_grp.is_deleted = 0
               UNION --  
-              SELECT     inv_grp.invoice_group_id,
+              SELECT     inv_grp.eor_id,
+						 inv_grp.invoice_group_id,
                          inv.invoice_id,
 						 CONVERT(INT, 0) AS invoice_id_count
               FROM       [CapsPay].Pr_Invoice_Group  (NOLOCK) inv_grp
@@ -308,6 +310,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                              )
                          AND inv_grp.is_deleted = 0
               GROUP      BY
+			    inv_grp.eor_id,
                 inv_grp.invoice_group_id,
                 inv.invoice_id) AS TabAl
 
@@ -2179,7 +2182,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  tch.timecard_header_id,
                  'Handling Fees' AS item_type,
                  LEFT(MAX(feeType.fee_type), 50) AS item_code,
-                 LEFT(COALESCE('Software Revenues', billing.description, feeType.description), 50) AS item_description,
+                 LEFT(COALESCE('Revenue Recognition', billing.description, feeType.description), 50) AS item_description,
                  NULL AS union_name,
                  NULL AS contract_type,
                  NULL AS contract_name,
@@ -2187,9 +2190,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  LEFT(billing.work_state, 2) AS state,
                  LEFT(MAX(feeType.fee_type), 10) AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 CASE WHEN MAX(eor_id) = 1 THEN MAX(feeType.[Caps_sw_rate]) ELSE MAX(feeType.[Pai_sw_rate]) END AS calc_rate,
+                 CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END AS calc_rate,
                  LEFT(COALESCE(lu.description, feeType.rate_type), 10) AS rate_type,
-                 -((CASE WHEN MAX(eor_id) = 1 THEN MAX(feeType.[Caps_sw_rate]) ELSE MAX(feeType.[Pai_sw_rate]) END * .010000) * ROUND(SUM(isnull(billing.amount_billed_on, 0)), 2)) AS item_amount,
+                 ((CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END * .010000) * ROUND(SUM(isnull(billing.amount_billed_on, 0)), 2)) AS item_amount,
                  LEFT(billing.work_state, 2) AS tax_state,
                  gl.gl_acct AS gl_account,
                  '0000-00-00' AS rev_mask,
@@ -2217,6 +2220,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         billing.line_type IN ('F', 'R')
         AND batch.is_deleted = 0
       GROUP      BY
+	    #tmpkeys.eor_id,
         tch.timecard_header_id,
         COALESCE(billing.description, feeType.description),
         billing.work_state,
@@ -2226,7 +2230,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         batch.invoice_id,
         -- batch.batch_id,
         lu.description,
-        feeType.rate_type;
+        feeType.rate_type,
+		CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END;
 
 
       INSERT INTO #tmptx
@@ -2267,7 +2272,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  0 AS timecard_header_id,
                  'Handling Fees' AS item_type,
                  LEFT(MAX(feeType.fee_type), 50) AS item_code,
-                 LEFT(CONCAT('Software Revenues', SPACE(50)) , 50) AS item_description,
+                 LEFT(CONCAT('Revenue Recognition', SPACE(50)) , 50) AS item_description,
                  NULL AS union_name,
                  NULL AS contract_type,
                  NULL AS contract_name,
@@ -2302,6 +2307,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
 		 batch.is_deleted = 0
       GROUP      BY
+	    #tmpkeys.eor_id,
         feeType.description,
         billing.fee_type_id,
         gl.gl_acct,
@@ -2348,7 +2354,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  0 AS Timecard_Header_Id,
                  'Handling Fees' AS item_type,
                  LEFT(feeType.fee_type, 50) AS item_code,
-                 LEFT(COALESCE('Software Revenues', billing.description, feeType.description), 50) AS item_description,
+                 LEFT(COALESCE('Revenue Recognition', billing.description, feeType.description), 50) AS item_description,
                  SPACE(20) AS union_name,
                  SPACE(20) AS contract_type,
                  SPACE(20) AS contract_name,
@@ -2391,6 +2397,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       --WHERE      batch.invoice_id = @P_Invoice_Id
       --           AND batch.is_deleted = 0
       GROUP      BY
+		#tmpkeys.eor_id,
         batch.invoice_id,
         COALESCE(billing.description, feeType.description),
         COALESCE(CASE
@@ -2443,7 +2450,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  tch.timecard_header_id,
                  'Handling Fees' AS item_type,
                  LEFT(MAX(feeType.fee_type), 50) AS item_code,
-                 LEFT(COALESCE('Software Revenues', billing.description, feeType.description), 50) AS item_description,
+                 LEFT(COALESCE('Revenue Recognition', billing.description, feeType.description), 50) AS item_description,
                  NULL AS union_name,
                  NULL AS contract_type,
                  NULL AS contract_name,
@@ -2451,9 +2458,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  LEFT(billing.work_state, 2) AS state,
                  LEFT(MAX(feeType.fee_type), 10) AS sort_order,
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 CASE WHEN MAX(eor_id) = 1 THEN MAX(feeType.[Caps_sw_rate]) ELSE MAX(feeType.[Pai_sw_rate]) END AS calc_rate,
+                 CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END AS calc_rate,
                  LEFT(COALESCE(lu.description, feeType.rate_type), 10) AS rate_type,
-                 ((CASE WHEN MAX(eor_id) = 1 THEN MAX(feeType.[Caps_sw_rate]) ELSE MAX(feeType.[Pai_sw_rate]) END * .010000) * ROUND(SUM(isnull(billing.amount_billed_on, 0)), 2)) AS item_amount,
+                 -((CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END * .010000) * ROUND(SUM(isnull(billing.amount_billed_on, 0)), 2)) AS item_amount,
                  LEFT(billing.work_state, 2) AS tax_state,
                  gl.gl_acct AS gl_account,
                  '0000-00-00' AS rev_mask,
@@ -2481,6 +2488,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         billing.line_type IN ('F', 'R')
         AND batch.is_deleted = 0
       GROUP      BY
+	    #tmpkeys.eor_id,
         tch.timecard_header_id,
         COALESCE(billing.description, feeType.description),
         billing.work_state,
@@ -2490,7 +2498,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         batch.invoice_id,
         -- batch.batch_id,
         lu.description,
-        feeType.rate_type;
+        feeType.rate_type,
+		CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END;
 
 
       INSERT INTO #tmptx
@@ -2531,7 +2540,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  0 AS timecard_header_id,
                  'Handling Fees' AS item_type,
                  LEFT(MAX(feeType.fee_type), 50) AS item_code,
-                 LEFT(CONCAT('Software Revenues', SPACE(50)) , 50) AS item_description,
+                 LEFT(CONCAT('Revenue Recognition', SPACE(50)) , 50) AS item_description,
                  NULL AS union_name,
                  NULL AS contract_type,
                  NULL AS contract_name,
@@ -2566,6 +2575,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
 		 batch.is_deleted = 0
       GROUP      BY
+	    #tmpkeys.eor_id,
         feeType.description,
         billing.fee_type_id,
         gl.gl_acct,
@@ -2612,7 +2622,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  0 AS Timecard_Header_Id,
                  'Handling Fees' AS item_type,
                  LEFT(feeType.fee_type, 50) AS item_code,
-                 LEFT(COALESCE('Software Revenues', billing.description, feeType.description), 50) AS item_description,
+                 LEFT(COALESCE('Revenue Recognition', billing.description, feeType.description), 50) AS item_description,
                  SPACE(20) AS union_name,
                  SPACE(20) AS contract_type,
                  SPACE(20) AS contract_name,
@@ -2655,6 +2665,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       --WHERE      batch.invoice_id = @P_Invoice_Id
       --           AND batch.is_deleted = 0
       GROUP      BY
+	    #tmpkeys.eor_id,
         batch.invoice_id,
         COALESCE(billing.description, feeType.description),
         COALESCE(CASE
