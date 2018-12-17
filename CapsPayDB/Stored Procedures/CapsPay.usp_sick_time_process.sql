@@ -987,11 +987,18 @@ AS
                              AND sheet.pay_date >= '2014-01-01'
                              AND tcg.work_start_date >= '2014-01-01'
                              AND NOT EXISTS (SELECT 1
-                                             FROM   CapsPay.Sick_Time_Accrual_Processed_Data sw
+                                             FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
                                              WHERE  sw.eor_employee_id = sheet.eor_employee_id
                                                     AND cl.client_id = sw.client_id
                                                     AND sw.work_state = tcg.work_state
-                                                    AND sw.city = zip.city)
+                                                    AND sw.city = ISNULL(zip.city,''))
+											/*AND NOT EXISTS(
+											SELECT 1
+                                             FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data sw
+                                             WHERE  sw.eor_employee_id = sheet.eor_employee_id
+                                                    AND cl.Client_Sick_Time_Pool_Id = sw.Client_Sick_Time_Pool_Id
+                                                    AND sw.work_state = tcg.work_state
+                                                    AND sw.city = ISNULL(zip.city,''))*/
                   UNION ALL
                   SELECT DISTINCT
                          empd2.client_id AS client_id,empd2.Client_Sick_Time_Pool_Id,
@@ -1007,7 +1014,7 @@ AS
                          empd2.timecard_header_adjusted_from_id,
                          NULL AS Timecard_Header_Adjusted_To_Id
                   FROM   #pre_employee_work_days2 empd2
-                  JOIN   CapsPay.Sick_Time_Accrual_Processed_Data sp ON sp.eor_employee_id = empd2.eor_employee_id
+                  JOIN   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sp ON sp.eor_employee_id = empd2.eor_employee_id
                                                                         AND empd2.client_id = sp.client_id
                                                                         AND sp.work_state = empd2.work_state
                                                                         AND sp.city = empd2.city
@@ -1029,7 +1036,7 @@ AS
             a.timecard_header_adjusted_from_id,
             a.is_negative_line,
             a.timecard_header_adjusted_to_id
-
+			
 			UPDATE empd SET empd.is_current_hours=1
 			FROM #employee_work_days empd
 			JOIN #tmp_paysheet ps ON ps.Eor_Employee_Id = empd.eor_employee_id AND ps.pay_sheet_id = empd.Pay_Sheet_Id
@@ -1053,7 +1060,7 @@ AS
                  JOIN (SELECT *,
                               LAG(work_end_date)
                                 OVER (
-                                  PARTITION BY client_id, eor_employee_id, work_state, city
+                                  PARTITION BY IIF(Client_Sick_Time_Pool_Id IS NOT NULL, Client_Sick_Time_Pool_Id,client_id), eor_employee_id, work_state, city
                                   ORDER BY work_end_date ) AS pwe
                        FROM   #employee_work_days
                        WHERE  is_negative_line = 0
@@ -1123,7 +1130,7 @@ AS
 	  INNER JOIN #tmp_sick_rule_effective_date_emp_days sreff ON sreff.Client_Id = tcg.Client_Id AND sreff.Eor_Employee_Id = tcg.Eor_Employee_Id AND sreff.Work_State = tcg.Work_State AND sreff.city = tcg.city
 	  AND sreff.effective_date=sickrule.effective_date AND sreff.Work_Start_Date = tcg.Work_Start_Date AND sreff.Work_End_Date = tcg.Work_End_Date
 
-
+	  
           SELECT DISTINCT
                  oewd.*,
 
@@ -1143,19 +1150,19 @@ AS
                                 INNER JOIN #employee_work_days newd ON ewd.timecard_header_adjusted_from_id = newd.timecard_header_id
                                                                        AND ewd.is_negative_line = 1
                                 WHERE      oewd.timecard_header_id = newd.timecard_header_id)
-
+								
           SELECT ROW_NUMBER()
                    OVER(
-                     PARTITION BY oewd.client_id, oewd.eor_employee_id, oewd.work_state, oewd.city
+                     PARTITION BY IIF(oewd.client_sick_time_pool_id IS NOT NULL,oewd.client_sick_time_pool_id, oewd.client_id), oewd.eor_employee_id, oewd.work_state, oewd.city
                      ORDER BY oewd.work_end_date) AS rownum,
                  oewd.*
           INTO   #employee_work_days_final
           FROM   #employee_work_dys_fnl oewd
-		  
+
           UPDATE Ed
           SET    ed.is_deleted = 1
           FROM   #employee_work_days_final ed
-                 INNER JOIN (SELECT client_id,
+                 INNER JOIN (SELECT client_id,Client_Sick_Time_Pool_Id,
                                     eor_employee_id,
                                     work_state,
                                     city,
@@ -1163,16 +1170,38 @@ AS
                              FROM   #employee_work_days_final
                              WHERE  #employee_Work_Days_Final.is_rehire = 1
                              GROUP  BY
-                              client_id,
+                              client_id,Client_Sick_Time_Pool_Id,
                               eor_employee_id,
                               work_state,
-                              city) od ON od.client_id = ed.client_id
+                              city) od ON IIF(od.Client_Sick_Time_Pool_Id IS NOT NULL, od.Client_Sick_Time_Pool_Id,od.client_id) = IIF(ed.Client_Sick_Time_Pool_Id IS NOT NULL, ed.Client_Sick_Time_Pool_Id,ed.client_id)
                                           AND od.eor_employee_id = ed.eor_employee_id
                                           AND od.work_state = ed.work_state
                                           AND ed.city = od.city
                                           AND ed.work_start_date <= od.prev_work_end_date
+WHERE ed.Client_Sick_Time_Pool_Id IS NULL
+		  
+          UPDATE Ed
+          SET    ed.is_deleted = 1
+          FROM   #employee_work_days_final ed
+                 INNER JOIN (SELECT Client_Sick_Time_Pool_Id,
+                                    eor_employee_id,
+                                    work_state,
+                                    city,
+                                    MAX(prev_work_end_date) AS Prev_Work_End_Date
+                             FROM   #employee_work_days_final
+                             WHERE  #employee_Work_Days_Final.is_rehire = 1
+                             GROUP  BY
+                              Client_Sick_Time_Pool_Id,
+                              eor_employee_id,
+                              work_state,
+                              city) od ON od.Client_Sick_Time_Pool_Id = ed.Client_Sick_Time_Pool_Id
+                                          AND od.eor_employee_id = ed.eor_employee_id
+                                          AND od.work_state = ed.work_state
+                                          AND ed.city = od.city
+                                          AND ed.work_start_date <= od.prev_work_end_date
+WHERE ed.Client_Sick_Time_Pool_Id IS NOT NULL
 										  
-
+										  
           SELECT oewd.client_id,oewd.Client_Sick_Time_Pool_Id,
                  oewd.eor_employee_id,
                  oewd.work_state,
@@ -1198,6 +1227,7 @@ AS
 			INTO #first_work_date_empwd_pool
 			FROM #first_work_date_empwd
 			GROUP BY Client_Sick_Time_Pool_Id,eor_employee_id,Work_State,city
+			
 
 			SELECT   Client_Sick_Time_Pool_Id ,
 					 eor_employee_id ,
@@ -1206,13 +1236,13 @@ AS
 					 SUM(numberOfWorkDays) AS numberOfWorkDays ,
 					 SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
 					 INTO #pool_work_days
-			FROM     #employee_work_dys_fnl
+			FROM     #employee_work_days_final
 			WHERE    is_deleted = 0
 			GROUP BY Client_Sick_Time_Pool_Id ,
 					 eor_employee_id ,
 					 Work_State ,
 					 city,Rule_Id
-			
+					 
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 
