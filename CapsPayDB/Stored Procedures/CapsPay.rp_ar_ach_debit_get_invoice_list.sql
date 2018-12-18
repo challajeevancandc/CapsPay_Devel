@@ -273,8 +273,6 @@ GO
 
 	  DELETE FROM #tmpkeys WHERE @P_Include_Credit_Invoices = 0 AND invoice_balance <= 0
 
-
-
 	  UPDATE
       #tmpkeys
 	  SET
@@ -289,23 +287,7 @@ GO
       JOIN   Capspay.Cl_Client_Bank b ON k.client_id = b.client_id
                                          AND b.is_active = 1
                                          AND b.is_deleted = 0
-										 AND (b.restrict_bank_project_id IS NULL)
-
-	  UPDATE
-      #tmpkeys
-	  SET
-             #tmpkeys.bank_route = b.bank_route,
-             #tmpkeys.bank_acct = b.bank_acct,
-             #tmpkeys.acct_type = b.acct_type,
-             #tmpkeys.bank_name = b.bank_name,
-             #tmpkeys.comments = b.comments,
-             #tmpkeys.sequence = b.sequence,
-             #tmpkeys.client_bank_id = b.client_bank_id
-	  FROM #tmpkeys k
-      JOIN   Capspay.Cl_Client_Bank b ON k.client_id = b.client_id
-                                         AND b.is_active = 1
-                                         AND b.is_deleted = 0
-										 AND (k.project_id = b.restrict_bank_project_id)
+										 AND (b.restrict_bank_project_id IS NULL or k.project_id = b.restrict_bank_project_id)
 
 	  UPDATE #tmpkeys 
 	  SET is_selected = 0 

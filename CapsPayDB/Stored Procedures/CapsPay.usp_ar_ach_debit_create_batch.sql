@@ -104,10 +104,7 @@ BEGIN
 	BEGIN
 		EXEC CapsPay.usp_ar_ach_debit_create_nacha_data @id, @P_Eor_Id, @P_Bank_No;
 	END
-	SELECT Batch_File_Name, Batch_Data, Invoice_Payment_Batch_Id FROM [CapsPay].[Pr_Invoice_Payment_Batch] WHERE Invoice_Payment_Batch_Id = @id;
+	SELECT Batch_File_Name, Batch_Data FROM [CapsPay].[Pr_Invoice_Payment_Batch] WHERE Invoice_Payment_Batch_Id = @id;
 
 	RETURN @id;
 END
-GO
-GRANT EXECUTE ON [CapsPay].[usp_ar_ach_debit_create_batch] TO [db_executor]
-Go 
