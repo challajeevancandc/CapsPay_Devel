@@ -1,14 +1,7 @@
-SET Quoted_identifier OFF
-
-Go
-
-
-SET Ansi_nulls ON
-
-Go
-
-
-
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_ar_ach_debit_get_invoice_list] (@P_Client_Id             VARCHAR(Max),
                                                               @P_Project_Id            VARCHAR(Max),
@@ -23,58 +16,13 @@ CREATE PROCEDURE [CapsPay].[rp_ar_ach_debit_get_invoice_list] (@P_Client_Id     
                                                               @P_Credit_Terms          VARCHAR(10),
                                                               @P_Is_Payment_On_Hold    BIT,
 															  @P_ACH_Debit_Special_Requirements BIT,
-															  @P_Include_Credit_Invoices BIT,
                                                               @P_Eor_Id                TINYINT,
                                                               @P_User_Id               INT)
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-	  /*
 
-DECLARE @RC int
-DECLARE @P_Client_Id varchar(max)
-DECLARE @P_Project_Id varchar(max)
-DECLARE @P_Invoice_Group_From bigint
-DECLARE @P_Invoice_Group_To bigint
-DECLARE @P_Invoice_Number_From bigint
-DECLARE @P_Invoice_Number_To bigint
-DECLARE @P_Invoice_Date_From date = '2018-01-01'
-DECLARE @P_Invoice_Date_To date = '2018-10-02'
-DECLARE @P_Payment_Due_Date_From date= '2018-01-01'
-DECLARE @P_Payment_Due_Date_To date= '2018-10-02'
-DECLARE @P_Credit_Terms varchar(10)
-DECLARE @P_Is_Payment_On_Hold bit = 0
-DECLARE @P_ACH_Debit_Special_Requirements BIT = 1
-DECLARE @P_Include_Credit_Invoices BIT = 1
-DECLARE @P_Eor_Id tinyint = 1
-DECLARE @P_User_Id int = 707
-
-
-EXECUTE @RC = [CapsPay].[rp_ar_ach_debit_get_invoice_list] 
-   @P_Client_Id
-  ,@P_Project_Id
-  ,@P_Invoice_Group_From
-  ,@P_Invoice_Group_To
-  ,@P_Invoice_Number_From
-  ,@P_Invoice_Number_To
-  ,@P_Invoice_Date_From
-  ,@P_Invoice_Date_To
-  ,@P_Payment_Due_Date_From
-  ,@P_Payment_Due_Date_To
-  ,@P_Credit_Terms
-  ,@P_Is_Payment_On_Hold
-  ,@P_ACH_Debit_Special_Requirements
-  ,@P_Include_Credit_Invoices 
-  ,@P_Eor_Id
-  ,@P_User_Id
-GO
-
-
-	  */
-
-	  
-	  
       DECLARE @Sql NVARCHAR(Max);
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
@@ -101,14 +49,7 @@ GO
            is_payment_on_hold                       BIT NOT NULL CONSTRAINT Tmpkeys_is_payment_on_hold DEFAULT (0),
            ACH_Debit_Consolidate_To_One_Transaction BIT NOT NULL CONSTRAINT Tmpkeys_ach_debit_consolidate_to_one_transaction DEFAULT (0),
 		   ACH_Debit_Special_Requirements BIT NOT NULL CONSTRAINT Tmpkeys_ach_debit_special_requirements DEFAULT (0),
-		   ACH_Debit_Notes							VARCHAR(200),
-           bank_route VARCHAR(15) DEFAULT (''),
-           bank_acct VARCHAR(20) DEFAULT (''),
-           acct_type VARCHAR(10) DEFAULT (''),
-           bank_name VARCHAR(45) DEFAULT (''),
-           comments NVARCHAR(255) DEFAULT (''),
-           sequence INT DEFAULT (1),
-           client_bank_id BIGINT
+		   ACH_Debit_Notes							VARCHAR(200)
         );
 
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
@@ -138,10 +79,6 @@ GO
 
       EXEC sp_executesql
         @Sql
-
-
-	  IF @P_Include_Credit_Invoices IS NULL
-		SET @P_Include_Credit_Invoices = 0;
 
       IF @P_Payment_Due_Date_To IS NULL
         BEGIN
@@ -219,6 +156,7 @@ GO
 											)
                                            AND ig.is_deleted = 0
                                            AND ig.eor_id = @P_Eor_Id
+                                           
       INNER JOIN Capspay.Pa_Batch ba ON ba.invoice_id = inv.invoice_id
                                         AND ba.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON ba.project_id = proj.project_id
@@ -271,40 +209,6 @@ GO
 				 cli.ACH_Debit_Special_Requirements,
 				 cli.ACH_Debit_Notes
 
-	  DELETE FROM #tmpkeys WHERE @P_Include_Credit_Invoices = 0 AND invoice_balance <= 0
-
-	  UPDATE
-      #tmpkeys
-	  SET
-             #tmpkeys.bank_route = b.bank_route,
-             #tmpkeys.bank_acct = b.bank_acct,
-             #tmpkeys.acct_type = b.acct_type,
-             #tmpkeys.bank_name = b.bank_name,
-             #tmpkeys.comments = b.comments,
-             #tmpkeys.sequence = b.sequence,
-             #tmpkeys.client_bank_id = b.client_bank_id
-	  FROM #tmpkeys k
-      JOIN   Capspay.Cl_Client_Bank b ON k.client_id = b.client_id
-                                         AND b.is_active = 1
-                                         AND b.is_deleted = 0
-										 AND (b.restrict_bank_project_id IS NULL or k.project_id = b.restrict_bank_project_id)
-
-	  UPDATE #tmpkeys 
-	  SET is_selected = 0 
-	  WHERE LEN(LTRIM(ISNULL(bank_route, ''))) = 0;
-
-	  UPDATE #tmpkeys 
-	  SET is_selected = 0 
-	  WHERE ISNULL(ACH_Debit_Special_Requirements, 0) = 1 ;
-
-	  UPDATE #tmpkeys 
-	  SET is_selected = 0 
-	  WHERE ISNULL(is_payment_on_hold, 0) = 1;
-
-	  UPDATE #tmpkeys 
-	  SET is_selected = 0 
-	  WHERE ISNULL(invoice_balance, 0) <= 0;
-
       SELECT k.corp_code AS corpCode,
              k.invoice_num AS invoiceNumber,
              k.am_customer_num AS amCustomerNumber,
@@ -319,20 +223,23 @@ GO
              k.ach_debit_consolidate_to_one_transaction AS isACHDebitConsolidateToOneTransaction,
 			 k.ACH_Debit_Special_Requirements AS isACHDebitSpecialRequirements,
 			 k.ACH_Debit_Notes AS achDebitNotes,
-             k.bank_route AS bankRoute,
-             k.bank_acct AS bankAccount,
-             k.acct_type AS accountType,
-             k.bank_name AS bankName,
-             k.comments AS Comments,
-             k.sequence AS Sequence,
+             b.bank_route AS bankRoute,
+             b.bank_acct AS bankAccount,
+             b.acct_type AS accountType,
+             b.bank_name AS bankName,
+             b.comments AS Comments,
+             b.sequence AS Sequence,
              k.proj_name AS projectName,
              k.invoice_group_id AS invoiceGroupId,
              k.invoice_id AS invoiceId,
              k.project_id AS projectId,
              k.eor_id AS eorId,
-             k.client_bank_id AS clientBankingInformationId,
+             b.client_bank_id AS clientBankingInformationId,
              k.client_id AS clientId
       FROM   #tmpkeys k
+      JOIN   Capspay.Cl_Client_Bank b ON k.client_id = b.client_id
+                                         AND b.is_active = 1
+                                         AND b.is_deleted = 0
 	  ORDER BY k.credit_terms, k.client_name, k.payment_due_on, k.invoice_num;
 
       IF OBJECT_ID('tempdb..#tmpkeys') IS NOT NULL
@@ -345,8 +252,3 @@ GO
         DROP TABLE #tmp_project_id;
 
   END 
-Go
-
-GRANT EXECUTE ON [capspay].[rp_ar_ach_debit_get_invoice_list] TO [db_executor]
-
-Go 
