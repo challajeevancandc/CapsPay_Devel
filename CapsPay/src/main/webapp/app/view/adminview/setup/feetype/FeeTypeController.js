@@ -11,55 +11,12 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	
+
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.reloadGrid(me.lookupReference('feeTypeGrid'), me.lookupReference('feeTypeForm'));
 	},
 
-	initViewModel : function(btn) {
-		var me = this;
-		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('CfFeeType_Credit_Debit_Acct', null) && !Permission.isUserAuthorized('CfFeeType_RO', null)) {
-			me.lookupReference('feeType').setReadOnly(true);
-			me.lookupReference('description').setReadOnly(true);
-			me.lookupReference('contractCombo').setReadOnly(true);
-			me.lookupReference('glAccountCmb').setReadOnly(true);
-			me.lookupReference('rate').setReadOnly(true);
-			me.lookupReference('unionLocalId').setReadOnly(true);
-			me.lookupReference('rateType').setReadOnly(true);
-			me.lookupReference('overheadTypeCmb').setReadOnly(true);
-			me.lookupReference('costCodeOverheadTypeCmb').setReadOnly(true);
-			me.lookupReference('uploadFilesOverheadTypeCmb').setReadOnly(true);
-			me.lookupReference('status').setReadOnly(true);
-			me.lookupReference('employeeType').setReadOnly(true);
-			me.lookupReference('cbBasedOnWcomp').setReadOnly(true);
-			me.lookupReference('isExcludeWorkersCompensationTypeCb').setReadOnly(true);
-			me.lookupReference('workersCompensationType').disable();
-
-			me.lookupReference('isCalculateOnTaxableGross').setReadOnly(true);
-			me.lookupReference('isCalculateOnNonTaxableGross').setReadOnly(true);
-			me.lookupReference('isCalculateOnTaxableExpenses').setReadOnly(true);
-			me.lookupReference('isCalculateOnNonTaxableExpenses').setReadOnly(true);
-			me.lookupReference('isCalculateOnWorkersCompensation').setReadOnly(true);
-			me.lookupReference('isCalculateOnInvoiceTotal').setReadOnly(true);
-			me.lookupReference('isCalculateOnTaxes').setReadOnly(true);			
-			me.lookupReference('isCalculateOnFringes').setReadOnly(true);
-			me.lookupReference('isAllowForBatch').setReadOnly(true);
-			me.lookupReference('notBeforeClientPayrollWeeks').setReadOnly(true);
-			me.lookupReference('notBeforeClientTotalGross').setReadOnly(true);
-			me.lookupReference('notBeforePayDate').setReadOnly(true);
-			me.lookupReference('minPersonInvoiceAmount').setReadOnly(true);
-			me.lookupReference('capPersonInvoiceAmount').setReadOnly(true);
-			me.lookupReference('minPersonDayInvoiceAmount').setReadOnly(true);
-			me.lookupReference('capPersonDayInvoiceAmount').setReadOnly(true);
-			me.lookupReference('minPersonPeriodInvoiceAmount').setReadOnly(true);
-			me.lookupReference('capPersonPeriodInvoiceAmount').setReadOnly(true);
-			me.lookupReference('capPersonYTDAmount').setReadOnly(true);
-			me.lookupReference('minInvoiceAmount').setReadOnly(true);
-			me.lookupReference('capTotalInvoiceAmount').setReadOnly(true);
-		}
-	},
-	
 	// For Overhead type combo store
 	onOverheadTypeViewRender : function() {
 		var me = this;
@@ -104,6 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			feeWorkersCompensationListStore.getProxy().setExtraParams({
 				feeTypeId : selectedRecord.get('feeTypeId')
 			});
+			// feeWorkersCompensationListStore.load();
 
 			feeWorkersCompensationListStore.load(function(records, operation, success) {
 				if (success) {
@@ -126,6 +84,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 					}
 				}
 			});
+
 		}
 	},
 
@@ -135,11 +94,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		me.currentForm = me.lookupReference('feeTypeForm');
 		me.currentGrid = me.lookupReference('feeTypeGrid');
 		var feeTypesForm = me.lookupReference('feeTypesForm').getValues();
-		
-		feeTypesForm.feeTypeId = feeTypesForm.feeTypeId[0];
-		feeTypesForm.updateCount = feeTypesForm.updateCount[0];
-		delete feeTypesForm.feeWorkersCompensationId;
-		
 		if (me.lookupReference('glAccountCmb').getSelectedRecord()) {
 			feeTypesForm.glAccount = me.lookupReference('glAccountCmb').getSelectedRecord().get('glAccount');
 		}
@@ -163,6 +117,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		feeTypesForm.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
 
 		var formFieldValues = feeTypesForm;
+		// if(this.currentForm.isValid()) {
 		if (me.currentForm.isValid() && me.isFeeTypeValid()) {
 			// update the record
 			if (formFieldValues.feeTypeId != null && formFieldValues.feeTypeId != '') {
@@ -177,6 +132,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		var me = this;
 		if (me.lookupReference('cbBasedOnWcomp').getValue() && me.lookupReference('workersCompensationType').getValue().length <= 0) {
 			Helper.showMessage('Error', 'You must select at least one WComp Type', null, Ext.MessageBox.ERROR);
+			// cmbWCompType1.focus();
 			return false;
 		}
 		return true;

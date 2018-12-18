@@ -130,12 +130,6 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (feeType.getUnionLocalId() == null || feeType.getUnionLocalId() == 0) {
 				feeType.setUnionLocalId(null);
 			}
-			if (feeType.getDebitGLAccountId() == null || feeType.getDebitGLAccountId() == 0) {
-				feeType.setDebitGLAccountId(null);
-			}
-			if (feeType.getCreditGLAccountId() == null || feeType.getCreditGLAccountId() == 0) {
-				feeType.setCreditGLAccountId(null);
-			}
 
 			feeType.setIsBasedOnLocation(0);
 			feeType.setIsReplaceBillingTaxes(0);

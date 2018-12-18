@@ -137,18 +137,6 @@ Ext.define('CapsPay.model.setup.FeeType', {
 		name : 'capPersonYTDAmount',
 		type : 'float'
 	}, {
-		name : 'debitGLAccountId',
-		type : 'int'
-	}, {
-		name : 'creditGLAccountId',
-		type : 'int'
-	}, {
-		name : 'capsSWRate',
-		type : 'float'
-	}, {
-		name : 'paiSWRate',
-		type : 'float'
-	}, {
 		name : 'createDatetime',
 		type : 'date'
 	}, {
