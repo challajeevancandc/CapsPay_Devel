@@ -245,16 +245,14 @@ AS
           --Invoice Groups Check Info
             SELECT  Tig.Invoice_group_id,
                     Bnk.Bank_no,
-                    MIN(Chkaud.From_check_num) AS From_check_num,
-                    MAX(Chkaud.To_check_num) AS To_check_num
+                    Chkaud.From_check_num,
+                    Chkaud.To_check_num
             INTO    #tmp_ig_chks
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = Tig.Invoice_group_id
                                                               AND Chkaud.Is_deleted = 0
                     INNER JOIN Capspay.Aa_bank bnk ON Bnk.Bank_id = Chkaud.Bank_id
                                                       -- AND Bnk.is_deleted = 0;
-		   GROUP BY Tig.Invoice_group_id,
-                    Bnk.Bank_no
 
             CREATE INDEX Ix_tmp_ig_chks
             ON #tmp_ig_chks(Invoice_group_id);
