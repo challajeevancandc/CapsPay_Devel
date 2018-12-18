@@ -61,6 +61,10 @@ public class FeeTypeDto implements Serializable {
 	private String overheadType;
 	private String costCodeOverheadType;
 	private String uploadFilesOverheadType;
+	private Integer debitGLAccountId;
+	private Integer creditGLAccountId;
+	private BigDecimal capsSWRate;
+	private BigDecimal paiSWRate;
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -470,6 +474,38 @@ public class FeeTypeDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getDebitGLAccountId() {
+		return debitGLAccountId;
+	}
+
+	public void setDebitGLAccountId(Integer debitGLAccountId) {
+		this.debitGLAccountId = debitGLAccountId;
+	}
+
+	public Integer getCreditGLAccountId() {
+		return creditGLAccountId;
+	}
+
+	public void setCreditGLAccountId(Integer creditGLAccountId) {
+		this.creditGLAccountId = creditGLAccountId;
+	}
+
+	public BigDecimal getCapsSWRate() {
+		return capsSWRate;
+	}
+
+	public void setCapsSWRate(BigDecimal capsSWRate) {
+		this.capsSWRate = capsSWRate;
+	}
+
+	public BigDecimal getPaiSWRate() {
+		return paiSWRate;
+	}
+
+	public void setPaiSWRate(BigDecimal paiSWRate) {
+		this.paiSWRate = paiSWRate;
 	}
 
 }

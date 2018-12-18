@@ -20,7 +20,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	},
 	items : [{
 		xtype : 'form',
-		// border : false,
 		reference : 'feeTypesForm',
 		items : [
 		/* hidden field is used to save the form */
@@ -39,7 +38,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			anchor : '70%'
 		},
 		/* eof the hidden field */
-
 		{
 			xtype : 'container',
 			layout : 'column',
@@ -69,6 +67,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					maxWidth : 480,
 					maxLength : 40,
 					allowBlank : false,
+					reference : 'description',
 					name : 'description'
 				}, {
 					xtype : 'combo',
@@ -83,6 +82,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					},
 					valueField : 'contractId',
 					displayField : 'contractName',
+					reference : 'contractCombo',
 					queryMode : 'local',
 					name : 'contractId'
 				}, {
@@ -109,6 +109,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					maxValue : 99999999,
 					decimalPrecision : 6,
 					minValue : 0,
+					reference : 'rate',
 					name : 'rate'
 				}, {
 					xtype : 'combo',
@@ -121,6 +122,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					valueField : 'unionLocalId',
 					displayField : 'unionId',
 					queryMode : 'local',
+					reference : 'unionLocalId',
 					name : 'unionLocalId'
 				}, {
 					xtype : 'combo',
@@ -135,6 +137,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					valueField : 'id',
 					displayField : 'value',
 					queryMode : 'local',
+					reference : 'rateType',
 					name : 'rateType'
 				}, {
 					xtype : 'combo',
@@ -195,6 +198,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					queryMode : 'local',
 					allowBlank : false,
 					forceSelection : true,
+					reference : 'status',
 					name : 'status'
 				}, {
 					xtype : 'combo',
@@ -207,6 +211,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					valueField : 'id',
 					displayField : 'value',
 					queryMode : 'local',
+					reference : 'employeeType',
 					name : 'employeeType'
 				}, {
 					xtype : 'checkbox',
@@ -218,6 +223,94 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					listeners : {
 						change : 'isBasedOnWorkersCompensationTypeChecked'
 					}
+				}, {
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					fieldLabel : 'Exclude?',
+					labelWidth : 170,
+					hidden : true,
+					reference : 'isExcludeWorkersCompensationTypeCb',
+					name : 'isExcludeWorkersCompensationType'
+				}, {
+					xtype : 'form',
+					reference : 'feeTypeWCompForm',
+					maxWidth : 430,
+					height : 200,
+					hidden : true,
+					items : [{
+						xtype : 'customtextfield',
+						fieldLabel : 'Fee WComp Id',
+						hidden : true,
+						reference : 'txtFeeWorkersCompensationId',
+						name : 'feeWorkersCompensationId'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Fee Type Id',
+						hidden : true,
+						name : 'feeTypeId'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'UpdateCount',
+						hidden : true,
+						name : 'updateCount'
+					}, {
+						xtype : 'itemselector',
+						submitValue : false,
+						id : 'feetype-itemSelector',
+						reference : 'workersCompensationType',
+						border : false,
+						scrollable : true,
+						height : 180,
+						buttons : ['add', 'remove'],
+						store : {
+							model : 'CapsPay.model.system.WcType',
+							autoLoad : true,
+							proxy : {
+								type : 'ajax',
+								url : 'wcTypeController/getWcTypeComboListByContractType',
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+						displayField : 'workersCompensationType',
+						valueField : 'workersCompensationType',
+						name : 'workersCompensationType',
+						msgTarget : 'side',
+						fromTitle : 'Unselected WComp Type',
+						toTitle : 'Selected WComp Type'
+					}]
+				}, {
+					xtype : 'displayfield',
+					height : 8,
+					visible : false,
+					bind : {
+						hidden : '{cbBasedOnWcomp.checked}'
+					}
+				}, {
+					xtype : 'container',
+					layout : 'hbox',
+					padding : '5 5 0 0',
+					items : [{
+						xtype : 'displayfield',
+						labelWidth : 170,
+						fieldLabel : 'Last updated By'
+					}, {
+						xtype : 'displayfield',
+						name : 'userId'
+					}, {
+						xtype : 'displayfield',
+						labelSeparator : '',
+						margin : '0 0 0 10',
+						labelWidth : 15,
+						fieldLabel : ' @ '
+					}, {
+						xtype : 'displayfield',
+						margin : '0 0 0 10',
+						name : 'updateDatetime'
+					}]
 				}]
 			}, {
 				columnWidth : 0.6,
@@ -244,10 +337,12 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					items : [{
 						xtype : 'checkbox',
 						fieldLabel : 'Calc on taxable gross',
+						reference : 'isCalculateOnTaxableGross',
 						name : 'isCalculateOnTaxableGross'
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Calc on non-tax gross',
+						reference : 'isCalculateOnNonTaxableGross',
 						name : 'isCalculateOnNonTaxableGross'
 					}]
 				}, {
@@ -265,10 +360,12 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					items : [{
 						xtype : 'checkbox',
 						fieldLabel : 'Calc on taxable expenses',
+						reference : 'isCalculateOnTaxableExpenses',
 						name : 'isCalculateOnTaxableExpenses'
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Calc on non-tax Expenses',
+						reference : 'isCalculateOnNonTaxableExpenses',
 						name : 'isCalculateOnNonTaxableExpenses'
 					}]
 				}, {
@@ -286,10 +383,12 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					items : [{
 						xtype : 'checkbox',
 						fieldLabel : 'Calc on WComp',
+						reference : 'isCalculateOnWorkersCompensation',
 						name : 'isCalculateOnWorkersCompensation'
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Calc on Inv Total',
+						reference : 'isCalculateOnInvoiceTotal',
 						name : 'isCalculateOnInvoiceTotal'
 					}]
 				}, {
@@ -307,10 +406,12 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					items : [{
 						xtype : 'checkbox',
 						fieldLabel : 'Calc on Taxes',
+						reference : 'isCalculateOnTaxes',
 						name : 'isCalculateOnTaxes'
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Calc on Fringes',
+						reference : 'isCalculateOnFringes',
 						name : 'isCalculateOnFringes'
 					}]
 				}, {
@@ -321,6 +422,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					inputValue : 1,
 					width : '50%',
 					uncheckedValue : 0,
+					reference : 'isAllowForBatch',
 					name : 'isAllowForBatch'
 				}, {
 					xtype : 'fieldcontainer',
@@ -347,6 +449,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						labelAlign : 'top',
 						labelSeparator : '',
 						maxLength : 4,
+						reference : 'notBeforeClientPayrollWeeks',
 						name : 'notBeforeClientPayrollWeeks'
 					}, {
 						xtype : 'customnumberfield',
@@ -357,6 +460,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						maxLength : 16,
 						maxValue : 9999999,
 						labelSeparator : '',
+						reference : 'notBeforeClientTotalGross',
 						name : 'notBeforeClientTotalGross'
 					}, {
 						xtype : 'datefield',
@@ -366,10 +470,9 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						fieldLabel : 'Not Before Pay Date',
 						labelAlign : 'top',
 						labelSeparator : '',
+						reference : 'notBeforePayDate',
 						name : 'notBeforePayDate'
-					}
-
-					]
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					layout : 'hbox',
@@ -415,6 +518,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'minPersonInvoiceAmount',
 						name : 'minPersonInvoiceAmount'
 					}, {
 						xtype : 'customnumberfield',
@@ -422,6 +526,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'capPersonInvoiceAmount',
 						name : 'capPersonInvoiceAmount'
 					}]
 				}, {
@@ -444,6 +549,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'minPersonDayInvoiceAmount',
 						name : 'minPersonDayInvoiceAmount'
 					}, {
 						xtype : 'customnumberfield',
@@ -451,6 +557,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'capPersonDayInvoiceAmount',
 						name : 'capPersonDayInvoiceAmount'
 					}]
 				}, {
@@ -470,6 +577,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'minPersonPeriodInvoiceAmount',
 						name : 'minPersonPeriodInvoiceAmount'
 					}, {
 						xtype : 'customnumberfield',
@@ -477,6 +585,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'capPersonPeriodInvoiceAmount',
 						name : 'capPersonPeriodInvoiceAmount'
 					}]
 				}, {
@@ -500,6 +609,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'capPersonYTDAmount',
 						name : 'capPersonYTDAmount'
 					}]
 				}, {
@@ -519,6 +629,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'minInvoiceAmount',
 						name : 'minInvoiceAmount'
 					}, {
 						xtype : 'customnumberfield',
@@ -526,113 +637,73 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						decimalPrecision : 2,
 						maxLength : 16,
 						maxValue : 9999999,
+						reference : 'capTotalInvoiceAmount',
 						name : 'capTotalInvoiceAmount'
 					}]
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'GL Debit Acct (SW)',
+					labelWidth : 160,
+					maxWidth : 435,
+					bind : {
+						store : '{debitGlAccountList}'
+					},
+					valueField : 'glAccountId',
+					displayField : 'glAccountName',
+					queryMode : 'local',
+					name : 'debitGLAccountId'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'GL Credit Acct (SW)',
+					labelWidth : 160,
+					maxWidth : 435,
+					bind : {
+						store : '{creditGlAccountList}'
+					},
+					valueField : 'glAccountId',
+					displayField : 'glAccountName',
+					queryMode : 'local',
+					name : 'creditGLAccountId'
+				}, {
+
+					xtype : 'fieldcontainer',
+					layout : 'hbox',
+					anchor : '100%',
+					defaults : {
+						labelWidth : 150,
+						maxWidth : 130,
+						width : '50%'
+					},
+					items : [{
+						fieldLabel : 'Blank',
+						style : 'visibility : hidden;',
+						labelWidth : 160,
+						maxWidth : 150
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'CAPS % (SW)',
+						decimalPrecision : 2,
+						margin : '0 0 0 15',
+						labelAlign : 'top',
+						maxLength : 16,
+						maxValue : 9999999,
+						labelSeparator : '',
+						name : 'capsSWRate'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'PAI % (SW)',
+						decimalPrecision : 2,
+						margin : '0 0 0 10',
+						labelAlign : 'top',
+						maxLength : 16,
+						maxValue : 9999999,
+						labelSeparator : '',
+						name : 'paiSWRate'
+					}]
 				}]
-			}
-
-			]
-		}, {
-			xtype : 'tbspacer',
-			height : 5,
-			anchor : '100%'
-		}, {
-			xtype : 'checkbox',
-			inputValue : 1,
-			uncheckedValue : 0,
-			fieldLabel : 'Exclude?',
-			labelWidth : 170,
-			hidden : true,
-			reference : 'isExcludeWorkersCompensationTypeCb',
-			name : 'isExcludeWorkersCompensationType'
-		}]
-	}, {
-		xtype : 'form',
-		reference : 'feeTypeWCompForm',
-		// border : false,
-		maxWidth : 430,
-		height : 200,
-		// layout: 'fit',
-		hidden : true,
-		items : [{
-			xtype : 'customtextfield',
-			fieldLabel : 'Fee WComp Id',
-			hidden : true,
-			reference : 'txtFeeWorkersCompensationId',
-			name : 'feeWorkersCompensationId'// ,
-		// anchor : '70%'
-		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'Fee Type Id',
-			hidden : true,
-			name : 'feeTypeId'// ,
-		// anchor : '70%'
-		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'UpdateCount',
-			hidden : true,
-			name : 'updateCount'// ,
-		// anchor : '70%'
-		}, {
-			xtype : 'itemselector',
-			submitValue : false,
-			id : 'feetype-itemSelector',
-			reference : 'workersCompensationType',
-			border : false,
-			scrollable : true,
-			height : 180,
-			// anchor: '100%',
-			buttons : ['add', 'remove'],
-			store : {
-				model : 'CapsPay.model.system.WcType',
-				autoLoad : true,
-				proxy : {
-					type : 'ajax',
-					url : 'wcTypeController/getWcTypeComboListByContractType',
-					reader : {
-						type : 'json',
-						rootProperty : ''
-					}
-				}
-			},
-			displayField : 'workersCompensationType',
-			valueField : 'workersCompensationType',
-			name : 'workersCompensationType',
-			msgTarget : 'side',
-			fromTitle : 'Unselected WComp Type',
-			toTitle : 'Selected WComp Type'
-		}]
-	},
-
-	{
-		xtype : 'displayfield',
-		// anchor : '100%',
-		height : 8,
-		visible : false,
-		bind : {
-			hidden : '{cbBasedOnWcomp.checked}'
-		}
-	}, {
-		xtype : 'container',
-		layout : 'hbox',
-		padding : '5 5 0 0',
-		items : [{
-			xtype : 'displayfield',
-			labelWidth : 170,
-			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'displayfield',
-			name : 'userId'
-		}, {
-			xtype : 'displayfield',
-			labelSeparator : '',
-			margin : '0 0 0 10',
-			labelWidth : 15,
-			fieldLabel : ' @ '
-		}, {
-			xtype : 'displayfield',
-			margin : '0 0 0 10',
-			name : 'updateDatetime'
+			}]
 		}]
 	}]
 });

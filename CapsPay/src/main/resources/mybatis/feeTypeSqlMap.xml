@@ -74,6 +74,10 @@
 				t1.overhead_type_uf_id uploadFilesOverheadTypeId,
 				t5.overhead_type AS costCodeOverheadType,
 				t6.overhead_type AS uploadFilesOverheadType,
+				t1.debit_glacct_id as debitGLAccountId,
+				t1.credit_glacct_id as creditGLAccountId,
+				COALESCE(t1.caps_sw_rate, 0) AS capsSWRate,
+				COALESCE(t1.pai_sw_rate, 0) AS paiSWRate,
 				t1.updated_by AS updateUser
 		FROM 	capspay.cf_fee_type t1
 				LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
