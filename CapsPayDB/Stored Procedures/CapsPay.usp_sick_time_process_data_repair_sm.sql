@@ -596,10 +596,16 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
 					 Work_State ,
 					 city,a.Timecard_Header_Adjusted_From_Id,a.is_negative_line,a.Timecard_Header_Adjusted_To_Id
 
-					 UPDATE empd SET empd.Timecard_Header_Adjusted_To_Id=tchto.Timecard_Header_Id
-					 FROM #employee_work_days empd
-					 JOIN CapsPay.Tc_Timecard_Header tch ON empd.Timecard_Header_Id=tch.Timecard_Header_Id AND tch.Is_Deleted=0
-					 JOIN CapsPay.Tc_Timecard_Header tchto ON tchto.Timecard_Header_Adjusted_From_Id=tch.Timecard_Header_Id AND tchto.Is_Deleted=0																						 
+          UPDATE Empd
+          SET    empd.timecard_header_adjusted_to_id = tchto.timecard_header_id
+          FROM   #employee_work_days empd
+                 JOIN CapsPay.Tc_Timecard_Header tch ON empd.timecard_header_id = tch.timecard_header_id
+                                                        AND tch.is_deleted = 0
+                 JOIN CapsPay.Tc_Timecard_Header tchto ON tchto.timecard_header_adjusted_from_id = tch.timecard_header_id
+                                                          AND tchto.is_deleted = 0
+				JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tchto.Pay_Sheet_Id AND ps.Is_Deleted=0
+				JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+				WHERE ig.Is_Sent_To_Accounting=1																					 
 
 		UPDATE ed
 		SET    ed.Prev_Work_End_Date = a.pwe
@@ -610,48 +616,92 @@ CREATE INDEX IX_#tmp_cur_first_start_date ON #tmp_cur_first_start_date(Client_Id
 						WHERE is_negative_line=0 AND Timecard_Header_Adjusted_To_Id IS NULL
 					) AS a ON a.Timecard_Header_Id = ed.Timecard_Header_Id
 							  AND a.Work_Start_Date = ed.Work_Start_Date
-							  AND a.Work_End_Date = ed.Work_End_Date;
+							  AND a.Work_End_Date = ed.Work_End_Date
+							  AND a.Work_State = ed.Work_State
+							  AND a.city = ed.city;
 
 
-SELECT ROW_NUMBER()OVER(PARTITION BY oewd.client_id,oewd.eor_employee_id,oewd.Work_State,oewd.city ORDER BY oewd.Work_End_Date) AS rownum,  oewd.*,(CASE WHEN sickrule.is_carry_on_rehire=1 AND DATEDIFF(DAY,oewd.Prev_Work_End_Date,oewd.Work_Start_Date)>sickrule.rehired_days THEN 1
-ELSE 0 END) AS is_rehire,0 AS is_deleted
-INTO #employee_work_days_final
-FROM #employee_work_days oewd
-JOIN #tmp_sick_accrual_rule sickrule ON sickrule.state=oewd.work_state AND sickrule.city=oewd.city
-WHERE oewd.is_negative_line=0 AND NOT EXISTS(
+		SELECT ROW_NUMBER() OVER ( PARTITION BY oewd.client_id ,
+												oewd.eor_employee_id ,
+												oewd.Work_State ,
+												oewd.city
+								   ORDER BY oewd.Work_End_Date
+								 ) AS rownum ,
+			   oewd.* ,
+			   ( CASE WHEN sickrule.Is_Carry_On_Rehire = 1
+						   AND DATEDIFF(
+										   DAY ,
+										   oewd.Prev_Work_End_Date,
+										   oewd.Work_Start_Date
+									   ) > sickrule.Rehired_Days THEN 1
+					  ELSE 0
+				 END
+			   ) AS is_rehire ,
+			   0 AS is_deleted
+		INTO   #employee_work_days_final
+		FROM   #employee_work_days oewd
+			   JOIN #tmp_sick_accrual_rule sickrule ON sickrule.State = oewd.Work_State
+													   AND sickrule.City = oewd.city
+		WHERE  oewd.is_negative_line = 0
+			   AND NOT EXISTS (   SELECT 1
+								  FROM   #employee_work_days ewd
+										 INNER JOIN #employee_work_days newd ON ewd.Timecard_Header_Adjusted_From_Id = newd.Timecard_Header_Id
+																				AND ewd.is_negative_line = 1
+								  WHERE  oewd.Timecard_Header_Id = newd.Timecard_Header_Id
+							  );
 
-SELECT 1
-FROM #employee_work_days ewd
-INNER JOIN #employee_work_days newd ON ewd.Timecard_Header_Adjusted_From_Id=newd.Timecard_Header_Id AND ewd.is_negative_line=1
-WHERE oewd.Timecard_Header_Id=newd.Timecard_Header_Id)
 
+		UPDATE ed
+		SET    ed.is_deleted = 1
+		FROM   #employee_work_days_final ed
+			   INNER JOIN (   SELECT   client_id ,
+									   eor_employee_id ,
+									   Work_State ,
+									   city ,
+									   MAX(Prev_Work_End_Date) AS Prev_Work_End_Date
+							  FROM     #employee_work_days_final
+							  WHERE    #employee_work_days_final.is_rehire = 1
+							  GROUP BY client_id ,
+									   eor_employee_id ,
+									   Work_State ,
+									   city
+						  ) od ON od.client_id = ed.client_id
+								  AND od.eor_employee_id = ed.eor_employee_id
+								  AND od.Work_State = ed.Work_State
+								  AND ed.city = od.city
+								  AND ed.Work_Start_Date <= od.Prev_Work_End_Date;
 
-UPDATE ed SET ed.Is_Deleted=1
-FROM #employee_work_days_final ed
-INNER JOIN (SELECT client_id,eor_employee_id,Work_State,city,MAX(Prev_Work_End_Date) AS Prev_Work_End_Date
-FROM 
-#employee_work_days_final
-WHERE #employee_work_days_final.is_rehire=1
-GROUP BY client_id,eor_employee_id,Work_State,city) od ON od.client_id = ed.client_id AND od.eor_employee_id = ed.eor_employee_id AND od.Work_State = ed.Work_State
-AND ed.city=od.city
-AND ed.Work_Start_Date<=od.Prev_Work_End_Date
+		SELECT   oewd.client_id ,
+				 oewd.eor_employee_id ,
+				 oewd.Work_State ,
+				 oewd.city ,
+				 MIN(oewd.Work_Start_Date) AS Work_Start_Date ,
+				 MAX(oewd.Work_End_Date) AS Work_End_Date
+		INTO     #first_work_date_empwd
+		FROM     #employee_work_days_final oewd
+				 JOIN #tmp_sick_accrual_rule sickrule ON sickrule.State = oewd.Work_State
+														 AND sickrule.City = oewd.city
+		WHERE    oewd.is_negative_line = 0
+				 AND NOT EXISTS (   SELECT 1
+									FROM   #employee_work_days_final ewd
+										   INNER JOIN #employee_work_days_final newd ON ewd.Timecard_Header_Adjusted_From_Id = newd.Timecard_Header_Id
+																						AND ewd.is_negative_line = 1
+									WHERE  oewd.Timecard_Header_Id = newd.Timecard_Header_Id
+								)
+				 AND oewd.is_deleted = 0
+		GROUP BY oewd.client_id ,
+				 oewd.eor_employee_id ,
+				 oewd.Work_State ,
+				 oewd.city;
 
-SELECT oewd.client_id,oewd.eor_employee_id,oewd.Work_State,oewd.city,MIN(oewd.Work_Start_Date) AS Work_Start_Date,MAX(oewd.Work_End_Date) AS Work_End_Date
-INTO #first_work_date_empwd
-FROM #employee_work_days_final oewd
-JOIN #tmp_sick_accrual_rule sickrule ON sickrule.state=oewd.work_state AND sickrule.city=oewd.city
-WHERE oewd.is_negative_line=0 AND NOT EXISTS(
-
-SELECT 1
-FROM #employee_work_days_final ewd
-INNER JOIN #employee_work_days_final newd ON ewd.Timecard_Header_Adjusted_From_Id=newd.Timecard_Header_Id AND ewd.is_negative_line=1
-WHERE oewd.Timecard_Header_Id=newd.Timecard_Header_Id)
-AND oewd.Is_Deleted=0
-GROUP BY oewd.client_id,oewd.eor_employee_id,oewd.Work_State,oewd.city
-
-CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
-ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End_Date])
-          DECLARE @yeprocess BIT = @P_YE_Process;
+		CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
+			ON [dbo].[#employee_work_days]
+			(
+				[Timecard_Header_Id] ,
+				[Work_Start_Date] ,
+				[Work_End_Date]
+			);
+		DECLARE @yeprocess BIT = @P_YE_Process;
 
           IF @yeprocess = 1
             BEGIN
@@ -953,5 +1003,3 @@ ON [dbo].[#employee_work_days] ([Timecard_Header_Id],[Work_Start_Date],[Work_End
           THROW;
       END CATCH;
   END;
-
-GO 
