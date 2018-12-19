@@ -346,7 +346,6 @@ AS
       ORDER     BY
         t1.eor_employee_id;
 
-
 	  INSERT INTO      #tmp_int_data
       SELECT    DISTINCT
                 t1.client_id clientId,t1.Client_Sick_Time_Pool_Id AS client_sick_time_pool_id,
@@ -1042,6 +1041,7 @@ AS
 		aggr.is_show_on_check_stub IS NULL OR
         aggr.available_balance_cap IS NULL
 		)
+
 		
       SELECT    DISTINCT
                 aggr.employeeaccrualid,aggr.Pool_Accrual_Id,
@@ -1120,7 +1120,7 @@ AS
                   WHEN (aggr.employee_min_work_hours > 0
                          OR aggr.employee_min_work_days > 0
                          OR aggr.wait_period_days > 0)
-                       AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.totalworkedhours, 0))
+                       AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.empTotalWorkedHrs, 0))
                              + COALESCE(aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
                              OR (ISNULL(aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
@@ -1382,7 +1382,7 @@ AS
       JOIN   #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                          AND calcData.employeeaccrualid IS NOT NULL
       WHERE  procData.is_deleted = 0 AND calcData.is_pool=0
-  
+
       UPDATE procData
       SET    procData.Total_Worked_Hours = IIF(rdata.isrehire = 1, rdata.totalworkedhours, procData.total_worked_hours
                                                                                            + rdata.totalworkedhours),
@@ -1438,10 +1438,10 @@ AS
                              WHERE  iteration = 1
                                     AND prev_data = 1)
 									
-
+									
       /* -- Update Existing Processed Data*/
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
-
+	  
       UPDATE procData
       SET    procData.Total_Sick_Time_Availble = IIF(rdata.front_load_hours > 0, rdata.front_load_hours, IIF(ISNULL(rdata.rle_max_accrual_per_year, 0) = 0, procData.total_sick_time_availble
                                                                                                                                                             + procData.partial_hours,
