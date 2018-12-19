@@ -1353,7 +1353,8 @@ AS
                  ps.pay_period_d,
                  ps.invoice_group_id,
                  ig.finalized_date,
-                 YEAR(ig.finalized_date) AS finalized_year
+                 YEAR(ig.finalized_date) AS finalized_year,
+				 ps.Pay_Sheet_Reprint_Id
       INTO       #tmp_emp_paysheet_tax
       FROM       #tmp_filter_ps_pay_sheet_master filt_ps
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = filt_ps.pay_sheet_id
@@ -1398,9 +1399,11 @@ AS
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                     AND tcha.is_deleted = 0
       WHERE           ps.pay_sheet_id <> tax_ps.pay_sheet_id
+	                  AND (ps.Pay_Sheet_Reprint_Id IS NULL OR ps.Pay_Sheet_Reprint_Id <> tax_ps.Pay_Sheet_Id)
                        OR (ps.pay_sheet_id = tax_ps.pay_sheet_id
                            AND tcha.is_void_check = 1)
                           AND tax.is_deleted = 0
+
       -- AND tax.idPay_Card_Void IS NOT NULL)		-- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
       GROUP           BY
         ps.pay_sheet_id,
@@ -1417,7 +1420,8 @@ AS
                  ps.pay_period_d,
                  ps.invoice_group_id,
                  ig.finalized_date,
-                 YEAR(ig.finalized_date) AS finalized_year
+                 YEAR(ig.finalized_date) AS finalized_year,
+				 ps.Pay_Sheet_Reprint_Id
       INTO       #tmp_emp_paysheet_ded
       FROM       #tmp_filter_ps_pay_sheet_master filt_ps
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = filt_ps.pay_sheet_id
@@ -1452,6 +1456,7 @@ AS
               INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
                                                                AND ded_type.is_deleted = 0
               WHERE      ps.pay_sheet_id <> tc_ded_ps.pay_sheet_id
+						 AND (ps.Pay_Sheet_Reprint_Id IS NULL OR ps.Pay_Sheet_Reprint_Id <> tc_ded_ps.Pay_Sheet_Id)
                           OR (ps.pay_sheet_id = tc_ded_ps.pay_sheet_id
                               AND tcha.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
               UNION ALL
