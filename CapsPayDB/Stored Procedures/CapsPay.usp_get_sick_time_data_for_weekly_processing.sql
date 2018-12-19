@@ -115,7 +115,8 @@ AS
 				 NULL AS client_employee_sick_time_accrual_id,
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire,
-				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id,ROW_NUMBER()OVER(ORDER BY cl.Client_Id,sheet.eor_employee_id,tcg.Work_State,COALESCE(map.city, ''),tcg.Work_Start_Date,tcg.Work_End_Date) AS sno
+				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id,
+				 tcg.Timecard_Gross_Id
 				 INTO #zz_hourly_cards_list
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
@@ -213,7 +214,8 @@ AS
 				 NULL AS client_employee_sick_time_accrual_id,
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire,
-				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id,ROW_NUMBER()OVER(ORDER BY cl.Client_Id,sheet.eor_employee_id,tcg.Work_State,COALESCE(map.city, ''),tcg.Work_Start_Date,tcg.Work_End_Date) AS sno
+				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id,
+				 tcg.Timecard_Gross_Id
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -320,7 +322,8 @@ AS
 				 NULL AS client_employee_sick_time_accrual_id,
 				 NULL AS Pool_Sick_Time_Accrual_Rule_Id,
 				 NULL AS rehired_days,NULL AS is_carry_on_rehire,
-				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id,ROW_NUMBER()OVER(ORDER BY cl.Client_Id,sheet.eor_employee_id,tcg.Work_State,COALESCE(map.city, ''),tcg.Work_Start_Date,tcg.Work_End_Date) AS sno
+				 ISNULL(tcha.Is_Negative_Adjustment,0) AS is_void,tch.Timecard_Header_Adjusted_From_Id,
+				 tcg.Timecard_Gross_Id
       FROM       #tmp_paysheet sheet
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                                    AND tch.is_deleted = 0
@@ -389,12 +392,12 @@ AS
                    Rule_Id ,
                    client_sick_time_rule_id ,
                    client_employee_sick_time_accrual_id,Pool_Sick_Time_Accrual_Rule_Id,rehired_days,is_carry_on_rehire,is_void,Timecard_Header_Adjusted_From_Id,
-				   ROW_NUMBER()OVER(ORDER BY Client_Id,eor_employee_id,Work_State,city,Work_Start_Date,Work_End_Date) AS sno
+				   Timecard_Gross_Id
             FROM   #zz_hourly_cards_list
             WHERE  Work_State = 'CA'
                    AND ISNULL(city, '') != ''
                    AND ISNULL(Client_Id, 0) != 10057;
-
+				   
        -- Hard code for warner brothers
       UPDATE #zz_hourly_cards_list
       SET    city = ''
@@ -480,7 +483,7 @@ AS
              t.client_id,t.Client_Sick_Time_Pool_Id,
              t.project_id,
              t.union_local_id,
-             t.eor_employee_id,
+             t.eor_employee_id,t.Work_State,t.city,
              t.work_start_date,
              t.work_end_date,
                CASE WHEN t.is_void=0 THEN ISNULL(
@@ -505,12 +508,12 @@ AS
 			 t.Rule_Id,
 			 t.client_sick_time_rule_id,
 			 t.client_employee_sick_time_accrual_id,
-			 t.Pool_Sick_Time_Accrual_Rule_Id,t.is_void,t.sno
+			 t.Pool_Sick_Time_Accrual_Rule_Id,t.is_void,t.Timecard_Gross_Id
       INTO   #tmp_final_prev_daysgap
       FROM   #zz_hourly_cards_list t
 	  WHERE t.is_void=0
 	  
-
+	  
       SELECT DISTINCT
              t.timecard_header_id,
              t.batch_id,
@@ -544,10 +547,8 @@ AS
 			 t.Pool_Sick_Time_Accrual_Rule_Id,t.is_void
       INTO   #tmp_final_data
       FROM   #zz_hourly_cards_list t
-	  LEFT JOIN #tmp_final_prev_daysgap dg ON dg.sno = t.sno
-	  --WHERE is_void=0
-	  
-	  
+	  LEFT JOIN #tmp_final_prev_daysgap dg ON dg.Timecard_Gross_Id = t.Timecard_Gross_Id
+	  AND dg.Eor_Employee_Id = t.Eor_Employee_Id AND dg.Client_Id = t.Client_Id AND t.Work_State=dg.Work_State AND dg.city = t.city
 	  
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
@@ -917,7 +918,6 @@ AS
 												   AND wf.Work_State=empdf.work_state AND ISNULL(wf.city,'')=ISNULL(empdf.city,'')
 												   AND empdf.client_id=wf.client_id
 												   AND empdf.timecard_header_adjusted_from_id IS NOT NULL)
-
 												   
       IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
         DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
