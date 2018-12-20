@@ -840,6 +840,7 @@
 		        empht.eor_employee_id AS eorEmployeeId,
 				empht.effective_date AS effectiveDate,
 		        empht.notes AS notes,
+		        empht.inActive AS inActive, 
 		        empht.is_deleted AS deleted,
 		        empht.update_count AS updateCount,
 		        empht.updated_on AS updateDatetime,

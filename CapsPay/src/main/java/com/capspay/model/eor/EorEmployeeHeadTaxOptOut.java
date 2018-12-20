@@ -47,6 +47,9 @@ public class EorEmployeeHeadTaxOptOut implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "InActive")
+	private Integer inActive;
 
 	public Integer getEorEmployeeHeadTaxOptOutId() {
 		return eorEmployeeHeadTaxOptOutId;
@@ -122,6 +125,14 @@ public class EorEmployeeHeadTaxOptOut implements Serializable {
 
 	public Integer getUpdateUser() {
 		return updateUser;
+	}
+
+	public Integer getInActive() {
+		return inActive;
+	}
+
+	public void setInActive(Integer inActive) {
+		this.inActive = inActive;
 	}
 
 	public void setUpdateUser(Integer updateUser) {
