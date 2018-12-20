@@ -320,11 +320,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							// START STE Process
 							
 							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
-
-							if (gtnData.getIsFLIwages() == 1) {
-								gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateFLITaxes(ste, gtnData));
-							}
-
+							
 							// Calculate Non Symmetry Taxes
 							calculateNonSymmetryTaxes(gtnData);
 							
