@@ -527,8 +527,6 @@ AS
                 HAVING
                   SUM(Tcg.pay_amount) > 1;
 
-				  SELECT * FROM CapsPay.Tc_Timecard_Billing_Workers_Comp WHERE Timecard_Header_Id=5916627
-
                 SELECT     Ps.eor_employee_id,
                            CASE
                              WHEN Ig.eor_id = 1 THEN
@@ -561,7 +559,7 @@ AS
                     ELSE
                       COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                   END;
-				  
+
                 INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
                              invoice_sheet_id,
@@ -588,7 +586,7 @@ AS
                 LEFT JOIN  #tmp_employee_wc_billed t2 ON T2.eor_employee_id = T1.eor_employee_id
                                                          AND T2.work_state = T1.work_state
                 WHERE      Emp.is_deleted = 0
-                           AND T2.work_state IS NULL AND @P_Invoice_Group_Id!=546117 AND @P_Invoice_Group_Id!=546116
+                           AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0;
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
