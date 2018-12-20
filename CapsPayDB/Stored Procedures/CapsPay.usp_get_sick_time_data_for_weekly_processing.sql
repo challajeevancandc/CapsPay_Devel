@@ -669,7 +669,7 @@ AS
         wdata.eor_employee_id,
         wdata.client_id,fdata.Client_Sick_Time_Pool_Id,
         wdata.Rule_Id,wdata.Work_State,fdata.city
-
+		
       SELECT MIN(wdata.first_worked_date) AS work_start_date,
              wdata.eor_employee_id,
              fdata.Client_Sick_Time_Pool_Id,
