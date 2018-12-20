@@ -93,9 +93,6 @@ public class GtnServiceHelper {
 		grossDetail.setLocationCode(grossRow.getWorkGeoCode());
 		grossDetail.setWorkCity(grossRow.getWorkCity());
 		grossDetail.setWorkState(grossRow.getWorkState());
-		if (grossRow.getWorkState().equals("NY") && gtnData.getEorId() == 1) {
-			gtnData.setIsFLIwages(1);
-		}
 		
 		grossDetail.setWages(grossRow.getSumTaxableAmount());
 		grossDetail.setHours(grossRow.getSumActualWorkHours());
@@ -847,6 +844,7 @@ public class GtnServiceHelper {
 								calculatedTax.setTaxDescription(nonSymmetryTax.getTaxDescription());
 								calculatedTax.setTaxPercentage(calcPercent);
 								calculatedTax.setCalcBy(calculateBy);
+								calculatedTax.setTaxTypeId(nonSymmetryTax.getTaxTypeId());
 								calculatedTax.setIsHeadTax(nonSymmetryTax.getIsHeadTax());
                                 calculatedTax.setWageBaseWeek(nonSymmetryTax.getWageBaseWeek());
 								calculatedTax.setTaxPayType("");
@@ -1665,7 +1663,6 @@ public class GtnServiceHelper {
 		gtnData.setLocationGrossDetails(new ArrayList<GtnGrossDataDetail>());
 		gtnData.setStateGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
 		gtnData.setStateSuppGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
-		gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
 	}
 	
 	public static BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {

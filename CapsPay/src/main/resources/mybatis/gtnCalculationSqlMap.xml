@@ -206,7 +206,8 @@
 		       description AS description
 		FROM   Capspay.Pr_tax_type WITH (NOLOCK) 
 		WHERE  is_deleted = 0
-		       AND is_exclude_eor = 0;
+		       AND is_exclude_eor = 0
+		        AND tax_type != '36-000-0000-FLI-000';
 	</select>
 	
 	<select id="getBillingTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
@@ -215,7 +216,8 @@
 		FROM   Capspay.Pr_Tax_Type WITH (NOLOCK)
 		WHERE  is_deleted = 0
 			   AND is_exclude_billing = 0
-			   AND is_employer = 1;			   
+			   AND is_employer = 1
+			   AND tax_type != '36-000-0000-FLI-000';
 			    
 	</select>
 	
@@ -619,12 +621,11 @@
 		        JOIN      Capspay.Eo_Eor_Employee ee ON Ee.eor_employee_id = Tch.eor_employee_id
 		                                                AND Ee.is_deleted = 0
 		        LEFT JOIN Capspay.Eo_Eor_Employee_Head_Tax_Opt_Out eoropt ON Eoropt.eor_employee_id = Ee.eor_employee_id
-		                                                                     AND Eoropt.is_deleted = 0 and Eoropt.inactive != 1
+		                                                                     AND Eoropt.is_deleted = 0
 		        LEFT JOIN Capspay.Pr_Tax_Non_Symmetry non ON Non.tax_non_symmetry_id = Eoropt.tax_non_symmetry_id
 		                                                     AND Non.is_deleted = 0
-		        LEFT JOIN CapsPay.Pr_Tax_Type taxType ON taxType.Tax_Type_Id = non.Tax_Type_Id AND taxType.Is_Deleted = 0
 		        WHERE     timecard_header_id = #{timecardHeaderId}
-		                  AND taxType.Tax_Type = #{taxType})a 
+		                  AND non.tax_type_id = #{taxTypeId})a 
 						  
 	 </select>
 	 

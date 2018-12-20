@@ -18,8 +18,6 @@ public class EorEmployeeHeadTaxOptOutDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
-	private Integer inActive;
-
 
 	public Integer getEorEmployeeHeadTaxOptOutId() {
 		return eorEmployeeHeadTaxOptOutId;
@@ -107,14 +105,6 @@ public class EorEmployeeHeadTaxOptOutDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
-	}
-
-	public Integer getInActive() {
-		return inActive;
-	}
-
-	public void setInActive(Integer inActive) {
-		this.inActive = inActive;
 	}
 
 }
