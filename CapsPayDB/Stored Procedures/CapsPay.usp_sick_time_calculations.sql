@@ -215,7 +215,16 @@ AS
                                                  AND rg.is_new = 1
                                                  AND (rg.first_start_date != a.minworkstartdate
                                                        OR rg.last_worked_date != a.prev_work_end_date);
-										 
+
+      UPDATE Rg
+      SET    
+             dg = DATEDIFF(DAY, a.prev_work_end_date, a.minworkstartdate),
+             rg.last_worked_date = a.prev_work_end_date
+      FROM   #tmp_for_rehiregapcheck rg
+             JOIN #tmp_emp_min_prev_date AS a ON a.rule_id = rg.rule_id
+                                                 AND a.client_id = rg.client_id
+                                                 AND a.eor_employee_id = rg.eor_employee_id
+                                                 AND (rg.last_worked_date != a.prev_work_end_date)												 
       UPDATE osw
       SET    osw.Total_Worked_Days = osw.employee_work_days,
              osw.first_worked_date = ISNULL(mp.minworkstartdate, osw.first_worked_date),
@@ -258,7 +267,7 @@ AS
                                                     AND mp.client_id = osw.client_id
                                                     AND mp.eor_employee_id = osw.eor_employee_id
       WHERE  a.is_rehire = 1;
-	  
+
       DECLARE @V_Row_Count INT = 0;
       DECLARE @V_Week_number INT = 0;
 
@@ -1032,6 +1041,7 @@ AS
 		aggr.is_show_on_check_stub IS NULL OR
         aggr.available_balance_cap IS NULL
 		)
+
 		
       SELECT    DISTINCT
                 aggr.employeeaccrualid,aggr.Pool_Accrual_Id,
