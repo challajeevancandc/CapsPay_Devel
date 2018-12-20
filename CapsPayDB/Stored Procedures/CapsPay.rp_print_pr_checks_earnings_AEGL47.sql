@@ -672,7 +672,7 @@ AS
                                                         AND Sick.is_deleted = 0
 	  LEFT JOIN CapsPay.Cl_Client_Sick_Time_Pool clpool ON clpool.Client_Sick_Time_Pool_Id=stapd.Client_Sick_Time_Pool_Id AND clpool.Is_Deleted=0 AND clpool.Is_Active=1
 	  LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id AND poolclrule.Sick_Time_Rule_Id=stapd.rule_id AND poolclrule.Is_Active=1 AND poolclrule.Is_Deleted=0	  AND t1.last_worked_date >= poolclrule.effective_date
-	  WHERE cl.Client_Sick_Time_Pool_Id IS NOT NULL
+	  WHERE clpool.Client_Sick_Time_Pool_Id IS NOT NULL
 	  AND ((poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NULL AND sick.is_show_on_check_stub=1) OR ISNULL(poolclrule.Is_Show_On_Check_Stub,0)=1)
       GROUP      BY
         Stapd.work_state,

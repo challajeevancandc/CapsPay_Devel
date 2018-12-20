@@ -215,16 +215,7 @@ AS
                                                  AND rg.is_new = 1
                                                  AND (rg.first_start_date != a.minworkstartdate
                                                        OR rg.last_worked_date != a.prev_work_end_date);
-
-      UPDATE Rg
-      SET    
-             dg = DATEDIFF(DAY, a.prev_work_end_date, a.minworkstartdate),
-             rg.last_worked_date = a.prev_work_end_date
-      FROM   #tmp_for_rehiregapcheck rg
-             JOIN #tmp_emp_min_prev_date AS a ON a.rule_id = rg.rule_id
-                                                 AND a.client_id = rg.client_id
-                                                 AND a.eor_employee_id = rg.eor_employee_id
-                                                 AND (rg.last_worked_date != a.prev_work_end_date)												 
+										 
       UPDATE osw
       SET    osw.Total_Worked_Days = osw.employee_work_days,
              osw.first_worked_date = ISNULL(mp.minworkstartdate, osw.first_worked_date),
@@ -267,7 +258,7 @@ AS
                                                     AND mp.client_id = osw.client_id
                                                     AND mp.eor_employee_id = osw.eor_employee_id
       WHERE  a.is_rehire = 1;
-
+	  
       DECLARE @V_Row_Count INT = 0;
       DECLARE @V_Week_number INT = 0;
 
@@ -345,7 +336,6 @@ AS
                                                  FROM   #tmpyear)
       ORDER     BY
         t1.eor_employee_id;
-
 
 	  INSERT INTO      #tmp_int_data
       SELECT    DISTINCT
@@ -1120,7 +1110,7 @@ AS
                   WHEN (aggr.employee_min_work_hours > 0
                          OR aggr.employee_min_work_days > 0
                          OR aggr.wait_period_days > 0)
-                       AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.totalworkedhours, 0))
+                       AND ((IIF(ISNULL(ovl.is_only_void,0)=1,0,ISNULL(aggr.empTotalWorkedHrs, 0))
                              + COALESCE(aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
                              OR (ISNULL(aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
@@ -1382,7 +1372,7 @@ AS
       JOIN   #tmp_final_data calcData ON procData.employee_accrual_id = calcData.employeeaccrualid
                                          AND calcData.employeeaccrualid IS NOT NULL
       WHERE  procData.is_deleted = 0 AND calcData.is_pool=0
-  
+
       UPDATE procData
       SET    procData.Total_Worked_Hours = IIF(rdata.isrehire = 1, rdata.totalworkedhours, procData.total_worked_hours
                                                                                            + rdata.totalworkedhours),
@@ -1438,10 +1428,10 @@ AS
                              WHERE  iteration = 1
                                     AND prev_data = 1)
 									
-
+									
       /* -- Update Existing Processed Data*/
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
-
+	  
       UPDATE procData
       SET    procData.Total_Sick_Time_Availble = IIF(rdata.front_load_hours > 0, rdata.front_load_hours, IIF(ISNULL(rdata.rle_max_accrual_per_year, 0) = 0, procData.total_sick_time_availble
                                                                                                                                                             + procData.partial_hours,
