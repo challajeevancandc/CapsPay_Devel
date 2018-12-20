@@ -192,12 +192,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					ste.setECET(locationGrossDetail.getLocationCode(), Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
 					ste.getECETCalc(locationGrossDetail.getLocationCode());
 					ste.getECETSupplementalCalc(locationGrossDetail.getLocationCode());
-				} else if (locationStateCode.equals("53")) {
-					//Check Washington insurance
-					ste.setEmployerFLI(locationGrossDetail.getLocationCode(), Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
-					ste.getEmployerFLICalc(locationGrossDetail.getLocationCode());
-					ste.getEmployerFLISupplementalCalc(locationGrossDetail.getLocationCode());
-//					ste.setOption(OptionType.WASHINGTON_FLI_OVERRIDE, "TRUE");
+				} else if ((locationStateCode.equals("53") && gtnData.getEorId() == 1) || (gtnData.getResStateCode().equals("53") && gtnData.getEorId() == 3)) {
+					// Check Washington insurance
+					// (int numberEmployees, Rate employerElectedPercentage, Money
+					// employerElectedAmt, Money ytdWH, Money wagesYTD, boolean autoAdjust, boolean
+					// isExempt)
+					ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
+					ste.getWashingtonPFML();
 				} else if (locationStateCode.equals("54")) {
 					// West Virginia Municipal Occupation Fee
 					ste.setWVOccupationalParameters(locationGrossDetail.getLocationCode(), gtnData.getIsExemptLocal() == 1, locationStateCode.equals(gtnData.getResStateCode()), 0, Money.zero());
@@ -523,6 +524,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (gtnData.getResStateCode().equals(stateCode)  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
 			nonResCertificate = true;
 		}
+		
+		ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
+		ste.getWashingtonPFML();
 		
 		ste.setStateParameters(stateCode + DEFAULT_TAX_CODE,
 				stateCode.equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
@@ -853,7 +857,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private List<GtnCalculatedTaxData> retrieveEmployeeResSutaTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
-		
+			
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
@@ -952,7 +956,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
 						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
 						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")
-						|| taxCalculation.getUniqueTaxID().contains("ER_FLI")) {
+						//|| taxCalculation.getUniqueTaxID().contains("ER_FLI")
+						) {
 					boolean isValidTax = true;
 					String taxDescription = EMPTY_STRING;
 					int pos = -1;
@@ -1119,8 +1124,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if ((taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
 						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
 						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
-						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")
-						|| taxCalculation.getUniqueTaxID().contains("ER_FLI")) 						
+						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) 						
 						|| (((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")) || gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1)
 								&& (taxCalculation.getUniqueTaxID().contains("SUTA")  
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
@@ -1742,7 +1746,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 			
 			// Check for EHT & POP Taxes
-			if (tax.getUniqueTaxID().contains("ER_EHT") || (tax.getUniqueTaxID().contains("ER_FLI") && gtnData.getEorId() == 3)) {
+			if (tax.getUniqueTaxID().contains("ER_EHT")) {
 			 	gtnData.setHasHeadTaxes(1);
 			} else if (tax.getUniqueTaxID().contains("ER_POP-")) {
 				gtnData.setHasPopTaxes(1);
