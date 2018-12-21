@@ -1393,7 +1393,7 @@ AS
       LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                     AND tcha.is_deleted = 0
       WHERE           ps.pay_sheet_id <> tax_ps.pay_sheet_id AND ISNULL(ps.Pay_Sheet_Reprint_Id,ps.Pay_Sheet_Id)<>tax_ps.Pay_Sheet_Id
-                       OR (ps.pay_sheet_id = tax_ps.pay_sheet_id
+                       OR ((ps.pay_sheet_id = tax_ps.pay_sheet_id AND ps.Pay_Sheet_Reprint_Id IS NULL)
                            AND tcha.is_void_check = 1)
                           AND tax.is_deleted = 0
       -- AND tax.idPay_Card_Void IS NOT NULL)		-- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
@@ -1447,7 +1447,7 @@ AS
               INNER JOIN CapsPay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
                                                                AND ded_type.is_deleted = 0
               WHERE      ps.pay_sheet_id <> tc_ded_ps.pay_sheet_id AND ISNULL(ps.Pay_Sheet_Reprint_Id,ps.Pay_Sheet_Id)<>tc_ded_ps.pay_sheet_id
-                          OR (ps.pay_sheet_id = tc_ded_ps.pay_sheet_id
+                          OR (ps.pay_sheet_id = tc_ded_ps.pay_sheet_id AND ps.Pay_Sheet_Reprint_Id IS NULL
                               AND tcha.is_void_check = 1) -- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
               UNION ALL
               SELECT     DISTINCT
@@ -1495,7 +1495,7 @@ AS
                                              AND ps.finalized_date >= ig.finalized_date
                                              AND ps.finalized_year = YEAR(ig.finalized_date)
       WHERE      ps.pay_sheet_id <> ded_ps.pay_sheet_id AND ISNULL(ps.Pay_Sheet_Reprint_Id,ps.Pay_Sheet_Id)=ded_ps.Pay_Sheet_Id
-                  OR (ps.pay_sheet_id = ded_ps.pay_sheet_id
+                  OR (ps.pay_sheet_id = ded_ps.pay_sheet_id AND ps.Pay_Sheet_Reprint_Id IS NULL
                       AND IIF(ded.ps_deduction_adjustment_from_id IS NOT NULL, 1, 0) = 1)
       -- AND ded.idPay_Card_Void IS NOT NULL)		-- to pick up negative amounts resulting from adjustment transactions that will effect YTD amounts
       GROUP      BY
