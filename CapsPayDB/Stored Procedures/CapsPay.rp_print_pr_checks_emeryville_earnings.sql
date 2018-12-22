@@ -471,6 +471,7 @@ AS
                                                               AND t1.last_worked_date >= csr.effective_date
       LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.eor_employee_id = stapd.eor_employee_id
                                                                    AND Sick.rule_id = cesr.sick_time_rule_id
+																   AND cesr.Client_Id = stapd.Client_Id
                                                                    AND cesr.is_deleted = 0
                                                                    AND cesr.is_apply_sick_time = 1
       LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = stapd.Client_Id AND cl.Is_Deleted=0

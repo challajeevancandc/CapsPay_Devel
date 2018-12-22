@@ -581,6 +581,7 @@ AS
       LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.client_id = t1.client_id
                                                                    AND cesr.eor_employee_id = t1.eor_employee_id
                                                                    AND cesr.sick_time_rule_id = sick.rule_id
+																   AND cesr.Client_Id = stapd.Client_Id
                                                                    AND cesr.is_deleted = 0
                                                                    AND cesr.is_apply_sick_time = 1
       LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = stapd.Client_Id AND cl.Is_Deleted=0
