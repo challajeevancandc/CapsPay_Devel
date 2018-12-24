@@ -24,40 +24,39 @@ import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @Repository
 public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao {
-
+	
 	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceTimecardDaoImpl.class);
-
+	
 	@PersistenceContext
 	private EntityManager entityManager;
-
+	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-
+	
 	public List<VenueInterfaceTimecardDto> getVenueInterfaceTimecardListForBatch(Long interfaceBatchId) {
 		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getVenueInterfaceTimecardListForBatch", interfaceBatchId);
 
 	}
-
+	
 	public void updateTimecardStatus(List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) {
-		if (message != null && message.length() > 255)
-			message = message.substring(0, 255);
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("status", status);
-		params.put("message", message);
-		params.put("updateUser", updateUser);
-		params.put("ids", timecardIds);
+		if(message!=null && message.length()>255)
+			message = message.substring(0,255);
+		Map<String,Object> params = new HashMap<String,Object>();
+		params.put("status",status);
+		params.put("message",message);
+		params.put("updateUser",updateUser);
+		params.put("ids",timecardIds);
 		sessionTemplate.update("venueInterfaceTimecardSqlMap.updateVenueInterfaceBatchStatus", params);
 	}
-
+	
 	public String getScheduleOccupationCodeForClient(Integer contractId) {
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getScheduleOccupationCodeForClient", contractId);
 	}
-
 	public String getGeocode(String zipcode) {
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getGeocode", zipcode);
 
 	}
-
+	
 	@Override
 	public Integer deleteTimecards(Integer updateUser, Long batchId) {
 		logger.info("TimecardDaoImpl -> deleteTimecards");
@@ -67,12 +66,12 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 		params.put("return", 0);
 		return sessionTemplate.update("timecardSqlMap.deleteTimecards", params);
 	}
-
+	
 	public List<PayTypeDto> getPayTypeListForPayTypes(List<String> payTypeData) {
-
+		
 		String payType = null;
 		payType = StringUtils.join(payTypeData, ',');
-		String payTypes = payType.substring(0, payType.length()).replaceAll(",", "','");
+		String payTypes= payType.substring(0,payType.length()-1).replaceAll(",","','");
 		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getPayTypeListForPayTypes", "('" + payTypes + "')");
 	}
 
@@ -80,18 +79,17 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	public LocationDto getLocationByState(String state) {
 		return sessionTemplate.selectOne("locationSqlMap.getLocationByState", state);
 	}
-
+	
 	@Override
 	public void updateTimecardHeaderTotals(Long timecardHeaderId) {
 		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderTotals", timecardHeaderId);
 	}
-
+	
 	@Override
-	public OfficeDto getOffceByAbrev(String abrev) {
+	public  OfficeDto getOffceByAbrev(String abrev) {
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getOfficeByAbrev", abrev);
 	}
-
-	public TrackingKeySetDto getTrackingKeySetByProject(Integer projectId) {
+	public TrackingKeySetDto getTrackingKeySetByProject(Integer projectId) {	
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getTrakingKeySetByProjectId", projectId);
 	}
 }
