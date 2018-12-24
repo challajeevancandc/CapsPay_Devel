@@ -165,12 +165,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		// Create a map for duplicate states using state+zip as the key
 		Map<String, Map<String, ProjectLocationComboDto>> workLocations = new HashMap<String, Map<String, ProjectLocationComboDto>>();
 		for (ProjectLocationComboDto row : projectLocations) {
-			if (workLocations.containsKey(row.getLocationState())) {
-				workLocations.get(row.getLocationState()).put(row.getLocationState() + row.getZip(), row);
-			} else {
-				Map<String, ProjectLocationComboDto> stateZipMap = new HashMap<String, ProjectLocationComboDto>();
-				stateZipMap.put(row.getLocationState() + row.getZip(), row);
-				workLocations.put(row.getLocationState(), stateZipMap);
+			Map<String, ProjectLocationComboDto> stateZipMap = new HashMap<String, ProjectLocationComboDto>();
+			if (!row.getLocationState().trim().isEmpty() && !row.getZip().isEmpty()) {
+				if (workLocations.containsKey(row.getLocationState())) {
+					workLocations.get(row.getLocationState()).put(row.getLocationState() + row.getZip(), row);
+				} else {
+					stateZipMap.put(row.getLocationState() + row.getZip(), row);
+					workLocations.put(row.getLocationState(), stateZipMap);
+				}
 			}
 		}
 
@@ -178,7 +180,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		for (VenueInterfaceTimecardDto timecard : job.getVenueTimecardList()) {
 			Map<String, ProjectLocationComboDto> stateZipMap = workLocations.get(timecard.getWorkState());
 			if (stateZipMap != null) {
-				
 				if (stateZipMap.size() == 1) {
 					ProjectLocationComboDto  location = stateZipMap.values().toArray(projectLocationComboDto)[0];
 					timecard.setLocationId(location.getLocationId());
@@ -186,20 +187,16 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				} else {
 					// Check if there is state+zip specific location - otherwise use the first row
 					ProjectLocationComboDto location = stateZipMap.get(timecard.getWorkState() + timecard.getWorkZip().trim());
-					
 					if (location == null) {
 						location = stateZipMap.values().toArray(projectLocationComboDto)[0];
-					}
-
-					if (location != null) {
+					} else {
 						timecard.setLocationId(location.getLocationId());
 						timecard.setProjectLocationId(location.getProjectLocationId());
 					}
-					
 				}
 			}
-
 		}
+		
 		// Pay Type Validation
 		List<String> payTypes = new ArrayList<String>();
 		for (VenueInterfaceTimecardDto timecard : job.getVenueTimecardList()) { 
@@ -216,8 +213,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 		
 		invalidTimecards.clear();
-		for(VenueInterfaceTimecardDto timecards : job.getVenueTimecardList()){
-			if(timecards.getPayType()==null) {
+		for (VenueInterfaceTimecardDto timecards : job.getVenueTimecardList()) {
+			if (timecards.getPayType() == null) {
 				invalidTimecards.add(timecards);
 			}
 		}
