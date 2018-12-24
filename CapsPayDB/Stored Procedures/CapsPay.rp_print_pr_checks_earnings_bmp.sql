@@ -643,16 +643,9 @@ AS
                              AND Ig.is_deleted = 0
                              AND Stapd.is_deleted = 0
                              AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
-                             --AND Stapd.last_paid_date < Sheet.pay_date
+                             AND Stapd.last_paid_date < Sheet.pay_date
                              AND stapd.work_state = 'CA'
                              AND isnull(stapd.city, '') = ''
-                  --AND Stapd.work_state IN (SELECT DISTINCT
-                  --                                SUBSTRING(work_state, 0, 3)
-                  --                         FROM   #tworking1)
-                  --AND (Stapd.city IN (SELECT DISTINCT
-                  --                           city
-                  --                    FROM   #tworking1)
-                  --      OR Stapd.city = '')
                   GROUP      BY
                    Sheet.eor_employee_id,
                    Ig.client_id,
@@ -670,7 +663,8 @@ AS
                                                               AND csr.is_active = 1
                                                               AND t1.last_worked_date >= csr.effective_date
       LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.eor_employee_id = stapd.eor_employee_id
-                                                                   AND Sick.rule_id = cesr.sick_time_rule_id
+                                                                   AND stapd.rule_id = cesr.sick_time_rule_id
+																   AND cesr.client_id=stapd.client_id
                                                                    AND cesr.is_deleted = 0
                                                                    AND cesr.is_apply_sick_time = 1
       LEFT JOIN  CapsPay.Cl_Client cl ON cl.client_id = stapd.client_id
