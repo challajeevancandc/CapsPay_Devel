@@ -191,6 +191,17 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       IF OBJECT_ID('tempdb..#tmpbatch_types') IS NOT NULL
         DROP TABLE #tmpbatch_types
 
+	  IF OBJECT_ID('tempdb..#t_swrh') IS NOT NULL
+        DROP TABLE #t_swrh
+
+	  IF OBJECT_ID('tempdb..#t_swrr') IS NOT NULL
+        DROP TABLE #t_swrr
+
+	  IF OBJECT_ID('tempdb..#t_swrg') IS NOT NULL
+        DROP TABLE #t_swrg
+
+	  IF OBJECT_ID('tempdb..#t_swr') IS NOT NULL
+        DROP TABLE #t_swr
 
       ----------------------------------------------------------------------------------------------------
       --  --------------------------
@@ -2143,97 +2154,116 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 
 
 	  /* TICKET #6077 begin */
-	  /* debits */
-      INSERT INTO #tmptx
-                  (invoice_id,
-                   batch_id,
-                   category,
-                   category_order,
-                   pay_card_id,
-                   timecard_header_id,
-                   item_type,
-                   item_code,
-                   item_description,
-                   union_name,
-                   contract_type,
-                   contract_name,
-                   schedule_code,
-                   state,
-                   sort_order,
-                   billed_on,
-                   calc_rate,
-                   rate_type,
-                   item_amount,
-                   tax_state,
-                   gl_account,
-                   rev_mask,
-                   exp_mask,
-                   rev_mask_corp,
-                   exp_mask_corp,
-                   gl_acct_deduction,
-                   lia_gl_acct,
-                   rev_gl_acct,
-                   exp_gl_acct)
-      SELECT     batch.invoice_id,
-                 MAX(batch.batch_id) AS batch_id,
-                 '6' AS category,
-                 1 AS category_order,
-                 tch.timecard_header_id AS Pay_Card_Id,
-                 tch.timecard_header_id,
-                 'Handling Fees' AS item_type,
-                 LEFT(MAX(feeType.fee_type), 50) AS item_code,
-                 LEFT(COALESCE('Revenue Recognition', billing.description, feeType.description), 50) AS item_description,
-                 NULL AS union_name,
+	  /* taxable gross */
+      SELECT #tmpkeys.eor_id, 
+				#tmpkeys.invoice_id, 
+				MAX(batch.batch_id) AS batch_id,
+				SUM(tcg.g_gross) g_gross,
+                 MAX(tch.timecard_header_id) AS Pay_Card_Id,
+                 MAX(tch.timecard_header_id) AS timecard_header_id,
+                 MAX(payType.pay_type) AS item_code,
+                 MAX(unLocal.description) AS union_name,
                  NULL AS contract_type,
                  NULL AS contract_name,
                  NULL AS schedule_code,
-                 LEFT(billing.work_state, 2) AS state,
-                 LEFT(MAX(feeType.fee_type), 10) AS sort_order,
-                 SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END AS calc_rate,
-                 LEFT(COALESCE(lu.description, feeType.rate_type), 10) AS rate_type,
-                 ((CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END * .010000) * ROUND(SUM(isnull(billing.amount_billed_on, 0)), 2)) AS item_amount,
-                 LEFT(billing.work_state, 2) AS tax_state,
-                 gl.gl_acct AS gl_account,
-                 '0000-00-00' AS rev_mask,
-                 '0000-00-00' AS exp_mask,
-                 '0000-00-00' AS rev_mask_corp,
-                 '0000-00-00' AS exp_mask_corp,
-                 '0000-00-00' AS gl_acct_deduction,
-                 '0000-00-00' AS lia_gl_acct,
-                 gl.gl_acct AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
-      FROM       #tmpkeys (NOLOCK)
-      JOIN       Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
-                                           AND batch.is_deleted = 0
-      JOIN Capspay.Tc_Timecard_Header tch  (NOLOCK) ON Batch.batch_id = tch.batch_id
-                                                   AND tch.is_deleted = 0
-      JOIN Capspay.Tc_Timecard_Billing_Fee billing  (NOLOCK) ON tch.timecard_header_id = billing.timecard_header_id
-                                                            AND billing.is_deleted = 0
-      JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
-                                                AND feeType.is_deleted = 0
-      JOIN  Capspay.Pr_Gl_Acct gl  (NOLOCK) ON feeType.[Debit_Glacct_Id] = gl.glacct_id
-                                          AND gl.is_deleted = 0
-      LEFT JOIN  Capspay.Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
-                                         AND lu.value = COALESCE(feeType.rate_type, billing.calc_by)
-      WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
-        billing.line_type IN ('F', 'R')
+                 MAX(tcg.work_state) AS state,
+                 MAX(payType.sort_order) AS sort_order,
+                 SUM(isnull(tcg.g_hours, 0)) AS billed_on,
+                 MAX(tcg.pay_rate) AS calc_rate,
+                 MAX(isnull((COALESCE(tcg.rev_mask, tcg.rev_mask_corp, '4010-00-00')), '4010-00-00')) AS gl_account,
+                 MAX(isnull((tcg.rev_mask), '4010-00-00')) AS rev_mask,
+                 MAX(isnull((tcg.exp_mask), '5110-00-00')) AS exp_mask,
+                 MAX(isnull((tcg.rev_mask_corp), '4750-00-00')) AS rev_mask_corp,
+                 MAX(isnull((tcg.exp_mask_corp), '6850-00-00')) AS exp_mask_corp
+	  INTO #t_swrg
+      FROM       #tmpkeys (Nolock)
+      INNER JOIN [capspay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+                                            AND batch.is_deleted = 0
+      INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
+                                                              AND tch.is_deleted = 0
+                                                              AND Batch.is_deleted = 0
+      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                             AND tcg.is_deleted = 0
+      INNER JOIN [Capspay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [Capspay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                              AND ps.is_deleted = 0
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+                                                  AND et.is_deleted = 0
+                                                  AND et.employee_type != 'CORP'
+      WHERE      
+        payType.is_taxable = 1
+        AND payType.is_vacation = 0
+        AND payType.is_holiday = 0
         AND batch.is_deleted = 0
-      GROUP      BY
-	    #tmpkeys.eor_id,
-        tch.timecard_header_id,
-        COALESCE(billing.description, feeType.description),
-        billing.work_state,
-        billing.fee_type_id,
-        gl.gl_acct,
-        billing.fr_fringe_line_id,
-        batch.invoice_id,
-        -- batch.batch_id,
-        lu.description,
-        feeType.rate_type,
-		CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END;
+      GROUP      BY #tmpkeys.eor_id, #tmpkeys.invoice_id;
 
 
+      SELECT #tmpkeys.eor_id, #tmpkeys.invoice_id, MAX(ISNULL(ft.caps_sw_rate, 0)) as caps_sw_rate, MAX(ISNULL(ft.pai_sw_rate, 0)) as pai_sw_rate,
+	  gldb.Gl_Acct as debit_gl_acct, glcr.Gl_Acct as credit_gl_acct, MAX(ft.fee_type) AS fee_type
+	  INTO #t_swrr
+      FROM       #tmpkeys (Nolock)
+      INNER JOIN [capspay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+                                            AND batch.is_deleted = 0
+      INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
+                                                              AND tch.is_deleted = 0
+                                                              AND Batch.is_deleted = 0
+      INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
+                                                             AND tcg.is_deleted = 0
+      INNER JOIN [Capspay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [Capspay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
+                                              AND ps.is_deleted = 0
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+                                                  AND et.is_deleted = 0
+                                                  AND et.employee_type != 'CORP'
+	  INNER JOIN [CapsPay].Tc_Timecard_Billing_Fee f (NOLOCK) ON f.Timecard_Header_Id = tcg.Timecard_Header_Id
+									AND f.is_deleted = 0
+									AND tcg.is_deleted = 0
+	  INNER JOIN [CapsPay].Cf_Fee_Type ft (NOLOCK) on f.fee_type_id = ft.fee_type_id
+								    AND ft.is_deleted = 0
+									AND (ISNULL(ft.caps_sw_rate, 0) != 0 OR ISNULL(ft.pai_sw_rate, 0) != 0)
+      INNER JOIN [CapsPay].[Pr_Gl_Acct] gldb  (NOLOCK) ON ft.[Debit_Glacct_Id] = gldb.glacct_id
+                                              AND gldb.is_deleted = 0
+      INNER JOIN [CapsPay].[Pr_Gl_Acct] glcr  (NOLOCK) ON ft.[Credit_Glacct_Id] = glcr.glacct_id
+                                              AND glcr.is_deleted = 0
+      WHERE      
+        payType.is_taxable = 1
+        AND payType.is_vacation = 0
+        AND payType.is_holiday = 0
+        AND batch.is_deleted = 0
+      GROUP      BY #tmpkeys.eor_id, #tmpkeys.invoice_id, gldb.Gl_Acct, glcr.Gl_Acct; -- ISNULL(ft.caps_sw_rate, 0), ISNULL(ft.pai_sw_rate, 0)
+
+	  
+      SELECT inv.invoice_num, #t_swrg.invoice_id, #t_swrg.batch_id, #t_swrg.g_gross, ROUND(CASE WHEN #t_swrg.eor_id = 3 THEN pai_sw_rate ELSE caps_sw_rate END * #t_swrg.g_gross / 100.0, 2) AS sw_rev, 
+	  CASE WHEN #t_swrg.Eor_Id = 3 THEN pai_sw_rate ELSE caps_sw_rate END as calc_rate,
+	  'Revenue Recognition' AS item_description,
+	  #t_swrr.debit_gl_acct, #t_swrr.credit_gl_acct, #t_swrr.fee_type,
+      Pay_Card_Id,
+      timecard_header_id,
+      item_code,
+      union_name,
+      contract_type,
+      contract_name,
+      schedule_code,
+	  state as work_state,
+      state,
+      sort_order,
+      billed_on,
+      calc_rate as pay_rate,
+      gl_account,
+      rev_mask,
+      exp_mask,
+      rev_mask_corp,
+      exp_mask_corp
+	  INTO #t_swr
+	  FROM       #t_swrg (Nolock)
+	  INNER JOIN #t_swrr (NOLOCK) ON  #t_swrg.Invoice_Id = #t_swrr.Invoice_Id
+	  INNER JOIN capspay.Pr_Invoice inv (NOLOCK)
+	  ON #t_swrg.Invoice_Id = inv.Invoice_Id
+	  AND inv.is_deleted = 0
+	  
+	  /* debit */
       INSERT INTO #tmptx
                   (invoice_id,
                    batch_id,
@@ -2264,152 +2294,38 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    lia_gl_acct,
                    rev_gl_acct,
                    exp_gl_acct)
-      SELECT     batch.invoice_id,
-                 MAX(batch.batch_id) batch_id,
+      SELECT     #t_swr.invoice_id,
+                 #t_swr.batch_id AS batch_id,
                  '6' AS category,
                  1 AS category_order,
-                 0 AS Pay_Card_Id,
-                 0 AS timecard_header_id,
+                 #t_swr.Pay_Card_Id AS Pay_Card_Id,
+                 #t_swr.timecard_header_id as timecard_header_id,
                  'Handling Fees' AS item_type,
-                 LEFT(MAX(feeType.fee_type), 50) AS item_code,
-                 LEFT(CONCAT('Revenue Recognition', SPACE(50)) , 50) AS item_description,
-                 NULL AS union_name,
-                 NULL AS contract_type,
-                 NULL AS contract_name,
+                 LEFT((#t_swr.fee_type), 50) AS item_code,
+                 LEFT(COALESCE('Revenue Recognition', #t_swr.item_description), 50) AS item_description,
+                 #t_swr.union_name AS union_name,
+                 #t_swr.contract_type AS contract_type,
+                 #t_swr.contract_name AS contract_name,
                  NULL AS schedule_code,
-                 SPACE(2) AS state,
-                 LEFT(MAX(feeType.fee_type), 10) AS sort_order,
-                 0.00 AS billed_on,
-                 0.00 AS calc_rate,
-                 SPACE(10) AS rate_type,
-                 -ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
-                 SPACE(2) AS tax_state,
-                 gl.gl_acct AS gl_account,
+                 LEFT(#t_swr.state, 2) AS state,
+                 LEFT((#t_swr.fee_type), 10) AS sort_order,
+                 (isnull(#t_swr.g_gross, 0)) AS billed_on,
+                 #t_swr.calc_rate AS calc_rate,
+                 LEFT(COALESCE('P', 'P'), 10) AS rate_type,
+                 #t_swr.sw_rev AS item_amount,
+                 LEFT(#t_swr.work_state, 2) AS tax_state,
+                 #t_swr.debit_gl_acct AS gl_account,
                  '0000-00-00' AS rev_mask,
                  '0000-00-00' AS exp_mask,
                  '0000-00-00' AS rev_mask_corp,
                  '0000-00-00' AS exp_mask_corp,
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
-                 gl.gl_acct AS rev_gl_acct,
+                 #t_swr.debit_gl_acct AS rev_gl_acct,
                  '0000-00-00' AS exp_gl_acct
-      FROM       #tmpkeys (NOLOCK)
-      JOIN       Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
-                                           AND batch.is_deleted = 0
-      JOIN Capspay.Pa_Batch_Fee billing  (NOLOCK) ON batch.batch_id = billing.batch_id
-                                                            AND billing.is_deleted = 0
-      JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
-                                                AND feeType.is_deleted = 0
-      JOIN  Capspay.Pr_Gl_Acct gl  (NOLOCK) ON feeType.[Debit_Glacct_Id] = gl.glacct_id
-                                          AND gl.is_deleted = 0
-      LEFT JOIN  Capspay.Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
-                                         AND lu.value = feeType.rate_type
-      WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
-		 batch.is_deleted = 0
-      GROUP      BY
-	    #tmpkeys.eor_id,
-        feeType.description,
-        billing.fee_type_id,
-        gl.gl_acct,
-        batch.invoice_id,
-        -- batch.batch_id,
-        lu.description,
-        feeType.rate_type;
+      FROM       #t_swr (NOLOCK);
 
-      INSERT #tmptx
-             (invoice_id,
-              batch_id,
-              category,
-              category_order,
-              pay_card_id,
-              timecard_header_id,
-              item_type,
-              item_code,
-              item_description,
-              union_name,
-              contract_type,
-              contract_name,
-              schedule_code,
-              state,
-              sort_order,
-              billed_on,
-              calc_rate,
-              rate_type,
-              item_amount,
-              tax_state,
-              gl_account,
-              rev_mask,
-              exp_mask,
-              rev_mask_corp,
-              exp_mask_corp,
-              gl_acct_deduction,
-              lia_gl_acct,
-              rev_gl_acct,
-              exp_gl_acct)
-      SELECT     batch.invoice_id,
-                 MAX(batch.batch_id) batch_id,
-                 '7' AS category,
-                 2 AS category_order,
-                 0 AS Pay_Card_Id,
-                 0 AS Timecard_Header_Id,
-                 'Handling Fees' AS item_type,
-                 LEFT(feeType.fee_type, 50) AS item_code,
-                 LEFT(COALESCE('Revenue Recognition', billing.description, feeType.description), 50) AS item_description,
-                 SPACE(20) AS union_name,
-                 SPACE(20) AS contract_type,
-                 SPACE(20) AS contract_name,
-                 SPACE(20) AS schedule_code,
-                 SPACE(1) AS state,
-                 LEFT(feeType.fee_type, 10) AS sort_order,
-                 0 AS billed_on,
-                 COALESCE(CASE
-                            WHEN (clientfee.rate != 0) THEN
-                              clientfee.rate
-                            ELSE
-                              NULL
-                          END, feeType.rate) AS actual_rate,
-                 LEFT(COALESCE(feeType.rate_type, billing.calc_by), 10) AS rate_type,
-                 -ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
-                 SPACE(2) AS tax_state,
-                 LEFT(gl.gl_acct, 20) AS gl_account,
-                 '0000-00-00' AS rev_mask,
-                 '0000-00-00' AS exp_mask,
-                 '0000-00-00' AS rev_mask_corp,
-                 '0000-00-00' AS exp_mask_corp,
-                 '0000-00-00' AS gl_acct_deduction,
-                 LEFT(gl.gl_acct, 20) AS lia_gl_acct,
-                 LEFT(gl.gl_acct, 20) AS rev_gl_acct,
-                 LEFT(gl.gl_acct, 20) AS exp_gl_acct
-      FROM       #tmpkeys (NOLOCK)
-      JOIN Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
-                                           AND batch.is_deleted = 0
-      JOIN Capspay.Pa_Batch_Billing billing  (NOLOCK) ON batch.batch_id = billing.batch_id
-                                                     AND billing.is_deleted = 0
-      JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
-                                                AND feeType.is_deleted = 0
-      JOIN Capspay.Cl_Project proj  (NOLOCK) ON batch.project_id = proj.project_id
-                                            AND proj.is_deleted = 0
-      JOIN [CapsPay].[Pr_Gl_Acct] gl  (NOLOCK) ON feeType.[Debit_Glacct_Id] = gl.glacct_id
-                                              AND gl.is_deleted = 0
-      JOIN  Capspay.Cl_Client_Fee clientfee  (NOLOCK) ON proj.client_id = clientfee.client_id
-                                                    AND billing.fee_type_id = clientfee.fee_type_id
-                                                    AND clientfee.is_deleted = 0
-      --WHERE      batch.invoice_id = @P_Invoice_Id
-      --           AND batch.is_deleted = 0
-      GROUP      BY
-		#tmpkeys.eor_id,
-        batch.invoice_id,
-        COALESCE(billing.description, feeType.description),
-        COALESCE(CASE
-                   WHEN (clientfee.rate != 0) THEN
-                     clientfee.rate
-                   ELSE
-                     NULL
-                 END, feeType.rate),
-        COALESCE(feeType.rate_type, billing.calc_by),
-        -- batch.batch_id,
-        feeType.fee_type,
-        gl.gl_acct;
+
 
 	  /* credit */
       INSERT INTO #tmptx
@@ -2442,243 +2358,36 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    lia_gl_acct,
                    rev_gl_acct,
                    exp_gl_acct)
-      SELECT     batch.invoice_id,
-                 MAX(batch.batch_id) AS batch_id,
+      SELECT     #t_swr.invoice_id,
+                 #t_swr.batch_id AS batch_id,
                  '6' AS category,
                  1 AS category_order,
-                 tch.timecard_header_id AS Pay_Card_Id,
-                 tch.timecard_header_id,
+                 #t_swr.Pay_Card_Id AS Pay_Card_Id,
+                 #t_swr.timecard_header_id,
                  'Handling Fees' AS item_type,
-                 LEFT(MAX(feeType.fee_type), 50) AS item_code,
-                 LEFT(COALESCE('Revenue Recognition', billing.description, feeType.description), 50) AS item_description,
-                 NULL AS union_name,
-                 NULL AS contract_type,
-                 NULL AS contract_name,
+                 #t_swr.fee_type AS item_code,
+                 LEFT(COALESCE('Revenue Recognition', #t_swr.item_description), 50) AS item_description,
+                 #t_swr.union_name AS union_name,
+                 #t_swr.contract_type AS contract_type,
+                 #t_swr.contract_name AS contract_name,
                  NULL AS schedule_code,
-                 LEFT(billing.work_state, 2) AS state,
-                 LEFT(MAX(feeType.fee_type), 10) AS sort_order,
-                 SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
-                 CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END AS calc_rate,
-                 LEFT(COALESCE(lu.description, feeType.rate_type), 10) AS rate_type,
-                 -((CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END * .010000) * ROUND(SUM(isnull(billing.amount_billed_on, 0)), 2)) AS item_amount,
-                 LEFT(billing.work_state, 2) AS tax_state,
-                 gl.gl_acct AS gl_account,
+                 LEFT(#t_swr.state, 2) AS state,
+                 LEFT((#t_swr.fee_type), 10) AS sort_order,
+                 (isnull(#t_swr.g_gross, 0)) AS billed_on,
+                 #t_swr.calc_rate AS calc_rate,
+                 LEFT(COALESCE('P', 'P'), 10) AS rate_type,
+                 -(#t_swr.sw_rev) AS item_amount,
+                 LEFT(#t_swr.work_state, 2) AS tax_state,
+                 #t_swr.credit_gl_acct AS gl_account,
                  '0000-00-00' AS rev_mask,
                  '0000-00-00' AS exp_mask,
                  '0000-00-00' AS rev_mask_corp,
                  '0000-00-00' AS exp_mask_corp,
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
-                 gl.gl_acct AS rev_gl_acct,
+                 #t_swr.credit_gl_acct AS rev_gl_acct,
                  '0000-00-00' AS exp_gl_acct
-      FROM       #tmpkeys (NOLOCK)
-      JOIN       Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
-                                           AND batch.is_deleted = 0
-      JOIN Capspay.Tc_Timecard_Header tch  (NOLOCK) ON Batch.batch_id = tch.batch_id
-                                                   AND tch.is_deleted = 0
-      JOIN Capspay.Tc_Timecard_Billing_Fee billing  (NOLOCK) ON tch.timecard_header_id = billing.timecard_header_id
-                                                            AND billing.is_deleted = 0
-      JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
-                                                AND feeType.is_deleted = 0
-      JOIN  Capspay.Pr_Gl_Acct gl  (NOLOCK) ON feeType.[Credit_Glacct_Id] = gl.glacct_id
-                                          AND gl.is_deleted = 0
-      LEFT JOIN  Capspay.Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
-                                         AND lu.value = COALESCE(feeType.rate_type, billing.calc_by)
-      WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
-        billing.line_type IN ('F', 'R')
-        AND batch.is_deleted = 0
-      GROUP      BY
-	    #tmpkeys.eor_id,
-        tch.timecard_header_id,
-        COALESCE(billing.description, feeType.description),
-        billing.work_state,
-        billing.fee_type_id,
-        gl.gl_acct,
-        billing.fr_fringe_line_id,
-        batch.invoice_id,
-        -- batch.batch_id,
-        lu.description,
-        feeType.rate_type,
-		CASE WHEN (#tmpkeys.eor_id) = 1 THEN (feeType.[Caps_sw_rate]) ELSE (feeType.[Pai_sw_rate]) END;
-
-
-      INSERT INTO #tmptx
-                  (invoice_id,
-                   batch_id,
-                   category,
-                   category_order,
-                   pay_card_id,
-                   timecard_header_id,
-                   item_type,
-                   item_code,
-                   item_description,
-                   union_name,
-                   contract_type,
-                   contract_name,
-                   schedule_code,
-                   state,
-                   sort_order,
-                   billed_on,
-                   calc_rate,
-                   rate_type,
-                   item_amount,
-                   tax_state,
-                   gl_account,
-                   rev_mask,
-                   exp_mask,
-                   rev_mask_corp,
-                   exp_mask_corp,
-                   gl_acct_deduction,
-                   lia_gl_acct,
-                   rev_gl_acct,
-                   exp_gl_acct)
-      SELECT     batch.invoice_id,
-                 MAX(batch.batch_id) batch_id,
-                 '6' AS category,
-                 1 AS category_order,
-                 0 AS Pay_Card_Id,
-                 0 AS timecard_header_id,
-                 'Handling Fees' AS item_type,
-                 LEFT(MAX(feeType.fee_type), 50) AS item_code,
-                 LEFT(CONCAT('Revenue Recognition', SPACE(50)) , 50) AS item_description,
-                 NULL AS union_name,
-                 NULL AS contract_type,
-                 NULL AS contract_name,
-                 NULL AS schedule_code,
-                 SPACE(2) AS state,
-                 LEFT(MAX(feeType.fee_type), 10) AS sort_order,
-                 0.00 AS billed_on,
-                 0.00 AS calc_rate,
-                 SPACE(10) AS rate_type,
-                 -ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
-                 SPACE(2) AS tax_state,
-                 gl.gl_acct AS gl_account,
-                 '0000-00-00' AS rev_mask,
-                 '0000-00-00' AS exp_mask,
-                 '0000-00-00' AS rev_mask_corp,
-                 '0000-00-00' AS exp_mask_corp,
-                 '0000-00-00' AS gl_acct_deduction,
-                 '0000-00-00' AS lia_gl_acct,
-                 gl.gl_acct AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
-      FROM       #tmpkeys (NOLOCK)
-      JOIN       Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
-                                           AND batch.is_deleted = 0
-      JOIN Capspay.Pa_Batch_Fee billing  (NOLOCK) ON batch.batch_id = billing.batch_id
-                                                            AND billing.is_deleted = 0
-      JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
-                                                AND feeType.is_deleted = 0
-      JOIN  Capspay.Pr_Gl_Acct gl  (NOLOCK) ON feeType.[Debit_Glacct_Id] = gl.glacct_id
-                                          AND gl.is_deleted = 0
-      LEFT JOIN  Capspay.Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
-                                         AND lu.value = feeType.rate_type
-      WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
-		 batch.is_deleted = 0
-      GROUP      BY
-	    #tmpkeys.eor_id,
-        feeType.description,
-        billing.fee_type_id,
-        gl.gl_acct,
-        batch.invoice_id,
-        -- batch.batch_id,
-        lu.description,
-        feeType.rate_type;
-
-      INSERT #tmptx
-             (invoice_id,
-              batch_id,
-              category,
-              category_order,
-              pay_card_id,
-              timecard_header_id,
-              item_type,
-              item_code,
-              item_description,
-              union_name,
-              contract_type,
-              contract_name,
-              schedule_code,
-              state,
-              sort_order,
-              billed_on,
-              calc_rate,
-              rate_type,
-              item_amount,
-              tax_state,
-              gl_account,
-              rev_mask,
-              exp_mask,
-              rev_mask_corp,
-              exp_mask_corp,
-              gl_acct_deduction,
-              lia_gl_acct,
-              rev_gl_acct,
-              exp_gl_acct)
-      SELECT     batch.invoice_id,
-                 MAX(batch.batch_id) batch_id,
-                 '7' AS category,
-                 2 AS category_order,
-                 0 AS Pay_Card_Id,
-                 0 AS Timecard_Header_Id,
-                 'Handling Fees' AS item_type,
-                 LEFT(feeType.fee_type, 50) AS item_code,
-                 LEFT(COALESCE('Revenue Recognition', billing.description, feeType.description), 50) AS item_description,
-                 SPACE(20) AS union_name,
-                 SPACE(20) AS contract_type,
-                 SPACE(20) AS contract_name,
-                 SPACE(20) AS schedule_code,
-                 SPACE(1) AS state,
-                 LEFT(feeType.fee_type, 10) AS sort_order,
-                 0 AS billed_on,
-                 COALESCE(CASE
-                            WHEN (clientfee.rate != 0) THEN
-                              clientfee.rate
-                            ELSE
-                              NULL
-                          END, feeType.rate) AS actual_rate,
-                 LEFT(COALESCE(feeType.rate_type, billing.calc_by), 10) AS rate_type,
-                 -ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
-                 SPACE(2) AS tax_state,
-                 LEFT(gl.gl_acct, 20) AS gl_account,
-                 '0000-00-00' AS rev_mask,
-                 '0000-00-00' AS exp_mask,
-                 '0000-00-00' AS rev_mask_corp,
-                 '0000-00-00' AS exp_mask_corp,
-                 '0000-00-00' AS gl_acct_deduction,
-                 LEFT(gl.gl_acct, 20) AS lia_gl_acct,
-                 LEFT(gl.gl_acct, 20) AS rev_gl_acct,
-                 LEFT(gl.gl_acct, 20) AS exp_gl_acct
-      FROM       #tmpkeys (NOLOCK)
-      JOIN Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
-                                           AND batch.is_deleted = 0
-      JOIN Capspay.Pa_Batch_Billing billing  (NOLOCK) ON batch.batch_id = billing.batch_id
-                                                     AND billing.is_deleted = 0
-      JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
-                                                AND feeType.is_deleted = 0
-      JOIN Capspay.Cl_Project proj  (NOLOCK) ON batch.project_id = proj.project_id
-                                            AND proj.is_deleted = 0
-      JOIN [CapsPay].[Pr_Gl_Acct] gl  (NOLOCK) ON feeType.[Debit_Glacct_Id] = gl.glacct_id
-                                              AND gl.is_deleted = 0
-      JOIN  Capspay.Cl_Client_Fee clientfee  (NOLOCK) ON proj.client_id = clientfee.client_id
-                                                    AND billing.fee_type_id = clientfee.fee_type_id
-                                                    AND clientfee.is_deleted = 0
-      --WHERE      batch.invoice_id = @P_Invoice_Id
-      --           AND batch.is_deleted = 0
-      GROUP      BY
-	    #tmpkeys.eor_id,
-        batch.invoice_id,
-        COALESCE(billing.description, feeType.description),
-        COALESCE(CASE
-                   WHEN (clientfee.rate != 0) THEN
-                     clientfee.rate
-                   ELSE
-                     NULL
-                 END, feeType.rate),
-        COALESCE(feeType.rate_type, billing.calc_by),
-        -- batch.batch_id,
-        feeType.fee_type,
-        gl.gl_acct;
-
+      FROM       #t_swr (NOLOCK);
 	  /* TICKET #6077 end */
 
       /* begin invoice total */
@@ -4314,8 +4023,22 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 
       IF OBJECT_ID('tempdb..#tmpTotals') IS NOT NULL
         DROP TABLE #tmptotals
+
+	  IF OBJECT_ID('tempdb..#t_swrh') IS NOT NULL
+        DROP TABLE #t_swrh
+
+	  IF OBJECT_ID('tempdb..#t_swrr') IS NOT NULL
+        DROP TABLE #t_swrr
+
+	  IF OBJECT_ID('tempdb..#t_swrg') IS NOT NULL
+        DROP TABLE #t_swrg
+
+	  IF OBJECT_ID('tempdb..#t_swr') IS NOT NULL
+        DROP TABLE #t_swr
+
   ----------------------------------------------------------------------------------------------------
   END
 GO
 GRANT EXECUTE ON  [CapsPay].[rp_invoice_to_oracle] TO [db_executor]
 GO
+
