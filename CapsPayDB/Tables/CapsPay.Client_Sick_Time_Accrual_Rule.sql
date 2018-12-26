@@ -26,7 +26,7 @@ CREATE TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule]
 [Balance_Carry_Over_Cap] [int] NOT NULL CONSTRAINT [DF__Client_Si__Balan__2A05F6A5] DEFAULT ((0)),
 [Available_Balance_Cap] [int] NOT NULL CONSTRAINT [DF__Client_Si__Avail__2AFA1ADE] DEFAULT ((0)),
 [Front_Load_All_Employees] [int] NULL CONSTRAINT [DF__Client_Si__Front__2BEE3F17] DEFAULT (NULL),
-[Is_Force_Eligibility] [bit] NOT NULL DEFAULT ((0))
+[Is_Force_Eligibility] [bit] NOT NULL CONSTRAINT [DF__Client_Sick_Time_Accrual_Rule_Is_Force_Eligibility] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Client_Sick_Time_Accrual_Rule] ADD CONSTRAINT [PK_Client_Sick_Time_Accrual_Rule] PRIMARY KEY CLUSTERED  ([Client_Sick_Time_Accrual_Rule_Id]) ON [PRIMARY]

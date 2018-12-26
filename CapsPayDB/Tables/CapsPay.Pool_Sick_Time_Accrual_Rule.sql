@@ -22,7 +22,7 @@ CREATE TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule]
 [Balance_Carry_Over_Cap] [int] NOT NULL,
 [Available_Balance_Cap] [int] NOT NULL,
 [Front_Load_All_Employees] [int] NULL,
-[Is_Force_Eligibility] [bit] NOT NULL DEFAULT ((0)),
+[Is_Force_Eligibility] [bit] NOT NULL CONSTRAINT [DF__Pool_Sick_Time_Accrual_Rule_Is_Force_Eligibility] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Update_Count] [int] NULL,

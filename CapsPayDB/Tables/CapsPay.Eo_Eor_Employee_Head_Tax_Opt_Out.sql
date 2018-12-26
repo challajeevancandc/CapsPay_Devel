@@ -10,7 +10,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Head_Tax_Opt_Out]
 [Updated_By] [int] NULL,
 [Update_Count] [int] NULL,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF__Eo_Eor_Em__Is_De__1EC94E23] DEFAULT ((0)),
-[InActive] [BIT] NOT NULL DEFAULT 0
+[InActive] [BIT] NOT NULL CONSTRAINT [DF__Eo_Eor_Employee_Head_Tax_Opt_Out_InActive] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Head_Tax_Opt_Out] ADD CONSTRAINT [PK_Eo_Eor_Employee_Head_Tax_Opt_Out] PRIMARY KEY CLUSTERED  ([Eor_Employee_Head_Tax_Opt_Out_Id]) ON [PRIMARY]
