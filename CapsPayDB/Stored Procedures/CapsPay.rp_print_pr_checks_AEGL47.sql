@@ -1,4 +1,4 @@
-CREATE  PROCEDURE [CapsPay].[rp_print_pr_checks_AEGL47] @P_Eor_Id                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_AEGL47] @P_Eor_Id                TINYINT,
                                                        @P_User_Id               INT,
                                                        @P_Client_Id             VARCHAR(MAX),
                                                        @P_Invoice_Group_Id_From BIGINT,
@@ -2204,9 +2204,14 @@ AS
 		FROM   #tworking t1
 			   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = t1.pay_sheet_id
 													 AND ps.is_deleted = 0
-			   INNER JOIN Capspay.Eo_Eor_Employee_Pay_Sheet_W4_State w4_state ON w4_state.pay_sheet_id = t1.pay_sheet_id
-																				 AND w4_state.eor_employee_id = t1.eor_employee_id
-																				 AND w4_state.is_deleted = 0
+			   INNER JOIN (SELECT t.pay_sheet_id,t.eor_employee_id,payw4state.Internal_Param_Name,IIF(payw4state.Eor_Employee_W4_State_Id IS NOT NULL,1,NULL) AS Eor_Employee_W4_State_Id,MAX(payw4state.Eor_Employee_Pay_Sheet_W4__Id) AS Eor_Employee_Pay_Sheet_W4__Id
+			   FROM CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State payw4state
+			   JOIN #tworking t ON t.eor_employee_id = payw4state.Eor_Employee_Id
+			   AND t.pay_sheet_id = payw4state.Pay_sheet_id AND payw4state.Is_Deleted=0
+			   GROUP BY t.pay_sheet_id,t.eor_employee_id,payw4state.Internal_Param_Name,IIF(payw4state.Eor_Employee_W4_State_Id IS NOT NULL,1,NULL))  AS pay_w4_state ON pay_w4_state.pay_sheet_id = ps.Pay_Sheet_Id
+			   INNER JOIN CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State w4_state ON w4_state.Eor_Employee_Pay_Sheet_W4__Id = pay_w4_state.Eor_Employee_Pay_Sheet_W4__Id
+			   AND w4_state.pay_sheet_id = t1.pay_sheet_id
+			   AND w4_state.eor_employee_id = t1.eor_employee_id
 			   INNER JOIN CapsPay.Eo_Eor_Employee_W4_Fed fed ON fed.eor_employee_id = t1.eor_employee_id
 																AND fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
 																AND fed.is_deleted = 0
@@ -2221,7 +2226,6 @@ AS
 														  AND t1.taxterminationdate >= GETDATE()
 														  AND t1.stateabbrev NOT IN('', 'FED')
 														  AND t1.internaluseonly = 0))) 
-
 
       --  BUILD CHECK STUB NOTES
       SELECT *
