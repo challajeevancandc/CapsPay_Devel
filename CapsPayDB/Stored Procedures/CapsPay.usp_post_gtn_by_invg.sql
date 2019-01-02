@@ -1178,7 +1178,7 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id;
 
                       UPDATE Capspay.Ps_Pay_Sheet
-                      SET    pay_date = CONCAT(@V_Previous_Year, '-12-29'),
+                      SET    pay_date = CONCAT(@V_Previous_Year, '-12-31'),
                              pay_year_month = CONCAT(@V_Previous_Year, '12'),
                              pay_year = @V_Previous_Year,
                              pay_period_d = CONCAT(@V_Previous_Year, '365'),
@@ -1191,12 +1191,12 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id;
 
                       UPDATE Capspay.Pr_Invoice_Group
-                      SET    pay_date = CONCAT(@V_Previous_Year, '-12-29'),
-                             finalized_date = CONCAT(@V_Previous_Year, '-12-29')
+                      SET    pay_date = CONCAT(@V_Previous_Year, '-12-31'),
+                             finalized_date = CONCAT(@V_Previous_Year, '-12-31')
                       WHERE  invoice_group_id = @P_Invoice_Group_Id;
 
                       UPDATE Capspay.Ps_Eor_Tax
-                      SET    pay_year_month = 201712 --Every year for W2 adjustment this has to be updated.
+                      SET    pay_year_month = 201812 --Every year for W2 adjustment this has to be updated.
                       FROM   Capspay.Ps_Eor_Tax tax
                              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
                                                                           AND tch.is_deleted = 0
