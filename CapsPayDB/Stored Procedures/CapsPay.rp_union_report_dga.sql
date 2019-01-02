@@ -971,9 +971,9 @@ AS
         @P_Union_Id,-- union local id
         NULL,-- union id
         NULL,-- union id
-        NULL,-- contract id
-        NULL,-- contract id
-        @P_Contract_Id,
+        @P_Contract_Id,-- contract id
+        @P_Contract_Id,-- contract id
+        NULL,
         NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
