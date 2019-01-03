@@ -961,10 +961,10 @@ AS
         @P_Invoice_Id_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,-- office id
-        NULL,-- office id
-        @P_Office_Id,
-        @P_Office_Id,
+        @P_Office_Id,-- office id
+        @P_Office_Id,-- office id
+        NULL,
+        NULL,
         @P_Client_Id,
         @P_Project_Id,
         @P_Union_Id,-- union local id
@@ -995,19 +995,19 @@ AS
         @P_Invoice_Id_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,-- office id
-        NULL,-- office id
-        @P_Office_Id,
-        @P_Office_Id,
+        @P_Office_Id,-- office id
+        @P_Office_Id,-- office id
+        NULL,
+        NULL,
         @P_Client_Id,
         @P_Project_Id,
-        NULL,-- union local id
-        NULL,-- union local id
-        @P_Union_Id,
+        @P_Union_Id,-- union local id
+        @P_Union_Id,-- union local id
         NULL,
-        NULL,-- contract id
-        NULL,-- contract id
-        @P_Contract_Id,
+        NULL,
+        @P_Contract_Id,-- contract id
+        @P_Contract_Id,-- contract id
+        NULL,
         NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
@@ -1024,19 +1024,19 @@ AS
         @P_Invoice_Id_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,-- office id
-        NULL,-- office id
-        @P_Office_Id,
-        @P_Office_Id,
+        @P_Office_Id,-- office id
+        @P_Office_Id,-- office id
+        NULL,
+        NULL,
         @P_Client_Id,
         @P_Project_Id,
         @P_Union_Id,-- union local id
         NULL,-- union local id
         NULL,
         NULL,
-        NULL,-- contract id
-        NULL,-- contract id
-        @P_Contract_Id,
+        @P_Contract_Id,-- contract id
+        @P_Contract_Id,-- contract id
+        NULL,
         NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
@@ -1053,25 +1053,25 @@ AS
         @P_Invoice_Id_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,
-        NULL,
         @P_Office_Id,
         @P_Office_Id,
         NULL,
         NULL,
         @P_Client_Id,
-        NULL,
+        @P_Client_Id,
         NULL,
         NULL,
         @P_Project_Id,
-        NULL,
+        @P_Project_Id,
         NULL,
         NULL,
         @P_Union_Id,
-        NULL,
+        @P_Union_Id,
         NULL,
         NULL,
         @P_Contract_Id,
+        @P_Contract_Id,
+        NULL,
         NULL,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
