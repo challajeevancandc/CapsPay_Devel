@@ -429,20 +429,20 @@ AS
                                                     AND frr.is_deleted = 0
       INNER JOIN      Capspay.Fr_Fringe_Line frl ON frr.fr_fringe_rule_id = frl.fr_fringe_rule_id
                                                     AND frl.is_deleted = 0
-      INNER JOIN      (SELECT MAX(fld.effective_date) AS Effective_Date,
-                              ffl.fr_fringe_line_id
-                       FROM   CapsPay.Fr_Fringe_Line ffl
-                       JOIN   CapsPay.Fr_Fringe_Line_Detail fld ON fld.fr_fringe_line_id = ffl.fr_fringe_line_id
-                                                                   AND fld.is_deleted = 0
-                       WHERE  ffl.fr_fringe_line_id = ffl.fr_fringe_line_id
-                              AND ffl.is_deleted = 0
+      INNER JOIN      (SELECT MAX(dtl.effective_date) AS Effective_Date,
+                              dtl.fr_fringe_line_id
+                       FROM   #tmp_gross_lines tcg
+                       JOIN   CapsPay.Tc_Fringe tcf ON tcf.timecard_header_id = tcg.timecard_header_id
+                                                       AND tcf.is_deleted = 0
+                       JOIN   Capspay.Fr_Fringe_Line_Detail dtl ON dtl.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                                                   AND dtl.is_deleted = 0
+                       WHERE  tcg.work_end_date <= COALESCE(dtl.expiry_date, '2099-12-31')
+                              AND tcg.work_start_date >= dtl.effective_date
+                              AND dtl.is_deleted = 0
                        GROUP  BY
-                        ffl.fr_fringe_line_id) AS frngs ON frngs.fr_fringe_line_id = frl.fr_fringe_line_id
-      INNER JOIN      Capspay.Fr_Fringe_Line_Detail frd ON frl.fr_fringe_line_id = frd.fr_fringe_line_id
-                                                           AND frd.effective_date = frngs.effective_date
-                                                           AND tcg.work_end_date <= COALESCE(frd.expiry_date, '2099-12-31')
-                                                           AND tcg.work_start_date >= frd.effective_date
-                                                           AND frd.is_deleted = 0
+                        dtl.fr_fringe_line_id) AS frngs ON frngs.fr_fringe_line_id = frl.fr_fringe_line_id
+      INNER JOIN      CapsPay.Fr_Fringe_Line_Detail frd ON frd.effective_date = frngs.effective_date
+                                                           AND frd.fr_fringe_line_id = frngs.fr_fringe_line_id
                                                            AND frd.amount > 0
       LEFT JOIN       CapsPay.Tc_Fringe frnge ON frnge.fr_fringe_line_id = frl.fr_fringe_line_id
                                                  AND frnge.timecard_header_id = tcg.timecard_header_id
