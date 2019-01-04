@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="UnionReportDga" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="756" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" uuid="be72ae30-a33a-4a59-874d-6aa093c0f8b4">
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.x" value="116"/>
+	<property name="ireport.y" value="222"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false"/>
@@ -19,7 +19,7 @@
 	<parameter name="pCheckDate_from" class="java.lang.String"/>
 	<parameter name="pCheckDate_to" class="java.lang.String"/>
 	<parameter name="pLiquidatedDamages" class="java.lang.String"/>
-	<parameter name="pDeposit_CheckNumber" class="java.lang.String"/>
+	<parameter name="pDepositCheckNumber" class="java.lang.String"/>
 	<parameter name="pPreparedBy" class="java.lang.String"/>
 	<parameter name="pSortBy" class="java.lang.String"/>
 	<parameter name="pAggregateBy" class="java.lang.String"/>
@@ -44,7 +44,7 @@ $P{pInvoiceDate_to},
 $P{pCheckDate_from},
 $P{pCheckDate_to},
 $P{pLiquidatedDamages},
-$P{pDeposit_CheckNumber},
+$P{pDepositCheckNumber},
 $P{pPreparedBy},
 $P{pSortBy},
 $P{pAggregateBy},
