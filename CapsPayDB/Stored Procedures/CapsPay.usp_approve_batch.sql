@@ -429,7 +429,17 @@ AS
                                                     AND frr.is_deleted = 0
       INNER JOIN      Capspay.Fr_Fringe_Line frl ON frr.fr_fringe_rule_id = frl.fr_fringe_rule_id
                                                     AND frl.is_deleted = 0
+      INNER JOIN      (SELECT MAX(fld.effective_date) AS Effective_Date,
+                              ffl.fr_fringe_line_id
+                       FROM   CapsPay.Fr_Fringe_Line ffl
+                       JOIN   CapsPay.Fr_Fringe_Line_Detail fld ON fld.fr_fringe_line_id = ffl.fr_fringe_line_id
+                                                                   AND fld.is_deleted = 0
+                       WHERE  ffl.fr_fringe_line_id = ffl.fr_fringe_line_id
+                              AND ffl.is_deleted = 0
+                       GROUP  BY
+                        ffl.fr_fringe_line_id) AS frngs ON frngs.fr_fringe_line_id = frl.fr_fringe_line_id
       INNER JOIN      Capspay.Fr_Fringe_Line_Detail frd ON frl.fr_fringe_line_id = frd.fr_fringe_line_id
+                                                           AND frd.effective_date = frngs.effective_date
                                                            AND tcg.work_end_date <= COALESCE(frd.expiry_date, '2099-12-31')
                                                            AND tcg.work_start_date >= frd.effective_date
                                                            AND frd.is_deleted = 0
