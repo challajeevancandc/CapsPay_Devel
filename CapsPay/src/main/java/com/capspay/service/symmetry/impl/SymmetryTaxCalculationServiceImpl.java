@@ -1285,7 +1285,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			BigDecimal nonTaxableStateWages = BigDecimal.ZERO;
 			
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
-				if (taxCalculation.getUniqueTaxID().equals("36-000-0000-FLI-000-NonRes-Reg") || taxCalculation.getUniqueTaxID().equals("36-000-0000-FLI-000-Res-Reg")) {
+				if (taxCalculation.getUniqueTaxID().contains("36-000-0000-FLI-000")) {
 				// Don't process if POP & HEAD Taxes. POP and Head taxes are processed separately
 				// OR dont process if eor employee has set up for  - specify SUTA state / Sui resisdent state  
 				if ((((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")) || gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1)
