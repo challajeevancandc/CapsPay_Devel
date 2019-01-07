@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Client_Employee_Sick_Time_Accrual]
 (
-[Client_Employee_Sick_Time_Accrual_Id] [bigint] NOT NULL IDENTITY(1, 1),
+[Client_Employee_Sick_Time_Accrual_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Sick_Time_Rule_Id] [bigint] NOT NULL,
 [Client_Id] [bigint] NOT NULL,
 [Eor_Employee_Id] [bigint] NOT NULL,
