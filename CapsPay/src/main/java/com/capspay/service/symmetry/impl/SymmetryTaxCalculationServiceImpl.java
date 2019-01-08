@@ -9,8 +9,8 @@ import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
-import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 import static com.capspay.utils.GtnConstants.TAX_CODE_OR_TRANSIT;
+import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -44,6 +44,7 @@ import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
 import com.symmetry.ste.Money;
+import com.symmetry.ste.OptionType;
 import com.symmetry.ste.PercentOfPayrollTax;
 import com.symmetry.ste.Rate;
 import com.symmetry.ste.SDITaxType;
@@ -186,14 +187,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (locationStateCode.equals("26")) {
 					// TODO: add muni code
 					// ste.setStateMiscellaneousParameters(locationGrossDetail.getLocationCode(), "PREDOMINANT_CITY", locationGrossDetail.getLocationCode().substring(locationGrossDetail.getLocationCode().lastIndexOf("-") + 1));
+				} else if (locationStateCode.equals("36")) {
+					//The New York Employer Compensation Expense Tax
+					ste.setECET(locationGrossDetail.getLocationCode(), Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
+					ste.getECETCalc(locationGrossDetail.getLocationCode());
+					ste.getECETSupplementalCalc(locationGrossDetail.getLocationCode());
 				} else if (locationStateCode.equals("53")) {
 					//Check Washington insurance
-					ste.setECET(locationStateCode, Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
-					ste.getECETCalc(locationStateCode);
-					ste.getECETSupplementalCalc(locationStateCode);
-					ste.setEmployerFLI(locationStateCode, Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
-					ste.getEmployerFLICalc(locationStateCode);
-					ste.getEmployerFLISupplementalCalc(locationStateCode);
+					ste.setEmployerFLI(locationGrossDetail.getLocationCode(), Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
+					ste.getEmployerFLICalc(locationGrossDetail.getLocationCode());
+					ste.getEmployerFLISupplementalCalc(locationGrossDetail.getLocationCode());
 //					ste.setOption(OptionType.WASHINGTON_FLI_OVERRIDE, "TRUE");
 				} else if (locationStateCode.equals("54")) {
 					// West Virginia Municipal Occupation Fee
