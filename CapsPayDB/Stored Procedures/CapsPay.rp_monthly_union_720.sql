@@ -390,7 +390,7 @@ AS
            fee_days                DECIMAL(16, 4),
            rate                    DECIMAL(18, 6),
            amount                  DECIMAL(16, 2),
-           datestr                 VARCHAR(500),
+           datestr                 VARCHAR(8000),
            work_start_date         DATETIME,
            work_end_date           DATETIME,
            eor_employer_number     VARCHAR(50),
@@ -439,7 +439,7 @@ AS
            nfeedays            DECIMAL(16, 4),
            nrate               DECIMAL(18, 6),
            namount             DECIMAL(16, 2),
-           cdatestr            VARCHAR(500),
+           cdatestr            VARCHAR(8000),
            dworkstart          DATETIME,
            dworkend            DATETIME,
            sort1               VARCHAR(100),
@@ -669,7 +669,7 @@ AS
            aggregate4         VARCHAR(100),
            idproject_employee BIGINT,
            occ_description    VARCHAR(100),
-           cdatestr           VARCHAR(500)
+           cdatestr           VARCHAR(8000)
         )
 
       CREATE TABLE #tMax_ps_payment
@@ -833,7 +833,8 @@ AS
         @pWorkDate_from,
         @pWorkDate_to,
         @pWorkState_from,
-        @pWorkState_to
+        @pWorkState_to,
+		0
 
 
       INSERT INTO #tEarnings

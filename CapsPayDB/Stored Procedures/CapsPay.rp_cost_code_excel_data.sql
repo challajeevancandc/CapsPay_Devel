@@ -1030,7 +1030,8 @@ AS
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State,
-        @P_Work_State
+        @P_Work_State,
+		0
 
       EXECUTE [CapsPay].rp_stt_billings_v2
         @P_Eor_Id,

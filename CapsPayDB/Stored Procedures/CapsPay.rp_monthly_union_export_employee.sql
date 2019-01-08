@@ -681,7 +681,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
            fee_days                DECIMAL(16, 4),
            rate                    DECIMAL(18, 6),
            amount                  DECIMAL(16, 2),
-           datestr                 VARCHAR(500),
+           datestr                 VARCHAR(8000),
            work_start_date         DATETIME,
            work_end_date           DATETIME,
            eor_employer_number     VARCHAR(100),
@@ -734,7 +734,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
            nfeedays            DECIMAL(16, 4),
            nrate               DECIMAL(18, 6),
            namount             DECIMAL(16, 2),
-           cdatestr            VARCHAR(500),
+           cdatestr            VARCHAR(8000),
            dworkstart          DATETIME,
            dworkend            DATETIME,
            sort1               VARCHAR(100),
@@ -875,7 +875,7 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
            aggregate3     VARCHAR(100),
            aggregate4     VARCHAR(100),
            ideor_employee BIGINT,
-           cdatestr       VARCHAR(500)
+           cdatestr       VARCHAR(8000)
         )
 
       CREATE TABLE #tFilter_pr_pay_type
@@ -931,7 +931,8 @@ exec CapsPay.rp_monthly_union_export_employee NULL,N'8112,8840,8841,8842,11231',
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State_From,
-        @P_Work_State_From
+        @P_Work_State_From,
+		0
 
 
       EXECUTE CapsPay.rp_stt_deductions_v2
