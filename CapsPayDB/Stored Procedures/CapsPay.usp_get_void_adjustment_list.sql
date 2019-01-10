@@ -60,43 +60,6 @@ AS
 
       BEGIN TRY
 
-          INSERT INTO #tmp_pay_sheets
-          SELECT           DISTINCT
-                           ps.pay_sheet_id
-          FROM             Capspay.Ps_Pay_Sheet ps
-          INNER JOIN       Capspay.Ps_Payment pp ON Pp.pay_sheet_id = ps.pay_sheet_id
-                                                    AND Pp.is_deleted = 0
-		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
-          INNER JOIN       Capspay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
-                                                  AND Pb.is_deleted = 0
-          INNER JOIN       Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
-                                                     AND Inv.is_deleted = 0
-          INNER JOIN       Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
-                                                          AND Ig.is_deleted = 0
-          INNER JOIN       Capspay.Cl_Project proj ON Proj.project_id = pb.project_id
-                                                      AND Proj.is_deleted = 0
-          INNER JOIN       Capspay.Cl_Client cl ON Cl.client_id = proj.client_id
-                                                   AND Cl.is_deleted = 0
-          WHERE            (@P_Eor_Employee_Id IS NULL
-                             OR ps.eor_employee_id = @P_Eor_Employee_Id)
-                           AND (@P_Client_Id IS NULL
-                                 OR Cl.client_id = @P_Client_Id)
-                           AND (@P_Project_Id IS NULL
-                                 OR Proj.project_id = @P_Project_Id)
-                           AND (@P_Office_Id IS NULL
-                                 OR Ig.office_id = @P_Office_Id)
-                           AND (@P_Bank_Id IS NULL
-                                 OR Ig.bank_id = @P_Bank_Id)
-                           AND (@P_Invoice_Group_Id_From IS NULL
-                                 OR ps.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To)
-                           AND (@P_Batch_Id_From IS NULL
-                                 OR Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To)
-                           AND (@P_Chk_Num_From IS NULL
-                                 OR Pp.check_number BETWEEN @P_Chk_Num_From AND @P_Chk_Num_To)
-                           AND (@P_Pay_Date_From IS NULL
-                                 OR Ig.pay_date BETWEEN @P_Pay_Date_From AND Ig.pay_date)
-                           AND ig.is_sent_to_accounting = 1
-
 		  IF @P_Eor_Employee_Id IS NOT NULL
 			  BEGIN
 				  INSERT INTO #tmp_pay_sheets
@@ -173,7 +136,6 @@ AS
 										 OR Ig.pay_date BETWEEN @P_Pay_Date_From AND Ig.pay_date)
 								   AND ig.is_sent_to_accounting = 1
 				END
->>>>>>> afbe55dd6... 6271 performance fix for invoce group id parameter
 
           SELECT *,
                  row_number()
