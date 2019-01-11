@@ -1055,7 +1055,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Override
 	public List<ExpenseDto> checkExistingProjectEmployeeExpenses(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> checkExistingProjectEmployeeExpenses");
-		List<ProjectEmployeeExpenseDto> projEmpExpenseList = expenseDao.getExpenseListByProjEmp(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getOccupationId());
+		List<ProjectEmployeeExpenseDto> projEmpExpenseList = expenseDao.getExpenseListByProjEmp(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getOccupationId(), crewTimecardDto.getTimecardHeaderId());
 		List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
 		
 		if (!projEmpExpenseList.isEmpty() && projEmpExpenseList != null) {
