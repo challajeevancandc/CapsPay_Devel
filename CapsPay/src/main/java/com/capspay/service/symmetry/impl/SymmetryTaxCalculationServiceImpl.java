@@ -406,7 +406,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 					  // MTD
 							Money.zero(), 					  // QTD
 							Money.zero()); // YTD
-				} else {
+				} else if (locationGrossDetail.getIsSupplementalPay() == 1 && locationStateCode.equals("36")) {
 					gtnData.setIsSupplementalPay(1);
 					ste.setWages(locationGrossDetail.getLocationCode(), 
 							WageType.SUPPLEMENTAL, 
