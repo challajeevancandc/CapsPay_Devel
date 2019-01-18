@@ -362,10 +362,10 @@ AS
       FROM       CapsPay.Pa_Batch pb
        INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                   AND proj.is_deleted = 0
-										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (SELECT * FROM #tmp_project_id))
        INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                AND cl.is_deleted = 0
-									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (SELECT * FROM #tmp_client_id))
       INNER JOIN CapsPay.Pr_Invoice ON pb.invoice_id = Pr_Invoice.invoice_id
                                AND Pr_Invoice.is_deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
@@ -650,10 +650,10 @@ AS
       FROM       CapsPay.Pa_Batch pb
        INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                   AND proj.is_deleted = 0
-										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (SELECT * FROM #tmp_project_id))
        INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                AND cl.is_deleted = 0
-									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (SELECT * FROM #tmp_client_id))
       INNER JOIN CapsPay.Pr_Invoice ON pb.invoice_id = Pr_Invoice.invoice_id
                                AND Pr_Invoice.is_deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
@@ -935,10 +935,10 @@ AS
       FROM       CapsPay.Pa_Batch pb
        INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                   AND proj.is_deleted = 0
-										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (SELECT * FROM #tmp_project_id))
        INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                AND cl.is_deleted = 0
-									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (SELECT * FROM #tmp_client_id))
       INNER JOIN CapsPay.Pr_Invoice ON pb.invoice_id = Pr_Invoice.invoice_id
                                AND Pr_Invoice.is_deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
@@ -1217,10 +1217,10 @@ AS
       FROM       CapsPay.Pa_Batch pb
        INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                   AND proj.is_deleted = 0
-										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (@P_Project_Id))
+										AND (@P_Project_Id IS NULL OR proj.Project_Id IN (SELECT * FROM #tmp_project_id))
        INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                                AND cl.is_deleted = 0
-									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (@P_Client_Id))
+									  AND (@P_Client_Id IS NULL OR cl.Client_Id IN (SELECT * FROM #tmp_client_id))
       INNER JOIN CapsPay.Pr_Invoice ON pb.invoice_id = Pr_Invoice.invoice_id
                                AND Pr_Invoice.is_deleted = 0
       INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
