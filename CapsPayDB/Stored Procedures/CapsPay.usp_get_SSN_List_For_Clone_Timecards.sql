@@ -1,10 +1,10 @@
-CREATE PROCEDURE [CapsPay].[usp_get_SSN_List_For_Clone_Timecards] (@P_SSN VARCHAR(2000))
+CREATE PROCEDURE [CapsPay].[usp_get_SSN_List_For_Clone_Timecards] (@P_SSN VARCHAR(MAX))
 AS
     SET Nocount ON
     SET TRANSACTION Isolation Level READ Uncommitted
 
   BEGIN
-DECLARE @SSNList NVARCHAR(2000) = @P_SSN--'573647862, 523642862, 259741136'
+DECLARE @SSNList NVARCHAR(MAX) = @P_SSN--'573647862, 523642862, 259741136'
 
 SET @SSNList=N'Insert into #tmp_ssn_list(SSN) Select '''
              + REPLACE(@SSNList, ', ', ''' union all Select ''')
