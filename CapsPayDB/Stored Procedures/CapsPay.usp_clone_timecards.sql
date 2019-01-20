@@ -348,6 +348,7 @@ AS
                            JOIN CapsPay.Em_Employee emp ON emp.Eor_Employee_Id = empd.Eor_Employee_Id
                                                            AND emp.Is_Deleted = 0
                            JOIN CapsPay.Em_Project_Employee projemp ON projemp.Employee_Id = emp.Employee_Id
+								AND projemp.Project_Employee_Id = empd.Project_Employee_Id						   
                                                                        AND projemp.Is_Deleted = 0
                     WHERE  empd.Project_Employee_Id IS NULL
                            AND emp.Client_Id = @V_Client_Id
