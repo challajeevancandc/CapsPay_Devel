@@ -346,9 +346,11 @@ AS
                            empd.Project_Employee_Id = projemp.Project_Employee_Id
                     FROM   #tmp_employee_details empd
                            JOIN CapsPay.Em_Employee emp ON emp.Eor_Employee_Id = empd.Eor_Employee_Id
+						   AND emp.Employee_Id = empd.Employee_Id
                                                            AND emp.Is_Deleted = 0
                            JOIN CapsPay.Em_Project_Employee projemp ON projemp.Employee_Id = emp.Employee_Id
-								AND projemp.Project_Employee_Id = empd.Clone_Project_Employee_Id						   
+						   AND ISNULL(projemp.Contract_Id,0) = ISNULL(empd.Clone_Contract_Id,0) AND ISNULL(projemp.Union_Contract_Id,0) = ISNULL(empd.Clone_Union_Contract_Id,0)
+						   AND ISNULL(projemp.Schedule_Id,0) = ISNULL(empd.Clone_Schedule_Id,0)
                                                                        AND projemp.Is_Deleted = 0
                     WHERE  empd.Project_Employee_Id IS NULL
                            AND emp.Client_Id = @V_Client_Id
