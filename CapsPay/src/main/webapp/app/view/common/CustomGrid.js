@@ -51,7 +51,8 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	},
 	listeners : {
 		beforeitemclick : 'onBeforeGridRecordSelect',
-		itemclick : 'onGridRecordSelect'
+		itemclick : 'onGridRecordSelect',
+		itemkeyup : 'onGridRecordSelectKeyboard'
 	},
 
 	initComponent : function() {

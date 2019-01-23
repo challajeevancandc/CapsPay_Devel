@@ -657,8 +657,8 @@
 		       AND pa.submitted_date_time IS NULL 
 	 </update>
 	 
-	 <select id="getSSNListForCloneTimecards" parameterType="java.lang.String" resultType = "com.capspay.dto.eor.EorEmployeeCloneSSNListDto">
-	 	EXEC CapsPay.usp_get_SSN_List_For_Clone_Timecards #{ssn};
+	 <select id="getSSNListForCloneTimecards" parameterType="java.util.Map" resultType = "com.capspay.dto.eor.EorEmployeeCloneSSNListDto">
+	 	EXEC CapsPay.usp_get_SSN_List_For_Clone_Timecards #{ssn}, #{eorId};
 	 </select>
 	 
 	 <select id="cloneTimecards" parameterType="java.util.Map" resultType = "java.lang.String">

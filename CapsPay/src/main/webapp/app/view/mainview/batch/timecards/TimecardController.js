@@ -1624,6 +1624,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			console.log(e);
 		}
 	},
+	
+	onGridRecordSelectKeyboard : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		me.onGridRecordSelect(view, selectedRecord, item, index, event, eOpts);
+	},
 
 	loadOccupationcodeList : function(projectEmployeeId, selectedRecord) {
 		try {

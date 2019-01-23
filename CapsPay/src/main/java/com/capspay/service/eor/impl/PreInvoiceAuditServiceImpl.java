@@ -349,7 +349,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
 		
-		submitReportService.generateReports(preInvoiceAudit, true);		
+		//submitReportService.generateReports(preInvoiceAudit, true);		
 	}
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {

@@ -351,10 +351,13 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String ssn) {
+	public List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String ssn, Integer eorId) {
 		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = new ArrayList<EorEmployeeCloneSSNListDto>();
-		eorEmployeeCloneSSNList = sessionTemplate.selectList("timecardSqlMap.getSSNListForCloneTimecards", ssn);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ssn", ssn);
+		params.put("eorId", eorId);
+		eorEmployeeCloneSSNList = sessionTemplate.selectList("timecardSqlMap.getSSNListForCloneTimecards", params);
 		return eorEmployeeCloneSSNList;
 	}
 	

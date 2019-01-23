@@ -73,7 +73,7 @@ public interface TimecardDao {
 	
 	void updateSubmittedDateInBatch(Long batchId);
 	
-	List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String ssn);
+	List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String ssn, Integer eorId);
 	
 	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser);
 }
