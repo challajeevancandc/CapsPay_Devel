@@ -42,4 +42,4 @@ AS
                  1
              END AS isMatch
       FROM   #tmp_ssn_list
-  END 
+  END
