@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecardCon
 		ssn = ssn.replace(/-/g, "");
 		var regExp = /^\d{9}$/;
 		if (!regExp.test(ssn)) {
-			Helper.showMessage('Invalid Search', "SSN must be a valid with 9 digits.", null, Ext.MessageBox.INFO);
+			Helper.showMessage('Invalid Search', "SSN must be a valid with 9 digits.", me.getView(), Ext.MessageBox.INFO);
 			txtSSN.focus();
 			return;
 		}
