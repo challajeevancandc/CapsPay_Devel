@@ -66,6 +66,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecard', 
 			text : 'SSN',
 			dataIndex : 'ssn',
 			flex : 1,
+			sortable : false,
 			minWidth : 100
 		}, {
 			xtype : 'actioncolumn',
