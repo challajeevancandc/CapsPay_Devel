@@ -382,7 +382,9 @@ AS
                 tcf.fringe_rate)
       SELECT          DISTINCT
                       tcg.timecard_header_id,
-                      emp.eor_employee_id
+                      emp.eor_employee_id,
+                      fra.union_contract_id,
+                      fra.contract_id
       INTO            #tmp_missing_fringes
       FROM            #tmp_gross_lines tcg
       INNER JOIN      Capspay.Cl_Project proj ON tcg.project_id = proj.project_id
@@ -431,7 +433,7 @@ AS
                                                     AND frl.is_deleted = 0
       INNER JOIN      CapsPay.Fr_Fringe_Line_Detail frd ON frd.fr_fringe_line_id = frl.fr_fringe_line_id
                                                            AND frd.amount > 0
-											    AND frd.Is_Deleted = 0
+                                                           AND frd.is_deleted = 0
                                                            AND frd.fr_fringe_line_detail_id = (SELECT TOP(1) uc.fr_fringe_line_detail_id
                                                                                                FROM   Capspay.Fr_Fringe_Line_Detail uc
                                                                                                WHERE  uc.fr_fringe_line_id = frl.fr_fringe_line_id
@@ -455,6 +457,19 @@ AS
              0
       FROM   (SELECT STUFF((SELECT CONCAT(', ', frngs.timecard_header_id)
                             FROM   #tmp_missing_fringes frngs
+                            WHERE  NOT EXISTS(SELECT 1
+                                              FROM   CapsPay.Tc_Fringe tcf
+                                              JOIN   #tmp_missing_fringes mcf ON mcf.timecard_header_id = tcf.timecard_header_id
+                                              JOIN   CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcf.schedule_occupation_id
+                                                                                                 AND sched_occ.is_deleted = 0
+                                              JOIN   CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                                                  AND sched.is_deleted = 0
+                                              JOIN   CapsPay.Hg_Union_Contract uncont ON uncont.union_contract_id = sched.union_contract_id
+                                                                                         AND uncont.is_deleted = 0
+                                              JOIN   CapsPay.Hg_Contract cont ON cont.contract_id = uncont.contract_id
+                                                                                 AND cont.contract_id = mcf.contract_id
+                                                                                 AND cont.is_deleted = 0
+                                              WHERE  mcf.union_contract_id IS NULL)
                             ORDER  BY
                              CONCAT(', ', frngs.timecard_header_id)
                             FOR XML PATH('')), 1, 1, '') AS timecards) AS a
