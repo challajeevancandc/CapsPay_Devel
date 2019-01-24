@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.EorEmployeeClone
 	width : 820,
 	height : 500,
 	layout : 'fit',
-	Closable: false,
+	closable : false,
 
 	title : 'Eor Employee Clone Search',
 	layout : {
