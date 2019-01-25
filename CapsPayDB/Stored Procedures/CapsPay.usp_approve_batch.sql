@@ -384,7 +384,8 @@ AS
                       tcg.timecard_header_id,
                       emp.eor_employee_id,
                       fra.union_contract_id,
-                      fra.contract_id
+                      fra.contract_id,
+                      tf.timecard_header_id AS tf_timecard_header_id
       INTO            #tmp_missing_fringes
       FROM            #tmp_gross_lines tcg
       INNER JOIN      Capspay.Cl_Project proj ON tcg.project_id = proj.project_id
@@ -470,6 +471,7 @@ AS
                                                                                  AND cont.contract_id = mcf.contract_id
                                                                                  AND cont.is_deleted = 0
                                               WHERE  mcf.union_contract_id IS NULL)
+                                   AND frngs.tf_timecard_header_id IS NOT NULL
                             ORDER  BY
                              CONCAT(', ', frngs.timecard_header_id)
                             FOR XML PATH('')), 1, 1, '') AS timecards) AS a
