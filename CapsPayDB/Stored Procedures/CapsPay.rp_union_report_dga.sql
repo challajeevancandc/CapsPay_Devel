@@ -763,7 +763,7 @@ AS
            eor_employer_number VARCHAR(50),
            eor_corp_name       VARCHAR(50),
            user_name           VARCHAR(50),
-           parameters          VARCHAR(500),
+           parameters          VARCHAR(8000),
            liquidateddamages   VARCHAR(50),
            depositchecknumber  VARCHAR(50),
            reporttitle         VARCHAR(150),
@@ -1582,8 +1582,7 @@ AS
                               AND f.occ_code = e.performance_type
       LEFT JOIN #tDateAgg dt ON dt.aggregate1 = e.aggregate1
                                 AND dt.ideor_employee = e.ideor_employee
-                                AND dt.occ_code = e.performance_type;
-
+                                AND dt.occ_code = e.performance_type
       --
       --	final resultset
       --
@@ -1733,7 +1732,6 @@ AS
         cperfcode,
         dworkstart,
         dworkend;
-
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
       IF OBJECT_ID('tempdb..#tEarnings') IS NOT NULL

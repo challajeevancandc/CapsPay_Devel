@@ -68,11 +68,29 @@ AS
 	 (
 		union_local_id INT
 	 )
+      SET @Sql='INSERT INTO #tmp_union_local_id Select '
+               + REPLACE(@P_Union_Local_Id_From, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql;
+
+
+          IF OBJECT_ID('tempdb..#tmp_contract_id') IS NULL
+            BEGIN
+                CREATE TABLE #tmp_contract_id
+                  (
+                     contract_id INT
+                  )
+
+                SET @Sql='INSERT INTO #tmp_contract_id Select '
+                         + REPLACE(@P_Contract_Id_from, ',', ' UNION ALL Select ')
+
+                EXEC sp_executesql
+                  @Sql
+            END
 	  IF @P_Invoice_Group_Id_To IS NULL SET @P_Invoice_Group_Id_To = @P_Invoice_Group_Id_From;
 	  IF @P_Invoice_Number_To IS NULL SET @P_Invoice_Number_To = @P_Invoice_Number_From;
 	  IF @P_Batch_Id_To IS NULL SET @P_Batch_Id_To = @P_Batch_Id_From;
-
-
       /* taxes  */
       INSERT INTO #stt_billings
                   (idtimecard_billing,
@@ -427,8 +445,7 @@ AS
                  AND (@P_Union_Id_From IS NULL
                        OR (Ax_Union_Local.union_local_id IN (SELECT union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (Hg_Contract.contract_id >= @P_Contract_Id_From
-                           AND Hg_Contract.contract_id <= @P_Contract_Id_To))
+                       OR (Hg_Contract.contract_id IN (SELECT * FROM #tmp_contract_id)))
                  AND (@P_Contract_Name_From IS NULL
                        OR (Hg_Contract.contract_name >= @P_Contract_Name_From
                            AND Hg_Contract.contract_name <= @P_Contract_Name_To))
@@ -715,8 +732,7 @@ AS
                  AND (@P_Union_Id_From IS NULL
                        OR (Ax_Union_Local.union_local_id in (select union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (Hg_Contract.contract_id >= @P_Contract_Id_From
-                           AND Hg_Contract.contract_id <= @P_Contract_Id_To))
+                       OR (Hg_Contract.contract_id IN (SELECT * FROM #tmp_contract_id)))
                  AND (@P_Contract_Name_From IS NULL
                        OR (Hg_Contract.contract_name >= @P_Contract_Name_From
                            AND Hg_Contract.contract_name <= @P_Contract_Name_To))
@@ -999,8 +1015,7 @@ AS
                  AND (@P_Union_Id_From IS NULL
                        OR (Ax_Union_Local.union_local_id IN (select union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (Hg_Contract.contract_id >= @P_Contract_Id_From
-                           AND Hg_Contract.contract_id <= @P_Contract_Id_To))
+                       OR (Hg_Contract.contract_id IN (SELECT * FROM #tmp_contract_id)))
                  AND (@P_Contract_Name_From IS NULL
                        OR (Hg_Contract.contract_name >= @P_Contract_Name_From
                            AND Hg_Contract.contract_name <= @P_Contract_Name_To))
@@ -1282,8 +1297,7 @@ AS
                  AND (@P_Union_Id_From IS NULL
                        OR (Ax_Union_Local.union_local_id IN (SELECT union_local_id FROM #tmp_union_local_id)))
                  AND (@P_Contract_Id_From IS NULL
-                       OR (Hg_Contract.contract_id >= @P_Contract_Id_From
-                           AND Hg_Contract.contract_id <= @P_Contract_Id_To))
+                       OR (Hg_Contract.contract_id IN (SELECT * FROM #tmp_contract_id)))
                  AND (@P_Contract_Name_From IS NULL
                        OR (Hg_Contract.contract_name >= @P_Contract_Name_From
                            AND Hg_Contract.contract_name <= @P_Contract_Name_To))
