@@ -1019,7 +1019,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		if (report.isDiskExport() == true || report.getReportCode().startsWith("TJ_COST_CODE_EXPORT")) {
 			uniqueFilename = paramsCopy.get("pInvoice_from");
-		} 
+		} else if (report.getReportCode().startsWith("TJ_EQUIFAXWK")) {
+			if (paramsCopy.get("peor").equalsIgnoreCase("1")) {
+				uniqueFilename = "17679";
+			} else {
+				uniqueFilename = "17697";
+			}
+			uniqueFilename += "_" + paramsCopy.get("pInvoiceDate_to").replaceAll("-", "").replaceAll("/", "").replaceAll(",", "")
+					+ "_prodin" + "." + paramsCopy.get("pRptFmt");
+		}
 
 		paramsCopy.put("uniqFilename", uniqueFilename);
 
