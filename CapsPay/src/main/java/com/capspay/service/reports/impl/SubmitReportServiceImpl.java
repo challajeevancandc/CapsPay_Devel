@@ -1026,7 +1026,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				uniqueFilename = "17697";
 			}
 			uniqueFilename += "_" + paramsCopy.get("pInvoiceDate_to").replaceAll("-", "").replaceAll("/", "").replaceAll(",", "")
-					+ "_prodin" + "." + paramsCopy.get("pRptFmt");
+					+ "_prodin";
 		}
 
 		paramsCopy.put("uniqFilename", uniqueFilename);
