@@ -659,55 +659,6 @@ AS
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
-            -- TC Header Adjustment creation
-            INSERT INTO CapsPay.Tc_Timecard_Header_Adjustment (   Timecard_Header_Id ,
-                                                                  Is_Negative_Adjustment ,
-                                                                  Is_Adjust_Billing ,
-                                                                  Is_Adjust_EOR ,
-                                                                  Is_Void_Check ,
-                                                                  Is_Net_Returned ,
-                                                                  Is_Adjust_Orig_Geocode ,
-                                                                  Is_Adjust_Orig_Fed_State_W4 ,
-                                                                  Is_Adjust_Pending_EOR_Tax ,
-                                                                  Is_Check_Reissue ,
-                                                                  Is_Force_Mtf_Refund ,
-                                                                  Is_Force_Garnishments_Refund ,
-                                                                  Adjustment_Type ,
-                                                                  Void_Type ,
-                                                                  Is_Deleted ,
-                                                                  Update_Count ,
-                                                                  Created_By ,
-                                                                  Created_On ,
-                                                                  Updated_By ,
-                                                                  Updated_On ,
-                                                                  Is_Pension_Adjustment
-                                                              )
-                        SELECT DISTINCT tch.Timecard_Header_Id AS Timecard_header_id ,
-                               tcha.Is_Negative_Adjustment AS Is_negative_adjustment ,
-                               tcha.Is_Adjust_Billing AS Is_adjust_billing ,
-                               tcha.Is_Adjust_EOR AS Is_adjust_eor ,
-                               tcha.Is_Void_Check AS Is_void_check ,
-                               tcha.Is_Net_Returned AS Is_net_returned ,
-                               tcha.Is_Adjust_Orig_Geocode AS Is_adjust_orig_geocode ,
-                               tcha.Is_Adjust_Orig_Fed_State_W4 AS Is_adjust_orig_fed_state_w4 ,
-                               tcha.Is_Adjust_Pending_EOR_Tax AS Is_adjust_pending_eor_tax ,
-                               tcha.Is_Check_Reissue AS Is_check_reissue ,
-                               tcha.Is_Force_Mtf_Refund AS Is_force_mtf_refund ,
-                               tcha.Is_Force_Garnishments_Refund AS Is_force_garnishments_refund ,
-                               tcha.Adjustment_Type AS Adjustment_type ,
-                               tcha.Void_Type AS Void_type ,
-                               tcha.Is_Deleted AS Is_deleted ,
-                               0 AS Update_count ,
-                               @P_User_Id AS Created_by ,
-                               GETDATE() AS Created_on ,
-                               @P_User_Id AS Updated_by ,
-                               GETDATE() AS Updated_on ,
-                               tcha.Is_Pension_Adjustment
-                        FROM   CapsPay.Tc_Timecard_Header tch
-                               INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tch.Temp_Id = tcha.Timecard_Header_Id
-                        WHERE  tch.Is_Deleted = 0
-                               AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
-
             -- TC Day creation
             INSERT INTO CapsPay.Tc_Timecard_Day (   Timecard_Header_Id ,
                                                     G_Grid_Index ,
