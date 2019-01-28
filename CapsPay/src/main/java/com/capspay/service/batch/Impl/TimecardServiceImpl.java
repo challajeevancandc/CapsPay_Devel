@@ -794,10 +794,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		eorEmployeeCloneSSNList = timecardDao.getSSNListForCloneTimecards(ssn, eorId);
 		if (eorEmployeeCloneSSNList != null) {
 			for (EorEmployeeCloneSSNListDto eorEmployeeSSN : eorEmployeeCloneSSNList) {
-				List<EorEmployeeSearchDto> employeeSearchDto = eorEmployeeDao.getEorEmployeeSearchByParams(eorId, "SSN", eorEmployeeSSN.getSsn(), 0, 100, "lastName asc");
-				if (employeeSearchDto.size() >= 1) {
-					employeeSearchDto.remove(employeeSearchDto.size() - 1);
-				}
+				List<EorEmployeeSearchDto> employeeSearchDto = eorEmployeeDao.getEorEmployeeSearchByParams(eorId, "SSN", eorEmployeeSSN.getSsn(), 0, 100, "lastName asc", 1);
 				EorEmployeeCloneSSNListDto eorEmployeeSSNCloneDto = new EorEmployeeCloneSSNListDto();
 				eorEmployeeSSNCloneDto.setSsn(eorEmployeeSSN.getSsn());
 				eorEmployeeSSNCloneDto.setIsMatch(eorEmployeeSSN.getIsMatch());

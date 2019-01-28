@@ -46,7 +46,7 @@ public interface EorEmployeeDao {
 			
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer startIndex,
-			Integer pageSize, String sortParams);
+			Integer pageSize, String sortParams, Integer isClone);
 	
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN);
 	

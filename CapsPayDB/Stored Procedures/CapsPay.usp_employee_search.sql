@@ -8,7 +8,8 @@ CREATE PROCEDURE [CapsPay].[usp_employee_search] (@P_Filter_Type VARCHAR(50),
                                                  @P_Eor_Id      TINYINT,
                                                  @P_Order_By    VARCHAR(100),
                                                  @P_Offset      INT,
-                                                 @P_Pagelimit   INT)
+                                                 @P_Pagelimit   INT,
+												 @P_Is_Clone BIT)
 AS
   BEGIN
       IF OBJECT_ID('tempdb..#tmp_Eor_employee_master_id') IS NOT NULL
@@ -161,6 +162,8 @@ AS
     EXEC sp_executesql
       @Totsql;
 
+	IF (@P_Is_Clone=0)
+	BEGIN
     INSERT INTO #tmp_results
     SELECT 0 AS Eor_Employee_Id,
            '' AS last_name,
@@ -177,6 +180,7 @@ AS
            COUNT(*) AS c,
            '02-Totals' AS detail_type
     FROM   #tmp_pre_results
+	END
 
     SELECT *
     FROM   #tmp_results

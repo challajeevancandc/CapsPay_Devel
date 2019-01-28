@@ -2037,9 +2037,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			success : function(response) {
 				try {
 //					var result = Ext.decode(response.responseText);
-					me.getTimecardList();
+					me.onRefreshBtnClick();
 					Ext.MessageBox.hide();
-					me.setButtonsDisabled();
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -2914,6 +2913,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.lookupReference('newTimecardBtn').show();
 					if (batchType.toUpperCase() == "EXTRAS") {
 						me.lookupReference('cloneTimecardBtn').show();
+					} else {
+						me.lookupReference('cloneTimecardBtn').hide();
 					}
 					if (me.lookupReference('newHourCardBtn')) {
 						me.lookupReference('newHourCardBtn').show();

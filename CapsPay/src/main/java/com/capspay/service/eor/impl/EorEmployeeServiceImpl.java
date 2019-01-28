@@ -116,7 +116,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				sortParams = "ssn " + sortDirection;
 			}
 
-			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString());
+			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString(), 0);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

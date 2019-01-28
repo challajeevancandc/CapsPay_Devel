@@ -829,7 +829,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					}
 				}
 			}
-			timecardListStore.reload();
+//			timecardListStore.reload();
 			
 			if (selectedTimecard != undefined) {
 				var isTimecardInCurrentPage = false;

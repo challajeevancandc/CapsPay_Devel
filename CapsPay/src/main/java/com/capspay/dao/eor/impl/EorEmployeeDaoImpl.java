@@ -77,7 +77,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-    public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer startIndex, Integer pageSize, String sortParams) {
+    public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer startIndex, Integer pageSize, String sortParams, Integer isClone) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeSearchByParams");
 	
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -91,6 +91,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("sortParams", sortParams);
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
+		params.put("isClone", isClone);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeSearchByParams", params);
     }
     

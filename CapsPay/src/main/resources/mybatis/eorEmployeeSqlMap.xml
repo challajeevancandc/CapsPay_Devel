@@ -5,7 +5,7 @@
 <mapper namespace="eorEmployeeSqlMap">
     
     <select id="getEorEmployeeSearchByParams" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeSearchDto">
-    	EXEC capspay.usp_employee_search #{searchType}, #{searchBy}, #{eorId}, #{sortParams}, #{startIndex}, #{pageSize};
+    	EXEC capspay.usp_employee_search #{searchType}, #{searchBy}, #{eorId}, #{sortParams}, #{startIndex}, #{pageSize}, #{isClone};
     </select>
     
     <select id="getEorEmployeeExternalSearch" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeSearchDto">
