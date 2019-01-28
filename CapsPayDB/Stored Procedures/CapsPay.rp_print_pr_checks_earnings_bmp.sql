@@ -772,22 +772,15 @@ AS
       UPDATE #taccrual
       SET    row_num = iif((table_id % 3) != 0, table_id % 3, 3)
 
-      IF EXISTS(SELECT 1
-                FROM   #taccrual)
-        BEGIN
-            --INSERT INTO #tWorkingercons
-            --            (is_accrual)
-            --SELECT 1
-            --UNION ALL
-            --SELECT 1;
-            INSERT INTO #tWorkingercons
-                        (is_accrual,
-                         pay_date)
-            SELECT 1,
-                   pay_date
-            FROM   Capspay.Ps_Pay_Sheet
-            WHERE  pay_sheet_id = @P_Pay_Sheet_Id
-        END
+
+      INSERT INTO #tWorkingercons
+                  (is_accrual,
+                   pay_date)
+      SELECT 1,
+             pay_date
+      FROM   Capspay.Ps_Pay_Sheet
+      WHERE  pay_sheet_id = @P_Pay_Sheet_Id
+
 
       INSERT INTO #tWorkingercons
                   (is_accrual,
