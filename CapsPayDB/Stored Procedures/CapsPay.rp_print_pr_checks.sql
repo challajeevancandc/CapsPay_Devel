@@ -2898,6 +2898,7 @@ AS
            work_state3          VARCHAR(50),
            city3                VARCHAR(100),
            hours3               DECIMAL(8, 2),
+		   Pay_Year INT NULL,
            paysheetid           INT
         );
 
@@ -2983,7 +2984,8 @@ AS
                                      hours2,
                                      work_state3,
                                      city3,
-                                     hours3)
+                                     hours3,
+									 Pay_Year)
                         EXEC CapsPay.rp_print_pr_checks_earnings_bmp
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
