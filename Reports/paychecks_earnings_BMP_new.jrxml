@@ -221,7 +221,7 @@
 					<printWhenExpression><![CDATA[$F{pay_date} != null && $F{pay_year} < 2019]]></printWhenExpression>
 				</reportElement>
 				<textElement>
-					<font fontName="Arial" size="7"/>
+					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Sick Time Hours: Up to 40 hours per occurrence, see handbook for more details]]></text>
 			</staticText>
