@@ -17,6 +17,7 @@ AS
       DECLARE @V_Return_Rows INT;
       DECLARE @V_Offset INT;
       DECLARE @V_Sql NVARCHAR(4000);
+	  DECLARE @V_Pay_Year VARCHAR(10)=(SELECT YEAR(pay_date) FROM CapsPay.Ps_Pay_Sheet WHERE Pay_Sheet_Id=@P_Pay_Sheet_Id)
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
@@ -912,9 +913,9 @@ AS
                                 @P_Return_Rows
                             END);
       SET @V_Offset = ((@V_Check_Page - 1) * @V_Return_Rows);
-      SET @V_Sql = concat('Select * From #tresultser Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
+      SET @V_Sql = concat('Select *,'+@V_Pay_Year+' AS Pay_Year From #tresultser Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
 
-      --Print(@V_Sql)
+      Print(@V_Sql)
       EXEC sp_executesql
         @Statement = @V_Sql;
 

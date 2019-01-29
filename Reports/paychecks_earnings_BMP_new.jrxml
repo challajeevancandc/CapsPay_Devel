@@ -2,7 +2,8 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="4412f620-0002-4fbd-a7f8-146e47986f66">
 	<property name="ireport.zoom" value="1.7715610000000048"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="96"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="CapsPayUAT"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -30,6 +31,7 @@
 	<field name="city1" class="java.lang.String"/>
 	<field name="hours1" class="java.math.BigDecimal"/>
 	<field name="pay_date" class="java.util.Date"/>
+	<field name="pay_year" class="java.lang.Integer"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -195,22 +197,34 @@
 				<textFieldExpression><![CDATA[$F{tk1_val}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+		<band height="30" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="c40a43e1-51e9-4dd5-b6ca-929a84ba0826" x="0" y="0" width="70" height="10"/>
+				<reportElement uuid="c40a43e1-51e9-4dd5-b6ca-929a84ba0826" x="0" y="0" width="70" height="10" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && $F{pay_year} > 2018]]></printWhenExpression>
+				</reportElement>
 				<textElement markup="none">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Available Sick Time : ]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="8427361b-fafd-4421-a400-2f518abe5f2c" x="72" y="1" width="118" height="9"/>
+				<reportElement uuid="8427361b-fafd-4421-a400-2f518abe5f2c" x="72" y="1" width="118" height="9" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && $F{pay_year} > 2018]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + " hrs" : ""]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement uuid="2da9da8f-0693-42bf-aa89-42aef1e403b1" x="0" y="0" width="569" height="10" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{pay_date} != null && $F{pay_year} < 2019]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<text><![CDATA[Sick Time Hours: Up to 40 hours per occurrence, see handbook for more details]]></text>
+			</staticText>
 		</band>
 		<band height="10" splitType="Stretch">
 			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
