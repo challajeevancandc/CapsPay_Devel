@@ -2,6 +2,7 @@ package com.capspay.service.timecard;
 
 import java.util.List;
 
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
@@ -20,4 +21,5 @@ public interface HourTimecardService {
 	
 	public Integer updateTimecardDay(Long timecardHeaderId) throws Exception;
 	
+	public HomeStateDto getHomeStateLocationId(Integer projectId,Integer eorEmployeeId) throws Exception;
 }

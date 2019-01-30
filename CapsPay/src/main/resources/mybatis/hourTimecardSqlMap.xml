@@ -416,8 +416,7 @@
 			   	tch.union_local_id AS unionLocalId,
 				tch.total_gross AS totalGross,
 				tch.Guarantee_Hours AS guaranteeHours,
-				tch.Guarantee_Days AS guaranteeDays,
-				COALESCE(tcha.Is_Pension_Adjustment, 0) AS isPensionAdjustment
+				tch.Guarantee_Days AS guaranteeDays
 		FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
 		        INNER JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.project_employee_id = tch.project_employee_id
 		        INNER JOIN CapsPay.em_employee cl_emp WITH (NOLOCK) ON proj_emp.employee_id = cl_emp.employee_id
@@ -616,6 +615,20 @@
 		WHERE   timecard_header_id = #{timecardHeaderId} 
 
     </update>
-   
+    
+    <select id="getHomeStateLocationId" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HomeStateDto">
+		SELECT    TOP 1 cpl.project_location_id as projectLocationId,
+		                CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation
+		FROM      CapsPay.Eo_Eor_Employee_Address addrs
+		LEFT JOIN CapsPay.Cl_Project_Location cpl ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
+		                                             AND cpl.project_id = #{projectId}
+		                                             AND cpl.is_deleted = 0
+		WHERE     addrs.eor_employee_id = #{eorEmployeeId}
+		          AND addrs.is_deleted = 0
+		          AND addrs.addr_type = 'P'
+		          AND addrs.is_latest = 1
+		ORDER     BY
+		  ISNULL(cpl.zip, 0)
+    </select>
     
     </mapper>

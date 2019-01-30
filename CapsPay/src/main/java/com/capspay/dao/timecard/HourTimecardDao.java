@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
@@ -75,5 +76,6 @@ public interface HourTimecardDao {
 	
 	public void updateSickTimeHours(Long timecardHeaderId);
 	
+	public HomeStateDto getHomeStateLocationId(Integer projectId,Integer eorEmployeeId);
 }
  
