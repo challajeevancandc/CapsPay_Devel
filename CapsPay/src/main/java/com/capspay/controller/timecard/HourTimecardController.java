@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.batch.TimecardService;
@@ -81,10 +82,23 @@ public class HourTimecardController extends ErrorHandlingController {
 	HourTimecardDto saveOrUpdateHourTimecard(@RequestBody HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		Integer result = 1;// 1-success, 0- Has Warnings, -1-Errored
+		HomeStateDto homeStateDto = new HomeStateDto();
 		try {
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
 			}
+			// #6580 Changes
+			if (hourTimecardDto.getIsHomeState() == 1) {
+				homeStateDto = hourTimecardService.getHomeStateLocationId(hourTimecardDto.getProjectId(), hourTimecardDto.getEorEmployeeId());
+				
+				if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
+					hourTimecardDto.setProjectLocationId(homeStateDto.getProjectLocationId());
+				} else {
+					homeStateDto.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
+					hourTimecardDto.setCalcError(1);
+				}
+			}
+			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			

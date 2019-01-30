@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
@@ -890,6 +891,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public Integer updateTimecardDay(Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardServiceImpl -> updateTimecardDay");
 		return this.hourTimecardDao.updateTimecardDay(timecardHeaderId);
+	}
+	
+	@Override
+	public HomeStateDto getHomeStateLocationId(Integer projectId, Integer eorEmployeeId) throws Exception {
+		logger.info("HourTimecardServiceImpl -> getHomeStateLocationId");
+		return hourTimecardDao.getHomeStateLocationId(projectId, eorEmployeeId);
 	}
 
 	public void setHourTimecardDao(HourTimecardDao hourTimecardDao) {

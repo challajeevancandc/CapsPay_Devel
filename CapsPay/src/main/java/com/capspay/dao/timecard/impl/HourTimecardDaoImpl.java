@@ -18,6 +18,7 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
@@ -247,6 +248,15 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void saveOrUpdateTimecardNotes(Note note) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardNotes");
 		entityManager.merge(note);
+	}
+	
+	@Override
+	public HomeStateDto getHomeStateLocationId(Integer projectId, Integer eorEmployeeId) {
+		logger.info("HourTimecardDaoImpl -> getHomeStateLocationId");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return this.sessionTemplate.selectOne("hourTimecardSqlMap.getHomeStateLocationId", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
