@@ -11,7 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.VoidAdjustmentDao;
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
+import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.eor.VoidAdjustmentService;
+import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.utils.ApplicationConstants;
 
 @Transactional
@@ -22,6 +26,12 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 	
 	@Autowired
 	VoidAdjustmentDao voidAdjustmentDao;
+	
+	@Autowired
+	HtgDeductionService htgDeductionService;
+	
+	@Autowired
+	FringeService fringeService;
 
 	@Override
 	public List<VoidAdjustmentDto> getVoidAdjustmentList(Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks, Integer startIndex, Integer pageSize) throws Exception {
@@ -116,5 +126,35 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		return "Error";
 	}
 
-	
+	@Override
+	public String recalcDeductions(List<TimecardHeaderDto> positiveTimecards) {
+		logger.info("VoidAdjustmentServiceImpl -> recalcDeductions");
+		
+		HourTimecardDto hourTimecardDto = null;
+		
+		for (TimecardHeaderDto timecardHeaderDto : positiveTimecards) {
+			hourTimecardDto = new HourTimecardDto();
+			hourTimecardDto.setBatchId(timecardHeaderDto.getBatchId());
+			hourTimecardDto.setUpdateUser(timecardHeaderDto.getUpdateUser());
+			hourTimecardDto.setIsPensionAdjustment(1);
+			hourTimecardDto.setTimecardHeaderId(timecardHeaderDto.getTimecardHeaderId());
+			htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+		}
+		return null;
+	}
+
+	@Override
+	public String recalcFringesForPensionAdjustments(List<TimecardHeaderDto> positiveTimecards) {
+		logger.info("VoidAdjustmentServiceImpl -> recalcFringesForPensionAdjustments");
+		
+		for (TimecardHeaderDto timecardHeaderDto : positiveTimecards) {
+			fringeService.calculateTimeCardFringes(timecardHeaderDto.getTimecardHeaderId(), timecardHeaderDto.getUpdateUser(), true, true);
+		}
+		return null;
+	}
+
+	@Override
+	public List<TimecardHeaderDto> getPositiveTimecardsByBatch(Long batchId) throws Exception {
+		return voidAdjustmentDao.getPositiveTimecardsByBatch(batchId);
+	}
 }

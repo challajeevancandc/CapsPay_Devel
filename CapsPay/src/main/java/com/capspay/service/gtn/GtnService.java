@@ -24,7 +24,7 @@ public interface GtnService {
 
 	void deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception;
 
-	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
+	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate, int isPensionAdjustment) throws Exception;
 
 	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized);
 
@@ -109,5 +109,7 @@ public interface GtnService {
 	GtnBatchInfoDto getBatchInfoByBatchIds(List<Long> batchIds) throws Exception;
 
 	void deletePsPaymentsByPaySheetId(Long paySheetId) throws Exception;
+	
+	String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 	
 }

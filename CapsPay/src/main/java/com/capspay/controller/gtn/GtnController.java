@@ -54,7 +54,9 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
 		// preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
-		return preInvoiceAuditService.performGtnProcess(batchId, updateUser);
+		int isPensionAdjustment = 0;
+		isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
+		return preInvoiceAuditService.performGtnProcess(batchId, updateUser, isPensionAdjustment);
 	}
 	
 	@RequestMapping(value = "/gtnController/performConsolidateGtnProcess", method = RequestMethod.POST, headers = "Accept=application/json")

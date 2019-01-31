@@ -9,7 +9,7 @@
 	</update>
 	
 	<select id="getGtnDeductionList" resultType="com.capspay.dto.timecard.HtgDeductionDto" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_gtn_get_all_deduction_list #{invoiceGroupId}, #{payDate};
+		EXEC CapsPay.usp_gtn_get_all_deduction_list #{invoiceGroupId}, #{payDate}, #{isPensionAdjustment};
 	</select>
 	
 	<select id="getEmployeeTotalsForPeriod" resultType="com.capspay.dto.timecard.EmployeeTotalsForPeriodDto" parameterType = "java.util.Map">

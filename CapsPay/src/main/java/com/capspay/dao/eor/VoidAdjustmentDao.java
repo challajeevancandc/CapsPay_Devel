@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 
 public interface VoidAdjustmentDao {
 
@@ -22,6 +23,7 @@ public interface VoidAdjustmentDao {
 	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment);
 	
 	public String performCreditDebitAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment);
-
+	
+	public List<TimecardHeaderDto> getPositiveTimecardsByBatch(Long batchId);
 	
 }

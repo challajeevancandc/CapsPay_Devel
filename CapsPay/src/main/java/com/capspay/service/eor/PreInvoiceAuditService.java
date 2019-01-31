@@ -20,7 +20,7 @@ public interface PreInvoiceAuditService {
 	
 	void updateTimecardGrossDefaults(Long batchId) throws Exception;
 
-	PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updatedUser) throws Exception;
+	PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updatedUser, int isPensionAdjustment) throws Exception;
 
 	PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception;
 
@@ -29,4 +29,6 @@ public interface PreInvoiceAuditService {
 
 	PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser,
 			String payDate) throws Exception;
+	
+	int getPositiveTimecardsByBatch(Long batchId) throws Exception;
 }

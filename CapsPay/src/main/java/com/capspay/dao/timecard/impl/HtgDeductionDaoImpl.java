@@ -43,13 +43,14 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 	}
 
 	@Override
-	public List<HtgDeductionDto> getAllDedcutionsByBatch(Long batchId, Long timecardHeaderId, String payDate) {
+	public List<HtgDeductionDto> getAllDedcutionsByBatch(Long batchId, Long timecardHeaderId, String payDate, int isPensionAdjustment) {
 		logger.info("HtgDeductionDaoImpl -> getAllDedcutionsByBatch");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("payDate", payDate);
+		params.put("isPensionAdjustment", isPensionAdjustment);
 		
 		return sessionTemplate.selectList("htgDeductionSqlMap.getAllDedcutionsByBatch", params);
 	}

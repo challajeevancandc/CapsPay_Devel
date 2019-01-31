@@ -66,4 +66,18 @@
 		 #{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{targetEorEmployeeId}, #{isPensionAdjustment};
 	</select>
 	
+	<select id="getPositiveTimecardsByBatch" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardHeaderDto">
+		SELECT     DISTINCT
+		           tch.timecard_header_id AS timecardHeaderId,
+		           tch.total_gross AS totalGross,
+		           tch.batch_id AS batchId,
+		           tch.updated_by AS updateUser,
+		           tch.update_count AS updateCount
+		FROM       CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+		INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK) ON tcha.timecard_header_id = tch.timecard_header_id
+		                                                                       AND tcha.is_deleted = 0
+		WHERE      tch.batch_id = #{batchId}
+		           AND tch.is_deleted = 0
+		           AND tcha.is_negative_adjustment = 0    
+	</select>
 </mapper>

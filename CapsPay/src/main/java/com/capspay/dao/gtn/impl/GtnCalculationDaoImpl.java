@@ -693,4 +693,22 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.getFlatTaxLimit", params);
 	}
+
+	@Override
+	public String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser) {
+		logger.info("GtnCalculationDaoImpl -> processPensionAdjustments");
+		Map<String, Object> params = new HashMap<String, Object>();
+		String result = "";
+		try {
+			params.put("invoiceGroupId", invoiceGroupId);
+			params.put("payDate", payDate);
+			params.put("updateUser", updateUser);
+			sessionTemplate.selectOne("gtnCalculationSqlMap.processPensionAdjustments", params);
+			result = "Processed";
+		} catch (Exception e) {
+			e.printStackTrace();
+			/*result = "Errored";*/
+		}
+		return result;
+	}
 }

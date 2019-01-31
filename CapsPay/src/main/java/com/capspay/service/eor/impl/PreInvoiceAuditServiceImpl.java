@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.eor.VoidAdjustmentDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -27,6 +28,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnGarnishmentService;
@@ -56,6 +58,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	GtnGarnishmentService garnishmentService;
+	
+	@Autowired
+	VoidAdjustmentDao voidAdjustmentDao;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -119,7 +124,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
-	public PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updateUser) throws Exception {
+	public PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updateUser, int isPensionAdjustment) throws Exception {
 		int isFinalized = 0;
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
 		GtnBatchInfoDto batchInfo = gtnService.getBatchInfo(batchId);
@@ -144,12 +149,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				result.setStatus(status);
 				isFinalized = 1;
+			} else if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType()) && batchInfo.getAdjustmentType().equalsIgnoreCase("CREDIT_DEBIT") && isPensionAdjustment == 1) {
+				gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate, isPensionAdjustment);  
+				String status = gtnService.processPensionAdjustments(invoiceGroupId, payDate, updateUser);
+				if (PROCESSED.equalsIgnoreCase(status)) {/*
+					if (!paymentService.processReissuePayments(invoiceGroupId, updateUser, 0)) {
+						status = ERRORED;
+					}
+				*/}
+				result.setStatus(status);
+				isFinalized = 1;
 			} else {
 				gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 				if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
 					try {
 						gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
-						
 						if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
 							gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
 						}
@@ -375,7 +389,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Calculate new deductions
 			Map<Integer, List<GtnDeductionDto>> deductionList = new HashMap<Integer, List<GtnDeductionDto>>();
-			deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
+			deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate, 0);  
 			if (deductionList.get(-1) != null) {
 				return ERRORED;
 			}
@@ -486,10 +500,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	public void updateTimecardGrossDefaults(Long batchId) {
 		logger.info("PreInvoiceAuditServiceImpl -> updateTimecardGrossDefaults");
 		this.preInvoiceAuditDao.updateTimecardGrossDefaults(batchId);
-		
 	}
 	
 	public void setPreInvoiceAuditDao(PreInvoiceAuditDao preInvoiceAuditDao) {
 		this.preInvoiceAuditDao = preInvoiceAuditDao;
+	}
+
+	@Override
+	public int getPositiveTimecardsByBatch(Long batchId) throws Exception {
+		logger.info("PreInvoiceAuditServiceImpl -> getPositiveTimecardsByBatch");
+		List<TimecardHeaderDto> positiveTimecards = new ArrayList<TimecardHeaderDto>();
+		positiveTimecards = voidAdjustmentDao.getPositiveTimecardsByBatch(batchId);
+		if (positiveTimecards == null) {
+			return 0;
+		} else {
+			return 1;
+		}
 	}
 }

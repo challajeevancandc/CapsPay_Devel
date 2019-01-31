@@ -302,10 +302,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate) throws Exception {
+	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate, int isPensionAdjustment) throws Exception {
 		logger.info("GtnServiceImpl -> calculateGtnDeductions");
 		saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions");
-		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate,updateUser);
+		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate, updateUser, isPensionAdjustment);
 	}
 	
 	@Override
@@ -987,6 +987,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}
 		logger.info("assignCheckNumbers - Completed");
 		return checkNumberDto;
+	}
+
+
+	@Override
+	public String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser) {
+		logger.info("GtnServiceImpl -> processPensionAdjustments");
+		return gtnCalculationDao.processPensionAdjustments(invoiceGroupId, payDate, updateUser);
 	}
 
 }

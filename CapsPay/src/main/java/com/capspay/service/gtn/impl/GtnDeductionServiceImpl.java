@@ -47,7 +47,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate, Integer updateUser) {
+	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate, Integer updateUser, int isPensionAdjustment) {
 		
 		logger.info("GtnDeductionServiceImpl -> calculateGtnDeductions");
 
@@ -58,7 +58,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		Map<Integer, List<GtnDeductionDto>> employeeDeductions = new HashMap<Integer, List<GtnDeductionDto>>();
 		BenefitType nqdc = new BenefitType("NQDC", 101);
 		// get All deductions for the Invoice
-		List<HtgDeductionDto> gtnDeductionList = gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
+		List<HtgDeductionDto> gtnDeductionList = gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate, isPensionAdjustment);
 		HtgDeductionDto gtnDeductionDto = new HtgDeductionDto();
 		DeductionDto detailDeduction = new DeductionDto();
 		

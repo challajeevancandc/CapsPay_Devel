@@ -632,4 +632,8 @@
 		 EXEC CapsPay.usp_get_non_symmetry_flat_tax_limit #{timecardHeaderId}, #{eorEmployeeId}, #{taxTypeId}, #{isEor};
 	 </select>
 	 
+	  <select id="processPensionAdjustments" parameterType="java.util.Map" resultType="java.lang.String">
+	 	EXEC Capspay.usp_process_pension_adjustments #{invoiceGroupId}, #{payDate}, #{updateUser};
+	 </select> 	
+	 
 </mapper>

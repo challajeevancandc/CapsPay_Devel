@@ -1,5 +1,6 @@
 package com.capspay.controller.eor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.eor.VoidAdjustmentService;
 import com.capspay.utils.ResponseList;
 
@@ -77,7 +79,19 @@ public class VoidAdjustmentController {
 					Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup,
 					Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned,
 					Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment) throws Exception {
+		
 		logger.info("VoidAdjustmentController -> performVoidAdjustment");
-		return this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment);
+		String message = null;
+		message = this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment);
+		List<TimecardHeaderDto> positiveTimecards = new ArrayList<TimecardHeaderDto>();
+		
+		if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType) && isPensionAdjustment == 1) {
+			positiveTimecards = voidAdjustmentService.getPositiveTimecardsByBatch(batchId);
+			if (positiveTimecards != null) {
+				voidAdjustmentService.recalcFringesForPensionAdjustments(positiveTimecards);
+				voidAdjustmentService.recalcDeductions(positiveTimecards);
+			}
+		}
+		return message;
 	}
 }

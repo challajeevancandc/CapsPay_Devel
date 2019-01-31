@@ -1,5 +1,8 @@
 package com.capspay.dao.eor.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +19,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.VoidAdjustmentDao;
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
-
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 
 @Repository
 public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
@@ -238,6 +240,14 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("isPensionAdjustment", isPensionAdjustment);
 		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performCreditDebitAdjustment", params);
 		return message;
+	}
+
+	@Override
+	public List<TimecardHeaderDto> getPositiveTimecardsByBatch(Long batchId) {
+		logger.info("VoidAdjustmentDaoImpl -> getPositiveTimecardsByBatch");
+		List<TimecardHeaderDto> positiveTimecards = new ArrayList<TimecardHeaderDto>();
+		positiveTimecards = sessionTemplate.selectList("voidAdjustmentSqlMap.getPositiveTimecardsByBatch", batchId);
+		return positiveTimecards;
 	}
 
 }

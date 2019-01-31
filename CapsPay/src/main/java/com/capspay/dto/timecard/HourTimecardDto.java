@@ -157,6 +157,8 @@ public class HourTimecardDto implements Serializable {
 	private int isEnableFringes;
 	private Long timecardHeaderOverridenFromId;
 	private Integer isOverride;
+	private int isHomeState;
+	private int isPensionAdjustment = 0;
 
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -1184,6 +1186,22 @@ public class HourTimecardDto implements Serializable {
 
 	public void setIsOverride(Integer isOverride) {
 		this.isOverride = isOverride;
+	}
+
+	public int getIsHomeState() {
+		return isHomeState;
+	}
+
+	public void setIsHomeState(int isHomeState) {
+		this.isHomeState = isHomeState;
+	}
+
+	public int getIsPensionAdjustment() {
+		return isPensionAdjustment;
+	}
+
+	public void setIsPensionAdjustment(int isPensionAdjustment) {
+		this.isPensionAdjustment = isPensionAdjustment;
 	}
 
 }

@@ -188,5 +188,7 @@ public interface GtnCalculationDao {
 	int isOptOUtTax(Long timecardHeaderId, String taxType);
 	
 	GtnFlatTaxDto getFlatTaxLimit(Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId, String type);
+	
+	String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser);
 
 }

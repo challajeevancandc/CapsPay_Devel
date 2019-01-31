@@ -60,8 +60,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			htgDeductionDao.deleteOneTimeDeductions(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser());
 			
 			// Reading Deductions
-			List<HtgDeductionDto> deductionList = htgDeductionDao.getAllDedcutionsByBatch(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getDueDate());
-			
+			List<HtgDeductionDto> deductionList = htgDeductionDao.getAllDedcutionsByBatch(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getDueDate(), hourTimecardDto.getIsPensionAdjustment());
 			
 			if (deductionList != null && !deductionList.isEmpty()) {
 				
