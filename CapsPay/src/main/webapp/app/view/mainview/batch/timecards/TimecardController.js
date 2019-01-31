@@ -2919,6 +2919,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (me.lookupReference('newHourCardBtn')) {
 						me.lookupReference('newHourCardBtn').show();
 					}
+				} else {
+					me.lookupReference('cloneTimecardBtn').hide();
 				}
 				if (eorId != 1) {
 					me.lookupReference('newTimecardBtn').hide();
