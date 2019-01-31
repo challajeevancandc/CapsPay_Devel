@@ -19,28 +19,20 @@ CREATE TABLE [CapsPay].[Em_Project_Employee_History](
 	[Is_Overtime_Exempt] [BIT] NULL,
 	[Is_Restrict_To_8_Per_Day] [BIT] NULL,
 	[Is_Allow_Pay_Below_Scale] [BIT] NULL,
-	[Accrual_Paid_Unworked_Hol] [DECIMAL](9, 2) NULL,
+	[Accrual_Paid_Unworked_Hol] [DECIMAL](9, 2) NULL CONSTRAINT [DF__Em_Project_Employee_History_Accrual_Paid_Unworked_Hol] DEFAULT ((0.00)),
 	[Card_Number] [VARCHAR](25) NULL,
-	[Is_Active] [BIT] NULL,
+	[Is_Active] [BIT] NULL CONSTRAINT [DF__Em_Project_Employee_History_Is_Active] DEFAULT ((1)),
 	[Is_Pay_Expense_Sep_Check] [BIT] NULL,
 	[Is_Deleted] [BIT] NULL,
 	[Update_Count] [INT] NULL,
 	[Updated_On] [DATETIME] NULL,
 	[Updated_By] [INT] NULL,
 	[Department_Id] [TINYINT] NULL,
-	[Source] [VARCHAR](50) NULL
+	[Source] [VARCHAR] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__Em_Project_Employee_History_Source] DEFAULT (NULL)
 ) ON [PRIMARY]
 
 GO
   -- Constraints and Indexes
 
 ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD CONSTRAINT [PK__Em_Project_Employee_History] PRIMARY KEY CLUSTERED  ([Project_Employee_History_Id]) ON [PRIMARY]
-GO
-SET ANSI_PADDING OFF
-GO
-ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD  DEFAULT ((0.00)) FOR [Accrual_Paid_Unworked_Hol]
-GO
-ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD  DEFAULT ((1)) FOR [Is_Active]
-GO
-ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD  DEFAULT (NULL) FOR [Source]
 GO
