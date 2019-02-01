@@ -15,7 +15,7 @@ AS
         RETURN;
 
       BEGIN TRY
-          SELECT     NULL AS reissue_pay_sheet_id,
+          SELECT     NULL AS pension_adj_pay_sheet_id,
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
                      MAX(IIF(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
                      MAX(IIF(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
@@ -39,16 +39,16 @@ AS
             tch_Orig.pay_sheet_id
 
           SELECT     DISTINCT
-                     pb.batch_id AS reissue_batch_id,
+                     pb.batch_id AS pension_adj_batch_id,
                      pb_orig.batch_id AS orig_batch_id,
-                     NULL AS reissue_pay_sheet_id,
+                     NULL AS pension_adj_pay_sheet_id,
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
                      tch.eor_employee_id,
                      inv_orig.invoice_group_id AS orig_invoice_group_id,
                      inv.invoice_group_id AS reissue_invoice_group_id,
-                     tch.timecard_header_id AS reissue_timecard_header_id,
+                     tch.timecard_header_id AS pension_adj_timecard_header_id,
                      tch_Orig.timecard_header_id AS orig_timecard_header_id,
-                     0 AS is_void
+                     0 AS is_negative
           INTO       #tmp_all_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -174,31 +174,37 @@ AS
           WHERE      ps.is_deleted = 0
 
           --Updating temp table with reissued pay_sheet_id
-          /*  UPDATE #tmp_keys
-            SET    reissue_pay_sheet_id = ps_reissue.pay_sheet_id
+            UPDATE #tmp_keys
+            SET    pension_adj_pay_sheet_id = ps_reissue.pay_sheet_id
             FROM   #tmp_keys
                    INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.pay_sheet_reprint_id = #tmp_Keys.orig_pay_sheet_id
             WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id
           
             UPDATE #tmp_all_keys
-            SET    reissue_pay_sheet_id = ps_reissue.pay_sheet_id
+            SET    pension_adj_pay_sheet_id = ps_reissue.pay_sheet_id
             FROM   #tmp_all_keys
                    INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.pay_sheet_reprint_id = #tmp_All_Keys.orig_pay_sheet_id
                                                                  AND ps_reissue.is_deleted = 0
-            WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id*/
-          UPDATE #tmp_all_keys
-          SET    is_void = 1
-          FROM   #tmp_all_keys
-                 INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = #tmp_All_Keys.reissue_timecard_header_id
+            WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id
+
+			UPDATE ps SET ps.pay_sheet_reprint_id=NULL
+			FROM CapsPay.Ps_Pay_Sheet ps
+			WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+
+            UPDATE #tmp_all_keys
+            SET    is_negative = 1
+            FROM   #tmp_all_keys
+                   INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = #tmp_All_Keys.pension_adj_timecard_header_id
                                                                           AND tcha.is_deleted = 0
-          WHERE  ISNULL(tcha.is_void_check, 0) = 1
+            WHERE  ISNULL(tcha.Is_Negative_Adjustment, 0) = 1
 
           --Updating timecard table with reissued pay_sheet_id
-      /*  UPDATE tch
-        SET    Pay_Sheet_Id = #tmp_All_Keys.reissue_pay_sheet_id
+        UPDATE tch
+        SET    Pay_Sheet_Id = #tmp_All_Keys.pension_adj_pay_sheet_id
         FROM   Capspay.Tc_Timecard_Header tch
                --INNER JOIN #tmp_keys ON tch.Timecard_Header_Id=#tmp_keys.positive_timecard_header_id
-               INNER JOIN #tmp_all_keys ON #tmp_All_Keys.reissue_timecard_header_id = tch.timecard_header_id*/
+               INNER JOIN #tmp_all_keys ON #tmp_All_Keys.pension_adj_timecard_header_id = tch.timecard_header_id
+
           --negetive Payment Lines
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
@@ -225,7 +231,7 @@ AS
                        updated_by,
                        timecard_header_void_id)
           SELECT     DISTINCT
-                     #tmp_Keys.reissue_pay_sheet_id,
+                     #tmp_Keys.pension_adj_pay_sheet_id,
                      bank_id,
                      pp.ps_payment_id AS ps_payment_void_from_id,
                      NULL AS ps_payment_reissue_from_id,
@@ -271,7 +277,7 @@ AS
                        work_period,
                        ps_deduction_adjustment_from_id)
           SELECT     DISTINCT
-                     #tmp_Keys.reissue_pay_sheet_id,
+                     #tmp_Keys.pension_adj_pay_sheet_id,
                      pd.eor_employee_garnishment_id AS eor_employee_garnishment_id,
                      pd.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
                      deduction_date,
@@ -309,7 +315,7 @@ AS
                        work_period,
                        ps_deduction_adjustment_from_id)
           SELECT     DISTINCT
-                     #tmp_Keys.reissue_pay_sheet_id,
+                     #tmp_Keys.pension_adj_pay_sheet_id,
                      pd.eor_employee_garnishment_id AS eor_employee_garnishment_id,
                      pd.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
                      deduction_date,
@@ -329,31 +335,10 @@ AS
           WHERE      pd.is_deleted = 0
                      AND pd.amount > 0;
 
-          INSERT INTO Capspay.Ps_Eor_Tax
-                      (timecard_header_id,
-                       tax_type_id,
-                       state_w4_effective_date,
-                       is_employee_tax,
-                       is_supplemental_pay,
-                       is_pending,
-                       country,
-                       state,
-                       amount,
-                       amount_calculated_on,
-                       taxable_amount,
-                       tax_rate,
-                       geocode,
-                       pay_year_month,
-                       orig_pay_year_month,
-                       tax_type,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       updated_on,
-                       updated_by,
-                       timecard_header_void_id)
-          SELECT     DISTINCT
-                     #tmp_All_Keys.reissue_timecard_header_id,
+
+		 ;WITH pos_eor_tax
+		 AS(          SELECT     DISTINCT eor_tax.Ps_Eor_Tax_Id,
+                     #tmp_All_Keys.pension_adj_timecard_header_id,
                      eor_tax.tax_type_id,
                      eor_tax.state_w4_effective_date,
                      eor_tax.is_employee_tax,
@@ -378,7 +363,7 @@ AS
           FROM       #tmp_all_keys
           INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_All_Keys.orig_timecard_header_id
                                                    AND eor_tax.is_deleted = 0
-          WHERE      is_void = 0
+          WHERE      is_negative = 0)
 
           INSERT INTO Capspay.Ps_Eor_Tax
                       (timecard_header_id,
@@ -404,7 +389,33 @@ AS
                        updated_by,
                        timecard_header_void_id)
           SELECT     DISTINCT
-                     reissue_timecard_header_id,
+                     pension_adj_timecard_header_id,
+                     tax_type_id,
+                     state_w4_effective_date,
+                     is_employee_tax,
+                     is_supplemental_pay,
+                     is_pending,
+                     country,
+                     state,
+                     amount,
+                     amount_calculated_on,
+                     taxable_amount,
+                     tax_rate,
+                     geocode,
+                     pay_year_month,
+                     orig_pay_year_month,
+                     tax_type,
+                     Is_Deleted,
+                     Update_Count,
+                     Created_On,
+                     Updated_On,
+                     Updated_By,
+                     Timecard_Header_Void_Id
+          FROM      pos_eor_tax;
+
+		  ;WITH neg_eor_tax
+		  AS(          SELECT     DISTINCT eor_tax.Ps_Eor_Tax_Id,
+                     pension_adj_timecard_header_id,
                      eor_tax.tax_type_id,
                      eor_tax.state_w4_effective_date,
                      eor_tax.is_employee_tax,
@@ -412,10 +423,10 @@ AS
                      eor_tax.is_pending,
                      eor_tax.country,
                      eor_tax.state,
-                     -eor_tax.amount,
-                     -eor_tax.amount_calculated_on,
-                     -eor_tax.taxable_amount,
-                     -eor_tax.tax_rate,
+                     -eor_tax.amount AS amount,
+                     -eor_tax.amount_calculated_on AS amount_calculated_on,
+                     -eor_tax.taxable_amount AS taxable_amount,
+                     -eor_tax.tax_rate AS tax_rate,
                      eor_tax.geocode,
                      eor_tax.pay_year_month,
                      eor_tax.orig_pay_year_month,
@@ -425,11 +436,59 @@ AS
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
-                     reissue_timecard_header_id AS timecard_header_void_id
+                     pension_adj_timecard_header_id AS timecard_header_void_id
           FROM       #tmp_all_keys
           INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_All_Keys.orig_timecard_header_id
                                                    AND eor_tax.is_deleted = 0
-          WHERE      is_void = 1
+          WHERE      is_negative = 1)
+
+          INSERT INTO Capspay.Ps_Eor_Tax
+                      (timecard_header_id,
+                       tax_type_id,
+                       state_w4_effective_date,
+                       is_employee_tax,
+                       is_supplemental_pay,
+                       is_pending,
+                       country,
+                       state,
+                       amount,
+                       amount_calculated_on,
+                       taxable_amount,
+                       tax_rate,
+                       geocode,
+                       pay_year_month,
+                       orig_pay_year_month,
+                       tax_type,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by,
+                       timecard_header_void_id)
+          SELECT     DISTINCT
+                     pension_adj_timecard_header_id,
+                     tax_type_id,
+                     state_w4_effective_date,
+                     is_employee_tax,
+                     is_supplemental_pay,
+                     is_pending,
+                     country,
+                     state,
+                     amount,
+                     amount_calculated_on,
+                     taxable_amount,
+                     tax_rate,
+                     geocode,
+                     pay_year_month,
+                     orig_pay_year_month,
+                     tax_type,
+                     Is_Deleted,
+                     Update_Count,
+                     Created_On,
+                     Updated_On,
+                     Updated_By,
+                     timecard_header_void_id
+          FROM       neg_eor_tax
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Deduction
                       (timecard_header_id,
@@ -465,7 +524,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     #tmp_All_Keys.reissue_timecard_header_id AS positive_timecard_header_id,
+          SELECT     #tmp_All_Keys.pension_adj_timecard_header_id AS positive_timecard_header_id,
                      tcb_ded.deduction_type_id,
                      tcb_ded.schedule_occupation_id,
                      tcb_ded.work_date,
@@ -503,7 +562,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_ded.is_deleted = 0
-                     AND is_void = 0
+                     AND is_negative = 0
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Deduction
                       (timecard_header_id,
@@ -539,7 +598,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     #tmp_All_Keys.reissue_timecard_header_id,
+          SELECT     #tmp_All_Keys.pension_adj_timecard_header_id,
                      tcb_ded.deduction_type_id,
                      tcb_ded.schedule_occupation_id,
                      tcb_ded.work_date,
@@ -577,7 +636,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_ded.is_deleted = 0
-                     AND is_void = 1
+                     AND is_negative = 1
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Fee
                       (timecard_header_id,
@@ -617,7 +676,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     #tmp_All_Keys.reissue_timecard_header_id AS positive_timecard_header_id,
+          SELECT     #tmp_All_Keys.pension_adj_timecard_header_id AS positive_timecard_header_id,
                      tcb_fee.fee_type_id,
                      tcb_fee.wc_code_id,
                      tcb_fee.wc_state_id,
@@ -659,7 +718,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_fee.is_deleted = 0
-                     AND is_void = 0
+                     AND is_negative = 0
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Fee
                       (timecard_header_id,
@@ -699,7 +758,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     #tmp_All_Keys.reissue_timecard_header_id,
+          SELECT     #tmp_All_Keys.pension_adj_timecard_header_id,
                      tcb_fee.fee_type_id,
                      tcb_fee.wc_code_id,
                      tcb_fee.wc_state_id,
@@ -741,7 +800,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_fee.is_deleted = 0
-                     AND is_void = 1
+                     AND is_negative = 1
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Tax
                       (timecard_header_id,
@@ -778,7 +837,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     #tmp_All_Keys.reissue_timecard_header_id AS positive_timecard_header_id,
+          SELECT     #tmp_All_Keys.pension_adj_timecard_header_id AS positive_timecard_header_id,
                      tcb_tax.tax_type_id,
                      tcb_tax.schedule_occupation_id,
                      tcb_tax.work_date,
@@ -817,7 +876,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_tax.is_deleted = 0
-                     AND is_void = 0
+                     AND is_negative = 0
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Tax
                       (timecard_header_id,
@@ -854,7 +913,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     #tmp_All_Keys.reissue_timecard_header_id,
+          SELECT     #tmp_All_Keys.pension_adj_timecard_header_id,
                      tcb_tax.tax_type_id,
                      tcb_tax.schedule_occupation_id,
                      tcb_tax.work_date,
@@ -893,7 +952,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_tax.is_deleted = 0
-                     AND is_void = 1
+                     AND is_negative = 1
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Workers_Comp
                       (timecard_header_id,
@@ -930,7 +989,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     #tmp_All_Keys.reissue_timecard_header_id AS positive_timecard_header_id,
+          SELECT     #tmp_All_Keys.pension_adj_timecard_header_id AS positive_timecard_header_id,
                      tcb_wcomp.wc_code_id,
                      tcb_wcomp.wc_state_id,
                      tcb_wcomp.schedule_occupation_id,
@@ -969,7 +1028,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_wcomp.is_deleted = 0
-                     AND is_void = 0
+                     AND is_negative = 0
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Workers_Comp
                       (timecard_header_id,
@@ -1006,7 +1065,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     #tmp_All_Keys.reissue_timecard_header_id,
+          SELECT     #tmp_All_Keys.pension_adj_timecard_header_id,
                      tcb_wcomp.wc_code_id,
                      tcb_wcomp.wc_state_id,
                      tcb_wcomp.schedule_occupation_id,
@@ -1045,7 +1104,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_wcomp.is_deleted = 0
-                     AND is_void = 1
+                     AND is_negative = 1
       END TRY
 
       BEGIN CATCH
