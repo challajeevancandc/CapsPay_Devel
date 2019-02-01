@@ -127,7 +127,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 	}
 
 	@Override
-	public String recalcDeductions(List<TimecardHeaderDto> positiveTimecards) {
+	public void recalcDeductions(List<TimecardHeaderDto> positiveTimecards) {
 		logger.info("VoidAdjustmentServiceImpl -> recalcDeductions");
 		
 		HourTimecardDto hourTimecardDto = null;
@@ -140,21 +140,30 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 			hourTimecardDto.setTimecardHeaderId(timecardHeaderDto.getTimecardHeaderId());
 			htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 		}
-		return null;
 	}
 
 	@Override
 	public String recalcFringesForPensionAdjustments(List<TimecardHeaderDto> positiveTimecards) {
 		logger.info("VoidAdjustmentServiceImpl -> recalcFringesForPensionAdjustments");
-		
+		// 1-success, 0- Has Warnings, -1-Errored
+		Integer isErrored = 0;
 		for (TimecardHeaderDto timecardHeaderDto : positiveTimecards) {
-			fringeService.calculateTimeCardFringes(timecardHeaderDto.getTimecardHeaderId(), timecardHeaderDto.getUpdateUser(), true, true);
+			isErrored = fringeService.calculateTimeCardFringes(timecardHeaderDto.getTimecardHeaderId(), timecardHeaderDto.getUpdateUser(), true, true);
+			if (isErrored != null && isErrored == -1) {
+				return "Error";
+			}
 		}
-		return null;
+		return "Success";
 	}
 
 	@Override
 	public List<TimecardHeaderDto> getPositiveTimecardsByBatch(Long batchId) throws Exception {
 		return voidAdjustmentDao.getPositiveTimecardsByBatch(batchId);
+	}
+
+	@Override
+	public String validatePensionAdjustments(Long batchId, Integer isPensionAdjustment) throws Exception {
+		logger.info("VoidAdjustmentServiceImpl -> validatePensionAdjustments");
+		return voidAdjustmentDao.validatePensionAdjustments(batchId, isPensionAdjustment);
 	}
 }

@@ -68,7 +68,12 @@ public class VoidAdjustmentController {
 	String performWrongEmployee(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4,
 			Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn, Integer isPensionAdjustment) throws Exception {
 		logger.info("VoidAdjustmentController -> performWrongEmployee");
-		return voidAdjustmentService.performWrongEmployee(batchId, paySheetId, userId, isNegativeOnly, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn, isPensionAdjustment);
+		String message = null;
+		message = voidAdjustmentService.validatePensionAdjustments(batchId, isPensionAdjustment);
+		if (message == null) {
+			voidAdjustmentService.performWrongEmployee(batchId, paySheetId, userId, isNegativeOnly, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn, isPensionAdjustment);
+		}
+		return message;
 	}
 	
 	@RequestMapping(value = "/voidAdjustmentController/performVoidAdjustment", method = RequestMethod.POST)
@@ -82,14 +87,17 @@ public class VoidAdjustmentController {
 		
 		logger.info("VoidAdjustmentController -> performVoidAdjustment");
 		String message = null;
-		message = this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment);
-		List<TimecardHeaderDto> positiveTimecards = new ArrayList<TimecardHeaderDto>();
-		
-		if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType) && isPensionAdjustment == 1) {
-			positiveTimecards = voidAdjustmentService.getPositiveTimecardsByBatch(batchId);
-			if (positiveTimecards != null) {
-				voidAdjustmentService.recalcFringesForPensionAdjustments(positiveTimecards);
-				voidAdjustmentService.recalcDeductions(positiveTimecards);
+		message = voidAdjustmentService.validatePensionAdjustments(batchId, isPensionAdjustment);
+		if (message == null) {
+			message = this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment);
+			List<TimecardHeaderDto> positiveTimecards = new ArrayList<TimecardHeaderDto>();
+			
+			if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType) && isPensionAdjustment == 1) {
+				positiveTimecards = voidAdjustmentService.getPositiveTimecardsByBatch(batchId);
+				if (positiveTimecards != null) {
+					voidAdjustmentService.recalcFringesForPensionAdjustments(positiveTimecards);
+					voidAdjustmentService.recalcDeductions(positiveTimecards);
+				}
 			}
 		}
 		return message;

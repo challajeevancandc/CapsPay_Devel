@@ -26,4 +26,6 @@ public interface VoidAdjustmentDao {
 	
 	public List<TimecardHeaderDto> getPositiveTimecardsByBatch(Long batchId);
 	
+	public String validatePensionAdjustments(Long batchId, Integer isPensionAdjustment);
+	
 }

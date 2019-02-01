@@ -250,4 +250,15 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		return positiveTimecards;
 	}
 
+	@Override
+	public String validatePensionAdjustments(Long batchId, Integer isPensionAdjustment) {
+		logger.info("VoidAdjustmentDaoImpl -> getPositiveTimecardsByBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		String message = EMPTY_STRING;
+		params.put("batchId", batchId);
+		params.put("isPensionAdjustment", isPensionAdjustment);
+		message  = sessionTemplate.selectOne("voidAdjustmentSqlMap.validatePensionAdjustments", params);
+		return message;
+	}
+
 }

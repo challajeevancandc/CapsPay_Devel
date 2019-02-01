@@ -393,17 +393,20 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			success : function(response) {
 				var result = null;
 				if (response.responseText != "") {
-					result = Ext.decode(response.responseText);
+					result = response.responseText;
+				} else {
+					result = 'Adjustment(s) created in batch ' + newBatchId;
 				}
 				try {
 					Ext.Msg.show({
 						title : 'Void/Adjustments',
-						msg : 'Adjustment(s) created in batch ' + newBatchId,
+						msg : result,
 						buttons : Ext.Msg.OK,
 						fn : function(btn) {
 							if (btn === 'ok') {
 								me.reloadGrid(currentGrid, currentForm);
 								me.lookupReference('southVoidAdjustmentForm').reset();
+								me.lookupReference('cbIsPensionAdjustment').disable();
 							} else {
 								return;
 							}
@@ -438,12 +441,14 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			// jsonData : formValues,
 			success : function(response) {
 				if (response.responseText != "") {
-					result = Ext.decode(response.responseText);
+					result = response.responseText;
+				} else {
+					result = 'Adjustment(s) created in batch ' + newBatchId;
 				}
 				try {
 					Ext.Msg.show({
 						title : 'Void/Adjustments',
-						msg : 'Adjustment(s) created in batch ' + newBatchId,
+						msg : result,
 						buttons : Ext.Msg.OK,
 						fn : function(btn) {
 							if (btn === 'ok') {

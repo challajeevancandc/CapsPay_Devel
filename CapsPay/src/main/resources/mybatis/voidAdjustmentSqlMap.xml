@@ -80,4 +80,9 @@
 		           AND tch.is_deleted = 0
 		           AND tcha.is_negative_adjustment = 0    
 	</select>
+	
+	<select id="validatePensionAdjustments" parameterType="java.util.Map" resultType="java.lang.String">
+		EXEC CAPSPAY.usp_validate_pension_adjustments #{batchId}, #{isPensionAdjustment};
+	</select>
+	
 </mapper>
