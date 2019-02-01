@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	isForeignTitle : null,
 	isForeignLocation : null,
 	isNegativeTimeCard : false,
+	isPensionAdjustment : 0,
 
 	initViewModel : function(viewModel) {
 		var me = this;
@@ -484,6 +485,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('retainTimesForNextTimecardButton').disable();
 		}
 
+		me.isPensionAdjustment = sagTimecardData.isPensionAdjustment;
 		if (sagTimecardData.totalEmployeeGross < 0 || sagTimecardData.isPensionAdjustment == 1) {
 			me.isNegativeTimeCard = true;
 			me.lookupReference('saveOnlyButton').disable();
@@ -958,6 +960,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		if (me.isNegativeTimeCard == true) {
 			deductionController.lookupReference('deleteButton').disable();
 			deductionController.lookupReference('saveButton').disable();
+		}
+		if (me.isPensionAdjustment == 1) {
+			deductionController.lookupReference('clearButton').enable();
+			deductionController.lookupReference('saveButton').enable();
 		}
 	},
 

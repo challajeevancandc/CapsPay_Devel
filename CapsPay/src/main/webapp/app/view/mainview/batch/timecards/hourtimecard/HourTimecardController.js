@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isOverride : false,
 	isForeignTitle : null,
 	isForeignLocation : null,
+	isPensionAdjustment : 0,
 
 	renderColor : function() {
 		var me = this;
@@ -252,6 +253,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('revertToCrewButton').setText('Revert to 1DSAG');
 						}
 					}
+					me.isPensionAdjustment = hourcardDetail.isPensionAdjustment;
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
 					me.checkNegTimecard(hourcardDetail);
 				}
@@ -304,7 +306,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('updateButton').disable();
 			me.lookupReference('deleteButton').disable();
 			me.lookupReference('saveAsNewButton').disable();
-			me.lookupReference('recalculateFringeButton').disable();
+			if (hourcardDetail.totalGross < 0) {
+				me.lookupReference('recalculateFringeButton').disable();
+			}
 		} else {
 			if (hourcardDetail.batchStatus == 'Open') {
 				me.isNegativeTimeCard = false;
@@ -1727,8 +1731,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			deductionView.getController().lookupReference('saveButton').enable();
 		}
 		if (me.isNegativeTimeCard == true) {
-			deductionController.lookupReference('deleteButton').disable();
-			deductionController.lookupReference('saveButton').disable();
+			deductionView.getController().lookupReference('deleteButton').disable();
+			deductionView.getController().lookupReference('saveButton').disable();
+		}
+		if (me.isPensionAdjustment == 1) {
+			deductionView.getController().lookupReference('clearButton').enable();
+			deductionView.getController().lookupReference('saveButton').enable();
 		}
 	},
 	getLastWorkedDate : function() {
