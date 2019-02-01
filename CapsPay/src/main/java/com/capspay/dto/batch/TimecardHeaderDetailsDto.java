@@ -28,6 +28,7 @@ public class TimecardHeaderDetailsDto implements Serializable {
 	private Long invoiceGroupId;
 	private Long batchAdjustedFrom;
 	private Long batchAdjustedTo;
+	private Integer isPensionAdjustment;
 	
 
 	public Integer getTimecardCount() {
@@ -188,6 +189,14 @@ public class TimecardHeaderDetailsDto implements Serializable {
 
 	public void setBatchAdjustedTo(Long batchAdjustedTo) {
 		this.batchAdjustedTo = batchAdjustedTo;
+	}
+
+	public Integer getIsPensionAdjustment() {
+		return isPensionAdjustment;
+	}
+
+	public void setIsPensionAdjustment(Integer isPensionAdjustment) {
+		this.isPensionAdjustment = isPensionAdjustment;
 	}
 
 }

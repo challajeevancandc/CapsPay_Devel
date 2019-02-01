@@ -114,7 +114,20 @@
 			        t1.is_reviewed isReviewed,
 			        COALESCE(ig.invoice_group_id, '') AS invoiceGroupId,
 			        tch_from.batch_id AS batchAdjustedFrom,
-                	tch_to.batch_id AS batchAdjustedTo
+                	tch_to.batch_id AS batchAdjustedTo,
+                	(CASE
+	                   WHEN (SELECT DISTINCT
+	                                1
+	                         FROM   CapsPay.Tc_Timecard_Header tch
+	                         JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+	                                                                              AND tcha.is_deleted = 0
+	                         WHERE  tch.batch_id = #{batchId}
+	                                AND tch.is_deleted = 0
+	                                AND tcha.is_pension_adjustment = 1) IS NOT NULL THEN
+	                     1
+	                   ELSE
+	                     0
+	                 END) AS isPensionAdjustment
 			FROM    CapsPay.pa_batch t1 WITH (NOLOCK) 
 			        LEFT OUTER JOIN CapsPay.pr_invoice inv WITH (NOLOCK)  ON t1.invoice_id = inv.invoice_id
 			                                                              AND inv.is_deleted = 0

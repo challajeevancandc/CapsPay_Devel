@@ -2863,7 +2863,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			estimatedGrossField.setValue(estimatedGross != null ? estimatedGross : '0.00');
 			employeeGrossField.setValue(totalEmployeeGross != null ? totalEmployeeGross : '0.00');
 			
-			if (employeeGrossField.getValue() < 0) {
+			if (employeeGrossField.getValue() < 0 || timecardHeaderRecord.get('isPensionAdjustment') == 1) {
 				me.isNegativeTimeCard = true;
 				me.lookupReference('computeAndSaveButton').disable();
 				recalculateFringeButton.disable();

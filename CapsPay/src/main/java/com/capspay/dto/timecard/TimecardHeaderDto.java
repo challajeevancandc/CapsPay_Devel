@@ -98,6 +98,7 @@ public class TimecardHeaderDto implements Serializable {
 	private Long timecardHeaderOverridenFromId;
 	private String createdId;
 	private String createdOn;
+	private Integer isPensionAdjustment;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -770,6 +771,14 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setCreatedOn(String createdOn) {
 		this.createdOn = createdOn;
+	}
+
+	public Integer getIsPensionAdjustment() {
+		return isPensionAdjustment;
+	}
+
+	public void setIsPensionAdjustment(Integer isPensionAdjustment) {
+		this.isPensionAdjustment = isPensionAdjustment;
 	}
 
 }

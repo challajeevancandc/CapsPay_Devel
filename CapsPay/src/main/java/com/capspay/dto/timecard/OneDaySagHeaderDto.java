@@ -381,6 +381,8 @@ public class OneDaySagHeaderDto implements Serializable {
     private List<KeyValuePairDto> totalList = new ArrayList<KeyValuePairDto>();
     
     private List<MessageDto> messageList = new ArrayList<MessageDto>();
+    
+    private Integer isPensionAdjustment = 0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1653,6 +1655,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setMessageList(List<MessageDto> messageList) {
 		this.messageList = messageList;
+	}
+
+	public Integer getIsPensionAdjustment() {
+		return isPensionAdjustment;
+	}
+
+	public void setIsPensionAdjustment(Integer isPensionAdjustment) {
+		this.isPensionAdjustment = isPensionAdjustment;
 	}
 
 }

@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	myMask : null,
 	tempSSNCloneList : [],
 	cloneSSNTimecardList : [],
+	isPensionAdjustment : 0,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -2207,6 +2208,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
 					}
 					var totalGross = "";
+					me.isPensionAdjustment = timecardDetail.isPensionAdjustment; 
 					me.lookupReference('batchTotalGross').setValue(0);
 					me.lookupReference('batchTotalEstimatedGross').setValue(0);
 					if (timecardDetail.batchTotalGross != null && timecardDetail.batchTotalEstimatedGross != null) {
@@ -2527,7 +2529,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 				if (batchStatus == "Approved" && !Helper.isClientUser() && preInvoiceBtn) {
 					preInvoiceBtn.show();
-					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase()) {
+					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || me.isPensionAdjustment == 1) {
 						preInvoiceBtn.setText('Invoice');
 					} else {
 						preInvoiceBtn.setText('Pre-Invoice');
@@ -2897,6 +2899,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('changeLocationBtn').disable();
 				me.lookupReference('formSaveBtn').disable();
 				me.lookupReference('tbSaveBtn').disable();
+			}
+			if (me.isPensionAdjustment == 1) {
+				me.lookupReference('tbComputeBatchBtn').disable();
 			}
 		}
 	},

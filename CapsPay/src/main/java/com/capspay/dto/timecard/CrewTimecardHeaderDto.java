@@ -455,6 +455,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private int isEtcTimecard = 0;
 	
 	private int isMinWageError = 0;
+	
+	private int isPensionAdjustment = 0;
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2183,6 +2185,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setCreatedOn(String createdOn) {
 		this.createdOn = createdOn;
+	}
+
+	public int getIsPensionAdjustment() {
+		return isPensionAdjustment;
+	}
+
+	public void setIsPensionAdjustment(int isPensionAdjustment) {
+		this.isPensionAdjustment = isPensionAdjustment;
 	}
 	
 }

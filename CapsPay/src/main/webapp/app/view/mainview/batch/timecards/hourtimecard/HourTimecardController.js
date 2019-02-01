@@ -296,8 +296,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 	checkNegTimecard : function(hourcardDetail) {
 		var me = this;
-		if (hourcardDetail.totalGross < 0 || Helper.getBatchType() == 'Reissue-Checks') {
-			if (hourcardDetail.totalGross < 0) {
+		if (hourcardDetail.totalGross < 0 || Helper.getBatchType() == 'Reissue-Checks' || hourcardDetail.isPensionAdjustment == 1) {
+			if (hourcardDetail.totalGross < 0 || hourcardDetail.isPensionAdjustment == 1) {
 				me.isNegativeTimeCard = true;
 			}
 			me.lookupReference('saveHourcardButton').disable();

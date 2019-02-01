@@ -466,6 +466,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					fieldLabel : 'Pension Adjustment',
 					name : 'isPensionAdjustment',
 					reference : 'cbIsPensionAdjustment',
+					disabled : true,
 					labelWidth : 110,
 					inputValue : 1,
 					uncheckedValue : 0

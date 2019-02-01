@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	requestType : null,
 	isForeignTitle : null,
 	isForeignLocation : null,
+	isNegativeTimeCard : false,
 
 	initViewModel : function(viewModel) {
 		var me = this;
@@ -483,6 +484,16 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('retainTimesForNextTimecardButton').disable();
 		}
 
+		if (sagTimecardData.totalEmployeeGross < 0 || sagTimecardData.isPensionAdjustment == 1) {
+			me.isNegativeTimeCard = true;
+			me.lookupReference('saveOnlyButton').disable();
+			me.lookupReference('computeAndSaveButton').disable();
+			me.lookupReference('duplicateEmployeeToFollowingdayButton').disable();
+			me.lookupReference('duplicateEmployeeAndTimesToFollowingday').disable();
+			me.lookupReference('inputNextTimecardButton').disable();
+			me.lookupReference('retainTimesForNextTimecardButton').disable();
+		}
+		
 		if (sagTimecardData.timecardHeaderId > 0) {
 			me.lookupReference('reimbersementButton').enable();
 			me.lookupReference('fringesButton').enable();
@@ -925,6 +936,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		deductionController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
 		deductionController.batchStatus = me.sagTimecardData.batchStatus;
 		deductionController.defaultDeductionDate = me.lookupReference('startOfWeekField').getValue();
+		deductionController.isNegativeTimeCard = me.isNegativeTimeCard;
 
 		if (me.sagTimecardData.timecardHeaderId == null || me.sagTimecardData.timecardHeaderId == 0) {
 			if (me.tempDeductionList.length > 0) {
@@ -943,6 +955,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			deductionController.lookupReference('clearButton').enable();
 			deductionController.lookupReference('saveButton').enable();
 		}
+		if (me.isNegativeTimeCard == true) {
+			deductionController.lookupReference('deleteButton').disable();
+			deductionController.lookupReference('saveButton').disable();
+		}
 	},
 
 	onReimbursementsBtnClick : function(btn) {
@@ -957,6 +973,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
 			expenseViewController.defaultExpenseDate = me.lookupReference('startOfWeekField').getValue();
 			expenseViewController.isOneDaySag = 1;
+			expenseViewController.isNegativeTimeCard = me.isNegativeTimeCard;
 			// set default expense date
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 			expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.projectLocationId);
@@ -977,6 +994,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			} else {
 				expenseViewController.lookupReference('clearButton').enable();
 				expenseViewController.lookupReference('saveButton').enable();
+			}
+			if (me.isNegativeTimeCard == true) {
+				expenseViewController.lookupReference('deleteButton').disable();
+				expenseViewController.lookupReference('saveButton').disable();
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);

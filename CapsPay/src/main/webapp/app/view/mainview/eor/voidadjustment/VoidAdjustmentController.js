@@ -546,6 +546,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		var dspBlank = me.lookupReference('dspBlank');
 		var cmbAdjustmentBatch = me.lookupReference('cmbAdjustmentBatch');
 		var dspAdjustmentBatch = me.lookupReference('dspAdjustmentBatch');
+		var cbIsPensionAdjustment = me.lookupReference('cbIsPensionAdjustment');
 
 		if (adjustmentType == 'CUSTOMER_VOID' || adjustmentType == 'CREDIT_DEBIT' || adjustmentType == 'REISSUE_CHECK' || adjustmentType == 'WRONG_EMPLOYEE') {
 			cmbAdjustmentBatch.show();
@@ -583,6 +584,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			cbForceGarnishmentsRefund.enable();
 			cbForceGarnishmentsRefund.setValue(false);
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
+			cbIsPensionAdjustment.disable();
 
 		} else if (adjustmentType == 'CREDIT_DEBIT') {
 			/*
@@ -614,6 +616,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			cbForceGarnishmentsRefund.enable();
 			cbForceGarnishmentsRefund.setValue(false);
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
+			cbIsPensionAdjustment.enable();
 
 		} else if (adjustmentType == 'REISSUE_CHECK') {
 			/*
@@ -645,6 +648,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			cbForceGarnishmentsRefund.disable();
 			cbForceGarnishmentsRefund.setValue(false);
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
+			cbIsPensionAdjustment.disable();
 		} else if (adjustmentType == 'WRONG_EMPLOYEE') {
 			/*
 			 * cbBilling.enable(); cbBilling.setValue(true); cbEOR.enable(); cbEOR.setValue(true);
@@ -690,6 +694,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			cbForceGarnishmentsRefund.enable();
 			cbForceGarnishmentsRefund.setValue(false);
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
+			cbIsPensionAdjustment.disable();
 		} else if (adjustmentType == 'WAGE_MOVE') {
 			/*
 			 * cbBilling.disable(); cbBilling.setValue(false); cbEOR.disable(); cbEOR.setValue(true);
@@ -726,6 +731,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			cmbAdjustmentBatch.hide();
 			dspAdjustmentBatch.show();
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
+			cbIsPensionAdjustment.disable();
 		}
 
 	},
