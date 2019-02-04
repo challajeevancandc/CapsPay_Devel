@@ -47,7 +47,7 @@ AS
       DECLARE @Sql NVARCHAR(Max)
 	  DECLARE @V_Fring_Count INT;
 
-
+	  
       --Disabled running report only with rate groups
       IF (@P_Office IS NULL
           AND @P_Client_Id IS NULL
@@ -580,7 +580,7 @@ AS
            fringe_effective_date  DATE,
            row_num                INT
         )
-
+		
       IF(@P_Rate_Group_From IS NOT NULL)
         BEGIN
             CREATE TABLE #tmp_rate_group_tch_id
@@ -699,7 +699,8 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-							  AND (Tcg.Is_vacationable = 0 OR ISNULL(tcg.Pay_Type_Code, '') = 'FR-VAC' OR (tcg.Pay_Type_Code = 'TRVD' AND tcg.Is_Pensionable = 1)) AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
+							  AND (tcg.Is_Pensionable=1 OR (pt.Is_Vacation=0 OR ISNULL(tcg.Pay_Type_Code, '') = 'FR-VAC') )
+							  AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -969,8 +970,8 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-				              AND tcg.Is_Vacation = 0 
-							  AND tcg.is_fringeable = 1
+				              --AND tcg.Is_Vacation = 0 
+							  AND (tcg.is_fringeable = 1)
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1103,7 +1104,7 @@ AS
                     LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                              AND tcha.is_deleted = 0
                     WHERE      ig.eor_id = @P_Eor_Id
-					           AND tcg.Is_Vacation = 0
+					           --AND tcg.Is_Vacation = 0
                                AND (@P_Invoice_Group_From IS NULL
                                      OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                          AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1249,7 +1250,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-				              AND (Tcg.Is_vacationable = 0 OR ISNULL(tcg.Pay_Type_Code, '') = 'FR-VAC'  OR (tcg.Pay_Type_Code = 'TRVD' AND tcg.Is_Pensionable = 1)) 
+				              AND (tcg.Is_Pensionable=1 OR (pt.Is_Vacation=0 OR ISNULL(tcg.Pay_Type_Code, '') = 'FR-VAC'))
 							  AND (ISNULL(Tcd.Work_status, '') NOT IN ('SICK','SICK PAY','VACATION') OR Tcg.Pay_type NOT IN ('SICK','383','201'))
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -1385,7 +1386,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      tcg.timecard_day_id IS NULL
-				              AND tcg.Is_Vacationable = 0
+				              --AND tcg.Is_Vacationable = 0
                               AND ig.eor_id = @P_Eor_Id
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
@@ -1517,8 +1518,8 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-							  AND tcg.Is_Vacation = 0
-							  AND tcg.is_fringeable = 1
+							  --AND tcg.Is_Vacation = 0
+							  AND (tcg.is_fringeable = 1)
                               AND (@P_Invoice_Group_From IS NULL
                                     OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                         AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1649,7 +1650,8 @@ AS
                     LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                              AND tcha.is_deleted = 0
                     WHERE      ig.eor_id = @P_Eor_Id
-					           AND tcg.Is_Vacation = 0
+					           --AND tcg.Is_Vacation = 0
+							   and pt.Is_Fringeable=1
                                AND (@P_Invoice_Group_From IS NULL
                                      OR (ig.invoice_group_id >= @P_Invoice_Group_From
                                          AND ig.invoice_group_id <= @P_Invoice_Group_To))
@@ -1705,7 +1707,7 @@ AS
 
       CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
         ON #tmp_gross_lines(timecard_header_id)
-
+		
    SELECT     tcg.invoice_num,
 	  tcg.batch_id,
                  un_cont.union_contract_id,
@@ -1945,90 +1947,6 @@ AS
         isnull(tcha.is_negative_adjustment, 0),
         max_fringe_effective_date.fringe_effective_date,
         frl.fr_fringe_line_id
-		/*
-	SELECT       invoice_num,
-                 batch_id,
-                 union_local_id,
-                 contract_id,
-                 eor_employee_id,
-                 Schedule_Occupation_Id,
-				 SUM(pension_gross) AS pension_gross,
-                 Is_Negative_Adjustment
-				 INTO       #tmp_fringe_pension_gross
-	FROM (
-      SELECT     CASE
-                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                     inv.invoice_num
-                   ELSE
-                     NULL
-                 END AS invoice_num,
-                 CASE
-                   WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-                     invb.batch_id
-                   ELSE
-                     NULL
-                 END AS batch_id,
-                 un.union_local_id,
-                 cont.contract_id,
-                 ps.eor_employee_id AS eor_employee_id,
-                 tcf.schedule_occupation_id AS Schedule_Occupation_Id,tchk.timecard_header_id,
-				 MAX(iif(tcf.Multiplier_Code = 'Gross', tcf.fringe_quantity, NULL)) AS pension_gross,
-                 isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
-      FROM       #tmp_tch_keys tchk
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
-                                                   AND tch.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                        AND pb.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                           AND inv.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                AND ig.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                AND tcd.is_deleted = 0
-      INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
-                                          AND tcf.timecard_day_id = tcd.timecard_day_id
-                                          AND tcf.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                            AND ps.is_deleted = 0
-      INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = COALESCE(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
-                                                             AND sched_occ.is_deleted = 0
-      INNER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
-                                              AND sched.is_deleted = 0
-      INNER JOIN Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                      AND un_cont.is_deleted = 0
-      INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = un_cont.contract_id
-                                             AND cont.is_deleted = 0
-      INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
-                                              AND un.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                               AND tcha.is_deleted = 0
-	  LEFT JOIN  #tmp_inv_batches invb ON invb.invoice_num = inv.invoice_num
-      GROUP      BY
-        CASE
-          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-            inv.invoice_num
-          ELSE
-            NULL
-        END,
-        CASE
-          WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
-            invb.batch_id
-          ELSE
-            NULL
-        END,
-        un.union_local_id,
-        cont.contract_id,
-        ps.eor_employee_id,tchk.timecard_header_id,
-        tcf.schedule_occupation_id,
-        isnull(tcha.is_negative_adjustment, 0)) AS a
-		GROUP BY invoice_num,
-                 batch_id,
-                 union_local_id,
-                 contract_id,
-                 eor_employee_id,
-                 Schedule_Occupation_Id,
-                 Is_Negative_Adjustment
-				 */
       ---------------------------------------------------------------------------------------
       CREATE TABLE #tmp_work_dates
         (
