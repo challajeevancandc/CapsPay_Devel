@@ -1,3 +1,6 @@
+DELETE FROM CapsPay.Sick_Time_City_Zip_Code_Mapping
+WHERE City='TACOMA'
+
 INSERT INTO CapsPay.Sick_Time_Accrual_Rule (   Rule_Name ,
                                                State ,
                                                City ,
