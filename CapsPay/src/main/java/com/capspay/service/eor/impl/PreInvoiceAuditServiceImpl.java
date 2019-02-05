@@ -508,7 +508,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		logger.info("PreInvoiceAuditServiceImpl -> getPositiveTimecardsByBatch");
 		List<TimecardHeaderDto> positiveTimecards = new ArrayList<TimecardHeaderDto>();
 		positiveTimecards = voidAdjustmentDao.getPositiveTimecardsByBatch(batchId);
-		if (positiveTimecards == null) {
+		if (positiveTimecards == null || positiveTimecards.isEmpty()) {
 			return 0;
 		} else {
 			return 1;
