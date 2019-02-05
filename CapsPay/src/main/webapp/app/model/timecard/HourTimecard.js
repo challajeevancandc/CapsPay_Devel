@@ -180,9 +180,6 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	}, {
 		name : 'userId',
 		type : 'string'
-	}, {
-		name : 'isHomeState',
-		type : 'int'
 	}]
 
 });

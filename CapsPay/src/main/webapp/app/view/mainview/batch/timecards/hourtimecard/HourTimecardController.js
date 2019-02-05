@@ -1459,7 +1459,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('eorEmployeeId', me.lookupReference('eorEmployeeIdField').getValue());
 		var hourcardGrossList = [];
 		var count = me.modifiedRecords.length;
-		var isHomeState = 0;
 		for (var i = 0; i < count; i++ ) {
 			var hourcardGross = me.modifiedRecords[i].getData();
 			delete hourcardGross['id'];
@@ -1468,9 +1467,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.timecardDayId = 0;
 				hourcardGross.timecardGrossId = 0;
 				hourcardGross.timecardHeaderId = 0;
-			}
-			if (hourcardGross.locationCode == 'HS - HS' && hourcardGross.workCountry == 'HC') {
-				isHomeState = 1;
 			}
 			if (me.keepHourcardGrossList == true) {
 				var employeeTypeField = me.lookupReference('employeeTypeField').getValue();
@@ -1491,7 +1487,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		hourTimecardDto = me.hourcardHeaderDetail.getData();
 		hourTimecardDto.prevTypeCardTypeId = me.prevTypeCardTypeId;
-		hourTimecardDto.isHomeState = isHomeState;
 		if (me.prevTypeCardTypeId != null) {
 			hourTimecardDto.rateUnits = me.rateUnits;
 		}
