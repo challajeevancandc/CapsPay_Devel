@@ -72,7 +72,6 @@ public class HtgConstants {
 	public static String PAY_CODE_WORK_1X = "WORK1";
 	public static String PAY_CODE_WORKG = "WORKG";
 	public static String PAY_CODE_HALF = "HALF";
-	public static String HOMESTATE = "HS - HS";
 	
 	public static String RULE_CALCULATIOCN_SAG7D = "SAG7D";
 	

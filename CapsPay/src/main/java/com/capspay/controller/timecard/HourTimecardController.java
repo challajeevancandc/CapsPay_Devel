@@ -83,25 +83,19 @@ public class HourTimecardController extends ErrorHandlingController {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		Integer result = 1;// 1-success, 0- Has Warnings, -1-Errored
 		HomeStateDto homeStateDto = new HomeStateDto();
-		
 		try {
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
 			}
 			// #6580 Changes
 			if (hourTimecardDto.getIsHomeState() == 1) {
-				HomeStateDto homeState = new HomeStateDto();
-				homeState.setBatchId(hourTimecardDto.getBatchId());
-				homeState.setProjectId(hourTimecardDto.getProjectId());
-				homeState.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
-				homeState.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-				homeState.setUpdateUser(hourTimecardDto.getUpdateUser());
+				homeStateDto = hourTimecardService.getHomeStateLocationId(hourTimecardDto.getProjectId(), hourTimecardDto.getEorEmployeeId());
 				
-				homeStateDto = hourTimecardService.validateHomeState(homeState);
-				
-				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
-					hourTimecardDto.setHomeStateLocationId(homeStateDto.getLocationId());
-					hourTimecardDto.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
+				if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
+					hourTimecardDto.setProjectLocationId(homeStateDto.getProjectLocationId());
+				} else {
+					homeStateDto.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
+					hourTimecardDto.setCalcError(1);
 				}
 			}
 			
@@ -135,10 +129,8 @@ public class HourTimecardController extends ErrorHandlingController {
 				/*timecardIoService.updateSickTimeHours(hourTimecardDto.getTimecardHeaderId());*/
 				// Calculating Deductions
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-				if ((error != null && !error.isEmpty())) {
+				if (error != null && !error.isEmpty()) {
 					hourTimecardDto.setMessage(error);
-				} else if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
-					hourTimecardDto.setMessage(homeStateDto.getErrorMessage());
 				}
 			}
 			return hourTimecardDto;

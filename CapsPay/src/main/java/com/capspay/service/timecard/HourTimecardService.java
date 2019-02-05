@@ -21,6 +21,5 @@ public interface HourTimecardService {
 	
 	public Integer updateTimecardDay(Long timecardHeaderId) throws Exception;
 	
-	public HomeStateDto validateHomeState(HomeStateDto homeStateDto) throws Exception;
-	
+	public HomeStateDto getHomeStateLocationId(Integer projectId,Integer eorEmployeeId) throws Exception;
 }
