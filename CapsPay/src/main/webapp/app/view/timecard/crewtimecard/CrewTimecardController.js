@@ -29,7 +29,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	checkAllowPartial : 0,
 	isForeignTitle : null,
 	isForeignLocation : null,
-	isPensionAdjustment : 0,
 	
 	retainColumns: false,
 
@@ -76,7 +75,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	
 	onFocusAfterEmpSearch : function(txtfield) {
-		var me = this;
 		Ext.Function.defer(function(){
 			txtfield.focus();
 		}, 100);
@@ -2863,7 +2861,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			estimatedGrossField.setValue(estimatedGross != null ? estimatedGross : '0.00');
 			employeeGrossField.setValue(totalEmployeeGross != null ? totalEmployeeGross : '0.00');
-			me.isPensionAdjustment = timecardHeaderRecord.get('isPensionAdjustment');
 			if (employeeGrossField.getValue() < 0 || timecardHeaderRecord.get('isPensionAdjustment') == 1) {
 				me.isNegativeTimeCard = true;
 				me.lookupReference('computeAndSaveButton').disable();
@@ -5894,10 +5891,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (me.isNegativeTimeCard == true) {
 			deductionController.lookupReference('deleteButton').disable();
 			deductionController.lookupReference('saveButton').disable();
-		}
-		if (me.isPensionAdjustment == 1) {
-			deductionController.lookupReference('clearButton').enable();
-			deductionController.lookupReference('saveButton').enable();
 		}
 	},
 	onAllocationsBtnClick : function(btn) {
