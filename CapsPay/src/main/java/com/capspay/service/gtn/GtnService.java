@@ -24,7 +24,7 @@ public interface GtnService {
 
 	void deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception;
 
-	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate, int isPensionAdjustment) throws Exception;
+	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
 
 	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized);
 

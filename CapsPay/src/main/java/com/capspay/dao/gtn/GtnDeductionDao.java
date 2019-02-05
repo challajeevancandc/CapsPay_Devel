@@ -11,7 +11,7 @@ public interface GtnDeductionDao {
 	
 	public Integer deleteBillingFeesForBillableDeduction(Long invoiceGroupId);
 	
-	public List<HtgDeductionDto> getGtnDeductionList(Long invoiceGroupId, String payDate, int isPensionAdjustment);
+	public List<HtgDeductionDto> getGtnDeductionList(Long invoiceGroupId, String payDate);
 
 	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long invoiceGroupId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod, String effectiveDate, Integer contractUnionDeductionId);
 	

@@ -302,10 +302,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate, int isPensionAdjustment) throws Exception {
+	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate) throws Exception {
 		logger.info("GtnServiceImpl -> calculateGtnDeductions");
 		saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions");
-		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate, updateUser, isPensionAdjustment);
+		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate, updateUser);
 	}
 	
 	@Override

@@ -96,7 +96,6 @@ public class VoidAdjustmentController {
 				positiveTimecards = voidAdjustmentService.getPositiveTimecardsByBatch(batchId);
 				if (positiveTimecards != null) {
 					voidAdjustmentService.recalcFringesForPensionAdjustments(positiveTimecards);
-					voidAdjustmentService.recalcDeductions(positiveTimecards);
 				}
 			}
 		}

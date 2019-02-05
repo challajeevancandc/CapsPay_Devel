@@ -7,7 +7,7 @@ import com.capspay.dto.gtn.GtnDeductionDto;
 
 public interface GtnDeductionService {
 	
-	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate, Integer updateUser, int isPensionAdjustment);
+	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate, Integer updateUser);
 
 	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
 }

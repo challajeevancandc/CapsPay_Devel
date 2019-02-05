@@ -38,13 +38,12 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public List<HtgDeductionDto> getGtnDeductionList(Long invoiceGroupId, String payDate, int isPensionAdjustment) {
+	public List<HtgDeductionDto> getGtnDeductionList(Long invoiceGroupId, String payDate) {
 		logger.info("GtnDeductionDaoImpl -> getGtnDeductionList");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		params.put("isPensionAdjustment", isPensionAdjustment);
 		
 		return sessionTemplate.selectList("gtnDeductionSqlMap.getGtnDeductionList", params);
 	}

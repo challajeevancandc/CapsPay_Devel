@@ -24,8 +24,6 @@ public interface VoidAdjustmentService {
 	
 	public String recalcFringesForPensionAdjustments(List<TimecardHeaderDto> positiveTimecards) throws Exception;
 	
-	public void recalcDeductions(List<TimecardHeaderDto> positiveTimecards) throws Exception;
-	
 	public String validatePensionAdjustments(Long batchId, Integer isPensionAdjustment) throws Exception;
 
 }

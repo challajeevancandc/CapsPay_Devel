@@ -5,7 +5,7 @@
 <mapper namespace="htgDeductionSqlMap">
 
 	<select id="getAllDedcutionsByBatch" resultType="com.capspay.dto.timecard.HtgDeductionDto" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_htg_get_all_deduction_list_by_batch #{batchId}, #{timecardHeaderId}, #{payDate}, #{isPensionAdjustment};
+		EXEC CapsPay.usp_htg_get_all_deduction_list_by_batch #{batchId}, #{timecardHeaderId}, #{payDate};
 	</select>
 	
 	<update id="deleteOneTimeDeductions" parameterType ="java.util.Map">

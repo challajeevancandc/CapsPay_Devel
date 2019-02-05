@@ -126,21 +126,6 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		return "Error";
 	}
 
-	@Override
-	public void recalcDeductions(List<TimecardHeaderDto> positiveTimecards) {
-		logger.info("VoidAdjustmentServiceImpl -> recalcDeductions");
-		
-		HourTimecardDto hourTimecardDto = null;
-		
-		for (TimecardHeaderDto timecardHeaderDto : positiveTimecards) {
-			hourTimecardDto = new HourTimecardDto();
-			hourTimecardDto.setBatchId(timecardHeaderDto.getBatchId());
-			hourTimecardDto.setUpdateUser(timecardHeaderDto.getUpdateUser());
-			hourTimecardDto.setIsPensionAdjustment(1);
-			hourTimecardDto.setTimecardHeaderId(timecardHeaderDto.getTimecardHeaderId());
-			htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-		}
-	}
 
 	@Override
 	public String recalcFringesForPensionAdjustments(List<TimecardHeaderDto> positiveTimecards) {

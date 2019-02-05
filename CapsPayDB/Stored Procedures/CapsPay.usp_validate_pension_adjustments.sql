@@ -15,7 +15,7 @@ AS
                                                                             AND tcha.is_pension_adjustment = 1
                        WHERE  tch.batch_id = @P_Batch_Id
                               AND tch.is_deleted = 0)
-              SELECT 'Non Pension Adjustments cannot be processed with Penion adjustments - Please change the adjustment batch and try again.' AS error
+              SELECT 'Non Pension Adjustments cannot be processed with Pension adjustments - Please change the adjustment batch and try again.' AS error
         END
       ELSE
         BEGIN
@@ -35,6 +35,6 @@ AS
                                                                                 AND tcha.is_pension_adjustment = 0
                            WHERE  tch.batch_id = @P_Batch_Id
                                   AND tch.is_deleted = 0)
-              SELECT 'Pension Adjustments cannot be processed with Non Penion adjustments - Please change the adjustment batch and try again.' AS error
+              SELECT 'Pension Adjustments cannot be processed with Non Pension adjustments - Please change the adjustment batch and try again.' AS error
         END
   END 

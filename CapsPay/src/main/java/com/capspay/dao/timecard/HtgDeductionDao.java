@@ -11,7 +11,7 @@ public interface HtgDeductionDao {
 
 	public Integer deleteOneTimeDeductions(Long batchId, Long timecardHeaderId, Integer updateUser);
 	
-	public List<HtgDeductionDto> getAllDedcutionsByBatch(Long batchId, Long timecardHeaderId, String payDate, int isPensionAdjustment);
+	public List<HtgDeductionDto> getAllDedcutionsByBatch(Long batchId, Long timecardHeaderId, String payDate);
 	
 	// Calculate Deduction
 	
