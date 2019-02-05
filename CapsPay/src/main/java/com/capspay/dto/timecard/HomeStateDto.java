@@ -9,13 +9,6 @@ public class HomeStateDto implements Serializable {
 	private Integer projectLocationId;
 	private String employeeLocation;
 	private String errorMessage;
-	private Integer locationId;
-	private Integer projectId;
-	private Integer eorEmployeeId;
-	private Long batchId;
-	private Long timecardHeaderId;
-	private Integer updateUser;
-	private int isError = 0;
 	
 	public Integer getProjectLocationId() {
 		return projectLocationId;
@@ -35,47 +28,4 @@ public class HomeStateDto implements Serializable {
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
 	}
-	public Integer getLocationId() {
-		return locationId;
-	}
-	public void setLocationId(Integer locationId) {
-		this.locationId = locationId;
-	}
-	public Integer getProjectId() {
-		return projectId;
-	}
-	public void setProjectId(Integer projectId) {
-		this.projectId = projectId;
-	}
-	public Integer getEorEmployeeId() {
-		return eorEmployeeId;
-	}
-	public void setEorEmployeeId(Integer eorEmployeeId) {
-		this.eorEmployeeId = eorEmployeeId;
-	}
-	public Long getBatchId() {
-		return batchId;
-	}
-	public void setBatchId(Long batchId) {
-		this.batchId = batchId;
-	}
-	public Long getTimecardHeaderId() {
-		return timecardHeaderId;
-	}
-	public void setTimecardHeaderId(Long timecardHeaderId) {
-		this.timecardHeaderId = timecardHeaderId;
-	}
-	public Integer getUpdateUser() {
-		return updateUser;
-	}
-	public void setUpdateUser(Integer updateUser) {
-		this.updateUser = updateUser;
-	}
-	public int getIsError() {
-		return isError;
-	}
-	public void setIsError(int isError) {
-		this.isError = isError;
-	}
-	
 }
