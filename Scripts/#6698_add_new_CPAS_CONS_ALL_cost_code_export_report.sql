@@ -112,7 +112,7 @@ BEGIN
 						   ,'2012-02-04 01:02:03'
 						   ,707
 					FROM CapsPay.rp_report_param 
-					WHERE Report_Id = (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_CPAS_CONS_ALL' AND Is_Deleted = 0) AND Is_Deleted = 0;
+					WHERE Report_Id = (SELECT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_TELEMAX3' AND Is_Deleted = 0) AND Is_Deleted = 0;
 			   END
 	COMMIT;
 END;
