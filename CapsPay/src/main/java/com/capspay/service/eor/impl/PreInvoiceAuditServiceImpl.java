@@ -150,7 +150,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				result.setStatus(status);
 				isFinalized = 1;
 			} else if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType()) && batchInfo.getAdjustmentType().equalsIgnoreCase("CREDIT_DEBIT") && isPensionAdjustment == 1) {
-				gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate, isPensionAdjustment);  
+				gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
 				String status = gtnService.processPensionAdjustments(invoiceGroupId, payDate, updateUser);
 				if (PROCESSED.equalsIgnoreCase(status)) {/*
 					if (!paymentService.processReissuePayments(invoiceGroupId, updateUser, 0)) {
@@ -389,7 +389,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Calculate new deductions
 			Map<Integer, List<GtnDeductionDto>> deductionList = new HashMap<Integer, List<GtnDeductionDto>>();
-			deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate, 0);  
+			deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
 			if (deductionList.get(-1) != null) {
 				return ERRORED;
 			}
