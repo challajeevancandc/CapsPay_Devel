@@ -1,6 +1,7 @@
 package com.capspay.controller.gtn;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.GtnConstants.PROCESSED;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCheckPrintService;
+import com.capspay.service.gtn.GtnService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintType;
@@ -42,6 +44,9 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	private GtnCheckPrintService checkPrintService;
 	
+	@Autowired
+	GtnService gtnService;
+	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
@@ -56,7 +61,29 @@ public class GtnController  extends ErrorHandlingController {
 		// preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
 		int isPensionAdjustment = 0;
 		isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
-		return preInvoiceAuditService.performGtnProcess(batchId, updateUser, isPensionAdjustment);
+		
+		if (isPensionAdjustment == 1) {
+			PreInvoiceAuditDto preInvoice = new PreInvoiceAuditDto();
+			
+			//Create invoice details
+			preInvoice = preInvoiceAuditService.performGtnProcess(batchId, updateUser, isPensionAdjustment);
+			
+			//Process Pension Adjustment Payments and Taxes
+			gtnService.processPensionAdjustments(preInvoice.getInvoiceGroupId(), preInvoice.getPayDate(), updateUser);
+			
+			//update Invoice group Status as finalized
+			gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
+			
+			preInvoice.setUserId(updateUser.toString());
+			preInvoice.setInvoiceGroupStatus(PROCESSED);
+			preInvoice.setStatus(PROCESSED);
+			
+			// generate reports 
+			submitReportService.generateReports(preInvoice, true);
+			return preInvoice;
+		} else {
+			return preInvoiceAuditService.performGtnProcess(batchId, updateUser, 0);
+		}
 	}
 	
 	@RequestMapping(value = "/gtnController/performConsolidateGtnProcess", method = RequestMethod.POST, headers = "Accept=application/json")

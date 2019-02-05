@@ -149,16 +149,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				result.setStatus(status);
 				isFinalized = 1;
-			} else if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType()) && batchInfo.getAdjustmentType().equalsIgnoreCase("CREDIT_DEBIT") && isPensionAdjustment == 1) {
-				String status = gtnService.processPensionAdjustments(invoiceGroupId, payDate, updateUser);
-				if (PROCESSED.equalsIgnoreCase(status)) {/*
-					if (!paymentService.processReissuePayments(invoiceGroupId, updateUser, 0)) {
-						status = ERRORED;
-					}
-				*/}
-				result.setStatus(status);
-				isFinalized = 1;
-			} else {
+			} /*else if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType()) && batchInfo.getAdjustmentType().equalsIgnoreCase("CREDIT_DEBIT") && isPensionAdjustment == 1) {
+				result.setInvoiceGroupId(invoiceGroupId);
+				result.setPayDate(payDate);
+				result.setEorId(batchInfo.getEorId());
+				result.setClientId(batchInfo.getClientId());
+			}*/ else if (isPensionAdjustment != 1) {
 				gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 				if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
 					try {
@@ -185,11 +181,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 			}
 			
-			if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
+			if (isPensionAdjustment != 1 && (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED))) {
 				runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, payDate, isFinalized);
 			}
 			
-			gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
+			if (isPensionAdjustment != 1) {
+				gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
+			}
 		} else if (batchInfo.getBatchStatus().equalsIgnoreCase(INVOICED)) {
 			result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
 			if (batchInfo.getProcessStatus().equalsIgnoreCase(RUNNING)) {
