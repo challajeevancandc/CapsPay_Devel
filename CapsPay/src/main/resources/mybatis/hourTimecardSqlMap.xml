@@ -618,11 +618,10 @@
     </update>
     
     <select id="getHomeStateLocationId" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HomeStateDto">
-		SELECT    TOP 1 cpl.project_location_id AS projectLocationId,
-		                cpl.location_id AS locationId,
-		                concat(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation
+		SELECT    TOP 1 cpl.project_location_id as projectLocationId,
+		                CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation
 		FROM      CapsPay.Eo_Eor_Employee_Address addrs
-		LEFT JOIN CapsPay.Cl_Project_Location cpl ON SUBSTRING(addrs.zip, 0, 6) = isnull(cpl.zip, 0)
+		LEFT JOIN CapsPay.Cl_Project_Location cpl ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
 		                                             AND cpl.project_id = #{projectId}
 		                                             AND cpl.is_deleted = 0
 		WHERE     addrs.eor_employee_id = #{eorEmployeeId}
@@ -630,7 +629,7 @@
 		          AND addrs.addr_type = 'P'
 		          AND addrs.is_latest = 1
 		ORDER     BY
-		  isnull(cpl.zip, 0)
+		  ISNULL(cpl.zip, 0)
     </select>
     
     </mapper>
