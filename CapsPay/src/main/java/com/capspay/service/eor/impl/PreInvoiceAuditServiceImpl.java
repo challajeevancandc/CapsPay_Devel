@@ -150,7 +150,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				result.setStatus(status);
 				isFinalized = 1;
 			} else if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType()) && batchInfo.getAdjustmentType().equalsIgnoreCase("CREDIT_DEBIT") && isPensionAdjustment == 1) {
-				gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
 				String status = gtnService.processPensionAdjustments(invoiceGroupId, payDate, updateUser);
 				if (PROCESSED.equalsIgnoreCase(status)) {/*
 					if (!paymentService.processReissuePayments(invoiceGroupId, updateUser, 0)) {
