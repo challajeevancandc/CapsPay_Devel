@@ -1,6 +1,7 @@
 package com.capspay.controller.gtn;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.GtnConstants.RUNNING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 
 import java.io.File;
@@ -68,18 +69,20 @@ public class GtnController  extends ErrorHandlingController {
 			//Create invoice details
 			preInvoice = preInvoiceAuditService.performGtnProcess(batchId, updateUser, isPensionAdjustment);
 			
+			preInvoice.setUserId(updateUser.toString());
+			preInvoice.setInvoiceGroupStatus(RUNNING);
+			preInvoice.setStatus(RUNNING);
+			
 			//Process Pension Adjustment Payments and Taxes
 			gtnService.processPensionAdjustments(preInvoice.getInvoiceGroupId(), preInvoice.getPayDate(), updateUser);
 			
 			//update Invoice group Status as finalized
 			gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
 			
-			preInvoice.setUserId(updateUser.toString());
-			preInvoice.setInvoiceGroupStatus(PROCESSED);
-			preInvoice.setStatus(PROCESSED);
-			
 			// generate reports 
-			submitReportService.generateReports(preInvoice, true);
+			preInvoice = submitReportService.generateReports(preInvoice, true);
+			preInvoice.setStatus(PROCESSED);
+			preInvoice.setIsFinalized(1);
 			return preInvoice;
 		} else {
 			return preInvoiceAuditService.performGtnProcess(batchId, updateUser, 0);

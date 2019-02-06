@@ -744,7 +744,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (preInvoiceView != undefined) {
 						var preInvoiceViewController = preInvoiceView.getController();
 						preInvoiceViewController.onRefreshBtnClick();
+					} 
+					if (result.isFinalized == 1) {
+						var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
+						if (invoiceView != undefined) {
+							var invoiceViewController = invoiceView.getController();
+							invoiceViewController.onRefreshBtnClick();
+						} 
 					}
+					
 					var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
 					var msg = '';
 					if (result.status == "Errored") {

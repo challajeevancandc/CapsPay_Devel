@@ -140,47 +140,48 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			result.setEorId(batchInfo.getEorId());
 			result.setPayDate(payDate);
 			
-			if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
-				String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
-				if (PROCESSED.equalsIgnoreCase(status)) {
-					if (!paymentService.processReissuePayments(invoiceGroupId, updateUser, 0)) {
-						status = ERRORED;
-					}
-				}
-				result.setStatus(status);
-				isFinalized = 1;
-			} else if (isPensionAdjustment != 1) {
-				gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
-				if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
-					try {
-						gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
-						if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-							gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
+			if (isPensionAdjustment != 1) {
+				if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
+					String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
+					if (PROCESSED.equalsIgnoreCase(status)) {
+						if (!paymentService.processReissuePayments(invoiceGroupId, updateUser, 0)) {
+							status = ERRORED;
 						}
-					} catch (Exception e) {
-						e.printStackTrace();
-						result.setStatus(ERRORED);
-						gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
-						return result;
+					}
+					result.setStatus(status);
+					isFinalized = 1;
+				} else {
+					gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+					if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
+						try {
+							gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
+							
+							if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+								gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
+							}
+						} catch (Exception e) {
+							e.printStackTrace();
+							result.setStatus(ERRORED);
+							gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
+							return result;
+						}
+					}
+					
+					if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+						result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
+					} else {
+						if (batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+							// Create offsetting deduction and recoup
+							gtnService.processVoidAdjustments(invoiceGroupId, updateUser, batchInfo.getVoidType(), batchInfo.getIsNetReturned());
+						}
+						result.setStatus(PROCESSED);
 					}
 				}
 				
-				if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-					result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
-				} else {
-					if (batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-						// Create offsetting deduction and recoup
-						gtnService.processVoidAdjustments(invoiceGroupId, updateUser, batchInfo.getVoidType(), batchInfo.getIsNetReturned());
-					}
-					result.setStatus(PROCESSED);
+				if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
+					runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, payDate, isFinalized);
 				}
-			}
-			
-			if (isPensionAdjustment != 1 && (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED))) {
-				runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, payDate, isFinalized);
-			}
-			
-			if (isPensionAdjustment != 1) {
+				
 				gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
 			}
 		} else if (batchInfo.getBatchStatus().equalsIgnoreCase(INVOICED)) {
@@ -195,7 +196,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		return result;
 	}
-	
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
@@ -217,7 +217,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		GtnBatchInfoDto batchInfo = gtnService.createInvoiceGroupForConsolidatedBatches(batchIdList, invoiceDate, isOneInvoicePerBatch, updateUser);
 		
 		gtnService.createPaySheetsByInvoiceGroup(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate);
-				
 		
 		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
