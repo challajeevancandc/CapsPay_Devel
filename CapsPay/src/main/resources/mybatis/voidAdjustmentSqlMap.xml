@@ -78,7 +78,8 @@
 		                                                                       AND tcha.is_deleted = 0
 		WHERE      tch.batch_id = #{batchId}
 		           AND tch.is_deleted = 0
-		           AND tcha.is_negative_adjustment = 0    
+		           AND tcha.is_negative_adjustment = 0
+		           AND tcha.is_pension_adjustment = 1   
 	</select>
 	
 	<select id="validatePensionAdjustments" parameterType="java.util.Map" resultType="java.lang.String">

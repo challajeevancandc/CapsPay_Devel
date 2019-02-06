@@ -149,12 +149,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				result.setStatus(status);
 				isFinalized = 1;
-			} /*else if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType()) && batchInfo.getAdjustmentType().equalsIgnoreCase("CREDIT_DEBIT") && isPensionAdjustment == 1) {
-				result.setInvoiceGroupId(invoiceGroupId);
-				result.setPayDate(payDate);
-				result.setEorId(batchInfo.getEorId());
-				result.setClientId(batchInfo.getClientId());
-			}*/ else if (isPensionAdjustment != 1) {
+			} else if (isPensionAdjustment != 1) {
 				gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 				if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
 					try {
