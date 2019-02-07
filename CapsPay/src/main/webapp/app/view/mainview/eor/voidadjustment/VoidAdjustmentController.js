@@ -407,6 +407,13 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 								me.reloadGrid(currentGrid, currentForm);
 								me.lookupReference('southVoidAdjustmentForm').reset();
 								me.lookupReference('cbIsPensionAdjustment').disable();
+								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+								if (timecardView != undefined) {
+									var timecardController = timecardView.getController();
+									timecardController.getTimecardList();
+									Ext.MessageBox.hide();
+									timecardController.setButtonsDisabled();
+								}
 							} else {
 								return;
 							}
