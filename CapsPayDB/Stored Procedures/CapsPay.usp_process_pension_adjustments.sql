@@ -4,8 +4,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_process_pension_adjustments] (@P_Invoice_Group_Id BIGINT,
-                                                                       @P_Pay_Date         DATE,
-                                                                       @P_User_Id          INT)
+                                                              @P_Pay_Date         DATE,
+                                                              @P_User_Id          INT)
 AS
     SET NOCOUNT ON;
 
@@ -15,10 +15,21 @@ AS
         RETURN;
 
       BEGIN TRY
+          DECLARE @Void_Type VARCHAR(50);
+
+          SELECT TOP 1 @Void_Type = tcha.void_type
+          FROM   CapsPay.Ps_Pay_Sheet ps
+          JOIN   CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                   AND tch.is_deleted = 0
+          JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                               AND tcha.is_deleted = 0
+          WHERE  ps.is_deleted = 0
+                 AND ps.invoice_group_id = @P_Invoice_Group_Id
+
           SELECT     NULL AS pension_adj_pay_sheet_id,
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
-                     MAX(IIF(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
-                     MAX(IIF(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
+                     MAX(iif(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
+                     MAX(iif(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
                      MAX(tch_Orig.timecard_header_id) AS orig_timecard_header_id
           INTO       #tmp_keys
           FROM       Capspay.Pr_Invoice inv
@@ -111,7 +122,7 @@ AS
                      @P_Pay_Date AS pay_date,
                      state_w4_effective_date,
                      YEAR(@P_Pay_Date) AS pay_year,
-                     CONCAT(DATEPART(Yyyy, @P_Pay_Date), FORMAT(DATEPART(MONTH, @P_Pay_Date), '00')) AS pay_year_month,
+                     concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(MONTH, @P_Pay_Date), '00')) AS pay_year_month,
                      DATEPART(Yyyy, @P_Pay_Date) * 1000 + DATEPART(Dd, @P_Pay_Date) AS pay_period_d,
                      DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Wk, @P_Pay_Date) AS pay_period_w,
                      DATEPART(Yyyy, @P_Pay_Date) * 100 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS pay_period_bw,
@@ -121,7 +132,7 @@ AS
                                                            ELSE
                                                              (DATEPART(Mm, @P_Pay_Date) * 2)
                                                          END AS pay_period_sm,
-                     CONCAT(DATEPART(Yyyy, @P_Pay_Date), DATEPART(MONTH, @P_Pay_Date)) AS pay_period_m,
+                     concat(DATEPART(Yyyy, @P_Pay_Date), DATEPART(MONTH, @P_Pay_Date)) AS pay_period_m,
                      DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Qq, @P_Pay_Date) AS pay_period_q,
                      DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
                                                            WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
@@ -138,8 +149,8 @@ AS
                      emp_m.last_name,
                      emp_m.first_name,
                      emp_m.middle_initial,
-                     IIF(emp.employee_type_id = 2, CONCAT(ISNULL(loc_corp.corp_name, ''), ' /FSO ', emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
-                     CONCAT(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name)) AS Payee,
+                     iif(emp.employee_type_id = 2, concat(isnull(loc_corp.corp_name, ''), ' /FSO ', emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name),
+                     concat(emp_m.first_name, ' ', emp_m.middle_initial, ' ', emp_m.last_name)) AS Payee,
                      res_address.eor_employee_address_id AS eor_employee_address_res_id,
                      mail_address.eor_employee_address_id AS eor_employee_address_mail_id,
                      ps.eor_employee_w4_fed_id,
@@ -174,36 +185,37 @@ AS
           WHERE      ps.is_deleted = 0
 
           --Updating temp table with reissued pay_sheet_id
-            UPDATE #tmp_keys
-            SET    pension_adj_pay_sheet_id = ps_reissue.pay_sheet_id
-            FROM   #tmp_keys
-                   INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.pay_sheet_reprint_id = #tmp_Keys.orig_pay_sheet_id
-            WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id
-          
-            UPDATE #tmp_all_keys
-            SET    pension_adj_pay_sheet_id = ps_reissue.pay_sheet_id
-            FROM   #tmp_all_keys
-                   INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.pay_sheet_reprint_id = #tmp_All_Keys.orig_pay_sheet_id
-                                                                 AND ps_reissue.is_deleted = 0
-            WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id
+          UPDATE #tmp_keys
+          SET    pension_adj_pay_sheet_id = ps_reissue.pay_sheet_id
+          FROM   #tmp_keys
+                 INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.pay_sheet_reprint_id = #tmp_Keys.orig_pay_sheet_id
+          WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id
 
-			UPDATE ps SET ps.pay_sheet_reprint_id=NULL
-			FROM CapsPay.Ps_Pay_Sheet ps
-			WHERE Invoice_Group_Id=@P_Invoice_Group_Id
+          UPDATE #tmp_all_keys
+          SET    pension_adj_pay_sheet_id = ps_reissue.pay_sheet_id
+          FROM   #tmp_all_keys
+                 INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.pay_sheet_reprint_id = #tmp_All_Keys.orig_pay_sheet_id
+                                                               AND ps_reissue.is_deleted = 0
+          WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id
 
-            UPDATE #tmp_all_keys
-            SET    is_negative = 1
-            FROM   #tmp_all_keys
-                   INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = #tmp_All_Keys.pension_adj_timecard_header_id
+          UPDATE ps
+          SET    ps.pay_sheet_reprint_id = NULL
+          FROM   CapsPay.Ps_Pay_Sheet ps
+          WHERE  Invoice_Group_Id = @P_Invoice_Group_Id
+
+          UPDATE #tmp_all_keys
+          SET    is_negative = 1
+          FROM   #tmp_all_keys
+                 INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = #tmp_All_Keys.pension_adj_timecard_header_id
                                                                           AND tcha.is_deleted = 0
-            WHERE  ISNULL(tcha.Is_Negative_Adjustment, 0) = 1
+          WHERE  isnull(tcha.is_negative_adjustment, 0) = 1
 
           --Updating timecard table with reissued pay_sheet_id
-        UPDATE tch
-        SET    Pay_Sheet_Id = #tmp_All_Keys.pension_adj_pay_sheet_id
-        FROM   Capspay.Tc_Timecard_Header tch
-               --INNER JOIN #tmp_keys ON tch.Timecard_Header_Id=#tmp_keys.positive_timecard_header_id
-               INNER JOIN #tmp_all_keys ON #tmp_All_Keys.pension_adj_timecard_header_id = tch.timecard_header_id
+          UPDATE tch
+          SET    Pay_Sheet_Id = #tmp_All_Keys.pension_adj_pay_sheet_id
+          FROM   Capspay.Tc_Timecard_Header tch
+                 --INNER JOIN #tmp_keys ON tch.Timecard_Header_Id=#tmp_keys.positive_timecard_header_id
+                 INNER JOIN #tmp_all_keys ON #tmp_All_Keys.pension_adj_timecard_header_id = tch.timecard_header_id
 
           --negetive Payment Lines
           INSERT INTO Capspay.Ps_Payment
@@ -233,13 +245,13 @@ AS
           SELECT     DISTINCT
                      #tmp_Keys.pension_adj_pay_sheet_id,
                      bank_id,
-                     pp.ps_payment_id AS ps_payment_void_from_id,
+                     NULL AS ps_payment_void_from_id,
                      NULL AS ps_payment_reissue_from_id,
                      pp.payment_type AS payment_type,
                      is_sep_expense,
-                     'V' AS payment_status,
+                     'C' AS payment_status,
                      payment_number,
-                     -amount,
+                     0 AS amount,
                      check_number,
                      bank_name,
                      bank_route,
@@ -335,36 +347,36 @@ AS
           WHERE      pd.is_deleted = 0
                      AND pd.amount > 0;
 
-
-		 ;WITH pos_eor_tax
-		 AS(          SELECT     DISTINCT eor_tax.Ps_Eor_Tax_Id,
-                     #tmp_All_Keys.pension_adj_timecard_header_id,
-                     eor_tax.tax_type_id,
-                     eor_tax.state_w4_effective_date,
-                     eor_tax.is_employee_tax,
-                     eor_tax.is_supplemental_pay,
-                     eor_tax.is_pending,
-                     eor_tax.country,
-                     eor_tax.state,
-                     eor_tax.amount,
-                     eor_tax.amount_calculated_on,
-                     eor_tax.taxable_amount,
-                     eor_tax.tax_rate,
-                     eor_tax.geocode,
-                     eor_tax.pay_year_month,
-                     eor_tax.orig_pay_year_month,
-                     eor_tax.tax_type,
-                     0 AS Is_Deleted,
-                     0 AS Update_Count,
-                     GETDATE() AS Created_On,
-                     GETDATE() AS Updated_On,
-                     @P_User_Id AS Updated_By,
-                     NULL AS Timecard_Header_Void_Id
-          FROM       #tmp_all_keys
-          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_All_Keys.orig_timecard_header_id
-                                                   AND eor_tax.is_deleted = 0
-          WHERE      is_negative = 0)
-
+      ;
+          WITH pos_eor_tax
+               AS (SELECT     DISTINCT
+                              eor_tax.ps_eor_tax_id,
+                              #tmp_All_Keys.pension_adj_timecard_header_id,
+                              eor_tax.tax_type_id,
+                              eor_tax.state_w4_effective_date,
+                              eor_tax.is_employee_tax,
+                              eor_tax.is_supplemental_pay,
+                              eor_tax.is_pending,
+                              eor_tax.country,
+                              eor_tax.state,
+                              eor_tax.amount,
+                              eor_tax.amount_calculated_on,
+                              eor_tax.taxable_amount,
+                              eor_tax.tax_rate,
+                              eor_tax.geocode,
+                              eor_tax.pay_year_month,
+                              eor_tax.orig_pay_year_month,
+                              eor_tax.tax_type,
+                              0 AS Is_Deleted,
+                              0 AS Update_Count,
+                              GETDATE() AS Created_On,
+                              GETDATE() AS Updated_On,
+                              @P_User_Id AS Updated_By,
+                              NULL AS Timecard_Header_Void_Id
+                   FROM       #tmp_all_keys
+                   INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_All_Keys.orig_timecard_header_id
+                                                            AND eor_tax.is_deleted = 0
+                   WHERE      is_negative = 0)
           INSERT INTO Capspay.Ps_Eor_Tax
                       (timecard_header_id,
                        tax_type_id,
@@ -388,60 +400,61 @@ AS
                        updated_on,
                        updated_by,
                        timecard_header_void_id)
-          SELECT     DISTINCT
-                     pension_adj_timecard_header_id,
-                     tax_type_id,
-                     state_w4_effective_date,
-                     is_employee_tax,
-                     is_supplemental_pay,
-                     is_pending,
-                     country,
-                     state,
-                     amount,
-                     amount_calculated_on,
-                     taxable_amount,
-                     tax_rate,
-                     geocode,
-                     pay_year_month,
-                     orig_pay_year_month,
-                     tax_type,
-                     Is_Deleted,
-                     Update_Count,
-                     Created_On,
-                     Updated_On,
-                     Updated_By,
-                     Timecard_Header_Void_Id
-          FROM      pos_eor_tax;
+          SELECT DISTINCT
+                 pension_adj_timecard_header_id,
+                 tax_type_id,
+                 state_w4_effective_date,
+                 is_employee_tax,
+                 is_supplemental_pay,
+                 is_pending,
+                 country,
+                 state,
+                 amount,
+                 amount_calculated_on,
+                 taxable_amount,
+                 tax_rate,
+                 geocode,
+                 pay_year_month,
+                 orig_pay_year_month,
+                 tax_type,
+                 is_deleted,
+                 update_count,
+                 created_on,
+                 updated_on,
+                 updated_by,
+                 timecard_header_void_id
+          FROM   pos_eor_tax;
 
-		  ;WITH neg_eor_tax
-		  AS(          SELECT     DISTINCT eor_tax.Ps_Eor_Tax_Id,
-                     pension_adj_timecard_header_id,
-                     eor_tax.tax_type_id,
-                     eor_tax.state_w4_effective_date,
-                     eor_tax.is_employee_tax,
-                     eor_tax.is_supplemental_pay,
-                     eor_tax.is_pending,
-                     eor_tax.country,
-                     eor_tax.state,
-                     -eor_tax.amount AS amount,
-                     -eor_tax.amount_calculated_on AS amount_calculated_on,
-                     -eor_tax.taxable_amount AS taxable_amount,
-                     -eor_tax.tax_rate AS tax_rate,
-                     eor_tax.geocode,
-                     eor_tax.pay_year_month,
-                     eor_tax.orig_pay_year_month,
-                     eor_tax.tax_type,
-                     0 AS Is_Deleted,
-                     0 AS Update_Count,
-                     GETDATE() AS Created_On,
-                     GETDATE() AS Updated_On,
-                     @P_User_Id AS Updated_By,
-                     pension_adj_timecard_header_id AS timecard_header_void_id
-          FROM       #tmp_all_keys
-          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_All_Keys.orig_timecard_header_id
-                                                   AND eor_tax.is_deleted = 0
-          WHERE      is_negative = 1)
-
+      ;
+          WITH neg_eor_tax
+               AS (SELECT     DISTINCT
+                              eor_tax.ps_eor_tax_id,
+                              pension_adj_timecard_header_id,
+                              eor_tax.tax_type_id,
+                              eor_tax.state_w4_effective_date,
+                              eor_tax.is_employee_tax,
+                              eor_tax.is_supplemental_pay,
+                              eor_tax.is_pending,
+                              eor_tax.country,
+                              eor_tax.state,
+                              -eor_tax.amount AS amount,
+                              -eor_tax.amount_calculated_on AS amount_calculated_on,
+                              -eor_tax.taxable_amount AS taxable_amount,
+                              -eor_tax.tax_rate AS tax_rate,
+                              eor_tax.geocode,
+                              eor_tax.pay_year_month,
+                              eor_tax.orig_pay_year_month,
+                              eor_tax.tax_type,
+                              0 AS Is_Deleted,
+                              0 AS Update_Count,
+                              GETDATE() AS Created_On,
+                              GETDATE() AS Updated_On,
+                              @P_User_Id AS Updated_By,
+                              pension_adj_timecard_header_id AS timecard_header_void_id
+                   FROM       #tmp_all_keys
+                   INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_All_Keys.orig_timecard_header_id
+                                                            AND eor_tax.is_deleted = 0
+                   WHERE      is_negative = 1)
           INSERT INTO Capspay.Ps_Eor_Tax
                       (timecard_header_id,
                        tax_type_id,
@@ -465,30 +478,30 @@ AS
                        updated_on,
                        updated_by,
                        timecard_header_void_id)
-          SELECT     DISTINCT
-                     pension_adj_timecard_header_id,
-                     tax_type_id,
-                     state_w4_effective_date,
-                     is_employee_tax,
-                     is_supplemental_pay,
-                     is_pending,
-                     country,
-                     state,
-                     amount,
-                     amount_calculated_on,
-                     taxable_amount,
-                     tax_rate,
-                     geocode,
-                     pay_year_month,
-                     orig_pay_year_month,
-                     tax_type,
-                     Is_Deleted,
-                     Update_Count,
-                     Created_On,
-                     Updated_On,
-                     Updated_By,
-                     timecard_header_void_id
-          FROM       neg_eor_tax
+          SELECT DISTINCT
+                 pension_adj_timecard_header_id,
+                 tax_type_id,
+                 state_w4_effective_date,
+                 is_employee_tax,
+                 is_supplemental_pay,
+                 is_pending,
+                 country,
+                 state,
+                 amount,
+                 amount_calculated_on,
+                 taxable_amount,
+                 tax_rate,
+                 geocode,
+                 pay_year_month,
+                 orig_pay_year_month,
+                 tax_type,
+                 is_deleted,
+                 update_count,
+                 created_on,
+                 updated_on,
+                 updated_by,
+                 timecard_header_void_id
+          FROM   neg_eor_tax
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Deduction
                       (timecard_header_id,
@@ -1105,6 +1118,155 @@ AS
           INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_wcomp.is_deleted = 0
                      AND is_negative = 1
+
+          -------------------------Updating Invoice---------------------------------------
+          --------------------------------------------------------------------------------
+          -- update totals
+          UPDATE invg
+          SET    invg.Net_Amount = a.netamount,
+                 invg.Check_Count = a.checkscount
+          FROM   CapsPay.Pr_Invoice_Group invg
+                 JOIN (SELECT          isnull(SUM(Ps.net_amount), 0.00) AS netAmount,
+                                       ps.invoice_group_id,
+                                       COALESCE(COUNT(*)
+                                                + SUM(COALESCE(Pp.is_sep_expense, 0)), 0) AS checksCount
+                       FROM            CapsPay.Ps_Pay_Sheet ps
+                       LEFT OUTER JOIN CapsPay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
+                                                                AND pp.is_deleted = 0
+                                                                AND pp.is_sep_expense = 1
+                                                                AND pp.amount >= 0
+                                                                AND pp.payment_status != 'V'
+                       WHERE           ps.is_deleted = 0
+                                       AND ps.invoice_group_id = @P_Invoice_Group_Id
+                                       AND Ps.net_amount >= 0
+                       GROUP           BY
+                        ps.invoice_group_id) AS a ON a.invoice_group_id = invg.invoice_group_id
+                                                     AND invg.is_deleted = 0
+                                                     AND invg.invoice_group_id = @P_Invoice_Group_Id;
+
+          SELECT invoice_group_id,
+                 SUM(isnull(pay_amount, 0)) AS Pay_amount,
+                 invoice_id
+          INTO   #tmp_invoicetotals
+          FROM   (SELECT     invg.invoice_group_id,
+                             tcg.g_gross AS Pay_amount,
+                             inv.invoice_id
+                  FROM       CapsPay.Pr_Invoice_Group invg
+                  INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                              AND tcg.is_deleted = 0
+                  WHERE      invg.is_deleted = 0
+                             AND invg.invoice_group_id = @P_Invoice_Group_Id
+                  UNION ALL
+                  -- Expenses
+                  SELECT     invg.invoice_group_id,
+                             tce.expense_amount AS Expense_pay_amount,
+                             inv.invoice_id
+                  FROM       CapsPay.Pr_Invoice_Group invg
+                  INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                               AND tch.is_deleted = 0
+                                                               AND tch.timecard_type_id != 5
+                  INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                                                       AND tce.is_deleted = 0
+                  WHERE      invg.is_deleted = 0
+                             AND invg.invoice_group_id = @P_Invoice_Group_Id
+                  UNION ALL
+                  --Other Pay
+                  SELECT     invg.invoice_group_id,
+                             tco.other_pay_total_gross AS Other_pay_amount,
+                             inv.invoice_id
+                  FROM       CapsPay.Pr_Invoice_Group invg
+                  LEFT JOIN  Capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                               AND tch.is_deleted = 0
+                                                               AND tch.timecard_type_id != 5
+                  INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                                                         AND tco.is_deleted = 0
+                  WHERE      invg.is_deleted = 0
+                             AND invg.invoice_group_id = @P_Invoice_Group_Id
+                  UNION ALL
+                  -- Fringes
+                  SELECT     invg.invoice_group_id,
+                             tcf.fringe_amount AS Pay_amount,
+                             inv.invoice_id
+                  FROM       CapsPay.Pr_Invoice_Group invg
+                  INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
+                                                      AND tcf.is_deleted = 0
+                  INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                                           --AND Frl.is_deleted = 0
+                                                           /*removed is_deleted=0, because used fringe lines deleted */
+                                                           AND frl.is_bill_to_client = 1
+                  WHERE      invg.is_deleted = 0
+                             AND invg.invoice_group_id = @P_Invoice_Group_Id
+                  UNION ALL
+                  -- Billing
+                  SELECT     invg.invoice_group_id,
+                             tcb.amount AS Pay_amount,
+                             inv.invoice_id
+                  FROM       CapsPay.Pr_Invoice_Group invg
+                  INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tcb.timecard_header_id = tch.timecard_header_id
+                                                                AND tcb.is_deleted = 0
+                  WHERE      invg.is_deleted = 0
+                             AND invg.invoice_group_id = @P_Invoice_Group_Id
+                  UNION ALL
+                  -- batch fees
+                  SELECT     invg.invoice_group_id,
+                             pb_billing.amount AS Pay_amount,
+                             inv.invoice_id
+                  FROM       CapsPay.Pr_Invoice_Group invg
+                  INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch_Billing pb_billing ON pb_billing.batch_id = pb.batch_id
+                                                                    AND pb_billing.is_deleted = 0
+                  WHERE      invg.is_deleted = 0
+                             AND invg.invoice_group_id = @P_Invoice_Group_Id) AS ac
+          GROUP  BY
+            ac.invoice_group_id,
+            ac.invoice_id;
+
+          -- Update Invoice Amount
+          UPDATE invg
+          SET    invg.Invoice_Amount = invt.pay_amount
+          FROM   CapsPay.Pr_Invoice_Group invg
+                 JOIN (SELECT invoice_group_id,
+                              SUM(pay_amount) AS pay_amount
+                       FROM   #tmp_invoicetotals
+                       GROUP  BY
+                        invoice_group_id) AS invt ON invg.invoice_group_id = invt.invoice_group_id;
+
+          -- Update Invoice Balance 
+          UPDATE inv
+          SET    inv.invoice_balance = invt.pay_amount
+          FROM   CapsPay.Pr_Invoice inv
+                 JOIN #tmp_invoicetotals invt ON inv.invoice_id = invt.invoice_id;
+      --------------------------------------------------------------------------------
+      --------------------------------------------------------------------------------
       END TRY
 
       BEGIN CATCH
