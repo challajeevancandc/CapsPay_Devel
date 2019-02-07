@@ -26,7 +26,8 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Type]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Send_To_AP] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Type_Is_Send_To_AP] DEFAULT ((0)),
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Type] ADD CONSTRAINT [PK_Fr_Fringe_Type] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Type_Id]) ON [PRIMARY]

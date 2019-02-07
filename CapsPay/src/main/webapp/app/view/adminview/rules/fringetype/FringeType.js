@@ -143,6 +143,16 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
+			text : 'Send to AP',
+			minWidth : 50,
+			width : 50,
+			// flex : 1,
+			dataIndex : 'isSendToAp',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
+		}, {
 			text : 'Update User',
 			minWidth : 130,
 			hidden : true,

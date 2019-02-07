@@ -121,6 +121,12 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 		uncheckedValue : 0,
 		name : 'is401k'
 	}, {
+		xtype : 'checkbox',
+		fieldLabel : 'Send to AP',
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'isSendToAp'
+	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'LiaGLAcct',
 		anchor : '70%',

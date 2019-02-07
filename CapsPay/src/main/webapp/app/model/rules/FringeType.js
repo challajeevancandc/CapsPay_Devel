@@ -101,5 +101,8 @@ Ext.define('CapsPay.model.rules.FringeType', {
 		convert : function(v, record) {
 			return record.get('fringeType') + ' - ' + record.get('fringeSubType');
 		}
+	}, {
+		name : 'isSendToAp',
+		type : 'int'
 	}]
 });

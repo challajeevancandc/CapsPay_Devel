@@ -36,6 +36,7 @@ public class FringeTypeDto implements Serializable {
 	private Integer updateUser;
 	private String fringeTypes;
 	private String userId;
+	private Integer isSendToAp;
 
 	public Integer getFringeTypeId() {
 		return fringeTypeId;
@@ -267,6 +268,14 @@ public class FringeTypeDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getIsSendToAp() {
+		return isSendToAp;
+	}
+
+	public void setIsSendToAp(Integer isSendToAp) {
+		this.isSendToAp = isSendToAp;
 	}
 
 }

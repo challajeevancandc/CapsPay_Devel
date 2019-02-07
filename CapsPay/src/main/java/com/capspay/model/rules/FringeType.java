@@ -30,6 +30,9 @@ public class FringeType implements Serializable {
 
 	public static final String GET_FRINGE_TYPE_COMBO_LIST = "FringeType.getFringeTypeComboList";
 
+	/**
+	 * 
+	 */
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Fr_Fringe_Type_Id")
@@ -112,6 +115,9 @@ public class FringeType implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Send_To_AP")
+	private Integer isSendToAp;
 
 
 	public String getFringeType() {
@@ -331,6 +337,14 @@ public class FringeType implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsSendToAp() {
+		return isSendToAp;
+	}
+
+	public void setIsSendToAp(Integer isSendToAp) {
+		this.isSendToAp = isSendToAp;
 	}
 
 }
