@@ -55,9 +55,19 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			},
 			filterField : true
 		}, {
+			text : 'AKA Name',
+			minWidth : 200,
+			dataIndex : 'akaName',
+			filterField : true
+		}, {
 			text : 'Client Type',
 			minWidth : 200,
 			dataIndex : 'clientType',
+			filterField : true
+		}, {
+			text : 'Client Parent',
+			minWidth : 200,
+			dataIndex : 'clientParent',
 			filterField : true
 		}, {
 			text : 'TrackingKeySetId',

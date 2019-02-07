@@ -63,7 +63,8 @@ CREATE TABLE [CapsPay].[Cl_Client]
 [ACH_Debit_Special_Requirements] [bit] NOT NULL CONSTRAINT [cl_client_ACH_Debit_Special_Requirements] DEFAULT ((0)),
 [ACH_Debit_Notes] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Cl_Client_ACH_Debit_Notes] DEFAULT (''),
 [is_Negative_Sick_Time_Warning] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Negative_Sick_Time_Warning] DEFAULT ((1)),
-[Client_Sick_Time_Pool_Id] [int] NULL
+[Client_Sick_Time_Pool_Id] [int] NULL,
+AKA_Name VARCHAR(100) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]

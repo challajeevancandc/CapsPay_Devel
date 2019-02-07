@@ -72,6 +72,8 @@ public class ClientDto implements Serializable {
 	private String updateUserId;
 	private Integer hasOutstandingBalance;
 	private Long ccProdCo;
+	private String clientParent;
+	private String AKAName;
 	
 	private String message;
 
@@ -610,6 +612,22 @@ public class ClientDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public String getClientParent() {
+		return clientParent;
+	}
+
+	public void setClientParent(String clientParent) {
+		this.clientParent = clientParent;
+	}
+
+	public String getAKAName() {
+		return AKAName;
+	}
+
+	public void setAKAName(String aKAName) {
+		AKAName = aKAName;
 	}
 
 }

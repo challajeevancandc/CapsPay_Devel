@@ -5,7 +5,7 @@
 <mapper namespace="clientSqlMap">
     
     <select id="getClientList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientDto">
-          SELECT    t1.client_id AS clientId,
+SELECT    t1.client_id AS clientId,
                     t1.client_name AS clientName,
                     clt.client_type AS clientType,
                     clt.client_type_id AS clientTypeId,
@@ -70,7 +70,9 @@
                     ISNULL(t4.invoicecount, 0) AS invoiceCount,
                     ISNULL(t1.has_outstanding_balance, 0) AS hasOutstandingBalance,
 					ISNULL(t1.start_of_work_period, '') AS startOfWorkPeriod,
-					ISNULL(t1.CC_ProdCo, 0) AS ccProdCo
+					ISNULL(t1.CC_ProdCo, 0) AS ccProdCo,
+					pcl.Am_Customer_Num clientParent,
+					t1.AKA_Name AS AKAName
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0

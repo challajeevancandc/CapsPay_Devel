@@ -203,6 +203,9 @@ public class Client implements Serializable {
 	
 	@Column(name = "CC_ProdCo")
 	private Long ccProdCo;
+	
+	@Column(name = "AKA_Name")
+	private String AKAName;
 
 	public Integer getClientId() {
 		return clientId;
@@ -683,6 +686,14 @@ public class Client implements Serializable {
 
 	public void setCcProdCo(Long ccProdCo) {
 		this.ccProdCo = ccProdCo;
+	}
+
+	public String getAKAName() {
+		return AKAName;
+	}
+
+	public void setAKAName(String aKAName) {
+		AKAName = aKAName;
 	}
 
 	/*

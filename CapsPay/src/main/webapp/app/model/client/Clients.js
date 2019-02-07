@@ -222,5 +222,11 @@ Ext.define('CapsPay.model.client.Clients', {
 	}, {
 		name : 'ccProdCo',
 		type : 'int'
+	}, {
+		name : 'akaName',
+		type : 'string'
+	}, {
+		name : 'clientParent',
+		type : 'string'
 	}]
 });
