@@ -34,5 +34,5 @@ CREATE TABLE [CapsPay].[Em_Project_Employee_History](
 GO
   -- Constraints and Indexes
 
-ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD CONSTRAINT [PK__Em_Project_Employee_History] PRIMARY KEY CLUSTERED  ([Project_Employee_History_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Em_Project_Employee_History] ADD CONSTRAINT [PK_Em_Project_Employee_History] PRIMARY KEY CLUSTERED  ([Project_Employee_History_Id]) ON [PRIMARY]
 GO
