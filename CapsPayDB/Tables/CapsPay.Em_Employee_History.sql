@@ -27,7 +27,7 @@ CREATE TABLE [CapsPay].[Em_Employee_History](
 GO
   -- Constraints and Indexes
 
-ALTER TABLE [CapsPay].[Em_Employee_History] ADD CONSTRAINT [PK__Em_Employee_History] PRIMARY KEY CLUSTERED  ([Employee_History_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Em_Employee_History] ADD CONSTRAINT [PK_Em_Employee_History] PRIMARY KEY CLUSTERED  ([Employee_History_Id]) ON [PRIMARY]
 GO
 
 SET ANSI_PADDING OFF
