@@ -154,7 +154,7 @@ AS
                      res_address.eor_employee_address_id AS eor_employee_address_res_id,
                      mail_address.eor_employee_address_id AS eor_employee_address_mail_id,
                      ps.eor_employee_w4_fed_id,
-                     ps.net_amount,
+                     0 AS net_amount,
                      NULL AS expense_check_number,
                      NULL AS check_number,
                      0 AS is_error,
@@ -252,7 +252,7 @@ AS
                      'C' AS payment_status,
                      payment_number,
                      0 AS amount,
-                     check_number,
+                     NULL AS check_number,
                      bank_name,
                      bank_route,
                      acct_type,
@@ -1135,7 +1135,7 @@ AS
                                                                 AND pp.is_deleted = 0
                                                                 AND pp.is_sep_expense = 1
                                                                 AND pp.amount >= 0
-                                                                AND pp.payment_status != 'V'
+                                                                --AND pp.payment_status != 'V'
                        WHERE           ps.is_deleted = 0
                                        AND ps.invoice_group_id = @P_Invoice_Group_Id
                                        AND Ps.net_amount >= 0
