@@ -15,16 +15,6 @@ AS
         RETURN;
 
       BEGIN TRY
-          DECLARE @Void_Type VARCHAR(50);
-
-          SELECT TOP 1 @Void_Type = tcha.void_type
-          FROM   CapsPay.Ps_Pay_Sheet ps
-          JOIN   CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                   AND tch.is_deleted = 0
-          JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                               AND tcha.is_deleted = 0
-          WHERE  ps.is_deleted = 0
-                 AND ps.invoice_group_id = @P_Invoice_Group_Id
 
           SELECT     NULL AS pension_adj_pay_sheet_id,
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
@@ -1145,7 +1135,7 @@ AS
                                                      AND invg.invoice_group_id = @P_Invoice_Group_Id;
 
           SELECT invoice_group_id,
-                 SUM(isnull(pay_amount, 0)) AS Pay_amount,
+                 SUM(ISNULL(pay_amount, 0)) AS Pay_amount,
                  invoice_id
           INTO   #tmp_invoicetotals
           FROM   (SELECT     invg.invoice_group_id,
