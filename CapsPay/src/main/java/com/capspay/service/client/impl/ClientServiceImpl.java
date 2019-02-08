@@ -86,6 +86,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					sortParams.append("clt.client_type " + sortOrder + ", t1.client_name");
 				} else if ("amDepartment".equalsIgnoreCase(sortColumn)) {
 					sortParams.append("dpt.department_name " + sortOrder + ", t1.client_name");
+				} else if ("akaName".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("t1.aka_name " + sortOrder);
+				} else if ("clientParent".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("pcl.am_customer_num " + sortOrder);
 				} else {
 					sortParams.append("t1.client_name " + sortOrder);
 				}
@@ -275,6 +279,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					filterParams.append(" AND t1.user_id_prefix LIKE '%" + filter.getValue() + "%'");	
 				} else if ("amCustomerNum".equals(filter.getProperty())) {
 					filterParams.append(" AND t1.am_customer_num LIKE '%" + filter.getValue() + "%'");	
+				}else if ("clientParent".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.am_customer_num LIKE '%" + filter.getValue() + "%'");	
+				}else if ("akaName".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.aka_name LIKE '%" + filter.getValue() + "%'");	
 				}
 			}
 		} else {

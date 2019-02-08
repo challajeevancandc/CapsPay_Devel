@@ -71,8 +71,8 @@ SELECT    t1.client_id AS clientId,
                     ISNULL(t1.has_outstanding_balance, 0) AS hasOutstandingBalance,
 					ISNULL(t1.start_of_work_period, '') AS startOfWorkPeriod,
 					ISNULL(t1.CC_ProdCo, 0) AS ccProdCo,
-					pcl.Am_Customer_Num clientParent,
-					t1.AKA_Name AS AKAName
+					pcl.Am_Customer_Num AS clientParent,
+					t1.AKA_Name AS akaName
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0

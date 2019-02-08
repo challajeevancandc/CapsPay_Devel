@@ -425,6 +425,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				vtype : 'multipleMails',
 				reference : 'clientCoordinatorField',
 				maxWidth : 500
+			},{
+				xtype : 'textfield',
+				fieldLabel : 'AKA Name',
+				maxLength : 100,
+				name : 'akaName',
+				reference : 'akaNameField',
+				maxWidth : 500
 			}, {
 				xtype : 'fieldcontainer',
 				layout : {
