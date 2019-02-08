@@ -235,13 +235,13 @@ AS
           SELECT     DISTINCT
                      #tmp_Keys.pension_adj_pay_sheet_id,
                      bank_id,
-                     NULL AS ps_payment_void_from_id,
+                     pp.ps_payment_id AS ps_payment_void_from_id,
                      NULL AS ps_payment_reissue_from_id,
                      pp.payment_type AS payment_type,
                      is_sep_expense,
-                     'C' AS payment_status,
+                     'V' AS payment_status,
                      payment_number,
-                     0 AS amount,
+                     -amount,
                      NULL AS check_number,
                      bank_name,
                      bank_route,
@@ -256,6 +256,59 @@ AS
                      GETDATE() AS updated_on,
                      @P_User_Id AS updated_by,
                      negative_timecard_header_id AS timecard_header_void_id
+          FROM       Capspay.Ps_Payment pp
+          INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
+          WHERE      pp.is_deleted = 0
+                     AND pp.amount > 0;
+
+          INSERT INTO Capspay.Ps_Payment
+                      (pay_sheet_id,
+                       bank_id,
+                       ps_payment_void_from_id,
+                       ps_payment_reissue_from_id,
+                       payment_type,
+                       is_sep_expense,
+                       payment_status,
+                       payment_number,
+                       amount,
+                       check_number,
+                       bank_name,
+                       bank_route,
+                       acct_type,
+                       bank_acct,
+                       limit_amount,
+                       memo_line,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       cleared_datetime,
+                       updated_on,
+                       updated_by,
+                       timecard_header_void_id)
+          SELECT     DISTINCT
+                     #tmp_Keys.pension_adj_pay_sheet_id,
+                     bank_id,
+                     NULL AS ps_payment_void_from_id,
+                     NULL AS ps_payment_reissue_from_id,
+                     pp.payment_type AS payment_type,
+                     is_sep_expense,
+                     'C' AS payment_status,
+                     payment_number,
+                     amount,
+                     NULL AS check_number,
+                     bank_name,
+                     bank_route,
+                     acct_type,
+                     bank_acct,
+                     limit_amount,
+                     memo_line,
+                     0 AS is_deleted,
+                     0 AS update_count,
+                     GETDATE() AS created_on,
+                     NULL AS cleared_datetime,
+                     GETDATE() AS updated_on,
+                     @P_User_Id AS updated_by,
+                     NULL AS timecard_header_void_id
           FROM       Capspay.Ps_Payment pp
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
           WHERE      pp.is_deleted = 0
