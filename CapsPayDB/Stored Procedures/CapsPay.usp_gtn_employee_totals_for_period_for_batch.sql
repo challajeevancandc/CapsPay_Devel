@@ -40,6 +40,7 @@ AS
                              tcg.g_hours AS pay_units,
                              tcg.hourly_scale_rate,
                              tcg.benefit_hourly_scale_rate,
+							 tcg.pay_type_id,
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted
                   FROM       CapsPay.Tc_Timecard_Header tch ( NOLOCK )
@@ -69,6 +70,7 @@ AS
                              tcg.g_hours AS pay_units,
                              tcg.hourly_scale_rate,
                              tcg.benefit_hourly_scale_rate,
+							 tcg.pay_type_id,
                              tcg.pay_type_code AS Pay_Type_Code,
                              tcg.is_deleted
                   FROM       CapsPay.Tc_Timecard_Header tch
@@ -96,6 +98,7 @@ AS
                              tce.expense_quantity AS pay_units,
                              0 AS hourly_scale_rate,
                              0 AS benefit_hourly_scale_rate,
+							 tce.pay_type_id,
                              exp_def.expense_code AS Pay_Type_Code,
                              tce.is_deleted
                   FROM       CapsPay.Tc_Timecard_Header tch
@@ -124,6 +127,7 @@ AS
                              tco.other_pay_quantity AS pay_units,
                              0 AS hourly_scale_rate,
                              0 AS benefit_hourly_scale_rate,
+							 tco.pay_type_id,
                              other_pay_def.other_pay_code AS Pay_Type_Code,
                              tco.is_deleted
                   FROM       CapsPay.Tc_Timecard_Header tch
@@ -379,11 +383,12 @@ AS
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.employee_type_id = @P_Employee_Type_Id
                                                                AND emp_type.is_deleted = 0
+		  INNER JOIN  capspay.Pr_Pay_Type ptype ON ptype.Pay_Type_Id = tcg.Pay_Type_Id
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.multiplier = 100
+                          AND ptype.Pay_Type = '10'
                           AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)

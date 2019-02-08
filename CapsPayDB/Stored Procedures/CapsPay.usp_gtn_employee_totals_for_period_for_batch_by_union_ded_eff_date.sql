@@ -410,11 +410,13 @@ AS
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.employee_type_id = @P_Employee_Type_Id
                                                                AND emp_type.is_deleted = 0
+		  INNER JOIN  CapsPay.Pr_Pay_Type ptype ON ptype.Pay_Type_Id = tcg.Pay_Type_Id AND ptype.Is_Deleted = 0
+
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.multiplier = 100
+                          AND ptype.Pay_Type = '10'
                           AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)

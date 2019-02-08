@@ -398,10 +398,13 @@ AS
                   INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                          AND Pb.is_deleted = 0
                   INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+
+				  INNER JOIN CapsPay.Pr_Pay_Type ptype ON ptype.Pay_Type_Id = tcg.Pay_Type_Id AND ptype.Is_Deleted = 0
+                  
                   INNER JOIN      Capspay.Ax_Union_Local un ON isnull(Tcg.union_local_id, Tch.union_local_id) = Un.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND Tcg.multiplier = 100
+                                                               AND ptype.Pay_Type  ='10'
                                                                AND Tcg.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                        AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
