@@ -567,7 +567,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			} else if (deductionDto.getCalcOn().equalsIgnoreCase("SG")) {  // Scale Gross
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriodScaleGross());
 				
-			} else if (deductionDto.getCalcOn().equalsIgnoreCase("STG")) { // 1X gross
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("STG") && deductionDto.getPeriod1XGross() != null) { // 1X gross
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriod1XGross());
 				
 			} else if (deductionDto.getCalcOn().equalsIgnoreCase("H")) {   //Hours
