@@ -224,7 +224,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		dayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
 		
 		dayDto.setGridDate(oneDaySagHeaderDto.getStartOfWeek());
-		
+		dayDto.setIsNdb(oneDaySagHeaderDto.getIsNdb());
 		dayDto.setNdbTimeOut(oneDaySagHeaderDto.getNdbStart());
 		dayDto.setNdbTimeIn(oneDaySagHeaderDto.getNdbEnd());
 		

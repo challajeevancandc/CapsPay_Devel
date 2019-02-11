@@ -31,3 +31,5 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Type]
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Type] ADD CONSTRAINT [PK_Fr_Fringe_Type] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Type_Id]) ON [PRIMARY]
 GO
+
+
