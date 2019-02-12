@@ -1,5 +1,6 @@
 package com.capspay.config;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import javax.servlet.http.HttpServletRequest;
@@ -10,6 +11,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
+import com.capspay.service.login.impl.LoginServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CapsPayCache;
 
@@ -26,7 +28,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		
 		// No security for Java scripts and login page.
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
-				&& !request.getRequestURL().toString().contains("/loginController/") 
+				&& !request.getRequestURL().toString().contains("/loginController/")
 				&& !request.getRequestURL().toString().contains("/venueInterfaceController/")
 				&& !request.getRequestURL().toString().contains("/etcController/")
 				&& !request.getRequestURL().toString().contains("/contractUnionScheduleOccupationScaleController/exportScaleRates")
@@ -50,6 +52,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			boolean isSecured = false;
 			// Check whether request contains token or not.
 			String securedToken = request.getHeader("securedtoken");
+
 			if (securedToken != null && !securedToken.isEmpty()) {
 				isSecured = true;
 				if (CapsPayCache.securedTokenCache == null || CapsPayCache.securedTokenCache.isEmpty() || !CapsPayCache.securedTokenCache.containsKey(securedToken)) {
@@ -57,9 +60,17 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				} else {
 					// Valid request and update the time
 					Long currentTime = new Date().getTime();
-					
+					String oktaExpireDate = LoginServiceImpl.oktaExpireDate;
+					if (oktaExpireDate != null && !oktaExpireDate.isEmpty()) {
+						SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+						Date date = inputFormat.parse(oktaExpireDate);
+						if (currentTime <= date.getTime()) {
+							CapsPayCache.securedTokenCache.put(securedToken, currentTime);
+							validRequest = true;
+						}
+					}
 					// 240 min session
-					if (((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60)) <= 240) {  
+					else if (((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60)) <= 240) {  
 						 CapsPayCache.securedTokenCache.put(securedToken, currentTime);
 						 validRequest = true;
 					} else {
@@ -67,15 +78,13 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						validRequest = false;
 					}
 				}
-			}
-
+			}	
 			// If token is not exists, it is un-authorized request.
 			if (!isSecured) {
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
 			}
 			// check token expire
-			
 			if (!validRequest) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;

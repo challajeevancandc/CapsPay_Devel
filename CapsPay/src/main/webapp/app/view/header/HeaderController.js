@@ -23,9 +23,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					Ext.Ajax.setDefaultHeaders({
 						'securedToken' : ''
 					});
-					
-					// Open login window
-					Ext.widget('login');
+					/*// Open login window
+					Ext.widget('login');*/
+					location.href = "https://mycnc-web-uat1.dev.aws.castandcrew.com/app/UserHome";
 				}
 			}
 		});

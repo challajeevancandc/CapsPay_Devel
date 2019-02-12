@@ -461,7 +461,18 @@
 		    <version>0.1.54</version>
 		</dependency>
 
-		
+		<dependency>
+			<groupId>com.okta.jwt</groupId>
+			<artifactId>okta-jwt-verifier</artifactId>
+			<version>0.4.0</version>
+		</dependency>
+	
+		<dependency>
+			<groupId>com.okta.jwt</groupId>
+			<artifactId>okta-jwt-verifier-impl</artifactId>
+			<version>0.4.0</version>
+			<scope>runtime</scope>
+		</dependency>
     </dependencies>
     
     <build>
