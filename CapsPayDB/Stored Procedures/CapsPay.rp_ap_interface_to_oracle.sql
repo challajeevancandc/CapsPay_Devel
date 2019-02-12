@@ -1089,13 +1089,6 @@ AS
               JOIN   [CapsPay].[Ax_Union_Local] ul (Nolock) ON huc.union_local_id = ul.union_local_id
                                                                AND ul.is_deleted = 0) detail
 
-      DELETE FROM #tmp_detail_fringes
-      WHERE  fringe_type = '401KER'
-
-      DELETE FROM #tmp_detail_fringes
-      WHERE  fringe_type = 'VAC'
-             AND fringe_sub_type = 'VACATION FUND'
-
       UPDATE #tmp_detail_fringes
       SET    remap_gl_acct = 1
       FROM   #tmp_detail_fringes (Nolock)
