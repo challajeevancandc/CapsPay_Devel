@@ -4,6 +4,7 @@
 
 <!DOCTYPE HTML>
 <html>
+
 <%@ page language="java" import="java.util.*" %> 
 <%@ page import = "java.util.ResourceBundle" %>
 <%
@@ -19,9 +20,10 @@
 		buildNumber = "0";
 	}
 %>
-
 <c:set var="serverEnvironment" scope="session" value="<%=serverEnvironment %>" />
 <c:set var="buildNumber" scope="session" value="<%=buildNumber %>"/>
+
+
 <head>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">    
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">    
@@ -162,7 +164,7 @@
 </head>
 
 <body style="background-color:rgb(173, 212, 243)">
-	<%-- <div class="environmentBanner">
+	<div class="environmentBanner">
 		<div class="browserWarningMsg">
 			Chrome and Safari are the only supported browsers for CAPS Pay External Portal. The recommended browser for the Portal is Chrome.
 		</div>
@@ -170,7 +172,7 @@
 			<span>Environment: <b><%=serverEnvironment %></b></span>
 			<span>Build Number: <b><%=buildNumber%></b></span>			
 		</div>									
-	</div> --%>
+	</div>	
  	<div id="intialLoadinMask" class="cs-loader">
         <div class="cs-loader-inner">
             <label><ul><li> </li> </ul></label>
@@ -182,52 +184,7 @@
         </div>
     </div>
     
-    <script src="https://ok1static.oktacdn.com/assets/js/sdk/okta-auth-js/2.0.1/okta-auth-js.min.js" type="text/javascript"></script>    
-    <script src="env.js"></script>
-	<script>
-      	// used by okta auth.js
-		var currentHost = window.location.href;     
-		var oktaAuthConfig = {
-			url: issuerUrl,
-			// Optional config
-			issuer: 'https://castandcrew-dev.okta.com/oauth2/aus766q9iJrGk7Xvw356',
-			clientId: '0oa768y7bKG8D3GCL356',
-			redirectUri: redirectUri,
-			
-			// TokenManager config
-			tokenManager: {
-				storage: 'sessionStorage'
-			}
-		}
-	      
-		var authClient = new OktaAuth(oktaAuthConfig);
-		authClient.session.exists()
-		.then(function(exists) {
-			if (exists) {
-				console.log('session exists: ', exists);
-		  	} else {
-		  		console.log('no okta session');
-		  		location.href='https://mycnc-web-uat1.dev.aws.castandcrew.com/?fromURI='+currentHost
-		  	}
-		});
-	
-	    authClient.token.getWithoutPrompt ({
-	    	responseType: ['token'],
-	    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
-	    }).then(function(tokenOrTokens) {
-	    	console.log(tokenOrTokens);
-	    	var accessToken = tokenOrTokens[0].accessToken;
-	    	//To access globally in Application 
-	    	window.myvar = accessToken;
-	    	//To decode access token
-	    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
-		    console.log(playload);
-	    }).catch(function(err) {
-	    	console.log('err', err);
-	    });
-    </script>
-      
-	<script type="text/javascript">
+    <script type="text/javascript">
         var Ext = Ext || {}; // Ext namespace won't be defined yet...
 
         var $j = jQuery.noConflict();

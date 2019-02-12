@@ -2,8 +2,6 @@ package com.capspay.service.login.impl;
 
 
 import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
@@ -33,9 +31,6 @@ import com.capspay.service.security.UserService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CapsPayCache;
 import com.capspay.utils.PasswordEncryptionService;
-import com.okta.jwt.AccessTokenVerifier;
-import com.okta.jwt.Jwt;
-import com.okta.jwt.JwtVerifiers;
 
 @Service(value = "loginService")
 @Transactional
@@ -55,8 +50,6 @@ public class LoginServiceImpl implements LoginService {
 	
 	@Autowired
 	Environment environment;
-	
-	public static String oktaExpireDate;
 	
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
@@ -87,33 +80,6 @@ public class LoginServiceImpl implements LoginService {
 		return userDto;
 	}
 
-
-	public List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception {
-
-		CapsPayCache.securedTokenCache.clear();
-		CapsPayCache.securedTokenCache.put(acessToken, new Date().getTime());
-		AccessTokenVerifier jwtVerifier = JwtVerifiers.accessTokenVerifierBuilder()
-				.setIssuer("https://castandcrew-dev.okta.com/oauth2/aus766q9iJrGk7Xvw356").setAudience("api://capspay")
-				.setConnectionTimeout(Duration.ofSeconds(1)) // defaults to 1000ms
-				.setReadTimeout(Duration.ofSeconds(1)) // defaults to 1000ms
-				.build();
-		Jwt jwt = jwtVerifier.decode(acessToken);
-		oktaExpireDate = jwt.getExpiresAt().toString();
-		String oktaUserId = (String) jwt.getClaims().get("sub");
-		List<String> usersList = loginDao.getCapsPayUserId(oktaUserId);
-		List<UserDto> usersdataList = new ArrayList<UserDto>();
-		UserDto userDto = new UserDto();
-		for (String ut : usersList) {
-			userDto = loginDao.getUserByUserName(ut);
-			userDto.setLoginSuccess(true);
-			// Assign roles, securables and create user session
-			oktaAssignRoles(userDto);
-			userDto.setSecuredToken(acessToken);
-			usersdataList.add(userDto);
-		}
-		return usersdataList;
-	}
-	
 	@Override
 	public UserDto changePassword(ResetPasswordDto resetPasswordDetails) throws Exception {
 		UserDto userDto = loginDao.getUserByUserName(resetPasswordDetails.getUserId());
@@ -331,17 +297,4 @@ public class LoginServiceImpl implements LoginService {
 		
 		CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
 	}
-	
-	void oktaAssignRoles(UserDto userDto) throws NoSuchAlgorithmException {
-		// Get Roles
-		userDto.setUserRoles(loginDao.getRolesByUserName(userDto.getUserId()));
-		
-		if (userDto.getUserRoles() != null && !userDto.getUserRoles().isEmpty()) {
-			userDto.setAdmin(userDto.getUserRoles().contains(ApplicationConstants.ADMIN));
-		}
-		// Get Securables
-		userDto.setUserSecurables(loginDao.getSecurablesByUserName(userDto.getUserId()));
-	}
-	
-	
 }
