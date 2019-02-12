@@ -42,10 +42,15 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			minWidth : 100,
 			dataIndex : 'timecardExpenseId'
 		}, {
-			text : 'Timecard Header Id',
+			text : 'Timecard Expense Id',
 			hidden : true,
 			minWidth : 100,
-			dataIndex : 'timecardHeaderId'
+			dataIndex : 'timecardExpenseId'
+		},{
+			text : 'Is Home State',
+			hidden : true,
+			minWidth : 100,
+			dataIndex : 'isHomeState'
 		}, {
 			text : 'Expense Name',
 			minWidth : 300,

@@ -15,9 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.timecard.ExpenseDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.model.timecard.Expense;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.ExpenseService;
+import com.capspay.service.timecard.HourTimecardService;
 
 @Service(value = "expenseService")
 @Transactional
@@ -27,6 +29,9 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Autowired
 	private ExpenseDao expenseDao;
+	
+	@Autowired
+	HourTimecardService hourTimecardService;
 	
 	@Override
 	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) throws Exception {
@@ -59,13 +64,14 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 		logger.info("ExpenseServiceImpl -> saveOrUpdateExpense");
 		try {
 			Expense expense = new Expense();
+			HomeStateDto homeStateDto = new HomeStateDto();
 			//Concurrency Control
 			if (expenseDto.getTimecardExpenseId()  != null && expenseDto.getTimecardExpenseId() > 0) {
 				expense = getEntityById(Expense.class, expenseDto.getTimecardExpenseId());
 				checkConcurrencyControl(expense.getUpdateCount(), expenseDto.getUpdateCount());
 			}
-			//Save/Update/Delete
 			
+			//Save/Update/Delete
 			
 			// TODO: verify this functionality
 			/*ExpenseAsignmentDto expenseAsignmentDto = new ExpenseAsignmentDto();
@@ -95,41 +101,61 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (expenseDto.getDeleted() == 0) {
 				expenseDto = expenseDao.checkForDuplicateTimecardExpense(expenseDto);
 			}
+			//Save/Update/Delete
+			expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
 			
-				//Save/Update/Delete
-				expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
-				BeanUtils.copyProperties(expenseDto, expense);
+			if (expenseDto.getIsHomeState() == 1 && expenseDto.getDeleted() == 0) {
 				
-				if(expenseDto.getProjectLocationId() != null)  {
-					expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
+				HomeStateDto homeState = new HomeStateDto();
+				homeState.setBatchId(expenseDto.getBatchId()); 
+				homeState.setProjectId(expenseDto.getProjectId()); 
+				homeState.setEorEmployeeId(expenseDto.getEorEmployeeId());
+				homeState.setTimecardHeaderId(expenseDto.getTimecardHeaderId());
+				homeState.setUpdateUser(expenseDto.getUpdateUser());
+				homeState.setProcessType("EXP");
+				homeStateDto = hourTimecardService.validateHomeState(homeState);
+				if (homeStateDto != null) {
+					if (homeStateDto.getProjectLocationId() != null) {
+						expenseDto.setLocationId(homeStateDto.getLocationId());
+						expenseDto.setProjectLocationId(homeStateDto.getProjectLocationId());
+					} else {
+						expenseDto.setMessage(homeStateDto.getErrorMessage());
+					}
 				}
-				
-				if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
-					expense.setTimecardExpenseId(null);
-					expense.setUpdateCount(0);
-				} else {
-					expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
-				}
-				
-				expense.setUpdateDatetime(new Date());
-				
-				if (expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0) {
-					expense.setClientProdJobNumberId(null);
-				}
-				if (expense.getLocationId() == null || expense.getLocationId() == 0) {
-					expense.setLocationId(null);
-				}
-				if (expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0) {
-					expense.setProjectLocationId(null);
-				}
-				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
-					expense.setPayTypeId(null);
-				}
-				if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
-					expense.setTimecardHeaderId(null);
-				}
-				expense = expenseDao.saveOrUpdateExpense(expense);
-				BeanUtils.copyProperties(expense, expenseDto);
+			}
+			
+			BeanUtils.copyProperties(expenseDto, expense);
+			
+			if(expenseDto.getProjectLocationId() != null)  {
+				expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
+			}
+			
+			if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
+				expense.setTimecardExpenseId(null);
+				expense.setUpdateCount(0);
+			} else {
+				expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+			}
+			
+			expense.setUpdateDatetime(new Date());
+			
+			if (expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0) {
+				expense.setClientProdJobNumberId(null);
+			}
+			if (expense.getLocationId() == null || expense.getLocationId() == 0) {
+				expense.setLocationId(null);
+			}
+			if (expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0) {
+				expense.setProjectLocationId(null);
+			}
+			if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
+				expense.setPayTypeId(null);
+			}
+			if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
+				expense.setTimecardHeaderId(null);
+			}
+			expense = expenseDao.saveOrUpdateExpense(expense);
+			BeanUtils.copyProperties(expense, expenseDto);
 			return expenseDto;
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -1066,8 +1066,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		meal1Time = tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut());
 		meal2Time = tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut());
 		
-		System.out.println(workTime.subtract(meal1Time.add(meal2Time)));
-		
 		int timecardDayCount = 0;
 		
 		if (originalTch.getTimecardTypeId().equals(1) || htgDetails.getTimecardTypeId() == 1) {

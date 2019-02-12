@@ -3,6 +3,8 @@ package com.capspay.service.timecard.impl;
 
 import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.HtgConstants.HOMESTATE;
+import static com.capspay.utils.HtgConstants.HTG;
 
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -39,11 +41,13 @@ import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
 
@@ -70,6 +74,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	private TimecardIoService timecardIoService;
+	
+	@Autowired
+	HourTimecardService hourTimecardService;
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -1167,6 +1174,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
+		HomeStateDto homeStateDto = new HomeStateDto();
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
@@ -1179,6 +1187,32 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			params.put("timecardHeaderId", tch.getTimecardHeaderId());
 			params.put("updateUser", tch.getUpdateUser());
 			timecardMessageDao.deleteTimecardMessage(params);	
+		}
+		
+		try {
+			if (tch.getIsHomeState() == 1) {
+				HomeStateDto homeState = new HomeStateDto();
+				homeState.setBatchId(tch.getBatchId());
+				homeState.setProjectId(tch.getProjectId());
+				homeState.setEorEmployeeId(tch.getEorEmployeeId());
+				homeState.setTimecardHeaderId(tch.getTimecardHeaderId());
+				homeState.setUpdateUser(tch.getUpdateUser());
+				homeState.setProcessType(HTG);
+				homeStateDto = hourTimecardService.validateHomeState(homeState);
+				
+				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
+					tch.setHomeStateLocationId(homeStateDto.getLocationId());
+					tch.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
+					if (tch.getLocationCode().equals(HOMESTATE) && homeStateDto.getProjectLocationId() != null) {
+						tch.setLocationId(homeStateDto.getLocationId());
+						tch.setProjectLocationId(homeStateDto.getProjectLocationId());
+					}
+					
+					
+				} 
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
@@ -1230,6 +1264,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			// Now update Daily Rate, Hours, etc.
 			for (CrewTimecardDayDto tcd : timecardDayList) {
+				
+				if (tcd.getLocationCode().equals(HOMESTATE) && tch.getHomeStateProjectLocationId() != null && tcd.getLocationId() != null) {
+					tcd.setLocationId(tch.getHomeStateLocationId());
+					tcd.setProjectLocationId(tch.getHomeStateProjectLocationId());
+				}
+				
 				if ("DISTANT".equalsIgnoreCase(crewTimeCardHtgDetails.getWeekType())) {
 					if (tch.getDistantGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
 						tcd.setGuaranteeHours(tch.getDistantGuaranteeHours());
@@ -1296,8 +1336,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
 		}
+		if (homeStateDto != null && homeStateDto.getIsError() == 1) {
+			tch.getMessageList().add(new MessageDto(1, homeStateDto.getErrorMessage()));
+		}
 		return crewTimeCardHtgDetails;
-		
 	}
 	
 	@Override
@@ -1466,6 +1508,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					tcd.setContractId(contractIds.get(0));
 					tcd.setDistantProdFee(tch.getDistantProdFee());
 					tcd.setProdFee(tch.getProdFee());
+					
+					if (tcd.getLocationCode().equals(HOMESTATE) && tch.getHomeStateProjectLocationId() != null && tcd.getLocationId() != null) {
+						tcd.setLocationId(tch.getHomeStateLocationId());
+						tcd.setProjectLocationId(tch.getHomeStateProjectLocationId());
+					}
 					// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
 					
 					if (tcd.getLocationId() != null && tcd.getLocationId() > 0) {
@@ -1518,7 +1565,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 		return crewTimeCardHtgDetails;

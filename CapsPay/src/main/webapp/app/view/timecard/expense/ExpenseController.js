@@ -224,8 +224,16 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var selectedExpense = me.lookupReference('expenseCombo').getSelectedRecord();
 		formFieldValues.expenseName = selectedExpense.getData().expenseName;
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
+		formFieldValues.batchId = Helper.getBatchId();
+		formFieldValues.projectId = Helper.getProjectId();
+		formFieldValues.eorEmployeeId = me.crewTimecardController.crewTimecardData.eorEmployeeId;
 		if (me.lookupReference('locationCombo').getSelectedRecord()) {
 			formFieldValues.locationId = me.lookupReference('locationCombo').getSelectedRecord().get('locationId');
+			if (me.lookupReference('locationCombo').getSelectedRecord().get('locationCode') == "HS - HS") {
+				formFieldValues.isHomeState = 1;
+			} else {
+				formFieldValues.isHomeState = 0;
+			}
 		}
 		var trackingKeyData = Helper.getCurrentTrackingKeyData();
 		if (trackingKeyData.tk1Allow == 1) {
@@ -498,8 +506,60 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							Ext.apply(modelObj.data, record);
 							var uniqueFieldNameToSearch = modelObj.getIdProperty();
 							var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-							me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
-							if (record.timecardHeaderId != null) {
+							if (record.message != null && record.message != "") {
+								var displayIcon = Ext.Msg.WARNING;
+								var displayTitle = 'Warning';
+								if (record.message.startsWith('Home State location')) {
+									displayIcon = Ext.Msg.ERROR;
+									displayTitle = 'Error';
+								}
+								Ext.Msg.show({
+									title : displayTitle,
+									msg : record.message,
+									buttons : Ext.Msg.OK,
+									icon : displayIcon,
+									fn : function(btn) {
+										if (btn == 'ok') {
+											if (record.timecardHeaderId != null) {
+												me.reloadGrid(currentGrid, currentForm);
+											}
+											me.resetToDefaults();
+											me.lookupReference('deleteButton').disable();
+											if (record.timecardHeaderId != 0) {
+												if (me.isOneDaySag == null) {
+													me.calculateTimecardGross(record);
+												}
+												
+												if (me.isOneDaySag == 1) {
+													if (record.expenseCode == "CAR") {
+														me.crewTimecardController.lookupReference('autoScaleField').setValue(record.expenseTaxable);
+													}
+												}
+											}
+										}
+									}
+								});
+//								Helper.showMessage('Warning', record.message, me.getView(), Ext.MessageBox.ALERT);
+							} else {
+								me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
+								if (record.timecardHeaderId != null) {
+									me.reloadGrid(currentGrid, currentForm);
+								}
+								me.resetToDefaults();
+								me.lookupReference('deleteButton').disable();
+								if (record.timecardHeaderId != 0) {
+									if (me.isOneDaySag == null) {
+										me.calculateTimecardGross(record);
+									}
+									
+									if (me.isOneDaySag == 1) {
+										if (record.expenseCode == "CAR") {
+											me.crewTimecardController.lookupReference('autoScaleField').setValue(record.expenseTaxable);
+										}
+									}
+								}
+							}
+							/*if (record.timecardHeaderId != null) {
 								me.reloadGrid(currentGrid, currentForm);
 							}
 							me.resetToDefaults();
@@ -514,10 +574,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 										me.crewTimecardController.lookupReference('autoScaleField').setValue(record.expenseTaxable);
 									}
 								}
-							}
-							if (record.message != null && record.message != "") {
-								Helper.showMessage('Warning', record.message, me.getView(), Ext.MessageBox.ALERT);
-							}
+							}*/
+							
 						} else {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();

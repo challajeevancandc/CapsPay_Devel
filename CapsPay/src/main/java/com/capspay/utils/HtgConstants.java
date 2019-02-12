@@ -98,6 +98,9 @@ public class HtgConstants {
 	public static String DAY7 = "DAY7";
 	public static String DEFAULT = "Default";
 	public static String FRINGE = "Fringe";
+	public static String HOMESTATE = "HS - HS";
+	public static String HTG = "HTG";
+	
 	
 }
 

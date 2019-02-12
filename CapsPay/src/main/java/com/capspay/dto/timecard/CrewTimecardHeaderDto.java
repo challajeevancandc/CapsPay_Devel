@@ -457,6 +457,16 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private int isMinWageError = 0;
 	
 	private int isPensionAdjustment = 0;
+	
+	private int isHomeState;
+	
+	private Integer homeStateLocationId;
+	
+	private Integer homeStateProjectLocationId;
+	
+	private String locationCode;
+	
+	private int isHomeStateExpense = 0;
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2193,6 +2203,46 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsPensionAdjustment(int isPensionAdjustment) {
 		this.isPensionAdjustment = isPensionAdjustment;
+	}
+
+	public int getIsHomeState() {
+		return isHomeState;
+	}
+
+	public void setIsHomeState(int isHomeState) {
+		this.isHomeState = isHomeState;
+	}
+
+	public Integer getHomeStateLocationId() {
+		return homeStateLocationId;
+	}
+
+	public void setHomeStateLocationId(Integer homeStateLocationId) {
+		this.homeStateLocationId = homeStateLocationId;
+	}
+
+	public Integer getHomeStateProjectLocationId() {
+		return homeStateProjectLocationId;
+	}
+
+	public void setHomeStateProjectLocationId(Integer homeStateProjectLocationId) {
+		this.homeStateProjectLocationId = homeStateProjectLocationId;
+	}
+
+	public String getLocationCode() {
+		return locationCode;
+	}
+
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
+	}
+
+	public int getIsHomeStateExpense() {
+		return isHomeStateExpense;
+	}
+
+	public void setIsHomeStateExpense(int isHomeStateExpense) {
+		this.isHomeStateExpense = isHomeStateExpense;
 	}
 	
 }

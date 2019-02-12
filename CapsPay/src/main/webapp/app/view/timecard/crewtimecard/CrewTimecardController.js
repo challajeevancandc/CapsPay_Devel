@@ -242,7 +242,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						/*
 						 * // close the window hourCardEmployeeSearchWindow.destroy();
 						 */
-
 					}
 				} else {
 					if (params.searchType == "SSN4LastName") {
@@ -5014,6 +5013,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					crewTimecardData.locationId = locationRecord.get('locationId');
 					crewTimecardData.workState = locationRecord.get('locationState');
 					crewTimecardData.geocode = locationRecord.get('geocode');
+					crewTimecardData.locationCode = locationRecord.get('locationCode');
 				}
 			}
 
@@ -5053,6 +5053,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (me.expenseList.length > 0) {
 				for (var i = 0; i < me.expenseList.length; i++ ) {
 					me.expenseList[i].timecardExpenseId = 0;
+					if (me.expenseList[i].isHomeState == 1) {
+						crewTimecardData.isHomeStateExpense = 1;
+					}
 					delete me.expenseList[i].id;
 				}
 				crewTimecardData.expenseList = me.expenseList;
@@ -5124,6 +5127,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.isWork = (timecardDay.isWork ? 1 : 0);
 					timecardDay.isWalkingMeal1 = (timecardDay.isWalkingMeal1 ? 1 : 0);
 					timecardDay.isWalkingMeal2 = (timecardDay.isWalkingMeal2 ? 1 : 0);
+					
 					var workStatusList = me.getStore('workStatusComboList');
 					var workStatusRecord = workStatusList.findRecord('workStatusDescription', timecardDay.workStatusDescription);
 					if (workStatusRecord != null) {
@@ -5141,6 +5145,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						// timecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
 						timecardDay.locationId = workLocationRecord.get('locationId');
 						timecardDay.geocode = workLocationRecord.get('geocode');
+						timecardDay.locationCode = workLocationRecord.get('locationCode');
 						if (me.crewTimecardData.employeeTypeName != 'W2' && me.crewTimecardData.employeeTypeName != 'CORP' && Helper.getEorId() == 1) {
 							if (workLocationRecord.get('country') != 'US') {
 								me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
@@ -5151,6 +5156,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						timecardDay.projectLocationId = "";
 						timecardDay.geocode = '';
 						timecardDay.locationId = '';
+						timecardDay.locationCode = crewTimecardData.locationCode;
 					}
 
 					// Job Title
@@ -5178,6 +5184,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.unionId = crewTimecardData.unionId;
 					timecardDay.timecardHeaderId = crewTimecardData.timecardHeaderId;
 					
+					if (timecardDay.locationCode == " - HS" || timecardDay.locationCode == "HS - HS") {
+						crewTimecardData.isHomeState = 1;
+					}
 					if (Ext.isNumeric(timecardDay.timeIn) && !Ext.isNumeric(timecardDay.timeOut)) {
 						timecardDay.timeIn = "";
 					}

@@ -1,5 +1,8 @@
 package com.capspay.service.timecard.impl;
 
+import static com.capspay.utils.HtgConstants.HOMESTATE;
+import static com.capspay.utils.HtgConstants.HTG;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -17,9 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
@@ -27,6 +32,7 @@ import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
@@ -46,6 +52,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
+	
+	@Autowired
+	TimecardMessageDao timecardMsgDao;
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -291,6 +300,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setProjectLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getProjectLocationId());
 				timecardHeaderDto.setContractId(contractId);
 				timecardHeaderDto.setLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getLocationId());
+				
+				if (hourTimecardDto.getHourTimecardGrossList().get(0).getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
+					timecardHeaderDto.setLocationId(hourTimecardDto.getHomeStateLocationId());
+					timecardHeaderDto.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
+				}
 				
 				// Setting defaults - as these are required for CREW TC
 				
@@ -553,6 +567,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								timecardDay.setContractUnionScheduleOccupationId(null);
 							}
 							
+							if (hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
+								timecardDay.setLocationId(hourTimecardDto.getHomeStateLocationId());
+								timecardDay.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
+							}
+							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
 							timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
 							timecardDayList.add(timecardDay);
@@ -742,6 +761,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setDayNumber(hourTimecardGross.getDay());
 							timecardGrossDto.setHourlyOtRate(hourTimecardGrossDto.getHourlyOTRate());
 							timecardGrossDto.setHourlyPayRate(hourTimecardGross.getPayRate());
+							
+							if (hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
+								timecardGrossDto.setLocationId(hourTimecardDto.getHomeStateLocationId());
+								timecardGrossDto.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
+							}
+							
 							BeanUtils.copyProperties(timecardGrossDto, timecardGross);
 							timecardGross.setPayRate(hourTimecardGross.getPayRate());
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
@@ -894,6 +919,40 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	public void setHourTimecardDao(HourTimecardDao hourTimecardDao) {
 		this.hourTimecardDao = hourTimecardDao;
+	}
+
+	@Override
+	public HomeStateDto validateHomeState(HomeStateDto homeState) throws Exception {
+		logger.info("HourTimecardServiceImpl -> validateHomeState");
+		
+		HomeStateDto homeStateDto = new HomeStateDto();
+		homeStateDto = hourTimecardDao.getHomeStateLocationId(homeState.getProjectId(), homeState.getEorEmployeeId());
+		
+		if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
+			homeState.setProjectLocationId(homeStateDto.getProjectLocationId());
+			homeState.setLocationId(homeStateDto.getLocationId());
+			homeState.setIsError(0);
+		} else {
+			TimecardMessage timecardMessage = new TimecardMessage();
+			homeState.setIsError(1);
+			homeState.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
+			if (homeState.getProcessType().equals(HTG)) {
+				timecardMessage.setBatchId(homeState.getBatchId());
+				timecardMessage.setComputeMessage(homeState.getErrorMessage());
+				timecardMessage.setTimecardHeaderId(homeState.getTimecardHeaderId());
+				timecardMessage.setSeverity("E");
+				timecardMessage.setUpdateUser(homeState.getUpdateUser());
+				timecardMessage.setIsDeleted(0);
+				timecardMessage.setCreatedOn(DateUtil.getFullDate());
+				timecardMsgDao.insertTimecardMessageData(timecardMessage);
+			}
+		}
+		return homeState;
+	}
+
+	@Override
+	public void deleteTimecardMessages(Map<String, Object> params) throws Exception {
+		timecardMsgDao.deleteTimecardMessage(params);
 	}
 
 }

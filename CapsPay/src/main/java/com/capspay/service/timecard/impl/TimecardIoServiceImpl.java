@@ -1,6 +1,8 @@
 package com.capspay.service.timecard.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.HtgConstants.HOMESTATE;
+import static com.capspay.utils.HtgConstants.HTG;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -30,6 +32,7 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.model.client.ClientEmployee;
@@ -43,6 +46,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.DeductionService;
+import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
@@ -59,6 +63,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	
 	@Autowired
 	DeductionService deductionService;
+	
+	@Autowired
+	HourTimecardService hourTimecardService;
 
 	private static final Logger logger = LoggerFactory.getLogger(TimecardIoServiceImpl.class);
 
@@ -86,7 +93,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				totalExpenses = BigDecimal.ZERO;
 			}
 		}
-		
 
 		BeanUtils.copyProperties(timecardHeader, crewTimecardDto);
 		timecardHeader.setPayRate(crewTimecardDto.getNegotiationRate());
@@ -110,7 +116,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			timecardHeader.setTimecardHeaderAdjustedFromId(null);
 		}
 		
-//		timecardHeader.setIsOverrideConsecDays(crewTimecardDto.getDayOverride());
 		timecardHeader.setPriorPeriodWorkDays(crewTimecardDto.getDayOverride());
 
 		timecardHeader.setUpdateDatetime(Calendar.getInstance().getTime());
@@ -200,6 +205,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			timecardHeader.setTimecardTypeId(null);
 		}
 		timecardHeader.setCreateDatetime(new Date());
+		
+		if (crewTimecardDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null) {
+			timecardHeader.setLocationId(crewTimecardDto.getHomeStateLocationId());
+			timecardHeader.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
+		}
+		
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1 && crewTimecardDto.getIsMinWageError() == 0) {
@@ -388,6 +399,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDayDto.setWorkStatus(EMPTY_STRING);
 					timecardDay.setDeleted(0);
 					timecardDayDto.setDeleted(0);
+				}
+				if (timecardDayDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null && timecardDay.getLocationId() != null) {
+					timecardDay.setLocationId(crewTimecardDto.getHomeStateLocationId());
+					timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 				}
 				
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
@@ -633,6 +648,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    	if (tcg.getTcFringePayoutId() == null || tcg.getTcFringePayoutId() == 0) {
 				    		tcg.setTcFringePayoutId(null);
 				    	}
+				    	
+				    	if (timecardDayDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null) {
+				    		tcg.setLocationId(crewTimecardDto.getHomeStateLocationId());
+							tcg.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
+						}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
 				    		tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
@@ -687,6 +707,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		//save expense List<ProjectEmployeeExpenseDto>
 		if (crewTimecardDto.getExpenseList() != null) {
 			Expense expense = new Expense();
+			HomeStateDto homeStateDto = new HomeStateDto();
 			for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
 				expense = new Expense();
 				if (expenseDto.getProjectLocationId() != null) {
@@ -695,6 +716,24 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				// Save/Update/Delete
 
 				expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
+				
+				if (expenseDto.getIsHomeState() == 1) {
+					
+					HomeStateDto homeState = new HomeStateDto();
+					homeState.setBatchId(expenseDto.getBatchId()); 
+					homeState.setProjectId(expenseDto.getProjectId()); 
+					homeState.setEorEmployeeId(expenseDto.getEorEmployeeId());
+					homeState.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+					homeState.setUpdateUser(expenseDto.getUpdateUser());
+					homeState.setProcessType(HTG);
+					homeStateDto = hourTimecardService.validateHomeState(homeState);
+					if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
+						expenseDto.setLocationId(homeStateDto.getLocationId());
+						expenseDto.setProjectLocationId(homeStateDto.getProjectLocationId());
+					} else if (homeStateDto != null && homeStateDto.getProjectLocationId() == null) {
+						crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses - " + homeStateDto.getErrorMessage()));
+					}
+				}
 				
 				BeanUtils.copyProperties(expense, expenseDto);
 				if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {

@@ -51,6 +51,13 @@ public class ExpenseDto implements Serializable {
 	private BigDecimal totalExpenses;
 	private BigDecimal totalGross;
 	private String message;
+	
+	private int isHomeState = 0;
+	private Integer homeStateLocationId;
+	private Integer homeStateProjectLocationId;
+	private Integer projectId;
+	private Integer eorEmployeeId;
+	
 
 	public Long getTimecardExpenseId() {
 		return timecardExpenseId;
@@ -394,6 +401,46 @@ public class ExpenseDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public int getIsHomeState() {
+		return isHomeState;
+	}
+
+	public void setIsHomeState(int isHomeState) {
+		this.isHomeState = isHomeState;
+	}
+
+	public Integer getHomeStateLocationId() {
+		return homeStateLocationId;
+	}
+
+	public void setHomeStateLocationId(Integer homeStateLocationId) {
+		this.homeStateLocationId = homeStateLocationId;
+	}
+
+	public Integer getHomeStateProjectLocationId() {
+		return homeStateProjectLocationId;
+	}
+
+	public void setHomeStateProjectLocationId(Integer homeStateProjectLocationId) {
+		this.homeStateProjectLocationId = homeStateProjectLocationId;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
 	}
 
 }

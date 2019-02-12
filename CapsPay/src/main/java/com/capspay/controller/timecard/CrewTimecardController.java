@@ -88,7 +88,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		boolean isFringeError = false;
 		int isMinWageError = 0;
 		try {
-			if(crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
+			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);

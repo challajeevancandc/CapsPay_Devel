@@ -1,7 +1,9 @@
 package com.capspay.controller.timecard;
 
-
+import static com.capspay.utils.HtgConstants.HTG;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.batch.TimecardService;
@@ -81,9 +84,36 @@ public class HourTimecardController extends ErrorHandlingController {
 	HourTimecardDto saveOrUpdateHourTimecard(@RequestBody HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		Integer result = 1;// 1-success, 0- Has Warnings, -1-Errored
+		HomeStateDto homeStateDto = new HomeStateDto();
+		Map<String, Object> params = new HashMap<String, Object>();
 		try {
+			if (hourTimecardDto.getTimecardHeaderId() != null  && hourTimecardDto.getTimecardHeaderId() != 0) {
+				// Delete all error or warning message
+				params = new HashMap<String, Object>();
+				params.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
+				params.put("updateUser", hourTimecardDto.getUpdateUser());
+				hourTimecardService.deleteTimecardMessages(params);	
+			}
+			
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
+			}
+			// #6580 Changes
+			if (hourTimecardDto.getIsHomeState() == 1) {
+				HomeStateDto homeState = new HomeStateDto();
+				homeState.setBatchId(hourTimecardDto.getBatchId());
+				homeState.setProjectId(hourTimecardDto.getProjectId());
+				homeState.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
+				homeState.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				homeState.setUpdateUser(hourTimecardDto.getUpdateUser());
+				homeState.setProcessType(HTG);
+				
+				homeStateDto = hourTimecardService.validateHomeState(homeState);
+				
+				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
+					hourTimecardDto.setHomeStateLocationId(homeStateDto.getLocationId());
+					hourTimecardDto.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
+				}
 			}
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
@@ -116,8 +146,10 @@ public class HourTimecardController extends ErrorHandlingController {
 				/*timecardIoService.updateSickTimeHours(hourTimecardDto.getTimecardHeaderId());*/
 				// Calculating Deductions
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-				if (error != null && !error.isEmpty()) {
+				if ((error != null && !error.isEmpty())) {
 					hourTimecardDto.setMessage(error);
+				} else if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
+					hourTimecardDto.setMessage(homeStateDto.getErrorMessage());
 				}
 			}
 			return hourTimecardDto;
