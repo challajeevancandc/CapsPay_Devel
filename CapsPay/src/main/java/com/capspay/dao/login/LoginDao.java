@@ -17,6 +17,4 @@ public interface LoginDao {
 	List<SystemSecurityQuestionDto> getSecurityQuestionsForUser(String userId);
 	UserDto forgotPassword(String userName);
 	Integer forgetPassword(UserDto userdto);
-	List<String> getCapsPayUserId(String oktaLoginId);
-	
 }

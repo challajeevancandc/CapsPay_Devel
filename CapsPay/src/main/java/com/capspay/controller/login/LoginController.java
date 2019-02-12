@@ -1,7 +1,6 @@
 package com.capspay.controller.login;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -41,15 +40,6 @@ public class LoginController implements Serializable {
 		return userDto;
 	}
 	
-	@RequestMapping(value = "/loginController/oktaValidate", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public List<UserDto> oktaValidate(@RequestBody String acessToken) throws Exception {
-		logger.info("LoginController -> oktaValidate");
-		List<UserDto> userDto = new ArrayList<UserDto>();
-		userDto = loginService.verifyUserOktaCredentials(acessToken);
-		return userDto;
-	}
-
 	@RequestMapping(value = "/loginController/logout", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public UserDto logout(@RequestBody LoginCredentialsDto loginDetails) throws Exception {
