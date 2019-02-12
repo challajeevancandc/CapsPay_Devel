@@ -20,7 +20,8 @@ AS
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
                      MAX(iif(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
                      MAX(iif(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
-                     MAX(tch_Orig.timecard_header_id) AS orig_timecard_header_id
+                     MAX(tch_Orig.timecard_header_id) AS orig_timecard_header_id,
+					 0 AS Is_Void_Check					 
           INTO       #tmp_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -38,6 +39,10 @@ AS
                      AND inv.is_deleted = 0
           GROUP      BY
             tch_Orig.pay_sheet_id
+
+			UPDATE tk SET tk.Is_Void_Check=tcha.Is_Void_Check
+			FROM #tmp_keys tk
+			INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tk.negative_timecard_header_id=tcha.Timecard_Header_Id AND tcha.Is_Deleted=0
 
           SELECT     DISTINCT
                      pb.batch_id AS pension_adj_batch_id,
@@ -144,7 +149,7 @@ AS
                      res_address.eor_employee_address_id AS eor_employee_address_res_id,
                      mail_address.eor_employee_address_id AS eor_employee_address_mail_id,
                      ps.eor_employee_w4_fed_id,
-                     0 AS net_amount,
+                     IIF(#tmp_keys.Is_Void_Check=1,ps.Net_Amount,0) AS net_amount,
                      NULL AS expense_check_number,
                      NULL AS check_number,
                      0 AS is_error,
@@ -207,6 +212,62 @@ AS
                  --INNER JOIN #tmp_keys ON tch.Timecard_Header_Id=#tmp_keys.positive_timecard_header_id
                  INNER JOIN #tmp_all_keys ON #tmp_All_Keys.pension_adj_timecard_header_id = tch.timecard_header_id
 
+		  --Negative Line
+          INSERT INTO Capspay.Ps_Payment
+                      (pay_sheet_id,
+                       bank_id,
+                       ps_payment_void_from_id,
+                       ps_payment_reissue_from_id,
+                       payment_type,
+                       is_sep_expense,
+                       payment_status,
+                       payment_number,
+                       amount,
+                       check_number,
+                       bank_name,
+                       bank_route,
+                       acct_type,
+                       bank_acct,
+                       limit_amount,
+                       memo_line,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       cleared_datetime,
+                       updated_on,
+                       updated_by,
+                       timecard_header_void_id)					   
+          SELECT     DISTINCT
+                     #tmp_Keys.pension_adj_pay_sheet_id,
+                     bank_id,
+                     pp.Ps_Payment_Id AS ps_payment_void_from_id,
+                     NULL AS ps_payment_reissue_from_id,
+                     pp.payment_type AS payment_type,
+                     is_sep_expense,
+                     'V' AS payment_status,
+                     payment_number,
+                     -pp.Amount AS amount,
+                     NULL AS check_number,
+                     bank_name,
+                     bank_route,
+                     acct_type,
+                     bank_acct,
+                     limit_amount,
+                     memo_line,
+                     0 AS is_deleted,
+                     0 AS update_count,
+                     GETDATE() AS created_on,
+                     NULL AS cleared_datetime,
+                     GETDATE() AS updated_on,
+                     @P_User_Id AS updated_by,
+                     NULL AS timecard_header_void_id
+          FROM       Capspay.Ps_Payment pp
+          INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
+          WHERE      pp.is_deleted = 0
+                     AND pp.amount > 0
+					 AND Is_Void_Check=1;
+
+		  --Positive Line
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
                        bank_id,
@@ -240,7 +301,7 @@ AS
                      is_sep_expense,
                      'C' AS payment_status,
                      payment_number,
-                     0 AS amount,
+                     IIF(#tmp_keys.Is_Void_Check=1,pp.Amount,0) AS amount,
                      NULL AS check_number,
                      bank_name,
                      bank_route,
