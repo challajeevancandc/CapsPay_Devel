@@ -279,9 +279,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					filterParams.append(" AND t1.user_id_prefix LIKE '%" + filter.getValue() + "%'");	
 				} else if ("amCustomerNum".equals(filter.getProperty())) {
 					filterParams.append(" AND t1.am_customer_num LIKE '%" + filter.getValue() + "%'");	
-				}else if ("clientParent".equals(filter.getProperty())) {
+				} else if ("clientParent".equals(filter.getProperty())) {
 					filterParams.append(" AND pcl.Am_Customer_Num LIKE '%" + filter.getValue() + "%'");	
-				}else if ("akaName".equals(filter.getProperty())) {
+				} else if ("akaName".equals(filter.getProperty())) {
 					filterParams.append(" AND t1.aka_name LIKE '%" + filter.getValue() + "%'");	
 				}
 			}

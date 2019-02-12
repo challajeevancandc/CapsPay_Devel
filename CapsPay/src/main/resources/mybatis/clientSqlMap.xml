@@ -5,7 +5,7 @@
 <mapper namespace="clientSqlMap">
     
     <select id="getClientList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientDto">
-SELECT    t1.client_id AS clientId,
+		SELECT    t1.client_id AS clientId,
                     t1.client_name AS clientName,
                     clt.client_type AS clientType,
                     clt.client_type_id AS clientTypeId,
@@ -117,6 +117,8 @@ SELECT    t1.client_id AS clientId,
 		                                                              AND clt.is_deleted = 0
 		        LEFT OUTER JOIN Capspay.Cl_Department dpt  WITH (NOLOCK) ON dpt.department_id = t1.department_id
 		                                                     AND dpt.is_deleted = 0
+		        LEFT JOIN CapsPay.Cl_Client pcl WITH ( NOLOCK ) ON pcl.Client_Id = t1.Client_Parent_Id
+                                                           AND pcl.Is_Deleted = 0
 		WHERE   t1.is_deleted = 0
 		        AND t1.eor_id = #{eorId}
 		        AND (#{clientId} IS NULL OR t1.client_id = #{clientId})
