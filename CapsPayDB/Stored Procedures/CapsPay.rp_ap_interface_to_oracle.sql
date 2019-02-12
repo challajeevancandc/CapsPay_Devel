@@ -1075,8 +1075,7 @@ AS
                                                            AND fl.is_bill_to_client = 1
               JOIN   [CapsPay].[Fr_Fringe_Type] ft (Nolock) ON fl.fr_fringe_type_id = ft.fr_fringe_type_id
                                                                AND ft.is_deleted = 0
-                                                               AND ((ft.fringe_type NOT IN ('401KER'))
-                                                                    AND (ft.fringe_sub_type NOT IN ('VAC-U', 'VAC-P')))
+															   AND ft.Is_Send_To_AP = 1
               JOIN   [CapsPay].[Hg_Schedule_Occupation] hsco (Nolock) ON hsco.schedule_occupation_id = f.schedule_occupation_id
                                                                          AND hsco.is_deleted = 0
               JOIN   [CapsPay].[Hg_Schedule] sch (Nolock) ON hsco.schedule_id = sch.schedule_id
