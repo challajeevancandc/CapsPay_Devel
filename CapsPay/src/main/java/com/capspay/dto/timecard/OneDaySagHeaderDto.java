@@ -288,7 +288,7 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private BigDecimal travelFinishAfterWork = BigDecimal.ZERO;
     
-    private int isNdb = 0;
+    private Integer isNdb = 0;
     
     private BigDecimal ndbStart = BigDecimal.ZERO;
     
@@ -1289,11 +1289,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.travelFinishAfterWork = travelFinishAfterWork;
 	}
 
-	public int getIsNdb() {
+	public Integer getIsNdb() {
 		return isNdb;
 	}
 
-	public void setIsNdb(int isNdb) {
+	public void setIsNdb(Integer isNdb) {
 		this.isNdb = isNdb;
 	}
 
