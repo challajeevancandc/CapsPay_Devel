@@ -247,6 +247,19 @@
 		WHERE Pay_Sheet_Id = #{paySheetId};
 	</update>
 	
+	<update id="updateFirstPreInvoicedDateByInvoiceGroupId" parameterType="java.lang.Long">
+		UPDATE CapsPay.Pa_Batch
+		SET    first_preinvoiced_date_time = GETDATE()
+		FROM   capspay.Pa_Batch pb
+		       JOIN capspay.Pr_Invoice invc ON invc.invoice_id = pb.invoice_id
+		                                       AND invc.is_deleted = 0
+		       JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = invc.invoice_group_id
+		                                             AND invg.is_deleted = 0
+		WHERE  invc.invoice_group_id = #{invoiceGroupId}
+		       AND pb.first_preinvoiced_date_time IS NULL 
+
+	</update>
+	
 	<update id="deleteEmployeeCheckPayments" parameterType="java.lang.Long">
 		UPDATE CapsPay.Ps_Payment
 		SET Is_Deleted = 1

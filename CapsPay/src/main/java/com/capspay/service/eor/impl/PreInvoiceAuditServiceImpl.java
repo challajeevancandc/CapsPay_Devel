@@ -183,6 +183,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				
 				gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
+				if (result.getStatus().equals(PROCESSED))
+				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
+		
 			}
 		} else if (batchInfo.getBatchStatus().equalsIgnoreCase(INVOICED)) {
 			result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
@@ -248,6 +251,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, result.getStatus(), 0);
 		
+		if(result.getStatus().equals(PROCESSED)) {
+			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
+		}
+		
 		return result;
 	}
 	
@@ -290,6 +297,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 0);
+			if (result.getStatus().equals(PROCESSED)) {
+				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(invoiceGroupId);
+			}
 		}
 		return result;
 	}
@@ -354,7 +364,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
 		
-		submitReportService.generateReports(preInvoiceAudit, true);		
+		//submitReportService.generateReports(preInvoiceAudit, true);		
 	}
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {

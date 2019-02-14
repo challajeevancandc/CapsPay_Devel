@@ -556,6 +556,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		logger.info("GtnServiceImpl -> reIssueChecks");
 		return gtnCalculationDao.reIssueChecks(invoiceGroupId, payDate, updateUser);
 	}	
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateFirstPreInvoicedDateByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		logger.info("GtnServiceImpl -> updateFirstPreInvoicedDateByInvoiceGroupId");
+		gtnCalculationDao.updateFirstPreInvoicedDateByInvoiceGroupId(invoiceGroupId);
+	}	
 	@Override
 	public Map<String, MtdLocalTaxLimitData> getMtdLocalTaxLimitList() {
 		logger.info("GtnServiceImpl -> getMtdLocalTaxLimitList");

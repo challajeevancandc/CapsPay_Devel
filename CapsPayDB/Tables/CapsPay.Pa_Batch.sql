@@ -52,7 +52,8 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Source] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Arrival_Date_Time] [datetime] NULL CONSTRAINT [DF__Pa_Batch__Arriva__472C4538] DEFAULT (NULL),
 [Submitted_Date_Time] [datetime] NULL CONSTRAINT [DF__Pa_Batch__Submit__48206971] DEFAULT (NULL),
-[Created_By] [int] NULL CONSTRAINT [DF__Pa_Batch__Create__6A758175] DEFAULT (NULL)
+[Created_By] [int] NULL CONSTRAINT [DF__Pa_Batch__Create__6A758175] DEFAULT (NULL),
+[First_PreInvoiced_Date_Time] [datetime] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]

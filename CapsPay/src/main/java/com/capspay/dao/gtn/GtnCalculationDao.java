@@ -183,6 +183,8 @@ public interface GtnCalculationDao {
 
 	void deletePsPaymentsByPaySheetId(Long paySheetId);
 	
+	void updateFirstPreInvoicedDateByInvoiceGroupId(Long invoiceGroupId);
+	
     BigDecimal validTax(Long invoiceGroupIId,Long timecardHeaderId, Integer eorEmployeeId, Integer taxTypeId);
     
 	int isOptOUtTax(Long timecardHeaderId, String taxType);

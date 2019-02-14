@@ -81,6 +81,10 @@ public class GtnController  extends ErrorHandlingController {
 			
 			// generate reports 
 			preInvoice = submitReportService.generateReports(preInvoice, true);
+			
+			if (preInvoice.getInvoiceGroupStatus().equals(PROCESSED)) {
+				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
+			}
 			preInvoice.setStatus(PROCESSED);
 			preInvoice.setIsFinalized(1);
 			return preInvoice;

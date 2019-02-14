@@ -110,6 +110,8 @@ public interface GtnService {
 
 	void deletePsPaymentsByPaySheetId(Long paySheetId) throws Exception;
 	
+	void updateFirstPreInvoicedDateByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+	
 	String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 	
 }

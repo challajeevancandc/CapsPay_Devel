@@ -632,6 +632,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	public void updateFirstPreInvoicedDateByInvoiceGroupId(Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> updateFirstPreInvoicedDateByInvoiceGroupId");
+		 sessionTemplate.selectList("gtnCalculationSqlMap.updateFirstPreInvoicedDateByInvoiceGroupId", invoiceGroupId);
+	}
+	
+	@Override
 	public List<GtnGarnishmentRecoupDto> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId(final Long paySheetId, Integer workPeriod) {
 		logger.info("GtnCalculationDaoImpl -> getGarnishmentPeriodRecoupAndNetAmountByPaySheetId");
 		Map<String, Object> params = new HashMap<String, Object>();
