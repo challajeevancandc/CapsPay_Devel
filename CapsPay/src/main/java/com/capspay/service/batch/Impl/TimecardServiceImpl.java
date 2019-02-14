@@ -3,6 +3,7 @@ package com.capspay.service.batch.Impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
+import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
@@ -713,6 +714,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			if (crewTimecardDayDto.getProjectLocationId() > 0 && (crewTimecardDayDto.getGeocode() == null || crewTimecardDayDto.getGeocode().trim().isEmpty())) {
 				String geocode = projectLocationDao.getGeoCodeByProjectLocationId(crewTimecardDayDto.getProjectLocationId());
 				crewTimecardDayDto.setGeocode(geocode);
+			} 
+			if (crewTimecardDayDto.getLocationCode() != null && crewTimecardDayDto.getLocationCode().equals(HOMESTATE)) {
+				crewTimecardDto.setIsHomeState(1);
 			}
 		}
 	}

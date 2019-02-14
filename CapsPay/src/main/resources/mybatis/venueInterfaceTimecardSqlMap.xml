@@ -55,8 +55,11 @@
 		           t1.client_prod_job_num AS clientProdJobNumberId,
 		           t1.project_location_id AS projectLocationId,
 		           t1.location_id AS locationId,
-		           t1.updated_by AS updateUser
+		           t1.updated_by AS updateUser,
+		           IIF (ISNULL(loc.loc_code, '') = 'HS', 'HS - HS', '') AS locationCode
 		FROM       Capspay.Vi_Interface_Timecard t1 WITH (NOLOCK)
+		LEFT JOIN CapsPay.Su_Location loc ON loc.location_id = t1.location_id
+		                                      AND loc.is_deleted = 0
 		INNER JOIN Capspay.Ax_Union_Local ul WITH (NOLOCK) ON ul.union_id = RTRIM(LTRIM(t1.union_code))
 		                                                      AND ul.is_deleted = 0
 		INNER JOIN Capspay.Hg_Union_Contract uc WITH (NOLOCK) ON uc.contract_id = t1.contract_id

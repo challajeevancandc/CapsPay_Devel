@@ -1,5 +1,7 @@
 package com.capspay.controller.batch;
 
+import static com.capspay.utils.HtgConstants.HOMESTATE;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
@@ -370,6 +372,9 @@ public class TimecardController extends ErrorHandlingController {
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
+						if (crewTimecardDto.getIsHomeState() == 1) {
+							crewTimecardDto.setLocationCode(HOMESTATE);
+						}
 						// should not compute negative timecards
 						// No need to compute hour cards
 						crewTimecardDto.setIsCalcError(0);

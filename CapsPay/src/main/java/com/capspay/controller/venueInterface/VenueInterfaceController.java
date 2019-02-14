@@ -1,5 +1,6 @@
 package com.capspay.controller.venueInterface;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -17,11 +18,13 @@ import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.venueInterface.VenueInterfaceAuditDto;
 import com.capspay.dto.venueInterface.VenueInterfaceBatchDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceJobDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.venueInterface.VenueInterfaceAuditService;
@@ -62,7 +65,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	
     @Autowired
     private VenueInterfaceEmployeeUtilService venueInterfaceEmployeeUtilService;
-	
+    
+    @Autowired
+	TimecardService timecardService;
 
 	
 	@RequestMapping(value = "/venueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -173,8 +178,19 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		job.setClientRow(clientDto);
 		job.setProjectRow(projectDto);
 		try {
-			venueInterfaceUtilService.processVenueInterfaceJob(job);
-			return "Timecards Imported Successfully in batch # " + job.getVenueBatch().getBatchId();
+			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+			String successMessage = null;
+			timecardMessageList = venueInterfaceUtilService.processVenueInterfaceJob(job);
+			
+			successMessage = "Timecards Imported Successfully in batch # " + job.getVenueBatch().getBatchId();
+			
+			if (timecardMessageList != null && !timecardMessageList.isEmpty()) {
+				timecardService.insertHtgMessages(timecardMessageList);
+				for (TimeCardMessageDto timeCardMessageDto : timecardMessageList) {
+					successMessage = successMessage.concat("\n" + timeCardMessageDto.getComputeMessage());
+				}
+			}
+			return successMessage;
 		} catch (Exception e) {
 			e.printStackTrace();
 			return "Timecards not imported because of Exceptions";

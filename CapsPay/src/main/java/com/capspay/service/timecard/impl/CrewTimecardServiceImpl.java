@@ -1203,7 +1203,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
 					tch.setHomeStateLocationId(homeStateDto.getLocationId());
 					tch.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
-					if (tch.getLocationCode().equals(HOMESTATE) && homeStateDto.getProjectLocationId() != null) {
+					if (tch.getLocationCode() != null && tch.getLocationCode().equals(HOMESTATE) && homeStateDto.getProjectLocationId() != null) {
 						tch.setLocationId(homeStateDto.getLocationId());
 						tch.setProjectLocationId(homeStateDto.getProjectLocationId());
 					}
@@ -1265,7 +1265,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// Now update Daily Rate, Hours, etc.
 			for (CrewTimecardDayDto tcd : timecardDayList) {
 				
-				if (tcd.getLocationCode().equals(HOMESTATE) && tch.getHomeStateProjectLocationId() != null && tcd.getLocationId() != null) {
+				if (tcd.getLocationCode() != null && tcd.getLocationCode().equals(HOMESTATE) && tch.getHomeStateProjectLocationId() != null && tcd.getLocationId() != null) {
 					tcd.setLocationId(tch.getHomeStateLocationId());
 					tcd.setProjectLocationId(tch.getHomeStateProjectLocationId());
 				}
@@ -1509,7 +1509,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					tcd.setDistantProdFee(tch.getDistantProdFee());
 					tcd.setProdFee(tch.getProdFee());
 					
-					if (tcd.getLocationCode().equals(HOMESTATE) && tch.getHomeStateProjectLocationId() != null && tcd.getLocationId() != null) {
+					if (tcd.getLocationCode() != null && tcd.getLocationCode().equals(HOMESTATE) && tch.getHomeStateProjectLocationId() != null && tcd.getLocationId() != null) {
 						tcd.setLocationId(tch.getHomeStateLocationId());
 						tcd.setProjectLocationId(tch.getHomeStateProjectLocationId());
 					}

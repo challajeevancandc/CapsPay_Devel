@@ -1,5 +1,7 @@
 package com.capspay.service.venueInterface.impl;
 
+import static com.capspay.utils.HtgConstants.HOMESTATE;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -22,10 +24,12 @@ import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.setup.OfficeDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.TrackingKeySetDto;
+import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.PayTypeDto;
@@ -77,19 +81,21 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	@Autowired
 	private TimecardIoService timecardIoService;
 	
-	public void processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
+	public List<TimeCardMessageDto> processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
+		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		
 		if (job.getVenueEmployeeList() != null && job.getVenueEmployeeList().size() > 0) {
 			processVenueEmployees(job);
 		}
 
 		if (job.getVenueTimecardList() != null && job.getVenueTimecardList().size() > 0) {
-			processVenueTimecards(job);
+			timecardMessageList = processVenueTimecards(job);
 		}
 		
 		VenueInterfaceBatchDto batch = job.getVenueBatch();
 		batch.setStatus(VenueInterfaceStatusEnum.PROCESSED.name());
 		venueInterfaceBatchDao.updateBatchStatus(batch);
+		return timecardMessageList;
 	}
 	
 	
@@ -132,12 +138,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRED)
-	public void processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
+	public List<TimeCardMessageDto> processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
+		
+		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		
 		List<Long> timecardIds = new ArrayList<Long>();
 		List<VenueInterfaceTimecardDto> invalidTimecards = new ArrayList<VenueInterfaceTimecardDto>();
 		if (job.getVenueTimecardList() == null || job.getVenueTimecardList().isEmpty())
-			return;
+			return timecardMessageList;
 
 		List<String> ssns = new ArrayList<String>();
 		for (VenueInterfaceTimecardDto employee : job.getVenueTimecardList()) {
@@ -226,7 +234,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			venueInterfaceTimecardDao.updateTimecardStatus(timecardIds, VenueInterfaceStatusEnum.ERRORED, "VENUE TIMECARDS W/ INVALID EARNINGS_CODE / PAY_TYPE", job.getVenueBatch().getUpdateUser());
 		}
 		if (job.getVenueTimecardList().isEmpty()) {
-			return;
+			return timecardMessageList;
 		}
 		
 		// Construct locatiion from State
@@ -271,10 +279,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			venueInterfaceTimecardDto.setGeoCode(geoCode);
 			if (map.containsKey(Ssn)) {
 				timecardGrossDto = getHourcardGrossLines(venueInterfaceTimecardDto, trakingKeysDto);
+				if (timecardGrossDto.getLocationCode() != null && timecardGrossDto.getLocationCode().equals(HOMESTATE)) {
+					map.get(Ssn).setIsHomeState(1);
+				}
 				map.get(Ssn).getHourTimecardGrossList().add(timecardGrossDto);
 			} else {
 				hourTimecardGrossDto = new ArrayList<HourTimecardGrossDto>();
 				timecardGrossDto = getHourcardGrossLines(venueInterfaceTimecardDto, trakingKeysDto);
+				
 				hourTimecardGrossDto.add(timecardGrossDto);
 				
 				// Create hour card header
@@ -295,6 +307,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				hourTimecardDto.setGuaranteeDays(0);
 				hourTimecardDto.setGuaranteeHours(BigDecimal.ZERO);
 				
+				if (timecardGrossDto.getLocationCode().equals(HOMESTATE)) {
+					hourTimecardDto.setIsHomeState(1);
+				}
 				map.put(Ssn, hourTimecardDto);
 			}
 		}
@@ -302,9 +317,38 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		for (String existingssn : map.keySet()) {
 			
 			HourTimecardDto hourTimecardDto = map.get(existingssn);
+			HomeStateDto homeStateDto = new HomeStateDto();
+			
+			if (hourTimecardDto.getIsHomeState() == 1) {
+				HomeStateDto homeState = new HomeStateDto();
+				homeState.setBatchId(hourTimecardDto.getBatchId());
+				homeState.setProjectId(hourTimecardDto.getProjectId());
+				homeState.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
+				homeState.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				homeState.setUpdateUser(hourTimecardDto.getUpdateUser());
+				homeState.setProcessType("HRC");
+				
+				homeStateDto = hourTimecardService.validateHomeState(homeState);
+				
+				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
+					hourTimecardDto.setHomeStateLocationId(homeStateDto.getLocationId());
+					hourTimecardDto.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
+				} 
+			}
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			
+			if (homeStateDto != null && homeStateDto.getIsError() == 1) {
+				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+				timecardMessage.setComputeMessage(homeStateDto.getErrorMessage());
+				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				timecardMessage.setSeverity("E");
+				timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+				timecardMessage.setDeleted(0);
+				timecardMessage.setCreatedOn(DateUtil.getFullDate());
+				timecardMessageList.add(timecardMessage);
+			}
 			// Caclulate fringes
 			Integer result = -1;
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
@@ -326,6 +370,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			// Calculating Deductions
 			 //this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 		}
+		return timecardMessageList;
 	}
 		
 	private HourTimecardGrossDto getHourcardGrossLines(VenueInterfaceTimecardDto venueInterfaceTimecardDto, TrackingKeySetDto trakingKeysDto) {
@@ -377,6 +422,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		timecardGrossDto.setGeoCode(venueInterfaceTimecardDto.getGeoCode());
 		timecardGrossDto.setProjectLocationId(venueInterfaceTimecardDto.getProjectLocationId());
 		timecardGrossDto.setUserId(venueInterfaceTimecardDto.getUpdateUser());
+		timecardGrossDto.setLocationCode(venueInterfaceTimecardDto.getLocationCode());
 
 		BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
 		timecardGrossDto.setPayAmount(payAmount.setScale(2, RoundingMode.HALF_UP));

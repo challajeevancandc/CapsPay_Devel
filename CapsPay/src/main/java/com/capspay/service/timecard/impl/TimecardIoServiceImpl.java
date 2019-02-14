@@ -206,11 +206,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		timecardHeader.setCreateDatetime(new Date());
 		
-		if (crewTimecardDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null) {
-			timecardHeader.setLocationId(crewTimecardDto.getHomeStateLocationId());
-			timecardHeader.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
+		if (crewTimecardDto.getLocationCode() != null) {
+			if (crewTimecardDto.getLocationCode() != null && crewTimecardDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null) {
+				timecardHeader.setLocationId(crewTimecardDto.getHomeStateLocationId());
+				timecardHeader.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
+			}
 		}
-		
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1 && crewTimecardDto.getIsMinWageError() == 0) {
@@ -400,7 +401,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setDeleted(0);
 					timecardDayDto.setDeleted(0);
 				}
-				if (timecardDayDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null && timecardDay.getLocationId() != null) {
+				if (timecardDayDto.getLocationCode() != null && timecardDayDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null && timecardDay.getLocationId() != null) {
 					timecardDay.setLocationId(crewTimecardDto.getHomeStateLocationId());
 					timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 				}
@@ -649,7 +650,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    		tcg.setTcFringePayoutId(null);
 				    	}
 				    	
-				    	if (timecardDayDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null) {
+				    	if (timecardDayDto.getLocationCode() != null && timecardDayDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null) {
 				    		tcg.setLocationId(crewTimecardDto.getHomeStateLocationId());
 							tcg.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 						}

@@ -301,7 +301,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setContractId(contractId);
 				timecardHeaderDto.setLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getLocationId());
 				
-				if (hourTimecardDto.getHourTimecardGrossList().get(0).getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
+				if (hourTimecardDto.getHourTimecardGrossList().get(0).getLocationCode() != null && hourTimecardDto.getHourTimecardGrossList().get(0).getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 					timecardHeaderDto.setLocationId(hourTimecardDto.getHomeStateLocationId());
 					timecardHeaderDto.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
 				}
@@ -567,7 +567,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								timecardDay.setContractUnionScheduleOccupationId(null);
 							}
 							
-							if (hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
+							if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 								timecardDay.setLocationId(hourTimecardDto.getHomeStateLocationId());
 								timecardDay.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
 							}
@@ -762,7 +762,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setHourlyOtRate(hourTimecardGrossDto.getHourlyOTRate());
 							timecardGrossDto.setHourlyPayRate(hourTimecardGross.getPayRate());
 							
-							if (hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
+							if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 								timecardGrossDto.setLocationId(hourTimecardDto.getHomeStateLocationId());
 								timecardGrossDto.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
 							}

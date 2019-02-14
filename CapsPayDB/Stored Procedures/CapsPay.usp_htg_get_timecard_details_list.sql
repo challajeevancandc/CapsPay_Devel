@@ -1,32 +1,36 @@
 SET ANSI_NULLS ON
+
 GO
+
 SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_timecard_details_list] @P_Tch_Id   BIGINT,
                                                                @P_Batch_Id BIGINT
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      BEGIN Try
-          IF @P_Tch_Id = 0 AND @P_Batch_Id = 0
+      BEGIN TRY
+          IF @P_Tch_Id = 0
+             AND @P_Batch_Id = 0
             RETURN;
 
           -----Results
           SELECT          DISTINCT
                           COALESCE(Tch.timecard_header_id, -1) AS timecardHeaderId,
                           tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId,
-                          isnull(tch.is_flagged, 0) AS isFlagged,
-                          isnull(tcha.is_negative_adjustment, 0) AS isNegativeAdjustment,
-                          isnull(pb.is_allow_walking_meals, 0) AS isAllowWalkingMeals,
-                          isnull(pb.is_suppress_reg_pay, 0) AS isSuppressRegPay,
+                          ISNULL(tch.is_flagged, 0) AS isFlagged,
+                          ISNULL(tcha.is_negative_adjustment, 0) AS isNegativeAdjustment,
+                          ISNULL(pb.is_allow_walking_meals, 0) AS isAllowWalkingMeals,
+                          ISNULL(pb.is_suppress_reg_pay, 0) AS isSuppressRegPay,
                           COALESCE(pb.default_work_zone, '') AS defaultWorkZone,
                           COALESCE(pb.is_default_on_prod, 0) AS isDefaultOnProd,
-                          isnull(pb.is_travel_at_ot_prem_rate, 0) AS isTravelAtOTPremRate,
-                          isnull(pb.is_ignore_premium_ot, 0) AS isIgnorePremiumOT,
-                          isnull(un.is_allow_ot_premium, 0) AS isAllowPremiumOT,
+                          ISNULL(pb.is_travel_at_ot_prem_rate, 0) AS isTravelAtOTPremRate,
+                          ISNULL(pb.is_ignore_premium_ot, 0) AS isIgnorePremiumOT,
+                          ISNULL(un.is_allow_ot_premium, 0) AS isAllowPremiumOT,
                           pb.work_start_date AS workStartDate,
                           pb.batch_status AS batchStatus,
                           pb.batch_type AS batchType,
@@ -35,14 +39,14 @@ AS
                           cl_emp.first_name AS firstName,
                           cl_emp.ssn AS ssn,
                           emp_type.employee_type AS employeeTypeName,
-                          concat(COALESCE(emp_addr.addr_line_1, ''), ' ', COALESCE(emp_addr.addr_line_2, ''), ' ', COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''), ' ',
+                          CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ', COALESCE(emp_addr.addr_line_2, ''), ' ', COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''), ' ',
                           COALESCE(emp_addr.zip, '')
                           ) fullAddress,
-                          isnull(proj_emp.is_on_producer_week, 0) AS isOnProducerWeek,
+                          ISNULL(proj_emp.is_on_producer_week, 0) AS isOnProducerWeek,
                           proj.start_of_producers_week AS startOfProducersWeek,
-                          isnull(proj_emp.is_overtime_exempt, 0) AS isOvertimeExempt,
-                          isnull(proj_emp.is_restrict_to_8_per_day, 0) AS restrictTo8PerDay,
-                          isnull(proj_emp.is_allow_pay_below_scale, 0) AS isAllowPayBelowScale,
+                          ISNULL(proj_emp.is_overtime_exempt, 0) AS isOvertimeExempt,
+                          ISNULL(proj_emp.is_restrict_to_8_per_day, 0) AS restrictTo8PerDay,
+                          ISNULL(proj_emp.is_allow_pay_below_scale, 0) AS isAllowPayBelowScale,
                           COALESCE(hire_loc.hire_location_name, '') AS hireLocationName,
                           tch.batch_id AS batchId,
                           proj_emp.project_id AS projectId,
@@ -51,7 +55,7 @@ AS
                           tch.occupation_id AS occupationId,
                           COALESCE(scale_rate.scale_rate, 0.000000) AS scaleRate,
                           scale_rate.rate_units AS scaleRateUnit,
-                          isnull(convert(varchar, scale_rate.hourly_scale_rate), 0) AS hourlyScaleRate,
+                          ISNULL(CONVERT(VARCHAR, scale_rate.hourly_scale_rate), 0) AS hourlyScaleRate,
                           COALESCE(un_cont.union_contract_id, 0) AS contractUnionId,
                           proj_emp.schedule_id AS scheduleId,
                           occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
@@ -68,23 +72,23 @@ AS
                           COALESCE(proj_sr.project_special_rule, '') AS projectSpecialRule,
                           budget_type.budget_type AS budgetType,
                           proj.client_id AS clientId,
-                          isnull(proj.is_option_to_waive_mp, 0) AS isOptionToWaiveMp,
-                          isnull(cont.is_gold_time_supported, 0) AS isGoldTimeSuppoted,
-                          isnull(cont.is_prev_wk_consec_days, 0) AS isPrevWkConsecDays,
-                          isnull(cont.is_sunday_is_day_7, 0) AS isSundayIsDay7,
-                          isnull(cont.is_calc_fringes, 0) AS isCalcFringes,
-                          isnull(cont.is_hire_locations_not_required, 0) AS isRequiredHireLocation,
-                          isnull(cont.is_same_bump_on_premium_day, 0) AS isSameBumpOnPremiumDay,
+                          ISNULL(proj.is_option_to_waive_mp, 0) AS isOptionToWaiveMp,
+                          ISNULL(cont.is_gold_time_supported, 0) AS isGoldTimeSuppoted,
+                          ISNULL(cont.is_prev_wk_consec_days, 0) AS isPrevWkConsecDays,
+                          ISNULL(cont.is_sunday_is_day_7, 0) AS isSundayIsDay7,
+                          ISNULL(cont.is_calc_fringes, 0) AS isCalcFringes,
+                          ISNULL(cont.is_hire_locations_not_required, 0) AS isRequiredHireLocation,
+                          ISNULL(cont.is_same_bump_on_premium_day, 0) AS isSameBumpOnPremiumDay,
                           COALESCE(cont.is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
                           cont.ot_rounding_mins AS otRoundingMinutes,
                           COALESCE(cont.is_ndb_allowed, 0) AS isNdbAllowed,
-                          isnull(cont.is_half_day_allowed, 0) AS isHalfDayAllowed,
-                          isnull(proj.is_force_zero_scale, 0) AS isForceToZeroScale,
+                          ISNULL(cont.is_half_day_allowed, 0) AS isHalfDayAllowed,
+                          ISNULL(proj.is_force_zero_scale, 0) AS isForceToZeroScale,
                           dept.department_name AS amDepartment,
-                          isnull(Cl.is_calc_taxes, 0) AS isClientCalcTax,
+                          ISNULL(Cl.is_calc_taxes, 0) AS isClientCalcTax,
                           COALESCE(Cl.is_unlock_comm_occ_pay_rates, 0) AS isUnlockCommOccPayRates,
                           Cl.time_card_sow AS timecardSOW,
-                          isnull(Cl.is_use_costcode_mapping, 0) AS isUseCostcodeMapping,
+                          ISNULL(Cl.is_use_costcode_mapping, 0) AS isUseCostcodeMapping,
                           Cl.ignore_premium_ot AS isIgnorePremiumOT,
                           Cl_type.client_type AS clientType,
                           COALESCE(sched.schedule_code, '') AS scheduleCode,
@@ -110,7 +114,8 @@ AS
                           COALESCE(sched.is_stay_on_day7_until_break, 0) AS isStayOnDay7UntilBreak,
                           COALESCE(sched.is_one_idle_breaks_wk, 0) AS isOneIdleBreaksWeek,
                           COALESCE(sched.is_hide_drive_time, 0) AS isHideDriveTime,
-						  IIF(cont.is_hide_unpaid_travel = 1 OR sched.is_hide_unpaid_travel = 1, 1, 0) AS isHideUnpaidTravel,
+                          IIF(cont.is_hide_unpaid_travel = 1
+                               OR sched.is_hide_unpaid_travel = 1, 1, 0) AS isHideUnpaidTravel,
                           COALESCE(sched_occ.is_calc_prod_fee, 0) AS isCalcProdFee,
                           CASE
                             WHEN (COALESCE(tch_tc_type.timecard_type, '') != 'HRC') THEN
@@ -133,11 +138,11 @@ AS
                             ELSE
                               COALESCE(tch_loc.loc_state, pb_loc.loc_state, '')
                           END AS workstate,
-						  CASE
+                          CASE
                             WHEN COALESCE(sched_tc_type.timecard_type, tch_tc_type.timecard_type, '') = '1DSAG' THEN
-                              COALESCE(pb_loc.Country, '')
+                              COALESCE(pb_loc.country, '')
                             ELSE
-                              COALESCE(tch_loc.Country, pb_loc.Country, '')
+                              COALESCE(tch_loc.country, pb_loc.country, '')
                           END AS workCountry,
                           COALESCE(Tch_tk.tk1_val, occ.tk1_default) AS tk1Value,
                           COALESCE(Tch_tk.tk2_val, occ.tk2_default) AS tk2Value,
@@ -204,7 +209,7 @@ AS
                           COALESCE(un.is_non_union, 0) AS isNonUnion,
                           COALESCE(un.union_id, '') AS unionid,
                           COALESCE(Tch.is_new_commercial, 0) AS isNewCommercial,
-                          isnull(Tch.is_calc_error, 0) AS isCalcError,
+                          ISNULL(Tch.is_calc_error, 0) AS isCalcError,
                           COALESCE(Tch.prior_period_work_days, 0) AS dayOverride,
                           COALESCE(Tch.is_override_consec_days, 0) AS isOverrideConsecutiveDay,
                           COALESCE(Tch.is_payout_holiday, 0) AS isPayoutHoliday,
@@ -228,7 +233,7 @@ AS
                           COALESCE(Tch.updated_on, 0) AS updateDatetime,
                           COALESCE(Tch.updated_by, 0) AS updateUser,
                           COALESCE(Tch.created_by, 0) AS createdBy,
-						  COALESCE(Tch.Created_On, '') AS createdOn,
+                          COALESCE(Tch.created_on, '') AS createdOn,
                           COALESCE(tch_txt.comment, '') AS notes,
                           COALESCE(tch_txt.update_count, -1) AS textUpdateCount,
                           CASE
@@ -243,14 +248,15 @@ AS
                           tch.is_sick_time_accrual AS isSickTimeAccrual,
                           proj.is_sick_time_accrual AS isSickTimeAccrualForProject,
                           sysUsr.[user_id] AS userId,
-						  cUsr.[user_id] AS createdId,
-                          isnull(proj_emp.is_allow_pay_below_scale, proj.is_allow_pay_below_scale) AS Is_Allow_Pay_Below_Scale,
+                          cUsr.[user_id] AS createdId,
+                          ISNULL(proj_emp.is_allow_pay_below_scale, proj.is_allow_pay_below_scale) AS Is_Allow_Pay_Below_Scale,
                           un.union_local_id AS unionLocalId,
                           un.description AS unionLocal,
                           tch_txt.text_id AS textId,
                           tch.eor_employee_id AS eorEmployeeId,
-						  COALESCE(Tch.Is_Auto, 0) AS isAuto,
-						  COALESCE(tcha.Is_Pension_Adjustment, 0) AS isPensionAdjustment
+                          COALESCE(Tch.is_auto, 0) AS isAuto,
+                          COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
+                          IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
@@ -272,7 +278,7 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client Cl ON proj.client_id = Cl.client_id
                                                   AND Cl.is_deleted = 0
-          LEFT OUTER JOIN      Capspay.Su_Tracking_Key_Set Tks ON proj.tracking_key_set_id = Tks.tracking_key_set_id
+          LEFT OUTER JOIN Capspay.Su_Tracking_Key_Set Tks ON proj.tracking_key_set_id = Tks.tracking_key_set_id
                                                              AND Tks.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule sched ON sched_occ.schedule_id = sched.schedule_id
                                                        AND COALESCE(sched.is_deleted, 0) = 0
@@ -291,8 +297,10 @@ AS
                                                          AND COALESCE(txt.is_deleted, 0) = 0
                            WHERE  tch.is_deleted = 0
                                   AND txt.parent_table = 'TCH'
-                                  AND (@P_Tch_Id = 0 OR tch.timecard_header_id = @P_Tch_Id)
-                                  AND (@P_Batch_Id = 0 OR tch.batch_id = @P_Batch_Id)
+                                  AND (@P_Tch_Id = 0
+                                        OR tch.timecard_header_id = @P_Tch_Id)
+                                  AND (@P_Batch_Id = 0
+                                        OR tch.batch_id = @P_Batch_Id)
                            GROUP  BY
                             txt.parent_key) tch_txt ON tch_txt.parent_key = Tch.timecard_header_id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
@@ -301,7 +309,7 @@ AS
                                                          AND emp.is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eor_lo_corp ON emp.eor_loan_out_corp_id = eor_lo_corp.eor_loan_out_corp_id
                                                                       AND eor_lo_corp.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.Timecard_Header_Id = tcha.Timecard_Header_Id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON proj.contract_type_id = cont_type.contract_type_id
                                                                 AND cont_type.is_deleted = 0
@@ -327,30 +335,32 @@ AS
                                                           AND tch_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr WITH ( Nolock ) ON emp_addr.eor_employee_id = emp.eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eor_employee_id
                                                                                       AND emp_addr.addr_type = 'P'
                                                                                       AND emp_addr.is_latest = 1
                                                                                       AND emp_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User sysUsr ON tch.updated_by = sysUsr.security_user_id
-		  LEFT OUTER JOIN CapsPay.Sys_Security_User cUsr ON cUsr.Security_User_Id = tch.Created_By
+          LEFT OUTER JOIN CapsPay.Sys_Security_User cUsr ON cUsr.security_user_id = tch.created_by
           WHERE           tch.is_deleted = 0
-                          AND (@P_Batch_Id = 0 OR tch.batch_id = @P_Batch_Id)
-                          AND (@P_Tch_Id = 0 OR tch.timecard_header_id = @P_Tch_Id)
-                          AND ((sched_occ.schedule_occupation_id is null) OR (scale_rate.scale_rate_id = (SELECT          TOP(1) iscale_Rate.scale_rate_id
-                                                           FROM            Capspay.Hg_Scale_Rate iscale_Rate
-                                                           LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = iscale_Rate.contract_type_id
-                                                           WHERE           iscale_rate.schedule_occupation_id = scale_rate.schedule_occupation_id
-                                                                           AND iscale_rate.is_deleted = 0
-                                                                           AND (iscale_rate.contract_type_id = proj.contract_type_id
-                                                                                 OR COALESCE(iscale_rate.contract_type_id, '') = '')
-                                                                           AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
-                                                           ORDER           BY
-                                                            COALESCE(cont_type.contract_type, '') DESC,
-                                                            iscale_rate.effective_date DESC)))
-      END Try
+                          AND (@P_Batch_Id = 0
+                                OR tch.batch_id = @P_Batch_Id)
+                          AND (@P_Tch_Id = 0
+                                OR tch.timecard_header_id = @P_Tch_Id)
+                          AND ((sched_occ.schedule_occupation_id IS NULL)
+                                OR (scale_rate.scale_rate_id = (SELECT          TOP(1) iscale_Rate.scale_rate_id
+                                                                FROM            Capspay.Hg_Scale_Rate iscale_Rate
+                                                                LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = iscale_Rate.contract_type_id
+                                                                WHERE           iscale_rate.schedule_occupation_id = scale_rate.schedule_occupation_id
+                                                                                AND iscale_rate.is_deleted = 0
+                                                                                AND (iscale_rate.contract_type_id = proj.contract_type_id
+                                                                                      OR COALESCE(iscale_rate.contract_type_id, '') = '')
+                                                                                AND COALESCE(Tch.start_of_week, pb.work_start_date) >= iscale_rate.effective_date
+                                                                ORDER           BY
+                                                                 COALESCE(cont_type.contract_type, '') DESC,
+                                                                 iscale_rate.effective_date DESC)))
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
-  END
-
+      END CATCH
+  END 
