@@ -38,7 +38,7 @@ IF NOT EXISTS (SELECT DISTINCT
                     '',-- Loc_Local_Tax_Code - varchar(15)
                     NULL,-- Addr_Line_1 - varchar(50)
                     NULL,-- City - varchar(50)
-                    NULL,-- State - varchar(15)
+                    'HS',-- State - varchar(15)
                     'HS',-- Zip - varchar(10)
                     'HC',-- Country - varchar(25)
                     '',-- Geocode - varchar(40)

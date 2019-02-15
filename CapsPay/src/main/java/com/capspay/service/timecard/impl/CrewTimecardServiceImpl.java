@@ -1206,10 +1206,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (tch.getLocationCode() != null && tch.getLocationCode().equals(HOMESTATE) && homeStateDto.getProjectLocationId() != null) {
 						tch.setLocationId(homeStateDto.getLocationId());
 						tch.setProjectLocationId(homeStateDto.getProjectLocationId());
-					}
-					
-					
-				} 
+					} 
+				} else if (homeStateDto != null && homeStateDto.getIsError() == 1) {
+					tch.setIsCalcError(1);
+				}
 			}
 		} catch (Exception e) {
 			e.printStackTrace();

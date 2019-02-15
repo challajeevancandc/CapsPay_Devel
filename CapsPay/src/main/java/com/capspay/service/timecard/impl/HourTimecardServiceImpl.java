@@ -330,7 +330,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setTotalExpenses(BigDecimal.ZERO);
 				timecardHeaderDto.setIsDeductionCalculated(0);
 				timecardHeaderDto.setIsFringesCalculated(0);
-				timecardHeaderDto.setCalcError(0);
+				timecardHeaderDto.setCalcError(hourTimecardDto.getCalcError());
 				
 				timecardHeaderDto.setGuaranteeHours(timecardOverride.getGuaranteeHours());
 				timecardHeaderDto.setGuaranteeDays(timecardOverride.getGuaranteeDays());
@@ -410,6 +410,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 					timecardHeader.setTimecardTypeId(null);
+				}
+				if (timecardHeader.getCalcError() == null) {
+					timecardHeader.setCalcError(0);
 				}
 				timecardHeader.setCreateDatetime(new Date());
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);

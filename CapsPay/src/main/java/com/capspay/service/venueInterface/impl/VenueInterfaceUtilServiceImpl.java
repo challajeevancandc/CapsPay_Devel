@@ -333,7 +333,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
 					hourTimecardDto.setHomeStateLocationId(homeStateDto.getLocationId());
 					hourTimecardDto.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
-				} 
+				} else if (homeStateDto != null && homeStateDto.getIsError() == 1) {
+					hourTimecardDto.setIsHomeState(1);
+				}
 			}
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);

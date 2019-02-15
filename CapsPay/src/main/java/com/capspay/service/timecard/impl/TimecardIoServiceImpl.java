@@ -99,7 +99,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardHeader.setRateUnit(crewTimecardDto.getRateUnit());
 
 		timecardHeader.setOccupationId(crewTimecardDto.getOccupationId());
-
+		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
+		
 		if (crewTimecardDto.getTimecardHeaderId() == null || crewTimecardDto.getTimecardHeaderId() == 0) {
 			timecardHeader.setTimecardHeaderId(null);
 		}
@@ -154,6 +155,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardHeader.setIsNoPension(0);
 
 		BeanUtils.copyProperties(crewTimecardDto, timecardHeader);
+		crewTimecardDto.setIsCalcError(timecardHeader.getCalcError());
 
 		BigDecimal totalEmployeeGross = BigDecimal.ZERO;
 		
@@ -212,6 +214,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				timecardHeader.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 			}
 		}
+		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1 && crewTimecardDto.getIsMinWageError() == 0) {

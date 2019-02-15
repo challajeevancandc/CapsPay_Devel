@@ -133,6 +133,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				
 				if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
+					hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}

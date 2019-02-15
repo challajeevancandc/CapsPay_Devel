@@ -107,9 +107,9 @@ AS
             END
           ELSE
             BEGIN
-                UPDATE CapsPay.Tc_Timecard_Header
-                SET    is_calc_error = 0
-                WHERE  timecard_header_id = @P_Timecard_Header_Id
+                --UPDATE CapsPay.Tc_Timecard_Header
+                --SET    is_calc_error = 0
+                --WHERE  timecard_header_id = @P_Timecard_Header_Id
 
                 IF OBJECT_ID('tempdb..#tmp_eoremp_deds') IS NOT NULL
                   DROP TABLE #tmp_eoremp_deds
