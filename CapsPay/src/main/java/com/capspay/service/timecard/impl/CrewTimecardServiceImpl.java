@@ -33,6 +33,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -45,11 +46,13 @@ import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.setup.Contract;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.DateUtil;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -77,6 +80,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	HourTimecardService hourTimecardService;
+	
+	@Autowired
+	private TimecardService timecardService;
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -415,8 +421,36 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
 		crewTimecardDto.setIsSucces(1);
+		HomeStateDto homeStateDto = new HomeStateDto();
+		try {
+			if (crewTimecardDto.getIsHomeState() == 1) {
+				HomeStateDto homeState = new HomeStateDto();
+				homeState.setBatchId(crewTimecardDto.getBatchId());
+				homeState.setProjectId(crewTimecardDto.getProjectId());
+				homeState.setEorEmployeeId(crewTimecardDto.getEorEmployeeId());
+				homeState.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+				homeState.setUpdateUser(crewTimecardDto.getUpdateUser());
+				homeState.setProcessType(HTG);
+				homeState.setIsEtcTimecard(crewTimecardDto.getIsEtcTimecard());
+				homeStateDto = hourTimecardService.validateHomeState(homeState);
+				
+				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
+					crewTimecardDto.setHomeStateLocationId(homeStateDto.getLocationId());
+					crewTimecardDto.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
+					if (crewTimecardDto.getLocationCode() != null && crewTimecardDto.getLocationCode().equals(HOMESTATE) && homeStateDto.getProjectLocationId() != null) {
+						crewTimecardDto.setLocationId(homeStateDto.getLocationId());
+						crewTimecardDto.setProjectLocationId(homeStateDto.getProjectLocationId());
+					} 
+				} else if (homeStateDto != null && homeStateDto.getIsError() == 1) {
+					crewTimecardDto.setIsCalcError(1);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
+		
 		// Save time card details if everything okay.
 		if (crewTimecardDto.getIsSucces() == 1) {
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
@@ -474,6 +508,21 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		
+		if (homeStateDto != null && homeStateDto.getIsError() == 1) {
+			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+			timecardMessage.setBatchId(crewTimecardDto.getBatchId());
+			timecardMessage.setComputeMessage(homeStateDto.getErrorMessage());
+			timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+			timecardMessage.setSeverity("E");
+			timecardMessage.setUpdateUser(homeStateDto.getUpdateUser());
+			timecardMessage.setDeleted(0);
+			timecardMessage.setCreatedOn(DateUtil.getFullDate());
+			
+			timecardMessageList.add(timecardMessage);
+			timecardService.insertHtgMessages(timecardMessageList);
+			crewTimecardDto.getMessageList().add(new MessageDto(1, homeStateDto.getErrorMessage()));
+		}
 		return crewTimecardDto;
 	}
 	
@@ -1174,7 +1223,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
-		HomeStateDto homeStateDto = new HomeStateDto();
+//		HomeStateDto homeStateDto = new HomeStateDto();
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
@@ -1187,32 +1236,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			params.put("timecardHeaderId", tch.getTimecardHeaderId());
 			params.put("updateUser", tch.getUpdateUser());
 			timecardMessageDao.deleteTimecardMessage(params);	
-		}
-		
-		try {
-			if (tch.getIsHomeState() == 1) {
-				HomeStateDto homeState = new HomeStateDto();
-				homeState.setBatchId(tch.getBatchId());
-				homeState.setProjectId(tch.getProjectId());
-				homeState.setEorEmployeeId(tch.getEorEmployeeId());
-				homeState.setTimecardHeaderId(tch.getTimecardHeaderId());
-				homeState.setUpdateUser(tch.getUpdateUser());
-				homeState.setProcessType(HTG);
-				homeStateDto = hourTimecardService.validateHomeState(homeState);
-				
-				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
-					tch.setHomeStateLocationId(homeStateDto.getLocationId());
-					tch.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
-					if (tch.getLocationCode() != null && tch.getLocationCode().equals(HOMESTATE) && homeStateDto.getProjectLocationId() != null) {
-						tch.setLocationId(homeStateDto.getLocationId());
-						tch.setProjectLocationId(homeStateDto.getProjectLocationId());
-					} 
-				} else if (homeStateDto != null && homeStateDto.getIsError() == 1) {
-					tch.setIsCalcError(1);
-				}
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
 		
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
@@ -1335,9 +1358,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);
 		} else {
 			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
-		}
-		if (homeStateDto != null && homeStateDto.getIsError() == 1) {
-			tch.getMessageList().add(new MessageDto(1, homeStateDto.getErrorMessage()));
 		}
 		return crewTimeCardHtgDetails;
 	}

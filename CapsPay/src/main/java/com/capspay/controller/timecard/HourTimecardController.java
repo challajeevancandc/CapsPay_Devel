@@ -1,6 +1,8 @@
 package com.capspay.controller.timecard;
 
 import static com.capspay.utils.HtgConstants.HTG;
+
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +28,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.DateUtil;
 
 @RestController
 public class HourTimecardController extends ErrorHandlingController {
@@ -120,6 +123,21 @@ public class HourTimecardController extends ErrorHandlingController {
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
+			
+			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
+				List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+				timecardMessage.setComputeMessage(homeStateDto.getErrorMessage());
+				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				timecardMessage.setSeverity("E");
+				timecardMessage.setUpdateUser(homeStateDto.getUpdateUser());
+				timecardMessage.setDeleted(0);
+				timecardMessage.setCreatedOn(DateUtil.getFullDate());
+				
+				timecardMessageList.add(timecardMessage);
+				timecardService.insertHtgMessages(timecardMessageList);
+			}
 			
 			if (hourTimecardDto != null) {
 				 //calculateEmployeeFringes = true;

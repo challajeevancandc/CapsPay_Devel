@@ -3,6 +3,7 @@ package com.capspay.controller.etc;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STATUS_OPEN;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
+import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -30,6 +31,7 @@ import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.etc.EtcAddressVerficationDto;
 import com.capspay.dto.etc.EtcReportParameters;
 import com.capspay.dto.etc.EtcTimecardDto;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -382,12 +384,24 @@ public class EtcController extends ErrorHandlingController {
 
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		
+		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
 		try {
-			if(crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
+			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
 			}
+			
+			for (CrewTimecardDayDto crewTimecardDayDto : timecardDayList) {
+				if (crewTimecardDayDto.getLocationCode() != null && crewTimecardDayDto.getLocationCode().equals(HOMESTATE)) {
+					crewTimecardHeaderDto.setIsHomeState(1);
+					break;
+				}
+			}
+			if (crewTimecardHeaderDto.getWorkLocation() != null && crewTimecardHeaderDto.getWorkLocation().equals(HOMESTATE)) {
+				crewTimecardHeaderDto.setLocationCode(HOMESTATE);
+			}
+			
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			
 			//Calculating Fringes

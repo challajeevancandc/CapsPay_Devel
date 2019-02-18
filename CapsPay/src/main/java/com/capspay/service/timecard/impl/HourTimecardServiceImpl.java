@@ -1,7 +1,6 @@
 package com.capspay.service.timecard.impl;
 
 import static com.capspay.utils.HtgConstants.HOMESTATE;
-import static com.capspay.utils.HtgConstants.HTG;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -32,7 +31,6 @@ import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
-import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
@@ -936,19 +934,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			homeState.setLocationId(homeStateDto.getLocationId());
 			homeState.setIsError(0);
 		} else {
-			TimecardMessage timecardMessage = new TimecardMessage();
 			homeState.setIsError(1);
 			homeState.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
-			if (homeState.getProcessType().equals(HTG)) {
-				timecardMessage.setBatchId(homeState.getBatchId());
-				timecardMessage.setComputeMessage(homeState.getErrorMessage());
-				timecardMessage.setTimecardHeaderId(homeState.getTimecardHeaderId());
-				timecardMessage.setSeverity("E");
-				timecardMessage.setUpdateUser(homeState.getUpdateUser());
-				timecardMessage.setIsDeleted(0);
-				timecardMessage.setCreatedOn(DateUtil.getFullDate());
-				timecardMsgDao.insertTimecardMessageData(timecardMessage);
-			}
 		}
 		return homeState;
 	}
