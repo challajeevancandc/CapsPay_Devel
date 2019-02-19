@@ -456,13 +456,13 @@ AS
              sr.rule_id,
              emph.eor_employee_id;			 
 
-			 INSERT INTO #tmp_prev_hours
-			 SELECT sw.client_id,sw.rule_id,sw.eor_employee_id,SUM(worked_hours) AS worked_hours
-			 FROM #tmp_existing_hours SW
-			 WHERE NOT EXISTS(SELECT 1 FROM #tmp_prev_hours ip
-			 WHERE ip.client_id=SW.client_id AND ip.rule_id=SW.rule_id
-			 AND ip.eor_employee_id=SW.eor_employee_id)
-			 GROUP BY sw.client_id,sw.rule_id,sw.eor_employee_id
+			 --INSERT INTO #tmp_prev_hours
+			 --SELECT sw.client_id,sw.rule_id,sw.eor_employee_id,SUM(worked_hours) AS worked_hours
+			 --FROM #tmp_existing_hours SW
+			 --WHERE NOT EXISTS(SELECT 1 FROM #tmp_prev_hours ip
+			 --WHERE ip.client_id=SW.client_id AND ip.rule_id=SW.rule_id
+			 --AND ip.eor_employee_id=SW.eor_employee_id)
+			 --GROUP BY sw.client_id,sw.rule_id,sw.eor_employee_id
 
 			 
       SET @V_Week_number = (SELECT MIN(processed_week_number)
@@ -1313,7 +1313,7 @@ AS
              calcData.lastworkeddate,
              calcData.employeeworkdays,
              CASE
-               WHEN calcData.totalsicktimeavailable < 0 THEN
+               WHEN calcData.totalsicktimeavailable < 0 AND calcData.max_accrual_per_year>0 THEN
                  IIF(calcData.totalsicktimeavailable * -1 > calcData.max_accrual_per_year, -1 * calcData.max_accrual_per_year, calcData.totalsicktimeavailable)
                ELSE
                  calcData.totalsicktimeavailable
@@ -2103,7 +2103,7 @@ AS
              calcData.lastworkeddate,
              calcData.employeeworkdays,
              CASE
-               WHEN calcData.totalsicktimeavailable < 0 THEN
+               WHEN calcData.totalsicktimeavailable < 0 AND calcData.max_accrual_per_year>0 THEN
                  IIF(calcData.totalsicktimeavailable * -1 > calcData.max_accrual_per_year, -1 * calcData.max_accrual_per_year, calcData.totalsicktimeavailable)
                ELSE
                  calcData.totalsicktimeavailable
