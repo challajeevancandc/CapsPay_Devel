@@ -1,7 +1,9 @@
 package com.capspay.controller.timecard;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
@@ -28,6 +30,7 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
 
@@ -50,6 +53,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	HourTimecardService hourTimecardService;
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -87,9 +93,16 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
 		int isMinWageError = 0;
+		Map<String, Object> params = new HashMap<String, Object>();
 		try {
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
+			} else {
+				// Delete all error or warning message
+				params = new HashMap<String, Object>();
+				params.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
+				params.put("updateUser", crewTimecardHeaderDto.getUpdateUser());
+				hourTimecardService.deleteTimecardMessages(params);	
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
