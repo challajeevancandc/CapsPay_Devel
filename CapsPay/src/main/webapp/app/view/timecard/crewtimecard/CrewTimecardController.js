@@ -5483,7 +5483,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						// load crew timecard
 						me.loadTimecard(responseObj, "Read");
 						me.lookupReference('textIdReference').setValue(responseObj.textId);
-
+						me.loadWorkLocations(); 
+						 
 						if (me.crewTimecardData.fringeStatus == 'fringeError') {
 							Ext.MessageBox.hide();
 							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
