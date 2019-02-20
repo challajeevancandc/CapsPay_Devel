@@ -262,6 +262,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			oneDaySagHeaderDto.setContractUnionId(crewTimecardDto.getContractUnionId());
 			oneDaySagHeaderDto.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
 			oneDaySagHeaderDto.setContractUnionScheduleOccupationId(crewTimecardDto.getContractUnionScheduleOccupationId());
+			oneDaySagHeaderDto.setIsNdb(crewTimecardDto.getTimecardDayList().get(0).getIsNdb());
 			
 			CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(0);
 			BeanUtils.copyProperties(tcd, timecardDayDto);

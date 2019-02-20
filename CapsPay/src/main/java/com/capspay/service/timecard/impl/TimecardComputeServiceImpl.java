@@ -1402,6 +1402,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					timecardDay.setNdbTimeIn(BigDecimal.ZERO);
 					timecardDay.setNdbTimeOut(BigDecimal.ZERO);
 					timecardDay.setIsNdb(0);
+					originalTch.getTimecardDayList().get(j).setIsNdb(0);
 					originalTch.getMessageList().add(new MessageDto(0, "NDB not allowed for this Contract and has been removed on " + timecardDay.getGridDate()));
 					
 				}
