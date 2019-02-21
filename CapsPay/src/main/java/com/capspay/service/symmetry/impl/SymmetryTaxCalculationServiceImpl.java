@@ -43,6 +43,7 @@ import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
+import com.symmetry.ste.JurisdictionCalculation;
 import com.symmetry.ste.Money;
 import com.symmetry.ste.OptionType;
 import com.symmetry.ste.PercentOfPayrollTax;
@@ -264,6 +265,20 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			// retrieve taxes
 			calculatedTaxes = retrieveTaxes(ste, gtnData);
+			
+			//Jurisdiction Calculation for Washington FLI
+			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
+				String locationStateCode = locationGrossDetail.getLocationCode().substring(0, 2);
+				if ((locationStateCode.equals("53") && gtnData.getEorId() == 1) || (gtnData.getResStateCode().equals("53") && gtnData.getEorId() == 3)) {
+					ArrayList<JurisdictionCalculation> steCalcs = ste.getJurisdictionCalculations();
+					for (int i = 0; i < steCalcs.size(); i++) {
+						logger.info(steCalcs.get(i).getUniqueTaxID() + ": " + steCalcs.get(i).getDescription()
+								+ ", Gross wages = " + steCalcs.get(i).getGrossWages() + ", Subject wages = "
+								+ steCalcs.get(i).getSubjectWages() + ", tax amount = " + steCalcs.get(i).getTax());
+						ste.getJurisdictionCalculation(steCalcs.get(i).getUniqueTaxID(), steCalcs.get(i).getWageType());
+					}
+				}
+			}
 			
 			// Calculate Head and POP Taxes			
 			if (gtnData.getHasPopTaxes() == 1 || gtnData.getHasHeadTaxes() == 1) {
