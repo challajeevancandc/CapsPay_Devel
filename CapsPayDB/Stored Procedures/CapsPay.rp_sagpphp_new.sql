@@ -169,10 +169,10 @@ BEGIN
            NULL AS grossAmountPaid ,
            1 AS totalChecks ,
            NULL AS grossSubject ,
-           REPLACE(cl.Client_Name,',',' ') AS signatoryName ,
+           REPLACE(cbg.Signatory_Name,',',' ') AS signatoryName ,
            cbg.Benefit_Grp_Id AS signatoryId ,
            NULL AS signatoryEmployerType ,
-           cont_type.Contract_Type AS contract ,
+           cont_type.Sag_Xml_Contract_Type_Name AS contract ,
            NULL AS subContract ,
            NULL AS contractYear ,
            NULL AS contractRange ,
@@ -364,11 +364,11 @@ BEGIN
                                                                            )
                                                          )
                                                   )
-           LEFT JOIN CapsPay.Cl_Client_Benefit_Grp cbg ON cbg.Client_Id = cl.Client_Id
+           LEFT JOIN CapsPay.Cl_Project_Benefit_Grp cbg ON cbg.Project_Id = proj.Project_Id
                                                           AND cbg.Is_Deleted = 0
            LEFT JOIN CapsPay.Cc_Benefit_Group bg ON bg.Benefit_Group_Id = cbg.Benefit_Group_Id
                                                     AND bg.Is_Deleted = 0
-           INNER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = cont.Contract_Type_Id
+           INNER JOIN CapsPay.Sag_Xml_Contract_Type cont_type ON cont_type.Sag_Xml_Contract_Type_Id = cbg.Sag_Xml_Contract_Type_Id
                                                             AND cont_type.Is_Deleted = 0
            INNER JOIN CapsPay.Tc_Timecard_Type tt ON tt.Timecard_Type_Id = tch.Timecard_Type_Id
                                                      AND tt.Is_Deleted = 0
