@@ -864,10 +864,12 @@ AS
                                                         AND rg.eor_employee_id = sw.eor_employee_id
                                                         AND rg.rule_id = sw.rule_id
                    WHERE  sw.last_worked_date != rg.last_worked_date
-                          AND NOT EXISTS (SELECT 1
+				   /*below logic not working when employee worked in multiple years and processed all batches same time. 
+					 PYC coming up incorrect, because of incorrect last worked date, rehire is being applied.
+                            AND NOT EXISTS (SELECT 1
                                           FROM   #tmpyear
                                           WHERE  iteration = 1
-                                                 AND prev_data = 1)) AS a ON org.client_id = a.client_id
+                                                 AND prev_data = 1)*/) AS a ON org.client_id = a.client_id
                                                                              AND org.eor_employee_id = a.eor_employee_id
                                                                              AND org.rule_id = a.rule_id;
 ; WITH lwdpoolcheck_pool
@@ -897,10 +899,12 @@ AS
                                                         AND rg.eor_employee_id = sw.eor_employee_id
                                                         AND rg.rule_id = sw.rule_id
                    WHERE  sw.last_worked_date != rg.last_worked_date
-                          AND NOT EXISTS (SELECT 1
+				   /*below logic not working when employee worked in multiple years and processed all batches same time. 
+					 PYC coming up incorrect, because of incorrect last worked date, rehire is being applied.
+                            AND NOT EXISTS (SELECT 1
                                           FROM   #tmpyear
                                           WHERE  iteration = 1
-                                                 AND prev_data = 1)) AS a ON org.Client_Sick_Time_Pool_Id = a.Client_Sick_Time_Pool_Id
+                                                 AND prev_data = 1)*/) AS a ON org.Client_Sick_Time_Pool_Id = a.Client_Sick_Time_Pool_Id
                                                                              AND org.eor_employee_id = a.eor_employee_id
                                                                              AND org.rule_id = a.rule_id;
 
