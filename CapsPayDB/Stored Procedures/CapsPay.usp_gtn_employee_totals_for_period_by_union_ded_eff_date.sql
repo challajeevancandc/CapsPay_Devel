@@ -385,7 +385,7 @@ AS
                                       work_period_w
                                   END AS workPeriod,
                                   'Gross 1X' AS wageType,
-                                  SUM(Tcg.pay_amount) AS payAmount
+                                  SUM(IIF(ptype.Pay_Type = '10', tcg.pay_amount, 0.00)) AS payAmount
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                              AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -404,7 +404,6 @@ AS
                   INNER JOIN      Capspay.Ax_Union_Local un ON isnull(Tcg.union_local_id, Tch.union_local_id) = Un.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND ptype.Pay_Type  ='10'
                                                                AND Tcg.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                        AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id

@@ -382,7 +382,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Gross 1X' AS wageType,
-                          SUM(tcg.pay_amount) AS payAmount
+                          SUM(IIF(ptype.Pay_Type = '10', tcg.pay_amount, 0.00)) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                   AND tcg.is_deleted = 0
@@ -416,7 +416,6 @@ AS
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND ptype.Pay_Type = '10'
                           AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
