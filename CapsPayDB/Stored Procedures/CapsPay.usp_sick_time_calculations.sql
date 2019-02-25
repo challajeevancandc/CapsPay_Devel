@@ -1623,7 +1623,7 @@ AS
                   WHEN (aggr.employee_min_work_hours > 0
                          OR aggr.employee_min_work_days > 0
                          OR aggr.wait_period_days > 0)
-                       AND ((iif(isnull(ovl.is_only_void, 0)=1, 0, isnull(aggr.emptotalworkedhrs, 0))
+                       AND ((iif(isnull(ovl.is_only_void, 0)=1, 0, isnull(aggr.totalWorkedHours, 0))
                              + COALESCE(aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
                              OR (isnull(aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
