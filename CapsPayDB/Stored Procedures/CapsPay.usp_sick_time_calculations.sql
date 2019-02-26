@@ -4,8 +4,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                        @P_Rerun_Start_Date  VARCHAR(100),
-                                                        @P_Rerun_End_Date    VARCHAR(100)
+                                                       @P_Rerun_Start_Date  VARCHAR(100),
+                                                       @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1543,8 +1543,8 @@ AS
                    OR Aggr.is_show_on_check_stub IS NULL
                    OR Aggr.available_balance_cap IS NULL)
 
-	  UPDATE #tmp_aagrt SET is_pool= IIF(client_sick_time_pool_id IS NOT NULL,1,0)
-	  
+      UPDATE #tmp_aagrt
+      SET    is_pool = iif(client_sick_time_pool_id IS NOT NULL, 1, 0)
 
       SELECT    DISTINCT
                 aggr.employeeaccrualid,
@@ -1623,7 +1623,7 @@ AS
                   WHEN (aggr.employee_min_work_hours > 0
                          OR aggr.employee_min_work_days > 0
                          OR aggr.wait_period_days > 0)
-                       AND ((iif(isnull(ovl.is_only_void, 0)=1, 0, isnull(aggr.totalWorkedHours, 0))
+                       AND ((iif(isnull(ovl.is_only_void, 0)=1, 0, isnull(aggr.totalworkedhours, 0))
                              + COALESCE(aggr.prevhours, 0) < aggr.employee_min_work_hours) -- min work hours
                              OR (isnull(aggr.employeeworkdays, 0) < aggr.employee_min_work_days) -- min work Days
                              OR (DATEDIFF(DAY, aggr.firstworkeddate, GETDATE()) < aggr.wait_period_days)--Wait period					   
@@ -1713,6 +1713,27 @@ AS
                                         AND ovl.client_id = aggr.clientid
                                         AND ovl.rule_id = aggr.rule_id
       WHERE     aggr.is_pool = 0
+
+      UPDATE F
+      SET    f.iseligible = onf.is_eligible
+      FROM   #tmp_f_data f
+             JOIN (SELECT CASE
+                            WHEN (inf.employee_min_work_hours > 0
+                                   OR inf.employee_min_work_days > 0
+                                   OR inf.wait_period_days > 0)
+                                 AND ((inf.emptotalworkedhrs < inf.employee_min_work_hours) -- min work hours
+                                       OR (inf.employeeworkdays < inf.employee_min_work_days) -- min work Days
+                                       OR (DATEDIFF(DAY, inf.firstworkeddate, GETDATE()) < inf.wait_period_days))--Wait period
+                                 AND (inf.isforceeligibility = 0) THEN
+                              0
+                            ELSE
+                              1
+                          END AS Is_Eligible,
+                          inf.*
+                   FROM   #tmp_f_data inf) onf ON f.eoremployeeid = onf.eoremployeeid
+                                                  AND f.clientid = onf.clientid
+                                                  AND f.rule_id = onf.rule_id
+                                                  AND f.iseligible != onf.is_eligible
 
       SELECT fdt.*,
              row_number()
@@ -1900,8 +1921,8 @@ AS
              calcData.clientid AS rle_clientid,
              calcData.eoremployeeid AS rle_eoremployeeid,
              calcData.isforceeligibility,/*
-                                                      calcData.client_sick_time_rule_id,
-                                                      calcData.client_employee_sick_time_accrual_id*/
+                                                                                               calcData.client_sick_time_rule_id,
+                                                                                               calcData.client_employee_sick_time_accrual_id*/
              row_number()
                OVER (
                  ORDER BY calcData.hrule_id DESC) AS rowNum,
@@ -2739,8 +2760,8 @@ AS
              calcData.eoremployeeid AS rle_eoremployeeid,
              calcData.pool_accrual_id,
              calcData.isforceeligibility,/*
-                                                      calcData.client_sick_time_rule_id,
-                                                      calcData.client_employee_sick_time_accrual_id*/
+                                                                                               calcData.client_sick_time_rule_id,
+                                                                                               calcData.client_employee_sick_time_accrual_id*/
              row_number()
                OVER (
                  ORDER BY calcData.hrule_id DESC) AS rowNum,
