@@ -935,7 +935,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			homeState.setIsError(0);
 		} else {
 			homeState.setIsError(1);
-			homeState.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
+			if (homeStateDto != null) {
+				homeState.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
+			} else {
+				homeState.setErrorMessage("EOR Employee does not exist to match Home state location.");
+			}
 		}
 		return homeState;
 	}
