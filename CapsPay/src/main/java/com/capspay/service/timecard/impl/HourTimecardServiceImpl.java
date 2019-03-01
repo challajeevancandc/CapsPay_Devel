@@ -766,6 +766,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 								timecardGrossDto.setLocationId(hourTimecardDto.getHomeStateLocationId());
 								timecardGrossDto.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
+								timecardGrossDto.setWorkState(hourTimecardDto.getHomeStateWorkLocation());
 							}
 							
 							BeanUtils.copyProperties(timecardGrossDto, timecardGross);
@@ -932,6 +933,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
 			homeState.setProjectLocationId(homeStateDto.getProjectLocationId());
 			homeState.setLocationId(homeStateDto.getLocationId());
+			homeState.setState(homeStateDto.getState());
 			homeState.setIsError(0);
 		} else {
 			homeState.setIsError(1);

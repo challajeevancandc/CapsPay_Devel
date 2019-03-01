@@ -618,7 +618,8 @@
     <select id="getHomeStateLocationId" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HomeStateDto">
 		SELECT    TOP 1 cpl.project_location_id AS projectLocationId,
 		                cpl.location_id AS locationId,
-		                CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation
+		                CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation,
+		                cpl.state AS state
 		FROM      CapsPay.Eo_Eor_Employee_Address addrs
 		LEFT JOIN CapsPay.Cl_Project_Location cpl ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
 		                                             AND cpl.project_id = #{projectId}

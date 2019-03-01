@@ -440,6 +440,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (crewTimecardDto.getLocationCode() != null && crewTimecardDto.getLocationCode().equals(HOMESTATE) && homeStateDto.getProjectLocationId() != null) {
 						crewTimecardDto.setLocationId(homeStateDto.getLocationId());
 						crewTimecardDto.setProjectLocationId(homeStateDto.getProjectLocationId());
+						crewTimecardDto.setWorkState(homeStateDto.getState());
 					} 
 				} else if (homeStateDto != null && homeStateDto.getIsError() == 1) {
 					crewTimecardDto.setIsCalcError(1);

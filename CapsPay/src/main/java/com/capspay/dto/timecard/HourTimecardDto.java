@@ -162,6 +162,7 @@ public class HourTimecardDto implements Serializable {
 	
 	private Integer homeStateLocationId;
 	private Integer homeStateProjectLocationId;
+	private String homeStateWorkLocation;
 	private String locationCode;
 	
 
@@ -1223,6 +1224,14 @@ public class HourTimecardDto implements Serializable {
 
 	public void setHomeStateProjectLocationId(Integer homeStateProjectLocationId) {
 		this.homeStateProjectLocationId = homeStateProjectLocationId;
+	}
+
+	public String getHomeStateWorkLocation() {
+		return homeStateWorkLocation;
+	}
+
+	public void setHomeStateWorkLocation(String homeStateWorkLocation) {
+		this.homeStateWorkLocation = homeStateWorkLocation;
 	}
 
 	public String getLocationCode() {

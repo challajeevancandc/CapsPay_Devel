@@ -116,6 +116,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
 					hourTimecardDto.setHomeStateLocationId(homeStateDto.getLocationId());
 					hourTimecardDto.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
+					hourTimecardDto.setHomeStateWorkLocation(homeStateDto.getState());
 				} else if (homeStateDto != null && homeStateDto.getIsError() == 1) {
 					hourTimecardDto.setCalcError(1);
 				}

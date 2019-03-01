@@ -18,6 +18,7 @@ public class HomeStateDto implements Serializable {
 	private int isError = 0;
 	private String processType;
 	private int isEtcTimecard = 0;
+	private String state;
 	
 	public Integer getProjectLocationId() {
 		return projectLocationId;
@@ -90,5 +91,11 @@ public class HomeStateDto implements Serializable {
 	}
 	public void setIsEtcTimecard(int isEtcTimecard) {
 		this.isEtcTimecard = isEtcTimecard;
+	}
+	public String getState() {
+		return state;
+	}
+	public void setState(String state) {
+		this.state = state;
 	}
 }
