@@ -1207,7 +1207,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					payType = "SUPPLEMENTAL";
 					//saveSupplementalRate(ste, gtnData, taxId);
 				}
-				
+				else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) && taxCalculation.getPaytype().toString().equals("REGULAR")) {
+					payType = "REGULAR";
+				}
 				if (taxId.contains("ER_EHT")) { 
 					calcBy = FLAT_CALCULATION;
 				} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
