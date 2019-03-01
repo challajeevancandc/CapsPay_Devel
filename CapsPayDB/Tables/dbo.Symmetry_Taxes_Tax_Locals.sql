@@ -1,15 +1,5 @@
-/****** Object:  Table [dbo].[Symmetry_Taxes_Tax_Locals]    Script Date: 2/15/2019 12:53:10 PM ******/
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
-SET ANSI_PADDING ON
-GO
-
 CREATE TABLE [dbo].[Symmetry_Taxes_Tax_Locals](
-	[id] [int] IDENTITY(1,1) NOT NULL,
+	[id] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[taxID] [int] NULL,
 	[uTaxID] [varchar](30) NULL,
 	[resrate] [float] NOT NULL,
@@ -48,16 +38,13 @@ CREATE TABLE [dbo].[Symmetry_Taxes_Tax_Locals](
 	[employerFSADC] [bit] NOT NULL,
 	[employerRoth401K] [bit] NOT NULL,
 	[employerRoth403B] [bit] NOT NULL,
-	[employerRoth457] [bit] NOT NULL,
- CONSTRAINT [tax_locals_PK] PRIMARY KEY CLUSTERED 
-(
-	[id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
-) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
-
+	[employerRoth457] [bit] NOT NULL
+) ON [PRIMARY]
 GO
 
-SET ANSI_PADDING OFF
+  -- Constraints and Indexes
+  
+ALTER TABLE [dbo].[Symmetry_Taxes_Tax_Locals] ADD CONSTRAINT [PK_Symmetry_Taxes_Tax_Locals] PRIMARY KEY CLUSTERED  ([id]) ON [PRIMARY]
 GO
 
 ALTER TABLE [dbo].[Symmetry_Taxes_Tax_Locals] ADD  CONSTRAINT [DF__tax_local__taxID__160F4887]  DEFAULT ((0)) FOR [taxID]
@@ -167,5 +154,3 @@ GO
 
 ALTER TABLE [dbo].[Symmetry_Taxes_Tax_Locals] ADD  CONSTRAINT [DF__tax_local__emplo__367C1819]  DEFAULT ((0)) FOR [employerRoth457]
 GO
-
-

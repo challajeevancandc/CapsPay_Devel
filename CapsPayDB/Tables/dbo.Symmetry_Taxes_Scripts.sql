@@ -12,7 +12,7 @@ CREATE TABLE [dbo].[Symmetry_Taxes_Scripts](
 	[script_name] [VARCHAR](50) NOT NULL,
 	[script_code] [TEXT] NOT NULL,
 	[load_order] [SMALLINT] NULL,
- CONSTRAINT [sqlite_autoindex_scripts_1] PRIMARY KEY CLUSTERED 
+ CONSTRAINT [PK_Symmetry_Taxes_Scripts] PRIMARY KEY CLUSTERED 
 (
 	[script_name] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]

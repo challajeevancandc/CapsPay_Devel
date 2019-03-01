@@ -1,15 +1,5 @@
-/****** Object:  Table [dbo].[Symmetry_Taxes_Oh_School]    Script Date: 2/15/2019 12:42:40 PM ******/
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
-SET ANSI_PADDING ON
-GO
-
 CREATE TABLE [dbo].[Symmetry_Taxes_Oh_School](
-	[id] [int] IDENTITY(1,1) NOT NULL,
+	[id] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[rate] [float] NULL,
 	[use_earned_income] [smallint] NULL,
 	[taxInstallationDate] [date] NULL,
@@ -37,16 +27,13 @@ CREATE TABLE [dbo].[Symmetry_Taxes_Oh_School](
 	[employerFSADC] [bit] NOT NULL,
 	[employerRoth401K] [bit] NOT NULL,
 	[employerRoth403B] [bit] NOT NULL,
-	[employerRoth457] [bit] NOT NULL,
- CONSTRAINT [oh_school_PK] PRIMARY KEY CLUSTERED 
-(
-	[id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	[employerRoth457] [bit] NOT NULL
 ) ON [PRIMARY]
-
 GO
 
-SET ANSI_PADDING OFF
+-- Constraints and Indexes
+  
+ALTER TABLE [dbo].[Symmetry_Taxes_Oh_School] ADD CONSTRAINT [PK_Symmetry_Taxes_Oh_School] PRIMARY KEY CLUSTERED  ([id]) ON [PRIMARY]
 GO
 
 ALTER TABLE [dbo].[Symmetry_Taxes_Oh_School] ADD  CONSTRAINT [DF__oh_school__rate__398D8EEE]  DEFAULT (NULL) FOR [rate]
@@ -126,5 +113,3 @@ GO
 
 ALTER TABLE [dbo].[Symmetry_Taxes_Oh_School] ADD  CONSTRAINT [DF__oh_school__emplo__5070F446]  DEFAULT ((0)) FOR [employerRoth457]
 GO
-
-

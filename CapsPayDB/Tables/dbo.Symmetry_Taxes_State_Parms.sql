@@ -1,13 +1,3 @@
-/****** Object:  Table [dbo].[Symmetry_Taxes_State_Parms]    Script Date: 2/18/2019 2:11:12 PM ******/
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
-SET ANSI_PADDING ON
-GO
-
 CREATE TABLE [dbo].[Symmetry_Taxes_State_Parms](
 	[id] [INT] IDENTITY(256,1) NOT FOR REPLICATION NOT NULL,
 	[stateabbrev] [VARCHAR](10) NOT NULL,
@@ -24,16 +14,13 @@ CREATE TABLE [dbo].[Symmetry_Taxes_State_Parms](
 	[listvalues] [VARCHAR](256) NULL,
 	[defaultvalue] [VARCHAR](30) NULL,
 	[sortorder] [SMALLINT] NULL,
-	[helptext] [VARCHAR](256) NULL,
-PRIMARY KEY CLUSTERED 
-(
-	[id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	[helptext] [VARCHAR](256) NULL
 ) ON [PRIMARY]
-
 GO
 
-SET ANSI_PADDING OFF
+-- Constraints and Indexes
+
+ALTER TABLE [dbo].[Symmetry_Taxes_State_Parms] ADD CONSTRAINT [PK_Symmetry_Taxes_State_Parms] PRIMARY KEY CLUSTERED  ([id]) ON [PRIMARY]  
 GO
 
 ALTER TABLE [dbo].[Symmetry_Taxes_State_Parms] ADD  DEFAULT ('00') FOR [stateno]
@@ -56,5 +43,3 @@ GO
 
 ALTER TABLE [dbo].[Symmetry_Taxes_State_Parms] ADD  DEFAULT ('NULL') FOR [helptext]
 GO
-
-

@@ -1,15 +1,5 @@
-/****** Object:  Table [dbo].[Symmetry_Taxes_Pa_Locals]    Script Date: 2/15/2019 12:48:22 PM ******/
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
-SET ANSI_PADDING ON
-GO
-
 CREATE TABLE [dbo].[Symmetry_Taxes_Pa_Locals](
-	[id] [int] IDENTITY(1,1) NOT NULL,
+	[id] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[MUNICIPAL_NON_RESIDENT_EIT_PERCENT] [float] NULL,
 	[MUNICIPAL_RESIDENT_EIT_PERCENT] [float] NULL,
 	[SCHOOL_DISTRICT_EIT_PERCENT] [float] NULL,
@@ -42,16 +32,13 @@ CREATE TABLE [dbo].[Symmetry_Taxes_Pa_Locals](
 	[employerFSADC] [bit] NOT NULL,
 	[employerRoth401K] [bit] NOT NULL,
 	[employerRoth403B] [bit] NOT NULL,
-	[employerRoth457] [bit] NOT NULL,
- CONSTRAINT [pa_locals_PK] PRIMARY KEY CLUSTERED 
-(
-	[id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	[employerRoth457] [bit] NOT NULL
 ) ON [PRIMARY]
-
 GO
 
-SET ANSI_PADDING OFF
+-- Constraints and Indexes
+  
+ALTER TABLE [dbo].[Symmetry_Taxes_Pa_Locals] ADD CONSTRAINT [PK_Symmetry_Taxes_Pa_Locals] PRIMARY KEY CLUSTERED  ([id]) ON [PRIMARY]
 GO
 
 ALTER TABLE [dbo].[Symmetry_Taxes_Pa_Locals] ADD  CONSTRAINT [DF__pa_locals__MUNIC__5629CD9C]  DEFAULT ((0)) FOR [MUNICIPAL_NON_RESIDENT_EIT_PERCENT]
@@ -146,5 +133,3 @@ GO
 
 ALTER TABLE [dbo].[Symmetry_Taxes_Pa_Locals] ADD  CONSTRAINT [DF__pa_locals__emplo__71D1E811]  DEFAULT ((0)) FOR [employerRoth457]
 GO
-
-
