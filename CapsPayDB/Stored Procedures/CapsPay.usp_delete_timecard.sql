@@ -155,6 +155,13 @@ AS
                  JOIN #v_tch_id_list tchid ON tch_tk.timecard_header_id = tchid.timecard_header_id
                                               AND tch_tk.is_deleted = 0
 
+		  UPDATE Capspay.Tc_Timecard_Msgs
+          SET    is_deleted = IIF(@P_Is_Overriden=1,99,1),
+                 updated_by = @P_User_Id
+          FROM   Capspay.Tc_Timecard_Msgs tch_msg
+                 JOIN #v_tch_id_list tchid ON tch_msg.timecard_header_id = tchid.timecard_header_id
+                                              AND tch_msg.is_deleted = 0
+
           SET @Return = 1
 
           COMMIT TRAN
