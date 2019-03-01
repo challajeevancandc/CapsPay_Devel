@@ -11,7 +11,7 @@
 	<parameter name="pCheckType" class="java.lang.String"/>
 	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_washington $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 15, $P{pcheck_page}]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_washington $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 18, $P{pcheck_page}]]>
 	</queryString>
 	<field name="work_start_date" class="java.util.Date"/>
 	<field name="work_end_date" class="java.util.Date"/>

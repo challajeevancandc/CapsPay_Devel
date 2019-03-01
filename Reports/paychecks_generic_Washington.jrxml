@@ -1,0 +1,1286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks" pageWidth="612" pageHeight="792" columnWidth="576" leftMargin="18" rightMargin="18" topMargin="0" bottomMargin="0" uuid="29105c5a-e9e2-46d0-b663-b6e4bd5e4977">
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
+	<property name="ireport.zoom" value="1.6500000000000066"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="peor" class="java.lang.String">
+		<parameterDescription><![CDATA[EOR]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pUserId" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pInvoiceGroup_from" class="java.lang.String">
+		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pInvoiceGroup_to" class="java.lang.String">
+		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pBatch_from" class="java.lang.String">
+		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pBatch_to" class="java.lang.String">
+		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_from" class="java.lang.String">
+		<parameterDescription><![CDATA[Social Security]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_to" class="java.lang.String">
+		<parameterDescription><![CDATA[Social Security]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckNumber_from" class="java.lang.Long"/>
+	<parameter name="pCheckNumber_to" class="java.lang.Long"/>
+	<parameter name="pCheckDate_from" class="java.lang.String"/>
+	<parameter name="pCheckDate_to" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pPrintCheck" class="java.lang.Boolean">
+		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckType" class="java.lang.String"/>
+	<parameter name="pRadioButton" class="java.lang.String"/>
+	<parameter name="pSentToGLOnly" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pPrinter" class="java.lang.String"/>
+	<parameter name="pOrderBy" class="java.lang.String"/>
+	<parameter name="pClient_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[EXEC capspay.rp_print_pr_checks_washington $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, 0, 0, 0]]>
+	</queryString>
+	<field name="idinvoice_group" class="java.lang.Long"/>
+	<field name="finalized_date" class="java.sql.Timestamp"/>
+	<field name="idpay_sheet" class="java.lang.Long"/>
+	<field name="idps_payment" class="java.lang.Long"/>
+	<field name="void_status" class="java.lang.Integer"/>
+	<field name="separate_expense_check_flag" class="java.lang.Integer"/>
+	<field name="employer_name" class="java.lang.String"/>
+	<field name="employer_fed_id" class="java.lang.String"/>
+	<field name="employer_address1" class="java.lang.String"/>
+	<field name="employer_address2" class="java.lang.String"/>
+	<field name="employer_city" class="java.lang.String"/>
+	<field name="employer_state" class="java.lang.String"/>
+	<field name="employer_zip" class="java.lang.String"/>
+	<field name="office_phone" class="java.lang.String"/>
+	<field name="department" class="java.lang.String"/>
+	<field name="is_pay_to_agent" class="java.lang.Integer"/>
+	<field name="idagent" class="java.lang.Long"/>
+	<field name="agent_name" class="java.lang.String"/>
+	<field name="agent_address1" class="java.lang.String"/>
+	<field name="agent_address2" class="java.lang.String"/>
+	<field name="agent_city" class="java.lang.String"/>
+	<field name="agent_state" class="java.lang.String"/>
+	<field name="agent_zip" class="java.lang.String"/>
+	<field name="ideor_employee" class="java.lang.Long"/>
+	<field name="employee_number" class="java.lang.String"/>
+	<field name="employee_name" class="java.lang.String"/>
+	<field name="employee_address1" class="java.lang.String"/>
+	<field name="employee_address2" class="java.lang.String"/>
+	<field name="employee_city" class="java.lang.String"/>
+	<field name="employee_state" class="java.lang.String"/>
+	<field name="employee_zip" class="java.lang.String"/>
+	<field name="social_security" class="java.lang.String"/>
+	<field name="employee_type" class="java.lang.String"/>
+	<field name="employee_fedid" class="java.lang.String"/>
+	<field name="employee_corp_name" class="java.lang.String"/>
+	<field name="employee_corp_address1" class="java.lang.String"/>
+	<field name="employee_corp_address2" class="java.lang.String"/>
+	<field name="employee_corp_city" class="java.lang.String"/>
+	<field name="employee_corp_state" class="java.lang.String"/>
+	<field name="employee_corp_zip" class="java.lang.String"/>
+	<field name="home_division" class="java.lang.String"/>
+	<field name="home_department" class="java.lang.String"/>
+	<field name="pay_period_start" class="java.sql.Date"/>
+	<field name="pay_period_end" class="java.sql.Date"/>
+	<field name="check_pay_period_override" class="java.lang.String"/>
+	<field name="idbank" class="java.lang.Long"/>
+	<field name="bank_name" class="java.lang.String"/>
+	<field name="bank_city" class="java.lang.String"/>
+	<field name="bank_state" class="java.lang.String"/>
+	<field name="bank_route" class="java.lang.String"/>
+	<field name="bank_fraction" class="java.lang.String"/>
+	<field name="bank_account" class="java.lang.String"/>
+	<field name="payment_type" class="java.lang.String"/>
+	<field name="check_date" class="java.sql.Date"/>
+	<field name="check_number" class="java.lang.String"/>
+	<field name="check_amount" class="java.math.BigDecimal"/>
+	<field name="check_amount_words" class="java.lang.String"/>
+	<field name="direct_deposit_amount" class="java.math.BigDecimal"/>
+	<field name="check_stub_notes" class="java.lang.String"/>
+	<field name="print_check_date" class="java.lang.String"/>
+	<field name="print_check_amount" class="java.lang.String"/>
+	<field name="current_federal_taxable_wages" class="java.math.BigDecimal"/>
+	<field name="current_taxable" class="java.math.BigDecimal"/>
+	<field name="current_nontaxable" class="java.math.BigDecimal"/>
+	<field name="current_earnings" class="java.math.BigDecimal"/>
+	<field name="current_deductions" class="java.math.BigDecimal"/>
+	<field name="net_pay" class="java.math.BigDecimal"/>
+	<field name="ytd_taxable" class="java.math.BigDecimal"/>
+	<field name="ytd_nontaxable" class="java.math.BigDecimal"/>
+	<field name="ytd_earnings" class="java.math.BigDecimal"/>
+	<field name="ytd_deductions" class="java.math.BigDecimal"/>
+	<field name="ytd_net_pay" class="java.math.BigDecimal"/>
+	<field name="customer_name" class="java.lang.String"/>
+	<field name="job_number" class="java.lang.String"/>
+	<field name="batch_number" class="java.lang.Long"/>
+	<field name="job_type" class="java.lang.String"/>
+	<field name="job_name" class="java.lang.String"/>
+	<field name="job_client" class="java.lang.String"/>
+	<field name="client_job_number" class="java.lang.String"/>
+	<field name="marital_status_fed" class="java.lang.String"/>
+	<field name="marital_status_state" class="java.lang.String"/>
+	<field name="rec_studio" class="java.lang.String"/>
+	<field name="work_state" class="java.lang.String"/>
+	<field name="residence_state" class="java.lang.String"/>
+	<field name="fed_allowance" class="java.lang.String"/>
+	<field name="fed_additional_wh" class="java.math.BigDecimal"/>
+	<field name="state_allowance" class="java.lang.String"/>
+	<field name="state_additional_wh" class="java.math.BigDecimal"/>
+	<field name="pay_frequency" class="java.lang.String"/>
+	<field name="recording_city" class="java.lang.String"/>
+	<field name="payment_memo_line" class="java.lang.String"/>
+	<field name="office_memo_line" class="java.lang.String"/>
+	<field name="production_company_memo" class="java.lang.String"/>
+	<field name="div_dept_memo" class="java.lang.String"/>
+	<field name="void_watermark_text" class="java.lang.String"/>
+	<field name="earnings_total_units" class="java.math.BigDecimal"/>
+	<field name="earnings_total_pen_units" class="java.math.BigDecimal"/>
+	<field name="earnings_total_amount" class="java.math.BigDecimal"/>
+	<field name="deduction_rows" class="java.lang.Integer"/>
+	<field name="earnings_rows" class="java.lang.Integer"/>
+	<field name="check_pages_total" class="java.lang.Integer"/>
+	<field name="check_page" class="java.lang.Integer"/>
+	<field name="split_payments_flag" class="java.lang.Integer"/>
+	<field name="direct_deposit_memo_amount" class="java.math.BigDecimal"/>
+	<field name="note_vacation_paid" class="java.lang.String"/>
+	<field name="note_holiday_paid" class="java.lang.String"/>
+	<field name="micr_line" class="java.lang.String"/>
+	<field name="is_features" class="java.lang.Boolean"/>
+	<field name="is_paperless" class="java.lang.Boolean"/>
+	<field name="work_site_employer_address" class="java.lang.String"/>
+	<field name="billing_Client_Name" class="java.lang.String"/>
+	<field name="productionCompany" class="java.lang.String"/>
+	<field name="is_lastpage" class="java.lang.Boolean"/>
+	<variable name="pay_to" class="java.lang.String">
+		<variableExpression><![CDATA[$F{employee_name} + "\n"
++ ( ($F{is_pay_to_agent}==1) ? ($F{agent_name} + "\n") : "" )
++ $F{employee_address1} + "\n"
++ (($F{employee_address2}.trim().length()==0) ? "" : ($F{employee_address2}) + "\n")
++ $F{employee_city} + ", " + $F{employee_state} + " " + $F{employee_zip}]]></variableExpression>
+	</variable>
+	<variable name="pay_to_CNB_name" class="java.lang.String">
+		<variableExpression><![CDATA[$F{employee_name}]]></variableExpression>
+	</variable>
+	<variable name="pay_to_CNB_address" class="java.lang.String">
+		<variableExpression><![CDATA[( ($F{is_pay_to_agent}==1) ? ($F{agent_name} + "\n") : "" )
++ $F{employee_address1} + (($F{employee_address2}.trim().length()==0) ? "" : " " + ($F{employee_address2})) + "\n"
++ $F{employee_city} + ", " + $F{employee_state} + " " + $F{employee_zip}]]></variableExpression>
+	</variable>
+	<variable name="test" class="java.lang.String">
+		<variableExpression><![CDATA[(($F{employee_address2}.trim().length()==0) ? "xxx" : ($F{employee_address2}))]]></variableExpression>
+	</variable>
+	<variable name="current_taxable_string" class="java.lang.String">
+		<variableExpression><![CDATA[new DecimalFormat("#,##0.00").format($F{current_federal_taxable_wages})]]></variableExpression>
+	</variable>
+	<variable name="vPrinter" class="java.lang.String">
+		<variableExpression><![CDATA[$P{pPrinter} == null ? "Default" :
+    (
+    $P{pPrinter}.equals("PRCHECK")
+    ? $P{pPrinter}
+    : "Default"
+    )]]></variableExpression>
+		<initialValueExpression><![CDATA[$P{pPrinter} == null ? "Default" :
+    (
+    $P{pPrinter}.equals("PRCHECK")
+    ? $P{pPrinter}
+    : "Default"
+    )]]></initialValueExpression>
+	</variable>
+	<background>
+		<band/>
+	</background>
+	<title>
+		<band/>
+	</title>
+	<detail>
+		<band height="10"/>
+		<band height="45">
+			<textField>
+				<reportElement uuid="7529f90a-c68e-487f-9bfb-dcceeeacae35" x="0" y="0" width="572" height="11"/>
+				<textElement verticalAlignment="Top">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Payroll Employer is " + $F{employer_name} + " " + $F{employer_address1} + ($F{employer_address2}==null || $F{employer_address2}.equals("")?"":" ")  + $F{employer_address2} + ", " + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip} + " FEIN # " + $F{employer_fed_id} + ($F{work_state}.contains("OR")? " BIN # 770203-95":"")]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="95e05d0e-8d75-4fc2-9ccf-e98f695a0700" x="0" y="22" width="216" height="22"/>
+				<box topPadding="1" leftPadding="2">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Employee Name]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="683363c6-936f-45eb-ba07-73fec2e9f3d5" x="2" y="33" width="216" height="11"/>
+				<textElement>
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{employee_name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e4c91507-9e34-4075-9c32-5fb5a4476797" x="216" y="33" width="77" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{employee_type}).equals("CORP")?$F{employee_fedid}:$F{social_security}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="f83a716b-f0f4-4c30-89d9-8df4f2ec522f" x="293" y="22" width="121" height="22"/>
+				<box topPadding="1" leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Pay Period]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="78790753-824b-4ae9-a14e-5ab1cc6a2e85" x="414" y="22" width="71" height="22"/>
+				<box topPadding="1" leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Check Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e2f97799-e224-4093-9c48-136849db8017" x="485" y="22" width="87" height="22"/>
+				<box topPadding="1" leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Check No.]]></text>
+			</staticText>
+			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="6a78bb4c-44d9-48b9-85d1-a2802ec6522b" x="414" y="33" width="71" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{check_date}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="2af48067-abba-448d-a5fd-8816533a5abe" x="485" y="33" width="87" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2c4419ef-a671-43e3-8034-9dbeb093f022" x="293" y="33" width="121" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{check_pay_period_override} == null || $F{check_pay_period_override}.equals("") ?
+(new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_period_start})
++ " - " +
+(new SimpleDateFormat("MM/dd/yyyy")).format($F{pay_period_end})
+:
+$F{check_pay_period_override}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="801a730e-e428-4bfd-9447-ef5ecf55ec44" x="216" y="22" width="77" height="22"/>
+				<box topPadding="1" leftPadding="0">
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top" markup="none">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{employee_type}).equals("CORP")?"Federal ID":"Social Security No."]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="53659c4d-4e6b-4693-b352-30d9f99a2fe4" x="476" y="11" width="96" height="8"/>
+				<textElement textAlignment="Right" verticalAlignment="Bottom">
+					<font size="3"/>
+				</textElement>
+				<textFieldExpression><![CDATA["201301081137"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d82ec3e9-78e0-4305-99ab-c3911da86859" x="0" y="12" width="532" height="9"/>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{office_memo_line}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="124">
+			<staticText>
+				<reportElement uuid="14fb10a2-72f8-4e7a-b719-dcd84a1a9eee" mode="Opaque" x="0" y="2" width="216" height="11" backcolor="#CCCCCC"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="808ccdae-1313-4904-aaeb-56f1cfa8d326" mode="Opaque" x="223" y="2" width="216" height="11" backcolor="#CCCCCC"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2becba0f-7b30-4d35-a6ef-10d6b5d580a9" x="451" y="9" width="62" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Current Taxable]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b6658dfe-0ef9-459f-b513-227e7bae3b3d" x="451" y="18" width="62" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Current Non-Tax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="41f3cb6f-8a11-4800-a370-cbfac366a466" x="451" y="27" width="62" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Current Earnings]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="89eec642-4ffd-4909-8995-49b230dbbdad" x="451" y="36" width="74" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Current Deductions]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4e66a388-6ac4-406f-b0c8-2bc287123595" x="451" y="45" width="62" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[Net Wages]]></text>
+			</staticText>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="c909d415-eeb7-4ee8-a42f-36ecb0c8783b" x="519" y="9" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{current_taxable}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="982d6b75-6a62-4154-bd6d-b60cdec1bd91" x="519" y="18" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{current_nontaxable}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="618e683a-cd78-4719-9ca0-280ff500f479" x="519" y="27" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{current_earnings}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="2d2cb1c5-1ac4-4e40-82fc-af37048a8642" x="519" y="36" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{current_deductions}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="62c83bc6-1806-471e-96b6-e814db13daec" x="519" y="45" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{net_pay}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="e850dc72-9609-4e47-b5e7-b928dd8b4be3" x="519" y="100" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ytd_net_pay}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d453128c-fcb3-42aa-b6a5-2ffe1b71fe8f" x="451" y="64" width="62" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[YTD Taxable]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a574b110-e6b2-4c2e-9d19-e4216a6cad79" x="451" y="91" width="64" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[YTD Deductions]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="994a4134-1891-45ed-bf0a-1619a4ab7ae1" x="451" y="73" width="62" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[YTD Non-Tax]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f138ac41-d830-484a-bb3d-e1cd580c9b2c" x="451" y="100" width="62" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[YTD Net Wages]]></text>
+			</staticText>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="d7640c84-9027-413e-9322-671d40cc96ce" x="519" y="91" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ytd_deductions}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="137e2c9c-6f38-414d-b21f-861067cdaa20" x="451" y="82" width="62" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
+				</textElement>
+				<text><![CDATA[YTD Earnings]]></text>
+			</staticText>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="78612e72-38f2-4a44-a0da-2c49477b14d5" x="519" y="73" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ytd_nontaxable}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="680b13da-bc3f-478b-881b-1a88b2a5e78b" x="519" y="64" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ytd_taxable}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="310b184c-1ae3-43eb-abd5-e2838e497b81" x="519" y="82" width="46" height="9">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ytd_earnings}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement uuid="d1c8ee47-832a-4742-9e18-5bc9cd42a2f6" mode="Transparent" x="443" y="-1" width="129" height="123">
+					<printWhenExpression><![CDATA[$F{check_page}.equals(1)]]></printWhenExpression>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<line>
+				<reportElement uuid="088b5aa8-2e70-4bfa-86aa-9318f3ad57ca" x="0" y="122" width="572" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<subreport isUsingCache="true" runToBottom="false">
+				<reportElement uuid="09462b11-475a-44e1-a237-758fb004d8e7" x="0" y="13" width="216" height="103"/>
+				<subreportParameter name="pseparate_expense_check_flag">
+					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pcheck_page">
+					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pvoid_status">
+					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pDeductionsDisplay">
+					<subreportParameterExpression><![CDATA[$P{pRadioButton}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pid_paysheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pcolumn">
+					<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_deductions.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport isUsingCache="true" runToBottom="false">
+				<reportElement uuid="825aadc2-5822-4605-bdfa-5d043d65a522" x="223" y="13" width="216" height="103"/>
+				<subreportParameter name="pseparate_expense_check_flag">
+					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pcheck_page">
+					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pvoid_status">
+					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pDeductionsDisplay">
+					<subreportParameterExpression><![CDATA[$P{pRadioButton}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pid_paysheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pcolumn">
+					<subreportParameterExpression><![CDATA[2]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_deductions.jasper"]]></subreportExpression>
+			</subreport>
+			<staticText>
+				<reportElement uuid="c730f810-ff80-4fd6-9110-2d5243f7d6d6" x="0" y="2" width="104" height="11"/>
+				<box leftPadding="2"/>
+				<textElement>
+					<font fontName="SansSerif" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Deductions]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="810c8777-0a68-42a5-990e-8ed763c5f67d" x="171" y="2" width="45" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="7" isBold="true"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[YTD Amt]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d53fa336-64ee-4ca8-9d2b-862be00a711a" x="126" y="2" width="45" height="11"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Cur Amt]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="96a88a6e-17b4-447c-8634-8f1777439c30" x="394" y="2" width="45" height="11"/>
+				<textElement textAlignment="Right">
+					<font size="7" isBold="true"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[YTD Amt]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="38a2ab47-4551-4b06-b225-e33b986ed669" x="349" y="2" width="45" height="11"/>
+				<textElement textAlignment="Right">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Current Amount]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="59992b65-5e0e-43c2-821c-26f5091fb360" x="223" y="2" width="104" height="11"/>
+				<box leftPadding="2"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Deductions]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="3b7bbff5-b63a-4009-a96a-649aa35255f4" x="0" y="113" width="436" height="9">
+					<printWhenExpression><![CDATA[!($F{employee_type}).equals("CORP")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Bottom" markup="none">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["*Your Federal Taxable Wages this period are $" + $V{current_taxable_string}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="39">
+			<staticText>
+				<reportElement uuid="45e679aa-70e8-477e-bddd-e5dc9cd61779" x="0" y="3" width="70" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Worksite Employer]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="753cfa8c-1718-4de3-86bc-85cf2bbaa39d" x="0" y="12" width="70" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Job Type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b04b8809-9bc8-44a3-86ed-6e06745b9550" x="0" y="21" width="70" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Job Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="2e59594a-619c-4357-8353-6ddd2f6bebea" x="0" y="30" width="70" height="9">
+					<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Job Client]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="7abb68b7-dea9-4b5b-8353-d488de428184" x="70" y="3" width="178" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{productionCompany}!=null ?$F{productionCompany} : $F{customer_name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="4bc333a1-37e4-4bdc-af1b-99030d9d2713" x="70" y="12" width="178" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{job_type}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="c7057f64-7165-4a00-b2ef-b29271cdb98b" x="70" y="21" width="178" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{job_name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5afbeb86-c5c5-4401-9c1d-deac9f80de05" x="70" y="30" width="507" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{job_client}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="848bf9b5-4407-4dd5-b960-c8085c61b342" x="249" y="12" width="55" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Client Job #]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="cb34361a-f47d-4593-9c75-dc57a38ffb96" x="249" y="21" width="55" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Marital Status]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="c814c8a9-a7b0-4991-b28d-e2b5beadc639" x="304" y="3" width="79" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{batch_number}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="7e3769e8-1ee0-477b-ab62-c26de6e44019" x="304" y="21" width="79" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{marital_status_fed}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="2d9e883e-35e8-43f6-a024-a3863c193bba" x="304" y="12" width="79" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{client_job_number}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="dd85525c-cb17-4398-879a-01db00df24aa" x="249" y="3" width="55" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Batch]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f62fb035-286d-4d2a-85fa-32bb0c709139" x="384" y="12" width="58" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Pay Frequency]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="3147e414-d838-4c54-b4f7-f51a18fc423b" x="443" y="12" width="45" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="4074d64d-7cff-4136-aa0b-f2dfd0818629" x="384" y="3" width="38" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fed Allow]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="e262c2f8-8e3e-47f2-a7cb-6eafaa5f20f6" x="423" y="3" width="65" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fed_allowance}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="c3051cb8-b709-4d4c-926c-947eab913cd5" x="489" y="3" width="40" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Res State]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="99f07801-951b-47d0-9138-b558da06c633" x="529" y="3" width="47" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{residence_state}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="42d06f76-5fb6-4a5b-a911-b3c25d43b682" x="489" y="12" width="40" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[State Allow]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="e86dfeda-8a49-4dbc-ba7c-ecb655e008e5" x="529" y="12" width="47" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{state_allowance}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="9">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+		<band height="280">
+			<textField>
+				<reportElement uuid="370b5157-7b86-4bf5-9879-b65d77d89678" x="0" y="269" width="78" height="11">
+					<printWhenExpression><![CDATA[($F{work_site_employer_address} != null && !$F{work_site_employer_address}.equals(""))]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Worksite Employer:"]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement uuid="cf000e54-4e17-4965-829c-cca83e972bf9" x="0" y="0" width="572" height="188"/>
+				<subreportParameter name="pseparate_expense_check_flag">
+					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pcheck_page">
+					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pvoid_status">
+					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pCheckType">
+					<subreportParameterExpression><![CDATA[$P{pCheckType}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pid_paysheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_CheckStub_Washington.jasper"]]></subreportExpression>
+			</subreport>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="4970df63-7096-44d1-887e-470b29b20ef6" x="78" y="269" width="484" height="11">
+					<printWhenExpression><![CDATA[$F{productionCompany}!=null]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{work_site_employer_address}]]></textFieldExpression>
+			</textField>
+			<subreport>
+				<reportElement uuid="d4c7c969-80c9-4597-ae5b-878d0f4168a7" positionType="FixRelativeToBottom" x="0" y="188" width="572" height="79"/>
+				<subreportParameter name="pidpay_sheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="check_page">
+					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="13">
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="ff4e30cd-70c0-4c43-bf91-7b53a93e0d4d" x="442" y="1" width="38" height="11">
+					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{earnings_total_units}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="147b4325-66f0-4d24-a391-64e5b8f937a0" x="480" y="1" width="42" height="11">
+					<printWhenExpression><![CDATA[$F{is_features}.compareTo(true) == 0 ?
+    new Boolean(false)
+    :
+    $F{check_page} == $F{check_pages_total} ?
+        new Boolean(true)
+        :
+        new Boolean(false)]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{earnings_total_pen_units}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="df369d8f-eb79-402a-91db-f0c8b3de4c62" x="522" y="1" width="47" height="11">
+					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{earnings_total_amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="8f9ec982-9afa-48c2-b782-effaaf8c404c" x="302" y="1" width="60" height="11">
+					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Totals]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="5fac4ae6-3dab-439c-b769-254f40d79b24" x="0" y="1" width="301" height="11"/>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{check_stub_notes}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="9">
+			<textField>
+				<reportElement uuid="4f1a0d53-b472-4c2a-8514-0720f3fb8829" x="0" y="0" width="572" height="9"/>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{payment_memo_line}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="36">
+			<line>
+				<reportElement uuid="fb1ae5c6-398d-4a4f-ab68-f4c8f6aaec1f" x="0" y="1" width="572" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+		</band>
+		<band height="198">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="f30e5d5d-2731-40de-9137-de1a9dfb2336" key="nonCNBVersion" x="48" y="133" width="323" height="57">
+					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) && !$F{is_paperless}]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{pay_to}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="0ffc38de-9be3-415b-81b7-2065e14834d5" mode="Opaque" x="347" y="55" width="90" height="13" backcolor="#CCCCCC"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="00dcc6e8-6e0c-4866-8ae1-b7704f9d27c5" mode="Opaque" x="437" y="55" width="123" height="13" backcolor="#CCCCCC"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Amount]]></text>
+			</staticText>
+			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
+				<reportElement uuid="814f3ac0-ab68-4f4d-a9d1-327fb7bba0d3" x="347" y="68" width="90" height="13"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{print_check_date}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="d6708694-2914-47ed-9124-edea2f0284e9" x="437" y="68" width="123" height="13"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{print_check_amount}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="03a801b6-b694-43e6-8eac-54100cc5be58" x="324" y="4" width="127" height="11"/>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bank_name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="3aa0299e-b107-48df-bbd6-b26f4798e869" x="445" y="4" width="68" height="11"/>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bank_fraction}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement uuid="f5c5d9a5-cdca-4b35-8335-1811f98ff1ea" x="501" y="4" width="75" height="13"/>
+				<textElement>
+					<font size="10" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="a5afec30-e23d-45c4-afca-8fe356fe5e5c" x="4" y="91" width="28" height="13"/>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PAY]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="840be4b9-d6ac-47b2-8e82-2d554fc16d64" key="CNBVersion" x="4" y="110" width="140" height="10">
+					<printWhenExpression><![CDATA[$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[PAY TO THE ORDER OF]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="02b2f297-e6f0-4e16-a1ed-3f56ee3e2242" x="324" y="15" width="152" height="11">
+					<printWhenExpression><![CDATA[($F{bank_city}).equals(null) && ($F{bank_state}).equals(null)? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{bank_city} + ", " + $F{bank_state}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5b55ca4a-e35e-4693-81f1-81539a597d1f" x="4" y="1" width="189" height="16"/>
+				<textElement verticalAlignment="Top">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{employer_name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="55c362e3-d1d3-4b67-b7a5-ef4d46e7b991" key="CNBVersion" x="48" y="145" width="323" height="42">
+					<printWhenExpression><![CDATA[$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{pay_to_CNB_address}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="0ff9551b-33c7-43b3-840c-cb9fff61d66a" x="4" y="17" width="189" height="51"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{employer_address1} +
+(($F{employer_address2}.trim().length()==0) ? "" : ("\n" + $F{employer_address2})) +
+"\n" + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5ef7266a-09ea-4632-9364-c1dbcd2975be" x="32" y="91" width="528" height="13"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{check_amount_words}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="f1e4f6bf-2ac0-4b00-bfc8-0fca6d5264a1" x="373" y="143" width="168" height="29">
+					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
+ && $F{void_status}.equals(0)
+&&( $F{void_watermark_text}== null ||
+!$F{void_watermark_text}.startsWith("Void"))
+&& $P{pPrintCheck}.equals(true)
+&& ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="577119a1-0a7b-48c2-a882-4a57102c36ad" mode="Transparent" x="146" y="104" width="422" height="82" forecolor="#000000"/>
+				<textElement textAlignment="Right" verticalAlignment="Bottom" markup="none">
+					<font size="60" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{void_watermark_text}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="2d8fca7b-fd87-47c6-9ffd-1c13f1ad1cb4" x="336" y="187" width="72" height="9">
+					<printWhenExpression><![CDATA[($F{payment_type}).equals("D") ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Bottom" markup="none">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Direct Deposit]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement uuid="ee5c604a-4ce1-402c-be62-3b62326aab39" mode="Transparent" x="347" y="68" width="90" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement uuid="6f64ad1b-8d59-4063-b336-676bbba567af" mode="Transparent" x="437" y="68" width="123" height="13"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement uuid="3fa5cd6b-b0c2-40d1-977c-3317e61e6708" x="120" y="176" width="460" height="9">
+					<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{office_memo_line}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="04b04f38-3ee0-454f-b21e-fbc3a44a5c45" key="CNBVersion" x="48" y="125" width="512" height="16">
+					<printWhenExpression><![CDATA[$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{pay_to_CNB_name}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="cc3c89ce-a77c-41f1-912c-ed1c3799a3e0" x="10" y="139" width="18" height="1"/>
+				<graphicElement>
+					<pen lineWidth="1.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="f9069a01-acf3-4bd4-babd-d444fd7fd903" x="10" y="146" width="18" height="1">
+					<printWhenExpression><![CDATA[$F{is_lastpage}]]></printWhenExpression>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="1.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="b3f38c5b-54b7-491c-82c8-c2318a5da423" x="10" y="162" width="18" height="1">
+					<printWhenExpression><![CDATA[$F{is_lastpage}]]></printWhenExpression>
+				</reportElement>
+				<graphicElement>
+					<pen lineWidth="1.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="f2f6a9e8-b42a-4504-8732-853a322cbe3d" x="10" y="169" width="18" height="1"/>
+				<graphicElement>
+					<pen lineWidth="1.5"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement uuid="acfbc921-1464-4ec9-9cb9-3d91b53cc184" x="48" y="114" width="89" height="11">
+					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[TO THE ORDER OF]]></text>
+			</staticText>
+		</band>
+		<band height="9"/>
+		<band height="13">
+			<textField>
+				<reportElement uuid="57a6d000-9f1f-4dc3-b111-c992efd8bfc2" key="Default(L0,T0,W419,H13)" x="0" y="0" width="419" height="13"/>
+				<textElement textAlignment="Right" verticalAlignment="Bottom">
+					<font fontName="MICR E13B Match" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10"/>
+	</detail>
+</jasperReport>
