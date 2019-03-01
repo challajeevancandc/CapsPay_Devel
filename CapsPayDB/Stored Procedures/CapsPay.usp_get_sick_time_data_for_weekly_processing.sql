@@ -7,8 +7,8 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                                          @P_Rerun_Start_Date  VARCHAR(100),
-                                                                          @P_Rerun_End_Date    VARCHAR(100)
+                                                                         @P_Rerun_Start_Date  VARCHAR(100),
+                                                                         @P_Rerun_End_Date    VARCHAR(100)
 AS
     SET NOCOUNT ON;
 
@@ -430,7 +430,13 @@ AS
              timecard_header_adjusted_from_id,
              timecard_gross_id
       FROM   #zz_hourly_cards_list
-      WHERE  work_state = 'CA'
+      WHERE  work_state IN (SELECT DISTINCT
+                                   sr.state
+                            FROM   CapsPay.Sick_Time_Accrual_Rule sr
+                            WHERE  sr.state IN (SELECT state
+                                                FROM   CapsPay.Sick_Time_Accrual_Rule
+                                                WHERE  city = '')
+                                   AND sr.city != '')
              AND isnull(city, '') != ''
              AND isnull(client_id, 0) != 10057;
 
@@ -1062,8 +1068,8 @@ AS
                                                      FROM   #tmpyear
                                                      WHERE  iteration = 1
                                                             AND prev_data = 1)*/) AS a ON org.client_id = a.client_id
-                                                                                            AND org.eor_employee_id = a.eor_employee_id
-                                                                                            AND org.rule_id = a.rule_id;
+                                                                                                       AND org.eor_employee_id = a.eor_employee_id
+                                                                                                       AND org.rule_id = a.rule_id;
 
   ;
       WITH lwdpoolcheck_pool
@@ -1100,8 +1106,8 @@ AS
                                                      FROM   #tmpyear
                                                      WHERE  iteration = 1
                                                             AND prev_data = 1)*/) AS a ON org.client_sick_time_pool_id = a.client_sick_time_pool_id
-                                                                                            AND org.eor_employee_id = a.eor_employee_id
-                                                                                            AND org.rule_id = a.rule_id;
+                                                                                                       AND org.eor_employee_id = a.eor_employee_id
+                                                                                                       AND org.rule_id = a.rule_id;
 
       UPDATE Wf
       SET    wf.first_worked_date = fempwd.work_start_date
