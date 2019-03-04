@@ -344,13 +344,13 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								
 								GtnCalculatedTaxData calculatedTaxData = gtnData.getCalculatedTaxList().get(i);
 								// FEDERAL TAXES
-								if (calculatedTaxData.getTaxId().equals("00-000-0000-FIT-000") && !(calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL") || calculatedTaxData.getTaxPayType().equals("REGULAR"))) {
+								if (calculatedTaxData.getTaxId().equals("00-000-0000-FIT-000") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
 									fitPosition = i;
 								}
 								// STATE TAXES
 								if (calculatedTaxData.getTaxId() != null
 										&& gtnData.getResLocationCode() != null && calculatedTaxData.getTaxId().subSequence(0, 2).equals(gtnData.getResStateCode())
-										&&	calculatedTaxData.getTaxId().contains("-SIT-") && !(calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL") || calculatedTaxData.getTaxPayType().equals("REGULAR"))) {
+										&&	calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
 									sitPosition = i;
 								}
 							}
