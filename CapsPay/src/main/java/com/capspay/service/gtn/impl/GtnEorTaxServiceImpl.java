@@ -386,15 +386,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								}
 							}
 							
-							if (gtnData.getFedWages().subtract(gtnData.getCanadaFedWages()).compareTo(BigDecimal.ZERO) == 0) {
-								if (fitPosition != -1) {
-									gtnData.getCalculatedTaxList().get(fitPosition).setTaxAmount(BigDecimal.ZERO);
-								}
-								if (sitPosition != -1) {
-									gtnData.getCalculatedTaxList().get(sitPosition).setTaxAmount(BigDecimal.ZERO);
-								}
-							}
-							
 							// Insert into PS_EOR_TAX
 							gtnCalculationService.saveEorTax(gtnData);
 							
