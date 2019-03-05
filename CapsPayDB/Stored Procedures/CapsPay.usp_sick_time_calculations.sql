@@ -2222,7 +2222,7 @@ AS
              sickRule.first_worked_date,
              sickRule.all_years_worked_hours
       FROM   #tmp_final_data sickRule
-      WHERE  sickRule.employeeaccrualid IS NULL
+      WHERE  sickRule.employeeaccrualid IS NULL AND sickRule.clientId IS NOT NULL
              AND sickRule.is_pool = 0;
 
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;

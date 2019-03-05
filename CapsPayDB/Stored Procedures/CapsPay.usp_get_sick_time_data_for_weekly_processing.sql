@@ -6,7 +6,7 @@ SET ANSI_NULLS ON;
 
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
+ALTER PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                                          @P_Rerun_Start_Date  VARCHAR(100),
                                                                          @P_Rerun_End_Date    VARCHAR(100)
 AS
@@ -1119,11 +1119,24 @@ AS
                           MIN(work_start_date) AS work_start_date,
                           MAX(work_end_date) AS work_end_date
                    FROM   #first_work_date_empwd
+				   WHERE ISNULL(city,'')!=''
                    GROUP  BY
                     client_id,
                     eor_employee_id,
                     work_state,
-                    city) AS fempwd ON fempwd.client_id = wf.client_id
+                    city
+					UNION ALL
+					SELECT client_id,
+                          eor_employee_id,
+                          work_state,
+                          '' AS city,
+                          MIN(work_start_date) AS work_start_date,
+                          MAX(work_end_date) AS work_end_date
+                   FROM   #first_work_date_empwd
+                   GROUP  BY
+                    client_id,
+                    eor_employee_id,
+                    work_state) AS fempwd ON fempwd.client_id = wf.client_id
                                        AND wf.eor_employee_id = fempwd.eor_employee_id
                                        AND fempwd.work_state = wf.work_state
                                        AND fempwd.city = wf.city
@@ -1134,7 +1147,8 @@ AS
                             AND Wf.work_state = empdf.work_state
                             AND isnull(Wf.city, '') = isnull(empdf.city, '')
                             AND empdf.client_id = Wf.client_id
-                            AND empdf.timecard_header_adjusted_from_id IS NOT NULL)
+                            /*below condition not working when for scenarios mentioned in #6076 by Alexi on 201-03-05 scenarios 5.3 and 7.3*/
+							/*AND empdf.timecard_header_adjusted_from_id IS NOT NULL*/)
 
       IF OBJECT_ID('tempdb..#tmp_sick_time_accrual_caps_weekly_data') IS NOT NULL
         DROP TABLE #tmp_sick_time_accrual_caps_weekly_data
