@@ -428,7 +428,7 @@ AS
                                                              AND cl.is_deleted = 0
                               WHERE  ps.pay_sheet_id = @P_Pay_Sheet_Id
                                      AND sp.work_state = 'WA'
-                                     AND SP.city = 'SEATTLE'
+                                     AND sp.City IN ('SEATTLE', '')
                                      AND sp.last_paid_date < ps.pay_date
                               GROUP  BY
                                sp.client_id,
@@ -516,7 +516,7 @@ AS
                                                         city
                                                  FROM   #tworking1)
                                    OR Stapd.city = '')
-                             AND Stapd.city = 'SEATTLE'
+                             AND Stapd.City IN ('SEATTLE', '')
                   GROUP      BY
                    Sheet.eor_employee_id,
                    Ig.client_id,
@@ -610,7 +610,7 @@ AS
 													  city
 											   FROM   #tworking1)
 								 OR Stapd.city = '')
-						   AND Stapd.city != 'SEATTLE'
+						   AND Stapd.City NOT IN ('SEATTLE', '')
 				GROUP      BY
 				 Sheet.eor_employee_id,
 				 Ig.client_id,
