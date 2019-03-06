@@ -509,7 +509,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		
-		if (homeStateDto != null && homeStateDto.getIsError() == 1) {
+		if (homeStateDto != null && homeStateDto.getIsError() == 1 && crewTimecardDto.getIsSucces() == 1) {
 			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
 			timecardMessage.setBatchId(crewTimecardDto.getBatchId());
