@@ -359,7 +359,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								
 								for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
 									if (deductionDto.getIsPreTax() == 0) {
-										if ("CANADA TAXES".equalsIgnoreCase(deductionDto.getDeductionClass()) && deductionDto.getTimecardHeaderId().equals(gtnData.getTimecardHeaderId())) {
+										if ("CANADA TAXES".equalsIgnoreCase(deductionDto.getDeductionClass())) {
 											if ("CANADA".equals(deductionDto.getStrdeductionType())) {
 												canadaFitWages = canadaFitWages.add(deductionDto.getCalculatedDeduction());
 											} else if (deductionDto.getStrdeductionType().startsWith("CAN-")) {
