@@ -23,6 +23,7 @@ public class GtnGrossData implements Serializable {
 	private Long invoiceGroupId;
 	private String payDate;
 	private String effectiveDate;
+	private Long batchId;
 
 	private String origAddressPayDate = EMPTY_STRING;
 	private String origW4PayDate = EMPTY_STRING;
@@ -2148,6 +2149,13 @@ public class GtnGrossData implements Serializable {
 	public void setCalculatedTaxes(List<GtnCalculatedTaxData> calculatedTaxes) {
 		this.calculatedTaxes = calculatedTaxes;
 	}
-	
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
 	
 }

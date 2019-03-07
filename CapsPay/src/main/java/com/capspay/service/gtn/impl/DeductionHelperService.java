@@ -171,6 +171,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setPayCycle(deductionDetailDto.getPayCycle());
 				gtnDeductionDto.setDeductionClass(deductionDetailDto.getDeductionClass());
 				gtnDeductionDto.setStrdeductionType(deductionDetailDto.getStrdeductionType());
+				gtnDeductionDto.setBatchId(deductionDetailDto.getBatchId());
 				
 				// Insert Billable Deductions 
 				if (deductionDetailDto.getIsBillableDeduction() == 1 && deductionDetailDto.getIsNotTaken() == 0 && deductionDetailDto.getIsZeroNet() == 0) {
@@ -253,6 +254,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setTimecardHeaderId(deductionDetailDto.getTimecardHeaderId());
 				gtnDeductionDto.setIsPreTax(0);
 				gtnDeductionDto.setPayPeriod(deductionDetailDto.getPayPeriod());
+				gtnDeductionDto.setBatchId(deductionDetailDto.getBatchId());
 				deductionList.add(gtnDeductionDto);
 			}
 			j++;

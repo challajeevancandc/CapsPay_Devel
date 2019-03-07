@@ -22,6 +22,7 @@ public class GtnDeductionDto implements Serializable {
 	private String deductionClass;
 	private String strdeductionType;
 	private Long timecardHeaderId;
+	private Long batchId;
 	private int isPreTax = 0;
 	private String errorMessage;
 	
@@ -161,6 +162,14 @@ public class GtnDeductionDto implements Serializable {
 
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
 	}
 
 }
