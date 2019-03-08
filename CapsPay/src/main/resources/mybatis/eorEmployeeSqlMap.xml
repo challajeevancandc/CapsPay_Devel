@@ -509,18 +509,33 @@
     
     <select id="getW4StateList" parameterType="java.lang.String" resultType="com.capspay.dto.combo.StateW4ComboDto">
 
-        SELECT DISTINCT
-                t1.stateabbrev AS abbreviation,
-                st.State_Name AS state,
-                '' AS effectiveDate
-        FROM    SymmetryTaxes.dbo.state_parms t1
-                INNER JOIN capspay.pr_tax_states st ON t1.stateno = st.State_Num
-		WHERE <![CDATA[ t1.taxactivationdate <= GETDATE()
-		       AND t1.taxterminationdate >= GETDATE()]]>
-		       AND t1.stateabbrev NOT IN(${value}, 'FED')
-		       AND t1.internaluseonly = 0
-		ORDER  BY
-		  t1.stateabbrev; 
+        SELECT     DISTINCT
+		           t1.stateabbrev AS abbreviation,
+		           st.state_name AS state,
+		           '' AS effectiveDate
+		FROM       (SELECT sym.stateabbrev,
+		                   sym.stateno,
+		                   sym.internaluseonly,
+		                   sym.taxeffectivedate,
+		                   sym.taxterminationdate
+		            FROM   SymmetryTaxes.dbo.State_Parms sym
+		            UNION
+		            SELECT ste.stateabbrev,
+		                   ste.stateno,
+		                   ste.internaluseonly,
+		                   ste.taxactivationdate,
+		                   ste.taxterminationdate
+		            FROM   dbo.Symmetry_Taxes_State_Parms ste
+		            WHERE  NOT EXISTS (SELECT 1
+		                               FROM   SymmetryTaxes.dbo.State_Parms st_sp
+		                               WHERE  ste.stateno = st_sp.stateno)) AS t1
+		INNER JOIN CapsPay.Pr_Tax_States st ON t1.stateno = st.state_num
+		WHERE      <![CDATA[ t1.taxeffectivedate <= GETDATE()
+		           AND t1.taxterminationdate >= GETDATE() ]]>
+		           AND t1.stateabbrev NOT IN (${value}, 'FED')
+		           AND t1.internaluseonly = 0
+		ORDER      BY
+		  t1.stateabbrev;
   	</select>
         
     <select id="getEorEmployeeMinorTrustFundListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeMinorTrustFundDto">
@@ -666,7 +681,7 @@
     </update>
     
     <select id="getW4StateParamsList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeW4StateParamDto">
-		<![CDATA[SELECT    t0.internalparmname AS internalParamName,
+		<![CDATA[ SELECT    t0.internalparmname AS internalParamName,
 		          t0.description AS description,
 		          t0.regex AS regex,
 		          t0.regextype AS regexType,
@@ -683,14 +698,42 @@
 		          COALESCE(t1.update_count, '') AS updateCount,
 		          t1.updated_on AS updateDatetime,
 		          COALESCE(t3.[user_id], '') AS userId
-		FROM      symmetrytaxes.dbo.state_parms AS t0
-		LEFT JOIN capspay.eo_eor_employee_w4_state t1 ON t0.stateabbrev = t1.[State]
-		                                         AND t0.internalparmname = t1.Internal_Param_Name
-		                                         AND t1.Eor_Employee_Id = #{eorEmployeeId}
-		                                         AND t1.Is_Deleted = 0
-		                                         AND t1.Effective_Date = #{effectiveDate}
-		LEFT JOIN capspay.sys_security_user t3 ON t3.Security_User_Id = t1.Updated_By
-		WHERE     t0.taxactivationdate <= GETDATE()
+		FROM      (SELECT sym.internalparmname,
+		                  sym.description,
+		                  sym.regex,
+		                  sym.regextype,
+		                  sym.listvalues,
+		                  sym.defaultvalue,
+		                  sym.helptext,
+		                  sym.taxeffectivedate,
+		                  sym.taxterminationdate,
+		                  sym.stateabbrev,
+		                  sym.sortorder
+		           FROM   SymmetryTaxes.dbo.State_Parms sym
+		           UNION
+		           SELECT ste.internalparmname,
+		                  ste.description,
+		                  ste.regex,
+		                  ste.regextype,
+		                  ste.listvalues,
+		                  ste.defaultvalue,
+		                  ste.helptext,
+		                  ste.taxactivationdate,
+		                  ste.taxterminationdate,
+		                  ste.stateabbrev,
+		                  ste.sortorder
+		           FROM   dbo.Symmetry_Taxes_State_Parms ste
+		           WHERE  NOT EXISTS (SELECT 1
+		                              FROM   SymmetryTaxes.dbo.State_Parms st_sp
+		                              WHERE  ste.stateabbrev = st_sp.stateabbrev
+		                                     AND ste.internalparmname = st_sp.internalparmname)) AS t0
+		LEFT JOIN capspay.Eo_Eor_Employee_W4_State t1 ON t0.stateabbrev = t1.[state]
+		                                                 AND t0.internalparmname = t1.internal_param_name
+		                                                 AND t1.eor_employee_id = #{eorEmployeeId}
+		                                                 AND t1.is_deleted = 0
+		                                                 AND t1.effective_date = #{effectiveDate}
+		LEFT JOIN capspay.Sys_Security_User t3 ON t3.security_user_id = t1.updated_by
+		WHERE     t0.taxeffectivedate <= GETDATE()
 		          AND t0.taxterminationdate >= GETDATE()
 		          AND t0.stateabbrev = #{state}
 		ORDER     BY

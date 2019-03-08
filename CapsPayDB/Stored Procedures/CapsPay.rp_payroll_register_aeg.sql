@@ -213,7 +213,55 @@ AS
       IF @P_Aggregate_By IS NOT NULL
         SET @V_Param_Str = concat(@V_Param_Str, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
-      CREATE TABLE #tregister
+      IF OBJECT_ID('tempdb..#temp_Sym') IS NOT NULL
+		DROP TABLE #temp_Sym;
+
+	  CREATE TABLE #temp_Sym
+        (
+           stateabbrev        VARCHAR(10),
+           stateno            CHAR(2),
+           description        VARCHAR(128),
+           internalparmname   VARCHAR(128),
+           internaluseonly    SMALLINT,
+           taxEffectiveDate  DATE,
+           taxterminationdate DATE,
+		   defaultvalue		  VARCHAR(30)
+        );
+      
+      INSERT INTO #temp_Sym
+                  (stateabbrev,
+                   stateno,
+                   description,
+                   internalparmname,
+                   internaluseonly,
+                   taxEffectiveDate,
+                   taxterminationdate,
+				   defaultvalue)
+      SELECT sym.stateabbrev,
+             sym.stateno,
+             sym.description,
+             sym.internalparmname,
+             sym.internaluseonly,
+             sym.taxeffectivedate,
+             sym.taxterminationdate,
+			 sym.defaultvalue
+      FROM   SymmetryTaxes.dbo.State_Parms sym
+      UNION
+      SELECT ste.stateabbrev,
+             ste.stateno,
+             ste.description,
+             ste.internalparmname,
+             ste.internaluseonly,
+             ste.taxactivationdate,
+             ste.taxterminationdate,
+			 ste.defaultvalue
+      FROM   dbo.Symmetry_Taxes_State_Parms ste
+      WHERE  NOT EXISTS(SELECT 1
+                        FROM   SymmetryTaxes.dbo.State_Parms st
+                        WHERE  ste.stateabbrev = st.stateabbrev
+                               AND ste.internalparmname = st.internalparmname);
+
+	  CREATE TABLE #tregister
         (
            aggregateby          VARCHAR(100),-- BIGINT,
            idbatch              BIGINT,
@@ -773,7 +821,7 @@ AS
                   LEFT JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
                                                                          AND w4_state.is_deleted = 0
                                                                          AND eor_emp.is_deleted = 0
-                  LEFT JOIN Symmetrytaxes.Dbo.State_Parms sym ON w4_state.state = sym.stateabbrev
+                  LEFT JOIN #temp_Sym sym ON w4_state.state = sym.stateabbrev
                                                                  AND w4_state.internal_param_name = sym.internalparmname
                   WHERE     sym.description = 'Regular allowances') state_tax ON state_tax.eor_employee_id = w4_state_effective.ideor_employee
                                                                                  AND state_tax.state = w4_fed.res_state
@@ -787,7 +835,7 @@ AS
                   LEFT JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
                                                                          AND w4_state.is_deleted = 0
                                                                          AND eor_emp.is_deleted = 0
-                  LEFT JOIN Symmetrytaxes.Dbo.State_Parms sym ON w4_state.state = sym.stateabbrev
+                  LEFT JOIN #temp_Sym sym ON w4_state.state = sym.stateabbrev
                                                                  AND w4_state.internal_param_name = sym.internalparmname
                   WHERE     sym.description = 'Filing Status') state_filing_status ON state_filing_status.eor_employee_id = w4_state_effective.ideor_employee
                                                                                       AND state_filing_status.state = w4_fed.res_state

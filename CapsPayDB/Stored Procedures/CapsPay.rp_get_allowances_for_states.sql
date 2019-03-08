@@ -12,7 +12,55 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-          --
+          
+		  IF OBJECT_ID('tempdb..#temp_Symm') IS NOT NULL
+			DROP TABLE #temp_Symm;
+          
+		  CREATE TABLE #temp_Symm
+			(
+			   stateabbrev        VARCHAR(10),
+			   stateno            CHAR(2),
+			   description        VARCHAR(128),
+			   internalparmname   VARCHAR(128),
+			   internaluseonly    SMALLINT,
+			   taxEffectiveDate  DATE,
+			   taxterminationdate DATE,
+			   defaultvalue		  VARCHAR(30)
+			);
+      
+		  INSERT INTO #temp_Symm
+					  (stateabbrev,
+					   stateno,
+					   description,
+					   internalparmname,
+					   internaluseonly,
+					   taxEffectiveDate,
+					   taxterminationdate,
+					   defaultvalue)
+		  SELECT sym.stateabbrev,
+				 sym.stateno,
+				 sym.description,
+				 sym.internalparmname,
+				 sym.internaluseonly,
+				 sym.taxeffectivedate,
+				 sym.taxterminationdate,
+				 sym.defaultValue
+		  FROM   SymmetryTaxes.dbo.State_Parms sym
+		  UNION
+		  SELECT ste.stateabbrev,
+				 ste.stateno,
+				 ste.description,
+				 ste.internalparmname,
+				 ste.internaluseonly,
+				 ste.taxactivationdate,
+				 ste.taxterminationdate,
+				 ste.defaultvalue
+		  FROM   dbo.Symmetry_Taxes_State_Parms ste
+		  WHERE  NOT EXISTS(SELECT 1
+							FROM   SymmetryTaxes.dbo.State_Parms st
+							WHERE  ste.stateabbrev = st.stateabbrev
+								   AND ste.internalparmname = st.internalparmname);
+		  --
           -- First look-up EOR-employee values 
           --
           INSERT INTO #tmp_ig_employee_state_w4
@@ -34,7 +82,7 @@ AS
                                                                                   isnull(w4_state1.value, '')
                                                                               END)
                             FROM       Capspay.Eo_Eor_Employee_W4_State w4_state1
-                            INNER JOIN Symmetrytaxes.Dbo.State_Parms sym1 ON sym1.stateabbrev = zz.[state]
+                            INNER JOIN #temp_Symm sym1 ON sym1.stateabbrev = zz.[state]
                                                                              AND w4_state1.internal_param_name = sym1.internalparmname
                                                                              AND sym1.taxactivationdate <= zz.info_date
                                                                              AND sym1.taxterminationdate > zz.info_date
@@ -92,7 +140,7 @@ AS
                                                                         OR w4_state.internal_param_name = 'PERSONALEXEMPTIONS')
                                                                   AND w4_state.effective_date <= zz.info_date
                                                                   AND w4_state.is_deleted = 0
-          INNER JOIN Symmetrytaxes.Dbo.State_Parms sym ON sym.stateabbrev = zz.state
+          INNER JOIN #temp_Symm sym ON sym.stateabbrev = zz.state
                                                           AND w4_state.internal_param_name = sym.internalparmname
                                                           AND sym.taxactivationdate <= zz.info_date
                                                           AND sym.taxterminationdate > zz.info_date
@@ -163,7 +211,7 @@ AS
                                                                                        CONVERT(VARCHAR, w4_fed1.num_allowances)
                                                                                    END)
                                  FROM       Capspay.Eo_Eor_Employee_W4_Fed w4_fed1
-                                 INNER JOIN Symmetrytaxes.Dbo.State_Parms sym1 ON sym1.stateabbrev = zz.state
+                                 INNER JOIN #temp_Symm sym1 ON sym1.stateabbrev = zz.state
                                                                                   AND (sym1.internalparmname = 'FILINGSTATUS'
                                                                                         OR sym1.internalparmname = 'REGULARALLOWANCES'
                                                                                         OR sym1.internalparmname = 'TOTALALLOWANCES'
@@ -215,7 +263,7 @@ AS
           INNER JOIN      Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON w4_effective.eor_employee_id = w4_fed.eor_employee_id
                                                                    AND w4_effective.max_effective_date = w4_fed.effective_date
                                                                    AND w4_fed.is_deleted = 0
-          INNER JOIN      Symmetrytaxes.Dbo.State_Parms sym ON sym.stateabbrev = zz.[state]
+          INNER JOIN      #temp_Symm sym ON sym.stateabbrev = zz.[state]
                                                                AND (sym.internalparmname = 'FILINGSTATUS'
                                                                      OR sym.internalparmname = 'REGULARALLOWANCES'
                                                                      OR sym.internalparmname = 'TOTALALLOWANCES'
@@ -259,7 +307,7 @@ AS
                                                                                       ELSE
                                                                                         isnull(CONVERT(VARCHAR(Max), w4_state1.defaultvalue), '')
                                                                                     END)
-                                 FROM   Symmetrytaxes.Dbo.State_Parms w4_state1
+                                 FROM   #temp_Symm w4_state1
                                  WHERE  w4_state1.stateabbrev = zz.[state]
                                         AND (w4_state1.internalparmname = 'FILINGSTATUS'
                                               OR w4_state1.internalparmname = 'EXEMPT'
@@ -283,7 +331,7 @@ AS
                                  FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS w4_parms
           FROM            #tmp_ig_employee_states zz
           INNER JOIN      Capspay.Eo_Eor_Employee eor_emp ON eor_emp.eor_employee_id = zz.eor_employee_id
-          INNER JOIN      Symmetrytaxes.Dbo.State_Parms w4_state ON w4_state.stateabbrev = zz.[state]
+          INNER JOIN      #temp_Symm w4_state ON w4_state.stateabbrev = zz.[state]
                                                                     AND (w4_state.internalparmname = 'FILINGSTATUS'
                                                                           OR w4_state.internalparmname = 'EXEMPT'
                                                                           OR w4_state.internalparmname = 'REGULARALLOWANCES'

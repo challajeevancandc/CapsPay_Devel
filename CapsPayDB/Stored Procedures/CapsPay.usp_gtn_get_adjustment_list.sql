@@ -18,7 +18,38 @@ AS
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
-          SELECT          'EORTAX' AS rowType,
+          IF OBJECT_ID('tempdb..#temp_Sym') IS NOT NULL
+            DROP TABLE #temp_Sym;
+          
+          CREATE TABLE #temp_Sym
+            (
+               id               INT,
+               utaxid           VARCHAR(30),
+               base             FLOAT,
+               taxeffectivedate DATE
+            );
+          
+          INSERT INTO #temp_Sym
+                      (id,
+                       utaxid,
+                       base,
+                       taxeffectivedate)
+          SELECT tl.id,
+                 tl.utaxid,
+                 tl.base,
+                 tl.taxeffectivedate
+          FROM   SymmetryTaxes.dbo.Tax_Locals tl
+          UNION
+          SELECT ste.id,
+                 ste.utaxid,
+                 ste.base,
+                 ste.taxeffectivedate
+          FROM   dbo.Symmetry_Taxes_Tax_Locals ste
+          WHERE  NOT EXISTS (SELECT 1
+                             FROM   SymmetryTaxes.dbo.Tax_Locals st
+                             WHERE  ste.utaxid = st.utaxid); 
+          
+		  SELECT          'EORTAX' AS rowType,
                           COALESCE(pb.due_date, GETDATE()) AS payDate,
                           eor_emp.eor_id AS eorId,
                           eor_emp.eor_employee_id AS eorEmployeeId,
@@ -99,14 +130,14 @@ AS
                                                                        AND emp_master.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON eor_emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          INNER JOIN      Symmetrytaxes.Dbo.Tax_Locals wb ON tax_type.tax_type = wb.utaxid
+          INNER JOIN      #temp_Sym wb ON tax_type.tax_type = wb.utaxid
                                                               OR (tax_type.tax_type = '00-000-0000-ER_FUTA-SUP'
                                                                   AND wb.utaxid = '00-000-0000-ER_FUTA-000')
           LEFT OUTER JOIN Capspay.Pr_Tax_Non_Symmetry nonsym ON tax_type.tax_type_id = nonsym.tax_type_id
           WHERE           pb.is_deleted = 0
                           AND 1 = @P_Adjust_Eor_Taxes
                           AND wb.id = (SELECT TOP(1) wb2.id
-                                       FROM   Symmetrytaxes.Dbo.Tax_Locals wb2
+                                       FROM   #temp_Sym wb2
                                        WHERE  (tax_type.tax_type = wb2.utaxid
                                                 OR (tax_type.tax_type = '00-000-0000-ER_FUTA-SUP'
                                                     AND wb2.utaxid = '00-000-0000-ER_FUTA-000'))
@@ -197,14 +228,14 @@ AS
                                                                        AND emp_master.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON eor_emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          INNER JOIN      Symmetrytaxes.Dbo.Tax_Locals wb ON tax_type.tax_type = wb.utaxid
+          INNER JOIN      #temp_Sym wb ON tax_type.tax_type = wb.utaxid
                                                               OR (tax_type.tax_type = '00-000-0000-ER_FUTA-SUP'
                                                                   AND wb.utaxid = '00-000-0000-ER_FUTA-000')
           LEFT OUTER JOIN Capspay.Pr_Tax_Non_Symmetry nonsym ON tax_type.tax_type_id = nonsym.tax_type_id
           WHERE           pb.is_deleted = 0
                           AND 1 = @P_Adjust_Billing_Taxes
                           AND wb.id = (SELECT TOP(1) wb2.id
-                                       FROM   Symmetrytaxes.Dbo.Tax_Locals wb2
+                                       FROM   #temp_Sym wb2
                                        WHERE  (tax_type.tax_type = wb2.utaxid
                                                 OR (tax_type.tax_type = '00-000-0000-ER_FUTA-SUP'
                                                     AND wb2.utaxid = '00-000-0000-ER_FUTA-000'))

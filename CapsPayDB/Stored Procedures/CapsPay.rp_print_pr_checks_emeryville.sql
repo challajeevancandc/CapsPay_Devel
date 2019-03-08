@@ -147,10 +147,58 @@ AS
         DROP TABLE #tmp_gross_ytd_lines_ps;
 
       IF OBJECT_ID('tempdb..#tmpagecheck') IS NOT NULL
-        DROP TABLE #tmpagecheck;
+		DROP TABLE #tmpagecheck;
+
+	  IF OBJECT_ID('tempdb..#temp_Sym') IS NOT NULL
+		DROP TABLE #temp_Sym;
 
       ----------------------------------------------------------------------------------------------------
-      CREATE TABLE #tworking
+      CREATE TABLE #temp_Sym
+        (
+           stateabbrev        VARCHAR(10),
+           stateno            CHAR(2),
+           description        VARCHAR(128),
+           internalparmname   VARCHAR(128),
+           internaluseonly    SMALLINT,
+           taxEffectiveDate  DATE,
+           taxterminationdate DATE,
+		   defaultvalue		  VARCHAR(30)
+        );
+      
+      INSERT INTO #temp_Sym
+                  (stateabbrev,
+                   stateno,
+                   description,
+                   internalparmname,
+                   internaluseonly,
+                   taxEffectiveDate,
+                   taxterminationdate,
+				   defaultvalue)
+      SELECT sym.stateabbrev,
+             sym.stateno,
+             sym.description,
+             sym.internalparmname,
+             sym.internaluseonly,
+             sym.taxeffectivedate,
+             sym.taxterminationdate,
+			 sym.defaultvalue
+      FROM   SymmetryTaxes.dbo.State_Parms sym
+      UNION
+      SELECT ste.stateabbrev,
+             ste.stateno,
+             ste.description,
+             ste.internalparmname,
+             ste.internaluseonly,
+             ste.taxactivationdate,
+             ste.taxterminationdate,
+			 ste.defaultvalue
+      FROM   dbo.Symmetry_Taxes_State_Parms ste
+      WHERE  NOT EXISTS(SELECT 1
+                        FROM   SymmetryTaxes.dbo.State_Parms st
+                        WHERE  ste.stateabbrev = st.stateabbrev
+                               AND ste.internalparmname = st.internalparmname); 
+	  
+	  CREATE TABLE #tworking
         (
            idtable                       INT IDENTITY,
            idclient                      BIGINT,
@@ -2019,7 +2067,7 @@ AS
                        LEFT JOIN  CapsPay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
                                                                                AND w4_state.is_deleted = 0
                                                                                AND eor_emp.is_deleted = 0
-                       LEFT JOIN  SymmetryTaxes.dbo.State_Parms sym ON w4_state.state = sym.stateabbrev
+                       LEFT JOIN  #temp_Sym sym ON w4_state.state = sym.stateabbrev
                                                                        AND w4_state.internal_param_name = sym.internalparmname
                        WHERE      sym.description = 'Regular allowances') state_tax ON state_tax.eor_employee_id = w4_state_effective.eor_employee_id
                                                                                        AND state_tax.state = eor_w4_fed.res_state
@@ -2034,7 +2082,7 @@ AS
                        LEFT JOIN  CapsPay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
                                                                                AND w4_state.is_deleted = 0
                                                                                AND eor_emp.is_deleted = 0
-                       LEFT JOIN  SymmetryTaxes.dbo.State_Parms sym ON w4_state.state = sym.stateabbrev
+                       LEFT JOIN  #temp_Sym sym ON w4_state.state = sym.stateabbrev
                                                                        AND w4_state.internal_param_name = sym.internalparmname
                        WHERE      sym.description = 'Filing Status') state_filing_status ON state_filing_status.eor_employee_id = w4_state_effective.eor_employee_id
                                                                                             AND state_filing_status.state = eor_w4_fed.res_state
@@ -2051,7 +2099,7 @@ AS
                        LEFT JOIN  CapsPay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
                                                                                AND w4_state.is_deleted = 0
                                                                                AND eor_emp.is_deleted = 0
-                       LEFT JOIN  SymmetryTaxes.dbo.State_Parms sym ON w4_state.state = sym.stateabbrev
+                       LEFT JOIN  #temp_Sym sym ON w4_state.state = sym.stateabbrev
                                                                        AND w4_state.internal_param_name = sym.internalparmname
                        WHERE      sym.description = 'Additional Allowances') state_add_wh ON state_add_wh.eor_employee_id = w4_state_effective.eor_employee_id
                                                                                              AND state_add_wh.state = eor_w4_fed.res_state
@@ -2228,7 +2276,7 @@ AS
 				 OR (w4_state.eor_employee_w4_state_id IS NULL
 					 AND t1.employee_state IN (SELECT     DISTINCT
 														  t1.stateabbrev AS state
-											   FROM       SymmetryTaxes.dbo.State_Parms t1
+											   FROM       #temp_Sym t1
 											   INNER JOIN capspay.Pr_Tax_States st ON t1.stateno = st.state_num
 											   WHERE      t1.taxactivationdate <= GETDATE()
 											              AND st.Is_Default_Fed_W4 = 1
