@@ -114,7 +114,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnData.setEorId(grossRow.getEorId());
 					gtnData.setUpdateUser(updateUser);
 					gtnData.setEorEmployeeId(grossRow.getEorEmployeeId());
-					gtnData.setBatchId(grossRow.getBatchId());
 					gtnData.setSsn(grossRow.getSsn());
 					gtnData.setEmployeeType(grossRow.getEmployeeType());
 					gtnData.setEmployeeTypeId(grossRow.getEmployeeTypeId());
@@ -224,7 +223,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						String savedWorkState = ApplicationConstants.EMPTY_STRING;
 						
 						gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
-						gtnData.setBatchId(grossRow.getBatchId());
 						gtnData.setStartOfWeek(grossRow.getStartOfWeek());
 						gtnData.setWorkStartDate(grossRow.getWorkStartDate());
 						gtnData.setWorkEndDate(grossRow.getWorkEndDate());
@@ -272,7 +270,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								}
 								
 								gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
-								gtnData.setBatchId(grossRow.getBatchId());
 								gtnData.setWcCode(grossRow.getWcCode());
 								
 								// Load current period for employee
@@ -362,7 +359,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								
 								for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
 									if (deductionDto.getIsPreTax() == 0) {
-										if ("CANADA TAXES".equalsIgnoreCase(deductionDto.getDeductionClass()) && deductionDto.getBatchId().equals(gtnData.getBatchId()) ) {
+										if ("CANADA TAXES".equalsIgnoreCase(deductionDto.getDeductionClass())) {
 											if ("CANADA".equals(deductionDto.getStrdeductionType())) {
 												canadaFitWages = canadaFitWages.add(deductionDto.getCalculatedDeduction());
 											} else if (deductionDto.getStrdeductionType().startsWith("CAN-")) {

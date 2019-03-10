@@ -1661,7 +1661,7 @@ public class GtnServiceHelper {
 		gtnData.setFedHours(BigDecimal.ZERO);
 		gtnData.setFedSupplementalWages(BigDecimal.ZERO);
 		gtnData.setCanadaFedWages(BigDecimal.ZERO);
-		gtnData.setBatchId(0L);
+		
 		gtnData.setLocationGrossDetails(new ArrayList<GtnGrossDataDetail>());
 		gtnData.setStateGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
 		gtnData.setStateSuppGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
