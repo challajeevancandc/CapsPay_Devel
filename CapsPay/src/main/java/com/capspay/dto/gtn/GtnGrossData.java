@@ -306,6 +306,9 @@ public class GtnGrossData implements Serializable {
 	private Map<String, String> applicableTaxList = new HashMap<String, String>();
 	
 	private List<GtnDeductionDto> deductionList =  new ArrayList<GtnDeductionDto>();
+	
+	private List<CanadaTaxsDto> canadaDeductionslist =  new ArrayList<CanadaTaxsDto>();
+	
 	private List<String> stateUnregisteredCorps = new ArrayList<>();
 	
 	private int hasHeadTaxes = 0;
@@ -1997,6 +2000,13 @@ public class GtnGrossData implements Serializable {
 		this.deductionList = deductionList;
 	}
 
+	public List<CanadaTaxsDto> getCanadaDeductionslist() {
+		return canadaDeductionslist;
+	}
+
+	public void setCanadaDeductionslist(List<CanadaTaxsDto> canadaDeductionslist) {
+		this.canadaDeductionslist = canadaDeductionslist;
+	}
 	public List<String> getStateUnregisteredCorps() {
 		return stateUnregisteredCorps;
 	}
@@ -2148,6 +2158,5 @@ public class GtnGrossData implements Serializable {
 	public void setCalculatedTaxes(List<GtnCalculatedTaxData> calculatedTaxes) {
 		this.calculatedTaxes = calculatedTaxes;
 	}
-	
 	
 }

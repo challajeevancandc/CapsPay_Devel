@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.CanadaTaxsDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -101,6 +102,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					
 					logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
+				  
 				
 					gtnData.setApplicableTaxList(eorTaxList);
 					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);
@@ -151,8 +153,41 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			    	firstWorkPeriod = grossRow.getWorkPeriod();
 					
 			    	// Load deductions
-			    	gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
-			    	
+			    	  gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
+			    	  List<GtnDeductionDto> canadaTaxesList = deductionList.get(gtnData.getEorEmployeeId());
+			    	  
+					List<CanadaTaxsDto> deductioList = new ArrayList<CanadaTaxsDto>();
+					BigDecimal canadafitded = BigDecimal.ZERO;
+					BigDecimal canadasitded = BigDecimal.ZERO;
+					int prevsWorkPeriod = 0;
+					CanadaTaxsDto gdt = null;
+					for (GtnDeductionDto dt : canadaTaxesList) {
+						gdt = new CanadaTaxsDto();
+						if ("CANADA TAXES".equalsIgnoreCase(dt.getDeductionClass())
+								&& dt.getWorkPeriod() == prevsWorkPeriod) {
+							if ("CANADA".equals(dt.getStrdeductionType())) {
+								gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
+								canadafitded = canadafitded.add(dt.getCalculatedDeduction());
+								gdt.setCalculatedDeduction(canadafitded);
+							} else if (dt.getStrdeductionType().startsWith("CAN-")) {
+								canadasitded = canadasitded.add(dt.getCalculatedDeduction());
+								gdt.setCalculatedDeduction(canadasitded);
+								gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
+							}
+						} else {
+							gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
+							gdt.setCalculatedDeduction(dt.getCalculatedDeduction());
+							canadafitded = BigDecimal.ZERO;
+							canadasitded = BigDecimal.ZERO;
+						}
+						gdt.setIsPreTax(dt.getIsPreTax());
+						gdt.setStrdeductionType(dt.getStrdeductionType());
+						gdt.setDeductionClass(dt.getDeductionClass());
+						prevsWorkPeriod = dt.getWorkPeriod();
+						deductioList.add(gdt);
+					}
+			    	  gtnData.setCanadaDeductionslist(deductioList);
+			    	//gtnData.setDeductionList(deductioList);
 					// Load MTD local tax rates - override from Symmetry tax
 			    	gtnData.setMtdLocalTaxes(mtdLocalTaxLimitData);
 			    	
@@ -357,9 +392,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							
 							if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
 								
-								for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
+								for (CanadaTaxsDto deductionDto : gtnData.getCanadaDeductionslist()) {
 									if (deductionDto.getIsPreTax() == 0) {
-										if ("CANADA TAXES".equalsIgnoreCase(deductionDto.getDeductionClass())) {
+										if ("CANADA TAXES".equalsIgnoreCase(deductionDto.getDeductionClass()) && deductionDto.getTimecardHeaderId().equals(gtnData.getTimecardHeaderId())) {
 											if ("CANADA".equals(deductionDto.getStrdeductionType())) {
 												canadaFitWages = canadaFitWages.add(deductionDto.getCalculatedDeduction());
 											} else if (deductionDto.getStrdeductionType().startsWith("CAN-")) {

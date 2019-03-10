@@ -26,6 +26,7 @@ public class GtnDeductionDto implements Serializable {
 	private String errorMessage;
 	
 	private String payPeriod;
+	private Integer workPeriod;
 	
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -161,6 +162,14 @@ public class GtnDeductionDto implements Serializable {
 
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
+	}
+
+	public Integer getWorkPeriod() {
+		return workPeriod;
+	}
+
+	public void setWorkPeriod(Integer workPeriod) {
+		this.workPeriod = workPeriod;
 	}
 
 }
