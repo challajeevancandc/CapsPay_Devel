@@ -390,7 +390,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								}
 							}
 							
-							if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
+							if (gtnData.getCanadaDeductionslist() != null && !gtnData.getCanadaDeductionslist().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
 								
 								for (CanadaTaxsDto deductionDto : gtnData.getCanadaDeductionslist()) {
 									if (deductionDto.getIsPreTax() == 0) {
