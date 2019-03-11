@@ -48,7 +48,7 @@
 		                tcf.updated_on AS updateDatetime
 		FROM            Capspay.Tc_Fringe tcf WITH (NOLOCK) 
 		INNER JOIN      Capspay.Fr_Fringe_Line fl  WITH (NOLOCK) ON fl.fr_fringe_line_id = tcf.fr_fringe_line_id
-		                                             AND fl.is_deleted = 0
+		                                             /*AND fl.is_deleted = 0*/ -- deleted fringe lines are in use.
 		INNER JOIN      Capspay.Fr_Fringe_Type ft  WITH (NOLOCK) ON ft.fr_fringe_type_id = fl.fr_fringe_type_id
 		                                             AND ft.is_deleted = 0
 		INNER JOIN      Capspay.Fr_Fringe_Rule fr  WITH (NOLOCK) ON fr.fr_fringe_rule_id = fl.fr_fringe_rule_id
