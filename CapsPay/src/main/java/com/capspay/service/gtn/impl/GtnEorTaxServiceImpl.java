@@ -161,32 +161,35 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					BigDecimal canadasitded = BigDecimal.ZERO;
 					int prevsWorkPeriod = 0;
 					CanadaTaxsDto gdt = null;
-					for (GtnDeductionDto dt : canadaTaxesList) {
-						gdt = new CanadaTaxsDto();
-						if ("CANADA TAXES".equalsIgnoreCase(dt.getDeductionClass())
-								&& dt.getWorkPeriod() == prevsWorkPeriod) {
-							if ("CANADA".equals(dt.getStrdeductionType())) {
+					
+					if (canadaTaxesList != null && !canadaTaxesList.isEmpty()) {
+						for (GtnDeductionDto dt : canadaTaxesList) {
+							gdt = new CanadaTaxsDto();
+							if ("CANADA TAXES".equalsIgnoreCase(dt.getDeductionClass())
+									&& dt.getWorkPeriod() == prevsWorkPeriod) {
+								if ("CANADA".equals(dt.getStrdeductionType())) {
+									gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
+									canadafitded = canadafitded.add(dt.getCalculatedDeduction());
+									gdt.setCalculatedDeduction(canadafitded);
+								} else if (dt.getStrdeductionType().startsWith("CAN-")) {
+									canadasitded = canadasitded.add(dt.getCalculatedDeduction());
+									gdt.setCalculatedDeduction(canadasitded);
+									gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
+								}
+							} else {
 								gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
-								canadafitded = canadafitded.add(dt.getCalculatedDeduction());
-								gdt.setCalculatedDeduction(canadafitded);
-							} else if (dt.getStrdeductionType().startsWith("CAN-")) {
-								canadasitded = canadasitded.add(dt.getCalculatedDeduction());
-								gdt.setCalculatedDeduction(canadasitded);
-								gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
+								gdt.setCalculatedDeduction(dt.getCalculatedDeduction());
+								canadafitded = BigDecimal.ZERO;
+								canadasitded = BigDecimal.ZERO;
 							}
-						} else {
-							gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
-							gdt.setCalculatedDeduction(dt.getCalculatedDeduction());
-							canadafitded = BigDecimal.ZERO;
-							canadasitded = BigDecimal.ZERO;
+							gdt.setIsPreTax(dt.getIsPreTax());
+							gdt.setStrdeductionType(dt.getStrdeductionType());
+							gdt.setDeductionClass(dt.getDeductionClass());
+							prevsWorkPeriod = dt.getWorkPeriod();
+							deductioList.add(gdt);
 						}
-						gdt.setIsPreTax(dt.getIsPreTax());
-						gdt.setStrdeductionType(dt.getStrdeductionType());
-						gdt.setDeductionClass(dt.getDeductionClass());
-						prevsWorkPeriod = dt.getWorkPeriod();
-						deductioList.add(gdt);
+						gtnData.setCanadaDeductionslist(deductioList);
 					}
-			    	  gtnData.setCanadaDeductionslist(deductioList);
 			    	//gtnData.setDeductionList(deductioList);
 					// Load MTD local tax rates - override from Symmetry tax
 			    	gtnData.setMtdLocalTaxes(mtdLocalTaxLimitData);
