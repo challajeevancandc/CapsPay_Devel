@@ -185,6 +185,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							gdt.setIsPreTax(dt.getIsPreTax());
 							gdt.setStrdeductionType(dt.getStrdeductionType());
 							gdt.setDeductionClass(dt.getDeductionClass());
+							gdt.setIsLastCanadaDeduction(dt.getIsLastCanadaDeduction());
 							prevsWorkPeriod = dt.getWorkPeriod();
 							deductioList.add(gdt);
 						}
@@ -400,7 +401,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 										if ("CANADA TAXES".equalsIgnoreCase(deductionDto.getDeductionClass()) && deductionDto.getTimecardHeaderId().equals(gtnData.getTimecardHeaderId())) {
 											if ("CANADA".equals(deductionDto.getStrdeductionType())) {
 												canadaFitWages = canadaFitWages.add(deductionDto.getCalculatedDeduction());
-											} else if (deductionDto.getStrdeductionType().startsWith("CAN-")) {
+											} else if (deductionDto.getStrdeductionType().startsWith("CAN-") && deductionDto.getIsLastCanadaDeduction() == 1) {
 												canadaStateWages = canadaStateWages.add(deductionDto.getCalculatedDeduction());
 											}
 										}

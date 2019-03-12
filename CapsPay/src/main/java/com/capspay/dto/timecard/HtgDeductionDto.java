@@ -90,6 +90,7 @@ public class HtgDeductionDto implements Serializable {
 	private String note;
 	private String effectiveDate;
 	private String errorMessage;
+	private int isLastCanadaDeduction;
 	
 	public String getDeductionType() {
 		return deductionType;
@@ -745,6 +746,14 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
+	}
+
+	public int getIsLastCanadaDeduction() {
+		return isLastCanadaDeduction;
+	}
+
+	public void setIsLastCanadaDeduction(int isLastCanadaDeduction) {
+		this.isLastCanadaDeduction = isLastCanadaDeduction;
 	}
 	
 }

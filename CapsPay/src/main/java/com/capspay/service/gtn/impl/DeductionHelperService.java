@@ -172,6 +172,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setDeductionClass(deductionDetailDto.getDeductionClass());
 				gtnDeductionDto.setStrdeductionType(deductionDetailDto.getStrdeductionType());
 				gtnDeductionDto.setWorkPeriod(deductionDetailDto.getWorkPeriod());
+				gtnDeductionDto.setIsLastCanadaDeduction(deductionDetailDto.getIsLastCanadaDeduction());
 				
 				// Insert Billable Deductions 
 				if (deductionDetailDto.getIsBillableDeduction() == 1 && deductionDetailDto.getIsNotTaken() == 0 && deductionDetailDto.getIsZeroNet() == 0) {
@@ -255,6 +256,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setIsPreTax(0);
 				gtnDeductionDto.setPayPeriod(deductionDetailDto.getPayPeriod());
 				gtnDeductionDto.setWorkPeriod(deductionDetailDto.getWorkPeriod());
+				gtnDeductionDto.setIsLastCanadaDeduction(deductionDetailDto.getIsLastCanadaDeduction());
 				deductionList.add(gtnDeductionDto);
 			}
 			j++;

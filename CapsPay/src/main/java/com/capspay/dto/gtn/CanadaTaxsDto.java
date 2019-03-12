@@ -26,6 +26,7 @@ public class CanadaTaxsDto implements Serializable {
 
 	private String payPeriod;
 	private Integer workPeriod;
+	private int isLastCanadaDeduction;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -169,6 +170,14 @@ public class CanadaTaxsDto implements Serializable {
 
 	public void setWorkPeriod(Integer workPeriod) {
 		this.workPeriod = workPeriod;
+	}
+
+	public int getIsLastCanadaDeduction() {
+		return isLastCanadaDeduction;
+	}
+
+	public void setIsLastCanadaDeduction(int isLastCanadaDeduction) {
+		this.isLastCanadaDeduction = isLastCanadaDeduction;
 	}
 
 }

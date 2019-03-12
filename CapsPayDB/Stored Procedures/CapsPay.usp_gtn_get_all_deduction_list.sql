@@ -8,7 +8,6 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_all_deduction_list] @P_Invoice_Group_Id 
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
   BEGIN
       BEGIN TRY
           DECLARE @V_Invalid_Hrc_Deductions INT = 0;
@@ -442,6 +441,8 @@ AS
                   un_ded.union_contract_id,
                   un_ded.deduction_type_id
 
+SELECT *,0 AS isLastCanadaDeduction INTO #tmp_results 
+FROM (
                 -- 
                 -- Main query
                 -- 
@@ -1524,8 +1525,24 @@ AS
                                                     AND un_ded.is_deleted = 0
                                                     AND un_ded.is_active = 1)
                                                 OR (pb_ded.batch_deduction_id IS NOT NULL
-                                                    AND pb_ded.is_deleted = 0))))
-                -- Zero Net Deduction should always be last
+                                                    AND pb_ded.is_deleted = 0))))) AS a
+
+
+				/*BELOW QUERY IS TO IDENTIFY LAST CANADA DEDUCTION TO SET TAXES*/
+				UPDATE t
+				SET isLastCanadaDeduction = 1
+				fROM #tmp_results t
+				JOIN (
+				SELECT res.timecardHeaderId,res.workPeriod,MAX(res.timecardDeductionId) AS timecardDeductionId
+				FROM #tmp_results res
+				WHERE res.strdeductionType LIKE 'CAN-%' AND isPreTax = 0
+				GROUP BY res.timecardHeaderId,res.workPeriod) AS a ON a.timecardDeductionId = t.timecardDeductionId
+				AND a.timecardHeaderId = t.timecardHeaderId AND a.workPeriod = t.workPeriod
+
+                
+				SELECT *
+				FROM #tmp_results
+				-- Zero Net Deduction should always be last
                 ORDER           BY
                   eoremployeeid,
                   iszeronet,

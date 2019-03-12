@@ -113,7 +113,7 @@ public class DeductionDto implements Serializable {
 	private String strdeductionType;
 	private String deductionTypes;
 	private String effectiveDate;
-	
+	private int isLastCanadaDeduction;
 	List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList;
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
@@ -935,6 +935,13 @@ public class DeductionDto implements Serializable {
 	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
-	
+
+	public int getIsLastCanadaDeduction() {
+		return isLastCanadaDeduction;
+	}
+
+	public void setIsLastCanadaDeduction(int isLastCanadaDeduction) {
+		this.isLastCanadaDeduction = isLastCanadaDeduction;
+	}
 	
 }
