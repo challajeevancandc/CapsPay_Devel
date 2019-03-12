@@ -354,6 +354,12 @@ AS
       SET    week_ending_date = check_date
       WHERE  week_ending_date IS NULL;
 
+  	  UPDATE #tworking 
+	  SET #tworking.Occupation = LEFT(ISNULL(occ.Description, ''), 250)
+	  FROM #tworking JOIN Capspay.Hg_Schedule_Occupation occ
+	  on #tworking.idscheduleoccupation = occ.Schedule_Occupation_Id;
+
+
       INSERT INTO #tresult
                   (record_type,
                    invoice_number,
