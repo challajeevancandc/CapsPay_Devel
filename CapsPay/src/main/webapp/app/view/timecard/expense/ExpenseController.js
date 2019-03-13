@@ -226,10 +226,14 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		formFieldValues.batchId = Helper.getBatchId();
 		formFieldValues.projectId = Helper.getProjectId();
-		formFieldValues.eorEmployeeId = me.crewTimecardController.crewTimecardData.eorEmployeeId;
+		if (me.isOneDaySag != 1) {
+			formFieldValues.eorEmployeeId = me.crewTimecardController.crewTimecardData.eorEmployeeId;
+		} else {
+			formFieldValues.eorEmployeeId = me.crewTimecardController.sagTimecardData.eorEmployeeId;
+		}
 		if (me.lookupReference('locationCombo').getSelectedRecord()) {
 			formFieldValues.locationId = me.lookupReference('locationCombo').getSelectedRecord().get('locationId');
-			if (me.lookupReference('locationCombo').getSelectedRecord().get('locationCode') == "HS - HS") {
+			if (me.lookupReference('locationCombo').getSelectedRecord().get('locationCode') == "HS - HS" && me.isOneDaySag != 1) {
 				formFieldValues.isHomeState = 1;
 			} else {
 				formFieldValues.isHomeState = 0;
