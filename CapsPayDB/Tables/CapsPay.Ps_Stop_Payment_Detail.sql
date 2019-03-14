@@ -1,7 +1,8 @@
 CREATE TABLE [CapsPay].[Ps_Stop_Payment_Detail](
 	[Stop_Payment_Detail_Id] [bigint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[Stop_Payment_Header_Id] [bigint] NULL,
-	[Ps_Payment_Id] [bigint] NOT NULL,
+	[Ps_Payment_Id] [bigint] NULL,
+	[Check_Number] [int] NULL,
 	[Request_Date] [datetime] NULL,
 	[Stop_Payment_Action_Type] [varchar](1) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 	[Expire_Date] [datetime] NULL,
