@@ -43,8 +43,9 @@
 	{'text':"Client Employee Sick Time Accrual",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientemployeesicktimeaccrual',securableName : "ClientEmployeeSickTimeAccrual", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
 	{'text':"Client Banking Information",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbankinginformation',securableName : "ClientBankingInformation", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
 	{'text':"Client COI",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcoi',securableName : "ClClientCOI", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
-	{'text':"Client Rebates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientrebates',securableName : "ClClientRebates", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false}
-	]
+	{'text':"Client Rebates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientrebates',securableName : "ClClientRebates", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
+	{'text':"Client Protocols",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientprotocols',securableName : "ClClientProtocols", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
+]
 },
 {'text':"Project",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'project-category',
 	'children':[

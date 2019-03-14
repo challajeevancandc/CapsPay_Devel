@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientProtocolsSqlMap">
+    <select id="getClientProtocolsList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientProtocolsDto">
+    	SELECT  cr.Client_Protocol_Id AS clientProtocolId,
+		        cr.client_id AS clientId,
+		        cr.Description AS clientProtocolDescription,
+		        cr.updated_on AS updateDatetime,
+		        cr.update_count AS updateCount,
+		        cr.updated_by AS updateUser,
+		        sys.user_id AS userId
+		FROM    capspay.Cl_Client_Protocol cr
+		        INNER JOIN capspay.sys_security_user sys ON sys.security_user_id = cr.updated_by
+		                                                    AND sys.is_deleted = 0
+		WHERE   cr.is_deleted = 0
+		        AND cr.client_id = #{clientId};
+    </select>
+</mapper>

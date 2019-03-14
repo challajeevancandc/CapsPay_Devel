@@ -38,6 +38,7 @@
 	{'text':"Client Banking Information",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbankinginformation',securableName : "ClientBankingInformation", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
 	{'text':"Client COI",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcoi',securableName : "ClClientCOI", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
 	{'text':"Client Rebates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientrebates',securableName : "ClClientRebates", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
+	{'text':"Client Protocols",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientprotocols',securableName : "ClClientProtocols", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
 
 	{'text':"Project Employees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectemployee',securableName : "EmProjectEmployee", categoryName : 'project-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isProjectHeaderDependent : true, isHelpFile : true},
 	{'text':"Project Locations",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectlocations',securableName : "ClProjectLocation", categoryName : 'project-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isProjectHeaderDependent : true, isHelpFile : false},
