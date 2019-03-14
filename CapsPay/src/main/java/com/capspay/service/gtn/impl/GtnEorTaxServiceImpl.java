@@ -2,6 +2,7 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -159,18 +160,34 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					List<CanadaTaxsDto> deductioList = new ArrayList<CanadaTaxsDto>();
 					BigDecimal canadafitded = BigDecimal.ZERO;
 					BigDecimal canadasitded = BigDecimal.ZERO;
+					BigDecimal canadafitded1 = BigDecimal.ZERO;
 					int prevsWorkPeriod = 0;
 					CanadaTaxsDto gdt = null;
-					
+					Map<Integer, GtnDeductionDto> map = new HashMap<>();
 					if (canadaTaxesList != null && !canadaTaxesList.isEmpty()) {
 						for (GtnDeductionDto dt : canadaTaxesList) {
 							gdt = new CanadaTaxsDto();
+
+							if ("CANADA TAXES".equalsIgnoreCase(dt.getDeductionClass()) && prevsWorkPeriod == 0
+									&& "CANADA".equals(dt.getStrdeductionType())) {
+								map.put(dt.getWorkPeriod(), dt);
+							}
 							if ("CANADA TAXES".equalsIgnoreCase(dt.getDeductionClass())
 									&& dt.getWorkPeriod() == prevsWorkPeriod) {
 								if ("CANADA".equals(dt.getStrdeductionType())) {
+									if (map.containsKey(dt.getWorkPeriod())) {
+										GtnDeductionDto prevDto = map.get(dt.getWorkPeriod());
+										canadafitded1 = prevDto.getCalculatedDeduction();
+										map.remove(dt.getWorkPeriod());
+									}
 									gdt.setTimecardHeaderId(dt.getTimecardHeaderId());
+									if (canadafitded1.compareTo(BigDecimal.ZERO) == 1) {
+										canadafitded = canadafitded.add(canadafitded1);
+										canadafitded1 = BigDecimal.ZERO;
+									}
 									canadafitded = canadafitded.add(dt.getCalculatedDeduction());
 									gdt.setCalculatedDeduction(canadafitded);
+
 								} else if (dt.getStrdeductionType().startsWith("CAN-")) {
 									canadasitded = canadasitded.add(dt.getCalculatedDeduction());
 									gdt.setCalculatedDeduction(canadasitded);
@@ -191,6 +208,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						}
 						gtnData.setCanadaDeductionslist(deductioList);
 					}
+
 			    	//gtnData.setDeductionList(deductioList);
 					// Load MTD local tax rates - override from Symmetry tax
 			    	gtnData.setMtdLocalTaxes(mtdLocalTaxLimitData);
