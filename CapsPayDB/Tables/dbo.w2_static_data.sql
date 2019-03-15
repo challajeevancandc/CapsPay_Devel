@@ -80,14 +80,6 @@ CREATE TABLE [dbo].[w2_static_data]
 [box14g_amount] [decimal] (16, 2) NULL,
 [box14h_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [box14h_amount] [decimal] (16, 2) NULL,
-[box14i_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[box14i_amount] [decimal] (16, 2) NULL,
-[box14j_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[box14j_amount] [decimal] (16, 2) NULL,
-[box14k_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[box14k_amount] [decimal] (16, 2) NULL,
-[box14l_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[box14l_amount] [decimal] (16, 2) NULL,
 [box15_state_1] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [box15_state_id_1] [varchar] (25) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [box16_1] [decimal] (16, 2) NULL,
@@ -113,7 +105,15 @@ CREATE TABLE [dbo].[w2_static_data]
 [ee_record_number] [bigint] NULL,
 [state_record_number] [bigint] NULL,
 [first_worked] [datetime] NULL,
-[first_worked_in_california] [datetime] NULL
+[first_worked_in_california] [datetime] NULL,
+[box14i_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[box14i_amount] [decimal] (16, 2) NULL,
+[box14j_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[box14j_amount] [decimal] (16, 2) NULL,
+[box14k_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[box14k_amount] [decimal] (16, 2) NULL,
+[box14l_code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[box14l_amount] [decimal] (16, 2) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [dbo].[w2_static_data] ADD CONSTRAINT [PK_w2_static_data] PRIMARY KEY CLUSTERED  ([w2_static_data_id]) WITH (FILLFACTOR=80) ON [PRIMARY]
