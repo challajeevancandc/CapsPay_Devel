@@ -20,6 +20,9 @@ public class EmployeeCheckDaoImpl implements EmployeeCheckDao {
 	@Autowired
 	private SqlSessionTemplate rptSessionTemplate;
 	
+	@Autowired
+	SqlSessionTemplate sessionTemplate;
+	
 	@Override
 	public List<EmployeeCheckDto> getEmployeeCheckList(Integer eorId, Integer eorEmployeeId, String checkNumber, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, String quarter, String checks, String sortColumn, String sortOrder,Integer pageOffset, Integer pageLimit){
 		
@@ -42,4 +45,12 @@ public class EmployeeCheckDaoImpl implements EmployeeCheckDao {
 		return employeeCheckList;
 	}
 	
+	public void stopPaymentRequest(String checkNumber, String stopPaymentActionType, Integer userId) {
+		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest");
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("checkNumber", checkNumber);
+		parameters.put("stopPaymentActionType", stopPaymentActionType);
+		parameters.put("userId", userId);
+		sessionTemplate.insert("employeeCheckSqlMap.stopPaymentRequest", parameters);
+	}
 }

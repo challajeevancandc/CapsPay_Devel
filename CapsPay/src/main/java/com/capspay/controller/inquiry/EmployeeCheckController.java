@@ -252,4 +252,10 @@ private static final Logger logger = LoggerFactory.getLogger(EmployeeCheckContro
 		throw new Exception ("Not able to generate file");
 	}
 
+	@RequestMapping(value = "/employeeCheckController/stopPaymentRequest", method = RequestMethod.POST)
+	public @ResponseBody
+	void stopPaymentRequest(String checkNumber, String stopPaymentActionType, Integer userId) throws Exception {
+		logger.info("EmployeeCheckController -> stopPaymentRequest");
+		employeeCheckService.stopPaymentRequest(checkNumber, stopPaymentActionType, userId);
+	}
 }

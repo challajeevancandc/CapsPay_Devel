@@ -33,4 +33,14 @@ public class EmployeeCheckServiceImpl implements EmployeeCheckService {
 		}
 	}
 	
+	@Override
+	public void stopPaymentRequest(String checkNumber, String stopPaymentActionType, Integer userId) throws Exception {
+		logger.info("EmployeeCheckServiceImpl -> stopPaymentRequest");
+		try {
+			employeeCheckDao.stopPaymentRequest(checkNumber, stopPaymentActionType, userId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}	
 }

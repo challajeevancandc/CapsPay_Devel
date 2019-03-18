@@ -9,5 +9,9 @@
 		EXEC capspay.usp_employee_check_inquiry #{eorEmployeeId}, #{checkNumber}, #{allCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter}, #{checks}, #{sortCol}, #{pageOffset}, #{pageLimit};
 		
 	</select>
+	
+	<update id="stopPaymentRequest" parameterType = "java.util.Map">     
+	    EXEC Capspay.usp_stop_payment_request  #{checkNumber}, #{stopPaymentActionType}, #{userId};	     
+     </update> 
 
 	</mapper>

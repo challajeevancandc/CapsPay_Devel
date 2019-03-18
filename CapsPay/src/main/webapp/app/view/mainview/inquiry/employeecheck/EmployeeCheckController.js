@@ -17,6 +17,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	onEmployeeCheckRender : function() {
 		var me = this;
 		me.lookupReference('txtSSN').focus(false, 10);
+		if (!Permission.isUserAuthorized("IqEmployeeCheck_Stop_Payment",null)) {
+			me.lookupReference('createStopPaymentBtn').hide();
+			me.lookupReference('deleteStopPaymentBtn').hide();
+		}
 	},
 
 	onCheckStubBtnClick : function(btn) {
@@ -119,9 +123,76 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			console.log(err);
 		}
 	},
-
+	
+	onCreateStopPaymentBtnClick : function() {
+		var me = this;
+		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
+		if (selectedCheck != undefined) {
+			me.stopPaymentRequest(selectedCheck.get('checkNumber'), 'A');
+		} else {
+			Helper.showMessage('Error', "No Employee Check# is selected", null, Ext.MessageBox.INFO);
+			me.lookupReference('createStopPaymentBtn').setDisabled(true);
+			me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
+		}
+	},
+	
+	onDeleteStopPaymentBtnClick : function() {
+		var me = this;
+		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
+		if (selectedCheck != undefined) {
+			me.stopPaymentRequest(selectedCheck.get('checkNumber'), 'D');
+		} else {
+			Helper.showMessage('Error', "No Employee Check# is selected", null, Ext.MessageBox.INFO);
+			me.lookupReference('createStopPaymentBtn').setDisabled(true);
+			me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
+		}
+	},
+	
+	stopPaymentRequest : function(checkNumber, stopPaymentActionType) {
+		var me = this;
+		var paramsObject = {
+			checkNumber : checkNumber,
+			stopPaymentActionType : stopPaymentActionType,
+			userId : Helper.getLoginUserId()
+		};
+		Ext.Ajax.request({
+			url : 'employeeCheckController/stopPaymentRequest',
+			timeout : 360000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json"
+			},
+			params : paramsObject,
+			success : function(response) {
+				try {
+//					var result = Ext.decode(response.responseText);
+					me.getEmployeeCheckList();
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
+			if (Ext.isEmpty(selectedRecord.get('stopDate'))) {
+				me.lookupReference('createStopPaymentBtn').setDisabled(false);
+				me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
+			} else {
+				me.lookupReference('createStopPaymentBtn').setDisabled(true);
+				me.lookupReference('deleteStopPaymentBtn').setDisabled(false);
+			}
 		}
 	},
 	onCheckDateChange : function(field, newVal, oldVal, eOpts) {
@@ -213,6 +284,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		me.lookupReference('empCheckForm').reset();
 		me.getStore('employeeCheckList').removeAll();
 		me.lookupReference('paidAmmount').setValue(0.00);
+		me.lookupReference('createStopPaymentBtn').setDisabled(true);
+		me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
 		// code to reset the paging toolbar
 		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
 		me.getStore('employeeCheckList').totalCount = me.getStore('employeeCheckList').count(); // update the totalCount property of Store
@@ -297,6 +370,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var me = this;
 		var currentForm = me.lookupReference('empCheckForm').getValues();
 		me.getStore('employeeCheckList').removeAll();
+		me.lookupReference('createStopPaymentBtn').setDisabled(true);
+		me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
 		var employeeCheckListStore = me.getStore('employeeCheckList');
 		var eorEmployeeId = currentForm.eorEmployeeId;
 		var checkNumber = currentForm.checkNumber;

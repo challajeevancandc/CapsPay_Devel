@@ -23,7 +23,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		pack : 'start'
 	},
 	items : [
-
 	{
 		region : 'north',
 		xtype : 'form',
@@ -348,6 +347,24 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					listeners : {
 						click : 'onCheckStubBtnClick'
 					}
+				}, {
+					xtype : 'button',
+					text : 'Create Stop Payment',
+					reference : 'createStopPaymentBtn',
+					disabled : true,
+					margin : '0 0 0 10',
+					listeners : {
+						click : 'onCreateStopPaymentBtnClick'
+					}
+				}, {
+					xtype : 'button',
+					text : 'Delete Stop Payment',
+					reference : 'deleteStopPaymentBtn',
+					disabled : true,
+					margin : '0 0 0 10',
+					listeners : {
+						click : 'onDeleteStopPaymentBtnClick'
+					}
 				}]
 			}]
 		}],
@@ -460,6 +477,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		}, {
 			text : 'Void Date',
 			dataIndex : 'voidDate',
+			flex : 1,
+			minWidth : 100
+		}, {
+			text : 'Stop Date',
+			dataIndex : 'stopDate',
 			flex : 1,
 			minWidth : 100
 		}, {
