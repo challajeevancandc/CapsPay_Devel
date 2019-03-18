@@ -159,6 +159,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
+				forceSelection : true,
 				fieldLabel : 'Payroll Source',
 				labelWidth : 90,
 				width : '30%',
@@ -175,7 +176,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				displayField : 'payrollSource',
 				queryMode : 'local',
 				reference : 'payrollSourceCmb',
-				name : 'payrollSource'
+				name : 'payrollSourceId'
 			}]
 		},
 		{
