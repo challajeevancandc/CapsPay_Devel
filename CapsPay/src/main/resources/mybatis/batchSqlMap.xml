@@ -81,5 +81,11 @@
                update_count = update_count + 1
         WHERE  batch_id = #{batchId} 
     </update>
+    
+    <select id="getPayrollSourceComboList" resultType="com.capspay.dto.combo.PayrollSourceDto">
+		SELECT payroll_source_id AS payrollSourceId,
+		       payroll_source AS payrollSource
+		FROM   CapsPay.Payroll_Source;
+    </select>
 </mapper>
 

@@ -88,6 +88,8 @@ public class BatchDto implements Serializable {
 	private Long batchIdTo;
 	private String comboDesc;
 	private String message;
+	private Integer payrollSourceId;
+	private String payrollSource;
 
 	public Long getBatchId() {
 		return batchId;
@@ -639,6 +641,22 @@ public class BatchDto implements Serializable {
 
 	public void setCreatedBy(String createdBy) {
 		this.createdBy = createdBy;
+	}
+
+	public Integer getPayrollSourceId() {
+		return payrollSourceId;
+	}
+
+	public void setPayrollSourceId(Integer payrollSourceId) {
+		this.payrollSourceId = payrollSourceId;
+	}
+
+	public String getPayrollSource() {
+		return payrollSource;
+	}
+
+	public void setPayrollSource(String payrollSource) {
+		this.payrollSource = payrollSource;
 	}
 
 }

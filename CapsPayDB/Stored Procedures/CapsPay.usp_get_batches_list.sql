@@ -117,7 +117,9 @@ AS
                       Pb.is_reviewed AS Isreviewed,
                       Pb.is_cfwt_exempt AS Iscfwtexempt,
 					  format(Pb.Submitted_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS submittedDate,
-					  format(Pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS arrivalDate
+					  format(Pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS arrivalDate,
+					  pb.Payroll_Soruce_Id AS payrollSourceId,
+					  ps.Payroll_Source AS payrollSource
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
                                                              AND Psr.is_deleted = 0
@@ -133,6 +135,7 @@ AS
                                                 AND Inv.is_deleted = 0
       LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id
       LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id
+	  LEFT OUTER JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id
       WHERE           Pb.is_deleted = 0
                       AND Proj.client_id = @P_Client_Id
                       AND (@P_Proj_Id IS NULL

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.service.projects.BatchService;
@@ -116,6 +117,19 @@ public class BatchController extends ErrorHandlingController {
 			e.printStackTrace();
 		}
 		return batchComboDtoList;
+	}
+	
+	@RequestMapping(value = "/batchController/getPayrollSourceComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<PayrollSourceDto> getPayrollSourceComboList() {
+		logger.info("BatchController -> getPayrollSourceComboList");
+		List<PayrollSourceDto> payrollSourceDtoList = new ArrayList<PayrollSourceDto>();
+		try {
+			payrollSourceDtoList = this.batchService.getPayrollSourceComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return payrollSourceDtoList;
 	}
 	
 	public void setBatchService(BatchService batchService) {

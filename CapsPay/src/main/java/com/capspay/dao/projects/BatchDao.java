@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.model.projects.Batch;
@@ -38,6 +39,8 @@ public interface BatchDao {
 	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject);
 
 	void updateBatchStatus(Long batchId, String batchStatus, Integer updateUserId);
+	
+	List<PayrollSourceDto> getPayrollSourceComboList();
 
 	//Long getOpenBatchForProjectId(Integer projectId);
 }

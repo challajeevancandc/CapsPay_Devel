@@ -130,6 +130,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}
 		},
 
+		payrollSourceComboList : {
+			fields : ['payrollSourceId', 'payrollSource'],
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'batchController/getPayrollSourceComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		shootDaysComboList : {
 			fields : [{
 				name : 'shootDays'

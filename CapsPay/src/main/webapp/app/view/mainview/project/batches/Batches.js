@@ -185,6 +185,11 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			minWidth : 80,
 			hidden : true
 		}, {
+			text : 'Payroll Source',
+			dataIndex : 'payrollSource',
+			minWidth : 100,
+			hidden : true
+		}, {
 			text : 'Waive Mp',
 			dataIndex : 'isWaiveMp',
 			minWidth : 100,

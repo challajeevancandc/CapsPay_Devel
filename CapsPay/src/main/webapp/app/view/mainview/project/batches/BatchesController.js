@@ -1080,6 +1080,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
 		formValues.arrivalDate = me.lookupReference('txtArrivalDate').getValue();
+		formValues.payrollSourceId = me.lookupReference('payrollSourceCmb').getValue();
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
 			formValues.locationId = locationCmb.getSelectedRecord().get('locationId');

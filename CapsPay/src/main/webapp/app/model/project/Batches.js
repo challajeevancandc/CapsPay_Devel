@@ -214,5 +214,11 @@ Ext.define('CapsPay.model.project.Batches', {
 	}, {
 		name : 'arrivalDate',
 		type : 'string'
+	}, {
+		name : 'payrollSourceId',
+		type : 'int'
+	}, {
+		name : 'payrollSource',
+		type : 'string'
 	}]
 });

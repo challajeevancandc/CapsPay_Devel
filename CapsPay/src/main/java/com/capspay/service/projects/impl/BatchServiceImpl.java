@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.model.projects.Batch;
@@ -145,6 +146,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 				if (batchDto.getProjectSpecialRuleId() == null || batchDto.getProjectSpecialRuleId() == 0) {
 					batchDto.setProjectSpecialRuleId(null);
+				}
+				if (batchDto.getPayrollSourceId() == null || batchDto.getPayrollSourceId() == 0) {
+					batchDto.setPayrollSourceId(null);
 				}
 				
 				if (StringUtils.isBlank(batchDto.getDueDate())) {
@@ -309,6 +313,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 		} 
 		return tempStr;
+	}
+	
+	@Override
+	public List<PayrollSourceDto> getPayrollSourceComboList() throws Exception {
+		logger.info("BatchServiceImpl -> getPayrollSourceComboList");
+		try {
+			List<PayrollSourceDto> payrollSourceDtoList = batchDao.getPayrollSourceComboList();
+			return payrollSourceDtoList;
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	public void setBatchDao(final BatchDao batchDao) {

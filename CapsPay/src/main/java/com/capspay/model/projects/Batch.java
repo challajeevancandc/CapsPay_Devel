@@ -179,6 +179,9 @@ public class Batch implements Serializable {
 	
 	@Column(name = "Arrival_Date_Time")
 	private String arrivalDate;
+	
+	@Column(name = "Payroll_Soruce_Id")
+	private Integer payrollSourceId;
 
 	public Long getBatchId() {
 		return batchId;
@@ -602,6 +605,14 @@ public class Batch implements Serializable {
 
 	public void setCreatedUser(Integer createdUser) {
 		this.createdUser = createdUser;
+	}
+
+	public Integer getPayrollSourceId() {
+		return payrollSourceId;
+	}
+
+	public void setPayrollSourceId(Integer payrollSourceId) {
+		this.payrollSourceId = payrollSourceId;
 	}
 	
 }

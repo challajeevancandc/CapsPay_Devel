@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.model.projects.Batch;
@@ -202,6 +203,14 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("batchStatus", batchStatus);
 		params.put("updateUserId", updateUserId);
 		sessionTemplate.update("batchSqlMap.updateBatchStatus", params);
+	}
+	
+	@Override
+	public List<PayrollSourceDto> getPayrollSourceComboList() {
+		logger.info("BatchDaoImpl -> getPayrollSourceComboList");
+		List<PayrollSourceDto> payrollSourceDtoList = new ArrayList<PayrollSourceDto>();
+		payrollSourceDtoList = sessionTemplate.selectList("batchSqlMap.getPayrollSourceComboList");
+		return payrollSourceDtoList;
 	}
 
 	/*@Override

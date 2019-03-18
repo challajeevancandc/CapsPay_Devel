@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 
@@ -22,4 +23,6 @@ public interface BatchService {
 	BatchDto saveOrUpdateBatch(BatchDto batchDto) throws Exception;
 
 	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject) throws Exception;
+	
+	List<PayrollSourceDto> getPayrollSourceComboList() throws Exception;
 }

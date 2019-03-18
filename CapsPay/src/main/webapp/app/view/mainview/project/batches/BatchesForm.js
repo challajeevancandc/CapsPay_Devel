@@ -142,16 +142,43 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				width : '35%',
 				maxWidth : 200
 			}]
-		}, {
-			xtype : 'customtextarea',
-			fieldLabel : 'Batch Description',
-			allowBlank : false,
-			labelWidth : 130,
-			anchor : '70%',
-			maxWidth : 580,
-			maxLength : 255,
-			name : 'batchDescription'
-		}, {
+		},
+		{
+			xtype : 'fieldcontainer',
+			anchor : '100%',
+			layout : 'hbox',
+			items : [{
+				xtype : 'customtextarea',
+				fieldLabel : 'Batch Description',
+				allowBlank : false,
+				labelWidth : 130,
+				width : '55%',
+				maxWidth : 600,
+				maxLength : 255,
+				name : 'batchDescription'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Payroll Source',
+				labelWidth : 90,
+				width : '30%',
+				maxWidth : 240,
+				allowBlank : false,
+				margin : '0 0 0 10',
+				bind : {
+					store : '{payrollSourceComboList}'
+				},
+				listConfig : {
+					minWidth : 210
+				},
+				valueField : 'payrollSourceId',
+				displayField : 'payrollSource',
+				queryMode : 'local',
+				reference : 'payrollSourceCmb',
+				name : 'payrollSource'
+			}]
+		},
+		{
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : 'hbox',
