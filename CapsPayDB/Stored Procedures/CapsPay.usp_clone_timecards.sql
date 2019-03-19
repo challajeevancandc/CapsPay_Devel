@@ -1265,7 +1265,9 @@ AS
                                                Is_Supplemental_Pay ,
                                                Pay_Type_Id ,
                                                is_worked_hours,
-											   Work_State
+											   Work_State,
+											   Schedule_Occupation_Id,
+											   project_employee_expense_id
                                            )
                         SELECT DISTINCT clone_tce.Expense_Definition_Id ,
                                tch.Timecard_Header_Id ,
@@ -1314,7 +1316,9 @@ AS
                                clone_tce.Is_Supplemental_Pay ,
                                clone_tce.Pay_Type_Id ,
                                clone_tce.is_worked_hours,
-							   clone_tce.Work_State
+							   clone_tce.Work_State,
+							   clone_tce.Schedule_Occupation_Id,
+							   clone_tce.project_employee_expense_id
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
@@ -1366,7 +1370,9 @@ AS
                                                  Exp_Mask_Corp ,
                                                  Is_Supplemental_Pay ,
                                                  Pay_Type_Id,
-												 Work_State
+												 Work_State,
+												 Schedule_Occupation_Id,
+												 is_worked_hours
                                              )
                         SELECT DISTINCT clone_tco.Other_Pay_Definition_Id ,
                                tch.Timecard_Header_Id ,
@@ -1410,7 +1416,9 @@ AS
                                clone_tco.Exp_Mask_Corp ,
                                clone_tco.Is_Supplemental_Pay ,
                                clone_tco.Pay_Type_Id,
-							   clone_tco.Work_State
+							   clone_tco.Work_State,
+							   clone_tco.Schedule_Occupation_Id,
+							   clone_tco.is_worked_hours
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
