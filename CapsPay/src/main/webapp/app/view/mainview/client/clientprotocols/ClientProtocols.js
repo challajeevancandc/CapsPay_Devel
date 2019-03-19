@@ -24,7 +24,6 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocols', {
 	},
 	items : [{
 		xtype : 'customgrid',
-		enableGridFilter : true,
 		region : 'center',
 		modelName : 'CapsPay.model.client.ClientProtocols',
 		reference : 'clientProtocolsGrid',
@@ -38,7 +37,8 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocols', {
 		},
 		{
 			text : 'client Protocol Name',
-			dataIndex : 'clientProtocolDescription'
+			dataIndex : 'clientProtocolDescription',
+			flex : 1
 		}],
 		region : 'center',
 		flex : 1,

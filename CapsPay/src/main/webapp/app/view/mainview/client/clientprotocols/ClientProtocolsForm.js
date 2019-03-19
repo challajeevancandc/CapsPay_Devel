@@ -25,6 +25,11 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 		fieldLabel : 'Client Protocol Id',
 		name : 'clientProtocolId'
 	},  {
+		xtype : 'hiddenfield',
+		fieldLabel : 'UpdateCount',
+		name : 'updateCount'
+	},
+	{
 		xtype : 'textarea',
 		fieldLabel : 'Client Protocol Description',
 		maxWidth : 500,
