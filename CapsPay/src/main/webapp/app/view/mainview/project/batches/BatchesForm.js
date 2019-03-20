@@ -1029,6 +1029,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		}, {
 			xtype : 'displayfield',
 			name : 'createdBy'
+		}, {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
+			name : 'createDatetime'
 		}]
 	}]
 });
