@@ -2,7 +2,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Protocol]
 (
 [Client_Protocol_Id] [int] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Client_Id] [int] NULL,
-[Description] [date] NULL,
+[Description] [VARCHAR](1000) NULL,
 [Is_Deleted] [BIT] NULL,
 [Update_Count] [INT] NULL,
 [Updated_On] [DATETIME] NULL,
