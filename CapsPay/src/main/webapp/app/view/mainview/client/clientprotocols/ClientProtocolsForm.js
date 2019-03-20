@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 		xtype : 'textarea',
 		fieldLabel : 'Client Protocol Description',
 		maxWidth : 500,
-		maxLength : 500,
+		maxLength : 1000,
 		name : 'clientProtocolDescription'
 	}, {
 		xtype : 'container',
