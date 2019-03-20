@@ -1026,7 +1026,7 @@ AS
       FROM   #fringe_data f
       JOIN   [CapsPay].Fr_Fringe_Line fl ON f.fr_fringe_line_id = fl.fr_fringe_line_id
       JOIN   [CapsPay].Fr_Fringe_Line_Detail fd ON fl.fr_fringe_line_id = fd.fr_fringe_line_id
-                                                   AND fl.is_deleted = 0
+                                                   --AND fl.is_deleted = 0
                                                    AND fd.is_deleted = 0
                                                    AND f.fringe_effective_date = fd.effective_date
       JOIN   [CapsPay].Fr_Fringe_Rule fr ON fl.fr_fringe_rule_id = fr.fr_fringe_rule_id
@@ -1845,7 +1845,7 @@ AS
       INNER JOIN [CapsPay].Tc_Fringe billing ON #mpip_Keys2.timecard_header_id = billing.timecard_header_id
                                                 AND billing.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = billing.fr_fringe_line_id
-                                               AND frl.is_deleted = 0
+                                               --AND frl.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frType.fr_fringe_type_id = frl.fr_fringe_type_id
                                                   AND frType.is_deleted = 0
       INNER JOIN [CapsPay].Hg_Schedule_Occupation hgScheduleOcc ON billing.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
@@ -1891,7 +1891,7 @@ AS
       JOIN       Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
                                           AND tcf.is_deleted = 0
       JOIN       Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                               AND frl.is_deleted = 0
+                                               --AND frl.is_deleted = 0
       JOIN       Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                    AND fr_type.is_deleted = 0
       LEFT JOIN  Capspay.Su_Lookup lkp ON lkp.value = tcf.calc_by

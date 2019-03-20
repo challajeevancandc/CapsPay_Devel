@@ -157,7 +157,7 @@ AS
       INNER JOIN Capspay.Tc_Fringe tcf ON tcf.tc_fringe_id = tcg.tc_fringe_payout_id
                                           AND tcf.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                               AND frl.is_deleted = 0
+                                               --AND frl.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
                                                AND frt.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id

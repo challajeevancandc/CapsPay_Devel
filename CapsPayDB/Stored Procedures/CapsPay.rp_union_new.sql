@@ -1899,7 +1899,7 @@ AS
                                           AND tcf.timecard_day_id = tcd.timecard_day_id
                                           AND tcf.is_deleted = 0
       INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                               AND frl.is_deleted = 0
+                                               --AND frl.is_deleted = 0
       INNER JOIN CapsPay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                    AND fr_type.is_deleted = 0
       LEFT JOIN  CapsPay.Su_Lookup lkp ON lkp.value = tcf.calc_by
@@ -2173,7 +2173,7 @@ AS
              INNER JOIN CapsPay.Hg_Schedule sch ON sch.schedule_id = scdocc.schedule_id
              INNER JOIN CapsPay.Hg_Union_Contract ucon ON ucon.union_contract_id = sch.union_contract_id
              INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                      AND frl.is_deleted = 0
+                                                      --AND frl.is_deleted = 0
              INNER JOIN CapsPay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                           AND fr_type.is_deleted = 0
              LEFT JOIN  CapsPay.Su_Lookup lkp ON lkp.value = tcf.calc_by
@@ -2547,7 +2547,7 @@ AS
                                                         AND tcd.timecard_day_id = tcf.timecard_day_id
                                                         AND tcd.is_deleted = 0
               INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                       AND frl.is_deleted = 0
+                                                       --AND frl.is_deleted = 0
               INNER JOIN CapsPay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
                                                        AND frt.is_deleted = 0
               INNER JOIN CapsPay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = frl.fr_fringe_rule_id
@@ -2751,7 +2751,7 @@ AS
                                           AND tcf.timecard_day_id = tcd.timecard_day_id
                                           AND tcf.is_deleted = 0
       INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                               AND frl.is_deleted = 0
+                                               --AND frl.is_deleted = 0
       INNER JOIN CapsPay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                    AND fr_type.is_deleted = 0
       LEFT JOIN  CapsPay.Su_Lookup lkp ON lkp.value = tcf.calc_by
