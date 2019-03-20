@@ -38,7 +38,8 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocols', {
 		{
 			text : 'client Protocol Name',
 			dataIndex : 'clientProtocolDescription',
-			flex : 1
+			flex : 1,
+			cellWrap : true
 		}],
 		region : 'center',
 		flex : 1,
