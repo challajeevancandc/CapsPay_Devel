@@ -164,7 +164,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				labelWidth : 90,
 				width : '30%',
 				maxWidth : 240,
-				allowBlank : false,
 				margin : '0 0 0 10',
 				bind : {
 					store : '{payrollSourceComboList}'

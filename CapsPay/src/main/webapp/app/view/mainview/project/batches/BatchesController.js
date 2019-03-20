@@ -248,6 +248,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('batchTypeColumn').hide();
 			me.lookupReference('notesColumn').hide();
 			me.lookupReference('dueDateColumn').hide();
+			me.lookupReference('payrollSourceCmb').hide();
 		}
 		if (Helper.isProjectUser()) {
 			me.lookupReference('searchBatchStatusCmb').setValue('Open');
@@ -759,6 +760,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		
 //		me.lookupReference('txtSubmittedDate').enable();
 		me.lookupReference('txtArrivalDate').enable();
+		me.lookupReference('payrollSourceCmb').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
 			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
@@ -872,8 +874,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
 				me.lookupReference('BatchTypeCmb').disable();
+				me.lookupReference('payrollSourceCmb').disable();
 			} else {
 				me.lookupReference('BatchTypeCmb').enable();
+				me.lookupReference('payrollSourceCmb').enable();
 			}
 			
 			if (selectedRecord.get('notes') > 0) {
@@ -1128,6 +1132,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var locationCmb = me.lookupReference('locationCmb');
 		var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
 		var txtArrivalDate = me.lookupReference('txtArrivalDate');
+		var payrollSourceCmb = me.lookupReference('payrollSourceCmb');
 		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
 			if (txtDueDate.getRawValue().length < 10) {
@@ -1158,6 +1163,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if (processingOfficeCmb.getRawValue().length < 1) {
 				Helper.showMessage('Error', 'You must select a processing office for the batch', null, Ext.MessageBox.ERROR);
 				processingOfficeCmb.focus();
+				return false;
+			}
+			if (Ext.isEmpty(payrollSourceCmb.getValue())) {
+				Helper.showMessage('Error', 'You must select a payroll source', null, Ext.MessageBox.ERROR);
+				payrollSourceCmb.focus();
 				return false;
 			}
 		}
