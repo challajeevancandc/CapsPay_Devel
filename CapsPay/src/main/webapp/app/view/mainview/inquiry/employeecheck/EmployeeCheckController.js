@@ -193,6 +193,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				me.lookupReference('createStopPaymentBtn').setDisabled(true);
 				me.lookupReference('deleteStopPaymentBtn').setDisabled(false);
 			}
+			if (selectedRecord.get('paymentType') == 'D' || !Ext.isEmpty(selectedRecord.get('postDate'))) {
+				me.lookupReference('createStopPaymentBtn').setDisabled(true);
+				me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
+			}
 		}
 	},
 	onCheckDateChange : function(field, newVal, oldVal, eOpts) {

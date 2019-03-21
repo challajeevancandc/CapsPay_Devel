@@ -300,7 +300,7 @@ AS
                               AND zz.batch_type = 'Reissue-Checks', 'Reissue', iif(ps_mpt.max_payment_type != ps_mpt.min_payment_type, 'Check/DD', iif(pp.payment_type = 'D', 'Deposit', iif(
                                                                                                                                                    pp.payment_type != 'D', 'Check', ''))
                                                                                )) AS checkType,
-                          ' ' AS paymentType,
+                          pp.Payment_Type AS paymentType,
                           format(isnull(pp.cleared_datetime, iif(pp.payment_type = 'D', ps.pay_date, pp.cleared_datetime)), 'yyyy-MM-dd') AS postDate,
                           zz.batch_id AS batchId,
                           ig.project_id AS projectId,
@@ -345,7 +345,8 @@ AS
                                                                          AND isnull(ps_ca_efa.payment_type, '') = isnull(pp.payment_type, '')
           LEFT OUTER JOIN Pay_sheet_void_check_amount ps_void ON ps_void.pay_sheet_id = ps.pay_sheet_id
                                                                  AND ps_void.checknumber = zz.check_number
-          LEFT OUTER JOIN Stop_Payment sp ON sp.Check_Number = pp.Check_Number
+          LEFT OUTER JOIN Stop_Payment sp ON sp.Check_Number = pp.Check_Number 
+											 AND pp.Payment_Type='C'
           WHERE           pp.is_deleted = 0
           ORDER           BY
             pp.check_number,
