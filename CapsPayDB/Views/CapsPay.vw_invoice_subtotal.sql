@@ -118,7 +118,7 @@ AS
   JOIN   Capspay.Tc_Fringe f ON tch.timecard_header_id = f.timecard_header_id
                                 AND f.is_deleted = 0
   JOIN   Capspay.Fr_Fringe_Line fl ON f.fr_fringe_line_id = fl.fr_fringe_line_id
-                                      AND fl.is_deleted = 0
+                                      /*AND fl.is_deleted = 0 */
                                       AND fl.is_bill_to_client = 1
   JOIN   Capspay.Fr_Fringe_Type ft ON fl.fr_fringe_type_id = ft.fr_fringe_type_id
                                       AND ft.is_deleted = 0
