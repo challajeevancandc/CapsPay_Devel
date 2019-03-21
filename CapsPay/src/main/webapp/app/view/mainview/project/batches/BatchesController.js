@@ -879,6 +879,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('BatchTypeCmb').enable();
 				me.lookupReference('payrollSourceCmb').enable();
 			}
+			if (selectedRecord.get('batchStatus') == 'Completed' || selectedRecord.get('batchStatus') == 'Submitted') {
+				me.lookupReference('payrollSourceCmb').enable();
+			}
 			
 			if (selectedRecord.get('notes') > 0) {
 				me.lookupReference('txtNoteMessage').setText('** Notes have been entered');

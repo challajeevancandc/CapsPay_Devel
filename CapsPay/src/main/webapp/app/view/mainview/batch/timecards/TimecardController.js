@@ -744,7 +744,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (preInvoiceView != undefined) {
 						var preInvoiceViewController = preInvoiceView.getController();
 						preInvoiceViewController.onRefreshBtnClick();
-					} 
+					}
+					var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+					if (batchesView != undefined) {
+						var batchesViewController = batchesView.getController();
+						batchesViewController.onRefreshBtnClick();
+					}
 					if (result.isFinalized == 1) {
 						var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
 						if (invoiceView != undefined) {
@@ -1178,6 +1183,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						me.lookupReference('timecardForm').reset();
 						me.selectedRecordId = [];
 						me.getTimecardList();
+						var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+						if (batchesView != undefined) {
+							var batchesViewController = batchesView.getController();
+							batchesViewController.onRefreshBtnClick();
+						}
 					}
 				}
 			}
