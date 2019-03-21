@@ -111,8 +111,8 @@ AND tch.is_deleted = 0
 INNER JOIN Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
 AND tcf.is_deleted = 0
 INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-AND Frl.is_deleted = 0
-/*removed is_deleted=0, because used fringe lines deleted */
+/*AND Frl.is_deleted = 0
+removed is_deleted=0, because used fringe lines deleted */
 AND frl.is_bill_to_client = 1
 WHERE invg.is_deleted = 0
 AND invg.invoice_group_id IN (SELECT *
