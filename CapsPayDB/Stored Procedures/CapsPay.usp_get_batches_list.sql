@@ -61,7 +61,7 @@ AS
                       END AS Batchstatus,
                       format(Pb.work_start_date, 'yyyy-MM-dd') AS Workstartdate,
                       format(Pb.due_date, 'yyyy-MM-dd') AS Duedate,
-                      Pb.created_on AS Createdatetime,
+                      format(isnull(Pb.created_on, '2001-01-01'), 'yyyy-MM-dd') AS Createdatetime,
                       Pb.location_id AS Locationid,
                       isnull(Pb.project_location_id, -1) AS Projectlocationid,
                       Pb.pay_date AS Paydate,

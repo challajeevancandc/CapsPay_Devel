@@ -193,23 +193,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (StringUtils.isBlank(batchDto.getArrivalDate())) {
 					batchDto.setArrivalDate(null);
 				}
-				if (batchDto.getArrivalDate() != null) {
-					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					String arrival = batchDto.getArrivalDate();
-					arrival = arrival.replace("T", " ");
-					Date arrivalDate = sdf.parse(arrival);
-					Date createdDate = null;
-					if (batch.getCreateDatetime() == null) {
-						createdDate = new Date();
-					} else {
-						createdDate = sdf.parse(sdf.format(batch.getCreateDatetime()));
-					}
-					if (arrivalDate.before(createdDate)) {
-						batchDto.setMessage("The Arrival Date and Time entered cannot be before Batch Creation date and time");
-						batchDto.setUpdateCount(-1);
-						return batchDto; 
-					}
-				}
 				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {

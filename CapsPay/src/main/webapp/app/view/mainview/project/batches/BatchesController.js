@@ -1145,11 +1145,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtArrivalDate.focus();
 				return false;
 			}
-			/*if (txtArrivalDate.getRawValue() > Ext.Date.format(timestamp ,'Y-m-d H:i:s')) {
+			if (txtArrivalDate.getRawValue() > Ext.Date.format(timestamp ,'Y-m-d H:i:s')) {
 				Helper.showMessage('Error', 'The Arrival Date and Time entered cannot be future date and/or time', null, Ext.MessageBox.ERROR);
 				txtArrivalDate.focus();
 				return false;
-			}*/
+			}
 			if (batchTypeCmb.getRawValue().length < 1) {
 				Helper.showMessage('Error', 'You must select a batch-type', null, Ext.MessageBox.ERROR);
 				batchTypeCmb.focus();

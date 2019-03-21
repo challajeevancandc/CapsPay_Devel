@@ -162,10 +162,7 @@ Ext.define('CapsPay.model.project.Batches', {
 		type : 'int'
 	},{
 		name : 'createDatetime',
-		type : 'date',
-		convert : function(v, record) {
-			return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
-		}
+		type : 'date'
 	}, {
 		name : 'updateDatetime',
 		type : 'date',
