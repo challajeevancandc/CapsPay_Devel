@@ -2229,7 +2229,7 @@ AS
 														  t1.stateabbrev AS state
 											   FROM       SymmetryTaxes.dbo.State_Parms t1
 											   INNER JOIN capspay.Pr_Tax_States st ON t1.stateno = st.state_num
-											   WHERE      t1.taxactivationdate <= GETDATE()
+											   WHERE      t1.taxEffectiveDate <= GETDATE()
 											              AND st.Is_Default_Fed_W4 = 1
 														  AND t1.taxterminationdate >= GETDATE()
 														  AND t1.stateabbrev NOT IN('', 'FED')
