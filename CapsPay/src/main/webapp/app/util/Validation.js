@@ -26,6 +26,14 @@ Ext.define('CapsPay.util.Validation', {
 				};
 			}(),
 			'spaceNotAllowedText' : 'First letter could not be space',
+			
+			'alphaNemericWithSpecialChar' : function() {
+				var re = /[-_a-zA-Z0-9.!@#$%&*?<>+-,'’";:()_\/\{}]+(\s+[-_a-zA-Z0-9.!@#$%&*?<>+-,'’";:()_\/\{}]+)*/;
+				return function(v) {
+					return re.test(v);
+				};
+			}(),
+			'alphaNemericWithSpecialCharText' : 'First and last characters could not be space',
 
 			'password' : function() {
 				var re = /((?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*\W).{8,16})/;
