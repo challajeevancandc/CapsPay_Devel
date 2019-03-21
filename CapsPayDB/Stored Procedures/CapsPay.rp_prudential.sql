@@ -1,6 +1,5 @@
 SET ANSI_NULLS ON
 GO
-
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -218,7 +217,7 @@ SELECT
 	,paysht.eor_employee_id AS cempno
 	,paysht.ssn AS cpempno
 	,ded.deduction_type_id AS cdedcode
-	,SUM(case when igrp.project_id = 17840 then 0 else ded.amount end) AS ndedtrfamt
+	,SUM(case when igrp.project_id in (17840,89454) then 0 else ded.amount end) AS ndedtrfamt
 into #deductions
 FROM
 	capspay.pr_invoice_group igrp
@@ -550,8 +549,5 @@ END
 
 
 
-
-
-GO
 
 
