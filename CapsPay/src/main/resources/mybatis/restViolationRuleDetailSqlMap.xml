@@ -44,6 +44,9 @@
 		        t1.is_incl_mkup_pm AS includeMakeupPm ,
 		        t1.am_adjustment_hrs AS amAdjustmentHours ,
 		        t1.pm_adjustment_hrs AS pmAdjustmentHours ,
+		        t1.flat1,
+		        t1.flat2,
+		        t1.flat3,
 		        t1.is_deleted AS is_deleted
 		FROM    capspay.hg_rest_violation_rule_detail t1
 		WHERE   t1.Hg_Rest_Violation_Rule_Id = #{restViolationRuleId}

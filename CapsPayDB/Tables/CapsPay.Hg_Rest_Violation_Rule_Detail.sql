@@ -38,10 +38,15 @@ CREATE TABLE [CapsPay].[Hg_Rest_Violation_Rule_Detail]
 [Is_Allow_Overrides] [bit] NULL CONSTRAINT [DF_Hg_Rest_Violation_Rule_Detail_Is_Allow_Overrides] DEFAULT ((0)),
 [Is_Calc_On_Elapsed] [bit] NULL CONSTRAINT [DF_Hg_Rest_Violation_Rule_Detail_Is_Calc_On_Elapsed] DEFAULT ((0)),
 [Effective_Date] [date] NULL,
-[Is_Deleted] [bit] NULL
+[Is_Deleted] [bit] NULL,
+[Flat1] [DECIMAL](9, 2) NULL,
+[Flat2] [DECIMAL](9, 2) NULL,
+[Flat3] [DECIMAL](9, 2) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Rest_Violation_Rule_Detail] ADD CONSTRAINT [PK_Hg_Rest_Violation_Rule_Detail] PRIMARY KEY CLUSTERED  ([Hg_Rest_Violation_Rule_Detail_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Rest_Violation_Rule_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Rest_Violation_Rule_Detail_Hg_Rest_Violation_Rule_Id_Hg_Rest_Violation_Rule] FOREIGN KEY ([Hg_Rest_Violation_Rule_Id]) REFERENCES [CapsPay].[Hg_Rest_Violation_Rule] ([Hg_Rest_Violation_Rule_Id])
 GO
+
+

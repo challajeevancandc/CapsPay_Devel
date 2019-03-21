@@ -101,6 +101,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	// For RV
 	String ruleDurationDaily = EMPTY_STRING;
 	String rulePaymentDaily = EMPTY_STRING;
+	String flat = EMPTY_STRING;
 
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
@@ -2575,12 +2576,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if (restTime.compareTo(rvRule.getDailyBand3()) < 0 && rvRule.getIsMultiBand() == 0) {
 			ruleDurationDaily = rvRule.getDurationDaily3();
 			rulePaymentDaily = rvRule.getPaymentDaily3();
+			flat="flat3";
 		} else if (restTime.compareTo(rvRule.getDailyBand2()) < 0 && rvRule.getIsMultiBand() == 0) {
 			ruleDurationDaily = rvRule.getDurationDaily2();
 			rulePaymentDaily = rvRule.getPaymentDaily2();
+			flat="flat2";
 		} else {
 			ruleDurationDaily = rvRule.getDurationDaily1();
 			rulePaymentDaily = rvRule.getPaymentDaily1();
+			flat="flat1";
 		}
 
 		// If rule says no penalty
@@ -2610,7 +2614,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// rvOverrideBand = rvRule.get
 
 		// Determine rate, multiplier
-		getRvBandDetails(tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, prevDayMultiplier, prevDayRate, i);
+		getRvBandDetails(tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, prevDayMultiplier, prevDayRate, i);
 
 		// Apply Penalty duration
 
@@ -2993,7 +2997,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						}
 
 						// reset multiplier/rate when band change
-						getRvBandDetails(tch, htgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, previousDayMultiplier, previousDayRate, i);
+						getRvBandDetails(tch, htgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, previousDayMultiplier, previousDayRate, i);
 					}
 				}
 
@@ -3019,7 +3023,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 
 	private void getRvBandDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd,
-			HtgRvRule rvRule, HtgOtRule otRule, String ruleDurationDaily, String rulePaymentDaily,
+			HtgRvRule rvRule, HtgOtRule otRule, String ruleDurationDaily, String rulePaymentDaily, String flat,
 			BigDecimal previousDayMultiplier, BigDecimal previousDayRate, int i) {
 
 		if ((rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) && !rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
@@ -3090,6 +3094,20 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// No RV Penalty applied on
 				return;
 			}
+		} else if (rulePaymentDaily.equals("flat")) {
+			// Penality is flat
+			multiplier = new BigDecimal("1.00");
+			
+			if (!flat.isEmpty() && flat.equals("flat1")) {
+				rate = rvRule.getFlat1();
+			}
+			if (!flat.isEmpty() && flat.equals("flat2")) {
+				rate = rvRule.getFlat2();
+			}
+			if (!flat.isEmpty() && flat.equals("flat3")) {
+				rate = rvRule.getFlat3();
+			}
+
 		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
 			// Get Last Rate/Multiplier from Previous Day
 			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {

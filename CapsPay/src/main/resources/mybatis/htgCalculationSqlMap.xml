@@ -907,7 +907,10 @@
 			rvd.is_incl_mkup_am AS isIncludeMakeupAm,
 			rvd.is_incl_mkup_pm AS isIncludeMakeupPm,
 			rvd.is_allow_overrides AS isAllowOverrides,
-			rvd.is_calc_on_elapsed AS isCalcOnElapsed
+			rvd.is_calc_on_elapsed AS isCalcOnElapsed,
+			rvd.flat1,
+			rvd.flat2,
+			rvd.flat3
 		FROM       Capspay.Hg_Rest_Violation_Rule_assignment rva WITH (NOLOCK) 
 		INNER JOIN Capspay.Hg_Rest_violation_Rule rv WITH (NOLOCK) ON rv.hg_rest_violation_rule_id = rva.hg_rest_violation_rule_id
 		INNER JOIN Capspay.Hg_Rest_violation_Rule_Detail rvd WITH (NOLOCK) ON rvd.hg_rest_violation_rule_id = rv.hg_rest_violation_rule_id

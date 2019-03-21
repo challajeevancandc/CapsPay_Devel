@@ -471,6 +471,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							minWidth : 550
 						},
 						reference : 'cmbRule1PaymentDaily',
+						listeners : {
+							change : 'onPenalityPayment1Select'
+						},
 						name : 'rule1PaymentDaily'
 					}, {
 						xtype : 'combo',
@@ -486,6 +489,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							minWidth : 550
 						},
 						reference : 'cmbRule2PaymentDaily',
+						listeners : {
+							change : 'onPenalityPayment2Select'
+						},
 						name : 'rule2PaymentDaily'
 					}, {
 						xtype : 'combo',
@@ -501,8 +507,54 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 							minWidth : 550
 						},
 						reference : 'cmbRule3PaymentDaily',
+						listeners : {
+							change : 'onPenalityPayment3Select'
+						},
 						name : 'rule3PaymentDaily'
 					}]
+				},
+				 {
+					columnWidth : .10,
+					xtype : 'container',
+					margin : '0 0 0 10',
+					layout : {
+						type : 'vbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'displayfield',
+						height : 20,
+						submitValue : false,
+						fieldLabel : 'Flat Amt'
+					}, {
+						xtype : 'customnumberfield',
+						hideTrigger : true,
+						maxLength : 7,
+						maxValue : 9999.99,
+						minValue : 0,
+						disabled : true,
+						name : 'flat1',
+						reference : 'flat1',
+						
+					}, {
+						xtype : 'customnumberfield',
+						hideTrigger : true,
+						maxLength : 7,
+						maxValue : 9999.99,
+						minValue : 0,
+						disabled : true,
+						name : 'flat2',
+						reference : 'flat2',
+					}, {
+						xtype : 'customnumberfield',
+						hideTrigger : true,
+						maxLength : 7,
+						maxValue : 9999.99,
+						minValue : 0,
+						disabled : true,
+						name : 'flat3',
+						reference : 'flat3'
+					},]
 				}]
 			}, {
 				xtype : 'fieldcontainer',

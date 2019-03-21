@@ -7,6 +7,9 @@ Ext.define('CapsPay.store.RestViolationPenaltyPayment', {
 
 	data : {
 		items : [{
+			"penalty" : "flat",
+			"penaltyDesc" : "FLAT"
+		},{
 			"penalty" : "0.5X",
 			"penaltyDesc" : "0.5X - Half Regular Time"
 		}, {

@@ -46,6 +46,9 @@ public class RestViolationRuleDetailDto implements Serializable {
 	private Integer calcOnElapsed;
 	private String effectiveDate;
 	private Integer deleted;
+	private BigDecimal flat1;
+	private BigDecimal flat2;
+	private BigDecimal flat3;
 
 	public Integer getRestViolationRuleDetailId() {
 		return restViolationRuleDetailId;
@@ -171,8 +174,7 @@ public class RestViolationRuleDetailDto implements Serializable {
 		return weekly5DayWeekendLengthBand1;
 	}
 
-	public void setWeekly5DayWeekendLengthBand1(
-			BigDecimal weekly5DayWeekendLengthBand1) {
+	public void setWeekly5DayWeekendLengthBand1(BigDecimal weekly5DayWeekendLengthBand1) {
 		this.weekly5DayWeekendLengthBand1 = weekly5DayWeekendLengthBand1;
 	}
 
@@ -196,8 +198,7 @@ public class RestViolationRuleDetailDto implements Serializable {
 		return weekly5DayWeekendLenthBand2;
 	}
 
-	public void setWeekly5DayWeekendLenthBand2(
-			BigDecimal weekly5DayWeekendLenthBand2) {
+	public void setWeekly5DayWeekendLenthBand2(BigDecimal weekly5DayWeekendLenthBand2) {
 		this.weekly5DayWeekendLenthBand2 = weekly5DayWeekendLenthBand2;
 	}
 
@@ -359,6 +360,30 @@ public class RestViolationRuleDetailDto implements Serializable {
 
 	public void setWeekly6DayWeekendLength(BigDecimal weekly6DayWeekendLength) {
 		this.weekly6DayWeekendLength = weekly6DayWeekendLength;
+	}
+
+	public BigDecimal getFlat1() {
+		return flat1;
+	}
+
+	public void setFlat1(BigDecimal flat1) {
+		this.flat1 = flat1;
+	}
+
+	public BigDecimal getFlat2() {
+		return flat2;
+	}
+
+	public void setFlat2(BigDecimal flat2) {
+		this.flat2 = flat2;
+	}
+
+	public BigDecimal getFlat3() {
+		return flat3;
+	}
+
+	public void setFlat3(BigDecimal flat3) {
+		this.flat3 = flat3;
 	}
 
 }

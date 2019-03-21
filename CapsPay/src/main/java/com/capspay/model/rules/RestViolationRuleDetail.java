@@ -134,6 +134,15 @@ public class RestViolationRuleDetail implements Serializable {
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
+	
+	@Column(name = "Flat1")
+	private BigDecimal flat1;
+	
+	@Column(name = "Flat2")
+	private BigDecimal flat2;
+	
+	@Column(name = "Flat3")
+	private BigDecimal flat3;
 
 	public Integer getRestViolationRuleDetailId() {
 		return restViolationRuleDetailId;
@@ -447,6 +456,30 @@ public class RestViolationRuleDetail implements Serializable {
 
 	public void setCalcOnElapsed(Integer calcOnElapsed) {
 		this.calcOnElapsed = calcOnElapsed;
+	}
+
+	public BigDecimal getFlat1() {
+		return flat1;
+	}
+
+	public void setFlat1(BigDecimal flat1) {
+		this.flat1 = flat1;
+	}
+
+	public BigDecimal getFlat2() {
+		return flat2;
+	}
+
+	public void setFlat2(BigDecimal flat2) {
+		this.flat2 = flat2;
+	}
+
+	public BigDecimal getFlat3() {
+		return flat3;
+	}
+
+	public void setFlat3(BigDecimal flat3) {
+		this.flat3 = flat3;
 	}
 
 }

@@ -271,14 +271,63 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		}
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.lookupReference('restViolationRulesForm').reset();
+		me.lookupReference('flat1').disable();
+		me.lookupReference('flat2').disable();
+		me.lookupReference('flat3').disable();
 	},
 	
 	onRefreshBtnClick : function(btn) {
 		var me= this;
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.reloadGrid(me.lookupReference('restViolationRulesGrid'), me.lookupReference('restViolationRulesForm'));
+		me.lookupReference('flat1').disable();
+		me.lookupReference('flat2').disable();
+		me.lookupReference('flat3').disable();
 	},
-		
+	
+	onPenalityPayment1Select : function(field, newValue, oldValue) {
+		var me = this;
+		if (field.getSelectedRecord()) {
+			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
+			var flat = field.getSelectedRecord().get('penalty');
+			if (flat == "flat") {
+				me.lookupReference('flat1').enable();
+			} 
+			else {
+				me.lookupReference('flat1').reset();
+				me.lookupReference('flat1').disable();
+			}
+		}
+	},
+	onPenalityPayment2Select : function(field, newValue, oldValue) {
+		var me = this;
+		if (field.getSelectedRecord()) {
+			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
+			var flat = field.getSelectedRecord().get('penalty');
+			if (flat == "flat") {
+				me.lookupReference('flat2').enable();
+			} 
+			else {
+				me.lookupReference('flat2').reset();
+				me.lookupReference('flat2').disable();
+			}
+		}
+	},
+	onPenalityPayment3Select : function(field, newValue, oldValue) {
+		var me = this;
+		if (field.getSelectedRecord()) {
+			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
+			var flat = field.getSelectedRecord().get('penalty');
+			if (flat == "flat") {
+				me.lookupReference('flat3').enable();
+			} 
+			else {
+				me.lookupReference('flat3').reset();
+				me.lookupReference('flat3').disable();
+			}
+		}
+	},
+
 	isValidContent : function() {
 		var me = this;
 		//weekly duration

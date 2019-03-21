@@ -28,12 +28,21 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
 		name : 'rule1DurationDaily',
 		type : 'string'
 	}, {
+		name : 'flat1',
+		type : 'float'
+	},{
 		name : 'rule2PaymentDaily',
 		type : 'string'
+	},{
+		name : 'flat2',
+		type : 'float'
 	}, {
 		name : 'rule2DurationDaily',
 		type : 'string'
 	}, {
+		name : 'flat3',
+		type : 'float'
+	},{
 		name : 'rule3PaymentDaily',
 		type : 'string'
 	}, {

@@ -54,6 +54,12 @@ public class HtgRvRule implements Serializable {
 
 	private int isCalcOnElapsed;
 
+	private BigDecimal flat1;
+	
+	private BigDecimal flat2;
+	
+	private BigDecimal flat3;
+
 	public Integer getRvRuleId() {
 		return rvRuleId;
 	}
@@ -244,6 +250,30 @@ public class HtgRvRule implements Serializable {
 
 	public void setIsCalcOnElapsed(int isCalcOnElapsed) {
 		this.isCalcOnElapsed = isCalcOnElapsed;
+	}
+
+	public BigDecimal getFlat1() {
+		return flat1;
+	}
+
+	public void setFlat1(BigDecimal flat1) {
+		this.flat1 = flat1;
+	}
+
+	public BigDecimal getFlat2() {
+		return flat2;
+	}
+
+	public void setFlat2(BigDecimal flat2) {
+		this.flat2 = flat2;
+	}
+
+	public BigDecimal getFlat3() {
+		return flat3;
+	}
+
+	public void setFlat3(BigDecimal flat3) {
+		this.flat3 = flat3;
 	}
 
 }
