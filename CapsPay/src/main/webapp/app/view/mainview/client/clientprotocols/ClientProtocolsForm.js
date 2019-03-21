@@ -5,8 +5,7 @@
  */
 
 Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
-	extend : 'CapsPay.view.common.CustomForm',
-	requires : ['CapsPay.view.common.CustomForm'],
+	extend : 'Ext.form.Panel',
 	xtype : 'client-clientprotocolsform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -31,9 +30,12 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 	},
 	{
 		xtype : 'textarea',
-		fieldLabel : 'Client Protocol Description',
-		maxWidth : 500,
+		fieldLabel : 'Client Protocol ',
+		margin : '20 0 0 0',
+		maxWidth : 1000,
 		maxLength : 1000,
+		height:150,
+		vtype : 'alphaNemericWithSpecialChar', 
 		name : 'clientProtocolDescription'
 	}, {
 		xtype : 'container',

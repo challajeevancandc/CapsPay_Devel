@@ -8,20 +8,29 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 	extend : 'Ext.app.ViewController',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientprotocols-viewctrl',
-	
+
 	populateClientProtocolsList : function() {
 		var me = this;
+
+		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('ClClientProtocols_RO', null)) {
+			me.lookupReference('clientProtocolSavebtn').hide();
+		}
 		var clientProtocolsListStore = me.getStore('clientProtocolsList');
 		clientProtocolsListStore.getProxy().setExtraParams({
 			'clientId' : Helper.getClientId()
 		});
-		clientProtocolsListStore.load();
+		clientProtocolsListStore.load(function(records, operation, success) {
+			if (success) {
+				if (clientProtocolsListStore.getAt(0) != null) {
+					me.lookupReference('clientProtocolsForm').loadRecord(clientProtocolsListStore.getAt(0));
+				}
+			}
+		});
 	},
-	
+
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('clientProtocolsForm');
-		me.currentGrid = me.lookupReference('clientProtocolsGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = Helper.getClientId();
 		formFieldValues.userId = Helper.getLoginData().userId;
@@ -29,10 +38,48 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 		// Mixin - function to save the form/update the record
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.clientProtocolId != null && formFieldValues.clientProtocolId != '') {
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentForm, formFieldValues);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentForm, formFieldValues);
 			}
+		} else {
+			Helper.showMessage('Warning', "Invalid Client Protocol!", null, Ext.MessageBox.ALERT);
 		}
+	}, 
+	saveFormDetails : function(currentForm, formValues){
+		console.log("Inside saveFormDetails method" + JSON.stringify(formValues));
+
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		// Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout : 360000,
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						Helper.showMessage('Info', 'Client protocol data has been updated successfully.', null, Ext.MessageBox.INFO);
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	}
 });

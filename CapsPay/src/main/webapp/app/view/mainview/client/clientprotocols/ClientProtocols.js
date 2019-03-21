@@ -14,7 +14,6 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocols', {
 		type : 'client-clientprotocols-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
-	gridReference : 'clientProtocolsGrid',
 	formReference : 'clientProtocolsForm',
 	//End
 	layout : {
@@ -23,42 +22,30 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocols', {
 		pack : 'start'
 	},
 	items : [{
-		xtype : 'customgrid',
-		region : 'center',
-		modelName : 'CapsPay.model.client.ClientProtocols',
-		reference : 'clientProtocolsGrid',
-		columns : [{
-			xtype : 'rownumberer',
-			width : '30'			
+		tbar : [{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		items : [{
+			xtype : 'button',
+			text : 'Save',
+			margin : '0 0 0 10',
+			disabled : false,
+			reference : 'clientProtocolSavebtn',
+			handler : 'onSaveBtnClick'
 		}, {
-			text : 'Client Protocol Id',
-			hidden : true,
-			dataIndex : 'clientProtocolId'
-		},
-		{
-			text : 'client Protocol Name',
-			dataIndex : 'clientProtocolDescription',
-			flex : 1,
-			cellWrap : true
-		}],
-		region : 'center',
-		flex : 1,
-		split : true,
-		bind : {
-			store : '{clientProtocolsList}'
-		}
-	}, {
-		xtype : 'client-clientprotocolsform',
-		url : 'clientProtocolsController/saveOrUpdateClientProtocols',
-		region : 'south',
-		flex : 1,
-		maxHeight : 250,
-		split : true,
-		collapsible : true,
-		hideCollapseTool : true,
-		header : false,
-		permissionType : 'ClClientProtocols',
-		reference : 'clientProtocolsForm'		
+			xtype : 'button',
+			text : 'Refresh',
+			margin : '0 0 0 10',
+			reference : 'clientProtocolRefreshBtn',
+			handler : 'populateClientProtocolsList'
+		}]
+	}],
+	xtype : 'client-clientprotocolsform',
+	url : 'clientProtocolsController/saveOrUpdateClientProtocols',
+	region : 'center',
+	header : false,
+	permissionType : 'ClClientProtocols',
+	reference : 'clientProtocolsForm'		
 	}],
 	listeners : {
 		afterrender : 'populateClientProtocolsList'
