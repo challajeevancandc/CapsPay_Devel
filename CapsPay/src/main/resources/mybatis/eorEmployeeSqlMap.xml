@@ -528,7 +528,8 @@
 		            FROM   dbo.Symmetry_Taxes_State_Parms ste
 		            WHERE  NOT EXISTS (SELECT 1
 		                               FROM   SymmetryTaxes.dbo.State_Parms st_sp
-		                               WHERE  ste.stateno = st_sp.stateno)) AS t1
+		                               WHERE  ste.stateno = st_sp.stateno
+		                               AND st_sp.taxterminationdate >= GETDATE())) AS t1
 		INNER JOIN CapsPay.Pr_Tax_States st ON t1.stateno = st.state_num
 		WHERE      <![CDATA[ t1.taxeffectivedate <= GETDATE()
 		           AND t1.taxterminationdate >= GETDATE() ]]>
