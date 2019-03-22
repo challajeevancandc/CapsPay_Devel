@@ -879,7 +879,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('BatchTypeCmb').enable();
 				me.lookupReference('payrollSourceCmb').enable();
 			}
-			if (selectedRecord.get('batchStatus') == 'Completed' || selectedRecord.get('batchStatus') == 'Submitted') {
+			if (selectedRecord.get('batchStatus') == 'Completed' || selectedRecord.get('batchStatus') == 'Submitted' || selectedRecord.get('batchStatus') == 'InReview') {
 				me.lookupReference('payrollSourceCmb').enable();
 			}
 			
