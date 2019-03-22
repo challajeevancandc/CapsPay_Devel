@@ -56,6 +56,9 @@ public class ClientProtocolsServiceImpl extends ConcurrencyControllServiceUtilit
 			clientProtocols.setUpdateCount(clientProtocolsDto.getUpdateCount() == null ?0:clientProtocolsDto.getUpdateCount() + 1);
 		}
 		clientProtocols.setUpdateDatetime(new Date());
+		if(clientProtocols.getDeleted() == null) {
+			clientProtocols.setDeleted(0);
+		}
 		clientProtocols = clientProtocolsDao.saveClientProtocols(clientProtocols);
 		BeanUtils.copyProperties(clientProtocols, clientProtocolsDto);
 		clientProtocolsDto.setClientProtocolId(clientProtocols.getClientProtocolId());
