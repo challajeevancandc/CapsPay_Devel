@@ -160,8 +160,20 @@ AS
                           COALESCE(tch_cont.[contract_name], cont.[contract_name]) AS contractName,
                           sched_occ.occ_code AS occupationCode,
                           sched_occ.[description] AS Jobtitle,
-                          COALESCE(Tch.location_id, COALESCE(pb_loc.location_id, -1)) AS locationId,
-                          COALESCE(Tch.project_location_id, pb.project_location_id, -1) AS projectLocationId,
+						  CASE
+                            WHEN COALESCE(sched_tc_type.timecard_type, tch_tc_type.timecard_type, '') = '1DSAG' THEN
+                              COALESCE(pb_loc.location_id, Tch.location_id, -1)
+                            ELSE
+                              COALESCE(Tch.location_id, COALESCE(pb_loc.location_id, -1))
+                          END AS locationId,
+                          --COALESCE(Tch.location_id, COALESCE(pb_loc.location_id, -1)) AS locationId,
+                          CASE
+                            WHEN COALESCE(sched_tc_type.timecard_type, tch_tc_type.timecard_type, '') = '1DSAG' THEN
+                              COALESCE(pb.project_location_id, Tch.project_location_id, -1)
+                            ELSE
+                              COALESCE(Tch.project_location_id, pb.project_location_id, -1)
+                          END AS projectLocationId,
+						  --COALESCE(Tch.project_location_id, pb.project_location_id, -1) AS projectLocationId,
                           COALESCE(Tch.rate_units, occ.rate_units) AS rateUnit,
                           COALESCE(Tch.pay_rate, occ.pay_rate) AS payRate,
                           COALESCE(Tch.hourly_pay_rate, occ.hourly_pay_rate) AS hourlyPayRate,
