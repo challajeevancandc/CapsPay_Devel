@@ -19,7 +19,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		me.lookupReference('txtSSN').focus(false, 10);
 		if (!Permission.isUserAuthorized("IqEmployeeCheck_Stop_Payment",null)) {
 			me.lookupReference('createStopPaymentBtn').hide();
-			me.lookupReference('deleteStopPaymentBtn').hide();
 		}
 	},
 
@@ -132,19 +131,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		} else {
 			Helper.showMessage('Error', "No Employee Check# is selected", null, Ext.MessageBox.INFO);
 			me.lookupReference('createStopPaymentBtn').setDisabled(true);
-			me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
-		}
-	},
-	
-	onDeleteStopPaymentBtnClick : function() {
-		var me = this;
-		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
-		if (selectedCheck != undefined) {
-			me.stopPaymentRequest(selectedCheck.get('checkNumber'), 'D');
-		} else {
-			Helper.showMessage('Error', "No Employee Check# is selected", null, Ext.MessageBox.INFO);
-			me.lookupReference('createStopPaymentBtn').setDisabled(true);
-			me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
 		}
 	},
 	
@@ -188,14 +174,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		if (selectedRecord != undefined) {
 			if (Ext.isEmpty(selectedRecord.get('stopDate'))) {
 				me.lookupReference('createStopPaymentBtn').setDisabled(false);
-				me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
 			} else {
 				me.lookupReference('createStopPaymentBtn').setDisabled(true);
-				me.lookupReference('deleteStopPaymentBtn').setDisabled(false);
 			}
 			if (selectedRecord.get('paymentType') == 'D' || !Ext.isEmpty(selectedRecord.get('postDate'))) {
 				me.lookupReference('createStopPaymentBtn').setDisabled(true);
-				me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
 			}
 		}
 	},
@@ -289,7 +272,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		me.getStore('employeeCheckList').removeAll();
 		me.lookupReference('paidAmmount').setValue(0.00);
 		me.lookupReference('createStopPaymentBtn').setDisabled(true);
-		me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
 		// code to reset the paging toolbar
 		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
 		me.getStore('employeeCheckList').totalCount = me.getStore('employeeCheckList').count(); // update the totalCount property of Store
@@ -375,7 +357,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var currentForm = me.lookupReference('empCheckForm').getValues();
 		me.getStore('employeeCheckList').removeAll();
 		me.lookupReference('createStopPaymentBtn').setDisabled(true);
-		me.lookupReference('deleteStopPaymentBtn').setDisabled(true);
 		var employeeCheckListStore = me.getStore('employeeCheckList');
 		var eorEmployeeId = currentForm.eorEmployeeId;
 		var checkNumber = currentForm.checkNumber;

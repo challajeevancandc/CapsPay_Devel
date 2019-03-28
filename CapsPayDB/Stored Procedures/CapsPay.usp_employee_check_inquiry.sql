@@ -258,24 +258,11 @@ AS
                     pp.pay_sheet_id,
                     ppv.check_number,
                     iif(ppv.payment_status = 'V', ppv.pay_date, NULL)),
-               Deleted_Date
-               AS (SELECT psa.check_number,
-                          MAX(psa.request_date) AS Deleted_Stop_Date
-                   FROM   CapsPay.Ps_Stop_Payment_Detail psa
-                   WHERE  stop_payment_action_type = 'D'
-                   GROUP  BY
-                    psa.check_number),
                Stop_Payment
                AS (SELECT    psa.check_number,
-                             MAX(psa.request_date) AS stop_Date
+                             psa.request_date AS stop_Date
                    FROM      CapsPay.Ps_Stop_Payment_Detail psa
-                   LEFT JOIN Deleted_Date psd ON psd.check_number = psa.check_number
-                   WHERE     stop_payment_action_type = 'A'
-                   GROUP     BY
-                    psa.check_number
-                   HAVING
-                    MAX(psa.request_date) > MAX(psd.deleted_stop_date)
-					OR MAX(psd.Deleted_Stop_Date) IS NULL)
+                   WHERE     psa.stop_payment_action_type = 'A')
           SELECT          DISTINCT --pp.ps_payment_id,
                           pp.check_number AS checkNumber,
                           bank.bank_no AS bankNumber,

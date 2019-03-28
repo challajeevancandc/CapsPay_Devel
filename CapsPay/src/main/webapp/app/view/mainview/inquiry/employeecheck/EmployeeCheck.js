@@ -356,15 +356,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					listeners : {
 						click : 'onCreateStopPaymentBtnClick'
 					}
-				}, {
-					xtype : 'button',
-					text : 'Delete Stop Payment',
-					reference : 'deleteStopPaymentBtn',
-					disabled : true,
-					margin : '0 0 0 10',
-					listeners : {
-						click : 'onDeleteStopPaymentBtnClick'
-					}
 				}]
 			}]
 		}],
