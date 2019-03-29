@@ -909,7 +909,10 @@ AS
                    exp_mask_corp,
                    is_supplemental_pay,
                    pay_type_id,
-			    Project_Employee_Expense_Id)
+				   Project_Employee_Expense_Id,
+				   Schedule_Occupation_Id,
+				   Work_State,
+				   is_worked_hours)
       SELECT     DISTINCT
                  expense_definition_id,
                  tch_new.timecard_header_id,
@@ -957,7 +960,10 @@ AS
                  tce.exp_mask_corp,
                  tce.is_supplemental_pay,
                  tce.pay_type_id,
-			  tce.Project_Employee_Expense_Id
+				 tce.Project_Employee_Expense_Id,
+				 tce.Schedule_Occupation_Id,
+				 tce.Work_State,
+				 tce.is_worked_hours
       FROM       Capspay.Tc_Expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -1011,7 +1017,10 @@ AS
                    rev_mask_corp,
                    exp_mask_corp,
                    is_supplemental_pay,
-                   pay_type_id)
+                   pay_type_id,
+				   Schedule_Occupation_Id,
+				   Work_State,
+				   is_worked_hours)
       SELECT     DISTINCT
                  other_pay_definition_id,
                  tch_new.timecard_header_id,
@@ -1054,7 +1063,10 @@ AS
                  rev_mask_corp,
                  exp_mask_corp,
                  is_supplemental_pay,
-                 pay_type_id
+                 pay_type_id,
+				 tco.Schedule_Occupation_Id,
+				 tco.Work_State,
+				 tco.is_worked_hours
       FROM       Capspay.Tc_Other_Pay tco
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                    AND tch.is_deleted = 0
