@@ -13,24 +13,13 @@ AS
 
   BEGIN
       /*
-      
           EXEC [CapsPay].[rp_create_stop_payment_file]
-            @P_Request_date = '2019-03-25',
-			@P_File_Name ='stop_20190325_1150.txt',
+            @P_Request_date = '2019-03-22',
+			@P_File_Name ='stop_20190329_1600.txt',
             @P_Rpt_Format = 'TXT',
             @P_User_Id = 707,
             @P_Eor_Id = 1
 
-			UPdate capspay.ps_stop_payment_detail set stop_payment_header_id = null
-			select * from capspay.ps_stop_payment_header
-
-			UPdate capspay.ps_stop_payment_detail
-			SET ps_stop_payment_detail.ps_payment_id =  chk.ps_payment_id
-			from capspay.ps_stop_payment_detail det
-			join capspay.ps_payment chk
-			on det.check_number = chk.check_number
-			and chk.payment_type = 'C'
-			and chk.is_deleted = 0
       */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -40,9 +29,8 @@ AS
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
-      IF OBJECT_ID('tempdb..#tresult') IS NOT NULL
-        DROP TABLE #tresult
-
+      IF OBJECT_ID('tempdb..#tout') IS NOT NULL
+         DROP TABLE #tout
 
 		SELECT bank.bank_id, bank.State, bank.Bank_Account, ps.Payee, chk.Check_Number, chk.Amount, ig.pay_date, spd.Stop_Payment_Action_Type, chk.ps_payment_id, eor.Corp_Code
  		INTO #tResult
@@ -55,7 +43,7 @@ AS
 		AND ps.is_deleted = 0
 		AND chk.is_deleted = 0
 		JOIN CapsPay.ps_stop_payment_Detail spd
-		ON chk.Check_Number = spd.Check_Number
+		ON chk.ps_payment_id = spd.ps_payment_id
 		AND spd.Stop_Payment_Header_Id IS NULL
 		AND spd.is_deleted = 0
 		AND chk.Payment_Type = 'C'
@@ -98,15 +86,15 @@ AS
 	SELECT SUBSTRING(CONCAT('2', 
 	CASE State WHEN 'CA' THEN '355' WHEN 'TX' THEN '101' WHEN 'GA' THEN '172' ELSE '355' END,
 	SPACE(3), 
-	RIGHT(CONCAT((CONVERT(VARCHAR(10), #tResult.bank_Account)), SPACE(10)), 10),
+	LEFT(CONCAT(#tResult.bank_Account, SPACE(10)), 10),
 	'S',
 	SUBSTRING(#tResult.Stop_Payment_Action_Type, 1, 2),
 	RIGHT(CONCAT('00000000000', CONVERT(VARCHAR(20), #tResult.Amount)), 11),
 	SPACE(8),
-	SUBSTRING(CONCAT((CONVERT(VARCHAR(10), #tResult.Check_Number)), SPACE(10)), 1, 10),
+	RIGHT(CONCAT("0000000000", (CONVERT(VARCHAR(10), #tResult.Check_Number))), 10),
 	SUBSTRING(CONCAT(#tResult.Payee, SPACE(30)), 1, 21),
 	SPACE(3),
-	FORMAT(#tResult.pay_date, 'yyyymmdd'),
+	FORMAT(#tResult.pay_date, 'yyyyMMdd'),
 	SPACE(80)), 1, 80)
 	FROM #tResult 
 
@@ -115,14 +103,21 @@ AS
 	SUBSTRING(
 		CONCAT('3', CASE State WHEN 'CA' THEN '355' WHEN 'TX' THEN '101' WHEN 'GA' THEN '172' ELSE '355' END,
 		SPACE(3), 
-		'9999999999',
-		RIGHT(CONCAT('0000000000', CONVERT(VARCHAR(10), COUNT(*))), 10), 
-		RIGHT(CONCAT('0000000000', CONVERT(VARCHAR(10), SUM(#tresult.Amount) )), 10), 
+		'999999999 ',
+		RIGHT(CONCAT('0000000000', CONVERT(VARCHAR(10), COUNT(*))), 5), 
+		RIGHT(CONCAT('0000000000', CONVERT(VARCHAR(10), SUM(#tresult.Amount) )), 13), 
 		SPACE(45)), 1, 80
 	)
 	FROM #tResult
 	GROUP BY #tResult.State, corp_code;
+	INSERT INTO #tOut (data) SELECT '';
 
 	SELECT data FROM #tOut ORDER BY id;
+
+    IF OBJECT_ID('tempdb..#tresult') IS NOT NULL
+        DROP TABLE #tresult
+
+    IF OBJECT_ID('tempdb..#tout') IS NOT NULL
+        DROP TABLE #tout
 
 END
