@@ -20,7 +20,8 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
                                                        @P_Invoice_Date_To        DATE,
                                                        @P_Aggregate_By           VARCHAR(50),
                                                        @P_Eor_Id                 TINYINT,
-                                                       @P_User_Id                INT
+                                                       @P_User_Id                INT,
+													   @P_Is_Gtn_Process         BIT
 AS
   BEGIN
       SET Nocount ON;
@@ -107,14 +108,26 @@ AS
             SELECT @P_Client_Prod_Job_Num_Id
         END
 
+		IF OBJECT_ID('tempdb..#bea2keys') IS NOT NULL
+		DROP TABLE #bea2keys;
+
+		CREATE TABLE #bea2keys
+		(Project_id INT,
+         Invoice_group_id BIGINT,
+         Client_id INT,
+         Batch_id BIGINT,
+         timecard_header_id BIGINT)
+
+	  IF (@P_Is_Gtn_Process=0)
+	  BEGIN
       --  Grab all the keys
+	  INSERT INTO       #bea2keys
       SELECT     DISTINCT
                  proj.project_id AS Project_id,
                  ig.invoice_group_id AS Invoice_group_id,
                  ig.client_id AS Client_id,
                  pb.batch_id AS Batch_id,
-                 tch.timecard_header_id
-      INTO       #bea2keys
+                 tch.timecard_header_id      
       FROM       Capspay.Pa_Batch pb
       INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                             AND proj.is_deleted = 0
@@ -157,6 +170,28 @@ AS
                        OR (ig.pay_date >= isnull(@P_Invoice_Date_From, ig.pay_date)
                            AND ig.pay_date <= isnull(@P_Invoice_Date_To, ig.pay_date)))
                  AND pb.is_deleted = 0
+				 AND @P_Is_Gtn_Process=0
+		END
+		ELSE
+		BEGIN
+		  INSERT INTO       #bea2keys
+		  SELECT     DISTINCT
+					 ig.project_id AS Project_id,
+					 ig.invoice_group_id AS Invoice_group_id,
+					 ig.client_id AS Client_id,
+					 pb.batch_id AS Batch_id,
+					 tch.timecard_header_id      
+		  FROM       CapsPay.Pr_Invoice_Group ig
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+		  INNER JOIN Capspay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+		  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+													   AND tch.is_deleted = 0
+		  WHERE      ig.eor_id = @P_Eor_Id
+					 AND ig.is_deleted = 0
+					 AND ig.invoice_group_id >= @P_Invoice_Group_Id_From
+					 AND ig.invoice_group_id <= @P_Invoice_Group_Id_To
+					 AND @P_Is_Gtn_Process=1
+		END
 
       --  corresponding transactions (Pay, Ded and Garn)
       --  Non-wage compensation
@@ -179,10 +214,10 @@ AS
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.timecard_header_id = billing.timecard_header_id
+      INNER JOIN CapsPay.Tc_Timecard_Billing_Deduction billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Pr_Deduction_Type dedType ON billing.deduction_type_id = dedType.deduction_type_id
-      WHERE      billing.line_type = 'D'
+
       GROUP      BY
         isnull(dedType.description, ''),
         billing.work_state,
@@ -228,9 +263,7 @@ AS
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id
                                                   AND frLine.is_bill_to_client = 1
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
-      INNER JOIN Capspay.Tc_Timecard_Day tcDay ON billing.timecard_day_id = tcDay.timecard_day_id
-                                                  AND tcDay.is_deleted = 0
-      INNER JOIN Capspay.Hg_Schedule_Occupation hgScheduleOcc ON COALESCE(billing.schedule_occupation_id, tcDay.schedule_occupation_id) = hgScheduleOcc.schedule_occupation_id
+      INNER JOIN Capspay.Hg_Schedule_Occupation hgScheduleOcc ON billing.schedule_occupation_id = hgScheduleOcc.schedule_occupation_id
       INNER JOIN Capspay.Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
       INNER JOIN Capspay.Hg_Union_Contract unCont ON hgSchedule.union_contract_id = unCont.union_contract_id
       INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
@@ -283,7 +316,7 @@ AS
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.timecard_header_id = billing.timecard_header_id
+      INNER JOIN CapsPay.Tc_Timecard_Billing_Tax billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Pr_Tax_Type taxType ON billing.tax_type_id = taxType.tax_type_id
                                                 AND taxType.is_employer = 1
@@ -303,7 +336,7 @@ AS
                  ws.wc_code_id,
                  ws.state,
                  MAX(ws.effective_date) AS effective_date,
-			  MAX(ISNULL(ws.sub_wc_code,'')) AS sub_wc_code
+			     MAX(ISNULL(ws.sub_wc_code,'')) AS sub_wc_code
       INTO       #wc_state_effective
       FROM       #bea2keys
       INNER JOIN Capspay.Pr_Invoice_Group ig ON #bea2keys.invoice_group_id = ig.invoice_group_id
@@ -353,7 +386,7 @@ AS
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.timecard_header_id = billing.timecard_header_id
+      INNER JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
       INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id
@@ -372,7 +405,7 @@ AS
                                                             AND wcState.is_employee_workers_comp = 0) wc ON cl.wc_group_id = wc.wc_group_id
                                                                                                             AND billing.wc_code_id = wc.wc_code_id
                                                                                                             AND billing.work_state = wc.state
-      WHERE      billing.line_type = 'W'
+
       GROUP      BY
         isnull(wcType.description, ''),
         billing.work_state,
@@ -414,10 +447,10 @@ AS
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.timecard_header_id = billing.timecard_header_id
+      INNER JOIN CapsPay.Tc_Timecard_Billing_Fee billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
-      WHERE      billing.line_type IN('F', 'R')
+
       GROUP      BY
         isnull(feeType.description, ''),
         billing.work_state,

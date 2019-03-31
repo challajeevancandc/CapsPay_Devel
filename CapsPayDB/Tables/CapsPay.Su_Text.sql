@@ -17,5 +17,5 @@ CREATE NONCLUSTERED INDEX [IX_Su_Text_Parent_Key_Is_Deleted] ON [CapsPay].[Su_Te
 GO
 CREATE NONCLUSTERED INDEX [IX_Su_Text_Parent_Table_Is_Deleted] ON [CapsPay].[Su_Text] ([Parent_Table], [Is_Deleted]) INCLUDE ([Parent_Key]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Su_Text_Parent_Table_Parent_Key_Is_Deleted] ON [CapsPay].[Su_Text] ([Parent_Table], [Parent_Key], [Is_Deleted]) INCLUDE ([Comment]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Su_Text_Parent_Table_Parent_Key_Is_Deleted] ON [CapsPay].[Su_Text] ([Parent_Table], [Parent_Key], [Is_Deleted]) INCLUDE ([Comment], [Is_Show_On_Invoice]) ON [PRIMARY]
 GO

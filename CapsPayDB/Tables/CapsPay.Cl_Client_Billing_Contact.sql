@@ -35,7 +35,7 @@ ALTER TABLE [CapsPay].[Cl_Client_Billing_Contact] ADD CONSTRAINT [PK_Cl_Client_B
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Addr_Type_Is_Deleted] ON [CapsPay].[Cl_Client_Billing_Contact] ([Addr_Type], [Is_Deleted]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Client_Id], [Production_Company], [State], [Zip]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Billing_Contact] ([Client_Id], [Is_Deleted]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Contact_First_Name], [Contact_Last_Name], [Country], [Production_Company], [State], [Zip]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Billing_Contact] ([Client_Id], [Is_Deleted]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Contact_First_Name], [Contact_Last_Name], [Country], [Production_Company], [State], [Zip], [Addr_Type]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_State] ON [CapsPay].[Cl_Client_Billing_Contact] ([State]) ON [PRIMARY]
 GO
