@@ -29,6 +29,8 @@ AS
 
       DECLARE @Sql NVARCHAR(Max);
 
+	  SET @P_Is_Gtn_Process=ISNULL(@P_Is_Gtn_Process,0)
+
       -- --------------------------------------------------------------------------------
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from iReports/CR, not Application
         BEGIN
