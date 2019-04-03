@@ -38,11 +38,71 @@
 		        bspm.benefit_sub_project
     </select>
     
+    <select id="getProjectBenefitGroupListOnlySAGAFRA" parameterType ="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectBenefitGroupDto">
+		SELECT  t1.project_benefit_grp_id AS projectBenefitGroupId,
+		        t1.project_id AS projectId,
+		        t1.benefit_group_id AS benefitGroupId,
+		        bg.description AS description,
+		        bg.benefit_group AS benefitGroup,
+		        t1.benefit_grp_id AS benefitgrpId,
+		        t1.picture_length AS pictureLength,
+		        t1.other_rate AS otherRate,
+		        bpm.benefit_project AS benefitProject,
+		        bpm.benefit_project_id AS benefitProjectId,
+		        bspm.benefit_sub_project AS benefitSubProject,
+		        bspm.benefit_sub_project_id AS benefitSubProjectId,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+			    t1.updated_on AS updateDatetime,
+		        su.user_id AS userId,
+		        t1.sag_xml_contract_type_id AS xmlContractTypeId,
+				sxct.sag_xml_contract_type_name AS xmlContractTypeName,
+				t1.Signatory_Name AS signatoryName
+		FROM    capspay.cl_project_benefit_grp t1
+				LEFT JOIN capspay.cl_benefit_project_mapping bpm ON t1.benefit_project_id = bpm.benefit_project_id AND bpm.is_deleted = 0
+				LEFT JOIN capspay.cl_benefit_sub_project_mapping bspm ON t1.benefit_sub_project_id = bspm.benefit_sub_project_id AND bspm.is_deleted = 0
+		        INNER JOIN capspay.cc_benefit_group bg ON t1.benefit_group_id = bg.benefit_group_id AND bg.is_deleted = 0
+		        LEFT JOIN capspay.sag_xml_contract_type sxct ON sxct.sag_xml_contract_type_id = t1.sag_xml_contract_type_id AND sxct.is_deleted = 0
+		        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by 
+		WHERE   t1.is_deleted = 0
+		        AND t1.project_id = #{projectId}  AND (bg.Benefit_Group = 'AFTRA' OR bg.Benefit_Group = 'SAGPPHP')
+		ORDER BY bg.benefit_group,
+		        bpm.benefit_project,
+		        bspm.benefit_sub_project
+    </select>
+    
     <select id="getXMLContractTypeList" resultType="com.capspay.dto.combo.XMLContractTypeComboDto">
     	SELECT sxcl.sag_xml_contract_type_id AS xmlContractTypeId,
 		       sxcl.sag_xml_contract_type_name AS xmlContractTypeName
 		FROM   CapsPay.Sag_Xml_Contract_Type sxcl
 		WHERE  sxcl.is_deleted = 0;
     </select>
+    
+     <select id="getProjectBenfitGroupDataByGroupId" resultType="com.capspay.dto.projects.ProjectBenefitGroupDto">
+    	SELECT *
+		FROM   CapsPay.cl_project_benefit_grp grp
+		WHERE  grp.is_deleted = 0 and grp.Benefit_Grp_Id= #{benfitGroupId} and grp.Project_Id= #{projectId};
+    </select>
+    <select id="getProjectbenefitGroupDataFromContractBenefitGroup" resultType="com.capspay.model.setup.ContractUnionBenefit">
+	  SELECT pbg.Union_Contract_Benefit_Group_Id as contractUnionBenefitId,
+		pbg.Union_Contract_Id as contractUnionId, 
+		pbg.Benefit_Group_Id as benefitGroupId,
+		pbg.Effective_Date as effectiveDate,
+		pbg.Union_Code as unionCode,
+		pbg.Rate_Group as rateGroup,
+		pbg.Production_Code as productionCode,
+		pbg.Created_On as createDatetime,
+		pbg.Is_Deleted as deleted,
+		pbg.Update_Count as updateCount,
+		pbg.Updated_On as updateDatetime,
+		pbg.Updated_By as updateUser,
+		pbg.Sag_Xml_Contract_Type_Id as xmlContractTypeId
+	  FROM  CapsPay.Hg_Union_Contract_Benefit_Group as pbg 
+	  INNER JOIN CapsPay.Hg_Union_Contract AS uc ON uc.Union_Contract_Id=pbg.Union_Contract_Id AND uc.Is_Deleted=0 AND pbg.Is_Deleted=0
+	  INNER JOIN CapsPay.Hg_Contract AS c ON c.Contract_Id=uc.Contract_Id AND c.Is_Deleted=0
+	  INNER JOIN CapsPay.Cc_Benefit_Group AS bg ON bg.Benefit_Group_Id=pbg.Benefit_Group_Id AND bg.Is_Deleted=0
+	  INNER JOIN CapsPay.Cl_Project_Contract AS pc ON pc.Contract_Id=uc.Contract_Id WHERE pc.Project_Id =#{projectId} AND (bg.Benefit_Group = 'AFTRA' OR bg.Benefit_Group = 'SAGPPHP') order by pbg.Union_Contract_Id DESC;
+	 </select>
 </mapper>
 

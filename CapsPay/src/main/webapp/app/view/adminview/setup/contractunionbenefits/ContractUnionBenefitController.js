@@ -78,6 +78,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		var contractUnionCmb = this.lookupReference('unionLocalCombo');
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.contractUnionId = contractUnionCmb.getValue();
+		formFieldValues.xmlContractTypeId = this.lookupReference('xmlContractTypeCmb').getValue();
+		formFieldValues.xmlContractTypeName = this.lookupReference('xmlContractTypeCmb').getRawValue();
 		// update the record
 		if (formFieldValues.contractUnionBenefitId != null && formFieldValues.contractUnionBenefitId != '') {
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

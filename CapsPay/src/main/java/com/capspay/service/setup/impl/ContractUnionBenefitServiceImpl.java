@@ -2,17 +2,20 @@ package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
-
-import org.springframework.transaction.annotation.Transactional;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.projects.ProjectBenefitGroupDao;
 import com.capspay.dao.setup.ContractUnionBenefitDao;
+import com.capspay.dto.combo.XMLContractTypeComboDto;
 import com.capspay.dto.setup.ContractUnionBenefitDto;
 import com.capspay.model.setup.BenefitGroup;
 import com.capspay.model.setup.ContractUnionBenefit;
@@ -27,6 +30,9 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 
 	@Autowired
 	ContractUnionBenefitDao contractUnionBenefitDao;
+	
+	@Autowired
+	ProjectBenefitGroupDao projectBenefitGroupDao;
 
 	@Override
 	public List<ContractUnionBenefitDto> getContractUnionBenefitList(final Integer contractUnionId) throws Exception {
@@ -34,6 +40,9 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 		try {
 			List<ContractUnionBenefit> contractUnionBenefitList = contractUnionBenefitDao.getContractUnionBenefitList(contractUnionId);
 			List<ContractUnionBenefitDto> contractUnionBenefitDtoList = new ArrayList<ContractUnionBenefitDto>();
+			
+			Map<Integer, String> xmlContractTypeMap = this.getXMLContractTypeData();
+			
 			for (ContractUnionBenefit contractUnionBenefit : contractUnionBenefitList) {
 				ContractUnionBenefitDto contractUnionBenefitDto = new ContractUnionBenefitDto();
 				BeanUtils.copyProperties(contractUnionBenefit,contractUnionBenefitDto);
@@ -41,6 +50,13 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 				BenefitGroup benefitGroup = contractUnionBenefit.getBenefitGroupObj();
 				contractUnionBenefitDto.setBenefitGroup(benefitGroup.getBenefitGroup());
 				contractUnionBenefitDto.setDescription(benefitGroup.getDescription());
+				contractUnionBenefitDto.setXmlContractTypeId(contractUnionBenefit.getXmlContractTypeId());
+				// setting XML contract type data
+				if(contractUnionBenefit.getXmlContractTypeId() != null) {
+					if(xmlContractTypeMap.containsKey(contractUnionBenefit.getXmlContractTypeId())) {
+						contractUnionBenefitDto.setXmlContractTypeName(xmlContractTypeMap.get(contractUnionBenefit.getXmlContractTypeId()));
+					}
+				}
 				contractUnionBenefitDtoList.add(contractUnionBenefitDto);
 			}
 			return contractUnionBenefitDtoList;
@@ -96,6 +112,15 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 
 	public void setContractUnionBenefitDao(ContractUnionBenefitDao contractUnionBenefitDao) {
 		this.contractUnionBenefitDao = contractUnionBenefitDao;
+	}
+	
+	private Map<Integer, String> getXMLContractTypeData() {
+		Map<Integer, String> map = new HashMap<>();
+		List<XMLContractTypeComboDto> list = projectBenefitGroupDao.getXMLContractTypeList();
+		for (XMLContractTypeComboDto xmlContractTypeComboDto : list) {
+			map.put(xmlContractTypeComboDto.getXmlContractTypeId(), xmlContractTypeComboDto.getXmlContractTypeName());
+		}
+		return map;
 	}
 
 }

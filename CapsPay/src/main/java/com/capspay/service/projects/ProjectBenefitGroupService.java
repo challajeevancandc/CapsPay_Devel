@@ -11,5 +11,8 @@ public interface ProjectBenefitGroupService {
 	
 	public ProjectBenefitGroupDto saveOrUpdateProjectBenefitGroup(ProjectBenefitGroupDto projectBenefitGroupDto) throws Exception;
 
-	public List<XMLContractTypeComboDto> getXMLContractTypeList() throws Exception;
+	public List<XMLContractTypeComboDto> getXMLContractTypeList(Integer projectId) throws Exception;
+
+	public List<ProjectBenefitGroupDto> getProjectBenefitGroupListOnlySAGAFRA(Integer projectId) throws Exception;
+	
 }

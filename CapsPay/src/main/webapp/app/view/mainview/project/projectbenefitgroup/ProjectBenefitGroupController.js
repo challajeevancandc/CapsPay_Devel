@@ -16,12 +16,19 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var projectBenefitGroupListStore = me.getStore('projectBenefitGroupList');
-
+		var xmlStore = me.getStore('xmlContractTypeList');
+		
 		if (projectCmb.getValue()) {
 			projectBenefitGroupListStore.getProxy().setExtraParams({
 				'projectId' : projectCmb.getValue()
 			});
-			projectBenefitGroupListStore.load();
+			projectBenefitGroupListStore.load(function(records, operation, success) {
+				if (success) {
+					if (projectBenefitGroupListStore != null) {
+						xmlStore.load();
+					} 
+				}
+			});
 		}
 		
 		if (!Permission.getIsMasterAdmin()) {
@@ -32,12 +39,14 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			}
 		}
 	},
+	
 	onBenefitGroupSelect : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord()) {
 			me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
 			var benefitGroup = field.getSelectedRecord().get('benefitGroup');
 			if (benefitGroup != "SAGPPHP"  && benefitGroup != "AFTRA") {
+				Ext.getCmp('usernameID').setValue('');
 				me.lookupReference('xmlContractTypeCmb').disable();
 				me.lookupReference('xmlContractTypeCmb').reset();
 			} else {
@@ -45,6 +54,26 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					me.lookupReference('xmlContractTypeCmb').disable();
 				} else {
 					me.lookupReference('xmlContractTypeCmb').enable();
+				}
+				var projectBenefitGroupListStore = me.getStore('projectBenefitGroupList');
+				var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+				var xmlStore = me.getStore('xmlContractTypeList');
+				if (projectBenefitGroupListStore.getData().length == 0) {
+					xmlStore.getProxy().setExtraParams({
+						'projectId' : projectCmb.getValue()
+					});
+					xmlStore.load(function(records, operation, success) {
+						if (success) {
+							if (records.length > 0) {
+								me.lookupReference('xmlContractTypeCmb').select(xmlStore.first().data.xmlContractTypeId);
+								me.lookupReference('xmlContractTypeCmb').fireEvent('select');
+								if(xmlStore.first().data.xmlContractTypeId != 0) {
+									Ext.getCmp('usernameID').setValue('Default');
+								} 
+							}
+						}
+					});
+					
 				}
 			}
 		}

@@ -21,6 +21,8 @@ public class ContractUnionBenefitDto implements Serializable {
 	private Date updateDatetime;
 	private Date createDatetime;
 	private Integer updateUser;
+	private Integer xmlContractTypeId;
+	private String xmlContractTypeName;
 
 	public Integer getContractUnionBenefitId() {
 		return contractUnionBenefitId;
@@ -132,6 +134,22 @@ public class ContractUnionBenefitDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getXmlContractTypeId() {
+		return xmlContractTypeId;
+	}
+
+	public void setXmlContractTypeId(Integer xmlContractTypeId) {
+		this.xmlContractTypeId = xmlContractTypeId;
+	}
+
+	public String getXmlContractTypeName() {
+		return xmlContractTypeName;
+	}
+
+	public void setXmlContractTypeName(String xmlContractTypeName) {
+		this.xmlContractTypeName = xmlContractTypeName;
 	}
 
 }

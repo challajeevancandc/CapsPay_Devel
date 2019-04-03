@@ -41,7 +41,7 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 	@RequestMapping(value = "/contractUnionBenefitController/saveOrUpdateContractUnionBenefit", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractUnionBenefitDto saveOrUpdateContractUnionBenefit(@RequestBody ContractUnionBenefitDto contractUnionBenefitDto) throws Exception {
-		logger.info("ContractUnionBenefitController -> saveOrUpdateContractUnionBenefit");
+		logger.info("ContractUnionBenefitController -> saveOrUpdateContractUnionBenefit" + contractUnionBenefitDto.getXmlContractTypeName());
 		contractUnionBenefitDto = this.contractUnionBenefitService.saveOrUpdateContractUnionBenefit(contractUnionBenefitDto);
 		return contractUnionBenefitDto;
 	}

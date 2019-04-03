@@ -137,6 +137,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			minWidth : 150,
 			flex : 1,
 			filterField : true
+		},{
+			text : 'XML Contract Type',
+			dataIndex : 'xmlContractTypeName',
+			minWidth : 200
+		}, {
+			text : 'XMLContractTypeId',
+			dataIndex : 'xmlContractTypeId',
+			hidden : true,
+			minWidth : 100
 		}],
 		region : 'center',
 		bind : {

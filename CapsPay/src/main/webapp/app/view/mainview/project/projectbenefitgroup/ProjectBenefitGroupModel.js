@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		
 		xmlContractTypeList : {
 			model : 'CapsPay.model.setup.XMLContractType',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'projectBenefitGroupController/getXMLContractTypeList',

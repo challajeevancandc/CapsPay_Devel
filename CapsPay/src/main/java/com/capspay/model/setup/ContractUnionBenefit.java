@@ -70,6 +70,10 @@ public class ContractUnionBenefit implements Serializable {
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Benefit_Group_Id", updatable = false, insertable = false)
 	BenefitGroup benefitGroupObj;
+	
+	@Column(name = "Sag_Xml_Contract_Type_Id")
+	private Integer xmlContractTypeId;
+
 
 	public Integer getContractUnionBenefitId() {
 		return contractUnionBenefitId;
@@ -173,6 +177,14 @@ public class ContractUnionBenefit implements Serializable {
 
 	public void setBenefitGroupObj(BenefitGroup benefitGroupObj) {
 		this.benefitGroupObj = benefitGroupObj;
+	}
+
+	public Integer getXmlContractTypeId() {
+		return xmlContractTypeId;
+	}
+
+	public void setXmlContractTypeId(Integer xmlContractTypeId) {
+		this.xmlContractTypeId = xmlContractTypeId;
 	}
 
 }

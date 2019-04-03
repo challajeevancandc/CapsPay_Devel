@@ -64,6 +64,18 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					rootProperty : ''
 				}
 			}
+		},
+		xmlContractTypeList : {
+			model : 'CapsPay.model.setup.XMLContractType',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectBenefitGroupController/getXMLContractTypeList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 
 	}

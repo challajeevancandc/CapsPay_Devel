@@ -1,5 +1,6 @@
 package com.capspay.service.projects.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -14,6 +15,7 @@ import com.capspay.dao.projects.ProjectBenefitGroupDao;
 import com.capspay.dto.combo.XMLContractTypeComboDto;
 import com.capspay.dto.projects.ProjectBenefitGroupDto;
 import com.capspay.model.projects.ProjectBenefitGroup;
+import com.capspay.model.setup.ContractUnionBenefit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectBenefitGroupService;
 
@@ -22,7 +24,7 @@ import com.capspay.service.projects.ProjectBenefitGroupService;
 public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUtility implements ProjectBenefitGroupService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ProjectBenefitGroupServiceImpl.class);
-	
+
 	@Autowired
 	ProjectBenefitGroupDao projectBenefitGroupDao;
 
@@ -36,6 +38,20 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<ProjectBenefitGroupDto> getProjectBenefitGroupListOnlySAGAFRA(Integer projectId) throws Exception {
+		logger.info("ProjectBenefitGroupServiceImpl -> getProjectBenefitGroupListOnlySAGAFRA");
+		try {
+			return this.projectBenefitGroupDao.getProjectBenefitGroupListOnlySAGAFRA(projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+
+
 
 	@Override
 	public ProjectBenefitGroupDto saveOrUpdateProjectBenefitGroup(ProjectBenefitGroupDto projectBenefitGroupDto) throws Exception {
@@ -77,15 +93,54 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 			throw e;
 		}
 	}
-	
+
 	@Override
-	public List<XMLContractTypeComboDto> getXMLContractTypeList() throws Exception {
+	public List<XMLContractTypeComboDto> getXMLContractTypeList(Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupServiceImpl -> getXMLContractTypeList");
 		try {
-			return this.projectBenefitGroupDao.getXMLContractTypeList();
+			ContractUnionBenefit contractUnionBenefitDto = null;
+			List<XMLContractTypeComboDto> xmlContractTypeComboDtos = this.prepareXmlContractTypeDTO();
+			int count = 0;
+			int removeIndex = 0;
+			List<XMLContractTypeComboDto> allxmlContractTypeComboDtos  = this.projectBenefitGroupDao.getXMLContractTypeList();
+			
+			List<ContractUnionBenefit> contractUnionBenefitDtos = projectBenefitGroupDao.getProjectbenefitGroupDataFromContractBenefitGroup(projectId);
+			logger.debug("selectList ::"   + contractUnionBenefitDtos.size());
+			if(contractUnionBenefitDtos != null && !contractUnionBenefitDtos.isEmpty()) {
+				contractUnionBenefitDto = contractUnionBenefitDtos.get(0);
+			}
+			
+			List<ProjectBenefitGroupDto> projectBenefitGroupDtos = getProjectBenefitGroupList(projectId);
+			if(contractUnionBenefitDto != null && projectBenefitGroupDtos.isEmpty()) {
+				xmlContractTypeComboDtos.remove(0);
+				for (XMLContractTypeComboDto xmlContractTypeComboDto : allxmlContractTypeComboDtos) {
+					if(contractUnionBenefitDto.getXmlContractTypeId() == xmlContractTypeComboDto.getXmlContractTypeId()) {
+						xmlContractTypeComboDtos.add(xmlContractTypeComboDto);
+						removeIndex = count;
+						break;
+					}
+					count = count + 1;
+				}
+				
+				allxmlContractTypeComboDtos.remove(removeIndex);
+				xmlContractTypeComboDtos.addAll(allxmlContractTypeComboDtos);
+				return xmlContractTypeComboDtos;
+			} else {
+				xmlContractTypeComboDtos.addAll(allxmlContractTypeComboDtos);
+				return xmlContractTypeComboDtos;
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
+
+	private List<XMLContractTypeComboDto> prepareXmlContractTypeDTO() {
+		List<XMLContractTypeComboDto> xmlContractTypeComboDtos = new ArrayList<XMLContractTypeComboDto>();
+		XMLContractTypeComboDto dto = new XMLContractTypeComboDto();
+		dto.setXmlContractTypeId(0);
+		xmlContractTypeComboDtos.add(dto);
+		return xmlContractTypeComboDtos;
+	}
+
 }

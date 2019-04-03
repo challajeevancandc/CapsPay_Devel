@@ -156,7 +156,8 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'userId'
+			name : 'userId',
+			id : 'usernameID'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
