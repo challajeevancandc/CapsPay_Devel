@@ -122,10 +122,9 @@ AS
                           AND (tax.eor_id IS NULL
                                 OR tax.eor_id = ig.eor_id)
                           AND (non_sym_cl.client_id IS NULL
-                                OR (non_sym_cl.client_id = ig.client_id
-                                    AND tax.is_exclude_client = 0)
-                                OR (non_sym_cl.client_id != ig.client_id
-                                    AND tax.is_exclude_client = 1))
+                                OR ( ig.client_id NOT IN (non_sym_cl.client_id ))
+						  OR (ig.client_id IN (non_sym_cl.client_id )
+                                    AND tax.is_exclude_client != 1))
                           AND (tax.is_based_on_location = 0
                                 OR loc.location_id IS NOT NULL)
                           AND tax.is_active = 1
