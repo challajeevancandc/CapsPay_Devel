@@ -85,7 +85,7 @@
 		WHERE  grp.is_deleted = 0 and grp.Benefit_Grp_Id= #{benfitGroupId} and grp.Project_Id= #{projectId};
     </select>
     <select id="getProjectbenefitGroupDataFromContractBenefitGroup" resultType="com.capspay.model.setup.ContractUnionBenefit">
-	  SELECT pbg.Union_Contract_Benefit_Group_Id as contractUnionBenefitId,
+	  SELECT TOP 1 pbg.Union_Contract_Benefit_Group_Id as contractUnionBenefitId,
 		pbg.Union_Contract_Id as contractUnionId, 
 		pbg.Benefit_Group_Id as benefitGroupId,
 		pbg.Effective_Date as effectiveDate,
