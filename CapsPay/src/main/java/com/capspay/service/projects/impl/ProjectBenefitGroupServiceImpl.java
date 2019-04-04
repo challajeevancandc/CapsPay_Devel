@@ -110,7 +110,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 				contractUnionBenefitDto = contractUnionBenefitDtos.get(0);
 			}
 			
-			List<ProjectBenefitGroupDto> projectBenefitGroupDtos = getProjectBenefitGroupList(projectId);
+			List<ProjectBenefitGroupDto> projectBenefitGroupDtos = getProjectBenefitGroupListOnlySAGAFRA(projectId);
 			if(contractUnionBenefitDto != null && projectBenefitGroupDtos.isEmpty()) {
 				xmlContractTypeComboDtos.remove(0);
 				for (XMLContractTypeComboDto xmlContractTypeComboDto : allxmlContractTypeComboDtos) {

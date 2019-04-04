@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var projectBenefitGroupListStore = me.getStore('projectBenefitGroupList');
 		var xmlStore = me.getStore('xmlContractTypeList');
-		
+
 		if (projectCmb.getValue()) {
 			projectBenefitGroupListStore.getProxy().setExtraParams({
 				'projectId' : projectCmb.getValue()
@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				}
 			});
 		}
-		
+
 		if (!Permission.getIsMasterAdmin()) {
 			if (!Helper.isInternalUser()) {
 				me.lookupReference('xmlContractTypeCmb').hide();
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			}
 		}
 	},
-	
+
 	onBenefitGroupSelect : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord()) {
@@ -58,27 +58,38 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				var projectBenefitGroupListStore = me.getStore('projectBenefitGroupList');
 				var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 				var xmlStore = me.getStore('xmlContractTypeList');
-				if (projectBenefitGroupListStore.getData().length == 0) {
+				
+				var projBenefitGrpArray = [];
+				
+				if (projectBenefitGroupListStore.getData().length >= 0) {
+					projectBenefitGroupListStore.each(function(record,idx){
+						console.log(record.get('xmlContractTypeId')); 
+						if(record.get('xmlContractTypeId') != 0) {projBenefitGrpArray.push(record.get('xmlContractTypeId'));}
+						
+					});
+					
 					xmlStore.getProxy().setExtraParams({
 						'projectId' : projectCmb.getValue()
 					});
 					xmlStore.load(function(records, operation, success) {
 						if (success) {
 							if (records.length > 0) {
-								me.lookupReference('xmlContractTypeCmb').select(xmlStore.first().data.xmlContractTypeId);
-								me.lookupReference('xmlContractTypeCmb').fireEvent('select');
-								if(xmlStore.first().data.xmlContractTypeId != 0) {
-									Ext.getCmp('usernameID').setValue('Default');
-								} 
+								if(!Ext.Array.contains(projBenefitGrpArray, xmlStore.first().data.xmlContractTypeId)) {
+									me.lookupReference('xmlContractTypeCmb').select(xmlStore.first().data.xmlContractTypeId);
+									me.lookupReference('xmlContractTypeCmb').fireEvent('select');
+									if(xmlStore.first().data.xmlContractTypeId != 0) {
+										Ext.getCmp('usernameID').setValue('Default');
+									} 
+								}
 							}
 						}
 					});
-					
-				}
+
+				} 
 			}
 		}
 	},
-	
+
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('xmlContractTypeCmb').disable();
@@ -89,7 +100,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		me.lookupReference('xmlContractTypeCmb').disable();
 		me.reloadGrid(me.lookupReference('projectBenefitGroupGrid'), me.lookupReference('projectBenefitGroupForm'));
 	},	
-	// Saving/Updating the form
+//	Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('projectBenefitGroupForm');
@@ -115,7 +126,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			}
 		}
 	},
-	
+
 	isValidContent : function() {
 		var me = this;
 		var benefitGroupCmb = me.lookupReference('benefitGroupCmb').getRawValue();
@@ -131,7 +142,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		}
 		return true;
 	},
-	
+
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
