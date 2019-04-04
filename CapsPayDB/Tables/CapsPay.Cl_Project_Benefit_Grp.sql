@@ -14,8 +14,7 @@ CREATE TABLE [CapsPay].[Cl_Project_Benefit_Grp]
 [Benefit_Sub_Project_Id] [tinyint] NULL,
 [Benefit_Project_Id] [tinyint] NULL,
 [Sag_Xml_Contract_Type_Id] [int] NULL,
-[Signatory_Name] [VARCHAR](90) NULL,
-[Sag_Xml_Contract_Type_Id] [INT] NULL
+[Signatory_Name] [VARCHAR](90) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Benefit_Grp] ADD CONSTRAINT [PK_Cl_Project_Benefit_Grp] PRIMARY KEY CLUSTERED  ([Project_Benefit_Grp_Id]) ON [PRIMARY]

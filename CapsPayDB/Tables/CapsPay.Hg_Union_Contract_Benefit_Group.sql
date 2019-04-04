@@ -11,7 +11,8 @@ CREATE TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Hg_Union_Contract_Benefit_Group_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Hg_Union_Contract_Benefit_Group_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Sag_Xml_Contract_Type_Id] [INT] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group] ADD CONSTRAINT [PK_Hg_Union_Contract_Benefit_Group] PRIMARY KEY CLUSTERED  ([Union_Contract_Benefit_Group_Id]) ON [PRIMARY]
