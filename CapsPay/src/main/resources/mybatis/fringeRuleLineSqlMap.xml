@@ -5,53 +5,7 @@
 <mapper namespace="fringeRuleLineSqlMap">
     
 	<select id="getFringeRuleLineList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDto">
-	     SELECT DISTINCT
-		        t1.Fr_Fringe_Line_Id AS fringeLineId,
-		        t1.Fr_Fringe_Rule_Id AS fringeRuleId,
-		        t1.Fr_Fringe_Type_Id AS fringeTypeId,
-		        t1.Overhead_Type AS overheadType,
-		        t1.Is_Pay_To_Employee AS payToEmployee,
-		        t1.Is_Bill_To_Client AS billToClient,
-		        t1.Is_Send_To_Am AS sentToAm,
-		        t1.Pay_Type_Code AS payTypeCode,
-		        t1.Is_Include_Mp AS includeMp,
-		        t1.Is_Include_Np AS includeNp,
-		        t1.Is_Include_Ld AS includeLd,
-		        t1.Is_Include_Rv AS includeRv,
-		        t1.Is_Include_Pf AS includePf,
-		        t1.Is_Incl_Gross AS includeGross,
-		        t1.Is_Incl_Holiday AS includeHoliday,
-		        t1.Is_Incl_Vacation AS includeVacation,
-		        t1.Is_Incl_Travel_Day AS includeTravelday,
-		        t1.Is_Incl_Idle_Day AS includeIdleDay,
-		        t1.Is_Include_Expenses AS includeExpense,
-		        t3.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
-		        t3.Amount AS amount,
-		        t3.Multiplier_Code AS multiplierCode,
-		        t3.Rounding_Code AS roundingCode,
-		        t3.Min_Units AS minimumUnits,
-		        t3.Max_Units AS maximumUnits,
-		        t3.Max_Units_Daily AS maximumUnitsDaily,
-		        t3.Cap_Daily AS capDaily,
-		        t3.Cap_Episode AS capEpisode,
-		        t3.Cap_Project AS capProject,
-		        t3.Cap_Annual AS capAnnual,
-		        t3.cap_annual_per_client AS capAnnualPerClient,
-		        t1.Is_Deleted AS deleted,
-		        t1.Update_Count AS updateCount,
-		        t1.Updated_On AS updateDatetime,
-		        t1.Updated_By AS updateUser,
-		        COALESCE(t4.user_id, '') AS userId,
-		        t2.Fringe_Type AS fringeType,
-		        t2.Fringe_Sub_Type AS fringeSubType
-		FROM    CapsPay.Fr_Fringe_Line t1
-		        INNER JOIN CapsPay.Fr_Fringe_Type t2 ON t1.Fr_Fringe_Type_Id = t2.Fr_Fringe_Type_Id
-		        INNER JOIN CapsPay.Fr_Fringe_Line_Detail t3 ON t3.Fr_Fringe_Line_Id = t1.Fr_Fringe_Line_Id
-		                                                       AND t3.Is_Deleted = 0
-		        LEFT OUTER JOIN capspay.sys_security_user t4 ON t1.updated_by = t4.security_user_id
-		WHERE   t1.Is_Deleted = 0
-		        AND t2.Is_Deleted = 0
-		        AND t1.Fr_Fringe_Rule_Id = #{fringeRuleId};
+	     EXEC CapsPay.usp_get_fringe_rule_line_list #{fringeRuleId};
 		
 	</select>
     

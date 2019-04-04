@@ -185,6 +185,12 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
+		}, {
+			text : 'inUse',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'inUse'
 		}],
 		bind : {
 			store : '{fringeRuleLinesList}'

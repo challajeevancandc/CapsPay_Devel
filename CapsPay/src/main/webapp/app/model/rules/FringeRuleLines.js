@@ -126,6 +126,9 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	}, {
 		name : 'capAnnualPerClient',
 		type : 'float'
+	}, {
+		name : 'inUse',
+		type : 'int'
 	}]
 
 });

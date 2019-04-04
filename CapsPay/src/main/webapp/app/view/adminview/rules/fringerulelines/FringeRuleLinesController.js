@@ -275,6 +275,51 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
+	
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		// Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						// me.showPageSpecificMessageBasedUponUpdateCount(record);
+						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if (currentGrid.modelName != undefined) {
+								me.reloadGrid(currentGrid, currentForm);
+								Ext.MessageBox.hide();
+							} else {
+								// Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+						}
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
 
 	onClearBtnClick : function() {
 		var me = this;
@@ -302,6 +347,19 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var me = this;
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.reloadGrid(me.lookupReference('fringeRuleLinesGrid'), me.lookupReference('fringeRuleLinesForm'));
+	},
+	onDeleteBtnClick : function(btn) {
+	       var me = this;
+	       me.currentForm = me.lookupReference(me.getView().formReference);
+	       me.currentGrid = me.lookupReference(me.getView().gridReference);
+	       var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
+	       selectedRecord.updateDatetime = null;         
+	       if (selectedRecord.inUse == 1) {
+	              Helper.showMessage('Error', 'Selected Fringe Rule Line is in use, Cannot delete', null, Ext.MessageBox.ERROR);
+	              return;
+	       } else {
+	              me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	       }
 	},
 
 	onVendorNumberChange : function(field, newValue, oldValue) {

@@ -48,6 +48,7 @@ public class FringeRuleLineDto implements Serializable {
 	private BigDecimal capProject;
 	private BigDecimal capAnnual;
 	private BigDecimal capAnnualPerClient;
+	private Integer inUse;
 		
 	private List<FringeRuleLineDetailDto> fringeRuleLineDetailDto;
 
@@ -362,6 +363,14 @@ public class FringeRuleLineDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getInUse() {
+		return inUse;
+	}
+
+	public void setInUse(Integer inUse) {
+		this.inUse = inUse;
 	}
 
 }
