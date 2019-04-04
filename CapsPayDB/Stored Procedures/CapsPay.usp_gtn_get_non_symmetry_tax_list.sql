@@ -124,7 +124,7 @@ AS
                           AND (non_sym_cl.client_id IS NULL
                                 OR ( ig.client_id NOT IN (non_sym_cl.client_id ))
 						  OR (ig.client_id IN (non_sym_cl.client_id )
-                                    AND tax.is_exclude_client != 1))
+                                    AND ISNULL(tax.is_exclude_client, 0) != 1))
                           AND (tax.is_based_on_location = 0
                                 OR loc.location_id IS NOT NULL)
                           AND tax.is_active = 1
