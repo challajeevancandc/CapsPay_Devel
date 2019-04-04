@@ -38,7 +38,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<ProjectBenefitGroupDto> getProjectBenefitGroupListOnlySAGAFRA(Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupServiceImpl -> getProjectBenefitGroupListOnlySAGAFRA");
@@ -93,54 +93,47 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 			throw e;
 		}
 	}
-
 	@Override
 	public List<XMLContractTypeComboDto> getXMLContractTypeList(Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupServiceImpl -> getXMLContractTypeList");
 		try {
+			return this.projectBenefitGroupDao.getXMLContractTypeList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	@Override
+	public List<XMLContractTypeComboDto> getXMLContractTypeListFORSAGAFTRA(Integer projectId) throws Exception {
+		logger.info("ProjectBenefitGroupServiceImpl -> getXMLContractTypeListFORSAGAFTRA");
+		try {
 			ContractUnionBenefit contractUnionBenefitDto = null;
-			List<XMLContractTypeComboDto> xmlContractTypeComboDtos = this.prepareXmlContractTypeDTO();
+			List<XMLContractTypeComboDto> xmlContractTypeComboDtos = new ArrayList<XMLContractTypeComboDto>();
 			int count = 0;
-			int removeIndex = 0;
 			List<XMLContractTypeComboDto> allxmlContractTypeComboDtos  = this.projectBenefitGroupDao.getXMLContractTypeList();
-			
+
 			List<ContractUnionBenefit> contractUnionBenefitDtos = projectBenefitGroupDao.getProjectbenefitGroupDataFromContractBenefitGroup(projectId);
 			logger.debug("selectList ::"   + contractUnionBenefitDtos.size());
 			if(contractUnionBenefitDtos != null && !contractUnionBenefitDtos.isEmpty()) {
 				contractUnionBenefitDto = contractUnionBenefitDtos.get(0);
 			}
-			
+
 			List<ProjectBenefitGroupDto> projectBenefitGroupDtos = getProjectBenefitGroupListOnlySAGAFRA(projectId);
 			if(contractUnionBenefitDto != null && projectBenefitGroupDtos.isEmpty()) {
-				xmlContractTypeComboDtos.remove(0);
 				for (XMLContractTypeComboDto xmlContractTypeComboDto : allxmlContractTypeComboDtos) {
 					if(contractUnionBenefitDto.getXmlContractTypeId() == xmlContractTypeComboDto.getXmlContractTypeId()) {
 						xmlContractTypeComboDtos.add(xmlContractTypeComboDto);
-						removeIndex = count;
 						break;
 					}
 					count = count + 1;
 				}
-				
-				allxmlContractTypeComboDtos.remove(removeIndex);
-				xmlContractTypeComboDtos.addAll(allxmlContractTypeComboDtos);
 				return xmlContractTypeComboDtos;
 			} else {
-				xmlContractTypeComboDtos.addAll(allxmlContractTypeComboDtos);
-				return xmlContractTypeComboDtos;
+				return allxmlContractTypeComboDtos;
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	private List<XMLContractTypeComboDto> prepareXmlContractTypeDTO() {
-		List<XMLContractTypeComboDto> xmlContractTypeComboDtos = new ArrayList<XMLContractTypeComboDto>();
-		XMLContractTypeComboDto dto = new XMLContractTypeComboDto();
-		dto.setXmlContractTypeId(0);
-		xmlContractTypeComboDtos.add(dto);
-		return xmlContractTypeComboDtos;
-	}
-
 }

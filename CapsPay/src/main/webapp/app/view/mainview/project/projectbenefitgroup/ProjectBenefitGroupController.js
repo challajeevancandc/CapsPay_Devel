@@ -58,33 +58,35 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				var projectBenefitGroupListStore = me.getStore('projectBenefitGroupList');
 				var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 				var xmlStore = me.getStore('xmlContractTypeList');
-				
+				var xmlSAGAFRAStore = me.getStore('xmlContractTypeSAGANDAFTRAList');
+
 				var projBenefitGrpArray = [];
-				
+
 				if (projectBenefitGroupListStore.getData().length >= 0) {
 					projectBenefitGroupListStore.each(function(record,idx){
 						console.log(record.get('xmlContractTypeId')); 
 						if(record.get('xmlContractTypeId') != 0) {projBenefitGrpArray.push(record.get('xmlContractTypeId'));}
-						
-					});
-					
-					xmlStore.getProxy().setExtraParams({
-						'projectId' : projectCmb.getValue()
-					});
-					xmlStore.load(function(records, operation, success) {
-						if (success) {
-							if (records.length > 0) {
-								if(!Ext.Array.contains(projBenefitGrpArray, xmlStore.first().data.xmlContractTypeId)) {
-									me.lookupReference('xmlContractTypeCmb').select(xmlStore.first().data.xmlContractTypeId);
-									me.lookupReference('xmlContractTypeCmb').fireEvent('select');
-									if(xmlStore.first().data.xmlContractTypeId != 0) {
-										Ext.getCmp('usernameID').setValue('Default');
-									} 
-								}
-							}
-						}
+
 					});
 
+					if(projBenefitGrpArray.length < 1 ) {
+						xmlSAGAFRAStore.getProxy().setExtraParams({
+							'projectId' : projectCmb.getValue()
+						});
+						xmlSAGAFRAStore.load(function(records, operation, success) {
+							if (success) {
+								if (records.length > 0) {
+									if(!Ext.Array.contains(projBenefitGrpArray, xmlSAGAFRAStore.first().data.xmlContractTypeId)) {
+										me.lookupReference('xmlContractTypeCmb').select(xmlSAGAFRAStore.first().data.xmlContractTypeId);
+										me.lookupReference('xmlContractTypeCmb').fireEvent('select');
+										if(xmlSAGAFRAStore.first().data.xmlContractTypeId != 0) {
+											Ext.getCmp('usernameID').setValue('Default');
+										} 
+									}
+								}
+							}
+						});
+					}
 				} 
 			}
 		}

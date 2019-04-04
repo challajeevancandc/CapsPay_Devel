@@ -45,4 +45,12 @@ public class ProjectBenefitGroupController extends ErrorHandlingController {
 		logger.info("ProjectBenefitGroupController -> getXMLContractTypeList");
 		return this.projectBenefitGroupService.getXMLContractTypeList(projectId);
 	}
+	
+	@RequestMapping(value = "/projectBenefitGroupController/getXMLContractTypeSAGANDAFTRAList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<XMLContractTypeComboDto> getXMLContractTypeSAGANDAFTRAList(@RequestParam(value="projectId", defaultValue = "", required=false) Integer projectId) throws Exception {
+		logger.info("ProjectBenefitGroupController -> getXMLContractTypeList");
+		return this.projectBenefitGroupService.getXMLContractTypeListFORSAGAFTRA(projectId);
+	}
+	
 }
