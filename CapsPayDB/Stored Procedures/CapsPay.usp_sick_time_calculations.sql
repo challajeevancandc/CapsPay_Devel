@@ -243,8 +243,8 @@ AS
 
       UPDATE osw
       SET    osw.Total_Worked_Days = osw.employee_work_days,
-             osw.first_worked_date = isnull(mp.minworkstartdate, osw.first_worked_date),
-             osw.Rehire_Date = isnull(mp.minworkstartdate, osw.rehire_date)
+             osw.first_worked_date = COALESCE(mp.minworkstartdate, rg.first_start_date,osw.first_worked_date),
+             osw.Rehire_Date = COALESCE(mp.minworkstartdate, rg.first_start_date,osw.rehire_date)
       FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data osw
              JOIN (SELECT sw.client_id,
                           sw.eor_employee_id,
@@ -282,6 +282,7 @@ AS
                                                     AND mp.city = osw.city
                                                     AND mp.client_id = osw.client_id
                                                     AND mp.eor_employee_id = osw.eor_employee_id
+			LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.client_id=osw.Client_Id AND rg.eor_employee_id=osw.Eor_Employee_Id AND rg.rule_id=osw.Rule_Id
       WHERE  a.is_rehire = 1;
 
       DECLARE @V_Row_Count INT = 0;
