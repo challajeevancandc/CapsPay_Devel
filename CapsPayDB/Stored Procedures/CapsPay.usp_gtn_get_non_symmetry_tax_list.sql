@@ -114,7 +114,7 @@ AS
           LEFT OUTER JOIN Capspay.Su_Location loc ON non_sym_loc.location_id = loc.location_id
                                                      AND loc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Tax_Non_Symmetry_Client non_sym_cl ON tax.tax_non_symmetry_id = non_sym_cl.tax_non_symmetry_id
-                                                                           AND non_sym_cl.is_deleted = 0
+                                                                            AND non_sym_cl.Client_Id = ig.Client_Id AND non_sym_cl.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Client cl ON cl.client_id = non_sym_cl.client_id
                                                   AND cl.is_deleted = 0
           WHERE           tax.is_eor_tax = 1
