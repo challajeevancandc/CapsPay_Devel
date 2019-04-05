@@ -15,7 +15,7 @@ public interface ProjectBenefitGroupDao {
 	
 	public List<XMLContractTypeComboDto> getXMLContractTypeList();
 
-	public ContractUnionBenefit getProjectbenefitGroupDataFromContractBenefitGroup(Integer projectId);
+	public ContractUnionBenefit getContractBenefitGroupInfoByProj(Integer projectId);
 
 	public List<ProjectBenefitGroupDto> getProjectBenefitGroupListOnlySAGAFRA(Integer projectId);
 }

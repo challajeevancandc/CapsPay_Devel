@@ -64,11 +64,11 @@ public class ProjectBenefitGroupDaoImpl implements ProjectBenefitGroupDao {
 
 	
 	@Override
-	public ContractUnionBenefit getProjectbenefitGroupDataFromContractBenefitGroup(Integer projectId) {
-		logger.info("Entry into getProjectbenefitGroupDataFromContractBenefitGroup method  projectId " + projectId);
+	public ContractUnionBenefit getContractBenefitGroupInfoByProj(Integer projectId) {
+		logger.info("Entry into getContractBenefitGroupInfoByProj method  projectId " + projectId);
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("projectId", projectId);
-		return sessionTemplate.selectOne("projectBenefitGroupSqlMap.getProjectbenefitGroupDataFromContractBenefitGroup", parameterMap);
+		return sessionTemplate.selectOne("projectBenefitGroupSqlMap.getContractBenefitGroupInfoByProj", parameterMap);
 	}
 	
 	

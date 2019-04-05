@@ -157,7 +157,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		}, {
 			xtype : 'displayfield',
 			name : 'userId',
-			id : 'usernameID'
+			id : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

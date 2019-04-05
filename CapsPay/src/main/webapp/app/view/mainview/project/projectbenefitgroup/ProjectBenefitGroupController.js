@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
 			var benefitGroup = field.getSelectedRecord().get('benefitGroup');
 			if (benefitGroup != "SAGPPHP"  && benefitGroup != "AFTRA") {
-				Ext.getCmp('usernameID').setValue('');
+				Ext.getCmp('userId').setValue('');
 				me.lookupReference('xmlContractTypeCmb').disable();
 				me.lookupReference('xmlContractTypeCmb').reset();
 			} else {
