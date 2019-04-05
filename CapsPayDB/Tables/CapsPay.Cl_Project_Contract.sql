@@ -7,7 +7,7 @@ CREATE TABLE [CapsPay].[Cl_Project_Contract]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Non_AICP] [bit] NOT NULL CONSTRAINT [DF__Cl_Client_Contract_Is_Non_AICP] DEFAULT ((0))
+[Is_Non_AICP] [bit] NOT NULL CONSTRAINT [DF__Cl_Project_Contract_Is_Non_AICP] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Contract] ADD CONSTRAINT [PK_Cl_Project_Contract] PRIMARY KEY CLUSTERED  ([Project_Contract_Id]) ON [PRIMARY]
