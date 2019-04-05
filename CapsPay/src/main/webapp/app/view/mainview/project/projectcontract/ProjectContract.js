@@ -47,6 +47,11 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContract', {
 			flex : 1,
 			dataIndex : 'contractType'
 		}, {
+			text : 'Non-AICP',
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'isNonAICP'
+		}, {
 			text : 'ProjectId',
 			minWidth : 100,
 			hidden : true,

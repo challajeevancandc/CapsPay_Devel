@@ -38,6 +38,9 @@ public class ProjectContract implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Non_AICP")
+	private Integer isNonAICP;
 
 	public Integer getProjectContractId() {
 		return projectContractId;
@@ -93,6 +96,14 @@ public class ProjectContract implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsNonAICP() {
+		return isNonAICP;
+	}
+
+	public void setIsNonAICP(Integer isNonAICP) {
+		this.isNonAICP = isNonAICP;
 	}
 
 }

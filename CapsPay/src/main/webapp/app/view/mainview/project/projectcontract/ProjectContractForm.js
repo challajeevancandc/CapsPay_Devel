@@ -104,6 +104,13 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 
 		]
 	}, {
+		xtype : 'checkbox',
+		labelWidth : 100,
+		fieldLabel : 'Non-AICP',
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'isNonAICP'
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

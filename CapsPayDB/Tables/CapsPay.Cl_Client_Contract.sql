@@ -6,7 +6,8 @@ CREATE TABLE [CapsPay].[Cl_Client_Contract]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Non_AICP] [bit] NOT NULL CONSTRAINT [DF__Cl_Client_Contract_Is_Non_AICP] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Contract] ADD CONSTRAINT [PK_Cl_Client_Contract] PRIMARY KEY CLUSTERED  ([Client_Contract_Id]) ON [PRIMARY]

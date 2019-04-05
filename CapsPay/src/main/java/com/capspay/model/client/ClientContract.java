@@ -38,6 +38,10 @@ public class ClientContract implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Non_AICP")
+	private Integer isNonAICP;
+
 
 	public Integer getClientContractId() {
 		return clientContractId;
@@ -93,6 +97,14 @@ public class ClientContract implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsNonAICP() {
+		return isNonAICP;
+	}
+
+	public void setIsNonAICP(Integer isNonAICP) {
+		this.isNonAICP = isNonAICP;
 	}
 
 }

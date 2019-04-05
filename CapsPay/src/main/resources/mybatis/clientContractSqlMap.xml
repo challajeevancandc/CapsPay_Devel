@@ -15,7 +15,8 @@
 				t1.update_count AS updateCount,
 				t1.updated_by AS updateUser,
 				t1.updated_on AS updateDatetime,
-				t3.user_id AS userId
+				t3.user_id AS userId,
+				t1.is_non_aicp AS isNonAICP
 		FROM capspay.cl_client_contract t1
 		INNER JOIN capspay.hg_contract t2 ON t1.contract_id = t2.contract_id AND t2.is_deleted = 0 AND t2.is_active = 1
 		LEFT JOIN capspay.hg_contract_type ct ON t2.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0

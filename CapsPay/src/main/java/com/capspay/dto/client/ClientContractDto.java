@@ -22,6 +22,7 @@ public class ClientContractDto implements Serializable {
 	private String message = "";
 	private String userId;
 	private Integer contractTypeId;
+	private Integer isNonAICP;
 
 	public Integer getClientId() {
 		return clientId;
@@ -141,6 +142,14 @@ public class ClientContractDto implements Serializable {
 
 	public void setContractTypeId(Integer contractTypeId) {
 		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getIsNonAICP() {
+		return isNonAICP;
+	}
+
+	public void setIsNonAICP(Integer isNonAICP) {
+		this.isNonAICP = isNonAICP;
 	}
 
 }

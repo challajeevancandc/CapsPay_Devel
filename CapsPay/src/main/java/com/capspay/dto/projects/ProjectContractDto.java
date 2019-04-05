@@ -23,6 +23,7 @@ public class ProjectContractDto implements Serializable {
 	private boolean isCopyTargetOverwrite;
 	private boolean isCopyTargetHasContracts;
 	private String message;
+	private Integer isNonAICP;
 
 	public Integer getProjectContractId() {
 		return projectContractId;
@@ -142,6 +143,14 @@ public class ProjectContractDto implements Serializable {
 
 	public void setContractTypeId(Integer contractTypeId) {
 		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getIsNonAICP() {
+		return isNonAICP;
+	}
+
+	public void setIsNonAICP(Integer isNonAICP) {
+		this.isNonAICP = isNonAICP;
 	}
 
 }

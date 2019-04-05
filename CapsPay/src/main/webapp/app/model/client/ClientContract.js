@@ -40,5 +40,8 @@ Ext.define('CapsPay.model.client.ClientContract', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'isNonAICP',
+		type : 'int'
 	}]
 });

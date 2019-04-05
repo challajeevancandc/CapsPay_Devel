@@ -52,6 +52,12 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts', {
 			filterField : true,
 			dataIndex : 'contractType'
 		}, {
+			text : 'Non-AICP',
+			minWidth : 200,
+			flex : 1,
+			filterField : true,
+			dataIndex : 'isNonAICP'
+		}, {
 			text : 'Client ID',
 			minWidth : 100,
 			hidden : true,
