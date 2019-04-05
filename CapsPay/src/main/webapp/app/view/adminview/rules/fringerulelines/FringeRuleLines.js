@@ -187,9 +187,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'inUse',
-			minWidth : 130,
+			minWidth : 70,
 			hidden : true,
-			flex : 1,
 			dataIndex : 'inUse'
 		}],
 		bind : {
