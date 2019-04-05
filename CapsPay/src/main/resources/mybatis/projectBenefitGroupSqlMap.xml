@@ -102,7 +102,7 @@
 	  INNER JOIN CapsPay.Hg_Union_Contract AS uc ON uc.Union_Contract_Id=pbg.Union_Contract_Id AND uc.Is_Deleted=0 AND pbg.Is_Deleted=0
 	  INNER JOIN CapsPay.Hg_Contract AS c ON c.Contract_Id=uc.Contract_Id AND c.Is_Deleted=0
 	  INNER JOIN CapsPay.Cc_Benefit_Group AS bg ON bg.Benefit_Group_Id=pbg.Benefit_Group_Id AND bg.Is_Deleted=0
-	  INNER JOIN CapsPay.Cl_Project_Contract AS pc ON pc.Contract_Id=uc.Contract_Id WHERE pc.Project_Id =#{projectId} AND (bg.Benefit_Group = 'AFTRA' OR bg.Benefit_Group = 'SAGPPHP') order by pbg.Union_Contract_Id DESC;
+	  INNER JOIN CapsPay.Cl_Project_Contract AS pc ON pc.Contract_Id=uc.Contract_Id WHERE pc.Project_Id =#{projectId} AND (bg.Benefit_Group = 'AFTRA' OR bg.Benefit_Group = 'SAGPPHP') order by pbg.Union_Contract_Benefit_Group_Id DESC;
 	 </select>
 </mapper>
 
