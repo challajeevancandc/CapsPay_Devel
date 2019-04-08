@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 										me.lookupReference('xmlContractTypeCmb').select(xmlSAGAFRAStore.first().data.xmlContractTypeId);
 										me.lookupReference('xmlContractTypeCmb').fireEvent('select');
 										if(xmlSAGAFRAStore.first().data.xmlContractTypeId != 0) {
-											Ext.getCmp('usernameID').setValue('Default');
+											Ext.getCmp('userId').setValue('Default');
 										} 
 									}
 								}
