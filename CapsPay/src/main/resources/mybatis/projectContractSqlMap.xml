@@ -58,14 +58,16 @@
           is_deleted,
           update_count,
           updated_on,
-          updated_by
+          updated_by,
+          is_non_aicp
         )
         SELECT  cc.contract_id,
                 #{copyToProjectId},
                 0,
                 0,
                 GETDATE(),
-                #{updateUser}
+                #{updateUser},
+                cc.is_non_aicp
         FROM    capspay.cl_project_contract cc
                 LEFT OUTER JOIN capspay.cl_project_contract cx ON cc.contract_id = cx.contract_id
                                                           AND cx.is_deleted = 0
