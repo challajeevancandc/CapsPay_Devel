@@ -28,7 +28,8 @@ AS
                           t3.fr_fringe_line_detail_id AS fringeLineDetailId,
                           (SELECT TOP 1 frd.amount
                            FROM   CapsPay.Fr_Fringe_Line_Detail frd
-                           WHERE  frd.fr_fringe_line_detail_id = (SELECT MAX(maxfrd.fr_fringe_line_detail_id)
+                           WHERE  frd.Fr_Fringe_Line_Id=t1.Fr_Fringe_Line_Id
+						   AND frd.Effective_Date = (SELECT MAX(maxfrd.Effective_Date)
                                                                   FROM   CapsPay.Fr_Fringe_Line_Detail maxfrd
                                                                   WHERE  t1.fr_fringe_line_id = maxfrd.fr_fringe_line_id
                                                                          AND maxfrd.effective_date <= GETDATE())) AS amount,
@@ -71,4 +72,4 @@ AS
       BEGIN CATCH
           THROW;
       END CATCH
-  END 
+  END
