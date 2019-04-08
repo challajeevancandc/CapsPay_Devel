@@ -1006,7 +1006,8 @@ AS
                  0,
                  0,
                  GETDATE(),
-                 @P_User_Id
+                 @P_User_Id,
+				 Sag_Xml_Contract_Type_Id
           FROM   Capspay.Hg_Union_Contract_Benefit_Group hucbg
           JOIN   Capspay.Hg_Union_Contract ohgc ON hucbg.union_contract_id = ohgc.union_contract_id
                                                    AND ohgc.is_deleted = 0
