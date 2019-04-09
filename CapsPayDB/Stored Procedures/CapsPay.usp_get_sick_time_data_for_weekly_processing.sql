@@ -894,7 +894,7 @@ AS
       FROM   #empdays empd
              JOIN (SELECT client_id,
                           eor_employee_id,
-                          rule_id,
+                          --rule_id,
                           work_state,
                           city,
                           SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,
@@ -903,7 +903,7 @@ AS
                    GROUP  BY
                     client_id,
                     eor_employee_id,
-                    rule_id,
+                    --rule_id,
                     work_state,
                     city) a ON empd.eor_employee_id = a.eor_employee_id
                                AND empd.client_id = a.client_id
