@@ -808,6 +808,7 @@ import com.symmetry.ste.FederalFilingStatus;
 					tax.setUpdateDatetime(DateUtil.getFullDate());
 					tax.setCreateDatetime(DateUtil.getFullDate());
 					tax.setIsPending(0);
+					tax.setIsCourtesyTax(eorTax.getIsCourtesyTax());
 					
 					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
 						tax.setTaxRate(eorTax.getTaxPercentage());

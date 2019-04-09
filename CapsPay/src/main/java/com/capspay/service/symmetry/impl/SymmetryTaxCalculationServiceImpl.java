@@ -1235,15 +1235,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						} else {
 							nonTaxableStateWages= nonTaxableStateWages.add(taxCalculation.getGrossWages().toBigDecimal());	
 						}
-						
+						taxData.setIsCourtesyTax(0);
 					}
 					
 					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
 						resStateTaxableWages = resStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						resStateTaxPos= i;
+						taxData.setIsCourtesyTax(1);
 					} else {
 						nonresStateTaxableWages = nonresStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						nonresStateTaxAmount = nonresStateTaxAmount.add(taxCalculation.getTaxAmt().toBigDecimal());
+						taxData.setIsCourtesyTax(0);
 					}
 				}
 				
@@ -1268,11 +1270,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty()) {
 				BigDecimal correctTaxable = resStateTaxableWages.subtract(nonresStateTaxableWages);
 				
-				if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) {
-					correctTaxable = resStateTaxableWages;
-				} else {
-					correctTaxable = correctTaxable.add(nonTaxableStateWages);	
-				}
+				/*
+				 * if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) { correctTaxable =
+				 * resStateTaxableWages; } else { correctTaxable =
+				 * correctTaxable.add(nonTaxableStateWages); }
+				 */
 				
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStateTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);

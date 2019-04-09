@@ -1,3 +1,5 @@
+
+
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Employee_Id INT,
                                                                     @P_Pay_Sheet_Id    BIGINT,
                                                                     @P_All_Chk_Dates   BIT,
@@ -9,6 +11,7 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Emplo
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
+
   BEGIN
       DECLARE @V_Pay_Year_Month_To INT
       DECLARE @V_Pay_Year_Month_From INT
@@ -25,6 +28,8 @@ AS
 
 	  IF OBJECT_ID('tempdb..#state_gross') IS NOT NULL
 	  DROP TABLE #state_gross
+
+      SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
 
       SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
 
@@ -58,9 +63,139 @@ AS
                statetaxtotal    DECIMAL(18, 2)
             )
 
+          CREATE TABLE #state_gross
+            (
+               eoremployeeid INT,
+               paysheetid    BIGINT,
+               work_state    VARCHAR(5),
+               taxablewages  DECIMAL(18, 2)
+            )
+
+          INSERT INTO #state_gross
+          SELECT A.eoremployeeid,
+                 a.paysheetid,
+                 A.work_state,
+                 SUM(taxablewages) AS taxableWages
+          FROM   (
+                 --Gross
+                 SELECT     CASE
+                              WHEN tcg.is_taxable = 1 THEN
+                                Tcg.g_gross
+                              ELSE
+                                0
+                            END AS taxableWages,
+                            Ps.eor_employee_id AS Eoremployeeid,
+                            @P_Pay_Sheet_Id Paysheetid,
+                            tcg.work_state
+                 FROM       Capspay.Tc_Timecard_Gross tcg
+                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                              AND Tch.is_deleted = 0
+                 INNER JOIN Capspay.Em_Project_Employee proj_emp ON Proj_emp.project_employee_id = Tch.project_employee_id
+                                                                    AND Proj_emp.is_deleted = 0
+                 INNER JOIN Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Proj_emp.employee_id
+                                                          AND Cl_emp.is_deleted = 0
+                 INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
+                                                       AND Ps.is_deleted = 0
+                                                       AND Ps.eor_employee_id = @P_Eor_Employee_Id
+                                                       AND (@P_Pay_Sheet_Id IS NULL
+                                                             OR Ps.pay_sheet_id = @P_Pay_Sheet_Id)
+                 INNER JOIN Capspay.Pr_Invoice_Group ig ON Ps.invoice_group_id = Ig.invoice_group_id
+                                                           AND Ig.is_checks_printed = 1
+                 WHERE      Cl_emp.eor_employee_id = @P_Eor_Employee_Id
+                            AND Tcg.is_deleted = 0
+                            AND (@P_All_Chk_Dates = 1
+                                  OR (@P_Chk_Date_From IS NULL
+                                       OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                            AND (1900 > @P_Tax_Year
+                                  OR @P_Tax_Year IS NULL
+                                  OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
+                                      AND (@P_Quarter = 5
+                                            OR Ps.pay_period_q = @V_Pay_Period_Q)))
+                 UNION ALL
+                 --Expenses
+                 SELECT     CASE
+                              WHEN tce.is_taxable = 1 THEN
+                                Tce.expense_amount
+                              ELSE
+                                0
+                            END AS taxableWages,
+                            Ps.eor_employee_id AS Eoremployeeid,
+                            @P_Pay_Sheet_Id Paysheetid,
+                            Tce.work_state
+                 FROM       Capspay.Tc_Expense Tce
+                 INNER JOIN Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = Tce.timecard_header_id
+                                                              AND Tch.is_deleted = 0
+                                                              AND Tch.timecard_type_id != 5
+                 INNER JOIN Capspay.Em_Project_Employee Proj_emp ON Proj_emp.project_employee_id = Tch.project_employee_id
+                                                                    AND Proj_emp.is_deleted = 0
+                 INNER JOIN Capspay.Em_Employee Cl_emp ON Cl_emp.employee_id = Proj_emp.employee_id
+                                                          AND Cl_emp.is_deleted = 0
+                 INNER JOIN Capspay.Ps_Pay_Sheet Ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
+                                                       AND Ps.is_deleted = 0
+                                                       AND Ps.eor_employee_id = @P_Eor_Employee_Id
+                                                       AND (@P_Pay_Sheet_Id IS NULL
+                                                             OR Ps.pay_sheet_id = @P_Pay_Sheet_Id)
+                 INNER JOIN Capspay.Pr_Invoice_Group Ig ON Ps.invoice_group_id = Ig.invoice_group_id
+                                                           AND Ig.is_checks_printed = 1
+                 INNER JOIN Capspay.As_Expense_Definition Exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
+                                                                     AND Exp_def.is_deleted = 0
+                 WHERE      Cl_emp.eor_employee_id = @P_Eor_Employee_Id
+                            AND Tce.is_deleted = 0
+                            AND (@P_All_Chk_Dates = 1
+                                  OR (@P_Chk_Date_From IS NULL
+                                       OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                            AND (1900 > @P_Tax_Year
+                                  OR @P_Tax_Year IS NULL
+                                  OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
+                                      AND (@P_Quarter = 5
+                                            OR Ps.pay_period_q = @V_Pay_Period_Q)))
+                  UNION ALL
+                  --Other Pay
+                  SELECT     CASE
+                               WHEN tco.is_taxable = 1 THEN
+                                 Tco.other_pay_total_gross
+                               ELSE
+                                 0
+                             END AS taxableWages,
+                             Ps.eor_employee_id AS Eoremployeeid,
+                             @P_Pay_Sheet_Id Paysheetid,
+                             tco.work_state
+                  FROM       Capspay.Tc_Other_Pay tco
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
+                                                               AND Tch.is_deleted = 0
+                                                               AND Tch.timecard_type_id != 5
+                  INNER JOIN Capspay.Em_Project_Employee proj_emp ON Proj_emp.project_employee_id = Tch.project_employee_id
+                                                                     AND Proj_emp.is_deleted = 0
+                  INNER JOIN Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Proj_emp.employee_id
+                                                           AND Cl_emp.is_deleted = 0
+                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
+                                                        AND Ps.is_deleted = 0
+                                                        AND Ps.eor_employee_id = @P_Eor_Employee_Id
+                                                        AND (@P_Pay_Sheet_Id IS NULL
+                                                              OR Ps.pay_sheet_id = @P_Pay_Sheet_Id)
+                  INNER JOIN Capspay.Pr_Invoice_Group ig ON Ps.invoice_group_id = Ig.invoice_group_id
+                                                            AND Ig.is_checks_printed = 1
+                  INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON Other_pay_def.other_pay_definition_id = Tco.other_pay_definition_id
+                                                                              AND Other_pay_def.is_deleted = 0
+                  WHERE      Cl_emp.eor_employee_id = @P_Eor_Employee_Id
+                             AND Tco.is_deleted = 0
+                             AND (@P_All_Chk_Dates = 1
+                                   OR (@P_Chk_Date_From IS NULL
+                                        OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                             AND (1900 > @P_Tax_Year
+                                   OR @P_Tax_Year IS NULL
+                                   OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
+                                       AND (@P_Quarter = 5
+                                             OR Ps.pay_period_q = @V_Pay_Period_Q)))) AS A
+          GROUP  BY
+            A.eoremployeeid,
+            a.paysheetid,
+            A.work_state
+
           INSERT INTO #tmp_results
           SELECT *,
                  isnull(statewh, 0) + isnull(statesdiwh, 0)
+                 + isnull(stateotherwh, 0) AS stateTaxTotal
                  + isnull(stateotherwh, 0)+ISNULL(pflWh,0) AS stateTaxTotal
           FROM   (SELECT     'Totals' AS Totals,
                              SUM(CASE
@@ -79,6 +214,12 @@ AS
                                      0
                                  END) AS sutaWh,
                              SUM(CASE
+                                   WHEN eor_tax.is_courtesy_tax = 1
+                                        AND tax_type.state = sg.work_state THEN
+                                     sg.taxablewages
+                                   WHEN eor_tax.is_courtesy_tax = 1
+                                        AND tax_type.state != isnull(sg.work_state, '') THEN
+                                     0
                                    WHEN tax_type.is_employer = 0
                                         AND tax_type.tax_type LIKE '%-SIT-%' THEN
                                      eor_tax.amount_calculated_on
@@ -117,6 +258,7 @@ AS
                              SUM(CASE
                                    WHEN tax_type.is_employer = 0
                                         AND tax_type.tax_type NOT LIKE '%-SIT-%'
+                                        AND tax_type.tax_type NOT LIKE '%-SDI-%' THEN
                                         AND tax_type.tax_type NOT LIKE '%-SDI-%'
 										AND tax_type.tax_type NOT LIKE '%-FLI-%' THEN
                                      eor_tax.amount
@@ -143,6 +285,7 @@ AS
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                        AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND (@P_Eor_Employee_Id IS NULL
                                                               OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND ps.is_deleted = 0
@@ -150,15 +293,35 @@ AS
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                             AND ig.is_checks_printed = 1
+                  LEFT JOIN  #state_gross sg ON tax_type.state = sg.work_state
+                                                AND sg.eoremployeeid = ps.eor_employee_id
+                                                AND (sg.paysheetid IS NULL
+                                                      OR sg.paysheetid = ps.pay_sheet_id)
                   WHERE      eor_tax.is_deleted = 0
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                             AND (@P_CheckNumber IS NULL
-                                   OR ps.check_number = @P_CheckNumber)
-                  
+							 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)
                   GROUP      BY
                     tax_type.[state]
-
+				   
+                  UNION ALL
+                  SELECT     'Totals' AS Totals,
+                         0 AS sutaTaxableGross,
+                         0 AS sutaWh,
+                         SUM(sg.taxablewages) AS stateTaxableGross,
+                         0 AS stateWh,
+                         0 AS stateSDIGross,
+                         0 AS stateSDIWh,
+                         0 AS stateOtherTaxableGross,
+                         0 AS stateOtherWh,
+                         sg.work_state AS [state],
+                         '' AS taxType,
+                         '' AS stateDescription
+                  FROM   #state_gross sg
+                  WHERE  sg.work_state IN ('FL', 'AK', 'NV', 'NH',
+                                           'SD', 'TN', 'TX', 'WA', 'WY')
+                  GROUP  BY
+                    sg.work_state
                   UNION ALL
                   SELECT     'Totals' AS Totals,
                              SUM(CASE
@@ -234,6 +397,7 @@ AS
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                        AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND (@P_Eor_Employee_Id IS NULL
                                                               OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND ps.is_deleted = 0
@@ -241,10 +405,12 @@ AS
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                             AND ig.is_checks_printed = 1
+                  WHERE      eor_tax.is_deleted = 0 AND tax_type.Description ='Washington Industrial Insurance'
                   WHERE      eor_tax.is_deleted = 0
                              AND tax_type.description = 'Washington Industrial Insurance'
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+							 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)
                              AND (@P_CheckNumber IS NULL
                                    OR ps.check_number = @P_CheckNumber)
                   GROUP      BY
@@ -261,10 +427,13 @@ AS
 				 SUM(pflWh) AS pflWh,
                  SUM(statetaxtotal) AS stateTaxTotal,
                  [state],
+                 taxtype,
+                 statedescription
                  MAX(taxtype) AS taxtype,
                  MAX(statedescription) AS statedescription
           FROM   #tmp_results
           GROUP  BY
+            Grouping Sets(([state], taxtype, statedescription), (totals))
             Grouping Sets(([state]), (totals))
       END Try
 

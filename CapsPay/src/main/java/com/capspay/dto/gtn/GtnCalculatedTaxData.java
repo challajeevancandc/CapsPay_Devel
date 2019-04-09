@@ -24,6 +24,7 @@ public class GtnCalculatedTaxData implements Serializable {
 	private BigDecimal wageBaseWeek = BigDecimal.ZERO;
 	private Long invoiceGroupId;
 	private Integer eorEmployeeId;
+	private Integer isCourtesyTax;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -159,6 +160,14 @@ public class GtnCalculatedTaxData implements Serializable {
 
 	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public Integer getIsCourtesyTax() {
+		return isCourtesyTax;
+	}
+
+	public void setIsCourtesyTax(Integer isCourtesyTax) {
+		this.isCourtesyTax = isCourtesyTax;
 	}
 
 }

@@ -87,6 +87,9 @@ public class EorTax implements Serializable {
 	
 	@Column(name = "Tax_Type")
 	private String taxType;
+	
+	@Column(name = "Is_Courtesy_Tax")
+	private Integer isCourtesyTax;
 
 	public Long getEorTaxId() {
 		return eorTaxId;
@@ -270,6 +273,14 @@ public class EorTax implements Serializable {
 
 	public void setTaxType(String taxType) {
 		this.taxType = taxType;
+	}
+
+	public Integer getIsCourtesyTax() {
+		return isCourtesyTax;
+	}
+
+	public void setIsCourtesyTax(Integer isCourtesyTax) {
+		this.isCourtesyTax = isCourtesyTax;
 	}
 
 }
