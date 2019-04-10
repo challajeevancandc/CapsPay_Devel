@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sickTimeZipCodeSqlMap">
+
+	<select id="getZipCodesList"
+		resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
+		SELECT szc.Sick_Time_Zip_Code_Id AS sickTimeZipCodeId
+		,szc.Zip_Code_From AS
+		zipCodeFrom
+		,szc.Zip_Code_To AS zipCodeTo
+		,szc.Sick_Rule_Id AS
+		sickRuleId
+		,szc.Is_Deleted AS deleted
+		,szc.Update_Count AS updateCount
+		,szc.Updated_On AS updateDatetime
+		,szc.Updated_By AS updateUser,
+		sar.Effective_Date AS effectiveDate,
+		u.User_Id AS userId
+		FROM
+		Caps_Pay_Payroll_Dev_Redesign.CapsPay.Sick_Time_Zip_Code AS szc INNER
+		JOIN CapsPay.Sick_Time_Accrual_Rule AS sar ON
+		sar.Rule_Id=szc.Sick_Rule_Id 
+		INNER JOIN CapsPay.Sys_Security_User AS u ON u.Security_User_Id=szc.Updated_By WHERE
+		szc.Sick_Rule_Id=#{sickRuleId} AND
+		szc.Is_Deleted=0 AND sar.Is_Deleted=0
+	</select>
+	
+	
+	<select id="getZipCodesListByRule"
+		resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
+		SELECT szc.Sick_Time_Zip_Code_Id AS sickTimeZipCodeId
+		,szc.Zip_Code_From AS
+		zipCodeFrom
+		,szc.Zip_Code_To AS zipCodeTo
+		,szc.Sick_Rule_Id AS
+		sickRuleId
+		,szc.Is_Deleted AS deleted
+		,szc.Update_Count AS updateCount
+		,szc.Updated_On AS updateDatetime
+		,szc.Updated_By AS updateUser
+		FROM
+		Caps_Pay_Payroll_Dev_Redesign.CapsPay.Sick_Time_Zip_Code AS szc WHERE
+		szc.Sick_Rule_Id=#{sickRuleId} AND
+		szc.Is_Deleted=0 
+	</select>
+
+	<select id="getZipCodesListByFromTo"
+		resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
+		SELECT szc.Sick_Time_Zip_Code_Id AS sickTimeZipCodeId
+		,szc.Zip_Code_From AS
+		zipCodeFrom
+		,szc.Zip_Code_To AS zipCodeTo
+		,szc.Sick_Rule_Id AS
+		sickRuleId
+		,szc.Is_Deleted AS deleted
+		,szc.Update_Count AS updateCount
+		,szc.Updated_On AS updateDatetime
+		,szc.Updated_By AS updateUser
+		FROM
+		Caps_Pay_Payroll_Dev_Redesign.CapsPay.Sick_Time_Zip_Code AS szc WHERE
+		szc.Sick_Rule_Id=#{sickRuleId} AND
+		szc.Zip_Code_From = #{zipCodeFrom} AND szc.Zip_Code_To=#{zipCodeTo}
+		AND szc.Is_Deleted=0 
+	</select>
+
+
+</mapper>
+

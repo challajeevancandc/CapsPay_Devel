@@ -1,0 +1,113 @@
+package com.capspay.service.rules.impl;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.rules.SickTimeZipCodesDao;
+import com.capspay.dto.rules.SickTimeZipCodesDto;
+import com.capspay.model.rules.SickTimeZipCodes;
+import com.capspay.service.rules.SickTimeZipCodesService;
+
+/**
+ * This service class performs CRUD operation for the
+ * 
+ * 
+ */
+
+@Service(value = "sickTimeZipCodesService")
+@Transactional
+public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
+
+	private static final Logger logger = LoggerFactory.getLogger(SickTimeZipCodesServiceImpl.class);
+
+	@Autowired
+	SickTimeZipCodesDao  sickTimeZipCodesDao;
+
+
+	@Override
+	public List<SickTimeZipCodesDto> getSickTimeZipCodesList(Integer sickRuleId) throws Exception {
+		logger.info("Entry into getSickTimeAccrualRulesList method sickRuleId : " + sickRuleId);
+		return sickTimeZipCodesDao.getSickTimeZipCodesList(sickRuleId);
+	}
+
+	@Override
+	public SickTimeZipCodesDto saveOrUpdateSickTimeZipCodes(SickTimeZipCodesDto sickTimeZipCodesDto)throws Exception {
+		SickTimeZipCodes sickTimeZipCodes = new SickTimeZipCodes();
+		BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
+		List<SickTimeZipCodesDto> sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
+		
+		if(!sickTimeZipCodesDtos.isEmpty()) {
+			throw new Exception("ZipCode range Can not be duplicate");
+		}
+		if (sickTimeZipCodes.getSickTimeZipCodeId() == null || sickTimeZipCodes.getSickTimeZipCodeId() < 1) {
+			sickTimeZipCodes.setSickTimeZipCodeId(null);
+			sickTimeZipCodes.setUpdateCount(0);
+		} else {
+			sickTimeZipCodes.setUpdateCount(sickTimeZipCodes.getUpdateCount() == null ?0:sickTimeZipCodes.getUpdateCount() + 1);
+		}
+		sickTimeZipCodes.setUpdateDatetime(new Date());
+		if(sickTimeZipCodes.getDeleted() == null) {
+			sickTimeZipCodes.setDeleted(0);
+		}
+		sickTimeZipCodes =  sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(sickTimeZipCodes);
+		BeanUtils.copyProperties(sickTimeZipCodes, sickTimeZipCodesDto);
+		return sickTimeZipCodesDto;
+	}
+	
+	@Override
+	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId) throws Exception {
+		logger.info("Entry into getZipCodesListByRule method sickRuleId : " + sickRuleId);
+		return sickTimeZipCodesDao.getZipCodesListByRule(sickRuleId);
+	}
+	@Override
+	public void bulkInsertZipCodes(List<SickTimeZipCodesDto> sickTimeZipCodesDtos, Integer sickRuleId)
+			throws Exception {
+		logger.info("Entry into bulkInsertZipCodes method ");
+		List<SickTimeZipCodesDto> existingData = sickTimeZipCodesDao.getZipCodesListByRule(sickRuleId);
+		Map<String, SickTimeZipCodesDto> existingRangeList = new HashMap<String, SickTimeZipCodesDto>();
+		for (SickTimeZipCodesDto sickTimeZipCodesDto : existingData) {
+			String key = sickTimeZipCodesDto.getZipCodeFrom() +  "#" + sickTimeZipCodesDto.getZipCodeTo();
+			System.out.println(key );
+			existingRangeList.put(key, sickTimeZipCodesDto);
+		}
+		
+		for (SickTimeZipCodesDto sickTimeZipCodesDto : sickTimeZipCodesDtos) {
+			String key = sickTimeZipCodesDto.getZipCodeFrom() +  "#" + sickTimeZipCodesDto.getZipCodeTo();
+			System.out.println(key);
+			if(!existingRangeList.containsKey(key)) {
+				sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(this.prepareSickTimeZipCodesDto(sickTimeZipCodesDto));
+			}
+		}
+		
+	} 
+
+private SickTimeZipCodes prepareSickTimeZipCodesDto(SickTimeZipCodesDto sickTimeZipCodesDto ) {
+	SickTimeZipCodes sickTimeZipCodes  = new SickTimeZipCodes();
+	BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
+	
+	if (sickTimeZipCodes.getSickTimeZipCodeId() == null || sickTimeZipCodes.getSickTimeZipCodeId() < 1) {
+		sickTimeZipCodes.setSickTimeZipCodeId(null);
+		sickTimeZipCodes.setUpdateCount(0);
+	} else {
+		sickTimeZipCodes.setUpdateCount(sickTimeZipCodes.getUpdateCount() == null ?0:sickTimeZipCodes.getUpdateCount() + 1);
+	}
+	sickTimeZipCodes.setUpdateDatetime(new Date());
+	if(sickTimeZipCodes.getDeleted() == null) {
+		sickTimeZipCodes.setDeleted(0);
+	}
+	return sickTimeZipCodes;
+}
+
+
+
+}

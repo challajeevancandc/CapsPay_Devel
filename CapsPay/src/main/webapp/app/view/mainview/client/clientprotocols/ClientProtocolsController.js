@@ -47,8 +47,6 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 		}
 	}, 
 	saveFormDetails : function(currentForm, formValues){
-		console.log("Inside saveFormDetails method" + JSON.stringify(formValues));
-
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
