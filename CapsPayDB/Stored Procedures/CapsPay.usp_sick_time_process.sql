@@ -1113,6 +1113,61 @@ AS
             a.is_negative_line,
             a.timecard_header_adjusted_to_id
 
+			INSERT INTO #employee_work_days
+						(client_id,
+                 client_sick_time_pool_id,
+                 eor_employee_id,
+                 a.pay_sheet_id,
+                 batch_id,
+                 timecard_header_id,
+                 work_state,
+                 Prev_Work_End_Date,
+                 work_start_date,
+                 work_end_date,
+                 Sick_Time_Hours,
+                 numberOfWorkDays,
+                 totalNumberOfWorkDays,
+                 city,
+                 timecard_header_adjusted_from_id,
+                 is_negative_line,
+                 timecard_header_adjusted_to_id,
+                 Rule_Id,
+                 Pool_Sick_Time_Accrual_Rule_Id,
+                 client_employee_sick_time_accrual_id,
+                 client_sick_time_rule_id,
+                 is_carry_on_rehire,
+                 rehired_days,
+                 is_current_hours)
+			SELECT empwd.client_id,
+                 empwd.client_sick_time_pool_id,
+                 empwd.eor_employee_id,
+                 empwd.pay_sheet_id,
+                 empwd.batch_id,
+                 empwd.timecard_header_id,
+                 empwd.work_state,
+                 empwd.Prev_Work_End_Date,
+                 empwd.work_start_date,
+                 empwd.work_end_date,
+                 empwd.Sick_Time_Hours,
+                 empwd.numberOfWorkDays,
+                 empwd.totalNumberOfWorkDays,
+                 '' AS city,
+                 empwd.timecard_header_adjusted_from_id,
+                 empwd.is_negative_line,
+                 empwd.timecard_header_adjusted_to_id,
+                 empwd.Rule_Id,
+                 empwd.Pool_Sick_Time_Accrual_Rule_Id,
+                 empwd.client_employee_sick_time_accrual_id,
+                 empwd.client_sick_time_rule_id,
+                 empwd.is_carry_on_rehire,
+                 empwd.rehired_days,
+                 empwd.is_current_hours
+			FROM   #employee_work_days empwd
+			INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = empwd.work_state
+			WHERE  isnull(empwd.city, '') != ''
+			AND isnull(sickRule.city, '') = ''
+			AND ISNULL(sickRule.Record_type,'')='Standard'
+
           UPDATE Empd
           SET    empd.is_current_hours = 1
           FROM   #employee_work_days empd

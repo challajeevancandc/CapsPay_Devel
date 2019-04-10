@@ -913,32 +913,32 @@ AS
                                AND empd.work_state = a.work_state
                                AND empd.city = a.city
 
-		INSERT INTO #empdays
-            SELECT   empd.client_id ,
-                     empd.client_sick_time_pool_id ,
-                     empd.eor_employee_id ,
-                     empd.pool_sick_time_accrual_rule_id ,
-                     empd.client_employee_sick_time_accrual_id ,
-                     empd.client_sick_time_rule_id ,
-                     sickRule.rule_id ,
-                     empd.work_state ,
-                     '' AS city ,
-                     SUM(empd.numberOfWorkDays) AS numberOfWorkDays ,
-                     SUM(empd.totalNumberOfWorkDays) AS totalNumberOfWorkDays ,
-                     SUM(empd.total_worked_hours) AS total_worked_hours
-            FROM     #empdays empd
-                     INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = empd.work_state
-            WHERE    ISNULL(sickRule.city, '') = ''
-                     AND ISNULL(empd.city, '') != ''
-            GROUP BY empd.client_id ,
-                     empd.client_sick_time_pool_id ,
-                     empd.eor_employee_id ,
-                     empd.pool_sick_time_accrual_rule_id ,
-                     empd.client_employee_sick_time_accrual_id ,
-                     empd.client_sick_time_rule_id ,
-                     sickRule.rule_id ,
-                     empd.work_state;
-
+		--INSERT INTO #empdays
+  --          SELECT   empd.client_id ,
+  --                   empd.client_sick_time_pool_id ,
+  --                   empd.eor_employee_id ,
+  --                   empd.pool_sick_time_accrual_rule_id ,
+  --                   empd.client_employee_sick_time_accrual_id ,
+  --                   empd.client_sick_time_rule_id ,
+  --                   sickRule.rule_id ,
+  --                   empd.work_state ,
+  --                   '' AS city ,
+  --                   SUM(empd.numberOfWorkDays) AS numberOfWorkDays ,
+  --                   SUM(empd.totalNumberOfWorkDays) AS totalNumberOfWorkDays ,
+  --                   SUM(empd.total_worked_hours) AS total_worked_hours
+  --          FROM     #empdays empd
+  --                   INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = empd.work_state
+  --          WHERE    ISNULL(sickRule.city, '') = ''
+  --                   AND ISNULL(empd.city, '') != ''
+  --          GROUP BY empd.client_id ,
+  --                   empd.client_sick_time_pool_id ,
+  --                   empd.eor_employee_id ,
+  --                   empd.pool_sick_time_accrual_rule_id ,
+  --                   empd.client_employee_sick_time_accrual_id ,
+  --                   empd.client_sick_time_rule_id ,
+  --                   sickRule.rule_id ,
+  --                   empd.work_state;
+  
       SELECT     DISTINCT
                  t1.client_id,
                  t1.client_sick_time_pool_id,
