@@ -472,7 +472,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						},
 						reference : 'cmbRule1PaymentDaily',
 						listeners : {
-							change : 'onPenalityPayment1Select'
+							change : 'onPenalityPaymentSelect1'
 						},
 						name : 'rule1PaymentDaily'
 					}, {
@@ -490,7 +490,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						},
 						reference : 'cmbRule2PaymentDaily',
 						listeners : {
-							change : 'onPenalityPayment2Select'
+							change : 'onPenalityPaymentSelect2'
 						},
 						name : 'rule2PaymentDaily'
 					}, {
@@ -508,7 +508,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						},
 						reference : 'cmbRule3PaymentDaily',
 						listeners : {
-							change : 'onPenalityPayment3Select'
+							change : 'onPenalityPaymentSelect3'
 						},
 						name : 'rule3PaymentDaily'
 					}]
@@ -525,7 +525,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						xtype : 'displayfield',
 						height : 20,
 						submitValue : false,
-						fieldLabel : 'Flat Amt'
+						fieldLabel : 'Flat'
 					}, {
 						xtype : 'customnumberfield',
 						hideTrigger : true,

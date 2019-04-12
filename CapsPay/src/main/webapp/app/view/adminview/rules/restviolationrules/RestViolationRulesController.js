@@ -285,7 +285,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		me.lookupReference('flat3').disable();
 	},
 	
-	onPenalityPayment1Select : function(field, newValue, oldValue) {
+	onPenalityPaymentSelect1 : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord()) {
 			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
@@ -299,7 +299,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			}
 		}
 	},
-	onPenalityPayment2Select : function(field, newValue, oldValue) {
+	onPenalityPaymentSelect2 : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord()) {
 			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
@@ -313,7 +313,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			}
 		}
 	},
-	onPenalityPayment3Select : function(field, newValue, oldValue) {
+	onPenalityPaymentSelect3 : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord()) {
 			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
