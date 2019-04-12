@@ -85,7 +85,7 @@ AS
                                 0
                             END AS taxableWages,
                             Ps.eor_employee_id AS Eoremployeeid,
-                            @P_Pay_Sheet_Id Paysheetid,
+                            ps.Pay_Sheet_Id Paysheetid,
                             tcg.work_state
                  FROM       Capspay.Tc_Timecard_Gross tcg
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
@@ -120,7 +120,7 @@ AS
                                 0
                             END AS taxableWages,
                             Ps.eor_employee_id AS Eoremployeeid,
-                            @P_Pay_Sheet_Id Paysheetid,
+                            ps.Pay_Sheet_Id Paysheetid,
                             Tce.work_state
                  FROM       Capspay.Tc_Expense Tce
                  INNER JOIN Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = Tce.timecard_header_id
@@ -158,7 +158,7 @@ AS
                                  0
                              END AS taxableWages,
                              Ps.eor_employee_id AS Eoremployeeid,
-                             @P_Pay_Sheet_Id Paysheetid,
+                             ps.Pay_Sheet_Id Paysheetid,
                              tco.work_state
                   FROM       Capspay.Tc_Other_Pay tco
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
@@ -295,8 +295,7 @@ AS
                                                             AND ig.is_checks_printed = 1
                   LEFT JOIN  #state_gross sg ON tax_type.state = sg.work_state
                                                 AND sg.eoremployeeid = ps.eor_employee_id
-                                                AND (sg.paysheetid IS NULL
-                                                      OR sg.paysheetid = ps.pay_sheet_id)
+                                                AND (sg.paysheetid = ps.pay_sheet_id)
                   WHERE      eor_tax.is_deleted = 0
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
