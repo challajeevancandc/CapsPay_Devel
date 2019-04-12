@@ -7,10 +7,10 @@ SET Quoted_identifier ON
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
-                                                      @P_Is_Recalc_Billing BIT,
-                                                      @P_User_Id           INT,
-                                                      @P_Return_Code       INT Output,
-                                                      @P_Error_Employees   VARCHAR(200) Output
+                                                       @P_Is_Recalc_Billing BIT,
+                                                       @P_User_Id           INT,
+                                                       @P_Return_Code       INT Output,
+                                                       @P_Error_Employees   VARCHAR(200) Output
 AS
   BEGIN
       SET Nocount ON;
@@ -3751,7 +3751,14 @@ AS
                 FROM   Capspay.Pr_Invoice
                 WHERE  invoice_group_id = @P_Invoice_Group_Id
 
+                EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_invoice_group
+                  @P_Invoice_Group_Id = @P_Invoice_Group_Id -- bigint				
                 RETURN;
+            END
+          ELSE
+            BEGIN
+                EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_invoice_group
+                  @P_Invoice_Group_Id = @P_Invoice_Group_Id -- bigint
             END
 
           ----check that the new mapped Fringe rows sum to the same amount as the original rows
