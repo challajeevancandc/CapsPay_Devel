@@ -273,6 +273,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard',
               'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes',
               'CapsPay.view.mainview.eor.invoicing.AdjustBilling',
+              'CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportStore',
               'Gearbox.*'
 	],
 	

@@ -1,5 +1,5 @@
 /**
- * Admin's rules - Sick Time Accrual Rules view controller
+ * Admin's rules - Sick Time zip code view controller
  * 
  * @author svangara
  */
@@ -11,38 +11,57 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesContro
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-
+	requires : ['CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportWindow'],
 		
-	onSickRuleSelect : function(cmb, rec, eOpts) {
-		console.log("DD");
+	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
+	initViewModel : function(viewModel) {
 		var me = this;
-		var sickRuleNameCmb = me.lookupReference('gridSickRuleNameCmb');
-		var sickTimeZipCodesStore = me.getStore('sicktimezipcodesList');
-		if (sickRuleNameCmb.getValue()) {
-			// To populate Union Local Combo based on contractID
-			sickTimeZipCodesStore.getProxy().setExtraParams({
-				'sickRuleId' : sickRuleNameCmb.getValue()
-			});
-			sickTimeZipCodesStore.load();
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		if (saveBtn != undefined)
+			saveBtn.setDisabled(true);
+	},
+	
+	onImportBtnClick : function(btn) {
+		// import code will go here
+		var me = this;
+		var sickTimeAccrualRuleId = me.lookupReference('gridSickTimeAccrualRuleCmb').getValue();
+		if (sickTimeAccrualRuleId != null) {
+			var importWindow = Ext.create('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportWindow');
+			var importWindowViewController = importWindow.getController();
+			importWindowViewController.lookupReference('sickTimeZipCodeImportGrid').getStore().removeAll();
+			importWindowViewController.lookupReference('sickTimeAccrualRuleIdRef').setValue(sickTimeAccrualRuleId);
+		} else {
+			Helper.showMessage('Error', 'You must select Sick Time Accrual Rule before importing.', null, Ext.MessageBox.ERROR);
 		}
+	},
+	
+	onSickTimeAccrualRuleSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		var store = me.getStore('sickTimeZipCodesList');
+		// load grid store(Sick Time Zip Codes) based upon sick time accrual rule id
+		Helper.getStoreRecordsBasedUponId(store, cmb);
+		// find the save button
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(false);
+		}
+		me.lookupReference('sickTimeZipCodesForm').reset();
 	},
 	
 	// overriding save functionality
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		var sickRuleNameCmb = me.lookupReference('gridSickRuleNameCmb');
-		me.currentForm = me.lookupReference('sicktimezipcodesForm');
-		me.currentGrid = me.lookupReference('sicktimezipcodesGrid');
-	
+		me.currentForm = me.lookupReference('sickTimeZipCodesForm');
+		me.currentGrid = me.lookupReference('sickTimeZipCodesGrid');
 		var formFieldValues = me.currentForm.getValues();
-		if(sickRuleNameCmb.getValue()) {
-			formFieldValues.sickRuleId=sickRuleNameCmb.getValue();
-		} 
-		
-		if (formFieldValues.sickTimeAccrualRuleId != null && formFieldValues.sickTimeAccrualRuleId != '') { // update the record
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-		} else { // new record saving
-			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+		formFieldValues.sickTimeAccrualRuleId = me.lookupReference('gridSickTimeAccrualRuleCmb').getValue();
+		if (me.currentForm.isValid()) {
+			if (formFieldValues.sickTimeZipCodeId != null && formFieldValues.sickTimeZipCodeId != '') { // update the record
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+			}
 		}
 	},
 	
@@ -89,18 +108,5 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesContro
 				} 
 			}
 		});
-	},
-	// On Grid Data selection populate detail form
-	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
-		selectedRecord.data.updateUser=selectedRecord.data.userId;
-		if (selectedRecord != undefined) {
-			// Getting the current form object
-			this.currentForm = this.lookupReference(this.getView().formReference);
-			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
-			// calling this mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
-		}
-	},
+	}
 });

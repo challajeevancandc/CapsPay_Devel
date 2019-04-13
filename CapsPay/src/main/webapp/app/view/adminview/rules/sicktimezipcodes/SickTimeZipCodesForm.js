@@ -1,5 +1,5 @@
 /**
- * Admin's rules - Sick Time Accrual Rules form
+ * Admin's rules - Sick Time zip codes form
  * 
  * @author svangara
  */
@@ -21,57 +21,41 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesForm',
 	{
 		xtype : 'hiddenfield',
 		fieldLabel : 'Sick Time Zip Code Id',
-		hidden : true,
-		name : 'sickTimeZipCodeId',
-		anchor : '70%'
+		name : 'sickTimeZipCodeId'
 	}, {
 		xtype : 'hiddenfield',
 		fieldLabel : 'UpdateCount',
-		hidden : true,
-		name : 'updateCount',
-		anchor : '70%'
+		name : 'updateCount'
 	},
 	/* eof the hidden field */
 	{
-		xtype : 'container',
-		layout : 'column',
-		items : [{
-			columnWidth : 0.50,
-			xtype : 'container',
-			maxWidth : 510,
-			layout : {
-				type : 'vbox',
-				align : 'stretch'
-			},
-			items : [{
-				xtype : 'customtextfield',
-				fieldLabel : 'Zip Code From',
-				labelWidth : 130,
-				allowBlank : false,
-				maxLength : 45,
-				reference : 'zipCodeFromCmb',
-				name : 'zipCodeFrom'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'Zip Code To',
-				labelWidth : 130,
-				allowBlank : false,
-				maxLength : 45,
-				reference : 'zipCodeToCmb',
-				name : 'zipCodeTo'
-			}]
-		}]
+		xtype : 'customtextfield',
+		fieldLabel : 'Zip Code From',
+		anchor : '25%',
+		allowBlank : false,
+		minWidth : 100,
+		maxLength : 10,
+		reference : 'txtZipCodeFrom',
+		name : 'zipCodeFrom'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'Zip Code To',
+		anchor : '25%',
+		allowBlank : false,
+		minWidth : 100,
+		maxLength : 10,
+		reference : 'txtZipCodeToCmb',
+		name : 'zipCodeTo'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '0 5 0 0',
+		padding : '5 5 0 0',
 		items : [{
 			xtype : 'displayfield',
-			labelWidth : 130,
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

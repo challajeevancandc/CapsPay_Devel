@@ -1,5 +1,5 @@
 /**
- * Admin's rules - Sick Time Accrual Rules viewmodel
+ * Admin's rules - Sick Time Zip Codes viewmodel
  * 
  * @author svangara
  * 
@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesModel'
 	alias : 'viewmodel.rules-sicktimezipcodes-viewmodel',
 	stores : {
 		/* sicktimezipcodes store declaration */
-		sicktimezipcodesList : {
+		sickTimeZipCodesList : {
 			model : 'CapsPay.model.rules.SickTimeZipCodes',
 			autoLoad : false,
 			autoDestroy : true,
@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesModel'
 				}
 			}
 		},
+		
 		sickTimeAccrualRulesComboList : {
 			model : 'CapsPay.model.rules.SickTimeAccrualRules',
 			autoLoad : true,

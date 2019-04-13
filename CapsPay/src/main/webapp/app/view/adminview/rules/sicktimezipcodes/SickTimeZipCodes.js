@@ -15,8 +15,8 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 		type : 'rules-sicktimezipcodes-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridReference : 'sicktimezipcodesGrid',
-	formReference : 'sicktimezipcodesForm',
+	gridReference : 'sickTimeZipCodesGrid',
+	formReference : 'sickTimeZipCodesForm',
 	// End
 	layout : {
 		type : 'border',
@@ -29,12 +29,13 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.SickTimeZipCodes',
-		reference : 'sicktimezipcodesGrid',
+		reference : 'sickTimeZipCodesGrid',
 		tbar : [{
 			xtype : 'combo',
 			fieldLabel : 'Sick Time Accrual',
 			labelWidth : 130,
-			allowBlank : false,
+			width : '60%',
+			maxWidth : 400,
 			bind : {
 				store : '{sickTimeAccrualRulesComboList}'
 			},
@@ -42,15 +43,16 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 				minWidth : 150
 			},
 			selectOnFocus : true,
+			forceSelection : true,
+			emptyText : 'Select Sick Time Accrual Rule...',
 			queryMode : 'local',
 			valueField : 'sickTimeAccrualRuleId',
 			displayField : 'ruleName',
-			reference : 'gridSickRuleNameCmb',
+			reference : 'gridSickTimeAccrualRuleCmb',
 			name : 'sickTimeAccrualRuleId',
 			listeners : {
-				select : 'onSickRuleSelect'
+				select : 'onSickTimeAccrualRuleSelect'
 			}
-			
 		}],
 		columns : [{
 			xtype : 'rownumberer',
@@ -74,26 +76,20 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 			flex : 1,
 			dataIndex : 'zipCodeTo'
 		}, {
-			text : 'Effective Date',
-			hidden : false,
-			minWidth : 100,
-			flex : 1,
-			dataIndex : 'effectiveDate'
-		},{
-			text : 'Sick Rule Id',
+			text : 'Sick Time Accrual Rule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'sickRuleId'
+			dataIndex : 'sickTimeAccrualRuleId'
 		}],
 		bind : {
-			store : '{sicktimezipcodesList}'
+			store : '{sickTimeZipCodesList}'
 		},
 		flex : 1
 	}, {
 		xtype : 'rules-sicktimezipcodesform',
 		region : 'south',
-		url : 'sicktimeZipcodesController/saveOrUpdateSicktimeZipCodes',
+		url : 'sickTimeZipCodesController/saveOrUpdateSickTimeZipCodes',
 		flex : 2,
 		maxHeight : 350,
 		split : true,
@@ -102,6 +98,6 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 		header : false,
 		isImportBtn : true,
 		permissionType : 'SickTimeZipCodes',
-		reference : 'sicktimezipcodesForm'
+		reference : 'sickTimeZipCodesForm'
 	}]
 });

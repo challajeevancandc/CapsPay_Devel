@@ -5,18 +5,18 @@
 
 Ext.define('CapsPay.model.rules.SickTimeZipCodes', {
 	extend : 'Ext.data.Model',
-	idProperty : 'sickTimeAccrualRuleId',
+	idProperty : 'sickTimeZipCodeId',
 	fields : [{
 		name : 'sickTimeZipCodeId',
+		type : 'int'
+	}, {
+		name : 'sickTimeAccrualRuleId',
 		type : 'int'
 	}, {
 		name : 'zipCodeFrom',
 		type : 'string'
 	}, {
 		name : 'zipCodeTo',
-		type : 'string'
-	}, {
-		name : 'effectiveDate',
 		type : 'string'
 	}, {
 		name : 'updateUser',
