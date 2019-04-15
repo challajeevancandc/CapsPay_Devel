@@ -84,4 +84,5 @@ public class ApplicationConstants {
 	public static final String CREW = "CREW";
 	public static final String MATCH = "MATCH";
 	public static final String CLEMP = "CL_EMP";
+	public static final String US_ZIP_REGEX = "^[0-9]{5}(?:-[0-9]{4})?$";
 }

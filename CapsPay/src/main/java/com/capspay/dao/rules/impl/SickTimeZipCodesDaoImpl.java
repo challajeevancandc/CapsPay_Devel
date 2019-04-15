@@ -32,17 +32,15 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 	
-
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
-
 	@Override
-	public List<SickTimeZipCodesDto> getSickTimeZipCodesList(Integer sickRuleId)throws Exception {
+	public List<SickTimeZipCodesDto> getSickTimeZipCodesList(Integer sickRuleId) throws Exception {
 		try {
 			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("sickRuleId", sickRuleId);
+			parameterMap.put("sickTimeAccrualRuleId", sickRuleId);
 			return sessionTemplate.selectList("sickTimeZipCodeSqlMap.getZipCodesList", parameterMap);
 		} catch (Exception e) {
 			throw e;
@@ -51,19 +49,18 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	
 	
 	@Override
-	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId)throws Exception {
+	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId) throws Exception {
 		try {
 			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("sickRuleId", sickRuleId);
+			parameterMap.put("sickTimeAccrualRuleId", sickRuleId);
 			return sessionTemplate.selectList("sickTimeZipCodeSqlMap.getZipCodesListByRule", parameterMap);
 		} catch (Exception e) {
 			throw e;
 		}
 	}
 
-
 	@Override
-	public SickTimeZipCodes saveOrUpdateSickTimeZipCodes(SickTimeZipCodes sickTimeZipCodes)throws Exception {
+	public SickTimeZipCodes saveOrUpdateSickTimeZipCodes(SickTimeZipCodes sickTimeZipCodes) throws Exception {
 		try {
 			sickTimeZipCodes = entityManager.merge(sickTimeZipCodes);
 		} catch (Exception e) {
@@ -73,16 +70,13 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 		return sickTimeZipCodes;
 	}
 
-
 	@Override
-	public List<SickTimeZipCodesDto> validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto)
-			throws Exception {
+	public List<SickTimeZipCodesDto> validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
 		logger.info("Entry into validateSickTimeZipCodeFromTo method");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
-		parameterMap.put("sickRuleId", sickTimeZipCodesDto.getSickRuleId());
+		parameterMap.put("sickTimeAccrualRuleId", sickTimeZipCodesDto.getSickTimeAccrualRuleId());
 		parameterMap.put("zipCodeFrom", sickTimeZipCodesDto.getZipCodeFrom());
 		parameterMap.put("zipCodeTo", sickTimeZipCodesDto.getZipCodeTo());
 		return sessionTemplate.selectList("sickTimeZipCodeSqlMap.getZipCodesListByFromTo", parameterMap);
 	}
-	
 }

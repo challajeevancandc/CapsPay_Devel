@@ -1,6 +1,5 @@
 package com.capspay.service.rules.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -41,7 +40,7 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 	}
 
 	@Override
-	public SickTimeZipCodesDto saveOrUpdateSickTimeZipCodes(SickTimeZipCodesDto sickTimeZipCodesDto)throws Exception {
+	public SickTimeZipCodesDto saveOrUpdateSickTimeZipCodes(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception {
 		SickTimeZipCodes sickTimeZipCodes = new SickTimeZipCodes();
 		BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
 		List<SickTimeZipCodesDto> sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
@@ -62,16 +61,10 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		sickTimeZipCodes =  sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(sickTimeZipCodes);
 		BeanUtils.copyProperties(sickTimeZipCodes, sickTimeZipCodesDto);
 		return sickTimeZipCodesDto;
-	}
-	
+	}	
+
 	@Override
-	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId) throws Exception {
-		logger.info("Entry into getZipCodesListByRule method sickRuleId : " + sickRuleId);
-		return sickTimeZipCodesDao.getZipCodesListByRule(sickRuleId);
-	}
-	@Override
-	public void bulkInsertZipCodes(List<SickTimeZipCodesDto> sickTimeZipCodesDtos, Integer sickRuleId)
-			throws Exception {
+	public void bulkInsertZipCodes(List<SickTimeZipCodesDto> sickTimeZipCodesDtos, Integer sickRuleId) throws Exception {
 		logger.info("Entry into bulkInsertZipCodes method ");
 		List<SickTimeZipCodesDto> existingData = sickTimeZipCodesDao.getZipCodesListByRule(sickRuleId);
 		Map<String, SickTimeZipCodesDto> existingRangeList = new HashMap<String, SickTimeZipCodesDto>();
@@ -91,23 +84,20 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		
 	} 
 
-private SickTimeZipCodes prepareSickTimeZipCodesDto(SickTimeZipCodesDto sickTimeZipCodesDto ) {
-	SickTimeZipCodes sickTimeZipCodes  = new SickTimeZipCodes();
-	BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
-	
-	if (sickTimeZipCodes.getSickTimeZipCodeId() == null || sickTimeZipCodes.getSickTimeZipCodeId() < 1) {
-		sickTimeZipCodes.setSickTimeZipCodeId(null);
-		sickTimeZipCodes.setUpdateCount(0);
-	} else {
-		sickTimeZipCodes.setUpdateCount(sickTimeZipCodes.getUpdateCount() == null ?0:sickTimeZipCodes.getUpdateCount() + 1);
+	private SickTimeZipCodes prepareSickTimeZipCodesDto(SickTimeZipCodesDto sickTimeZipCodesDto ) {
+		SickTimeZipCodes sickTimeZipCodes  = new SickTimeZipCodes();
+		BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
+		
+		if (sickTimeZipCodes.getSickTimeZipCodeId() == null || sickTimeZipCodes.getSickTimeZipCodeId() < 1) {
+			sickTimeZipCodes.setSickTimeZipCodeId(null);
+			sickTimeZipCodes.setUpdateCount(0);
+		} else {
+			sickTimeZipCodes.setUpdateCount(sickTimeZipCodes.getUpdateCount() == null ?0:sickTimeZipCodes.getUpdateCount() + 1);
+		}
+		sickTimeZipCodes.setUpdateDatetime(new Date());
+		if(sickTimeZipCodes.getDeleted() == null) {
+			sickTimeZipCodes.setDeleted(0);
+		}
+		return sickTimeZipCodes;
 	}
-	sickTimeZipCodes.setUpdateDatetime(new Date());
-	if(sickTimeZipCodes.getDeleted() == null) {
-		sickTimeZipCodes.setDeleted(0);
-	}
-	return sickTimeZipCodes;
-}
-
-
-
 }

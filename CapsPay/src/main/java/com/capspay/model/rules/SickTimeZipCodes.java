@@ -40,7 +40,7 @@ public class SickTimeZipCodes implements Serializable  {
 	private Integer updateCount;
 	
 	@Column(name = "Sick_Rule_Id")
-	private Integer sickRuleId;
+	private Integer sickTimeAccrualRuleId;
 
 	public Integer getSickTimeZipCodeId() {
 		return sickTimeZipCodeId;
@@ -98,14 +98,13 @@ public class SickTimeZipCodes implements Serializable  {
 		this.updateCount = updateCount;
 	}
 
-	public Integer getSickRuleId() {
-		return sickRuleId;
+	public Integer getSickTimeAccrualRuleId() {
+		return sickTimeAccrualRuleId;
 	}
 
-	public void setSickRuleId(Integer sickRuleId) {
-		this.sickRuleId = sickRuleId;
+	public void setSickTimeAccrualRuleId(Integer sickTimeAccrualRuleId) {
+		this.sickTimeAccrualRuleId = sickTimeAccrualRuleId;
 	}
-
 	
 
 }

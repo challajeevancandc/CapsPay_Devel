@@ -11,7 +11,4 @@ public interface SickTimeZipCodesService {
 	public SickTimeZipCodesDto saveOrUpdateSickTimeZipCodes(SickTimeZipCodesDto sickTimeZipCodesDto)throws Exception;
 
 	public void bulkInsertZipCodes(List<SickTimeZipCodesDto> sickTimeZipCodesDtos, Integer sickRuleId)throws Exception;
-
-	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId) throws Exception;
-
 }

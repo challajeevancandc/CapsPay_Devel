@@ -4,67 +4,53 @@
 
 <mapper namespace="sickTimeZipCodeSqlMap">
 
-	<select id="getZipCodesList"
-		resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
-		SELECT szc.Sick_Time_Zip_Code_Id AS sickTimeZipCodeId
-		,szc.Zip_Code_From AS
-		zipCodeFrom
-		,szc.Zip_Code_To AS zipCodeTo
-		,szc.Sick_Rule_Id AS
-		sickRuleId
-		,szc.Is_Deleted AS deleted
-		,szc.Update_Count AS updateCount
-		,szc.Updated_On AS updateDatetime
-		,szc.Updated_By AS updateUser,
-		sar.Effective_Date AS effectiveDate,
-		u.User_Id AS userId
-		FROM
-		Caps_Pay_Payroll_Dev_Redesign.CapsPay.Sick_Time_Zip_Code AS szc INNER
-		JOIN CapsPay.Sick_Time_Accrual_Rule AS sar ON
-		sar.Rule_Id=szc.Sick_Rule_Id 
-		INNER JOIN CapsPay.Sys_Security_User AS u ON u.Security_User_Id=szc.Updated_By WHERE
-		szc.Sick_Rule_Id=#{sickRuleId} AND
-		szc.Is_Deleted=0 AND sar.Is_Deleted=0
+	<select id="getZipCodesList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
+		SELECT     szc.sick_time_zip_code_id AS sickTimeZipCodeId,
+		           szc.zip_code_from AS zipCodeFrom,
+		           szc.zip_code_to AS zipCodeTo,
+		           szc.sick_rule_id AS sickRuleId,
+		           szc.is_deleted AS deleted,
+		           szc.update_count AS updateCount,
+		           szc.updated_on AS updateDatetime,
+		           szc.updated_by AS updateUser,
+		           sar.effective_date AS effectiveDate,
+		           u.user_id AS userId
+		FROM       CapsPay.Sick_Time_Zip_Code AS szc
+		INNER JOIN CapsPay.Sick_Time_Accrual_Rule AS sar ON sar.rule_id = szc.sick_rule_id
+		INNER JOIN CapsPay.Sys_Security_User AS u ON u.security_user_id = szc.updated_by
+		WHERE      szc.sick_rule_id = #{sickTimeAccrualRuleId}
+		           AND szc.is_deleted = 0
+		           AND sar.is_deleted = 0 
 	</select>
 	
-	
-	<select id="getZipCodesListByRule"
-		resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
-		SELECT szc.Sick_Time_Zip_Code_Id AS sickTimeZipCodeId
-		,szc.Zip_Code_From AS
-		zipCodeFrom
-		,szc.Zip_Code_To AS zipCodeTo
-		,szc.Sick_Rule_Id AS
-		sickRuleId
-		,szc.Is_Deleted AS deleted
-		,szc.Update_Count AS updateCount
-		,szc.Updated_On AS updateDatetime
-		,szc.Updated_By AS updateUser
-		FROM
-		Caps_Pay_Payroll_Dev_Redesign.CapsPay.Sick_Time_Zip_Code AS szc WHERE
-		szc.Sick_Rule_Id=#{sickRuleId} AND
-		szc.Is_Deleted=0 
+	<select id="getZipCodesListByRule" parameterType ="java.lang.Integer" resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
+		SELECT szc.sick_time_zip_code_id AS sickTimeZipCodeId,
+		       szc.zip_code_from AS zipCodeFrom,
+		       szc.zip_code_to AS zipCodeTo,
+		       szc.sick_rule_id AS sickRuleId,
+		       szc.is_deleted AS deleted,
+		       szc.update_count AS updateCount,
+		       szc.updated_on AS updateDatetime,
+		       szc.updated_by AS updateUser
+		FROM   CapsPay.Sick_Time_Zip_Code AS szc
+		WHERE  szc.sick_rule_id = #{sickTimeAccrualRuleId}
+		       AND szc.is_deleted = 0 
 	</select>
 
-	<select id="getZipCodesListByFromTo"
-		resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
-		SELECT szc.Sick_Time_Zip_Code_Id AS sickTimeZipCodeId
-		,szc.Zip_Code_From AS
-		zipCodeFrom
-		,szc.Zip_Code_To AS zipCodeTo
-		,szc.Sick_Rule_Id AS
-		sickRuleId
-		,szc.Is_Deleted AS deleted
-		,szc.Update_Count AS updateCount
-		,szc.Updated_On AS updateDatetime
-		,szc.Updated_By AS updateUser
-		FROM
-		Caps_Pay_Payroll_Dev_Redesign.CapsPay.Sick_Time_Zip_Code AS szc WHERE
-		szc.Sick_Rule_Id=#{sickRuleId} AND
-		szc.Zip_Code_From = #{zipCodeFrom} AND szc.Zip_Code_To=#{zipCodeTo}
-		AND szc.Is_Deleted=0 
+	<select id="getZipCodesListByFromTo" parameterType ="java.util.Map" resultType="com.capspay.dto.rules.SickTimeZipCodesDto">
+		SELECT szc.sick_time_zip_code_id AS sickTimeZipCodeId,
+		       szc.zip_code_from AS zipCodeFrom,
+		       szc.zip_code_to AS zipCodeTo,
+		       szc.sick_rule_id AS sickRuleId,
+		       szc.is_deleted AS deleted,
+		       szc.update_count AS updateCount,
+		       szc.updated_on AS updateDatetime,
+		       szc.updated_by AS updateUser
+		FROM   CapsPay.Sick_Time_Zip_Code AS szc
+		WHERE  szc.sick_rule_id = #{sickTimeAccrualRuleId}
+		       AND szc.zip_code_from = #{zipCodeFrom}
+		       AND szc.zip_code_to = #{zipCodeTo}
+		       AND szc.is_deleted = 0 
 	</select>
-
-
 </mapper>
 
