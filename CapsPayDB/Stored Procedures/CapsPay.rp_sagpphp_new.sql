@@ -689,11 +689,11 @@ BEGIN
 
             SET @rql = REPLACE(@rql, ',', ','','',');
 
-            SET @Sql = '   INSERT Into #tmpExport SELECT 1,
+            SET @Sql = CASE WHEN @rql IS NOT NULL THEN '   INSERT Into #tmpExport SELECT 1,
                                          NULL,
-                                         ' + @rql
-                       + '''''
-                                  FROM #tmp_sag_pphp';
+                                         CONCAT(' + @rql
+                       + ''''')
+                                  FROM #tmp_sag_pphp' ELSE '' END
 
             EXEC sp_executesql @Sql;
 
