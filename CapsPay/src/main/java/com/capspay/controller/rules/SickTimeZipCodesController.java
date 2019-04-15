@@ -58,7 +58,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 		return sickTimeZipCodesService.getSickTimeZipCodesList(sickRuleId);
 	}
 
-	@RequestMapping(value = "/sicktimeZipcodesController/saveOrUpdateSicktimeZipCodes", method = RequestMethod.POST)
+	@RequestMapping(value = "/sickTimeZipCodesController/saveOrUpdateSickTimeZipCodes", method = RequestMethod.POST)
 	public @ResponseBody
 	SickTimeZipCodesDto saveOrUpdateSicktimeZipCodes(@RequestBody SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception {
 		System.out.println("sickTimeZipCodesController -> saveOrUpdateSicktimeZipCodes");
@@ -69,7 +69,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 	}
 
 
-	@RequestMapping(value = "/sicktimeZipcodesController/downloadSample", method = RequestMethod.GET)
+	@RequestMapping(value = "/sickTimeZipCodesController/downloadSample", method = RequestMethod.GET)
 	public @ResponseBody
 	void downloadSample(HttpServletResponse response) throws Exception {
 		logger.info("sickTimeZipCodesController -> downloadSample");
@@ -108,10 +108,10 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/sicktimeZipcodesController/importSickTimeZipCodes", method = RequestMethod.POST)
+	@RequestMapping(value = "/sickTimeZipCodesController/importSickTimeZipCodes", method = RequestMethod.POST)
 	public @ResponseBody
-	String readFile(@RequestBody List<SickTimeZipCodesDto> sickTimeZipCodesDtos, @RequestParam(value="sickTimeAccrualRuleId", defaultValue="") Integer sickRuleId,   HttpServletResponse response) throws Exception {
-		logger.info("sickTimeZipCodesController -> readFile");
+	String readFile(@RequestBody List<SickTimeZipCodesDto> sickTimeZipCodesDtos, @RequestParam(value="sickTimeAccrualRuleId", defaultValue="0") Integer sickRuleId,   HttpServletResponse response) throws Exception {
+		logger.info("sickTimeZipCodesController -> readFile : " + sickRuleId);
 		try {
 			Pattern pattern = Pattern.compile(ApplicationConstants.US_ZIP_REGEX);
 			List<SickTimeZipCodesDto> validatedZipCodes = new ArrayList<SickTimeZipCodesDto>();
