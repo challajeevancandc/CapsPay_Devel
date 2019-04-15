@@ -46,7 +46,7 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		List<SickTimeZipCodesDto> sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
 		
 		if(!sickTimeZipCodesDtos.isEmpty()) {
-			throw new Exception("ZipCode range Can not be duplicate");
+			throw new Exception("ZipCode range already exist");
 		}
 		if (sickTimeZipCodes.getSickTimeZipCodeId() == null || sickTimeZipCodes.getSickTimeZipCodeId() < 1) {
 			sickTimeZipCodes.setSickTimeZipCodeId(null);
