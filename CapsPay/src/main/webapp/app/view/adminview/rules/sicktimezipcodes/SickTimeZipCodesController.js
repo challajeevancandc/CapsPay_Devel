@@ -30,9 +30,15 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesContro
 			var importWindowViewController = importWindow.getController();
 			importWindowViewController.lookupReference('sickTimeZipCodeImportGrid').getStore().removeAll();
 			importWindowViewController.lookupReference('sickTimeAccrualRuleIdRef').setValue(sickTimeAccrualRuleId);
+			importWindowViewController.parentViewController = me;
 		} else {
 			Helper.showMessage('Error', 'You must select Sick Time Accrual Rule before importing.', null, Ext.MessageBox.ERROR);
 		}
+	},
+	
+	onDownloadTemplateBtnClick : function(btn) {
+		var me = this;
+		window.open('sickTimeZipCodesController/downloadSample');
 	},
 	
 	onSickTimeAccrualRuleSelect : function(cmb, rec, eOpts) {

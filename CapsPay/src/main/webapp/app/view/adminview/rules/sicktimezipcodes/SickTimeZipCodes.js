@@ -97,6 +97,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 		hideCollapseTool : true,
 		header : false,
 		isImportBtn : true,
+		isDownloadTemplateBtn : true,
 		permissionType : 'SickTimeZipCodes',
 		reference : 'sickTimeZipCodesForm'
 	}]

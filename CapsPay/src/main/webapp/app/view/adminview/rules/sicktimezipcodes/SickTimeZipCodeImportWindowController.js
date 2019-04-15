@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportW
 		}
 		Helper.showProgressWin('Uploading...', 'Please wait...');
 		Ext.Ajax.request({
-			url : 'sicktimeZipcodesController/importSickTimeZipCodes',
+			url : 'sickTimeZipCodesController/importSickTimeZipCodes?sickTimeAccrualRuleId=' + me.lookupReference('sickTimeAccrualRuleIdRef').getValue(),
 			timeout : 360000,
 			method : 'POST',
 			headers : {
@@ -47,9 +47,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportW
 			jsonData : sickTimeZipCodeList,
 			success : function(response, opts) {
 				try {
-					if (response.responseText == 'success') {
+					if (response.responseText == 'Success') {
 						Ext.MessageBox.hide();
 						impStore.removeAll();
+						me.parentViewController.onRefreshBtnClick();
 						view.destroy();
 					}
 				} catch (ex) {
