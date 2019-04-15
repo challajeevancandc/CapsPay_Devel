@@ -680,7 +680,7 @@ BEGIN
             SET @pql = CONCAT(
                                  @pql ,
                                  '''' ,
-                                 SUBSTRING(@rql, 1, LEN(@rql) - 1),
+                                 SUBSTRING(@rql, 1, IIF(LEN(@rql)=0,LEN(@rql),LEN(@rql) - 1)),
                                  ''''
                              );
 
@@ -691,8 +691,8 @@ BEGIN
 
             SET @Sql = '   INSERT Into #tmpExport SELECT 1,
                                          NULL,
-                                         CONCAT(' + @rql
-                       + ''''')
+                                         ' + @rql
+                       + '''''
                                   FROM #tmp_sag_pphp';
 
             EXEC sp_executesql @Sql;
