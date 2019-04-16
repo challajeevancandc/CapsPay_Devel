@@ -349,7 +349,8 @@ AS
                        created_on,
                        updated_on,
                        updated_by,
-                       timecard_header_void_id)
+                       timecard_header_void_id,
+					   Is_Courtesy_Tax)
           SELECT     DISTINCT
                      #tmp_All_Keys.reissue_timecard_header_id,
                      eor_tax.tax_type_id,
@@ -372,7 +373,8 @@ AS
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
-                     NULL AS Timecard_Header_Void_Id
+                     NULL AS Timecard_Header_Void_Id,
+					 eor_tax.Is_Courtesy_Tax
           FROM       #tmp_all_keys
           INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_All_Keys.orig_timecard_header_id
                                                    AND eor_tax.is_deleted = 0
@@ -400,7 +402,8 @@ AS
                        created_on,
                        updated_on,
                        updated_by,
-                       timecard_header_void_id)
+                       timecard_header_void_id,
+					   Is_Courtesy_Tax)
           SELECT     DISTINCT
                      reissue_timecard_header_id,
                      eor_tax.tax_type_id,
@@ -423,7 +426,8 @@ AS
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
-                     reissue_timecard_header_id AS timecard_header_void_id
+                     reissue_timecard_header_id AS timecard_header_void_id,
+					 eor_tax.Is_Courtesy_Tax
           FROM       #tmp_all_keys
           INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_All_Keys.orig_timecard_header_id
                                                    AND eor_tax.is_deleted = 0

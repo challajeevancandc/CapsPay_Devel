@@ -1059,7 +1059,9 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   Timecard_Header_Void_Id,
+					   Is_Courtesy_Tax)
           SELECT     sel.timecard_header_id,
                      tax_type_id,
                      sel.timecard_header_id,
@@ -1083,7 +1085,9 @@ AS
                      0 AS update_count,
                      GETDATE() AS create_datetime,
                      GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
+                     @P_User_Id AS update_user,
+					 tax.Timecard_Header_Id,
+					 tax.Is_Courtesy_Tax
           FROM       Capspay.Ps_Eor_Tax tax
           INNER JOIN(SELECT     DISTINCT
                                 tch.timecard_header_id,
