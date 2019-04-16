@@ -1132,6 +1132,8 @@ AS
                              AND Tax.is_deleted = 0
 					END
 ------------------------------------------------------------------------------------------------------------------------------------------------
+/*consolidate payment lines*/
+EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_Invoice_group @P_Invoice_Group_Id
 
       END Try
 

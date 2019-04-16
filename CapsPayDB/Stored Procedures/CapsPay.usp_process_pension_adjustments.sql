@@ -1317,6 +1317,8 @@ AS
                  JOIN #tmp_invoicetotals invt ON inv.invoice_id = invt.invoice_id;
       --------------------------------------------------------------------------------
       --------------------------------------------------------------------------------
+/*consolidate payment lines*/
+EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_Invoice_group @P_Invoice_Group_Id
       END TRY
 
       BEGIN CATCH
