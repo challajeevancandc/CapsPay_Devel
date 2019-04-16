@@ -233,7 +233,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 					return;
 				}
 			}
-
 		});
 	},
 	
@@ -249,6 +248,66 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			// clear the effective date combo
 			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
+	},
+	
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		// Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						// me.showPageSpecificMessageBasedUponUpdateCount(record);
+						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if (currentGrid.modelName != undefined) {
+								if (isGridListRefresh == null || !isGridListRefresh) {
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data, record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									if (record.updateCount != undefined && record.updateCount >= 0) {
+										me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
+									}
+									me.lookupReference('flat1').disable();
+									me.lookupReference('flat2').disable();
+									me.lookupReference('flat3').disable();
+								} else {
+									// reload grid data if isGridListRefresh = true
+									me.reloadGrid(currentGrid, currentForm);
+									// me.lookupReference(me.getView().gridReference).reload();
+								}
+							} else {
+								// Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+						}
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	},
 	
 	onClearBtnClick : function() {

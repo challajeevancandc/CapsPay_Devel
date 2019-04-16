@@ -523,7 +523,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 					},
 					items : [{
 						xtype : 'displayfield',
-						height : 20,
 						submitValue : false,
 						fieldLabel : 'Flat'
 					}, {
@@ -534,8 +533,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						minValue : 0,
 						disabled : true,
 						name : 'flat1',
-						reference : 'flat1',
-						
+						reference : 'flat1'
 					}, {
 						xtype : 'customnumberfield',
 						hideTrigger : true,
@@ -544,7 +542,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						minValue : 0,
 						disabled : true,
 						name : 'flat2',
-						reference : 'flat2',
+						reference : 'flat2'
 					}, {
 						xtype : 'customnumberfield',
 						hideTrigger : true,
@@ -554,7 +552,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						disabled : true,
 						name : 'flat3',
 						reference : 'flat3'
-					},]
+					}]
 				}]
 			}, {
 				xtype : 'fieldcontainer',
