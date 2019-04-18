@@ -71,7 +71,7 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	}
 
 	@Override
-	public Integer validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
+	public String validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
 		logger.info("Entry into validateSickTimeZipCodeFromTo method");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("zipCodeFrom", sickTimeZipCodesDto.getZipCodeFrom());
@@ -80,7 +80,7 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	}
 	
 	@Override
-	public Integer validateSickTimeZipCodeFromToWithId(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
+	public String validateSickTimeZipCodeFromToWithId(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
 		logger.info("Entry into validateSickTimeZipCodeFromToWithId method");
 		System.out.println("Entry into validateSickTimeZipCodeFromToWithId method");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
