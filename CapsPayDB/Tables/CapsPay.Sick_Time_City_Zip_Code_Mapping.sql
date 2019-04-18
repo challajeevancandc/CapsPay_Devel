@@ -1,13 +1,23 @@
 CREATE TABLE [CapsPay].[Sick_Time_City_Zip_Code_Mapping]
-(
-[Sick_Time_City_Zip_Code_Mapping_Id] [int] NOT NULL IDENTITY(607, 1) NOT FOR REPLICATION,
-[State] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[City] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[County] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[zip_from] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[zip_to] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[effective_date] [date] NULL
-) ON [PRIMARY]
+  (
+     [sick_time_city_zip_code_mapping_id] [INT] NOT NULL IDENTITY(607, 1) NOT FOR REPLICATION,
+     [state]                              [VARCHAR] (50) COLLATE sql_latin1_general_cp1_ci_as NULL,
+     [city]                               [VARCHAR] (100) COLLATE sql_latin1_general_cp1_ci_as NULL,
+     [county]                             [VARCHAR] (100) COLLATE sql_latin1_general_cp1_ci_as NULL,
+     [zip_from]                           [VARCHAR] (10) COLLATE sql_latin1_general_cp1_ci_as NULL,
+     [zip_to]                             [VARCHAR] (10) COLLATE sql_latin1_general_cp1_ci_as NULL,
+     [effective_date]                     [DATE] NULL,
+     [is_deleted]                         [BIT] NULL,
+     [updated_on]                         [DATETIME] NULL,
+     [updated_by]                         [INT] NULL,
+     [update_count]                       [INT] NULL,
+     [sick_rule_id]                       [INT] NULL,
+  )
+ON [PRIMARY]
+
 GO
-ALTER TABLE [CapsPay].[Sick_Time_City_Zip_Code_Mapping] ADD CONSTRAINT [PK_Sick_Time_City_Zip_Code_Mapping] PRIMARY KEY CLUSTERED  ([Sick_Time_City_Zip_Code_Mapping_Id]) ON [PRIMARY]
-GO
+
+ALTER TABLE [CapsPay].[Sick_Time_City_Zip_Code_Mapping]
+  ADD CONSTRAINT [PK_Sick_Time_City_Zip_Code_Mapping] PRIMARY KEY CLUSTERED ([sick_time_city_zip_code_mapping_id]) ON [PRIMARY]
+
+GO 
