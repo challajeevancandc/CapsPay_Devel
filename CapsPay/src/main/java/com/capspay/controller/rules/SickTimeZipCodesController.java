@@ -62,6 +62,12 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 	public @ResponseBody
 	SickTimeZipCodesDto saveOrUpdateSicktimeZipCodes(@RequestBody SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception {
 		System.out.println("sickTimeZipCodesController -> saveOrUpdateSicktimeZipCodes");
+		Pattern pattern = Pattern.compile(ApplicationConstants.US_ZIP_REGEX);
+		Matcher matcher = pattern.matcher(sickTimeZipCodesDto.getZipCodeFrom());
+		Matcher matcher1 = pattern.matcher(sickTimeZipCodesDto.getZipCodeTo());
+		if(!matcher.matches() || !matcher1.matches()) {
+			throw new Exception("Invalid Zipcode");
+		}
 		if(sickTimeZipCodesDto.getSickTimeAccrualRuleId() == null) {
 			return new SickTimeZipCodesDto();
 		}

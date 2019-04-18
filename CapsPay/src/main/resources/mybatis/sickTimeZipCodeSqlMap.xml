@@ -48,8 +48,8 @@
 		       szc.updated_by AS updateUser
 		FROM   CapsPay.Sick_Time_Zip_Code AS szc
 		WHERE  szc.sick_rule_id = #{sickTimeAccrualRuleId}
-		       AND szc.zip_code_from = #{zipCodeFrom}
-		       AND szc.zip_code_to = #{zipCodeTo}
+		       AND szc.zip_code_from &lt;= #{zipCodeFrom}
+		       AND szc.zip_code_to &gt;= #{zipCodeTo}
 		       AND szc.is_deleted = 0 
 	</select>
 </mapper>
