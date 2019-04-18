@@ -1,9 +1,8 @@
 package com.capspay.service.rules.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,9 +42,9 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 	public SickTimeZipCodesDto saveOrUpdateSickTimeZipCodes(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception {
 		SickTimeZipCodes sickTimeZipCodes = new SickTimeZipCodes();
 		BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
-		List<SickTimeZipCodesDto> sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
-		
-		if(!sickTimeZipCodesDtos.isEmpty() && sickTimeZipCodesDto.getDeleted() != 1) {
+		Integer sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
+		System.out.println(sickTimeZipCodesDtos);
+		if(sickTimeZipCodesDtos != null && sickTimeZipCodesDtos.intValue() >= 1 && sickTimeZipCodesDto.getDeleted() != 1) {
 			throw new Exception("ZipCode range already exist");
 		}
 		if (sickTimeZipCodes.getSickTimeZipCodeId() == null || sickTimeZipCodes.getSickTimeZipCodeId() < 1) {
@@ -66,19 +65,17 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 	@Override
 	public void bulkInsertZipCodes(List<SickTimeZipCodesDto> sickTimeZipCodesDtos, Integer sickRuleId) throws Exception {
 		logger.info("Entry into bulkInsertZipCodes method ");
-		List<SickTimeZipCodesDto> existingData = sickTimeZipCodesDao.getZipCodesListByRule(sickRuleId);
-		Map<String, SickTimeZipCodesDto> existingRangeList = new HashMap<String, SickTimeZipCodesDto>();
-		for (SickTimeZipCodesDto sickTimeZipCodesDto : existingData) {
-			String key = sickTimeZipCodesDto.getZipCodeFrom() +  "#" + sickTimeZipCodesDto.getZipCodeTo();
-			System.out.println(key );
-			existingRangeList.put(key, sickTimeZipCodesDto);
-		}
+		
+		List<String> duplicateList = new ArrayList<String>();
 		
 		for (SickTimeZipCodesDto sickTimeZipCodesDto : sickTimeZipCodesDtos) {
-			String key = sickTimeZipCodesDto.getZipCodeFrom() +  "#" + sickTimeZipCodesDto.getZipCodeTo();
-			System.out.println(key);
-			if(!existingRangeList.containsKey(key)) {
-				sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(this.prepareSickTimeZipCodesDto(sickTimeZipCodesDto));
+			String key = sickTimeZipCodesDto.getZipCodeFrom() + "#" + sickTimeZipCodesDto.getZipCodeTo();
+			if(!duplicateList.contains(key)) {
+				Integer inUse = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
+				if(inUse == null) {
+					sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(this.prepareSickTimeZipCodesDto(sickTimeZipCodesDto));
+				}
+				duplicateList.add(key);
 			}
 		}
 		

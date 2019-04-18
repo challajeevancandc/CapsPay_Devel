@@ -71,12 +71,12 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	}
 
 	@Override
-	public List<SickTimeZipCodesDto> validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
+	public Integer validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
 		logger.info("Entry into validateSickTimeZipCodeFromTo method");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("sickTimeAccrualRuleId", sickTimeZipCodesDto.getSickTimeAccrualRuleId());
 		parameterMap.put("zipCodeFrom", sickTimeZipCodesDto.getZipCodeFrom());
 		parameterMap.put("zipCodeTo", sickTimeZipCodesDto.getZipCodeTo());
-		return sessionTemplate.selectList("sickTimeZipCodeSqlMap.getZipCodesListByFromTo", parameterMap);
+		return sessionTemplate.selectOne("sickTimeZipCodeSqlMap.getZipCodesListByFromTo", parameterMap);
 	}
 }

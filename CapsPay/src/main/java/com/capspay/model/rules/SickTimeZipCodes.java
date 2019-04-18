@@ -11,27 +11,29 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "Sick_Time_Zip_Code")
+@Table(name = "Sick_Time_City_Zip_Code_Mapping")
 public class SickTimeZipCodes implements Serializable  {
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Sick_Time_Zip_Code_Id")
+	@Column(name = "Sick_Time_City_Zip_Code_Mapping_Id")
 	private Integer sickTimeZipCodeId;
 	
-	@Column(name="Zip_Code_From")
+	@Column(name="zip_from")
 	private String zipCodeFrom;
 	
-	@Column(name="Zip_Code_To")
+	@Column(name="zip_to")
 	private String zipCodeTo;
 	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
-	
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
+	
+	@Column(name = "effective_date")
+	private Date effectiveDate;
 	
 	@Column(name = "Updated_By")
 	private Integer updateUser;
@@ -41,6 +43,15 @@ public class SickTimeZipCodes implements Serializable  {
 	
 	@Column(name = "Sick_Rule_Id")
 	private Integer sickTimeAccrualRuleId;
+	
+	@Column(name = "City")
+	private String City;
+	
+	@Column(name = "County")
+	private String County;
+	
+	@Column(name="State")
+	private String State;
 
 	public Integer getSickTimeZipCodeId() {
 		return sickTimeZipCodeId;
@@ -105,6 +116,37 @@ public class SickTimeZipCodes implements Serializable  {
 	public void setSickTimeAccrualRuleId(Integer sickTimeAccrualRuleId) {
 		this.sickTimeAccrualRuleId = sickTimeAccrualRuleId;
 	}
-	
+
+	public String getCity() {
+		return City;
+	}
+
+	public void setCity(String city) {
+		City = city;
+	}
+
+	public String getCounty() {
+		return County;
+	}
+
+	public void setCounty(String county) {
+		County = county;
+	}
+
+	public String getState() {
+		return State;
+	}
+
+	public void setState(String state) {
+		State = state;
+	}
+
+	public Date getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(Date effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
 
 }
