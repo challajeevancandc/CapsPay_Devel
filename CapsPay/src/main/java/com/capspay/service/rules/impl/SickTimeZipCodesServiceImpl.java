@@ -45,7 +45,7 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
 		List<SickTimeZipCodesDto> sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
 		
-		if(!sickTimeZipCodesDtos.isEmpty()) {
+		if(!sickTimeZipCodesDtos.isEmpty() && sickTimeZipCodesDto.getDeleted() != 1) {
 			throw new Exception("ZipCode range already exist");
 		}
 		if (sickTimeZipCodes.getSickTimeZipCodeId() == null || sickTimeZipCodes.getSickTimeZipCodeId() < 1) {
