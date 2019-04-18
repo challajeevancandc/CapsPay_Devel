@@ -13,6 +13,8 @@ public interface SickTimeZipCodesDao {
 
 	public Integer validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception;
 
-	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId) throws Exception;	
+	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId) throws Exception;
+
+	public Integer validateSickTimeZipCodeFromToWithId(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception;	
 }
 

@@ -42,8 +42,12 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 	public SickTimeZipCodesDto saveOrUpdateSickTimeZipCodes(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception {
 		SickTimeZipCodes sickTimeZipCodes = new SickTimeZipCodes();
 		BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
-		Integer sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
-		System.out.println(sickTimeZipCodesDtos);
+		Integer sickTimeZipCodesDtos = null;
+		if(sickTimeZipCodesDto.getSickTimeZipCodeId() != null) {
+			sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromToWithId(sickTimeZipCodesDto);
+		} else {
+			sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
+		}
 		if(sickTimeZipCodesDtos != null && sickTimeZipCodesDtos.intValue() >= 1 && sickTimeZipCodesDto.getDeleted() != 1) {
 			throw new Exception("ZipCode range already exist");
 		}
@@ -71,7 +75,13 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		for (SickTimeZipCodesDto sickTimeZipCodesDto : sickTimeZipCodesDtos) {
 			String key = sickTimeZipCodesDto.getZipCodeFrom() + "#" + sickTimeZipCodesDto.getZipCodeTo();
 			if(!duplicateList.contains(key)) {
-				Integer inUse = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
+				Integer inUse = null;
+				System.out.println("Zip code id  " + sickTimeZipCodesDto.getSickTimeZipCodeId());
+				if(sickTimeZipCodesDto.getSickTimeZipCodeId() != null) {
+				 inUse = sickTimeZipCodesDao.validateSickTimeZipCodeFromToWithId(sickTimeZipCodesDto);
+				} else {
+					 inUse = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
+				}
 				if(inUse == null) {
 					sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(this.prepareSickTimeZipCodesDto(sickTimeZipCodesDto));
 				}

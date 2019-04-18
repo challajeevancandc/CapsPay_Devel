@@ -43,7 +43,7 @@
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
 			        WHERE  (#{zipCodeFrom} BETWEEN szc.zip_from AND szc.zip_to
 			                 OR #{zipCodeTo} BETWEEN szc.zip_from AND szc.zip_to)
-			               AND szc.is_deleted = 0
+			               AND szc.is_deleted = 0 
 			        UNION ALL
 			        SELECT 1
 			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
@@ -56,6 +56,27 @@
 			        WHERE  szc.zip_from &gt;= #{zipCodeTo}
 			               AND szc.zip_to &lt;= #{zipCodeFrom}
 			               AND szc.is_deleted = 0) AS a 
+	</select>
+	
+	<select id="getZipCodesListByFromToWithId" parameterType ="java.util.Map" resultType="java.lang.Integer">
+		SELECT DISTINCT  inuse
+			FROM   (SELECT 1 AS inuse
+			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
+			        WHERE  (#{zipCodeFrom} BETWEEN szc.zip_from AND szc.zip_to
+			                 OR #{zipCodeTo} BETWEEN szc.zip_from AND szc.zip_to)
+			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}
+			        UNION ALL
+			        SELECT 1
+			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
+			        WHERE  szc.zip_from &gt;= #{zipCodeFrom}
+			               AND szc.zip_to &lt;= #{zipCodeTo}
+			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}
+			        UNION ALL
+			        SELECT 1
+			        FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping AS szc
+			        WHERE  szc.zip_from &gt;= #{zipCodeTo}
+			               AND szc.zip_to &lt;= #{zipCodeFrom}
+			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}) AS a 
 	</select>
 </mapper>
 
