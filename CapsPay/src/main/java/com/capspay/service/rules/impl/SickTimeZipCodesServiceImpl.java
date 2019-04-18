@@ -42,14 +42,14 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 	public SickTimeZipCodesDto saveOrUpdateSickTimeZipCodes(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception {
 		SickTimeZipCodes sickTimeZipCodes = new SickTimeZipCodes();
 		BeanUtils.copyProperties(sickTimeZipCodesDto, sickTimeZipCodes);
-		String sickTimeZipCodesDtos = null;
+		List<String> sickTimeZipCodesDtos = null;
 		if(sickTimeZipCodesDto.getSickTimeZipCodeId() != null) {
 			sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromToWithId(sickTimeZipCodesDto);
 		} else {
 			sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
 		}
-		if(sickTimeZipCodesDtos != null  && sickTimeZipCodesDto.getDeleted() != 1) {
-			throw new Exception("ZipCode range already exist in " + sickTimeZipCodesDtos);
+		if(sickTimeZipCodesDtos != null && !sickTimeZipCodesDtos.isEmpty()  && sickTimeZipCodesDto.getDeleted() != 1) {
+			throw new Exception("ZipCode range already exist in " + sickTimeZipCodesDtos.get(0));
 		}
 		if (sickTimeZipCodes.getSickTimeZipCodeId() == null || sickTimeZipCodes.getSickTimeZipCodeId() < 1) {
 			sickTimeZipCodes.setSickTimeZipCodeId(null);
@@ -75,14 +75,14 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		for (SickTimeZipCodesDto sickTimeZipCodesDto : sickTimeZipCodesDtos) {
 			String key = sickTimeZipCodesDto.getZipCodeFrom() + "#" + sickTimeZipCodesDto.getZipCodeTo();
 			if(!duplicateList.contains(key)) {
-				String inUse = null;
+				List<String> inUse = null;
 				System.out.println("Zip code id  " + sickTimeZipCodesDto.getSickTimeZipCodeId());
 				if(sickTimeZipCodesDto.getSickTimeZipCodeId() != null) {
 				 inUse = sickTimeZipCodesDao.validateSickTimeZipCodeFromToWithId(sickTimeZipCodesDto);
 				} else {
 					 inUse = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
 				}
-				if(inUse == null) {
+				if(inUse == null || inUse.isEmpty()) {
 					sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(this.prepareSickTimeZipCodesDto(sickTimeZipCodesDto));
 				}
 				duplicateList.add(key);

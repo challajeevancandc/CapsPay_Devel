@@ -11,10 +11,10 @@ public interface SickTimeZipCodesDao {
 
 	public SickTimeZipCodes saveOrUpdateSickTimeZipCodes(SickTimeZipCodes sickTimeZipCodes) throws Exception;
 
-	public String validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception;
+	public List<String> validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception;
 
 	public List<SickTimeZipCodesDto> getZipCodesListByRule(Integer sickRuleId) throws Exception;
 
-	public String validateSickTimeZipCodeFromToWithId(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception;	
+	public List<String> validateSickTimeZipCodeFromToWithId(SickTimeZipCodesDto sickTimeZipCodesDto) throws Exception;	
 }
 

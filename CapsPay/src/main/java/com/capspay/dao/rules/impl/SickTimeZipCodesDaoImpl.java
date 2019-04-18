@@ -71,22 +71,22 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	}
 
 	@Override
-	public String validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
+	public List<String> validateSickTimeZipCodeFromTo(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
 		logger.info("Entry into validateSickTimeZipCodeFromTo method");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("zipCodeFrom", sickTimeZipCodesDto.getZipCodeFrom());
 		parameterMap.put("zipCodeTo", sickTimeZipCodesDto.getZipCodeTo());
-		return sessionTemplate.selectOne("sickTimeZipCodeSqlMap.getZipCodesListByFromTo", parameterMap);
+		return sessionTemplate.selectList("sickTimeZipCodeSqlMap.getZipCodesListByFromTo", parameterMap);
 	}
 	
 	@Override
-	public String validateSickTimeZipCodeFromToWithId(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
+	public List<String> validateSickTimeZipCodeFromToWithId(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
 		logger.info("Entry into validateSickTimeZipCodeFromToWithId method");
 		System.out.println("Entry into validateSickTimeZipCodeFromToWithId method");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("Sick_Time_City_Zip_Code_Mapping_Id", sickTimeZipCodesDto.getSickTimeZipCodeId());
 		parameterMap.put("zipCodeFrom", sickTimeZipCodesDto.getZipCodeFrom());
 		parameterMap.put("zipCodeTo", sickTimeZipCodesDto.getZipCodeTo());
-		return sessionTemplate.selectOne("sickTimeZipCodeSqlMap.getZipCodesListByFromToWithId", parameterMap);
+		return sessionTemplate.selectList("sickTimeZipCodeSqlMap.getZipCodesListByFromToWithId", parameterMap);
 	}
 }
