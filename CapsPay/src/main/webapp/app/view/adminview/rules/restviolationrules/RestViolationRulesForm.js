@@ -524,7 +524,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 					items : [{
 						xtype : 'displayfield',
 						submitValue : false,
-						fieldLabel : 'Flat'
+						fieldLabel : 'Flat Amt'
 					}, {
 						xtype : 'customnumberfield',
 						hideTrigger : true,
