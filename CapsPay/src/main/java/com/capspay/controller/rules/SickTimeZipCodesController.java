@@ -101,7 +101,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 			}
 			InputStream inputStream = new FileInputStream(file);
 			response.setContentType("APPLICATION/OCTET-STREAM");   
-			response.setHeader("Content-Disposition", "attachment; filename="+filename); 
+			response.setHeader("Content-Disposition", "attachment; filename="+"SickTimeZipCode_Sample.xls" ); 
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
 			inputStream.close();
