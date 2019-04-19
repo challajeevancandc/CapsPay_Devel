@@ -30,9 +30,6 @@ AS
 	  DROP TABLE #state_gross
 
       SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
-
-      SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
-
       BEGIN Try
           IF @P_Quarter = 5
             BEGIN
@@ -66,15 +63,17 @@ AS
           CREATE TABLE #state_gross
             (
                eoremployeeid INT,
-               paysheetid    BIGINT,
-               work_state    VARCHAR(5),
+               paysheetid    BIGINT,timecard_header_id BIGINT,
+               work_state    VARCHAR(5) NULL,
+			   res_state     VARCHAR(5) NULL,
                taxablewages  DECIMAL(18, 2)
             )
 
           INSERT INTO #state_gross
           SELECT A.eoremployeeid,
-                 a.paysheetid,
+                 a.paysheetid,a.timecard_header_id,
                  A.work_state,
+				 NULL,
                  SUM(taxablewages) AS taxableWages
           FROM   (
                  --Gross
@@ -86,7 +85,7 @@ AS
                             END AS taxableWages,
                             Ps.eor_employee_id AS Eoremployeeid,
                             ps.Pay_Sheet_Id Paysheetid,
-                            tcg.work_state
+                            tcg.work_state,tcg.timecard_header_id
                  FROM       Capspay.Tc_Timecard_Gross tcg
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                               AND Tch.is_deleted = 0
@@ -121,7 +120,7 @@ AS
                             END AS taxableWages,
                             Ps.eor_employee_id AS Eoremployeeid,
                             ps.Pay_Sheet_Id Paysheetid,
-                            Tce.work_state
+                            Tce.work_state,tce.timecard_header_id
                  FROM       Capspay.Tc_Expense Tce
                  INNER JOIN Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = Tce.timecard_header_id
                                                               AND Tch.is_deleted = 0
@@ -159,7 +158,7 @@ AS
                              END AS taxableWages,
                              Ps.eor_employee_id AS Eoremployeeid,
                              ps.Pay_Sheet_Id Paysheetid,
-                             tco.work_state
+                             tco.work_state,tco.timecard_header_id
                   FROM       Capspay.Tc_Other_Pay tco
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
                                                                AND Tch.is_deleted = 0
@@ -189,8 +188,13 @@ AS
                                              OR Ps.pay_period_q = @V_Pay_Period_Q)))) AS A
           GROUP  BY
             A.eoremployeeid,
-            a.paysheetid,
+            a.paysheetid,a.Timecard_Header_Id,
             A.work_state
+
+			UPDATE sg SET sg.res_state=addr.state
+			FROM #state_gross sg
+			JOIN CapsPay.Ps_Pay_Sheet ps ON sg.paysheetid=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
 
           INSERT INTO #tmp_results
           SELECT *,
@@ -295,11 +299,13 @@ AS
                                                             AND ig.is_checks_printed = 1
                   LEFT JOIN  #state_gross sg ON tax_type.state = sg.work_state
                                                 AND sg.eoremployeeid = ps.eor_employee_id
+												AND tch.timecard_header_id=sg.timecard_header_id
                                                 AND (sg.paysheetid = ps.pay_sheet_id)
                   WHERE      eor_tax.is_deleted = 0
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
 							 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)
+                  
                   GROUP      BY
                     tax_type.[state]
 				   
