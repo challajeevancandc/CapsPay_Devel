@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesForm',
 		anchor : '25%',
 		allowBlank : false,
 		minWidth : 100,
-		maxLength : 10,
+		maxLength : 5,
 		reference : 'txtZipCodeFrom',
 		name : 'zipCodeFrom'
 	}, {
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesForm',
 		anchor : '25%',
 		allowBlank : false,
 		minWidth : 100,
-		maxLength : 10,
+		maxLength : 5,
 		reference : 'txtZipCodeToCmb',
 		name : 'zipCodeTo'
 	}, {
