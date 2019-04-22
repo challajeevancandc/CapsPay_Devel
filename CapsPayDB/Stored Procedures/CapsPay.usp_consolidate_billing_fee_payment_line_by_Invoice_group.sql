@@ -30,7 +30,7 @@ BEGIN TRY
 
                 SELECT rate_type,
                        eor_employee_id,
-                       fee_type_id,
+                       fee_type_id,/*
                        wc_code_id,
                        wc_state_id,
                        fr_fringe_line_id,
@@ -41,14 +41,14 @@ BEGIN TRY
                        description,
                        country,
                        state,
-                       client_prod_job_num_id,
+                       client_prod_job_num_id,*/
                        MIN(timecard_billing_fee_id) AS Timecard_Billing_Fee_Id
                 INTO   #tmp_keys
                 FROM   #tmp
                 GROUP  BY
                   rate_type,
                   eor_employee_id,
-                  fee_type_id,
+                  fee_type_id/*,
                   wc_code_id,
                   wc_state_id,
                   fr_fringe_line_id,
@@ -59,14 +59,14 @@ BEGIN TRY
                   description,
                   country,
                   state,
-                  client_prod_job_num_id
+                  client_prod_job_num_id*/
 
                 IF OBJECT_ID('tempdb..#tmp_amounts') IS NOT NULL
                   DROP TABLE #tmp_amounts
 
                 SELECT rate_type,
                        eor_employee_id,
-                       fee_type_id,
+                       fee_type_id,/*
                        wc_code_id,
                        wc_state_id,
                        fr_fringe_line_id,
@@ -77,7 +77,7 @@ BEGIN TRY
                        description,
                        country,
                        state,
-                       client_prod_job_num_id,
+                       client_prod_job_num_id,*/
                        SUM(amount_billed_on) AS Amount_Billed_On,
                        SUM(taxable_amount) AS Taxable_Amount,
                        SUM(amount) AS Amount
@@ -86,7 +86,7 @@ BEGIN TRY
                 GROUP  BY
                   rate_type,
                   eor_employee_id,
-                  fee_type_id,
+                  fee_type_id/*,
                   wc_code_id,
                   wc_state_id,
                   fr_fringe_line_id,
@@ -97,7 +97,7 @@ BEGIN TRY
                   description,
                   country,
                   state,
-                  client_prod_job_num_id
+                  client_prod_job_num_id*/
 
                 IF OBJECT_ID('tempdb..#tmp_consolidate') IS NOT NULL
                   DROP TABLE #tmp_consolidate
@@ -111,7 +111,7 @@ BEGIN TRY
                 INNER JOIN #tmp_amounts ta ON isnull(ta.rate_type, '') = isnull(tk.rate_type, '')
                                               AND isnull(ta.eor_employee_id, 0) = isnull(tk.eor_employee_id, 0)
                                               AND isnull(ta.fee_type_id, 0) = isnull(tk.fee_type_id, 0)
-                                              AND isnull(ta.wc_code_id, 0) = isnull(tk.wc_code_id, 0)
+                                              /*AND isnull(ta.wc_code_id, 0) = isnull(tk.wc_code_id, 0)
                                               AND isnull(ta.wc_state_id, 0) = isnull(tk.wc_state_id, 0)
                                               AND isnull(ta.fr_fringe_line_id, 0) = isnull(tk.fr_fringe_line_id, 0)
                                               AND isnull(ta.line_type, '') = isnull(tk.line_type, '')
@@ -121,7 +121,7 @@ BEGIN TRY
                                               AND isnull(ta.description, '') = isnull(tk.description, '')
                                               AND isnull(ta.country, '') = isnull(tk.country, '')
                                               AND isnull(ta.state, '') = isnull(tk.state, '')
-                                              AND isnull(ta.client_prod_job_num_id, 0) = isnull(tk.client_prod_job_num_id, 0)
+                                              AND isnull(ta.client_prod_job_num_id, 0) = isnull(tk.client_prod_job_num_id, 0)*/
 
                 UPDATE tcbf
                 SET    tcbf.Is_Deleted = 199
@@ -168,24 +168,24 @@ BEGIN TRY
                              updated_by,
                              temp_id)
                 SELECT     t.timecard_header_id,
-                           tc.fee_type_id,
-                           tc.wc_code_id,
-                           tc.wc_state_id,
-                           tc.fr_fringe_line_id,
-                           tc.line_type,
-                           tc.schedule_occupation_id,
-                           tc.work_date,
-                           tc.work_state,
+                           t.fee_type_id,
+                           t.wc_code_id,
+                           t.wc_state_id,
+                           t.fr_fringe_line_id,
+                           t.line_type,
+                           t.schedule_occupation_id,
+                           t.work_date,
+                           t.work_state,
                            t.is_flat,
                            tc.amount_billed_on,
                            tc.taxable_amount,
                            t.tax_rate,
                            t.calc_by,
                            tc.amount,
-                           tc.description,
-                           tc.country,
-                           tc.state,
-                           tc.client_prod_job_num_id,
+                           t.description,
+                           t.country,
+                           t.state,
+                           t.client_prod_job_num_id,
                            t.tk1_val_fringe,
                            t.tk1_val,
                            t.tk2_val,
