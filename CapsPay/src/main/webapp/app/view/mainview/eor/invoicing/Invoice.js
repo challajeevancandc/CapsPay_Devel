@@ -627,7 +627,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				handler : 'onRefreshBtnClick'
 			}, {
 				xtype : 'button',
-				text : 'ACH Debit',
+				text : 'COD',
 				reference : 'achDebitBtn',
 				handler : 'onACHDebitBtnClick'
 			}, {
