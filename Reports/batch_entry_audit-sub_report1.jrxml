@@ -158,7 +158,7 @@ $P{pIsGTNProcess}
 		<groupFooter>
 			<band height="18">
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement mode="Opaque" x="572" y="4" width="52" height="11" forecolor="#FFFFFF" backcolor="#000000" uuid="018b82e7-60f7-4d66-9656-048199504447"/>
+					<reportElement uuid="018b82e7-60f7-4d66-9656-048199504447" mode="Opaque" x="572" y="4" width="52" height="11" forecolor="#FFFFFF" backcolor="#000000"/>
 					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
@@ -166,7 +166,7 @@ $P{pIsGTNProcess}
 					<textFieldExpression><![CDATA[$V{subTotal2}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="423" y="4" width="112" height="11" uuid="adb3516a-3301-444d-96d4-bed60ffb164b"/>
+					<reportElement uuid="adb3516a-3301-444d-96d4-bed60ffb164b" x="423" y="4" width="112" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -187,7 +187,7 @@ $P{pIsGTNProcess}
 	<columnHeader>
 		<band height="12">
 			<staticText>
-				<reportElement key="staticText-9" mode="Opaque" x="453" y="1" width="64" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="a03ed5be-1551-42c1-bcd8-2c9330cc9ffb"/>
+				<reportElement uuid="a03ed5be-1551-42c1-bcd8-2c9330cc9ffb" key="staticText-9" mode="Opaque" x="453" y="1" width="64" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -201,7 +201,7 @@ $P{pIsGTNProcess}
 				<text><![CDATA[Contract #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-10" mode="Opaque" x="519" y="1" width="37" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="9f636247-e3c0-4a48-afb9-a6e6e41d6701"/>
+				<reportElement uuid="9f636247-e3c0-4a48-afb9-a6e6e41d6701" key="staticText-10" mode="Opaque" x="519" y="1" width="37" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -215,7 +215,7 @@ $P{pIsGTNProcess}
 				<text><![CDATA[Rate]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-10" mode="Opaque" x="570" y="1" width="54" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="b2d981ca-e2fb-415a-a60a-ee4be55833f0"/>
+				<reportElement uuid="b2d981ca-e2fb-415a-a60a-ee4be55833f0" key="staticText-10" mode="Opaque" x="570" y="1" width="54" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -229,7 +229,7 @@ $P{pIsGTNProcess}
 				<text><![CDATA[Amount]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-9" mode="Opaque" x="295" y="1" width="56" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="bd5afdc8-9110-4757-a5e7-c93c029b87d7"/>
+				<reportElement uuid="bd5afdc8-9110-4757-a5e7-c93c029b87d7" key="staticText-9" mode="Opaque" x="295" y="1" width="56" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -243,7 +243,7 @@ $P{pIsGTNProcess}
 				<text><![CDATA[Union]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-1" mode="Opaque" x="3" y="1" width="108" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="a916e0a6-1028-4731-808d-df0e4259c26b"/>
+				<reportElement uuid="a916e0a6-1028-4731-808d-df0e4259c26b" key="staticText-1" mode="Opaque" x="3" y="1" width="108" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<textElement verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="7" isBold="true" pdfFontName="Helvetica"/>
 					<paragraph leftIndent="2"/>
@@ -251,7 +251,7 @@ $P{pIsGTNProcess}
 				<text><![CDATA[Billing Item]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-9" mode="Opaque" x="353" y="1" width="98" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="2fdde5bf-57c3-4cfe-aad5-19b33507e490"/>
+				<reportElement uuid="2fdde5bf-57c3-4cfe-aad5-19b33507e490" key="staticText-9" mode="Opaque" x="353" y="1" width="98" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -265,7 +265,7 @@ $P{pIsGTNProcess}
 				<text><![CDATA[Contract]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-1" mode="Opaque" x="111" y="1" width="154" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="c495819c-96a7-45e4-8886-98320b749dba"/>
+				<reportElement uuid="c495819c-96a7-45e4-8886-98320b749dba" key="staticText-1" mode="Opaque" x="111" y="1" width="154" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<textElement verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="7" isBold="true" pdfFontName="Helvetica"/>
 					<paragraph leftIndent="2"/>
@@ -273,7 +273,7 @@ $P{pIsGTNProcess}
 				<text><![CDATA[Description]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-10" mode="Opaque" x="555" y="1" width="13" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="b5039eca-488e-4fc4-a823-2bd0f04b7452"/>
+				<reportElement uuid="b5039eca-488e-4fc4-a823-2bd0f04b7452" key="staticText-10" mode="Opaque" x="555" y="1" width="13" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -287,7 +287,7 @@ $P{pIsGTNProcess}
 				<text><![CDATA[]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-9" mode="Opaque" x="267" y="1" width="26" height="11" forecolor="#333333" backcolor="#CCFFCC" uuid="ff82a7e8-9c1b-42ac-825a-48f08d115101"/>
+				<reportElement uuid="ff82a7e8-9c1b-42ac-825a-48f08d115101" key="staticText-9" mode="Opaque" x="267" y="1" width="26" height="11" forecolor="#333333" backcolor="#CCFFCC"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -305,7 +305,7 @@ $P{pIsGTNProcess}
 	<detail>
 		<band height="11">
 			<rectangle>
-				<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="3" y="0" width="596" height="10" backcolor="#F5F2F2" uuid="cb4e671c-8956-4a2f-b1e7-3a13c046a95f">
+				<reportElement uuid="cb4e671c-8956-4a2f-b1e7-3a13c046a95f" stretchType="RelativeToTallestObject" mode="Opaque" x="3" y="0" width="596" height="10" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{lineIndex} % 2) > 0))]]></printWhenExpression>
 				</reportElement>
 				<graphicElement>
@@ -313,7 +313,7 @@ $P{pIsGTNProcess}
 				</graphicElement>
 			</rectangle>
 			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
-				<reportElement x="453" y="1" width="65" height="10" uuid="699177b3-94db-4abf-bf97-4eca9261655f"/>
+				<reportElement uuid="699177b3-94db-4abf-bf97-4eca9261655f" x="453" y="1" width="65" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -321,7 +321,7 @@ $P{pIsGTNProcess}
 				<textFieldExpression><![CDATA[$F{contract_name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="3" y="1" width="108" height="10" uuid="6923bd81-9740-4b56-95b4-a916e8a8f34f"/>
+				<reportElement uuid="6923bd81-9740-4b56-95b4-a916e8a8f34f" x="3" y="1" width="108" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -329,7 +329,7 @@ $P{pIsGTNProcess}
 				<textFieldExpression><![CDATA[$F{category}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement x="353" y="1" width="99" height="10" uuid="e3ee4d71-b1f0-4709-bc2a-665a900387af"/>
+				<reportElement uuid="e3ee4d71-b1f0-4709-bc2a-665a900387af" x="353" y="1" width="99" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -337,7 +337,7 @@ $P{pIsGTNProcess}
 				<textFieldExpression><![CDATA[$F{contract_type}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement x="570" y="1" width="54" height="10" uuid="a7ba1cc3-57f4-491b-9a16-14c2713a323f"/>
+				<reportElement uuid="a7ba1cc3-57f4-491b-9a16-14c2713a323f" x="570" y="1" width="54" height="10"/>
 				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
@@ -345,7 +345,7 @@ $P{pIsGTNProcess}
 				<textFieldExpression><![CDATA[$F{bill_amount}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.0000" isBlankWhenNull="true">
-				<reportElement x="519" y="1" width="40" height="10" uuid="6488f385-5410-4a25-a02e-ef499b3229f5"/>
+				<reportElement uuid="6488f385-5410-4a25-a02e-ef499b3229f5" x="519" y="1" width="40" height="10"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2" rightIndent="2"/>
@@ -353,7 +353,7 @@ $P{pIsGTNProcess}
 				<textFieldExpression><![CDATA[$V{subTotal1}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement x="295" y="1" width="57" height="10" uuid="0e9b0f74-5cfa-4428-bb59-a8d81619ce9d"/>
+				<reportElement uuid="0e9b0f74-5cfa-4428-bb59-a8d81619ce9d" x="295" y="1" width="57" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -361,7 +361,7 @@ $P{pIsGTNProcess}
 				<textFieldExpression><![CDATA[$F{union_id}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="111" y="1" width="155" height="10" uuid="ac514084-4074-41fd-a402-761ffeed519d"/>
+				<reportElement uuid="ac514084-4074-41fd-a402-761ffeed519d" x="111" y="1" width="155" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -369,14 +369,14 @@ $P{pIsGTNProcess}
 				<textFieldExpression><![CDATA[$F{item_description}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="560" y="1" width="10" height="10" uuid="de55d489-96aa-47e7-97f0-571eb5dd2ee0"/>
+				<reportElement uuid="de55d489-96aa-47e7-97f0-571eb5dd2ee0" x="560" y="1" width="10" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{rate_type}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement x="267" y="1" width="27" height="10" uuid="03b785d4-fe81-4011-9cc0-8e57c77a0664"/>
+				<reportElement uuid="03b785d4-fe81-4011-9cc0-8e57c77a0664" x="267" y="1" width="27" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -395,14 +395,14 @@ $P{pIsGTNProcess}
 		<band height="15">
 			<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement x="568" y="0" width="56" height="12" uuid="e47560ad-6761-4458-adbc-4a4084a423fe"/>
+				<reportElement uuid="e47560ad-6761-4458-adbc-4a4084a423fe" x="568" y="0" width="56" height="12"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{ReportTotal}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="489" y="2" width="74" height="10" uuid="eb79ee03-ef54-4bb5-b8f4-2cf6af7d0e44"/>
+				<reportElement uuid="eb79ee03-ef54-4bb5-b8f4-2cf6af7d0e44" x="489" y="2" width="74" height="10"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="6" isBold="false"/>
 				</textElement>
