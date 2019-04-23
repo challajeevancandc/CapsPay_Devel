@@ -34,7 +34,13 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportW
 			record.updateCount = 0;
 			record.updateUser = Helper.getLoginData().securityUserId;
 			record.sickTimeAccrualRuleId = me.lookupReference('sickTimeAccrualRuleIdRef').getValue();
-			sickTimeZipCodeList.push(record);
+			var sickTimeAccrualRuleName = me.lookupReference('sickTimeAccrualRuleNameRef').getValue();
+			if (record.sickRuleName == sickTimeAccrualRuleName) {
+				sickTimeZipCodeList.push(record);
+			} else {
+				Helper.showMessage('Error', 'Invalid Sick Rule name', null, Ext.MessageBox.ERROR);
+				return;
+			}
 		}
 		Helper.showProgressWin('Uploading...', 'Please wait...');
 		Ext.Ajax.request({

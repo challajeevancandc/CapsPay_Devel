@@ -81,6 +81,12 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'sickTimeAccrualRuleId'
+		}, {
+			text : 'Effective Date',
+			hidden : false,
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'effectiveDate'
 		}],
 		bind : {
 			store : '{sickTimeZipCodesList}'

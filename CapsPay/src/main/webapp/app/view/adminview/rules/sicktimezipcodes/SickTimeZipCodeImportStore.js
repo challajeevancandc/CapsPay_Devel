@@ -27,6 +27,12 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportS
 			source : 'Zip Code To'
 		},
 		mandatory : true
+	},{
+		name : 'sickRuleName',
+		type : 'string',
+		mapping : {
+			source : 'Sick Rule Name'
+		}
 	}],
 	autoGuessMapping : false,
 	proxy : {

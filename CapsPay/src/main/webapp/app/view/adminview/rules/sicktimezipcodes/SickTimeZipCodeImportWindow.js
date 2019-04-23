@@ -37,6 +37,11 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportW
     	hidden : true,
         reference : 'sickTimeAccrualRuleIdRef'
     }, {
+    	xtype: 'hiddenfield',
+    	fieldLabel : 'Sick Time Accrual Rule Name',
+    	labelWidth : 90,
+        reference : 'sickTimeAccrualRuleNameRef'
+    }, {
 		xtype : 'grid',
 		reference : 'sickTimeZipCodeImportGrid',
 		flex : 1,
@@ -68,6 +73,11 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportW
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'zipCodeTo'
+		} , {
+			text : 'Sick Rule Name',
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'sickRuleName'
 		}]
 	}],
 	bbar : ['->', {

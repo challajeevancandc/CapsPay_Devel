@@ -24,12 +24,13 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodesContro
 	onImportBtnClick : function(btn) {
 		// import code will go here
 		var me = this;
-		var sickTimeAccrualRuleId = me.lookupReference('gridSickTimeAccrualRuleCmb').getValue();
-		if (sickTimeAccrualRuleId != null) {
+		var sickTimeAccrualRule = me.lookupReference('gridSickTimeAccrualRuleCmb');
+		if (sickTimeAccrualRule != null) {
 			var importWindow = Ext.create('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportWindow');
 			var importWindowViewController = importWindow.getController();
 			importWindowViewController.lookupReference('sickTimeZipCodeImportGrid').getStore().removeAll();
-			importWindowViewController.lookupReference('sickTimeAccrualRuleIdRef').setValue(sickTimeAccrualRuleId);
+			importWindowViewController.lookupReference('sickTimeAccrualRuleIdRef').setValue(sickTimeAccrualRule.getValue());
+			importWindowViewController.lookupReference('sickTimeAccrualRuleNameRef').setValue(sickTimeAccrualRule.getRawValue());
 			importWindowViewController.parentViewController = me;
 		} else {
 			Helper.showMessage('Error', 'You must select Sick Time Accrual Rule before importing.', null, Ext.MessageBox.ERROR);

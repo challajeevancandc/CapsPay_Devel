@@ -17,6 +17,7 @@ public class SickTimeZipCodesDto implements Serializable {
 	private Integer deleted;
 	private Integer updateUser;
 	private Integer sickTimeAccrualRuleId;
+	private String sickRuleName;
 
 	public Integer getSickTimeZipCodeId() {
 		return sickTimeZipCodeId;
@@ -98,6 +99,12 @@ public class SickTimeZipCodesDto implements Serializable {
 		this.sickTimeAccrualRuleId = sickTimeAccrualRuleId;
 	}
 
-	
+	public String getSickRuleName() {
+		return sickRuleName;
+	}
+
+	public void setSickRuleName(String sickRuleName) {
+		this.sickRuleName = sickRuleName;
+	}
 
 }

@@ -81,10 +81,11 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 		logger.info("sickTimeZipCodesController -> downloadSample");
 
 		try {
-			String filename = System.getProperty("java.io.tmpdir") + "SickTimeZipCode_Sample.xls" ;
+			String filename = System.getProperty("java.io.tmpdir") + "SickTimeZipCode.xls" ;
 			HSSFWorkbook workbook = new HSSFWorkbook();
-			HSSFSheet sheet = workbook.createSheet("FirstSheet");  
+			HSSFSheet sheet = workbook.createSheet("ZipCodes");  
 			HSSFRow rowhead = sheet.createRow((short)0);
+			rowhead.createCell(0).setCellValue("Sick Rule Name");
 			rowhead.createCell(1).setCellValue("Zip Code From");
 			rowhead.createCell(2).setCellValue("Zip Code To");
 			File file= new File(filename);

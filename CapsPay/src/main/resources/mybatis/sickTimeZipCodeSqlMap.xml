@@ -84,5 +84,29 @@
 			               AND szc.zip_to &lt;= #{zipCodeFrom}
 			               AND szc.is_deleted = 0 and Sick_Time_City_Zip_Code_Mapping_Id != #{Sick_Time_City_Zip_Code_Mapping_Id}) AS a 
 	</select>
+	
+	<select id="getZipCodeUsageStatus" parameterType ="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1 AS inuse
+			WHERE  EXISTS (SELECT 1
+			               FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping zip
+			               JOIN   CapsPay.Cl_Project_Location projloc ON projloc.zip BETWEEN zip.zip_from AND zip.zip_to
+			               JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.project_location_id = projloc.project_location_id
+			                                                       AND tcg.is_deleted = 0
+			               JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+			                                                        AND tch.is_deleted = 0
+			               WHERE  zip.Sick_Time_City_Zip_Code_Mapping_Id = #{Sick_Time_City_Zip_Code_Mapping_Id}
+			                      AND tch.is_sick_time_processed = 1)
+			UNION ALL
+			SELECT 0 AS inuse
+			WHERE  NOT EXISTS (SELECT 1
+			                   FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping zip
+			                   JOIN   CapsPay.Cl_Project_Location projloc ON projloc.zip BETWEEN zip.zip_from AND zip.zip_to
+			                   JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.project_location_id = projloc.project_location_id
+			                                                           AND tcg.is_deleted = 0
+			                   JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+			                                                            AND tch.is_deleted = 0
+			                   WHERE  zip.Sick_Time_City_Zip_Code_Mapping_Id = #{Sick_Time_City_Zip_Code_Mapping_Id}
+	                          AND tch.is_sick_time_processed = 1)
+	</select>
 </mapper>
 

@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.rules.SickTimeAccrualRulesDao;
 import com.capspay.dao.rules.SickTimeZipCodesDao;
 import com.capspay.dto.rules.SickTimeZipCodesDto;
 import com.capspay.model.rules.SickTimeZipCodes;
@@ -30,6 +31,9 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 
 	@Autowired
 	SickTimeZipCodesDao  sickTimeZipCodesDao;
+	
+	@Autowired
+	SickTimeAccrualRulesDao sickTimeAccrualRulesDao;
 
 
 	@Override
@@ -48,6 +52,14 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		} else {
 			sickTimeZipCodesDtos = sickTimeZipCodesDao.validateSickTimeZipCodeFromTo(sickTimeZipCodesDto);
 		}
+		
+		if( sickTimeZipCodesDto.getDeleted() == 1) {
+			Integer data = sickTimeZipCodesDao.validateZipCodeUsingOrNot(sickTimeZipCodesDto);
+			if(data != null && data.intValue() > 0) {
+				throw new Exception("ZipCode can not be deleted because it is using");
+			}
+		}
+		
 		if(sickTimeZipCodesDtos != null && !sickTimeZipCodesDtos.isEmpty()  && sickTimeZipCodesDto.getDeleted() != 1) {
 			throw new Exception("ZipCode range already exist in " + sickTimeZipCodesDtos.get(0));
 		}
@@ -66,12 +78,13 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		return sickTimeZipCodesDto;
 	}	
 
+	
+
 	@Override
 	public void bulkInsertZipCodes(List<SickTimeZipCodesDto> sickTimeZipCodesDtos, Integer sickRuleId) throws Exception {
 		logger.info("Entry into bulkInsertZipCodes method ");
 		
 		List<String> duplicateList = new ArrayList<String>();
-		
 		for (SickTimeZipCodesDto sickTimeZipCodesDto : sickTimeZipCodesDtos) {
 			String key = sickTimeZipCodesDto.getZipCodeFrom() + "#" + sickTimeZipCodesDto.getZipCodeTo();
 			if(!duplicateList.contains(key)) {

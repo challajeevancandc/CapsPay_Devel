@@ -28,6 +28,9 @@ Ext.define('CapsPay.model.rules.SickTimeZipCodes', {
 		name : 'userId',
 		type : 'string'
 	}, {
+		name : 'sickRuleName',
+		type : 'string'
+	},{
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {
