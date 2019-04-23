@@ -204,6 +204,12 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (client.getTrackingKeySetId() == null || client.getTrackingKeySetId() == 0) {
 				client.setTrackingKeySetId(null);
 			}
+			
+			if(clientDto.getIsAllowSpecialCharacterTKValues() == null || clientDto.getIsAllowSpecialCharacterTKValues() < 0) {
+				client.setIsAllowSpecialCharacterTKValues(0);
+			} else {
+				client.setIsAllowSpecialCharacterTKValues(clientDto.getIsAllowSpecialCharacterTKValues());
+			}
 
 			client.setUpdateDatetime(new Date());
 			client = this.clientDao.saveOrUpdateClient(client);

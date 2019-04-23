@@ -72,7 +72,16 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer isACHDebitConsolidateToOneTransaction;
 	private Integer isACHDebitSpecialRequirements;
 	private String achDebitNotes;
+	private Integer isAllowSpecialCharacterTKValues;
 	
+	public Integer getIsAllowSpecialCharacterTKValues() {
+		return isAllowSpecialCharacterTKValues;
+	}
+
+	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
+		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
+	}
+
 	public Long getCostGroupId() {
 		return costGroupId;
 	}

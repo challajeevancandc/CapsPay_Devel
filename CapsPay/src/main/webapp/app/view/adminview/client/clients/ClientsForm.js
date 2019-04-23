@@ -402,6 +402,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				labelWidth : 140,
 				name : 'createDate',
 				reference : 'createDateFld'
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Allow Special Characters for TK Values',
+				labelWidth : 160,
+				inputValue : 1,
+				uncheckedValue : 0,
+				width : '20%',
+				reference : 'isAllowSpecialCharacterTKValues',
+				name : 'isAllowSpecialCharacterTKValues'
 			}]
 		}, {
 			columnWidth : .55,

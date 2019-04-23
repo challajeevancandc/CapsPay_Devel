@@ -74,6 +74,7 @@ public class ClientDto implements Serializable {
 	private Long ccProdCo;
 	private String clientParent;
 	private String akaName;
+	private Integer isAllowSpecialCharacterTKValues;
 	
 	private String message;
 
@@ -628,6 +629,14 @@ public class ClientDto implements Serializable {
 
 	public void setAkaName(String akaName) {
 		this.akaName = akaName;
+	}
+
+	public Integer getIsAllowSpecialCharacterTKValues() {
+		return isAllowSpecialCharacterTKValues;
+	}
+
+	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
+		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
 	}
 
 }

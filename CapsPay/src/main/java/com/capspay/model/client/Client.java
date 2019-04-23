@@ -206,6 +206,9 @@ public class Client implements Serializable {
 	
 	@Column(name = "AKA_Name")
 	private String akaName;
+	
+	@Column(name = "is_Allow_Special_Character_TK_Values")
+	private Integer isAllowSpecialCharacterTKValues;
 
 	public Integer getClientId() {
 		return clientId;
@@ -695,6 +698,15 @@ public class Client implements Serializable {
 	public void setAkaName(String akaName) {
 		this.akaName = akaName;
 	}
+
+	public Integer getIsAllowSpecialCharacterTKValues() {
+		return isAllowSpecialCharacterTKValues;
+	}
+
+	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
+		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
+	}
+	
 
 	/*
 	 * public Integer getProjectCount() { return projectCount; }

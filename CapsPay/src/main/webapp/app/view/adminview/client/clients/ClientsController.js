@@ -92,6 +92,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			if (!Permission.isUserAuthorized("ClClient_ProdCo_Update",null)) {
 				me.lookupReference('ccProdCoCombo').disable();
 			}
+			
 			// load record in form
 			// me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
