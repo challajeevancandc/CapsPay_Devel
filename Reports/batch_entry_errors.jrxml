@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="batch_entry_errors" pageWidth="747" pageHeight="288" columnWidth="747" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="1a3a72ad-9b4c-4c2c-9c18-15dbb5948092">
+	<property name="ireport.zoom" value="2.4200000000000026"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pClient_from" class="java.lang.String"/>
+	<parameter name="pProject_from" class="java.lang.String"/>
+	<parameter name="pCPJob_from" class="java.lang.String"/>
+	<parameter name="pInvoiceGroup_from" class="java.lang.Long"/>
+	<parameter name="pInvoiceGroup_to" class="java.lang.Long"/>
+	<parameter name="pInvoice_from" class="java.lang.Long"/>
+	<parameter name="pInvoice_to" class="java.lang.Long"/>
+	<parameter name="pBatch_from" class="java.lang.String"/>
+	<parameter name="pBatch_to" class="java.lang.String"/>
+	<parameter name="pSSN_from" class="java.lang.String"/>
+	<parameter name="pSSN_to" class="java.lang.String"/>
+	<parameter name="pInvoiceDate_from" class="java.util.Date"/>
+	<parameter name="pInvoiceDate_to" class="java.util.Date"/>
+	<parameter name="peor" class="java.lang.Long"/>
+	<parameter name="pUserId" class="java.lang.Long"/>
+	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[$P{pIsGtnProcess}]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[EXEC [CapsPay].[rp_timecard_gtn_errors]
+$P{pClient_from},
+$P{pProject_from},
+$P{pCPJob_from},
+$P{pInvoiceGroup_from},
+$P{pInvoiceGroup_to},
+$P{pInvoice_from},
+$P{pInvoice_to},
+$P{pBatch_from},
+$P{pBatch_to},
+$P{pSSN_from},
+$P{pSSN_to},
+$P{pInvoiceDate_from},
+$P{pInvoiceDate_to},
+$P{peor},
+$P{pUserId},
+$P{pIsGtnProcess}]]>
+	</queryString>
+	<field name="Message" class="java.lang.String"/>
+	<field name="first_name" class="java.lang.String"/>
+	<field name="last_name" class="java.lang.String"/>
+	<field name="ssn" class="java.lang.String"/>
+	<field name="timecard_header_id" class="java.lang.String"/>
+	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
+		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
+		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
+	</variable>
+	<variable name="errors_count" class="java.lang.Integer" resetType="None">
+		<variableExpression><![CDATA[10]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="11" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="11" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="29" splitType="Stretch">
+			<printWhenExpression><![CDATA[true]]></printWhenExpression>
+			<staticText>
+				<reportElement uuid="f55467d5-62a2-4307-9802-7fb53fb91041" mode="Opaque" x="0" y="1" width="691" height="11" forecolor="#330033" backcolor="#CCFFCC"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Timecard and GTN Error Messages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a04ae4fc-89ff-48cb-93dd-588ddeb85989" x="1" y="13" width="49" height="14"/>
+				<textElement>
+					<font fontName="Times New Roman" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[First Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bb2a78f4-9873-489f-9044-e001e3d8c35e" x="54" y="13" width="50" height="14"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Last Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e466d3f3-ca96-47a0-a61f-b08181f26c6c" x="107" y="13" width="59" height="14"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SSN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bce2c26b-b7fc-4870-84fc-a21bc6045903" x="240" y="13" width="100" height="14"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Mesage]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="69f21f7d-f5e9-4de1-89fd-f1180a2d4966" x="166" y="13" width="74" height="14" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Timecard Id]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="13" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="871e04a5-0a20-41e6-9c52-35737f4d946b" x="241" y="0" width="480" height="13"/>
+				<textElement>
+					<font fontName="Times New Roman" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Message}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="69f368a4-5e65-4399-9f0e-cde00cf918f5" x="1" y="0" width="46" height="13"/>
+				<textElement>
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{first_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="499ecabd-7982-4746-8681-adb0db9750cd" x="55" y="0" width="49" height="13"/>
+				<textElement>
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{last_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7d1220cd-0005-4027-9d57-d2eba26859b5" x="107" y="0" width="59" height="13"/>
+				<textElement>
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="ba4f7075-9674-47c5-809a-6d654a99b1ef" x="166" y="0" width="74" height="13"/>
+				<textElement>
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{timecard_header_id}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="12" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		</band>
+	</summary>
+</jasperReport>
