@@ -17,7 +17,8 @@
 		        t1.report_group_id AS reportGroupId,
 		        t1.disk_format_id AS diskFormatId,
 		        ISNULL(t1.ach_debit_consolidate_to_one_transaction,0) AS isACHDebitConsolidateToOneTransaction,
-		        ISNULL(t1.ach_debit_special_requirements,0) AS isACHDebitSpecialRequirements
+		        ISNULL(t1.ach_debit_special_requirements,0) AS isACHDebitSpecialRequirements,
+		        t1.is_Allow_Special_Character_TK_Values AS isAllowSpecialCharacterTKValues
 		 FROM   capspay.cl_client t1 WITH (NOLOCK) 
 		 LEFT OUTER JOIN capspay.cl_client_type t2  WITH (NOLOCK) ON t2.client_type_id = t1.client_type_id
 		 WHERE t1.is_deleted = 0

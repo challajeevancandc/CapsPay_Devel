@@ -64,7 +64,8 @@ CREATE TABLE [CapsPay].[Cl_Client]
 [ACH_Debit_Notes] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [Cl_Client_ACH_Debit_Notes] DEFAULT (''),
 [is_Negative_Sick_Time_Warning] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Negative_Sick_Time_Warning] DEFAULT ((1)),
 [Client_Sick_Time_Pool_Id] [int] NULL,
-AKA_Name VARCHAR(100) NULL
+AKA_Name VARCHAR(100) NULL,
+[Is_Allow_Special_Character_TK_Values] [bit] NOT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
@@ -128,4 +129,6 @@ GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Tracking_Key_Set_Id_Su_Tracking_Key_Set] FOREIGN KEY ([Tracking_Key_Set_Id]) REFERENCES [CapsPay].[Su_Tracking_Key_Set] ([Tracking_Key_Set_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
+GO
+ALTER TABLE [CapsPay].[Cl_Client] ADD  CONSTRAINT [DF_Cl_Client_is_Allow_Special_Character_TK_Values]  DEFAULT ((0)) FOR [is_Allow_Special_Character_TK_Values]
 GO

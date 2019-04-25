@@ -7034,6 +7034,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// Industries use/show time card defaults
 					var regExp = /^[0-9]*$/;
 					var regExp1 = null;
+					if(Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == null) {
+						Helper.getCurrentClientData().isAllowSpecialCharacterTKValues = 0;
+					}
+					if(Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == null) {
+						Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0;
+					}
 					if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
 						regExp1 = /^[a-zA-Z0-9]*$/;
 					} else {
