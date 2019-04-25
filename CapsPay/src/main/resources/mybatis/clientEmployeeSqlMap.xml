@@ -91,6 +91,7 @@
 		                   AND em.last_name LIKE #{lastName}
 		                   AND em.first_name LIKE #{firstName}
 		                   AND ee.status = 'A'
+		                   AND ee.eor_id = #{eorId}
 		        UNION ALL
 		        SELECT     em.last_name,
 		                   em.first_name,
@@ -111,7 +112,8 @@
 		                   AND em.ssn LIKE #{ssn}
 		                   AND em.last_name LIKE #{lastName}
 		                   AND em.first_name LIKE #{firstName}
-		                   AND ee.status = 'A') AS e
+		                   AND ee.status = 'A'
+		                   AND ee.eor_id = #{eorId}) AS e
 		GROUP  BY
 		  e.last_name,
 		  e.first_name,
@@ -193,6 +195,7 @@
 		                   AND em.last_name LIKE #{lastName}
 		                   AND em.first_name LIKE #{firstName}
 		                   AND ee.status = 'A'
+		                   AND ee.eor_id = #{eorId}
 		        UNION ALL
 		        SELECT     em.last_name,
 		                   em.first_name,
@@ -213,7 +216,8 @@
 		                   AND em.ssn = #{ssn}
 		                   AND em.last_name LIKE #{lastName}
 		                   AND em.first_name LIKE #{firstName}
-		                   AND ee.status = 'A') AS e
+		                   AND ee.status = 'A'
+		                   AND ee.eor_id = #{eorId}) AS e
 		GROUP  BY
 		  e.last_name,
 		  e.first_name,

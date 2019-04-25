@@ -48,7 +48,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
 				'projectId' : projectCmb.getValue(),
 				'lastName' : txtLastName,
 				'firstName' : txtFirstName,
-				'ssn' : txtSSN
+				'ssn' : txtSSN,
+				'eorId' : Helper.getEorId()
 			});
 			lookupEmployeeSearchStore.load(function(records, operation, success) {
 				if (success) {

@@ -13,6 +13,6 @@ public interface ClientEmployeeService {
 	
 	public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter) throws Exception;
 	
-	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception;
+	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn, Integer eorId) throws Exception;
 
 }

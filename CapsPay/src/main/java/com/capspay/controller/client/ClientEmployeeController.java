@@ -61,11 +61,11 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<EorClientEmployeeDto> getClientEmployeeSearchList (Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
+	List<EorClientEmployeeDto> getClientEmployeeSearchList (Integer clientId, Integer projectId, String lastName, String firstName, String ssn, Integer eorId) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeSearchList");
 		List<EorClientEmployeeDto> clientEmployeeSearchList = new ArrayList<EorClientEmployeeDto>();
 		try {
-			clientEmployeeSearchList = this.clientEmployeeService.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn);
+			clientEmployeeSearchList = this.clientEmployeeService.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn, eorId);
 			return clientEmployeeSearchList;
 		} catch (Exception e) {
 			throw e;

@@ -79,7 +79,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 
 	@Override
-	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) {
+	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn, Integer eorId) {
 		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeSearchList");
 		if (lastName == null) {
 			lastName = "%";
@@ -106,6 +106,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		params.put("lastName", lastName);
 		params.put("firstName", firstName);
 		params.put("ssn", ssn);
+		params.put("eorId", eorId);
 		return sessionTemplate.selectList(queryStr, params);
 	}
 	

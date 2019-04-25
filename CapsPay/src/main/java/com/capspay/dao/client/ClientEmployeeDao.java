@@ -14,7 +14,7 @@ public interface ClientEmployeeDao {
 
     public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter);
 
-    public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn);
+    public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn, Integer eorId);
     
     public ClientEmployeeDto getOneEmEmployee(Integer clientEmployeeId);
     

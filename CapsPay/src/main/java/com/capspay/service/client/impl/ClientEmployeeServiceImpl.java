@@ -111,10 +111,10 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
+	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn, Integer eorId) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeSearchList");
 		try {
-			return this.clientEmployeeDao.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn);
+			return this.clientEmployeeDao.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn, eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
