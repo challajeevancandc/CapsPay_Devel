@@ -290,8 +290,6 @@ AS
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                         AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
-                                                        AND (@P_Eor_Employee_Id IS NULL
-                                                              OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND ps.is_deleted = 0
                                                         AND (@P_Pay_Sheet_Id IS NULL
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
@@ -403,8 +401,6 @@ AS
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                         AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
-                                                        AND (@P_Eor_Employee_Id IS NULL
-                                                              OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND ps.is_deleted = 0
                                                         AND (@P_Pay_Sheet_Id IS NULL
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
@@ -416,8 +412,6 @@ AS
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
 							 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)
-                             AND (@P_CheckNumber IS NULL
-                                   OR ps.check_number = @P_CheckNumber)
                   GROUP      BY
                     tax_type.[state]) AS a
 
@@ -432,13 +426,12 @@ AS
 				 SUM(pflWh) AS pflWh,
                  SUM(statetaxtotal) AS stateTaxTotal,
                  [state],
-                 taxtype,
-                 statedescription
+                 MAX(taxtype) AS taxtype,
+                 MAX(statedescription) AS statedescription
                  MAX(taxtype) AS taxtype,
                  MAX(statedescription) AS statedescription
           FROM   #tmp_results
           GROUP  BY
-            Grouping Sets(([state], taxtype, statedescription), (totals))
             Grouping Sets(([state]), (totals))
       END Try
 
