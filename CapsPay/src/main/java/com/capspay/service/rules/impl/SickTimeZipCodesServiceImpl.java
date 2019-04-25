@@ -56,7 +56,7 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		if( sickTimeZipCodesDto.getDeleted() == 1) {
 			Integer data = sickTimeZipCodesDao.validateZipCodeUsingOrNot(sickTimeZipCodesDto);
 			if(data != null && data.intValue() > 0) {
-				throw new Exception("ZipCode can not be deleted because it is using");
+				throw new Exception("ZipCode can not be deleted because Sick Time Rule is in use");
 			}
 		}
 		
@@ -85,6 +85,7 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		logger.info("Entry into bulkInsertZipCodes method ");
 		
 		List<String> duplicateList = new ArrayList<String>();
+		boolean existingZipCode = false;
 		for (SickTimeZipCodesDto sickTimeZipCodesDto : sickTimeZipCodesDtos) {
 			String key = sickTimeZipCodesDto.getZipCodeFrom() + "#" + sickTimeZipCodesDto.getZipCodeTo();
 			if(!duplicateList.contains(key)) {
@@ -99,8 +100,14 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 					sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(this.prepareSickTimeZipCodesDto(sickTimeZipCodesDto));
 				}
 				duplicateList.add(key);
+			} else {
+				existingZipCode = true;
 			}
 		}
+		
+//		if(existingZipCode) {
+//			throw new Exception("Some ZipCode range already exist in System");
+//		}
 		
 	} 
 
