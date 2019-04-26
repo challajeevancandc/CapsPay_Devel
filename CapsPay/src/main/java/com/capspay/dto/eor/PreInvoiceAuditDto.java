@@ -39,9 +39,9 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer fromCheckNumber;
 	private Integer toCheckNumber;
 	private int checksCount;
-	private String netAmount;
+	private int netAmount;
 	private Integer reportGroupId;
-	private String invoiceTotal;
+	private int invoiceTotal;
 	private int isCheckNumbersAssigned;
 	private int isChecksPrinted;
 	private int isCheckReissue;
@@ -61,7 +61,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer eorId;
 	private String date; // payDateAsString
 	
-	private int totalCount;
+	private int totalCount;	
 	
 	// ACH
 	private int isAchDebit;
@@ -74,6 +74,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	
 	private String datePrinted;
 	private String timePrinted;
+	
+	private String creditTerms;
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -291,11 +293,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.checksCount = checksCount;
 	}
 
-	public String getNetAmount() {
+	public int getNetAmount() {
 		return netAmount;
 	}
 
-	public void setNetAmount(String netAmount) {
+	public void setNetAmount(int netAmount) {
 		this.netAmount = netAmount;
 	}
 
@@ -307,11 +309,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public String getInvoiceTotal() {
+	public int getInvoiceTotal() {
 		return invoiceTotal;
 	}
 
-	public void setInvoiceTotal(String invoiceTotal) {
+	public void setInvoiceTotal(int invoiceTotal) {
 		this.invoiceTotal = invoiceTotal;
 	}
 
@@ -529,6 +531,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setTimePrinted(String timePrinted) {
 		this.timePrinted = timePrinted;
+	}
+
+	public String getCreditTerms() {
+		return creditTerms;
+	}
+
+	public void setCreditTerms(String creditTerms) {
+		this.creditTerms = creditTerms;
 	}
 
 }

@@ -70,7 +70,7 @@ Ext.define('CapsPay.model.eor.Invoice', {
 		type : 'string'
 	}, {
 		name : 'netAmount',
-		type : 'string'
+		type : 'int'
 	}, {
 		name : 'isCheckNumbersAssigned',
 		type : 'int'
@@ -92,6 +92,9 @@ Ext.define('CapsPay.model.eor.Invoice', {
 	}, {
 		name : 'warnings',
 		type : 'int'
+	},  {
+		name : 'creditTerms',
+		type : 'string'
 	}, {
 		name : 'isOnHold',
 		type : 'int'

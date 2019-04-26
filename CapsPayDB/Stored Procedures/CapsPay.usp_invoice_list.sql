@@ -305,7 +305,13 @@ AS
                            WHERE    Inv.Invoice_group_id = Tig.Invoice_group_id
                                     AND Inv.Is_deleted = 0
                     FOR   XML PATH(''),
-                              TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname
+                              TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname,
+                    STUFF((SELECT     DISTINCT
+                                    CONCAT(Inv.Credit_Terms, ',')
+                           FROM     Capspay.Pr_invoice inv
+                           WHERE    Inv.Invoice_group_id = Tig.Invoice_group_id
+                                    AND Inv.Is_deleted = 0
+                    FOR   XML PATH('')), 1, 0, '') AS creditTerms
             INTO    #tmp_ig_batch_invoice
             FROM    #tmp_ig_list tig
             GROUP BY Tig.Invoice_group_id;
@@ -361,9 +367,9 @@ AS
                     ISNULL(Chks.From_check_num, '') AS Fromchecknumber,
                     ISNULL(Chks.To_check_num, '') AS Tochecknumber,
                     ig.Check_Count AS Checkscount,
-				FORMAT(ig.Net_Amount, 'N') AS Netamount,
+					ig.Net_Amount AS Netamount,
                     ISNULL(Proj.Report_group_id, 0) AS Reportgroupid,
-				FORMAT(ig.Invoice_Amount, 'N')  AS Invoicetotal,
+					ig.Invoice_Amount  AS Invoicetotal,
                     Ig.Is_executive_pay AS Isexecutivepay,
                     Batch_type.Batch_type AS Batchtype,
                     Cl.Am_customer_num AS Amcustomernumber,
@@ -377,7 +383,8 @@ AS
 					ISNULL(client_ach.isCodAchClient, 0) AS isCodAchClient,						
 					IIF(Igachnotes.Num_of_notes>0,1,0) AS Achdebitnotes,
 					FORMAT(Checks_Printed_On, 'yyyy-MM-dd') AS datePrinted,
-					FORMAT(Checks_Printed_On, 'HH:mm') AS timePrinted
+					FORMAT(Checks_Printed_On, 'HH:mm') AS timePrinted,
+					IIF(SUBSTRING(igbi.creditTerms,LEN(igbi.creditTerms),LEN(igbi.creditTerms))=',',SUBSTRING(igbi.creditTerms,1,LEN(igbi.creditTerms)-1),igbi.creditTerms) AS creditTerms
 					--DATEPART(, Checks_Printed_On) AS timePrinted
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id

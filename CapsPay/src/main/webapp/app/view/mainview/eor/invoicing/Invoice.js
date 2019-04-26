@@ -509,6 +509,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			hidden : false,
 			dataIndex : 'warnings'
 		}, {
+			text : 'Credit Terms',
+			width : 150,
+			hidden : false,
+			dataIndex : 'creditTerms'
+		}, {
 			text : 'On-Hold',
 			width : 80,
 			hidden : true,
