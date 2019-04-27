@@ -1119,25 +1119,25 @@ AS
           WHERE  Is_Deleted = 0 AND contract_id = @P_Contract_Id_Old
 
           --------------------------------------------------------------
-  --        --Copy Union Holidays
-  --        INSERT INTO Capspay.Ax_Union_Holiday
-  --                    (holiday_def_id,
-  --                     contract_id,
-  --                     union_local_id,
-  --                     is_deleted,
-  --                     update_count,
-  --                     updated_on,
-  --                     updated_by)
-  --        SELECT holiday_def_id,
-  --               @P_Contract_Id_New AS Contract_Id,
-  --               union_local_id,
-  --               0 AS Is_Deleted,
-  --               0 AS Update_Count,
-  --               GETDATE() AS Updated_On,
-  --               @P_User_Id AS Updated_By
-  --        FROM   Capspay.Ax_Union_Holiday
-  --        WHERE  contract_id = @P_Contract_Id_Old
-		--AND Union_Local_Id<>0
+          --Copy Union Holidays
+          INSERT INTO Capspay.Ax_Union_Holiday
+                      (holiday_def_id,
+                       contract_id,
+                       union_local_id,
+                       is_deleted,
+                       update_count,
+                       updated_on,
+                       updated_by)
+          SELECT holiday_def_id,
+                 @P_Contract_Id_New AS Contract_Id,
+                 union_local_id,
+                 0 AS Is_Deleted,
+                 0 AS Update_Count,
+                 GETDATE() AS Updated_On,
+                 @P_User_Id AS Updated_By
+          FROM   Capspay.Ax_Union_Holiday
+          WHERE  contract_id = @P_Contract_Id_Old
+				 AND Is_Deleted = 0
 
           COMMIT
       END TRY
@@ -1148,11 +1148,4 @@ AS
       END CATCH
   END
 
-
-
-
-
-
 GO
-
-
