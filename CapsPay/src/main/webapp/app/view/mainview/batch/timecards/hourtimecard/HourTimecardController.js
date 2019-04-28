@@ -1496,7 +1496,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
 			hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
 			me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
-			alert(hourcardGross.tk1Value);
 			
 			if (!regExp1.test(hourcardGross.tk1Value)) {
 				isValid = false;
