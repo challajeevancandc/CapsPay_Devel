@@ -241,7 +241,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					labelWidth : 240,
 					width : 260,
 					labelAlign : 'right',
-					fieldLabel : 'Unlock Commercial Job-title Pay-Rates',
+					fieldLabel : 'Unlock Commercial Job-title Pay-Rates***',
 					checked : true,
 					name : 'unlockCommercialOccPayRates'
 				}]

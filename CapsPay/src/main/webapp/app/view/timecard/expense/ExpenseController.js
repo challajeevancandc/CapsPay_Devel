@@ -249,10 +249,26 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (selectedExpense) {
 			formFieldValues.expenseCode = selectedExpense.getData().expenseCode;
 		}
-
+		var regExp1 = null;
+		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
+			regExp1 = /^[a-zA-Z0-9]*$/;
+		} else {
+			regExp1 = /^[a-zA-Z0-9.-]*$/;
+		}
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
 			formFieldValues = Helper.prefixTrackingKeySet(formFieldValues);
+			if (!regExp1.test(formFieldValues.tk1Value)) {
+				isValid = false;
+				Helper.showMessage('Error', "Please Enter Valid #AICP Number" , null, Ext.MessageBox.ERROR);
+				return;
+			}
+			if (!regExp1.test(formFieldValues.tk2Value)) {
+				isValid = false;
+				Helper.showMessage('Error', "Please Enter Valid #AICP Number" , null, Ext.MessageBox.ERROR);
+				return;
+			}
+			
 
 			if (formFieldValues.timecardHeaderId == null || formFieldValues.timecardHeaderId == 0) {
 				var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
@@ -286,6 +302,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						buttons : Ext.Msg.OK,
 						fn : function(btn) {
 							if (btn === 'ok') {
+								
 								me.saveOrUpdateExpense(formFieldValues, me.currentGrid, me.currentForm);
 							} else {
 								return;

@@ -1410,6 +1410,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onSaveHourCardBtnClick : function() {
 		var me = this;
+		
+		
 		if (me.modifiedRecords.length == 0) {
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
 			return;
@@ -1460,6 +1462,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var hourcardGrossList = [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;
+		var regExp1 = null;
+		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
+			regExp1 = /^[a-zA-Z0-9]*$/;
+		} else {
+			regExp1 = /^[a-zA-Z0-9.-]*$/;
+		}
+		
 		for (var i = 0; i < count; i++ ) {
 			var hourcardGross = me.modifiedRecords[i].getData();
 			delete hourcardGross['id'];
@@ -1487,6 +1496,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
 			hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
 			me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
+			alert(hourcardGross.tk1Value);
+			
+			if (!regExp1.test(hourcardGross.tk1Value)) {
+				isValid = false;
+				Helper.showMessage('Error', "Please Enter Valid #AICP Number" , null, Ext.MessageBox.ERROR);
+				return;
+			}
+			
 			hourcardGrossList.push(hourcardGross);
 		}
 		hourTimecardDto = me.hourcardHeaderDetail.getData();
