@@ -11,7 +11,7 @@ BEGIN TRY
                   DROP TABLE #tmp
 
                 SELECT     ft.rate_type,
-                           tch.eor_employee_id,
+                           tch.eor_employee_id,ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_Negative_Adjustment,
                            tcbf.*
                 INTO       #tmp
                 FROM       CapsPay.Ps_Pay_Sheet ps
@@ -21,7 +21,8 @@ BEGIN TRY
                                                                    AND tcbf.is_deleted = 0
                 INNER JOIN CapsPay.Cf_Fee_Type ft ON ft.fee_type_id = tcbf.fee_type_id
                                                      AND ft.is_deleted = 0
-                WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+                LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+				WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
                            AND ps.is_deleted = 0
                            AND isnull(ft.rate_type, '') != 'Percent'
 
@@ -29,7 +30,7 @@ BEGIN TRY
                   DROP TABLE #tmp_keys
 
                 SELECT rate_type,
-                       eor_employee_id,
+                       eor_employee_id,Is_Negative_Adjustment,
                        fee_type_id,/*
                        wc_code_id,
                        wc_state_id,
@@ -47,7 +48,7 @@ BEGIN TRY
                 FROM   #tmp
                 GROUP  BY
                   rate_type,
-                  eor_employee_id,
+                  eor_employee_id,Is_Negative_Adjustment,
                   fee_type_id/*,
                   wc_code_id,
                   wc_state_id,
@@ -65,7 +66,7 @@ BEGIN TRY
                   DROP TABLE #tmp_amounts
 
                 SELECT rate_type,
-                       eor_employee_id,
+                       eor_employee_id,Is_Negative_Adjustment,
                        fee_type_id,/*
                        wc_code_id,
                        wc_state_id,
@@ -85,7 +86,7 @@ BEGIN TRY
                 FROM   #tmp
                 GROUP  BY
                   rate_type,
-                  eor_employee_id,
+                  eor_employee_id,Is_Negative_Adjustment,
                   fee_type_id/*,
                   wc_code_id,
                   wc_state_id,
@@ -111,6 +112,7 @@ BEGIN TRY
                 INNER JOIN #tmp_amounts ta ON isnull(ta.rate_type, '') = isnull(tk.rate_type, '')
                                               AND isnull(ta.eor_employee_id, 0) = isnull(tk.eor_employee_id, 0)
                                               AND isnull(ta.fee_type_id, 0) = isnull(tk.fee_type_id, 0)
+											  AND ta.Is_Negative_Adjustment = tk.Is_Negative_Adjustment
                                               /*AND isnull(ta.wc_code_id, 0) = isnull(tk.wc_code_id, 0)
                                               AND isnull(ta.wc_state_id, 0) = isnull(tk.wc_state_id, 0)
                                               AND isnull(ta.fr_fringe_line_id, 0) = isnull(tk.fr_fringe_line_id, 0)
