@@ -65,7 +65,7 @@ CREATE TABLE [CapsPay].[Cl_Client]
 [is_Negative_Sick_Time_Warning] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Negative_Sick_Time_Warning] DEFAULT ((1)),
 [Client_Sick_Time_Pool_Id] [int] NULL,
 AKA_Name VARCHAR(100) NULL,
-[Is_Allow_Special_Character_TK_Values] [bit] NOT NULL
+[Is_Allow_Special_Character_TK_Values] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Is_Allow_Special_Character_TK_Values] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
@@ -130,5 +130,4 @@ ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Trac
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
 GO
-ALTER TABLE [CapsPay].[Cl_Client] ADD  CONSTRAINT [DF_Cl_Client_is_Allow_Special_Character_TK_Values]  DEFAULT ((0)) FOR [is_Allow_Special_Character_TK_Values]
-GO
+

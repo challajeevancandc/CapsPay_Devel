@@ -241,7 +241,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					labelWidth : 240,
 					width : 260,
 					labelAlign : 'right',
-					fieldLabel : 'Unlock Commercial Job-title Pay-Rates***',
+					fieldLabel : 'Unlock Commercial Job-title Pay-Rates',
 					checked : true,
 					name : 'unlockCommercialOccPayRates'
 				}]
@@ -373,6 +373,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					margin : '0 0 0 20'
 				}]
 			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Allow Special Characters for TK Values',
+				labelWidth : 160,
+				inputValue : 1,
+				uncheckedValue : 0,
+				width : '20%',
+				reference : 'isAllowSpecialCharacterTKValues',
+				name : 'isAllowSpecialCharacterTKValues'
+			},{
 				xtype : 'container',
 				width : '100%',
 				maxWidth : 470,
@@ -402,15 +411,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				labelWidth : 140,
 				name : 'createDate',
 				reference : 'createDateFld'
-			},{
-				xtype : 'checkbox',
-				fieldLabel : 'Allow Special Characters for TK Values',
-				labelWidth : 160,
-				inputValue : 1,
-				uncheckedValue : 0,
-				width : '20%',
-				reference : 'isAllowSpecialCharacterTKValues',
-				name : 'isAllowSpecialCharacterTKValues'
 			}]
 		}, {
 			columnWidth : .55,
