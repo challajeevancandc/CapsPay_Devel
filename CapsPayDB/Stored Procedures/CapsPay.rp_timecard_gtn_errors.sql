@@ -167,10 +167,10 @@ AS
                            message
                     FROM   (SELECT    DISTINCT
                                       gtn_msg.invoice_messages_id,
-                                      em.first_name AS first_name,
-                                      em.last_name AS last_name,
-                                      em.ssn AS ssn,
-                                      tch.timecard_header_id AS timecard_header_id,
+                                      '' AS first_name,
+                                      '' AS last_name,
+                                      '' AS ssn,
+                                      0 AS timecard_header_id,
                                       gtn_msg.message AS message
                             FROM      CapsPay.Pr_Invoice_Messages gtn_msg
                             JOIN      CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = gtn_msg.invoice_group_id
@@ -192,8 +192,8 @@ AS
                             JOIN      CapsPay.Cl_Client cl ON cl.client_id = invg.client_id
                                                               AND cl.is_deleted = 0
                             LEFT JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON tch.client_prod_job_num_id = cpjn.client_prod_job_num_id
-                                                                             AND cpjn.is_deleted = 0
-                            WHERE     (@P_Batch_Id_From IS NULL
+                                                                             AND cpjn.is_deleted = 0						
+							WHERE     (@P_Batch_Id_From IS NULL
                                         OR (Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
                                       AND (@P_Invoice_Group_Id_From IS NULL
                                             OR (invg.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
@@ -219,7 +219,8 @@ AS
         END
       ELSE
         BEGIN
-            SELECT b.first_name,b.last_name,b.ssn,b.timecard_header_id,b.message FROM (SELECT DISTINCT
+            SELECT b.first_name,b.last_name,b.ssn,b.timecard_header_id,b.message FROM (
+			SELECT DISTINCT
                    em.first_name AS first_name,
                    em.last_name AS last_name,
                    em.ssn AS ssn,
@@ -244,10 +245,10 @@ AS
                    AND tc.severity = 'E'
             UNION ALL
             SELECT DISTINCT
-                   em.first_name AS first_name,
-                   em.last_name AS last_name,
-                   em.ssn AS ssn,
-                   tch.timecard_header_id AS timecard_header_id,
+                   '' AS first_name,
+                   '' AS last_name,
+                   '' AS ssn,
+                   0 AS timecard_header_id,
                    gtn_msg1.message AS message
             FROM   CapsPay.Pr_Invoice_Messages gtn_msg1
             JOIN   CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = gtn_msg1.invoice_group_id
@@ -260,7 +261,8 @@ AS
                                                       AND eor_emp.is_deleted = 0
             JOIN   CapsPay.Eo_Eor_Employee_Master em ON em.eor_employee_master_id = eor_emp.eor_employee_master_id
                                                         AND em.is_deleted = 0
-            WHERE  invg.invoice_group_id = @P_Invoice_Group_Id_From
+            LEFT JOIN CapsPay.Pr_Invoice_Sheet invps ON invps.Eor_Employee_Id = eor_emp.Eor_Employee_Id AND invps.Invoice_Sheet_Id = gtn_msg1.Invoice_Sheet_Id AND invps.Is_Deleted=0
+			WHERE  invg.invoice_group_id = @P_Invoice_Group_Id_From
                    AND invg.eor_id = @P_Eor_Id
                    AND gtn_msg1.is_deleted = 0
                    AND gtn_msg1.severity = 'E') b
