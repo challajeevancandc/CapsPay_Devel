@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.SickTimeZipCodesDao;
 import com.capspay.dto.rules.SickTimeZipCodesDto;
+import com.capspay.model.rules.SickTimeAccrualRules;
 import com.capspay.model.rules.SickTimeZipCodes;
 
 /**
@@ -62,6 +63,10 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	@Override
 	public SickTimeZipCodes saveOrUpdateSickTimeZipCodes(SickTimeZipCodes sickTimeZipCodes) throws Exception {
 		try {
+			SickTimeAccrualRules sickTimeAccrualRules = entityManager.find(SickTimeAccrualRules.class, sickTimeZipCodes.getSickTimeAccrualRuleId());
+			sickTimeZipCodes.setCity(sickTimeAccrualRules.getCity());
+			sickTimeZipCodes.setState(sickTimeAccrualRules.getState());
+			sickTimeZipCodes.setEffectiveDate(sickTimeAccrualRules.getEffectiveDate());
 			sickTimeZipCodes = entityManager.merge(sickTimeZipCodes);
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -33,7 +33,7 @@ public class SickTimeZipCodes implements Serializable  {
 	private Date updateDatetime;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "Updated_By")
 	private Integer updateUser;
@@ -141,11 +141,11 @@ public class SickTimeZipCodes implements Serializable  {
 		State = state;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

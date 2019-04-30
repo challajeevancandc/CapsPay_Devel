@@ -86,24 +86,24 @@
 	</select>
 	
 	<select id="getZipCodeUsageStatus" parameterType ="java.util.Map" resultType="java.lang.Integer">
-;WITH proj_locations
-     AS (SELECT DISTINCT
-                projloc.project_location_id
-         FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping zip
-         JOIN   CapsPay.Cl_Project_Location projloc ON projloc.zip BETWEEN zip.zip_from AND zip.zip_to
-                                                       AND projloc.is_deleted = 0
-         WHERE  zip.sick_time_city_zip_code_mapping_id = #{Sick_Time_City_Zip_Code_Mapping_Id}),
-     loc_exists
-     AS (SELECT 1 AS inuse
-         WHERE  EXISTS (SELECT 1
-                        FROM   proj_locations projloc
-                        JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.project_location_id = projloc.project_location_id
-                                                                AND tcg.is_deleted = 0
-                        JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                 AND tch.is_deleted = 0
-                        WHERE  tch.is_sick_time_processed = 1))
-SELECT inuse
-FROM   loc_exists
+	;WITH proj_locations
+	     AS (SELECT DISTINCT
+	                projloc.project_location_id
+	         FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping zip
+	         JOIN   CapsPay.Cl_Project_Location projloc ON projloc.zip BETWEEN zip.zip_from AND zip.zip_to
+	                                                       AND projloc.is_deleted = 0
+	         WHERE  zip.sick_time_city_zip_code_mapping_id = #{Sick_Time_City_Zip_Code_Mapping_Id}),
+	     loc_exists
+	     AS (SELECT 1 AS inuse
+	         WHERE  EXISTS (SELECT 1
+	                        FROM   proj_locations projloc
+	                        JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.project_location_id = projloc.project_location_id
+	                                                                AND tcg.is_deleted = 0
+	                        JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+	                                                                 AND tch.is_deleted = 0
+	                        WHERE  tch.is_sick_time_processed = 1))
+	SELECT inuse
+	FROM   loc_exists
 	</select>
 </mapper>
 
