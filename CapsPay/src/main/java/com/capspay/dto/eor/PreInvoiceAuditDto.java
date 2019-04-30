@@ -1,6 +1,7 @@
 package com.capspay.dto.eor;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -39,9 +40,9 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer fromCheckNumber;
 	private Integer toCheckNumber;
 	private int checksCount;
-	private int netAmount;
+	private BigDecimal netAmount;
 	private Integer reportGroupId;
-	private int invoiceTotal;
+	private BigDecimal invoiceTotal;
 	private int isCheckNumbersAssigned;
 	private int isChecksPrinted;
 	private int isCheckReissue;
@@ -293,11 +294,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.checksCount = checksCount;
 	}
 
-	public int getNetAmount() {
+	public BigDecimal getNetAmount() {
 		return netAmount;
 	}
 
-	public void setNetAmount(int netAmount) {
+	public void setNetAmount(BigDecimal netAmount) {
 		this.netAmount = netAmount;
 	}
 
@@ -309,11 +310,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public int getInvoiceTotal() {
+	public BigDecimal getInvoiceTotal() {
 		return invoiceTotal;
 	}
 
-	public void setInvoiceTotal(int invoiceTotal) {
+	public void setInvoiceTotal(BigDecimal invoiceTotal) {
 		this.invoiceTotal = invoiceTotal;
 	}
 
