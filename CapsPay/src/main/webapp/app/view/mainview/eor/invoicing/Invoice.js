@@ -452,7 +452,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'netAmount',
 			renderer : function(value, metaData) {
 				metaData.tdStyle = "color : black !important";
-				return value;
+				return (value == null || value == 0) ? "0.00" : Ext.util.Format.number(value, "0.00");
 			}
 		}, {
 			text : 'Invoice Total',
@@ -462,7 +462,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'invoiceTotal',
 			renderer : function(value, metaData) {
 				metaData.tdStyle = "color : black !important";
-				return value;
+				return (value == null || value == 0) ? "0.00" : Ext.util.Format.number(value, "0.00");
 			}
 		}, {
 			text : 'User',

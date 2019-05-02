@@ -57,7 +57,7 @@ AS
                 SET    invg.Net_Amount = a.netamount,
                        invg.Check_Count = a.checkscount
                 FROM   CapsPay.Pr_Invoice_Group invg
-                       JOIN (SELECT          isnull(SUM(Ps.net_amount), 0.00) AS netAmount,
+                       JOIN (SELECT          ISNULL(SUM(Ps.net_amount), 0.00) AS netAmount,
                                              ps.invoice_group_id,
                                              COALESCE(COUNT(*)
                                                       + SUM(COALESCE(Pp.is_sep_expense, 0)), 0) AS checksCount
