@@ -370,6 +370,21 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('txtVendorNumber').setValue('');
 		}
 	},
+	
+	isIncludePensionGrossChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('includePUCheckBox').setValue(false);
+		}
+	},
+	
+	isIncludePensionUnitsChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('includePGCheckBox').setValue(false);
+		}
+	},
+	
 	onFindVendorBtnClick : function(btn) {
 		// To Open the vendor search window and populate vendor list
 		var me = this;
