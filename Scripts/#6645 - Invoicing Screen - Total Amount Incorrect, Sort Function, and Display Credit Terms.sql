@@ -211,3 +211,5 @@ FROM   (   SELECT   inv.Invoice_Group_Id ,
        ) AS a
        JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = a.Invoice_Group_Id
 WHERE  ISNULL(ig.Invoice_Amount, 0) != ISNULL(a.amount, 0);
+
+UPDATE CapsPay.Pr_Invoice_Group SET Invoice_Amount=10705.65 WHERE Invoice_Group_Id=360174
