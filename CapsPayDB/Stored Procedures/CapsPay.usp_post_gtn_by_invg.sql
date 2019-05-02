@@ -208,7 +208,7 @@ AS
 			FROM   CapsPay.Pr_Invoice_Group invg
 				   JOIN (   SELECT   Invoice_Group_Id ,
 									 SUM(Pay_amount) AS pay_amount
-							FROM     (   SELECT Invoice_Group_Id ,
+							FROM     (   SELECT Invoice_Id ,
 												Pay_amount
 										 FROM   #tmp_invoicetotals
 										 UNION ALL
@@ -225,15 +225,15 @@ AS
                 FROM   CapsPay.Pr_Invoice inv
                        JOIN (   SELECT   Invoice_Group_Id ,
 									 SUM(Pay_amount) AS pay_amount
-							FROM     (   SELECT Invoice_Group_Id ,
+							FROM     (   SELECT Invoice_Id ,
 												Pay_amount
 										 FROM   #tmp_invoicetotals
 										 UNION ALL
-										 SELECT @P_Invoice_Group_Id ,
+										 SELECT Invoice_Id ,
 												amount AS pay_amount
 										 FROM   #invoice_details
 									 ) AS a
-							GROUP BY Invoice_Group_Id
+							GROUP BY Invoice_Id
 						) invt ON inv.invoice_id = invt.invoice_id;
 
                 IF @P_IsAdjust_Taxes_Billing = 0
