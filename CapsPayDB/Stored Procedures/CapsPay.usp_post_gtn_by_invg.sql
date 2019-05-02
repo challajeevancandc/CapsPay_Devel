@@ -208,7 +208,7 @@ AS
 			FROM   CapsPay.Pr_Invoice_Group invg
 				   JOIN (   SELECT   Invoice_Group_Id ,
 									 SUM(Pay_amount) AS pay_amount
-							FROM     (   SELECT Invoice_Id ,
+							FROM     (   SELECT Invoice_Group_Id ,
 												Pay_amount
 										 FROM   #tmp_invoicetotals
 										 UNION ALL
@@ -223,7 +223,7 @@ AS
                 UPDATE inv
                 SET    inv.invoice_balance = invt.pay_amount
                 FROM   CapsPay.Pr_Invoice inv
-                       JOIN (   SELECT   Invoice_Group_Id ,
+                       JOIN (   SELECT   Invoice_Id ,
 									 SUM(Pay_amount) AS pay_amount
 							FROM     (   SELECT Invoice_Id ,
 												Pay_amount
