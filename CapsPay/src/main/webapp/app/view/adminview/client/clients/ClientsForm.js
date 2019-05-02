@@ -375,7 +375,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Allow Special Characters for TK Values',
-				labelWidth : 160,
+				labelWidth : 140,
 				inputValue : 1,
 				uncheckedValue : 0,
 				width : '20%',
