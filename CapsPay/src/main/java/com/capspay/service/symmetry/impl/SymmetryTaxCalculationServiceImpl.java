@@ -1136,6 +1136,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		BigDecimal nonresStateTaxAmount = BigDecimal.ZERO;
 		int i = -1;
 		int resStateTaxPos = -1;
+		String resTaxCode = null;
 		
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			
@@ -1241,6 +1242,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
 						resStateTaxableWages = resStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						resStateTaxPos= i;
+						resTaxCode = taxId.substring(0, 2);
 						taxData.setIsCourtesyTax(1);
 					} else {
 						nonresStateTaxableWages = nonresStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
@@ -1267,7 +1269,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			// changed the home state calculation logic based on new tax team
 			// If employee is resident of CA and working in different states. The SIT should calculate on their actual wages worked on that state.
-			if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty()) {
+			if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty() && GtnServiceHelper.stateWithAllSwt(resTaxCode)) {
 				BigDecimal correctTaxable = resStateTaxableWages.subtract(nonresStateTaxableWages);
 				
 				/*

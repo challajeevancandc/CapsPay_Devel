@@ -450,6 +450,33 @@ public class GtnServiceHelper {
 		
 	}
 	
+	public static boolean stateWithAllSwt(String stateCode) {
+		boolean rc = true;
+		if ((stateCode.equals("01")) 		//Alabama
+		  || (stateCode.equals("04")) 		//Arizona
+		  || (stateCode.equals("05")) 		//Arkansas
+		  || (stateCode.equals("08")) 		//Colorado
+		  || (stateCode.equals("13")) 		//Georgia
+		  || (stateCode.equals("16")) 		//Idaho
+		  || (stateCode.equals("17")) 		//Illinois
+		  || (stateCode.equals("22")) 		//Louisiana
+		  || (stateCode.equals("28"))		//Mississippi
+		  || (stateCode.equals("29"))		//Missouri
+		  || (stateCode.equals("37"))		//NorthCarolina
+		  || (stateCode.equals("38"))		//NorthDakota
+		  || (stateCode.equals("39"))		//Ohio
+		  || (stateCode.equals("42"))		//Pennsylvania
+		  || (stateCode.equals("44"))		//RhodeIsland
+		  || (stateCode.equals("45"))		//SouthCarolina
+		  || (stateCode.equals("60"))		//AmericanSamoa
+		  || (stateCode.equals("66"))		//Guam
+		  || (stateCode.equals("69"))		//NorthernMarianaIslands
+		  || (stateCode.equals("78"))) {	//VirginIslands
+			rc = false;
+		}
+		return rc;
+	}
+	
 	public static void calculateNonSymmetryTaxes(GtnGrossData gtnData) {
 		logger.info("calculateNonSymmetryTaxes - Started");
 		boolean isEeSdiSet = false;
