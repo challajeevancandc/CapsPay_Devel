@@ -1,6 +1,8 @@
 package com.capspay.controller.login;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -19,6 +21,7 @@ import com.capspay.dto.login.ResetPasswordStrDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
+import com.capspay.utils.CapsPayCache;
 
 @RestController
 public class LoginController implements Serializable {
@@ -33,13 +36,23 @@ public class LoginController implements Serializable {
 	@ResponseBody
 	public UserDto login(@RequestBody LoginCredentialsDto loginDetails) throws Exception {
 		logger.info("LoginController -> login");
-		
 		UserDto userDto = new UserDto();
 		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
-
+		if(userDto.getSecuredToken() != null && !CapsPayCache.securedTokenCache.containsKey(userDto.getSecuredToken())) {
+			CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
+		}
 		return userDto;
 	}
 	
+	@RequestMapping(value = "/loginController/oktaValidate", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public List<UserDto> oktaValidate(@RequestBody String acessToken) throws Exception {
+		logger.info("LoginController -> oktaValidate");
+		List<UserDto> userDto = new ArrayList<UserDto>();
+		userDto = loginService.verifyUserOktaCredentials(acessToken);
+		return userDto;
+	}
+
 	@RequestMapping(value = "/loginController/logout", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public UserDto logout(@RequestBody LoginCredentialsDto loginDetails) throws Exception {

@@ -16,6 +16,13 @@
         <jackson.databind-version>2.2.3</jackson.databind-version>
         <buildNumber>${build.number}</buildNumber>
         <serverEnvironment>${siteEnv}</serverEnvironment>
+        <oktaClientId>${clientId}</oktaClientId>
+        <oktaIssuerUrl>${issuerUrl}</oktaIssuerUrl>
+        <oktaIssuer>${issuer}</oktaIssuer>
+        <oktaLoginUrl>${loginUrlForOkta}</oktaLoginUrl>
+        <oktaLogoutUrl>${logoutUrlForOkta}</oktaLogoutUrl>
+        <oktaClosingUrlForInternal>${closingUrlForInternal}</oktaClosingUrlForInternal>
+        <oktaClosingUrlForExternal>${closingUrlForExternal}</oktaClosingUrlForExternal>
     </properties>
     <dependencies>
         <!-- Jackson -->
@@ -461,7 +468,18 @@
 		    <version>0.1.54</version>
 		</dependency>
 
-		
+		<dependency>
+			<groupId>com.okta.jwt</groupId>
+			<artifactId>okta-jwt-verifier</artifactId>
+			<version>0.4.0</version>
+		</dependency>
+	
+		<dependency>
+			<groupId>com.okta.jwt</groupId>
+			<artifactId>okta-jwt-verifier-impl</artifactId>
+			<version>0.4.0</version>
+			<scope>runtime</scope>
+		</dependency>
     </dependencies>
     
     <build>
