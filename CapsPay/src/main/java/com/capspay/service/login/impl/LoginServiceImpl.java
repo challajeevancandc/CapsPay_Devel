@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
+import java.util.ResourceBundle;
 
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringUtils;
@@ -92,10 +93,12 @@ public class LoginServiceImpl implements LoginService {
 	public List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception {
 		try {
 		System.out.println("acessToken :  " +  acessToken);
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String issuer = resource.getString("issuer");
 		//CapsPayCache.securedTokenCache.clear();
         CapsPayOktaCache.securedTokenCache.put(acessToken, new Date().getTime()); 
         AccessTokenVerifier jwtVerifier = JwtVerifiers.accessTokenVerifierBuilder()
-        		.setIssuer("https://castandcrew-dev.okta.com/oauth2/aus766q9iJrGk7Xvw356").setAudience("api://capspay")
+        		.setIssuer(issuer).setAudience("api://capspay")
         		.setConnectionTimeout(Duration.ofSeconds(1)) // defaults to 1000ms
         		.setReadTimeout(Duration.ofSeconds(1)) // defaults to 1000ms
         		.build();
