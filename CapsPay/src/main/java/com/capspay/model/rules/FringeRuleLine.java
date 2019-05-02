@@ -74,6 +74,12 @@ public class FringeRuleLine implements Serializable {
 
 	@Column(name = "Is_Include_Expenses")
 	private Integer includeExpense;
+	
+	@Column(name = "Is_Include_Pension_Gross")
+	private Integer isIncludePensionGross;
+	
+	@Column(name = "Is_Include_Pension_Units")
+	private Integer isIncludePensionUnits;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -271,4 +277,19 @@ public class FringeRuleLine implements Serializable {
 		this.deleted = deleted;
 	}
 
+	public Integer getIsIncludePensionGross() {
+		return isIncludePensionGross;
+	}
+
+	public void setIsIncludePensionGross(Integer isIncludePensionGross) {
+		this.isIncludePensionGross = isIncludePensionGross;
+	}
+
+	public Integer getIsIncludePensionUnits() {
+		return isIncludePensionUnits;
+	}
+
+	public void setIsIncludePensionUnits(Integer isIncludePensionUnits) {
+		this.isIncludePensionUnits = isIncludePensionUnits;
+	}
 }

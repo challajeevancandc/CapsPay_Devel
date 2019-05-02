@@ -103,6 +103,8 @@
 		        Is_Incl_Travel_Day AS includeTravelday,
 		        Is_Incl_Idle_Day AS includeIdleDay,
 		        Is_Include_Expenses AS includeExpense,
+		        Is_Include_Pension_Gross AS isIncludePensionGross,
+		        Is_Include_Pension_Units AS isIncludePensionUnits,
 		        Is_Deleted AS deleted,
 		        Update_Count AS updateCount,
 		        Updated_On AS updateDatetime,

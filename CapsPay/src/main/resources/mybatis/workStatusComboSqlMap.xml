@@ -15,6 +15,9 @@
 		        t1.union_local_id AS unionLocalId,
 		        t1.is_hide_from_internal_users AS isHideFromInternalUsers,
 				t1.is_hide_from_external_users AS isHideFromExternalUsers,
+				t1.Is_Show_Pension_Gross AS isShowPensionGross,
+				t1.Is_Show_Pension_Units AS isShowPensionUnits,
+				t1.Is_Disallow_InOut_Times AS isDisallowInOutTimes,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        t1.updated_on AS updateDatetime,
@@ -115,7 +118,10 @@
 				t1.work_status_desc AS workStatusDescription,
 				t1.work_status AS workStatus,
 				t1.work_status_id AS workStatusId,
-				t1.Work_Status_Order AS WorkStatusOrder
+				t1.Work_Status_Order AS WorkStatusOrder,
+				t1.Is_Show_Pension_Gross AS isShowPensionGross,
+				t1.Is_Show_Pension_Units AS isShowPensionUnits,
+				t1.Is_Disallow_InOut_Times AS isDisallowInOutTimes
 		FROM capspay.su_work_status t1 WITH (NOLOCK) 
 				 LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 				 LEFT OUTER JOIN capspay.ax_union_local ul  WITH (NOLOCK) on t1.union_local_id = ul.union_local_id AND ul.is_deleted = 0
