@@ -101,7 +101,7 @@ $P{pIsGtnProcess}]]>
 				<textElement>
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Mesage]]></text>
+				<text><![CDATA[Message]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="69f21f7d-f5e9-4de1-89fd-f1180a2d4966" x="166" y="13" width="74" height="14" isPrintWhenDetailOverflows="true"/>
