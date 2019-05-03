@@ -25,7 +25,8 @@ CREATE TABLE [CapsPay].[Ps_Payment]
 [Updated_By] [int] NULL,
 [Timecard_Header_Void_Id] [bigint] NULL,
 [Is_Sent_To_Bank] [bit] NOT NULL CONSTRAINT [DF__Ps_Paymen__Is_Se__4C701D42] DEFAULT ((0)),
-[Dd_Batch_Num] [int] NULL
+[Dd_Batch_Num] [int] NULL,
+[Stop_Payment_Status_Id] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Payment] ADD CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED  ([Ps_Payment_Id]) ON [PRIMARY]
