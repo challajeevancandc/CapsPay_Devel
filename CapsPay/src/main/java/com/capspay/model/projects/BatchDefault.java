@@ -102,6 +102,9 @@ public class BatchDefault implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Project_Location_Id")
+	private Integer projectLocationId;
 
 	public Integer getBatchDefaultId() {
 		return batchDefaultId;
@@ -325,6 +328,14 @@ public class BatchDefault implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
 	}
 
 }

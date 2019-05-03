@@ -27,7 +27,8 @@ CREATE TABLE [CapsPay].[Pa_Batch_Defaults]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Project_Location_Id] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Defaults] ADD CONSTRAINT [PK_Pa_Batch_Defaults] PRIMARY KEY CLUSTERED  ([Batch_Defaults_Id]) ON [PRIMARY]
@@ -37,4 +38,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Defaults_Is_Deleted] ON [CapsPay].[Pa_Batch_Defaults] ([Is_Deleted]) INCLUDE ([Batch_Defaults_Id],[Updated_On]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Defaults] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Defaults_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch_Defaults] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Defaults_Project_Location_Id_Cl_Project_Location] FOREIGN KEY ([Project_Location_Id]) REFERENCES [CapsPay].[Cl_Project_Location] ([Project_Location_Id])
 GO

@@ -265,7 +265,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 							batchDefault.setBatchDefaultId(null);
 							batchDefault.setDeleted(0);
 							
-						} 
+						}
+						if (batchDefault.getProjectLocationId() == null || batchDefault.getProjectLocationId() == 0) {
+							batchDefault.setProjectLocationId(null);
+						}
 						batchDefault.setBatchId(batchDto.getBatchId());
 						batchDefault.setUpdateCount(batchDto.getUpdateCount());
 						batchDefault.setUpdateDatetime(new Date());

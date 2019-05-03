@@ -21,6 +21,7 @@ AS
                           pb_defaults.is_grace_meal1 AS isGraceMeal1,
                           pb_defaults.is_grace_meal2 AS isGraceMeal2,
                           pb_defaults.is_grace_wrap AS isGraceWrap,
+						  pb_defaults.Project_Location_Id AS projectLocationId,
                           COALESCE(pb_defaults.time_in, 0) AS timeIn,
                           COALESCE(pb_defaults.time_m1_out, 0) AS timeM1Out,
                           COALESCE(pb_defaults.time_m1_in, 0) AS timeM1In,

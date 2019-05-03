@@ -1397,6 +1397,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 //											timecardDay.set("timeIn", "");
 											timecardDay.set("sickOrVacation", "");
 											timecardDay.set("sickOrVacationHours", "");
+											if (Helper.isClientUser() && (me.crewTimecardData.projectLocationId != records[j].get('projectLocationId'))) {
+												timecardDay.set("projectLocationId", records[j].get('projectLocationId'));
+												me.lookupReference('workLocationColumn').setHidden(false);
+											} else {
+												timecardDay.set("projectLocationId", "");
+											}
 											timecardDay.commit();
 										}
 									}
@@ -1404,7 +1410,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							}
 						}
 					}
-
 				}
 			});
 		} catch (e) {
@@ -1447,6 +1452,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 //											timecardDay.set("timeIn", "");
 											timecardDay.set("sickOrVacation", "");
 											timecardDay.set("sickOrVacationHours", "");
+											if (Helper.isClientUser() && (me.crewTimecardData.projectLocationId != records[j].get('projectLocationId'))) {
+												timecardDay.set("projectLocationId", records[j].get('projectLocationId'));
+												me.lookupReference('workLocationColumn').setHidden(false);
+											} else {
+												timecardDay.set("projectLocationId", "");
+											}
 											timecardDay.commit();
 										}
 									}
@@ -1456,7 +1467,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							}
 						}
 					}
-
 				}
 			});
 		} catch (e) {
@@ -1728,7 +1738,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				'ssn' : selectedRecord.get('ssn'),
 				'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
 				'timecardHeaderId' : null,
-				'timecardType' : Helper.getTimecardType()
+				'timecardType' : Helper.getTimecardType(),
+				'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
 			};
 			var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
 			storeObject.load(function(records, operation, success) {
@@ -1766,7 +1777,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				'ssn' : ssn,
 				'eorEmployeeId' : null,
 				'timecardHeaderId' : null,
-				'timecardType' : Helper.getTimecardType()
+				'timecardType' : Helper.getTimecardType(),
+				'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
 			};
 			var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
 			storeObject.load(function(records, operation, success) {
@@ -2015,7 +2027,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						record.locationCode = null;
 						record.occupationCode = null;
 						record.jobTitle = null;
-						record.projectLocationId = null;
+//						record.projectLocationId = null;
 						record.hourlyPayRate = null;
 						record.otPremiumBasedOn = '';
 						record.unionId = "";
@@ -5937,7 +5949,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				'ssn' : me.lookupReference('ssnField').getValue(),// selectedRecord.get('ssn'),
 				'eorEmployeeId' : me.lookupReference('eorEmployeeIdField').getValue(), //selectedRecord.get('eorEmployeeId'),
 				'timecardHeaderId' : null,
-				'timecardType' : Helper.getTimecardType()
+				'timecardType' : Helper.getTimecardType(),
+				'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
 			};
 			var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
 			storeObject.load(function(records, operation, success) {

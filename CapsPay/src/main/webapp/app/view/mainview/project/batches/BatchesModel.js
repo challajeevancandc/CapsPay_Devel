@@ -52,6 +52,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
+		
+		workLocationComboList : {
+			model : 'CapsPay.model.project.ProjectLocationCombo',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'projectLocationController/getProjectWorkLocationComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 
 		workZoneComboList : {
 			model : 'CapsPay.model.system.WorkZone',

@@ -486,6 +486,28 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 						name : 'timeOut'
 					}
 				}, {
+					text : 'Work Location',
+					dataIndex : 'projectLocationId',
+					reference : 'workLocationCol',
+					flex : 1,
+					renderer : 'workLocationRenderer',
+					editor : {
+						xtype : 'combo',
+						typeAhead : true,
+						triggerAction : 'all',
+						valueField : 'projectLocationId',
+						displayField : 'locationCode',
+						queryMode : 'local',
+						listConfig : {
+							minWidth : 200
+						},
+						bind : {
+							store : '{workLocationComboList}'
+						},
+						queryMode : 'local',
+						name : 'projectLocationId'
+					}
+				}, {
 					text : 'Tk1 Val',
 					reference : 'tk1ValueCol',
 					dataIndex : 'tk1Value',

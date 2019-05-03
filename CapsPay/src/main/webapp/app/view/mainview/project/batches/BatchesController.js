@@ -171,13 +171,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 							var field = headerBatchCombo;
 							headerController.loadClientAndProject(field);
 						}
-
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -229,7 +227,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (Helper.isVenueClient()) {
 			me.setForVenue();
 		}
-
+		if (!Helper.isClientUser()) {
+			me.lookupReference('workLocationCol').hide();
+		}
 		me.setFieldValues();
 		me.showInternalFields(!Helper.isClientUser());
 		me.setWorkStartDateLimit();
@@ -277,6 +277,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var projectLocationStore = me.getStore('projectLocationComboList');
 		var workZoneStore = me.getStore('workZoneComboList');
 		var clientProdJobNumberStore = me.getStore('clientProdJobNumberComboList');
+		var workLocationStore = me.getStore('workLocationComboList');
 
 		// to load Batches
 		if (projectCmb.getValue()) {
@@ -302,6 +303,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					}
 				}
 			});
+			
+			//Batch shoot date level work location combo load
+			workLocationStore.getProxy().setExtraParams({
+				'projectId' : projectCmb.getValue(),
+				'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
+			});
+			workLocationStore.load();
 		}
 
 		if (clientCmb.getValue()) {
@@ -316,7 +324,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			'unionLocalId' : 0
 		});
 		workZoneStore.load();
-
 	},
 
 	onBatchStatusSelect : function() {
@@ -335,7 +342,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.resetFormData(false);
 		me.loadBatchList();
 	},
-
 	
 	resetFormData : function(isClear) {
 		var me = this;
@@ -348,7 +354,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.setShootDateField();
 		me.setFieldValues();
 	},
-	
 	
 	loadBatchList : function() {
 		var me = this;
@@ -550,7 +555,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('shootDaysGrid').hide();
 			}
-
 		}
 	},
 
@@ -566,7 +570,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			var shootDays = me.lookupReference('shootDaysCmb').getValue();
 			me.setDefaultGrid(shootDays);
 		}
-
 	},
 
 	setWorkStartDateLimit : function() {
@@ -680,13 +683,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					// rowEditing.startEdit(0, 0);
 				}
 			}
-
 		} else {
 			for (var i = gridRows - 1; i >= shootDays; i-- ) {
 				newRec = store.getAt(i);
 				store.remove(newRec);
 			}
 		}
+	},
+	
+	workLocationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
+		var me = this;
+		var workLocationList = me.getStore('workLocationComboList');
+		var workIndex = workLocationList.findExact('projectLocationId', value);
+		if (workIndex >= 0) {
+			return workLocationList.getAt(workIndex).get('locationCode');
+		}
+		return "";
 	},
 
 	onUseFrenchHoursChecked : function(checkbox, newValue, oldValue, eOpts) {
@@ -790,7 +802,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		} else {
 			me.lookupReference('officeInvoiceCmb').setValue(1);
 		}
-
 	},
 	
 	setDefaultCPJN : function(CPJN) {
@@ -821,27 +832,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.currentRowIndex = ctx.rowIdx;
 		me.currentColIndex = ctx.colIdx;
 		if (Helper.isVenueClient()) {
-			var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
-			rowEditing.cancelEdit();
-			ctx.record.set('shootDate', ctx.record.getData().shootDate);
-			rowEditing.editor.form.findField('shootDate').disable();
-
+			if(ctx.column.dataIndex == "shootDate") {
+				return false;
+			}
 		} else {
-			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.getData().shootDate, 'm/d/Y'));
+			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.get('shootDate').substring(0,10), 'm/d/Y - D'));
 		}
-
 	},
 
 	onGridEditorEdit : function(editor, ctx, eOpts) {
 		var me = this;
 		ctx.record.set('deleted', 0);
-		if (Helper.isVenueClient()) {
-			ctx.record.set('shootDate', ctx.record.getData().shootDate);
-		} else {
-			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.getData().shootDate, 'm/d/Y'));
+		if (!Helper.isVenueClient() && ctx.column.dataIndex == "shootDate") {
+			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.get('shootDate'), 'm/d/Y - D'));
 		}
-		// var sdate = this.changeShootDateFormat(ctx.record.getData().shootDate);
-		// ctx.record.set('shootDate', sdate);
 		me.isNewRecord = false;
 		me.newRecordId = null;
 	},
@@ -1044,7 +1048,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
@@ -1194,7 +1197,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				var record = store.getAt(i);
 				if (store.getAt(i) != null) {
 					if (!Helper.isVenueClient()) {
-
 						if (record.data.shootDate == '') {
 							Helper.showMessage('Error', 'You must select a Shoot Date for each shoot day', null, Ext.MessageBox.ERROR);
 							rowEditing.startEdit(selRow, 4);
@@ -1210,7 +1212,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 							rowEditing.startEdit(selRow, 6);
 							return false;
 						}
-
 					} else {
 
 						var timeIn = parseFloat(record.data.timeIn);
@@ -1235,5 +1236,4 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		return true;
 	}
-
 });

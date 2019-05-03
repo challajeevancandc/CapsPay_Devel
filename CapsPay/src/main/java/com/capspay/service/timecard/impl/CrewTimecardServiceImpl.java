@@ -86,7 +86,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
-			Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
+			Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType, Integer isExternalUser) throws Exception {
 		
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDefaultsSettingBySsn");
 		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
@@ -153,7 +153,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDayDto.setTimeIn(BigDecimal.ZERO);
 							timecardDayDto.setSickOrVacation(EMPTY_STRING);
 							timecardDayDto.setSickOrVacationHours(BigDecimal.ZERO);
-
+							if (batchDefault.getProjectLocationId() != null && isExternalUser == 1
+									&& (batchDefault.getProjectLocationId().intValue() != crewTimecardDto.getProjectLocationId().intValue())) {
+								timecardDayDto.setProjectLocationId(batchDefault.getProjectLocationId());
+								crewTimecardDto.setIsLocationFound(1);
+							}
+							
 							if ("VENUE".equalsIgnoreCase(crewTimecardDto.getTimecardType())) {
 								timecardDayDto.setIsProduction(0);
 								timecardDayDto.setTimeIn(batchDefault.getTimeIn());
@@ -307,7 +312,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				crewTimecardDto.setGuaranteeDays(0);
 				crewTimecardDto.setIsAllowPartialWorkWeek(0);
 			}
-			
 			//Get grid buttons and columns information
 			crewTimecardDto = getGridButtonsInformation(crewTimecardDto);
 
