@@ -14,6 +14,22 @@ public class WorkStatusComboDto implements Serializable {
 	private Boolean isShowPensionUnits;
 	private Boolean isDisallowInOutTimes;
 
+	public WorkStatusComboDto(String workStatus, String workStatusDescription) {
+		this.workStatus = workStatus;
+		this.workStatusDescription = workStatusDescription;
+	}
+	public WorkStatusComboDto(String workStatus, String workStatusDescription, Integer workStatusId) {
+		this.workStatus = workStatus;
+		this.workStatusDescription = workStatusDescription;
+		this.workStatusId = workStatusId;
+	}
+	
+	public WorkStatusComboDto(String workStatus, String workStatusDescription, Integer workStatusId, Integer WorkStatusOrder) {
+		this.workStatus = workStatus;
+		this.workStatusDescription = workStatusDescription;
+		this.workStatusId = workStatusId;
+		this.WorkStatusOrder = WorkStatusOrder;
+	}
 
 	public Integer getWorkStatusId() {
 		return workStatusId;
