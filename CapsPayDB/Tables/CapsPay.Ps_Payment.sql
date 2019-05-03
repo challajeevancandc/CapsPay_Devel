@@ -77,3 +77,5 @@ ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Ps
 GO
 ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Timecard_Header_Void_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Void_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Stop_Payment_Status_Id_Ps_Stop_Payment_Status] FOREIGN KEY ([Stop_Payment_Status_Id]) REFERENCES [CapsPay].[Ps_Stop_Payment_Status] ([Stop_Payment_Status_Id])
+GO
