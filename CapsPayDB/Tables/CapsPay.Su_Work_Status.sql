@@ -1,4 +1,4 @@
-ALTER TABLE [CapsPay].[Su_Work_Status]
+CREATE TABLE [CapsPay].[Su_Work_Status]
 (
 [Work_Status_Id] [smallint] NOT NULL IDENTITY(263, 1) NOT FOR REPLICATION,
 [Union_Local_Id] [int] NULL,
