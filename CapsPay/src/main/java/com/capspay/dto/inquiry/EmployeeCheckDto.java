@@ -48,6 +48,7 @@ public class EmployeeCheckDto implements Serializable {
     private String payeeName;
     private String payeeCorp;
     private String stopDate;
+    private String stopPaymentStatus;
 
      
 	public String getCheckNumber() {
@@ -277,6 +278,12 @@ public class EmployeeCheckDto implements Serializable {
 	}
 	public void setStopDate(String stopDate) {
 		this.stopDate = stopDate;
+	}
+	public String getStopPaymentStatus() {
+		return stopPaymentStatus;
+	}
+	public void setStopPaymentStatus(String stopPaymentStatus) {
+		this.stopPaymentStatus = stopPaymentStatus;
 	}
     
 }

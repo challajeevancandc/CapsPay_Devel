@@ -474,7 +474,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			text : 'Stop Date',
 			dataIndex : 'stopDate',
 			flex : 1,
-			minWidth : 100
+			minWidth : 150
+		}, {
+			text : 'Stop Payment Status',
+			dataIndex : 'stopPaymentStatus',
+			flex : 1,
+			minWidth : 150
 		}, {
 			text : 'Tax State',
 			dataIndex : 'taxState',

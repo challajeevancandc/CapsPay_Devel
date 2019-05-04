@@ -301,7 +301,8 @@ AS
                           iif(COALESCE(ps.eor_loan_out_corp_id, 0) > 0, ps.payee, NULL) AS payeeCorp,
                           ps.eor_employee_id AS eorEmployeeId,
                           NULL AS offsetRecordsCount,
-                          '01-details' AS detail_type
+                          '01-details' AS detail_type,
+						  psps.Short_Description AS stopPaymentStatus
           INTO            #tmp_pre_result
           FROM            CapsPay.Ps_Pay_Sheet ps
           INNER JOIN      #tmp_pay_sheets2 zz ON ps.pay_sheet_id = zz.pay_sheet_id
@@ -334,7 +335,8 @@ AS
                                                                  AND ps_void.checknumber = zz.check_number
           LEFT OUTER JOIN Stop_Payment sp ON sp.Check_Number = pp.Check_Number 
 											 AND pp.Payment_Type='C'
-          WHERE           pp.is_deleted = 0
+          LEFT OUTER JOIN CapsPay.Ps_Stop_Payment_Status psps ON psps.Stop_Payment_Status_Id = pp.Stop_Payment_Status_Id
+		  WHERE           pp.is_deleted = 0
           ORDER           BY
             pp.check_number,
             ps.pay_date;
@@ -388,7 +390,8 @@ AS
           NULL AS payeeCorp,
           0 AS eorEmployeeId,
           COUNT(*) AS offsetRecordsCount,
-          '02-Totals' AS detail_type
+          '02-Totals' AS detail_type,
+		  '' AS Stop_Status
           FROM   #tmp_pre_result;
 
           SELECT *
