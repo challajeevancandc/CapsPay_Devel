@@ -2,6 +2,7 @@ package com.capspay.service.setup.impl;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,16 +11,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.setup.CostCodeDao;
 import com.capspay.dao.setup.CostGroupDetailDao;
+import com.capspay.dto.combo.CostCodeComboDto;
 import com.capspay.dto.setup.CostCodeDto;
+import com.capspay.dto.setup.CostCodeExportDataVO;
 import com.capspay.dto.setup.CostGroupDetailDto;
 import com.capspay.dto.setup.CostGroupOverHeadDto;
+import com.capspay.dto.setup.OverheadExportDataVO;
 import com.capspay.model.setup.CostCode;
 import com.capspay.model.setup.CostGroupDetail;
 import com.capspay.model.setup.CostGroupOverHead;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.CostGroupDetailService;
 import com.capspay.utils.ApplicationConstants;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * @author jgosala
@@ -34,6 +40,9 @@ public class CostGroupDetailServiceImpl extends
 
     @Autowired
     CostGroupDetailDao costGroupDetailDao;
+    
+    @Autowired
+    CostCodeDao costCodeDao;
 
     @Override
     public List<CostGroupDetailDto> getCostGroupCostCodeList(Integer eorId, Integer costGroupId, String tk1Value, Integer categoryTypeId) {
@@ -105,6 +114,7 @@ public class CostGroupDetailServiceImpl extends
 	logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroupDetail");
 	CostGroupDetail costGroupDetail = new CostGroupDetail();
 	CostCodeDto costCodeDto = new CostCodeDto();
+	ObjectMapper mapper = new ObjectMapper();
 	try {
 	    // Concurrency Control
 	    if (costGroupDetailDto.getCostGroupDetailId() != null && costGroupDetailDto.getCostGroupDetailId() > 0) {
@@ -130,6 +140,8 @@ public class CostGroupDetailServiceImpl extends
 		    code.setUpdateCount(0);
 		    code.setUpdateDatetime(new Date());
 		    logger.info("CostGroupServiceImpl -> saveOrUpdateCostCode");
+		    
+		    System.out.println(mapper.writeValueAsString(code));
 		    code = this.costGroupDetailDao.saveOrUpdateCostCode(code);
 		    if (code.getCostCodeId() > 0) {
 			costCodeId = code.getCostCodeId();
@@ -154,6 +166,7 @@ public class CostGroupDetailServiceImpl extends
 		    costGroupDetailDto.setUpdateCount(-1);
 		    return costGroupDetailDto;
 		} else {
+			    System.out.println(mapper.writeValueAsString(costGroupDetail));
 		    costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
 		    // BeanUtils.copyProperties(costGroupDetail,
 		    // costGroupDetailDto);
@@ -161,6 +174,7 @@ public class CostGroupDetailServiceImpl extends
 	    } else {
 		costGroupDetail.setUpdateCount(costGroupDetailDto.getUpdateCount() + 1);
 		costGroupDetail.setUpdateDatetime(new Date());
+	
 		costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
 		// BeanUtils.copyProperties(costGroupDetail,
 		// costGroupDetailDto);
@@ -177,4 +191,33 @@ public class CostGroupDetailServiceImpl extends
     public void setCostGroupDetailDao(CostGroupDetailDao costGroupDetailDao) {
 	this.costGroupDetailDao = costGroupDetailDao;
     }
+
+	@Override
+	public List<CostCodeExportDataVO> getCostGroupCostCodeExportData(Integer eorId, Integer costGroupId, String tk1Value,
+			Integer categoryTypeId) throws Exception {
+		return costGroupDetailDao.getCostGroupCostCodeExportData( eorId,  costGroupId,  tk1Value,categoryTypeId);
+	}
+	
+	@Override
+	public CostCodeComboDto getCostCodeComboListByTKValueAndCatType(String tk1Value, String accountType, String desc, Integer eorId, Integer costGroupId) throws Exception {
+		return costCodeDao.getCostCodeComboListByTKValueAndCatType(tk1Value, accountType, desc, eorId, costGroupId);
+	}
+	
+	@Override
+	public Map<String, Integer> getOverheadTypeData(Integer eorId) throws Exception {
+		return costGroupDetailDao.getOverheadTypeData(eorId);
+	}
+	
+	@Override
+	public List<OverheadExportDataVO> getOverheadExportData(Integer eorId, Integer costGroupId, String tk1Value,
+			Integer categoryTypeId) throws Exception {
+		return costGroupDetailDao.getOverheadExportData( eorId,  costGroupId,  tk1Value,categoryTypeId);
+	}
+
+	@Override
+	public List<String> fetchAllCostCodeDetails() throws Exception {
+		return costCodeDao.fetchAllCostCodeDetails();
+	}
+	
+	
 }

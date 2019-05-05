@@ -1,10 +1,13 @@
 package com.capspay.dao.setup;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.setup.CostCodeDto;
+import com.capspay.dto.setup.CostCodeExportDataVO;
 import com.capspay.dto.setup.CostGroupDetailDto;
 import com.capspay.dto.setup.CostGroupOverHeadDto;
+import com.capspay.dto.setup.OverheadExportDataVO;
 import com.capspay.model.setup.CostCode;
 import com.capspay.model.setup.CostGroupDetail;
 import com.capspay.model.setup.CostGroupOverHead;
@@ -28,4 +31,12 @@ public interface CostGroupDetailDao {
 	CostCodeDto checkCostCodeId(Integer eorId, String tk1Value, String accountType);
 
 	CostCode saveOrUpdateCostCode(CostCode costCode);
+
+	List<CostCodeExportDataVO> getCostGroupCostCodeExportData(Integer eorId, Integer costGroupId, String tk1Value,
+			Integer categoryTypeId)throws Exception;
+
+	Map<String, Integer> getOverheadTypeData(Integer eorId) throws Exception;
+
+	List<OverheadExportDataVO> getOverheadExportData(Integer eorId, Integer costGroupId, String tk1Value,
+			Integer categoryTypeId)throws Exception;
 }

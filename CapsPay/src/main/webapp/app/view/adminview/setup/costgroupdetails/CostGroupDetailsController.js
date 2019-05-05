@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	requires : ['CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow'],
+	requires : ['CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow', 'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImportWindow'],
 	setTrackingKeys : function() {
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
@@ -384,5 +384,93 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		}
 		// To remove the all filters
 		currentGrid.clearFilters(true);
+	},
+	onImportBtnClick : function(btn) {
+		// import code will go here
+		var me = this;
+		var costGroupCmb = me.lookupReference('costGroupCmb');
+		var accountTypeDspField = me.lookupReference('accountTypeDspField');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		
+		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
+			if (costGroupCmb.getValue() != null && costGroupCmb.getValue() != "") {
+				var importWindow = Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImportWindow');
+				var importWindowViewController = importWindow.getController();
+				importWindowViewController.lookupReference('costGroupDetailsImportGrid').getStore().removeAll();
+				importWindowViewController.lookupReference('costCodeDetailRef').setValue(costGroupCmb.getValue());
+				importWindowViewController.lookupReference('accountTypeDspFieldRef').setValue(accountTypeDspField.getValue());
+				importWindowViewController.lookupReference('eorCmbRef').setValue(eorCmb.getValue());
+				//importWindowViewController.lookupReference('sickTimeAccrualRuleNameRef').setValue(sickTimeAccrualRule.getRawValue());
+				importWindowViewController.parentViewController = me;
+			} else {
+				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
+			}
+		} else {
+			if (costGroupCmb.getValue() != null && costGroupCmb.getValue() != "") {
+				var categoryType = me.lookupReference('overheadCategoryTypeCmb').getValue();
+				if(categoryType == null || categoryType == ""){
+					Helper.showMessage('Error', 'You must select Category type before importing.', null, Ext.MessageBox.ERROR);
+					return;
+				}
+				var importWindow = Ext.create('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWindow');
+				var importWindowViewController = importWindow.getController();
+				importWindowViewController.lookupReference('overHeadTypeImportGrid').getStore().removeAll();
+				importWindowViewController.lookupReference('costCodeDetailRef').setValue(costGroupCmb.getValue());
+				importWindowViewController.lookupReference('accountTypeDspFieldRef').setValue(accountTypeDspField.getValue());
+				importWindowViewController.lookupReference('eorCmbRef').setValue(eorCmb.getValue());
+				importWindowViewController.lookupReference('overheadCategoryTypeCmb').setValue(me.lookupReference('overheadCategoryTypeCmb').getValue());
+				//importWindowViewController.lookupReference('sickTimeAccrualRuleNameRef').setValue(sickTimeAccrualRule.getRawValue());
+				importWindowViewController.parentViewController = me;
+			} else {
+				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
+			}
+		}
+		
+	},
+	
+	onExportBtnClick : function(btn) {
+		var me = this;
+		
+		var costGroupCmb = me.lookupReference('costGroupCmb');
+		var tk1Value = me.lookupReference('costGroupTk1Value');
+		var categoryTypeCmb = me.lookupReference('categoryTypeCmb');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
+			if (costGroupCmb != null && costGroupCmb.getValue() != null && costGroupCmb.getValue() != "") {
+				var paramsObject = {
+						costGroupId : costGroupCmb.getValue(),
+						tk1Value : tk1Value.getValue(),
+						category : categoryTypeCmb.getValue()== null?"":categoryTypeCmb.getValue(),
+						eorId : eorCmb.getValue()
+				};
+				me.sendAjaxRequestforCostCodeDetails('costGroupDetailController/exportCostCodeDetails', paramsObject);
+			} else {
+				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
+			}
+		} else {
+			if (costGroupCmb != null && costGroupCmb.getValue() != null && costGroupCmb.getValue() != "") {
+				var categoryType = me.lookupReference('overheadCategoryTypeCmb').getValue();
+				if(categoryType == null || categoryType == ""){
+					Helper.showMessage('Error', 'You must select Category type before importing.', null, Ext.MessageBox.ERROR);
+					return;
+				}
+				var paramsObject = {
+						costGroupId : costGroupCmb.getValue(),
+						tk1Value : tk1Value.getValue(),
+						category : categoryType,
+						eorId : eorCmb.getValue()
+				};
+				me.sendAjaxRequestforCostCodeDetails('costGroupDetailController/exportOverheadDetails', paramsObject);
+			} else {
+				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
+			}
+		}
+		
+	},
+	
+	sendAjaxRequestforCostCodeDetails  : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?costGroupId=" + paramsObject.costGroupId + "&tk1Value=" + paramsObject.tk1Value + "&category=" + paramsObject.category + "&eorId=" + paramsObject.eorId);
+		return;
 	}
+	
 });

@@ -274,6 +274,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes',
               'CapsPay.view.mainview.eor.invoicing.AdjustBilling',
               'CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodeImportStore',
+              'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImportWindowImportStore',
+              'CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWindowImportStore',
               'Gearbox.*'
 	],
 	

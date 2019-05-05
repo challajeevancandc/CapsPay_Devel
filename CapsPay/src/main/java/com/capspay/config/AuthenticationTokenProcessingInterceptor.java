@@ -55,6 +55,10 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/sickTimeZipCodesController/getSickTimeZipCodesList")
 				&& !request.getRequestURL().toString().contains("/sickTimeZipCodesController/saveOrUpdateSickTimeZipCodes")
 				&& !request.getRequestURL().toString().contains("/sickTimeZipCodesController/importSickTimeZipCodes")
+				&& !request.getRequestURL().toString().contains("/costGroupDetailController/exportCostCodeDetails")
+				&& !request.getRequestURL().toString().contains("/costGroupDetailController/importCostGroupDetails")
+				&& !request.getRequestURL().toString().contains("/costGroupDetailController/exportOverheadDetails")
+				
 				) {
 			boolean isSecured = false;
 			// Check whether request contains token or not.

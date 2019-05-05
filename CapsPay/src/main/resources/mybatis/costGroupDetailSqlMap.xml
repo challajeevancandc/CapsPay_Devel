@@ -98,5 +98,45 @@
 		       AND eor_id = #{eorId}
     </select>
     
+    <select id="getExportData" parameterType="java.util.Map" resultType="com.capspay.dto.setup.CostCodeExportDataVO">
+	        SELECT eor.corp_code AS corpCode,
+	        ccg.cost_group as costGroup,
+	        ccg.acct_type AS acctType,
+	        cc.tk1_val as tk1Value,
+	        ccgd.description AS description,
+	        cat.cat_type AS catType
+			FROM   CapsPay.Cc_Cost_Group ccg
+			JOIN   CapsPay.Cc_Cost_Group_Detail ccgd ON ccgd.cost_group_id = ccg.cost_group_id
+			                                            AND ccgd.is_deleted = 0
+			JOIN   CapsPay.Cc_Cost_Code cc ON cc.cost_code_id = ccgd.cost_code_id
+			                                  AND cc.is_deleted = 0
+			JOIN   CapsPay.Cc_Cat_Type cat ON cat.cat_type_id = ccgd.cat_type_id
+			                                  AND cat.is_deleted = 0
+			JOIN   CapsPay.Aa_Eor eor ON eor.eor_id = ccg.eor_id
+			                             AND eor.is_deleted = 0
+			WHERE  ccg.cost_group_id = #{costGroupId}
+    </select>
+    <select id="getOverheadTypeData" resultType="com.capspay.dto.setup.OverheadCategoryTypesVO" parameterType="java.util.Map">
+	       select concat(overhead_type, '-', description) as categoryType, overhead_type_id as categoryTypeId  from CapsPay.Cc_Overhead_Type  where  is_deleted =0 
+    </select>
+    
+    <select id="getOverheadExportData" resultType="com.capspay.dto.setup.OverheadExportDataVO" parameterType="java.util.Map">
+    	SELECT concat(cattype.cat_type, '-', cattype.description) AS categoryType,
+		       cg.cost_group AS costGroup,
+		       overhead.overhead_type AS overHeadType,
+		       overhead.description AS overHeadDescription,
+		       cgoverhead.tk1_val AS tk1Value
+		FROM   CapsPay.Cc_Cat_Type cattype
+		JOIN   CapsPay.Cc_Cost_Group_Overhead cgoverhead ON cgoverhead.cat_type_id = cattype.cat_type_id
+		                                                    AND cgoverhead.is_deleted = 0
+		JOIN   CapsPay.Cc_Overhead_Type overhead ON overhead.overhead_type_id = cgoverhead.overhead_type_id
+		JOIN   CapsPay.Cc_Cost_Group cg ON cg.cost_group_id = cgoverhead.cost_group_id
+		                                   AND cg.is_deleted = 0
+		WHERE  cattype.is_deleted = 0
+		       AND cattype.eor_id = #{eorId}
+		       AND cg.cost_group_id = #{costGroupId}
+		       AND cattype.cat_type_id = #{categoryTypeId}
+    </select>
+    
 </mapper>
 

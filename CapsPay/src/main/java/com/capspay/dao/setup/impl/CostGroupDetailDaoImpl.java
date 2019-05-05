@@ -13,11 +13,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.CostGroupDetailDao;
 import com.capspay.dto.setup.CostCodeDto;
+import com.capspay.dto.setup.CostCodeExportDataVO;
 import com.capspay.dto.setup.CostGroupDetailDto;
 import com.capspay.dto.setup.CostGroupOverHeadDto;
+import com.capspay.dto.setup.OverheadCategoryTypesVO;
+import com.capspay.dto.setup.OverheadExportDataVO;
 import com.capspay.model.setup.CostCode;
 import com.capspay.model.setup.CostGroupDetail;
 import com.capspay.model.setup.CostGroupOverHead;
@@ -27,6 +31,7 @@ import com.capspay.model.setup.CostGroupOverHead;
  * 
  */
 @Repository
+@Transactional
 public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailDaoImpl.class);
 
@@ -75,7 +80,12 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	@Override
 	public CostGroupDetail saveOrUpdateCostGroupDetail(CostGroupDetail CostGroupDetail) {
 		logger.info("CostGroupDetailDaoImpl -> saveOrUpdateCostGroupDetail");
+		try {
 		CostGroupDetail = entityManager.merge(CostGroupDetail);
+		}catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 		return CostGroupDetail;
 	}
 
@@ -107,7 +117,12 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	@Override
 	public CostCode saveOrUpdateCostCode(CostCode costCode) {
 		logger.info("CostGroupDetailDaoImpl -> saveOrUpdateCostCode");
+		try {
 		costCode = entityManager.merge(costCode);
+		}catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 		return costCode;
 	}
 
@@ -119,4 +134,40 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public List<CostCodeExportDataVO> getCostGroupCostCodeExportData(Integer eorId, Integer costGroupId, String tk1Value,
+			Integer categoryTypeId) throws Exception {
+		List<CostCodeExportDataVO> costGroupDetailList = new ArrayList<CostCodeExportDataVO>();
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		//parameterMap.put("eorId", eorId);
+		parameterMap.put("costGroupId", costGroupId);
+		//parameterMap.put("categoryTypeId", categoryTypeId);
+		//parameterMap.put("tk1Value", tk1Value);
+		costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getExportData", parameterMap);
+		return costGroupDetailList;
+	}
+	
+	@Override
+	public Map<String, Integer> getOverheadTypeData(Integer eorId) throws Exception {
+		Map<String, Integer> result = new HashMap<String, Integer>();
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("eorId", eorId);
+		List<OverheadCategoryTypesVO> costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getOverheadTypeData", parameterMap);
+		for(OverheadCategoryTypesVO obj : costGroupDetailList) {
+			result.put(obj.getCategoryType(), obj.getCategoryTypeId());
+		}
+		return result;
+	}
+
+	@Override
+	public List<OverheadExportDataVO> getOverheadExportData(Integer eorId, Integer costGroupId, String tk1Value,
+			Integer categoryTypeId) throws Exception {
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("eorId", eorId);
+		parameterMap.put("costGroupId", costGroupId);
+		parameterMap.put("categoryTypeId", categoryTypeId);
+		System.out.println("DAO map :: " + parameterMap);
+		List<OverheadExportDataVO> costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getOverheadExportData", parameterMap);
+		return costGroupDetailList;
+	}
 }

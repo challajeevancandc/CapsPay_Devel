@@ -1,18 +1,47 @@
 package com.capspay.controller.setup;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletResponse;
+
+import org.apache.poi.hssf.usermodel.HSSFCellStyle;
+import org.apache.poi.hssf.usermodel.HSSFFont;
+import org.apache.poi.hssf.usermodel.HSSFRow;
+import org.apache.poi.hssf.usermodel.HSSFSheet;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.combo.CategoryTypeComboDto;
+import com.capspay.dto.combo.CostCodeComboDto;
+import com.capspay.dto.setup.CostCodeDetailsImportVO;
+import com.capspay.dto.setup.CostCodeExportDataVO;
 import com.capspay.dto.setup.CostGroupDetailDto;
 import com.capspay.dto.setup.CostGroupOverHeadDto;
+import com.capspay.dto.setup.OverheadExportDataVO;
+import com.capspay.service.setup.CategoryTypeService;
 import com.capspay.service.setup.CostGroupDetailService;
+import com.capspay.utils.DateUtil;
 
 /**
  * 
@@ -25,6 +54,12 @@ public class CostGroupDetailController {
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailController.class);
 	@Autowired
 	private CostGroupDetailService costGroupDetailService;
+	
+	@Autowired
+	private CategoryTypeService categoryTypeService;
+	
+	@Autowired
+	Environment environment;
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -79,7 +114,246 @@ public class CostGroupDetailController {
 		return costGroupOverHeadDto;
 	}
 
+	@RequestMapping(value = "/costGroupDetailController/importCostGroupDetails", method = RequestMethod.POST, headers = "Accept=application/json", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public @ResponseBody
+	String importCostGroupDetails(@RequestBody List<CostCodeDetailsImportVO> costGroupDetailDtos, @RequestParam("eorId") Integer eorId ) {
+		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
+		try {
+			List<String> existingCostCodeInfo = costGroupDetailService.fetchAllCostCodeDetails();
+			List<CategoryTypeComboDto> categoryTypeComboDtoList  = this.categoryTypeService.getCategoryTypeComboList(eorId);
+			Map<String, CategoryTypeComboDto> categoryMap = this.convertCategoryListToMap(categoryTypeComboDtoList);
+			for (CostCodeDetailsImportVO costGroupDetailDto : costGroupDetailDtos) {
+				System.out.println("AICP : " + costGroupDetailDto.getTk1Value() + "#" + costGroupDetailDto.getDescription());
+				String key = costGroupDetailDto.getTk1Value() + "#" + costGroupDetailDto.getDescription();
+				if(existingCostCodeInfo.contains(key) && categoryMap.containsKey(costGroupDetailDto.getCategoryType())) {
+					CostCodeComboDto  duplicateCostCodeGroup = costGroupDetailService.getCostCodeComboListByTKValueAndCatType(costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType(), 
+							costGroupDetailDto.getDescription(), costGroupDetailDto.getEorId(), costGroupDetailDto.getCostGroupId());
+					System.out.println(" getCostCodeComboListByTKValueAndCatType :: " + duplicateCostCodeGroup );
+					if(duplicateCostCodeGroup == null) {
+						CostGroupDetailDto coGroupDetailDto = new CostGroupDetailDto();
+						BeanUtils.copyProperties(costGroupDetailDto, coGroupDetailDto);
+						System.out.println(coGroupDetailDto.toString());
+						coGroupDetailDto.setCostGroupDetailId(0);
+						CategoryTypeComboDto dto = categoryMap.get(costGroupDetailDto.getCategoryType());
+						coGroupDetailDto.setCategoryTypeId(dto.getCategoryTypeId());
+						coGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(coGroupDetailDto);
+					} else {
+						System.out.println("Duplicate data found");
+					}
+				} else {
+					System.out.println("Wrong data");
+				}
+			}
+			return "Success";
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return "Success";
+	}
+
+	private Map<String, CategoryTypeComboDto> convertCategoryListToMap(
+			List<CategoryTypeComboDto> categoryTypeComboDtoList) {
+		Map<String, CategoryTypeComboDto> data = new HashMap<>();
+		for (CategoryTypeComboDto categoryTypeComboDto : categoryTypeComboDtoList) {
+			data.put(categoryTypeComboDto.getCategoryType().trim(), categoryTypeComboDto);
+		}
+		System.out.println(" categoryMap " + data);
+		return data;
+	}
+
+	@RequestMapping(value = "/costGroupDetailController/exportCostCodeDetails", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	void exportCostCodeDetails(@RequestParam(value="costGroupId")Integer  costGroupId, 
+			@RequestParam(value="tk1Value", required=false, defaultValue="")  String tk1Value, 
+			@RequestParam(value="category",  required=false, defaultValue="")  Integer categoryTypeId,
+			@RequestParam(value="eorId" , required=false, defaultValue="") Integer eorId,
+			HttpServletResponse response ) throws Exception {
+		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
+		List<CostCodeExportDataVO> costGroupDetailDtoList = new ArrayList<CostCodeExportDataVO>();
+		try {
+			String filename = "CostCodeDetails"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xls" ;
+			
+			HSSFWorkbook workbook = new HSSFWorkbook();
+			HSSFSheet sheet = workbook.createSheet("CostCodes");  
+			HSSFRow rowhead = sheet.createRow((short)0);
+			rowhead.createCell(0).setCellValue("Corp Code");
+			rowhead.createCell(1).setCellValue("Cost Group");
+			rowhead.createCell(2).setCellValue("Account Type");
+			rowhead.createCell(3).setCellValue("AICP#");
+			rowhead.createCell(4).setCellValue("Description");
+			rowhead.createCell(5).setCellValue("Category");
+
+			//Create a new font and alter it.
+			HSSFFont font = workbook.createFont();
+			font.setFontHeightInPoints((short) 30);
+			font.setFontName("IMPACT");
+			font.setColor(HSSFColor.BRIGHT_GREEN.index);
+
+			//Set font into style
+			HSSFCellStyle style = workbook.createCellStyle();
+			style.setFont(font);style.setBorderBottom((short)5);
+
+			rowhead.setRowStyle(style);
+
+
+			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeExportData(eorId, costGroupId, tk1Value, categoryTypeId);
+			
+			System.out.println("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
+			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
+				HSSFRow rowObj = sheet.createRow((short)(i+1));
+				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCorpCode());
+				rowObj.createCell(1).setCellValue(costGroupDetailDtoList.get(i).getCostGroup());
+				rowObj.createCell(2).setCellValue(costGroupDetailDtoList.get(i).getAcctType());
+				rowObj.createCell(3).setCellValue(costGroupDetailDtoList.get(i).getTk1Value());
+				rowObj.createCell(4).setCellValue(costGroupDetailDtoList.get(i).getDescription());
+				rowObj.createCell(5).setCellValue(costGroupDetailDtoList.get(i).getCatType());
+			}
+
+			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+			
+			File excelFile = new File(filePath, filename);
+			
+			 //Write the workbook in file system
+	        
+			try {
+				if(!excelFile.exists() && !excelFile.isDirectory()) {
+					FileOutputStream out = new FileOutputStream(excelFile);
+					workbook.write(out);
+					out.close();
+				} 
+
+			} catch (Exception e) {
+				logger.info("File does not exist");
+				e.printStackTrace();
+			}
+			
+			InputStream inputStream = new FileInputStream(excelFile);
+			response.setContentType("APPLICATION/OCTET-STREAM");   
+			response.setHeader("Content-Disposition", "attachment; filename="+filename ); 
+			IOUtils.copy(inputStream, response.getOutputStream());
+			excelFile.delete();
+			response.flushBuffer();
+			inputStream.close();
+			System.out.println("Your excel file has been generated!");
+			workbook.close();
+		} catch ( Exception ex ) {
+			ex.printStackTrace();
+			System.out.println(ex);
+			throw ex;
+		}
+	}
+
+	@RequestMapping(value = "/costGroupDetailController/importOverheadTypesData", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String saveOrUpdateCostGroupOverheadType(@RequestBody List<CostGroupOverHeadDto> costGroupOverHeadDtos, @RequestParam Integer eorId) {
+		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
+		try {
+			Map<String, Integer> mapData = costGroupDetailService.getOverheadTypeData(eorId);
+			System.out.println("MAP data :::: " +  mapData);
+			String key = null;
+			List<String> badData = new ArrayList<String>();
+			for (CostGroupOverHeadDto costGroupOverHeadDto : costGroupOverHeadDtos) {
+				key = costGroupOverHeadDto.getOverheadType() + "-" + costGroupOverHeadDto.getOverheadDescription();
+				System.out.println("Key : " +  key);
+				if(mapData.containsKey(key)) {
+					costGroupOverHeadDto.setOverheadTypeId(mapData.get(key));
+					costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
+				} else {
+					badData.add(key);
+				}
+			}
+			
+			return "Success";
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		
+		return "Success";
+	}
+	
+	
+	@RequestMapping(value = "/costGroupDetailController/exportOverheadDetails", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	void exportOverheadDetails(@RequestParam(value="costGroupId")Integer  costGroupId, 
+			@RequestParam(value="tk1Value", required=false, defaultValue="")  String tk1Value, 
+			@RequestParam(value="category",  required=false, defaultValue="")  Integer categoryTypeId,
+			@RequestParam(value="eorId" , required=false, defaultValue="") Integer eorId,
+			HttpServletResponse response ) throws Exception {
+		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
+		List<OverheadExportDataVO> costGroupDetailDtoList = new ArrayList<OverheadExportDataVO>();
+		
+		if(costGroupId == null) {
+			throw new Exception("Invalid cost group id");
+		}
+		if(categoryTypeId == null) {
+			throw new Exception("Invalid category type id");
+		}
+		try {
+			String filename = "OverheadDetails"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xls" ;
+
+			HSSFWorkbook workbook = new HSSFWorkbook();
+			HSSFSheet sheet = workbook.createSheet("Overhead");  
+			HSSFRow rowhead = sheet.createRow((short)0);
+			rowhead.createCell(0).setCellValue("Cost Group");
+			rowhead.createCell(1).setCellValue("Category");
+			rowhead.createCell(2).setCellValue("Overhead Type");
+			rowhead.createCell(3).setCellValue("AICP#");
+			rowhead.createCell(4).setCellValue("Description");
+
+			//Create a new font and alter it.
+			HSSFFont font = workbook.createFont();
+			font.setFontHeightInPoints((short) 30);
+			font.setFontName("IMPACT");
+			font.setColor(HSSFColor.BRIGHT_GREEN.index);
+
+			//Set font into style
+			HSSFCellStyle style = workbook.createCellStyle();
+			style.setFont(font);style.setBorderBottom((short)5);
+
+			rowhead.setRowStyle(style);
+
+
+			costGroupDetailDtoList = costGroupDetailService.getOverheadExportData(eorId, costGroupId, tk1Value, categoryTypeId);
+			System.out.println("Results : " + costGroupDetailDtoList.size());
+			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
+				HSSFRow rowObj = sheet.createRow((short)(i+1));
+				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCostGroup());
+				rowObj.createCell(1).setCellValue(costGroupDetailDtoList.get(i).getCategoryType());
+				rowObj.createCell(2).setCellValue(costGroupDetailDtoList.get(i).getOverHeadType());
+				rowObj.createCell(3).setCellValue(costGroupDetailDtoList.get(i).getTk1Value());
+				rowObj.createCell(4).setCellValue(costGroupDetailDtoList.get(i).getOverHeadDescription());
+			}
+
+			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+			
+			File file = new File(filePath, filename);
+			try {
+				if(!file.exists() && !file.isDirectory()) {
+					FileOutputStream fileOut = new FileOutputStream(file);
+					workbook.write(fileOut);
+					fileOut.close();
+				} 
+
+			} catch (Exception e) {
+				logger.info("File does not exist");
+				e.printStackTrace();
+			}
+			InputStream inputStream = new FileInputStream(file);
+			response.setContentType("APPLICATION/OCTET-STREAM");   
+			response.setHeader("Content-Disposition", "attachment; filename="+filename); 
+			IOUtils.copy(inputStream, response.getOutputStream());
+			response.flushBuffer();
+			inputStream.close();
+			System.out.println("Your excel file has been generated!");
+			workbook.close();
+		} catch ( Exception ex ) {
+			ex.printStackTrace();
+			System.out.println(ex);
+			throw ex;
+		}
+	}
 	public void setCostGroupDetailService(CostGroupDetailService costGroupDetailService) {
 		this.costGroupDetailService = costGroupDetailService;
 	}
+	
 }

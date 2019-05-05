@@ -210,6 +210,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			} else {
 				client.setIsAllowSpecialCharacterTKValues(clientDto.getIsAllowSpecialCharacterTKValues());
 			}
+			
+			
 
 			client.setUpdateDatetime(new Date());
 			client = this.clientDao.saveOrUpdateClient(client);
