@@ -110,5 +110,44 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 	}, {
 		name : 'checkCountry',
 		type : 'string'
+	}, {
+		name : 'isCpas',
+		type : 'int'
+	}, {
+		name : 'isLajit',
+		type : 'int'
+	}, {
+		name : 'isCapsPay',
+		type : 'int'
+	}, {
+		name : 'isEtc',
+		type : 'int'
+	}, {
+		name : 'isProductionIncentives',
+		type : 'int'
+	}, {
+		name : 'isLaborRelations',
+		type : 'int'
+	}, {
+		name : 'isCommercialFreelancers',
+		type : 'int'
+	}, {
+		name : 'isExecutives',
+		type : 'int'
+	}, {
+		name : 'isFinance',
+		type : 'int'
+	}, {
+		name : 'isFilmCommissionersOffice',
+		type : 'int'
+	}, {
+		name : 'isProductionAccountants',
+		type : 'int'
+	}, {
+		name : 'isSales',
+		type : 'int'
+	}, {
+		name : 'isReceiveARCommunications',
+		type : 'int'
 	}]
 });

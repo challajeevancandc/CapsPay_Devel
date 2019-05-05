@@ -193,10 +193,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 	}, {
 		xtype : 'textfield',
 		fieldLabel : 'Email',
-		maxWidth : 400,
+		maxWidth : 1000,
 		name : 'email',
-		vtype : 'email',
-		maxLength : 90
+		vtype : 'multipleMails',
+		maxLength : 1000
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Worksite Employer',
@@ -285,6 +285,150 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			}
 		}]
 	}, {
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		defaults : {
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [
+		   {fieldLabel : 'CPAS',
+			maxWidth : 160,
+			labelWidth : 160,
+			width : '25%',
+			reference : 'isCpas',
+			name : 'isCpas'
+		}, {
+			fieldLabel : 'Lajit',
+			margin : '0 0 0 30',
+			maxWidth : 160,
+			labelWidth : 140,
+			name : 'isLajit',
+			reference : 'isLajit',
+			width : '25%',
+		}, {
+			fieldLabel : 'CAPSPay',
+			maxWidth : 140,
+			labelWidth : 120,
+			width : '25%',
+			margin : '0 0 0 30',
+			reference : 'isCapspay',
+			name : 'isCapspay'
+		}]
+	}, {    xtype : 'container',
+			margin : '0 0 5 0',
+			layout : 'hbox',
+			defaults : {
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [ 
+		   {
+			fieldLabel : 'ETC',
+			maxWidth : 160,
+			labelWidth : 160,
+			width : '25%',
+			reference : 'isEtc',
+			name : 'isEtc'
+		}, {   
+			fieldLabel : 'Production Incentives',
+			maxWidth : 160,
+			labelWidth : 140,
+			width : '25%',
+			margin : '0 0 0 30',
+			reference : 'isProductionIncentives',
+			name : 'isProductionIncentives'
+		},{
+			fieldLabel : 'Labor Relations',
+			maxWidth : 140,
+			labelWidth : 120,
+			width : '25%',
+			margin : '0 0 0 30',
+			reference : 'isLaborRelations',
+			name : 'isLaborRelations'
+		}]
+		}, {
+			xtype : 'container',
+			margin : '0 0 5 0',
+			layout : 'hbox',
+			defaults : {
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [
+		{
+			fieldLabel : 'Commercial Freelancers',
+			maxWidth : 160,
+			labelWidth : 160,
+			width : '25%',
+			reference : 'isCommercialFreelancers',
+			name : 'isCommercialFreelancers'
+		}, {
+			fieldLabel : 'Executives',
+			maxWidth : 160,
+			labelWidth : 140,
+			width : '25%',
+			margin : '0 0 0 30',
+			reference : 'isExecutives',
+			name : 'isExecutives'
+		}, {
+			fieldLabel : 'Finance',
+			maxWidth : 140,
+			labelWidth : 120,
+			width : '25%',
+			margin : '0 0 0 30',
+			reference : 'isFinance',
+			name : 'isFinance'
+			}]
+		}, {
+			xtype : 'container',
+			margin : '0 0 5 0',
+			layout : 'hbox',
+			defaults : {
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [ 
+		   {
+			fieldLabel : 'Film Commissioners/Office',
+			maxWidth : 160,
+			labelWidth : 160,
+			width : '25%',
+			reference : 'isFilmCommissionersOffice',
+			name : 'isFilmCommissionersOffice'
+		}, {
+			fieldLabel : 'Production Accountants',
+			maxWidth : 160,
+			labelWidth : 140,
+			width : '25%',
+			margin : '0 0 0 30',
+			reference : 'isProductionAccountants',
+			name : 'isProductionAccountants'
+		}, {
+			fieldLabel : 'Sales',
+			maxWidth : 140,
+			labelWidth : 120,
+			width : '25%',
+			margin : '0 0 0 30',
+			reference : 'isSales',
+			name : 'isSales'
+		}]
+		}, {
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			fieldLabel : 'Receive AR Communications',
+			maxWidth : 160,
+			labelWidth : 160,
+			width : '25%',
+			reference : 'isReceiveARCommunications',
+			name : 'isReceiveARCommunications'
+		}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

@@ -15,7 +15,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Billing_Contact]
 [Phone1] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Phone2] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Fax] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Email] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Email] [varchar] (1000) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Production_Company] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
@@ -28,7 +28,20 @@ CREATE TABLE [CapsPay].[Cl_Client_Billing_Contact]
 [Check_City] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Check_State] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Check_Zip] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Check_Country] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Check_Country] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+Is_Cpas BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Cpas DEFAULT ((0)),
+Is_Lajit BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Lajit DEFAULT ((0)),
+Is_Caps_Pay BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Caps_Pay DEFAULT ((0)),
+Is_ETC BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_ETC DEFAULT ((0)),
+Is_Production_Incentives BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Production_Incentives DEFAULT ((0)),
+Is_Labor_Relations BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Labor_Relations DEFAULT ((0)),
+Is_Commercial_Freelancers BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Commercial_Freelancers DEFAULT ((0)),
+Is_Executives BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Executives DEFAULT ((0)),
+Is_Finance BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Finance DEFAULT ((0)),
+Is_Film_Commissioners_Office BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Film_Commissioners_Office DEFAULT ((0)),
+Is_Production_Accountants BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Production_Accountants DEFAULT ((0)),
+Is_Sales BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Sales DEFAULT ((0)),
+Is_Receive_AR_Communications BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Receive_AR_Communications DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Billing_Contact] ADD CONSTRAINT [PK_Cl_Client_Billing_Contact] PRIMARY KEY CLUSTERED  ([Client_Billing_Contact_Id]) ON [PRIMARY]

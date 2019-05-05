@@ -73,6 +73,45 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 			if (clientBillingContact.getClientId() == null || clientBillingContact.getClientId() == 0) {
 				clientBillingContact.setClientId(null);
 			}
+			if (clientBillingContact.getIsCpas() == null) {
+				clientBillingContact.setIsCpas(0);
+			}
+			if (clientBillingContact.getIsLajit() == null) {
+				clientBillingContact.setIsLajit(0);
+			}
+			if (clientBillingContact.getIsCapspay() == null) {
+				clientBillingContact.setIsCapspay(0);
+			}
+			if (clientBillingContact.getIsEtc() == null) {
+				clientBillingContact.setIsEtc(0);
+			}
+			if (clientBillingContact.getIsProductionIncentives() == null) {
+				clientBillingContact.setIsProductionIncentives(0);
+			}
+			if (clientBillingContact.getIsLaborRelations() == null) {
+				clientBillingContact.setIsLaborRelations(0);
+			}
+			if (clientBillingContact.getIsCommercialFreelancers() == null) {
+				clientBillingContact.setIsCommercialFreelancers(0);
+			}
+			if (clientBillingContact.getIsExecutives() == null) {
+				clientBillingContact.setIsExecutives(0);
+			}
+			if (clientBillingContact.getIsFinance() == null) {
+				clientBillingContact.setIsFinance(0);
+			}
+			if (clientBillingContact.getIsFilmCommissionersOffice() == null) {
+				clientBillingContact.setIsFilmCommissionersOffice(0);
+			}
+			if (clientBillingContact.getIsProductionAccountants() == null) {
+				clientBillingContact.setIsProductionAccountants(0);
+			}
+			if (clientBillingContact.getIsSales() == null) {
+				clientBillingContact.setIsSales(0);
+			}
+			if (clientBillingContact.getIsReceiveARCommunications() == null) {
+				clientBillingContact.setIsReceiveARCommunications(0);
+			}
 			clientBillingContact.setUpdateDatetime(new Date());
 			clientBillingContact = this.clientBillingContactDao.saveOrUpdateClientBillingContact(clientBillingContact);
 			BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);

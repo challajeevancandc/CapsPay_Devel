@@ -39,6 +39,20 @@ public class ClientBillingContactDto implements Serializable {
 	private String checkState;
 	private String checkZip;
 	private String checkCountry;
+	
+	private Integer isCpas;
+	private Integer isLajit;
+	private Integer isCapspay;
+	private Integer isEtc;
+	private Integer isProductionIncentives;
+	private Integer isLaborRelations;
+	private Integer isCommercialFreelancers;
+	private Integer isExecutives;
+	private Integer isFinance;
+	private Integer isFilmCommissionersOffice;
+	private Integer isProductionAccountants;
+	private Integer isSales;
+	private Integer isReceiveARCommunications;
 
 	public Integer getClientBillingContactId() {
 		return clientBillingContactId;
@@ -294,6 +308,110 @@ public class ClientBillingContactDto implements Serializable {
 
 	public void setCheckCountry(String checkCountry) {
 		this.checkCountry = checkCountry;
+	}
+
+	public Integer getIsCpas() {
+		return isCpas;
+	}
+
+	public void setIsCpas(Integer isCpas) {
+		this.isCpas = isCpas;
+	}
+
+	public Integer getIsLajit() {
+		return isLajit;
+	}
+
+	public void setIsLajit(Integer isLajit) {
+		this.isLajit = isLajit;
+	}
+
+	public Integer getIsCapspay() {
+		return isCapspay;
+	}
+
+	public void setIsCapspay(Integer isCapspay) {
+		this.isCapspay = isCapspay;
+	}
+
+	public Integer getIsEtc() {
+		return isEtc;
+	}
+
+	public void setIsEtc(Integer isEtc) {
+		this.isEtc = isEtc;
+	}
+
+	public Integer getIsProductionIncentives() {
+		return isProductionIncentives;
+	}
+
+	public void setIsProductionIncentives(Integer isProductionIncentives) {
+		this.isProductionIncentives = isProductionIncentives;
+	}
+
+	public Integer getIsLaborRelations() {
+		return isLaborRelations;
+	}
+
+	public void setIsLaborRelations(Integer isLaborRelations) {
+		this.isLaborRelations = isLaborRelations;
+	}
+
+	public Integer getIsCommercialFreelancers() {
+		return isCommercialFreelancers;
+	}
+
+	public void setIsCommercialFreelancers(Integer isCommercialFreelancers) {
+		this.isCommercialFreelancers = isCommercialFreelancers;
+	}
+
+	public Integer getIsExecutives() {
+		return isExecutives;
+	}
+
+	public void setIsExecutives(Integer isExecutives) {
+		this.isExecutives = isExecutives;
+	}
+
+	public Integer getIsFinance() {
+		return isFinance;
+	}
+
+	public void setIsFinance(Integer isFinance) {
+		this.isFinance = isFinance;
+	}
+
+	public Integer getIsFilmCommissionersOffice() {
+		return isFilmCommissionersOffice;
+	}
+
+	public void setIsFilmCommissionersOffice(Integer isFilmCommissionersOffice) {
+		this.isFilmCommissionersOffice = isFilmCommissionersOffice;
+	}
+
+	public Integer getIsProductionAccountants() {
+		return isProductionAccountants;
+	}
+
+	public void setIsProductionAccountants(Integer isProductionAccountants) {
+		this.isProductionAccountants = isProductionAccountants;
+	}
+
+	public Integer getIsSales() {
+		return isSales;
+	}
+
+	public void setIsSales(Integer isSales) {
+		this.isSales = isSales;
+	}
+
+	public Integer getIsReceiveARCommunications() {
+		return isReceiveARCommunications;
+	}
+
+	public void setIsReceiveARCommunications(Integer isReceiveARCommunications) {
+		this.isReceiveARCommunications = isReceiveARCommunications;
 	}
 
 }

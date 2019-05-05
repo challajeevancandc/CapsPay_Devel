@@ -32,7 +32,20 @@
 		        cl_contact.Check_City AS checkCity,
 		        cl_contact.Check_State AS checkState,
 		        cl_contact.Check_Zip AS checkZip,
-		        cl_contact.Check_Country AS checkCountry
+		        cl_contact.Check_Country AS checkCountry,
+		        cl_contact.Is_Cpas As isCpas,
+		        cl_contact.Is_Lajit As isLajit,
+		        cl_contact.Is_Caps_Pay As isCapspay,
+		        cl_contact.Is_ETC As isETC,
+		        cl_contact.Is_Production_Incentives As isProductionIncentives,
+		        cl_contact.Is_Labor_Relations As isLaborRelations,
+		        cl_contact.Is_Commercial_Freelancers As isCommercialFreelancers,
+		        cl_contact.Is_Executives As isExecutives,
+		        cl_contact.Is_Finance As isFinance,
+		        cl_contact.Is_Film_Commissioners_Office As isFilmCommissionersOffice,
+		        cl_contact.Is_Production_Accountants As isProductionAccountants,
+		        cl_contact.Is_Sales As isSales,
+		        cl_contact.Is_Receive_AR_Communications As isReceiveARCommunications
 		FROM    capspay.cl_client_billing_contact cl_contact
 		        LEFT OUTER JOIN capspay.sys_security_user sys_user ON cl_contact.updated_by = sys_user.security_user_id
 		WHERE   cl_contact.is_deleted = 0
