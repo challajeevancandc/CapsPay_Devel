@@ -249,17 +249,31 @@ public class CostGroupDetailController {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
 			Map<String, Integer> mapData = costGroupDetailService.getOverheadTypeData(eorId);
+			Integer costGroupId = null;
+			Integer categoryTypeId = null;
+			for (CostGroupOverHeadDto costGroupOverHeadDto : costGroupOverHeadDtos) {
+				costGroupId = costGroupOverHeadDto.getCostGroupId();
+				categoryTypeId = costGroupOverHeadDto.getCategoryTypeId();
+				break;
+			}
+			List<CostGroupOverHeadDto>  overheadGrs = costGroupDetailService.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
+			List<String> existingOverheadGrps = this.prepareExistingOverheadGrps(overheadGrs, eorId);
 			System.out.println("MAP data :::: " +  mapData);
+			System.out.println("existingOverheadGrps "+ existingOverheadGrps);
 			String key = null;
+			String duplicateCheckKey = null;
 			List<String> badData = new ArrayList<String>();
 			for (CostGroupOverHeadDto costGroupOverHeadDto : costGroupOverHeadDtos) {
 				key = costGroupOverHeadDto.getOverheadType() + "-" + costGroupOverHeadDto.getOverheadDescription();
-				System.out.println("Key : " +  key);
-				if(mapData.containsKey(key)) {
+				duplicateCheckKey = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getOverheadDescription() + "#" + costGroupOverHeadDto.getTk1Value();
+				
+				System.out.println(duplicateCheckKey+ "Key : " +  key);
+				if(mapData.containsKey(key) && !existingOverheadGrps.contains(duplicateCheckKey)) {
 					costGroupOverHeadDto.setOverheadTypeId(mapData.get(key));
 					costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
 				} else {
 					badData.add(key);
+					System.out.println("Bad data");
 				}
 			}
 			
@@ -272,6 +286,16 @@ public class CostGroupDetailController {
 	}
 	
 	
+	private List<String> prepareExistingOverheadGrps(List<CostGroupOverHeadDto> overheadGrs, Integer eorId) {
+		String key = null;
+		List<String> existingOverheadGrps  = new ArrayList<String>();
+		for (CostGroupOverHeadDto costGroupOverHeadDto : overheadGrs) {
+			key = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getOverheadDescription() + "#" + costGroupOverHeadDto.getTk1Value();
+			existingOverheadGrps.add(key);
+		}
+		return existingOverheadGrps;
+	}
+
 	@RequestMapping(value = "/costGroupDetailController/exportOverheadDetails", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	void exportOverheadDetails(@RequestParam(value="costGroupId")Integer  costGroupId, 
