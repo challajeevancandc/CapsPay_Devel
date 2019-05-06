@@ -193,7 +193,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 	}, {
 		xtype : 'textfield',
 		fieldLabel : 'Email',
-		maxWidth : 1000,
+		maxWidth : 515,
 		name : 'email',
 		vtype : 'multipleMails',
 		maxLength : 1000
@@ -222,9 +222,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		maxWidth : 400,
 		name : 'checkCity',
 		maxLength : 90
-	},
-	
-	{
+	}, {
 		xtype : 'container',
 		margin : '0 0 5 0',
 		layout : 'hbox',
@@ -293,8 +291,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			inputValue : 1,
 			uncheckedValue : 0
 		},
-		items : [
-		   {fieldLabel : 'CPAS',
+		items : [{
+			fieldLabel : 'CPAS',
 			maxWidth : 160,
 			labelWidth : 160,
 			width : '25%',
@@ -317,16 +315,16 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			reference : 'isCapspay',
 			name : 'isCapspay'
 		}]
-	}, {    xtype : 'container',
-			margin : '0 0 5 0',
-			layout : 'hbox',
-			defaults : {
-				xtype : 'checkbox',
-				inputValue : 1,
-				uncheckedValue : 0
-			},
-			items : [ 
-		   {
+	}, {    
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		defaults : {
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [ {
 			fieldLabel : 'ETC',
 			maxWidth : 160,
 			labelWidth : 160,
@@ -350,17 +348,16 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			reference : 'isLaborRelations',
 			name : 'isLaborRelations'
 		}]
-		}, {
-			xtype : 'container',
-			margin : '0 0 5 0',
-			layout : 'hbox',
-			defaults : {
-				xtype : 'checkbox',
-				inputValue : 1,
-				uncheckedValue : 0
-			},
-			items : [
-		{
+	}, {
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		defaults : {
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [{
 			fieldLabel : 'Commercial Freelancers',
 			maxWidth : 160,
 			labelWidth : 160,
@@ -383,18 +380,17 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			margin : '0 0 0 25',
 			reference : 'isFinance',
 			name : 'isFinance'
-			}]
-		}, {
-			xtype : 'container',
-			margin : '0 0 5 0',
-			layout : 'hbox',
-			defaults : {
-				xtype : 'checkbox',
-				inputValue : 1,
-				uncheckedValue : 0
-			},
-			items : [ 
-		   {
+		}]
+	}, {
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		defaults : {
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [{
 			fieldLabel : 'Film Commissioners/Office',
 			maxWidth : 160,
 			labelWidth : 160,
@@ -418,17 +414,17 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			reference : 'isSales',
 			name : 'isSales'
 		}]
-		}, {
-			xtype : 'checkbox',
-			inputValue : 1,
-			uncheckedValue : 0,
-			fieldLabel : 'Receive AR Communications',
-			maxWidth : 160,
-			labelWidth : 160,
-			width : '25%',
-			reference : 'isReceiveARCommunications',
-			name : 'isReceiveARCommunications'
-		}, {
+	}, {
+		xtype : 'checkbox',
+		inputValue : 1,
+		uncheckedValue : 0,
+		fieldLabel : 'Receive AR Communications',
+		maxWidth : 160,
+		labelWidth : 160,
+		width : '25%',
+		reference : 'isReceiveARCommunications',
+		name : 'isReceiveARCommunications'
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
@@ -450,5 +446,4 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			name : 'updateDatetime'
 		}]
 	}]
-
 });
