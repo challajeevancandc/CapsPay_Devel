@@ -36,6 +36,9 @@ AS
       DECLARE @V_Logo_Path VARCHAR(200)
       DECLARE @V_Eor_Name VARCHAR(50)
 	  DECLARE @Sql NVARCHAR(Max);
+
+
+	  
 	  IF @P_Is_Gtn_Process IS NULL
 		SET @P_Is_Gtn_Process = 0 
 
@@ -71,7 +74,20 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_client_prod_job_num_id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
+		
+      IF OBJECT_ID('tempdb..#tmp_cost_code') IS NOT NULL
+        DROP TABLE #tmp_cost_code
 
+	  CREATE TABLE #tmp_cost_code(
+		report_name VARCHAR(30)
+		);
+
+
+	  IF (@P_Report_Id  = 3)
+	  BEGIN
+	  INSERT INTO #tmp_cost_code
+	  SELECT 'Cost_Cost_Supply'
+	  END
       CREATE TABLE #tmp_client_prod_job_num_id
         (
            client_prod_job_num_id VARCHAR(15)
@@ -5432,35 +5448,6 @@ AS
               END
         END
 
-      IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
-        DROP TABLE #stt_earnings
-
-      IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
-        DROP TABLE #stt_billings
-
-      IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
-        DROP TABLE #stt_fringes
-
-      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tworking
-
-      IF OBJECT_ID('tempdb..#tWorkingClone') IS NOT NULL
-        DROP TABLE #tworkingclone
-
-      IF OBJECT_ID('tempdb..#tWorkingEarnings') IS NOT NULL
-        DROP TABLE #tworkingearnings
-
-      IF OBJECT_ID('tempdb..#tWorkingEarningsClone') IS NOT NULL
-        DROP TABLE #tworkingearningsclone
-
-      IF OBJECT_ID('tempdb..#tmpIDs') IS NOT NULL
-        DROP TABLE #tmpids
-
-      IF OBJECT_ID('tempdb..#stt_batch_billings') IS NOT NULL
-        DROP TABLE #stt_batch_billings
-
-      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tresult
   END
 
 GO
