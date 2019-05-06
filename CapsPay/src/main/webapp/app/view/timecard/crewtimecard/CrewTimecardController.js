@@ -1434,7 +1434,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							var timecardDayListStore = me.lookupReference('crewTimecardGrid').getStore();
 							for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
 								var timecardDay = timecardDayListStore.getAt(i);
-								if (timecardDay.get('timecardDayId') == 0 && timecardDay.get('workStatusDescription') == "" && timecardDay.get('tk1Value') == "") {
+								if (timecardDay.get('timecardDayId') == 0) {
+									if (timecardDay.get('tk1Value') == "" && timecardDay.get('timeIn') == "" && timecardDay.get('timeOut') == "") {
+										me.clearGridDates(timecardDay);
+									}
 									for (var j = 0; j < records.length; j++ ) {
 										if ((timecardDay.get('gridDate') == records[j].get('shootDate'))) {
 											timecardDay.set("isProduction", 1);
@@ -6054,7 +6057,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var timecardDayListStore = me.getStore('timecardDayList');
 			for (var i = 0; i < timecardDayListStore.getCount(); i++ ) {
 				var record = timecardDayListStore.getAt(i);
-				record.set('timecardDayId', null);
+				record.set('timecardDayId', 0);
 				record.commit();
 			}
 			me.lookupReference('notesField').setValue('');
