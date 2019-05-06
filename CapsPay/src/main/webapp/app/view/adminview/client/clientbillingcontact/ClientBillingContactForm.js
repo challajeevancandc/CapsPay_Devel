@@ -313,7 +313,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			maxWidth : 140,
 			labelWidth : 120,
 			width : '25%',
-			margin : '0 0 0 30',
+			margin : '0 0 0 25',
 			reference : 'isCapspay',
 			name : 'isCapspay'
 		}]
@@ -346,7 +346,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			maxWidth : 140,
 			labelWidth : 120,
 			width : '25%',
-			margin : '0 0 0 30',
+			margin : '0 0 0 25',
 			reference : 'isLaborRelations',
 			name : 'isLaborRelations'
 		}]
@@ -380,7 +380,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			maxWidth : 140,
 			labelWidth : 120,
 			width : '25%',
-			margin : '0 0 0 30',
+			margin : '0 0 0 25',
 			reference : 'isFinance',
 			name : 'isFinance'
 			}]
@@ -414,7 +414,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			maxWidth : 140,
 			labelWidth : 120,
 			width : '25%',
-			margin : '0 0 0 30',
+			margin : '0 0 0 25',
 			reference : 'isSales',
 			name : 'isSales'
 		}]
