@@ -111,7 +111,7 @@ AS
                               AND cl.eor_id = @P_Eor_Id
                               AND tc.is_deleted = 0
                               AND pb.invoice_id IS NULL
-                              AND tc.severity = 'E'
+                              AND tc.severity IN ('E','W')
                               AND isnull(@P_Invoice_Group_Id_From, 0) = 0
                     UNION ALL
                     SELECT    DISTINCT
@@ -158,7 +158,7 @@ AS
                                     OR (inv.invoice_num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To))
                               AND cl.eor_id = @P_Eor_Id
                               AND tc.is_deleted = 0
-                              AND tc.severity = 'E'
+                              AND tc.severity IN ('E','W')
                     UNION ALL
                     SELECT First_Name AS First_Name,
                            Last_Name AS Last_Name,
@@ -215,7 +215,7 @@ AS
                                                 AND invg.pay_date <= @P_Invoice_Date_To))
                                       AND invg.eor_id = @P_Eor_Id
                                       AND gtn_msg.is_deleted = 0
-                                      AND gtn_msg.severity = 'E') a)b
+                                      AND gtn_msg.severity IN ('E','W')) a)b
         END
       ELSE
         BEGIN
@@ -242,7 +242,7 @@ AS
             WHERE  invg.invoice_group_id = @P_Invoice_Group_Id_From
                    AND invg.eor_id = @P_Eor_Id
                    AND invg.is_deleted = 0
-                   AND tc.severity = 'E'
+                   AND tc.severity IN ('E','W')
             UNION ALL
             SELECT DISTINCT
                    '' AS first_name,
@@ -265,7 +265,7 @@ AS
 			WHERE  invg.invoice_group_id = @P_Invoice_Group_Id_From
                    AND invg.eor_id = @P_Eor_Id
                    AND gtn_msg1.is_deleted = 0
-                   AND gtn_msg1.severity = 'E') b
+                   AND gtn_msg1.severity IN ('E','W')) b
         END
   END;
 
