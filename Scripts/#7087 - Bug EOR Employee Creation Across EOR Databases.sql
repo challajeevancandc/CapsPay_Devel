@@ -1,5 +1,57 @@
 DECLARE @pai_eor_employee_id INT;
 
+INSERT INTO CapsPay.Eo_Eor_Employee_Master (   Last_Name ,
+                                               First_Name ,
+                                               Middle_Initial ,
+                                               SSN ,
+                                               Gender ,
+                                               Ethnicity ,
+                                               Citizen_Status ,
+                                               Birth_Date ,
+                                               Email ,
+                                               Phone1 ,
+                                               Phone2 ,
+                                               Home_Venue ,
+                                               Home_Division ,
+                                               Home_Department ,
+                                               Is_Ssn_Verified ,
+                                               Is_Deleted ,
+                                               Update_Count ,
+                                               Created_On ,
+                                               Updated_On ,
+                                               Updated_By ,
+                                               alternate_employee_id
+                                           )
+SELECT Last_Name ,
+       First_Name ,
+       Middle_Initial ,
+       SSN ,
+       Gender ,
+       Ethnicity ,
+       Citizen_Status ,
+       Birth_Date ,
+       Email ,
+       Phone1 ,
+       Phone2 ,
+       Home_Venue ,
+       Home_Division ,
+       Home_Department ,
+       Is_Ssn_Verified ,
+       Is_Deleted ,
+       0 AS Update_Count ,
+       GETDATE() AS Created_On ,
+       GETDATE() AS Updated_On ,
+       10347 AS Updated_By ,
+       NULL AS alternate_employee_id
+FROM CapsPay.Eo_Eor_Employee_Master
+WHERE Eor_Employee_Master_Id=1826538
+DECLARE @masterid BIGINT
+
+SELECT @masterid=MAX(Eor_Employee_Master_Id)
+FROM CapsPay.Eo_Eor_Employee_Master
+WHERE SSN='121761029' AND Is_Deleted=0 AND Updated_By=10347
+
+
 INSERT Into CapsPay.Eo_Eor_Employee (   Eor_Id ,
                                         Employee_Type_Id ,
                                         Eor_Loan_Out_Corp_Id ,
@@ -38,12 +90,12 @@ SELECT 3 AS Eor_Id ,
                                         Warning_Message ,
                                         Check_Memo ,
                                         Is_Deleted ,
-                                        Update_Count ,
-                                        Created_On ,
-                                        Updated_On ,
-                                        Updated_By ,
+                                        0 AS Update_Count ,
+                                        GETDATE() AS Created_On ,
+                                        GETDATE() AS Updated_On ,
+                                        10347 Updated_By ,
                                         Nra_Expiry_Date ,
-                                        Eor_Employee_Master_Id ,
+                                        @masterid AS Eor_Employee_Master_Id ,
                                         Source
 FROM CapsPay.Eo_Eor_Employee
 WHERE Eor_Employee_Id=1641471
@@ -70,10 +122,10 @@ SELECT @pai_eor_employee_id AS Eor_Employee_Id ,
                                                  Internal_Param_Name ,
                                                  Value ,
                                                  Is_Deleted ,
-                                                 Update_Count ,
-                                                 Created_On ,
-                                                 Updated_On ,
-                                                 Updated_By
+                                                 0 AS Update_Count ,
+                                                 GETDATE() AS Created_On ,
+                                                 GETDATE() AS Updated_On ,
+                                                 10347 AS Updated_By
 FROM CapsPay.Eo_Eor_Employee_W4_State
 WHERE Eor_Employee_Id=1641471
 
@@ -116,10 +168,10 @@ SELECT @pai_eor_employee_id AS Eor_Employee_Id ,
                                                 Transit_District_Code ,
                                                 Is_Mailing_Active ,
                                                 Is_Deleted ,
-                                                Update_Count ,
-                                                Created_On ,
-                                                Updated_On ,
-                                                Updated_By ,
+                                                0 AS Update_Count ,
+                                                GETDATE() AS Created_On ,
+                                                GETDATE() AS Updated_On ,
+                                                10347 AS Updated_By ,
                                                 Is_Latest
 FROM CapsPay.Eo_Eor_Employee_Address
 WHERE Eor_Employee_Id=1641471
@@ -140,8 +192,8 @@ SELECT @pai_eor_employee_id AS Eor_Employee_Id ,
                                               Client_Id ,
                                               Rehire_Date ,
                                               Is_Deleted ,
-                                              Updated_By ,
-                                              Updated_On ,
+                                              10347 AS Updated_By ,
+                                              GETDATE() AS Updated_On ,
                                               Client_Hire_Date ,
                                               is_apply_sick_time ,
                                               Max_Accrual_Per_Year ,
@@ -183,10 +235,10 @@ SELECT @pai_eor_employee_id AS Eor_Employee_Id ,
                                            C_Document_Num ,
                                            C_Expiry_Date ,
                                            Is_Deleted ,
-                                           Update_Count ,
-                                           Created_On ,
-                                           Updated_On ,
-                                           Updated_By
+                                           0 AS Update_Count ,
+                                           GETDATE() AS Created_On ,
+                                           GETDATE() AS Updated_On ,
+                                           10347 AS Updated_By
 FROM CapsPay.Eo_Eor_Employee_I9
 WHERE Eor_Employee_Id=1641471
 
@@ -216,10 +268,10 @@ SELECT @pai_eor_employee_id AS Eor_Employee_Id ,
                                                 Prenote_Status_Date ,
                                                 Sequence ,
                                                 Is_Deleted ,
-                                                Update_Count ,
-                                                Created_On ,
-                                                Updated_On ,
-                                                Updated_By ,
+                                                0 AS Update_Count ,
+                                                GETDATE() AS Created_On ,
+                                                GETDATE() AS Updated_On ,
+                                                10347 AS Updated_By ,
                                                 Is_Paperless_Check_Stub
 FROM CapsPay.Eo_Eor_Employee_Payment
 WHERE Eor_Employee_Id=1641471
@@ -256,10 +308,10 @@ SELECT @pai_eor_employee_id AS Eor_Employee_Id ,
                                                Sui_State ,
                                                Is_Irs_Status_Lock ,
                                                Is_Deleted ,
-                                               Update_Count ,
-                                               Created_On ,
-                                               Updated_On ,
-                                               Updated_By ,
+                                               0 AS Update_Count ,
+                                               GETDATE() AS Created_On ,
+                                               GETDATE() AS Updated_On ,
+                                               10347 AS Updated_By ,
                                                Is_Latest
 FROM CapsPay.Eo_Eor_Employee_W4_Fed
 WHERE Eor_Employee_Id=1641471
