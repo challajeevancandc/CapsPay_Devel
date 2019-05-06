@@ -11,7 +11,7 @@ public class ErrorHandlingController {
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
 	public String handleException(Exception e) {
 		e.printStackTrace();
-	    return e.getMessage();
+	    return "Internal server error";
 	}
 
 }

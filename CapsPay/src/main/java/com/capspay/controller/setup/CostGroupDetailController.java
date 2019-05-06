@@ -5,7 +5,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.combo.CostCodeComboDto;
 import com.capspay.dto.setup.CostCodeDetailsImportVO;
@@ -46,11 +46,12 @@ import com.capspay.utils.DateUtil;
 /**
  * 
  * @author svangara
+ * @author vyella
  * 
  */
 
 @RestController
-public class CostGroupDetailController {
+public class CostGroupDetailController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailController.class);
 	@Autowired
 	private CostGroupDetailService costGroupDetailService;
@@ -70,6 +71,7 @@ public class CostGroupDetailController {
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(eorId, costGroupId, tk1Value, categoryTypeId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return costGroupDetailDtoList;
 	}
@@ -83,6 +85,7 @@ public class CostGroupDetailController {
 			costGroupOverHeadList = costGroupDetailService.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return costGroupOverHeadList;
 	}
@@ -103,20 +106,20 @@ public class CostGroupDetailController {
 
 	@RequestMapping(value = "/costGroupDetailController/saveOrUpdateCostGroupOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	CostGroupOverHeadDto saveOrUpdateCostGroupOverheadType(@RequestBody CostGroupOverHeadDto costGroupOverHeadDto) {
+	CostGroupOverHeadDto saveOrUpdateCostGroupOverheadType(@RequestBody CostGroupOverHeadDto costGroupOverHeadDto) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
 			costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
 			return costGroupOverHeadDto;
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
-		return costGroupOverHeadDto;
 	}
 
 	@RequestMapping(value = "/costGroupDetailController/importCostGroupDetails", method = RequestMethod.POST, headers = "Accept=application/json", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public @ResponseBody
-	String importCostGroupDetails(@RequestBody List<CostCodeDetailsImportVO> costGroupDetailDtos, @RequestParam("eorId") Integer eorId ) {
+	String importCostGroupDetails(@RequestBody List<CostCodeDetailsImportVO> costGroupDetailDtos, @RequestParam("eorId") Integer eorId ) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
 			List<String> existingCostCodeInfo = costGroupDetailService.fetchAllCostCodeDetails();
@@ -148,8 +151,8 @@ public class CostGroupDetailController {
 			return "Success";
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
-		return "Success";
 	}
 
 	private Map<String, CategoryTypeComboDto> convertCategoryListToMap(
@@ -245,7 +248,7 @@ public class CostGroupDetailController {
 
 	@RequestMapping(value = "/costGroupDetailController/importOverheadTypesData", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String saveOrUpdateCostGroupOverheadType(@RequestBody List<CostGroupOverHeadDto> costGroupOverHeadDtos, @RequestParam Integer eorId) {
+	String saveOrUpdateCostGroupOverheadType(@RequestBody List<CostGroupOverHeadDto> costGroupOverHeadDtos, @RequestParam Integer eorId) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
 			Map<String, Integer> mapData = costGroupDetailService.getOverheadTypeData(eorId);
@@ -280,9 +283,8 @@ public class CostGroupDetailController {
 			return "Success";
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
-		
-		return "Success";
 	}
 	
 	
