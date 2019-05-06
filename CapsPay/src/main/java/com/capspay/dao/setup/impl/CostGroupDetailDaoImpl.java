@@ -139,10 +139,10 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 			Integer categoryTypeId) throws Exception {
 		List<CostCodeExportDataVO> costGroupDetailList = new ArrayList<CostCodeExportDataVO>();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
-		//parameterMap.put("eorId", eorId);
+		parameterMap.put("eorId", eorId);
 		parameterMap.put("costGroupId", costGroupId);
-		//parameterMap.put("categoryTypeId", categoryTypeId);
-		//parameterMap.put("tk1Value", tk1Value);
+		parameterMap.put("categoryTypeId", categoryTypeId);
+		parameterMap.put("tk1Value", tk1Value);
 		costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getExportData", parameterMap);
 		return costGroupDetailList;
 	}
@@ -166,7 +166,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		parameterMap.put("eorId", eorId);
 		parameterMap.put("costGroupId", costGroupId);
 		parameterMap.put("categoryTypeId", categoryTypeId);
-		System.out.println("DAO map :: " + parameterMap);
+		parameterMap.put("tk1Value", tk1Value );
 		List<OverheadExportDataVO> costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getOverheadExportData", parameterMap);
 		return costGroupDetailList;
 	}

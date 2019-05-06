@@ -114,7 +114,17 @@
 			                                  AND cat.is_deleted = 0
 			JOIN   CapsPay.Aa_Eor eor ON eor.eor_id = ccg.eor_id
 			                             AND eor.is_deleted = 0
-			WHERE  ccg.cost_group_id = #{costGroupId}
+			WHERE  ccg.cost_group_id = #{costGroupId} AND eor.eor_id = #{eorId}
+			<choose>
+				<when test="categoryTypeId != null">
+					AND cat.cat_type_id = #{categoryTypeId}
+				</when>
+			
+				<when test="tk1Value != null">
+					AND cc.tk1_val = #{tk1Value}
+				</when>
+	   		</choose>
+				
     </select>
     <select id="getOverheadTypeData" resultType="com.capspay.dto.setup.OverheadCategoryTypesVO" parameterType="java.util.Map">
 	       select concat(overhead_type, '-', description) as categoryType, overhead_type_id as categoryTypeId  from CapsPay.Cc_Overhead_Type  where  is_deleted =0 

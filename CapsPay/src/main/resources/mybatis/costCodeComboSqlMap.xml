@@ -56,7 +56,7 @@
     </select>
     
     <select id="fetchAllCostCodeDetails" resultType="java.lang.Object" parameterType="java.util.Map">
-    	select concat(LTRIM(RTRIM(tk1_val)), '#', LTRIM(RTRIM(description)) ) from CapsPay.Cc_Cost_Code where is_deleted = 0
+    	select concat(LTRIM(RTRIM(tk1_val)), '#', LTRIM(RTRIM(LOWER(description))) ) from CapsPay.Cc_Cost_Code where is_deleted = 0
     </select>
     
 </mapper>

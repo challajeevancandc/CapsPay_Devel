@@ -120,28 +120,29 @@ public class CostGroupDetailController {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
 			List<String> existingCostCodeInfo = costGroupDetailService.fetchAllCostCodeDetails();
+			//logger.info("existingCostCodeInfo :: " + existingCostCodeInfo);
 			List<CategoryTypeComboDto> categoryTypeComboDtoList  = this.categoryTypeService.getCategoryTypeComboList(eorId);
 			Map<String, CategoryTypeComboDto> categoryMap = this.convertCategoryListToMap(categoryTypeComboDtoList);
 			for (CostCodeDetailsImportVO costGroupDetailDto : costGroupDetailDtos) {
-				System.out.println("AICP : " + costGroupDetailDto.getTk1Value() + "#" + costGroupDetailDto.getDescription());
-				String key = costGroupDetailDto.getTk1Value() + "#" + costGroupDetailDto.getDescription();
+				//logger.info("AICP : " + costGroupDetailDto.getTk1Value() + "#" + costGroupDetailDto.getDescription());
+				String key = costGroupDetailDto.getTk1Value() + "#" + costGroupDetailDto.getDescription().toLowerCase();
+				//logger.info("Cost code  :: " + existingCostCodeInfo.contains(key)  + " and category map  " + categoryMap.containsKey(costGroupDetailDto.getCategoryType()));
 				if(existingCostCodeInfo.contains(key) && categoryMap.containsKey(costGroupDetailDto.getCategoryType())) {
 					CostCodeComboDto  duplicateCostCodeGroup = costGroupDetailService.getCostCodeComboListByTKValueAndCatType(costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType(), 
 							costGroupDetailDto.getDescription(), costGroupDetailDto.getEorId(), costGroupDetailDto.getCostGroupId());
-					System.out.println(" getCostCodeComboListByTKValueAndCatType :: " + duplicateCostCodeGroup );
+					//logger.info(" getCostCodeComboListByTKValueAndCatType :: " + duplicateCostCodeGroup );
 					if(duplicateCostCodeGroup == null) {
 						CostGroupDetailDto coGroupDetailDto = new CostGroupDetailDto();
 						BeanUtils.copyProperties(costGroupDetailDto, coGroupDetailDto);
-						System.out.println(coGroupDetailDto.toString());
 						coGroupDetailDto.setCostGroupDetailId(0);
 						CategoryTypeComboDto dto = categoryMap.get(costGroupDetailDto.getCategoryType());
 						coGroupDetailDto.setCategoryTypeId(dto.getCategoryTypeId());
 						coGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(coGroupDetailDto);
 					} else {
-						System.out.println("Duplicate data found");
+						logger.info("Duplicate data found");
 					}
 				} else {
-					System.out.println("Wrong data");
+					logger.info("Wrong data");
 				}
 			}
 			return "Success";
@@ -157,7 +158,7 @@ public class CostGroupDetailController {
 		for (CategoryTypeComboDto categoryTypeComboDto : categoryTypeComboDtoList) {
 			data.put(categoryTypeComboDto.getCategoryType().trim(), categoryTypeComboDto);
 		}
-		System.out.println(" categoryMap " + data);
+		//logger.info(" categoryMap " + data);
 		return data;
 	}
 
@@ -198,7 +199,7 @@ public class CostGroupDetailController {
 
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeExportData(eorId, costGroupId, tk1Value, categoryTypeId);
 			
-			System.out.println("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
+			logger.info("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
 				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCorpCode());
@@ -234,11 +235,10 @@ public class CostGroupDetailController {
 			excelFile.delete();
 			response.flushBuffer();
 			inputStream.close();
-			System.out.println("Your excel file has been generated!");
+			logger.info("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
 			ex.printStackTrace();
-			System.out.println(ex);
 			throw ex;
 		}
 	}
@@ -258,8 +258,8 @@ public class CostGroupDetailController {
 			}
 			List<CostGroupOverHeadDto>  overheadGrs = costGroupDetailService.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
 			List<String> existingOverheadGrps = this.prepareExistingOverheadGrps(overheadGrs, eorId);
-			System.out.println("MAP data :::: " +  mapData);
-			System.out.println("existingOverheadGrps "+ existingOverheadGrps);
+			//logger.info("MAP data :::: " +  mapData);
+			//logger.info("existingOverheadGrps "+ existingOverheadGrps);
 			String key = null;
 			String duplicateCheckKey = null;
 			List<String> badData = new ArrayList<String>();
@@ -267,13 +267,13 @@ public class CostGroupDetailController {
 				key = costGroupOverHeadDto.getOverheadType() + "-" + costGroupOverHeadDto.getOverheadDescription();
 				duplicateCheckKey = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getOverheadDescription() + "#" + costGroupOverHeadDto.getTk1Value();
 				
-				System.out.println(duplicateCheckKey+ "Key : " +  key);
+				//logger.info(duplicateCheckKey+ "Key : " +  key);
 				if(mapData.containsKey(key) && !existingOverheadGrps.contains(duplicateCheckKey)) {
 					costGroupOverHeadDto.setOverheadTypeId(mapData.get(key));
 					costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
 				} else {
 					badData.add(key);
-					System.out.println("Bad data");
+					logger.info("Bad data");
 				}
 			}
 			
@@ -338,7 +338,7 @@ public class CostGroupDetailController {
 
 
 			costGroupDetailDtoList = costGroupDetailService.getOverheadExportData(eorId, costGroupId, tk1Value, categoryTypeId);
-			System.out.println("Results : " + costGroupDetailDtoList.size());
+			//logger.info("Results : " + costGroupDetailDtoList.size());
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
 				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCostGroup());
@@ -368,11 +368,10 @@ public class CostGroupDetailController {
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
 			inputStream.close();
-			System.out.println("Your excel file has been generated!");
+			logger.info("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
 			ex.printStackTrace();
-			System.out.println(ex);
 			throw ex;
 		}
 	}
