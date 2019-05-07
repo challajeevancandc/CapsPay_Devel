@@ -52,7 +52,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
-		debugger;
 		var me = this;
 		if (selectedRecord != undefined) {
 			// Getting the current form object
