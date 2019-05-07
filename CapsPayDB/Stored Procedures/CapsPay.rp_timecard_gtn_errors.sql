@@ -95,6 +95,7 @@ AS
                                                       AND cl.is_deleted = 0
                     LEFT JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON tch.client_prod_job_num_id = cpjn.client_prod_job_num_id
                                                                      AND cpjn.is_deleted = 0
+					LEFT JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
                     WHERE     (@P_Batch_Id_From IS NULL
                                 OR (Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
                               AND (@P_Ssn_From IS NULL
@@ -110,7 +111,7 @@ AS
                                                               FROM   #tmp_client_prod_job_num_id)))
                               AND cl.eor_id = @P_Eor_Id
                               AND tc.is_deleted = 0
-                              AND pb.invoice_id IS NULL
+                              AND (pb.invoice_id IS NULL or inv.Is_Deleted=1)
                               AND tc.severity IN ('E','W')
                               AND isnull(@P_Invoice_Group_Id_From, 0) = 0
                     UNION ALL
