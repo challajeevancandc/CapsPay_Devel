@@ -200,7 +200,20 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			formFieldValues.calculateBy = "F";
 		}
 		formFieldValues.description = me.lookupReference('deductionTypeCombo').getRawValue();
+		var regExp1 = null;
+		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
+			regExp1 = /^[a-zA-Z0-9]*$/;
+		} else {
+			regExp1 = /^[a-zA-Z0-9.-]*$/;
+		}
 		
+		if (Helper.getClientType() == 'COMMERCIAL' && me.isOneDaySag != 1) {
+			if (!regExp1.test(formFieldValues.tk1Value)) {
+				isValid = false;
+				Helper.showMessage('Error', "Please Enter Valid #AICP Number" , null, Ext.MessageBox.ERROR);
+				return;
+			}
+		}
 		if (formFieldValues.isNotTaken == 1 && (formFieldValues.note == undefined || formFieldValues.note == "" || formFieldValues.note.length < 1)) {
 			Helper.showMessage('Error', "You must enter a Note when Deduction is not taken", null, Ext.MessageBox.ERROR);
 

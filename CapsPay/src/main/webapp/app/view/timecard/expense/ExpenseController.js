@@ -249,9 +249,22 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (selectedExpense) {
 			formFieldValues.expenseCode = selectedExpense.getData().expenseCode;
 		}
+		var regExp1 = null;
+		if (Helper.getCurrentProjectData().isAllowSpecialCharacterTKValues == 0 && Helper.getCurrentClientData().isAllowSpecialCharacterTKValues == 0) {
+			regExp1 = /^[a-zA-Z0-9]*$/;
+		} else {
+			regExp1 = /^[a-zA-Z0-9.-]*$/;
+		}
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
 			formFieldValues = Helper.prefixTrackingKeySet(formFieldValues);
+			if (Helper.getClientType() == 'COMMERCIAL' && me.isOneDaySag != 1) {
+				if (!regExp1.test(formFieldValues.tk1Value)) {
+					isValid = false;
+					Helper.showMessage('Error', "Please Enter Valid #AICP Number" , null, Ext.MessageBox.ERROR);
+					return;
+				}
+			}
 			if (formFieldValues.timecardHeaderId == null || formFieldValues.timecardHeaderId == 0) {
 				var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
 				Ext.apply(timecardExpense.data, formFieldValues);
