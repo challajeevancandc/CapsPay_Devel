@@ -1397,7 +1397,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 //											timecardDay.set("timeIn", "");
 											timecardDay.set("sickOrVacation", "");
 											timecardDay.set("sickOrVacationHours", "");
-											if (Helper.isClientUser() && (me.crewTimecardData.projectLocationId != records[j].get('projectLocationId'))) {
+											if (me.crewTimecardData.projectLocationId != records[j].get('projectLocationId')) {
 												timecardDay.set("projectLocationId", records[j].get('projectLocationId'));
 												me.lookupReference('workLocationColumn').setHidden(false);
 											} else {
@@ -1455,7 +1455,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 //											timecardDay.set("timeIn", "");
 											timecardDay.set("sickOrVacation", "");
 											timecardDay.set("sickOrVacationHours", "");
-											if (Helper.isClientUser() && (me.crewTimecardData.projectLocationId != records[j].get('projectLocationId'))) {
+											if (me.crewTimecardData.projectLocationId != records[j].get('projectLocationId')) {
 												timecardDay.set("projectLocationId", records[j].get('projectLocationId'));
 												me.lookupReference('workLocationColumn').setHidden(false);
 											} else {

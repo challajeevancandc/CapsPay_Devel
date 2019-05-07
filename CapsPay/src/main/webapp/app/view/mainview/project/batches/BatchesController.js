@@ -228,7 +228,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.setForVenue();
 		}
 		if (!Helper.isClientUser()) {
-			me.lookupReference('workLocationCol').hide();
+			me.lookupReference('workLocationCol').setDisabled(true);
 		}
 		me.setFieldValues();
 		me.showInternalFields(!Helper.isClientUser());
@@ -831,13 +831,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		me.currentRowIndex = ctx.rowIdx;
 		me.currentColIndex = ctx.colIdx;
-		if (Helper.isVenueClient()) {
-			if(ctx.column.dataIndex == "shootDate") {
-				return false;
-			}
+		if (!Helper.isClientUser() && ctx.column.dataIndex == "projectLocationId") {
+			return false;
+		}
+		if (Helper.isVenueClient() && ctx.column.dataIndex == "shootDate") {
+			return false;
 		} else {
 			ctx.record.set('shootDate', Ext.util.Format.date(ctx.record.get('shootDate').substring(0,10), 'm/d/Y - D'));
-		}
+		}		
 	},
 
 	onGridEditorEdit : function(editor, ctx, eOpts) {
@@ -941,6 +942,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('projectSpecialRuleIdCmb').getStore().load();
 		me.lookupReference('defaultWorkZoneCmb').getStore().load();
 		me.lookupReference('clientProductionJobNumberCmb').getStore().load();
+		me.getStore('workLocationComboList').load();
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 		me.setFieldValues();
 	},
