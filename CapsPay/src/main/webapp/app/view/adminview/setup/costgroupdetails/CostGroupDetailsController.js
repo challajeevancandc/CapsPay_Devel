@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		debugger;
 		var me = this;
 		if (selectedRecord != undefined) {
 			// Getting the current form object
@@ -398,6 +399,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				var importWindowViewController = importWindow.getController();
 				importWindowViewController.lookupReference('costGroupDetailsImportGrid').getStore().removeAll();
 				importWindowViewController.lookupReference('costCodeDetailRef').setValue(costGroupCmb.getValue());
+				importWindowViewController.lookupReference('costCodeDetailRawValueRef').setValue(costGroupCmb.getRawValue());
 				importWindowViewController.lookupReference('accountTypeDspFieldRef').setValue(accountTypeDspField.getValue());
 				importWindowViewController.lookupReference('eorCmbRef').setValue(eorCmb.getValue());
 				//importWindowViewController.lookupReference('sickTimeAccrualRuleNameRef').setValue(sickTimeAccrualRule.getRawValue());
@@ -408,6 +410,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		} else {
 			if (costGroupCmb.getValue() != null && costGroupCmb.getValue() != "") {
 				var categoryType = me.lookupReference('overheadCategoryTypeCmb').getValue();
+				var categoryTypeName = me.lookupReference('overheadCategoryTypeCmb').getRawValue();
 				if(categoryType == null || categoryType == ""){
 					Helper.showMessage('Error', 'You must select Category type before importing.', null, Ext.MessageBox.ERROR);
 					return;
@@ -416,9 +419,11 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				var importWindowViewController = importWindow.getController();
 				importWindowViewController.lookupReference('overHeadTypeImportGrid').getStore().removeAll();
 				importWindowViewController.lookupReference('costCodeDetailRef').setValue(costGroupCmb.getValue());
+				importWindowViewController.lookupReference('costCodeDetailRawValueRef').setValue(costGroupCmb.getRawValue());
 				importWindowViewController.lookupReference('accountTypeDspFieldRef').setValue(accountTypeDspField.getValue());
 				importWindowViewController.lookupReference('eorCmbRef').setValue(eorCmb.getValue());
-				importWindowViewController.lookupReference('overheadCategoryTypeCmb').setValue(me.lookupReference('overheadCategoryTypeCmb').getValue());
+				importWindowViewController.lookupReference('overheadCategoryTypeCmb').setValue(categoryType);
+				importWindowViewController.lookupReference('overheadCategoryTypeNameCmb').setValue(categoryTypeName);
 				//importWindowViewController.lookupReference('sickTimeAccrualRuleNameRef').setValue(sickTimeAccrualRule.getRawValue());
 				importWindowViewController.parentViewController = me;
 			} else {

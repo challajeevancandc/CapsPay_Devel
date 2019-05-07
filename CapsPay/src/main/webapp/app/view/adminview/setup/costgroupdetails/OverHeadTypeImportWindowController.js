@@ -29,8 +29,21 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 		var importGrid = me.lookupReference('overHeadTypeImportGrid');
 		var impStore = importGrid.getStore();
 		var sickTimeZipCodeList = [];
+		var costGroupName = me.lookupReference('costCodeDetailRawValueRef').getValue();
+		var costGroupCategoryName = me.lookupReference('overheadCategoryTypeNameCmb').getValue();
+		costGroupCategoryName = costGroupCategoryName.replace(/ +/g, "");
 		for (var i = 0; i < impStore.getCount(); i++ ) {
 			var record = impStore.getAt(i).getData();
+			
+			if(costGroupName != record.costGroup){
+				Helper.showMessage('Error', 'Invalid Cost Group ', null, Ext.MessageBox.ERROR);
+				return;
+			}
+			if(costGroupCategoryName != record.categoryType.replace(/ +/g, "")){
+				Helper.showMessage('Error', 'Invalid Category ', null, Ext.MessageBox.ERROR);
+				return;
+			}
+			
 			record.updateCount = 0;
 			record.updateUser = Helper.getLoginData().securityUserId;
 			record.costGroupId = me.lookupReference('costCodeDetailRef').getValue();
@@ -51,6 +64,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 				try {
 					if (response.responseText == 'Success') {
 						Ext.MessageBox.hide();
+						impStore.removeAll();
+						me.parentViewController.onRefreshBtnClick();
+						view.destroy();
+					}  else if(response.responseText == 'duplicatesIgnored') {
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Duplicate Records found during the import but ignored duplicate records.');
 						impStore.removeAll();
 						me.parentViewController.onRefreshBtnClick();
 						view.destroy();

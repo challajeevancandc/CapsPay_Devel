@@ -29,12 +29,19 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 		var importGrid = me.lookupReference('costGroupDetailsImportGrid');
 		var impStore = importGrid.getStore();
 		var sickTimeZipCodeList = [];
+		var costGroupName = me.lookupReference('costCodeDetailRawValueRef').getValue();
 		for (var i = 0; i < impStore.getCount(); i++ ) {
 			var record = impStore.getAt(i).getData();
+			if(costGroupName != record.costGroup){
+				Helper.showMessage('Error', 'Invalid Cost Group ', null, Ext.MessageBox.ERROR);
+				return;
+			}
+			if(costGroupName != record.cost )
 			record.updateCount = 0;
 			record.updateUser = Helper.getLoginData().securityUserId;
 			record.costGroupId = me.lookupReference('costCodeDetailRef').getValue();
 			record.costGroupDetailId = me.lookupReference('costCodeDetailRef').getValue();
+			
 			record.accountType = me.lookupReference('accountTypeDspFieldRef').getValue();
 			record.eorId = me.lookupReference('eorCmbRef').getValue();
 			//var sickTimeAccrualRuleName = me.lookupReference('sickTimeAccrualRuleNameRef').getValue();
@@ -59,6 +66,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 				try {
 					if (response.responseText == 'Success') {
 						Ext.MessageBox.hide();
+						impStore.removeAll();
+						me.parentViewController.onRefreshBtnClick();
+						view.destroy();
+					} else if(response.responseText == 'duplicatesIgnored') {
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Duplicate Records found during the import but ignored duplicate records.');
 						impStore.removeAll();
 						me.parentViewController.onRefreshBtnClick();
 						view.destroy();

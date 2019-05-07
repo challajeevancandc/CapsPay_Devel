@@ -30,7 +30,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 		listeners : {
 			change : 'onFileChange'
 		}
-	}, {
+	},{
+    	xtype: 'textfield',
+    	fieldLabel : 'Cost group Name',
+    	labelWidth : 90,
+    	hidden : true,
+        reference : 'costCodeDetailRawValueRef'
+    }, {
     	xtype: 'textfield',
     	fieldLabel : 'Cost Code Id',
     	labelWidth : 90,
@@ -48,6 +54,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
     	labelWidth : 90,
     	hidden : true,
         reference : 'overheadCategoryTypeCmb'
+    },{
+    	xtype: 'textfield',
+    	fieldLabel : 'Category Type Name',
+    	labelWidth : 90,
+    	hidden : true,
+        reference : 'overheadCategoryTypeNameCmb'
     },{
     	xtype: 'textfield',
     	fieldLabel : 'eorId',
@@ -78,7 +90,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			text: 'Overhead Type Description',
 	    	minWidth : 300,
 	    	dataIndex : 'overheadDescription'
-	    }]
+	    }, {
+			text : 'Cost Group',
+			minWidth : 200,
+			dataIndex : 'costGroup'
+		}, {
+			text : 'categoryType',
+			minWidth : 200,
+			dataIndex : 'categoryType'
+		}]
 	}],
 	bbar : ['->', {
 		xtype : 'button',

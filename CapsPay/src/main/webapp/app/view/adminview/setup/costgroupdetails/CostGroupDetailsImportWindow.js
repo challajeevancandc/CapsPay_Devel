@@ -36,7 +36,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
     	labelWidth : 90,
     	hidden : true,
         reference : 'costCodeDetailRef'
-    }, , {
+    },{
+    	xtype: 'textfield',
+    	fieldLabel : 'Cost group raw value',
+    	labelWidth : 90,
+    	hidden : true,
+        reference : 'costCodeDetailRawValueRef'
+    }, {
     	xtype: 'textfield',
     	fieldLabel : 'Account Type',
     	labelWidth : 90,
@@ -72,7 +78,11 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 			text : 'Category',
 			minWidth : 200,
 			dataIndex : 'categoryType'
-		} ]
+		}, {
+			text : 'Cost Group',
+			minWidth : 200,
+			dataIndex : 'costGroup'
+		}]
 	}],
 	bbar : ['->', {
 		xtype : 'button',

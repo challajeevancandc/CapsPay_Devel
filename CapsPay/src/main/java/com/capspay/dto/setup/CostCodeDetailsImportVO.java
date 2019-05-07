@@ -11,6 +11,7 @@ public class CostCodeDetailsImportVO {
 	private Integer updateUser;
 	private String accountType;
 	private Integer eorId;
+	private String costGroup;
 	
 	public Integer getCostGroupDetailId() {
 		return costGroupDetailId;
@@ -65,6 +66,12 @@ public class CostCodeDetailsImportVO {
 	}
 	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
+	}
+	public String getCostGroup() {
+		return costGroup;
+	}
+	public void setCostGroup(String costGroup) {
+		this.costGroup = costGroup;
 	}
 	
 }

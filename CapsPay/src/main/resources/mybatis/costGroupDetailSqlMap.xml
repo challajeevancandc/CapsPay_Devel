@@ -127,7 +127,7 @@
 				
     </select>
     <select id="getOverheadTypeData" resultType="com.capspay.dto.setup.OverheadCategoryTypesVO" parameterType="java.util.Map">
-	       select concat(overhead_type, '-', description) as categoryType, overhead_type_id as categoryTypeId  from CapsPay.Cc_Overhead_Type  where  is_deleted =0 
+	       select concat(overhead_type, '-', description) as categoryType, overhead_type_id as categoryTypeId  from CapsPay.Cc_Overhead_Type  where  is_deleted =0 and eor_id= #{eorId}  
     </select>
     
     <select id="getOverheadExportData" resultType="com.capspay.dto.setup.OverheadExportDataVO" parameterType="java.util.Map">

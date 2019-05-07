@@ -122,6 +122,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	String importCostGroupDetails(@RequestBody List<CostCodeDetailsImportVO> costGroupDetailDtos, @RequestParam("eorId") Integer eorId ) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
+			boolean duplicateCheck = false;
 			List<String> existingCostCodeInfo = costGroupDetailService.fetchAllCostCodeDetails();
 			//logger.info("existingCostCodeInfo :: " + existingCostCodeInfo);
 			List<CategoryTypeComboDto> categoryTypeComboDtoList  = this.categoryTypeService.getCategoryTypeComboList(eorId);
@@ -130,7 +131,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				//logger.info("AICP : " + costGroupDetailDto.getTk1Value() + "#" + costGroupDetailDto.getDescription());
 				String key = costGroupDetailDto.getTk1Value() + "#" + costGroupDetailDto.getDescription().toLowerCase();
 				//logger.info("Cost code  :: " + existingCostCodeInfo.contains(key)  + " and category map  " + categoryMap.containsKey(costGroupDetailDto.getCategoryType()));
-				if(existingCostCodeInfo.contains(key) && categoryMap.containsKey(costGroupDetailDto.getCategoryType())) {
+				if(categoryMap.containsKey(costGroupDetailDto.getCategoryType())) {
 					CostCodeComboDto  duplicateCostCodeGroup = costGroupDetailService.getCostCodeComboListByTKValueAndCatType(costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType(), 
 							costGroupDetailDto.getDescription(), costGroupDetailDto.getEorId(), costGroupDetailDto.getCostGroupId());
 					//logger.info(" getCostCodeComboListByTKValueAndCatType :: " + duplicateCostCodeGroup );
@@ -143,12 +144,17 @@ public class CostGroupDetailController extends ErrorHandlingController {
 						coGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(coGroupDetailDto);
 					} else {
 						logger.info("Duplicate data found");
+						duplicateCheck = true;
 					}
 				} else {
 					logger.info("Wrong data");
 				}
 			}
-			return "Success";
+			if(duplicateCheck) {
+				return "duplicatesIgnored";
+			} else {
+				return "Success";
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -202,7 +208,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeExportData(eorId, costGroupId, tk1Value, categoryTypeId);
 			
-			logger.info("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
+			System.out.println("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
 				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCorpCode());
@@ -251,6 +257,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	String saveOrUpdateCostGroupOverheadType(@RequestBody List<CostGroupOverHeadDto> costGroupOverHeadDtos, @RequestParam Integer eorId) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
+			boolean duplicateCheck = false;
 			Map<String, Integer> mapData = costGroupDetailService.getOverheadTypeData(eorId);
 			Integer costGroupId = null;
 			Integer categoryTypeId = null;
@@ -258,6 +265,9 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				costGroupId = costGroupOverHeadDto.getCostGroupId();
 				categoryTypeId = costGroupOverHeadDto.getCategoryTypeId();
 				break;
+			}
+			if(categoryTypeId == null) {
+				throw new Exception("Invalid Category type");
 			}
 			List<CostGroupOverHeadDto>  overheadGrs = costGroupDetailService.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
 			List<String> existingOverheadGrps = this.prepareExistingOverheadGrps(overheadGrs, eorId);
@@ -271,16 +281,24 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				duplicateCheckKey = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getOverheadDescription() + "#" + costGroupOverHeadDto.getTk1Value();
 				
 				//logger.info(duplicateCheckKey+ "Key : " +  key);
-				if(mapData.containsKey(key) && !existingOverheadGrps.contains(duplicateCheckKey)) {
-					costGroupOverHeadDto.setOverheadTypeId(mapData.get(key));
-					costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
+				if(mapData.containsKey(key) ) {
+					if(!existingOverheadGrps.contains(duplicateCheckKey)) {
+						costGroupOverHeadDto.setOverheadTypeId(mapData.get(key));
+						costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
+					} else {
+						duplicateCheck = true;
+					}
 				} else {
 					badData.add(key);
 					logger.info("Bad data");
 				}
 			}
 			
-			return "Success";
+			if(duplicateCheck) {
+				return "duplicatesIgnored";
+			} else {
+				return "Success";
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
