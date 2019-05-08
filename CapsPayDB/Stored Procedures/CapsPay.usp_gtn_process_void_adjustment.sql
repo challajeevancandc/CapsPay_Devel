@@ -375,6 +375,7 @@ AS
                     END;
             END;
 
+			EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id
 			    
 ------------------------------------------------------------------------------------------------------------------------------------------------
                 --Year End Process for W2 Adjustments
