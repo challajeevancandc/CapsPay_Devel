@@ -75,6 +75,3 @@ FROM         CapsPay.Rp_Report_Param
 WHERE        Report_Id = (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_COSTCD' AND is_deleted = 0)
              AND Is_Deleted = 0
 
-
-
-			 SELECT * FROM CapsPay.Rp_Report WHERE Report_Name LIKE '%cost%'

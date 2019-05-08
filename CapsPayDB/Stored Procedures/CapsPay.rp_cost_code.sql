@@ -86,7 +86,7 @@ AS
 	  IF (@P_Report_Id  = 3)
 	  BEGIN
 	  INSERT INTO #tmp_cost_code
-	  SELECT 'Cost_Cost_Supply'
+	  SELECT 'Cost_Code_Supply'
 	  END
       CREATE TABLE #tmp_client_prod_job_num_id
         (
@@ -5447,7 +5447,35 @@ AS
                     employee_name
               END
         END
+      IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
+        DROP TABLE #stt_earnings
 
+      IF OBJECT_ID('tempdb..#stt_billings') IS NOT NULL
+        DROP TABLE #stt_billings
+
+      IF OBJECT_ID('tempdb..#stt_fringes') IS NOT NULL
+        DROP TABLE #stt_fringes
+
+      IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
+        DROP TABLE #tworking
+
+      IF OBJECT_ID('tempdb..#tWorkingClone') IS NOT NULL
+        DROP TABLE #tworkingclone
+
+      IF OBJECT_ID('tempdb..#tWorkingEarnings') IS NOT NULL
+        DROP TABLE #tworkingearnings
+
+      IF OBJECT_ID('tempdb..#tWorkingEarningsClone') IS NOT NULL
+        DROP TABLE #tworkingearningsclone
+
+      IF OBJECT_ID('tempdb..#tmpIDs') IS NOT NULL
+        DROP TABLE #tmpids
+
+      IF OBJECT_ID('tempdb..#stt_batch_billings') IS NOT NULL
+        DROP TABLE #stt_batch_billings
+
+      IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
+        DROP TABLE #tresult
   END
 
 GO
