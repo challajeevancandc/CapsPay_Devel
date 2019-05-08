@@ -49,7 +49,7 @@ Ext.define('CapsPay.util.Validation', {
 					return re.test(v);
 				};
 			}(),
-			//'multipleMailsText' : 'New Password must contain atleast 1 Lowercase/Uppercase letter, 1 number and 1 special character',
+			'multipleMailsText' : 'This field should be an email address in the format "user@example.com"',
 
 			'number' : function() {
 				var re = /^[0-9]*$/;
