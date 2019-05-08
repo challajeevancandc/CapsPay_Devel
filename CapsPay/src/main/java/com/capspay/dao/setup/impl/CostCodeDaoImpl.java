@@ -50,7 +50,7 @@ public class CostCodeDaoImpl implements CostCodeDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("tk1Value", tk1Value);
 		params.put("accountType", accountType);
-		params.put("desc", desc);
+		//params.put("desc", desc);
 		params.put("eorId", eorId);
 		params.put("costGroupId" , costGroupId);
 		System.out.println("params  :  " + params);

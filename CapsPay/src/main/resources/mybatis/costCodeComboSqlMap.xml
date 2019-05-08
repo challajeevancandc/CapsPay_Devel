@@ -51,7 +51,7 @@
 			   AND t1.tk1_val =#{tk1Value}
 			   AND Acct_Type = #{accountType}
 			   AND Eor_Id = #{eorId}
-			   AND t1.Description = #{desc}
+			  <!-- AND t1.Description = #{desc} -->
 			   AND t2.cost_group_id = #{costGroupId}
     </select>
     

@@ -55,10 +55,10 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailController.class);
 	@Autowired
 	private CostGroupDetailService costGroupDetailService;
-	
+
 	@Autowired
 	private CategoryTypeService categoryTypeService;
-	
+
 	@Autowired
 	Environment environment;
 
@@ -123,7 +123,8 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
 			boolean duplicateCheck = false;
-			List<String> existingCostCodeInfo = costGroupDetailService.fetchAllCostCodeDetails();
+			boolean invalidCategory = false;
+			//List<String> existingCostCodeInfo = costGroupDetailService.fetchAllCostCodeDetails();
 			//logger.info("existingCostCodeInfo :: " + existingCostCodeInfo);
 			List<CategoryTypeComboDto> categoryTypeComboDtoList  = this.categoryTypeService.getCategoryTypeComboList(eorId);
 			Map<String, CategoryTypeComboDto> categoryMap = this.convertCategoryListToMap(categoryTypeComboDtoList);
@@ -148,11 +149,14 @@ public class CostGroupDetailController extends ErrorHandlingController {
 					}
 				} else {
 					logger.info("Wrong data");
+					invalidCategory = true;
 				}
 			}
 			if(duplicateCheck) {
 				return "duplicatesIgnored";
-			} else {
+			} else if(invalidCategory) {
+				return "invalidCategory";
+			}else {
 				return "Success";
 			}
 		} catch (Exception e) {
@@ -165,7 +169,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			List<CategoryTypeComboDto> categoryTypeComboDtoList) {
 		Map<String, CategoryTypeComboDto> data = new HashMap<>();
 		for (CategoryTypeComboDto categoryTypeComboDto : categoryTypeComboDtoList) {
-			data.put(categoryTypeComboDto.getCategoryType().trim(), categoryTypeComboDto);
+			data.put(categoryTypeComboDto.getDescription().trim(), categoryTypeComboDto);
 		}
 		//logger.info(" categoryMap " + data);
 		return data;
@@ -182,7 +186,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		List<CostCodeExportDataVO> costGroupDetailDtoList = new ArrayList<CostCodeExportDataVO>();
 		try {
 			String filename = "CostCodeDetails"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xls" ;
-			
+
 			HSSFWorkbook workbook = new HSSFWorkbook();
 			HSSFSheet sheet = workbook.createSheet("CostCodes");  
 			HSSFRow rowhead = sheet.createRow((short)0);
@@ -207,7 +211,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeExportData(eorId, costGroupId, tk1Value, categoryTypeId);
-			
+
 			System.out.println("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
@@ -220,11 +224,11 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			}
 
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
-			
+
 			File excelFile = new File(filePath, filename);
-			
-			 //Write the workbook in file system
-	        
+
+			//Write the workbook in file system
+
 			try {
 				if(!excelFile.exists() && !excelFile.isDirectory()) {
 					FileOutputStream out = new FileOutputStream(excelFile);
@@ -236,7 +240,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				logger.info("File does not exist");
 				e.printStackTrace();
 			}
-			
+
 			InputStream inputStream = new FileInputStream(excelFile);
 			response.setContentType("APPLICATION/OCTET-STREAM");   
 			response.setHeader("Content-Disposition", "attachment; filename="+filename ); 
@@ -279,7 +283,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			for (CostGroupOverHeadDto costGroupOverHeadDto : costGroupOverHeadDtos) {
 				key = costGroupOverHeadDto.getOverheadType() + "-" + costGroupOverHeadDto.getOverheadDescription();
 				duplicateCheckKey = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getOverheadDescription() + "#" + costGroupOverHeadDto.getTk1Value();
-				
+
 				//logger.info(duplicateCheckKey+ "Key : " +  key);
 				if(mapData.containsKey(key) ) {
 					if(!existingOverheadGrps.contains(duplicateCheckKey)) {
@@ -293,9 +297,11 @@ public class CostGroupDetailController extends ErrorHandlingController {
 					logger.info("Bad data");
 				}
 			}
-			
+
 			if(duplicateCheck) {
 				return "duplicatesIgnored";
+			} else if(!badData.isEmpty()){
+				return "invalidData";
 			} else {
 				return "Success";
 			}
@@ -304,8 +310,8 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	
+
+
 	private List<String> prepareExistingOverheadGrps(List<CostGroupOverHeadDto> overheadGrs, Integer eorId) {
 		String key = null;
 		List<String> existingOverheadGrps  = new ArrayList<String>();
@@ -325,7 +331,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			HttpServletResponse response ) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		List<OverheadExportDataVO> costGroupDetailDtoList = new ArrayList<OverheadExportDataVO>();
-		
+
 		if(costGroupId == null) {
 			throw new Exception("Invalid cost group id");
 		}
@@ -369,7 +375,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			}
 
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
-			
+
 			File file = new File(filePath, filename);
 			try {
 				if(!file.exists() && !file.isDirectory()) {
@@ -398,5 +404,5 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	public void setCostGroupDetailService(CostGroupDetailService costGroupDetailService) {
 		this.costGroupDetailService = costGroupDetailService;
 	}
-	
+
 }

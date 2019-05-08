@@ -71,7 +71,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 						view.destroy();
 					} else if(response.responseText == 'duplicatesIgnored') {
 						Ext.MessageBox.hide();
-						Ext.Msg.alert('Status', 'Duplicate Records found during the import but ignored duplicate records.');
+						Ext.Msg.alert('Status', 'Duplicate Records found during the file import, ignored duplicate records');
+						impStore.removeAll();
+						me.parentViewController.onRefreshBtnClick();
+						view.destroy();
+					} else if(response.responseText == 'invalidCategory') {
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Invalid Category found during the file import, ignored invalid records');
 						impStore.removeAll();
 						me.parentViewController.onRefreshBtnClick();
 						view.destroy();

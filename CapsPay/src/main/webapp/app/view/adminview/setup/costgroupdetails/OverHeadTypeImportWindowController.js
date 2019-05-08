@@ -73,6 +73,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 						impStore.removeAll();
 						me.parentViewController.onRefreshBtnClick();
 						view.destroy();
+					} else if (response.responseText == 'invalidData') {
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Invalid  Overhead Type / Description found during the import but ignored records.');
+						impStore.removeAll();
+						me.parentViewController.onRefreshBtnClick();
+						view.destroy();
 					}
 				} catch (ex) {
 					// Hide the progress bar upon
