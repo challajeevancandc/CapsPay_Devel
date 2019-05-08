@@ -142,7 +142,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		parameterMap.put("eorId", eorId);
 		parameterMap.put("costGroupId", costGroupId);
 		parameterMap.put("categoryTypeId", categoryTypeId);
-		parameterMap.put("tk1Value", tk1Value==""?null:null);
+		parameterMap.put("tk1Value", tk1Value==""?null:tk1Value);
 		System.out.println(parameterMap);
 		costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getExportData", parameterMap);
 		return costGroupDetailList;
