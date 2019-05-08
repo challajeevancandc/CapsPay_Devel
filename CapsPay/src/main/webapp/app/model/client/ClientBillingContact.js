@@ -117,7 +117,7 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 		name : 'isLajit',
 		type : 'int'
 	}, {
-		name : 'isCapsPay',
+		name : 'isCapspay',
 		type : 'int'
 	}, {
 		name : 'isEtc',
