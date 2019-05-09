@@ -2,6 +2,7 @@ package com.capspay.service.system;
 
 import java.util.List;
 
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.system.WorkStatusDto;
 
@@ -19,5 +20,5 @@ public interface WorkStatusService {
 
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception;
 
-	List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception;
+	List<TCWorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception;
 }

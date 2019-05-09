@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.service.system.WorkStatusService;
@@ -71,9 +72,9 @@ public class WorkStatusController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByUnionId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
+	List<TCWorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByUnionId");
-		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(contractType, unionId, isInternalUser);
 		} catch (Exception e) {

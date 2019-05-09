@@ -803,10 +803,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 			selModel : 'cellmodel',
 			plugins : {
 				ptype : 'cellediting',
-				clicksToEdit : 1
+				clicksToEdit : 1,
+				listeners : {
+					beforeedit : 'onGridEditorBeforeEdit'
+				}
 			},
 			// flex : 1,
 			reference : 'crewTimecardGrid',
+			itemId : 'crewTimecardGridId',
 			columns : {
 				defaults : {
 					menuDisabled : true,
@@ -1079,7 +1083,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						},
 						valueField : 'workStatusDescription',
 						displayField : 'workStatusDescription',
-						queryMode : 'local'
+						queryMode : 'local',
+						listeners: {
+							change : 'onSelectWorkStatus'
+						}
 					},
 					width : 90
 				}, {
@@ -1377,9 +1384,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					// flex : 1,
 					align : 'center',
 					width : 80
-				},
-
-				{
+				}, {
 					text : "Teamster Set Dismissal",
 					dataIndex : 'timeSetDismissal',
 					reference : 'setDismissalColumn',
@@ -1392,9 +1397,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						maxValue : 99
 					},
 					minWidth : 150
-				},
-
-				{
+				}, {
 					text : "Time Out",
 					dataIndex : 'timeOut',
 					// flex : 1,
@@ -1411,6 +1414,40 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						mouseWheelEnabled : false						
 					},
 					width : 60
+				}, {
+					text : "Pension Gross",
+					dataIndex : 'pensionGross',
+					// flex : 1,
+					align : 'right',
+					reference : 'pensionGrossColumn',
+					renderer : 'renderFloatValue',
+					editor : {
+						xtype : 'numberfield',
+						selectOnFocus : true,						
+						minValue : 0,
+						maxValue : 999999,
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false						
+					},
+					width : 90
+				}, {
+					text : "Pension Units",
+					dataIndex : 'pensionUnits',
+					// flex : 1,
+					align : 'right',
+					reference : 'pensionUnitsColumn',
+					renderer : 'renderFloatValue',
+					editor : {
+						xtype : 'numberfield',
+						selectOnFocus : true,						
+						maxValue : 99,
+						minValue : 0,
+						hideTrigger : true,
+						keyNavEnabled : false,
+						mouseWheelEnabled : false						
+					},
+					width : 90
 				}, {
 					text : "High Hours",
 					dataIndex : 'venueHighHours',

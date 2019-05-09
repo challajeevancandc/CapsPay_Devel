@@ -171,7 +171,10 @@ AS
                           proj_emp.update_count AS projectEmployeeUpdateCount,
                           occ.update_count AS occupationUpdateCount,
                           tcd.sick_or_vacation AS sickOrVacation,
-                          tcd.sick_or_vacation_hrs AS sickOrVacationHours
+                          tcd.sick_or_vacation_hrs AS sickOrVacationHours,
+						  tcd.G_Pension_Gross AS pensionGross,
+						  tcd.G_Pension_Units AS pensionUnits,
+						  tcd.Is_Disallow_InOut_Times AS isDisallowInOutTimes
           FROM            Capspay.Tc_Timecard_Day tcd
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0

@@ -225,6 +225,10 @@ public class CrewTimecardDayDto implements Serializable {
 	private int priorityDay;
 	private Map<Integer, List<HtgDayPunchData>> npDetails = new HashMap<Integer, List<HtgDayPunchData>>();
 
+	private BigDecimal pensionGross = BigDecimal.ZERO;
+	private BigDecimal pensionUnits = BigDecimal.ZERO;
+	private Integer isDisallowInOutTimes = 0;
+	
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1672,4 +1676,29 @@ public class CrewTimecardDayDto implements Serializable {
 	public void setNpDetails(Map<Integer, List<HtgDayPunchData>> npDetails) {
 		this.npDetails = npDetails;
 	}
+
+	public BigDecimal getPensionGross() {
+		return pensionGross;
+	}
+
+	public void setPensionGross(BigDecimal pensionGross) {
+		this.pensionGross = pensionGross;
+	}
+
+	public BigDecimal getPensionUnits() {
+		return pensionUnits;
+	}
+
+	public void setPensionUnits(BigDecimal pensionUnits) {
+		this.pensionUnits = pensionUnits;
+	}
+
+	public Integer getIsDisallowInOutTimes() {
+		return isDisallowInOutTimes;
+	}
+
+	public void setIsDisallowInOutTimes(Integer isDisallowInOutTimes) {
+		this.isDisallowInOutTimes = isDisallowInOutTimes;
+	}
+	
 }

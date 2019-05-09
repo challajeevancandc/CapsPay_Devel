@@ -133,7 +133,10 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 [Hg_Consec_Day_Rule_Id] [int] NULL,
 [Hg_Change_Of_Day_Rule_Id] [int] NULL,
 [Hg_Rest_Violation_Rule_Id] [int] NULL,
-[Night_Premium_Id] [int] NULL
+[Night_Premium_Id] [int] NULL,
+[G_Pension_Gross] [decimal] (9, 2) NULL,
+[G_Pension_Units] [decimal] (9, 2) NULL,
+[Is_Disallow_InOut_Times] [bit] NOT NULL DEFAULT 0
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] ADD CONSTRAINT [PK_Tc_Timecard_Day] PRIMARY KEY CLUSTERED  ([Timecard_Day_Id]) ON [PRIMARY]
