@@ -5144,11 +5144,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.isWalkingMeal2 = (timecardDay.isWalkingMeal2 ? 1 : 0);
 					
 					var workStatusList = me.getStore('workStatusComboList');
+					var isShowPensionGross = 0, isShowPensionUnits = 0;
 					var workStatusRecord = workStatusList.findRecord('workStatusDescription', timecardDay.workStatusDescription);
 					if (workStatusRecord != null) {
 						timecardDay.workStatus = workStatusRecord.get('workStatus');
+						timecardDay.isDisallowInOutTimes = workStatusRecord.get('isDisallowInOutTimes');
+						isShowPensionGross = workStatusRecord.get('isShowPensionGross');
+						isShowPensionUnits = workStatusRecord.get('isShowPensionUnits');
 					} else {
 						timecardDay.workStatus = "";
+						timecardDay.isDisallowInOutTimes = 0;
+					}
+					if (timecardDay.isDisallowInOutTimes) {
+						timecardDay.timeIn = "";
+						timecardDay.timeOut = "";
+					}
+					if (!isShowPensionGross) {
+						timecardDay.pensionGross = "";
+					}
+					if (!isShowPensionUnits) {
+						timecardDay.pensionUnits = "";
 					}
 
 					// locationState
@@ -6652,6 +6667,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var numOfEnteredRows = 0;
 			for (var i = 0; i < timecardDayList.getCount(); i++ ) {
 				var workStatus = "";
+				var isDisallowInOutTimes = 0;
 				var isTimecardDayValid = true;
 				var record = timecardDayList.getAt(i);
 				var gridDateVal = record.get('gridDate').replace(/-/g, "/");
@@ -6672,6 +6688,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							record.set('workStatusDescription', workStatusRecord.get('workStatusDescription'));
 							record.commit();
 							workStatus = "Work";
+							isDisallowInOutTimes = workStatusRecord.get('isDisallowInOutTimes');
 						}
 					} else {
 
@@ -6694,6 +6711,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 					} else {
 						workStatus = workStatusRecord.get('workStatus');
+						isDisallowInOutTimes = workStatusRecord.get('isDisallowInOutTimes');
 						if (workStatus == null || workStatus == "") {
 							errorList.push("Invalid Work Status on day " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
@@ -7015,12 +7033,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							isTimecardDayValid = false;
 							if (me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) {
 								isTimecardDayValid = true;
-							} else {
+							} else if (!isDisallowInOutTimes) {
 								if ((Helper.getClientType() == "COMMERCIAL")) {
 									errorList.push("You must specify Guaranteed Daily Hours for Work Days without punch times " + dayOfWeek + " " + gridDate);
 								} else {
 									errorList.push("You must enter in/out times for " + dayOfWeek + " " + gridDate);
 								}
+							} else {
+								isTimecardDayValid = true;
 							}
 						}
 					}
@@ -7329,10 +7349,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 	},
 
+	
 	/*
 	 * workStatusRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) { var me = this; var workStatusList = me.getStore('workStatusComboList'); var workStatusRecord = workStatusList.findRecord('workStatus', value); if (workStatusRecord != null) { return
 	 * workStatusRecord.get('workStatusDescription'); } else { return ""; } },
-	 */
+	 */ 
 
 	workLocationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
 		var me = this;
@@ -7386,6 +7407,68 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			return 0;
 		} else {
 			return parseFloat(value);
+		}
+	},
+	
+	onSelectWorkStatus : function(combo, record) {
+		var me = this;
+		if (me.isOpen()) {
+			var view =  me.getView(),
+			timecardGrid = view.down('#crewTimecardGridId'),
+			editingPlugin = timecardGrid ? timecardGrid.editingPlugin : null,
+			editingRec = editingPlugin ? editingPlugin.activeRecord : null;
+			
+			if(editingRec && combo.getSelectedRecord() && combo.getSelectedRecord().get('isDisallowInOutTimes')) {
+				editingRec.set({
+					'timeIn' : '',
+					'timeOut' : ''
+				});
+			}
+			if (editingRec && combo.getSelectedRecord() && !combo.getSelectedRecord().get('isShowPensionGross')) {
+				editingRec.set({
+					'pensionGross' : ''
+				});
+			}
+			if (editingRec && combo.getSelectedRecord() && !combo.getSelectedRecord().get('isShowPensionUnits')) {
+				editingRec.set({
+					'pensionUnits' : ''
+				});
+			}
+		}
+	},
+	
+	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
+		var me = this;
+		me.currentRowIndex = ctx.rowIdx;
+		me.currentColIndex = ctx.colIdx;
+		var record = ctx.record;
+		if (ctx.column.dataIndex == "pensionGross" || ctx.column.dataIndex == "pensionUnits") {
+			if (record.get('workStatusDescription') == null) {
+				return false;
+			} else {
+				var workStatusList = me.getStore('workStatusComboList');
+				var workStatusIndex = workStatusList.findExact('workStatusDescription', record.get('workStatusDescription'));
+				if (workStatusIndex >= 0) {
+					var isShowPensionGross = workStatusList.getAt(workStatusIndex).get('isShowPensionGross');
+					var isShowPensionUnits = workStatusList.getAt(workStatusIndex).get('isShowPensionUnits');
+					if (isShowPensionGross == 0 && ctx.column.dataIndex == "pensionGross") {
+						return false;
+					} else if (isShowPensionUnits == 0 && ctx.column.dataIndex == "pensionUnits") {
+						return false;
+					}
+				} else {
+					return false;
+				}
+			}
+		} else if ((ctx.column.dataIndex == "timeIn" || ctx.column.dataIndex == "timeOut") && !Ext.isEmpty(record.get('workStatusDescription'))) {
+			var workStatusList = me.getStore('workStatusComboList');
+			var workStatusIndex = workStatusList.findExact('workStatusDescription', record.get('workStatusDescription'));
+			if (workStatusIndex >= 0) {
+				var isDisallowInOutTimes = workStatusList.getAt(workStatusIndex).get('isDisallowInOutTimes');
+				if (isDisallowInOutTimes == 1) {
+					return false;
+				}
+			}
 		}
 	}
 });	

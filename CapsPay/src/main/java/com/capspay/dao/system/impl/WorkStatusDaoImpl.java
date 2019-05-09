@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.WorkStatusDao;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.model.system.WorkStatus;
@@ -92,9 +93,9 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	}
 	
 	@Override
-	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) {
+	public List<TCWorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByUnionId");
-		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractType", contractType);
 		params.put("unionId", unionId);

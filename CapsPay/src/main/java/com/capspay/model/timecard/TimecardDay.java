@@ -418,6 +418,15 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Hg_Change_Of_Day_Rule_Id")
 	private Integer codRuleId;
 	
+	@Column(name = "G_Pension_Gross")
+	private BigDecimal pensionGross;
+	
+	@Column(name = "G_Pension_Units")
+	private BigDecimal pensionUnits;
+	
+	@Column(name = "Is_Disallow_InOut_Times")
+	private Integer isDisallowInOutTimes;
+	
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1480,6 +1489,30 @@ public class TimecardDay implements Serializable {
 
 	public void setCodRuleId(Integer codRuleId) {
 		this.codRuleId = codRuleId;
+	}
+
+	public BigDecimal getPensionGross() {
+		return pensionGross;
+	}
+
+	public void setPensionGross(BigDecimal pensionGross) {
+		this.pensionGross = pensionGross;
+	}
+
+	public BigDecimal getPensionUnits() {
+		return pensionUnits;
+	}
+
+	public void setPensionUnits(BigDecimal pensionUnits) {
+		this.pensionUnits = pensionUnits;
+	}
+
+	public Integer getIsDisallowInOutTimes() {
+		return isDisallowInOutTimes;
+	}
+
+	public void setIsDisallowInOutTimes(Integer isDisallowInOutTimes) {
+		this.isDisallowInOutTimes = isDisallowInOutTimes;
 	}
 
 }

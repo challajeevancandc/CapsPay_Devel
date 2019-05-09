@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.UnionComboDto;
-import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
@@ -61,7 +61,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardDefaultsSettingBySsn");
 		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
-		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		List<TimecardOccupationComboDto> occupationList = new ArrayList<TimecardOccupationComboDto>();
 		try {
@@ -132,7 +132,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	OneDaySagHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardHeaderDetail");
 		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
-		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		List<TimecardOccupationComboDto> occupationList = new ArrayList<TimecardOccupationComboDto>();
 		try {
