@@ -305,7 +305,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			labelWidth : 140,
 			name : 'isLajit',
 			reference : 'isLajit',
-			width : '25%',
+			width : '25%'
 		}, {
 			fieldLabel : 'CAPSPay',
 			maxWidth : 140,
