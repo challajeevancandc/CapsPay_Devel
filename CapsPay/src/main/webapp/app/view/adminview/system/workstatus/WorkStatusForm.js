@@ -139,22 +139,18 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			maxLength : 4,
 			name : 'workStatusOrder'
 		}, {
-			xtype : 'tbspacer',
-			maxWidth : 800,
-			width : 90
-		},{
-			xtype : 'tbspacer',
-			maxWidth : 800,
-			width : 90
-		},
-		{
-			xtype : 'tbspacer',
-			maxWidth : 800,
-			width : 90
-		},{	xtype : 'checkbox',
-			listConfig : {
-				minWidth : 500
-			},
+			xtype : 'displayfield',
+			fieldLabel : 'Blank',
+			maxWidth : 300,
+			labelStyle : 'visibility : hidden ;'
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : 'Blank',
+			maxWidth : 300,
+			margin : '0 0 0 10',
+			labelStyle : 'visibility : hidden ;'
+		}, {	
+			xtype : 'checkbox',
 			fieldLabel : 'Disallow In/Out Times',
 			margin : '0 0 0 20',
 			maxWidth : 200,

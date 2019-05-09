@@ -5089,8 +5089,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			// if Start of week is changed set as 1
 			crewTimecardData.isStartOfWeekChanged = me.isStartOfWeekChanged;
-			crewTimecardData.timecardHeaderAdjustedFromId = me.crewTimecardData.timecardHeaderAdjustedFromId;
-			
+
 			if (me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				// Check for manual delete
@@ -5146,9 +5145,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					var workStatusList = me.getStore('workStatusComboList');
 					var isShowPensionGross = 0, isShowPensionUnits = 0;
-					var workStatusIndex = workStatusList.findExact('workStatusDescription', timecardDay.workStatusDescription);
-					if (workStatusIndex >= 0) {
-						var workStatusRecord = workStatusList.getAt(workStatusIndex); 
+					var workStatusRecord = workStatusList.findRecord('workStatusDescription', timecardDay.workStatusDescription);
+					if (workStatusRecord != null) {
 						timecardDay.workStatus = workStatusRecord.get('workStatus');
 						timecardDay.isDisallowInOutTimes = workStatusRecord.get('isDisallowInOutTimes');
 						isShowPensionGross = workStatusRecord.get('isShowPensionGross');
@@ -5313,11 +5311,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				} else {
 					me.keepHourcardGrossList = null;
 				}
+
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
+
 	},
 
 	showErrors : function(errorList) {
@@ -5425,39 +5425,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		return timecardTypeId;
 	},
 
-	saveCrewTimecard : function(crewTimecardData, url) {//sendAjaxRequestSaveCrewTimecard
-		var me = this;
-		if (Helper.isClientUser()) {
-			var timecardDayList = crewTimecardData.timecardDayList;
-			var msg = null;
-			for (var i = 0; i < timecardDayList.length; i++ ) {
-				if (timecardDayList[i].workStatus == "CANC") {
-					msg = 'CAPS will process payroll and P&W pursuant to your Cancellation selection. Please note, it remains the customer’s obligation to ensure the selection is accurate. Customer will be liable for any resulting damages should the provided selection be incorrect.';
-					break;
-				}
-			}
-			if (msg != null) {
-				Ext.Msg.show({
-					title : 'Warning',
-					msg : msg,
-					buttons : Ext.Msg.OK,
-					icon : Ext.Msg.WARNING,
-					closable : false,
-					fn : function(btn) {
-						if (btn === "ok") {
-							me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
-						}
-					}
-				});
-			} else {
-				me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
-			}
-		} else {
-			me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
-		}
-	},
-	
-	sendAjaxRequestSaveCrewTimecard : function(crewTimecardData, url) {
+	saveCrewTimecard : function(crewTimecardData, url) {
 		// write code here to save crewtimecard
 		var me = this;
 		crewTimecardData.isClientUser = Helper.isClientUser() == true ? 1 : 0;
@@ -5584,8 +5552,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		});
+
 	},
-	
 	onReimbursementsBtnClick : function(btn) {
 		var me = this;
 		try {
@@ -6976,7 +6944,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				if (me.timecardType != null && (me.timecardType == "7DSAG" || me.timecardType == "7S" || me.timecardType == "CREW2" || me.timecardType == "C2")) {
-					if ((me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) == 0) || (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > me.getFloatValue(record.get('sagMakeUpWardFromOut')))
+					if ((record.get('sagMakeUpWardFromIn').length > 0 && record.get('sagMakeUpWardFromOut').length == 0) || (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > me.getFloatValue(record.get('sagMakeUpWardFromOut')))
 							|| (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromIn')) == me.getFloatValue(record.get('sagMakeUpWardFromOut')))
 							|| (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromIn')) <= me.getFloatValue(timeOutVal))
 							|| (me.getFloatValue(record.get('sagMakeUpWardFromOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) <= me.getFloatValue(timeOutVal))) {
@@ -6985,7 +6953,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 					}
 
-					if ((me.getFloatValue(record.get('travelFromLeave')) > 0 && me.getFloatValue(record.get('travelFromArrive')) == 0)
+					if ((record.get('travelFromLeave').length > 0 && record.get('travelFromArrive').length == 0)
 							|| (me.getFloatValue(record.get('travelFromLeave')) > me.getFloatValue(record.get('travelFromArrive')) && me.getFloatValue(record.get('travelFromArrive')) != 0)
 							|| (me.getFloatValue(record.get('travelFromLeave')) > 0 && (me.getFloatValue(record.get('travelFromLeave')) == me.getFloatValue(record.get('travelFromArrive')) || me.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(timeOutVal) || me
 									.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(record.get('sagMakeUpWardFromOut'))))
