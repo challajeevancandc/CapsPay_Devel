@@ -139,10 +139,13 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 			Integer categoryTypeId) throws Exception {
 		List<CostCodeExportDataVO> costGroupDetailList = new ArrayList<CostCodeExportDataVO>();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		if(tk1Value.isEmpty() || tk1Value == "") {
+			tk1Value = null;
+		}
 		parameterMap.put("eorId", eorId);
 		parameterMap.put("costGroupId", costGroupId);
 		parameterMap.put("categoryTypeId", categoryTypeId);
-		parameterMap.put("tk1Value", tk1Value==""?null:tk1Value);
+		parameterMap.put("tk1Value", tk1Value);
 		System.out.println(parameterMap);
 		costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getExportData", parameterMap);
 		return costGroupDetailList;
