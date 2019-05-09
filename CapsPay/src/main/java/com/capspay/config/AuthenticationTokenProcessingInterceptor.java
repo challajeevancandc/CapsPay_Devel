@@ -1,6 +1,5 @@
 package com.capspay.config;
 
-import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import javax.servlet.http.HttpServletRequest;
@@ -11,10 +10,8 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
-import com.capspay.service.login.impl.LoginServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CapsPayCache;
-import com.capspay.utils.CapsPayOktaCache;
 
 @PropertySource("file:///var/capspay/login.properties")
 public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
@@ -29,7 +26,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		
 		// No security for Java scripts and login page.
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
-				&& !request.getRequestURL().toString().contains("/loginController/")
+				&& !request.getRequestURL().toString().contains("/loginController/") 
 				&& !request.getRequestURL().toString().contains("/venueInterfaceController/")
 				&& !request.getRequestURL().toString().contains("/etcController/")
 				&& !request.getRequestURL().toString().contains("/contractUnionScheduleOccupationScaleController/exportScaleRates")
@@ -54,55 +51,33 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			boolean isSecured = false;
 			// Check whether request contains token or not.
 			String securedToken = request.getHeader("securedtoken");
-			System.out.println(LoginServiceImpl.oktaExpireDate + "securedToken :::    " + securedToken.length());
-			
 			if (securedToken != null && !securedToken.isEmpty()) {
 				isSecured = true;
-				System.out.println("cache  : " + CapsPayCache.securedTokenCache);
-				
 				if (CapsPayCache.securedTokenCache == null || CapsPayCache.securedTokenCache.isEmpty() || !CapsPayCache.securedTokenCache.containsKey(securedToken)) {
-					if(CapsPayOktaCache.securedTokenCache != null && CapsPayOktaCache.securedTokenCache.containsKey(securedToken)) {
-						System.out.println(" Toke exist in okta :::: " + request.getRequestURL());
-					} else {
-						System.out.println(" Security token is not null but securedTokenCache not have token" + request.getRequestURL());
-						validRequest = false;
-					}
-					
-					
+					validRequest = false;
 				} else {
 					// Valid request and update the time
 					Long currentTime = new Date().getTime();
-					String oktaExpireDate = LoginServiceImpl.oktaExpireDate;
-					if (oktaExpireDate != null && !oktaExpireDate.isEmpty()) {
-						SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
-						Date date = inputFormat.parse(oktaExpireDate);
-						if (currentTime <= date.getTime()) {
-							CapsPayCache.securedTokenCache.put(securedToken, currentTime);
-							validRequest = true;
-						} else {
-							validRequest = false;
-						}
-					}
+					
 					// 240 min session
-					else if (((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60)) <= 240) {
+					if (((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60)) <= 240) {  
 						 CapsPayCache.securedTokenCache.put(securedToken, currentTime);
 						 validRequest = true;
 					} else {
-						System.out.println("****************Session expired for timeout******************");
 						CapsPayCache.securedTokenCache.remove(securedToken);
 						validRequest = false;
 					}
 				}
-			}	
+			}
+
 			// If token is not exists, it is un-authorized request.
 			if (!isSecured) {
-				System.out.println("User not authorize this API");
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
 			}
 			// check token expire
+			
 			if (!validRequest) {
-				System.out.println("Request is not a valid one");
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			}

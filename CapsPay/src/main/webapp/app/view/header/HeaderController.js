@@ -15,66 +15,17 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
-					if (window.isExternal == 1) {
-						var mainView = Ext.ComponentQuery.query('app-main')[0];
-						mainView.destroy();
-						// clear the session storage
-						sessionStorage.removeItem("CapsPayLoggedIn");
-						Helper.setIsAdminApp(true);
-						Ext.Ajax.setDefaultHeaders ({
-							'securedToken' : ''
-						});
-						Ext.widget('login');
-					} else {
-						Helper.setIsAdminApp(true);
-						Ext.Ajax.setDefaultHeaders ({
-							'securedToken' : ''
-						});
-						var oktaLoginUrl = window.oktaLoginUrl;
-                        var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
-                        var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
-                        var oktaLogoutUrl = window.oktaLogoutUrl;
-						Ext.Ajax.on("beforerequest",function(con) {
-						  	con.setUseDefaultXhrHeader(false);
-						  	con.setWithCredentials(true);
-						}); 
-
-						Ext.Ajax.request({
-						    url : internalOktaSessionCloseUrl,
-							timeout : 360000,
-							method : 'DELETE',
-							success : function(response) {							
-								console.log("internal okta logout");
-							},
-							failure : function(response) {
-								window.localStorage.clear();
-								location.href = oktaLoginUrl;
-			            		return;
-							}
-						});
-						Ext.Ajax.request({
-						    url : externalOktaSessionCloseUrl,
-							timeout : 360000,
-							method : 'DELETE',
-							success : function(response) {
-								var authClient= window.authClient;
-								authClient.signOut()
-								.then(function() {
-									console.log('successfully logged out');
-								})
-								.fail(function(err) {
-									console.error(err);
-								});
-								window.localStorage.clear();
-								location.href = oktaLogoutUrl;
-							},
-							failure : function(response) {
-								window.localStorage.clear();
-								location.href = oktaLoginUrl;
-			            		return;
-							}
-						});
-					}
+					var mainView = Ext.ComponentQuery.query('app-main')[0];
+					mainView.destroy();
+					// clear the session storage
+					sessionStorage.removeItem("CapsPayLoggedIn");
+					Helper.setIsAdminApp(true);
+					Ext.Ajax.setDefaultHeaders({
+						'securedToken' : ''
+					});
+					
+					// Open login window
+					Ext.widget('login');
 				}
 			}
 		});

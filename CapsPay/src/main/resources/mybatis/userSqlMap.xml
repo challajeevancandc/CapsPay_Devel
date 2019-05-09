@@ -85,13 +85,6 @@
 		        AND user_id = #{userName};
     </select>
 
-	<select id="getCapsPayUserId" resultType="java.lang.String"
-		parameterType="java.lang.String">
-		SELECT user_id as userId
-		FROM CapsPay.Sys_Security_User
-		WHERE email = #{oktaLoginId} AND is_deleted = 0 AND is_Active = 1;
-	</select>
-
 	<select id="getSecurablesByUserName" resultType="com.capspay.dto.security.UserSecurablesDto" parameterType="java.lang.String">
 		SELECT     DISTINCT
 		           t5.securable_name AS securableName,

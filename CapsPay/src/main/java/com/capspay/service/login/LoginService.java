@@ -14,5 +14,4 @@ public interface LoginService {
 	List<SystemSecurityQuestionDto> getSystemSecurityQuestionList() throws Exception;
 	SystemSecurityQuestionDto getSecurityQuestionsForUser(String userId) throws Exception;
 	boolean forgotPassword(ForgotPasswordDto forgotPasswordDto) throws Exception;
-	List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception;
 }
