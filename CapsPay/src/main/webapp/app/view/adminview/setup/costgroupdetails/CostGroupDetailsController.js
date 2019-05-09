@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	 * this mixin provides the save/delete/update/clear/refresh functionality on respective button click
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	requires : ['CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow', 'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImportWindow'],
+	requires : ['CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow', 'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImportWindow',  'CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWindow'],
 	setTrackingKeys : function() {
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
@@ -401,7 +401,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				importWindowViewController.lookupReference('costCodeDetailRawValueRef').setValue(costGroupCmb.getRawValue());
 				importWindowViewController.lookupReference('accountTypeDspFieldRef').setValue(accountTypeDspField.getValue());
 				importWindowViewController.lookupReference('eorCmbRef').setValue(eorCmb.getValue());
-				//importWindowViewController.lookupReference('sickTimeAccrualRuleNameRef').setValue(sickTimeAccrualRule.getRawValue());
 				importWindowViewController.parentViewController = me;
 			} else {
 				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
@@ -423,7 +422,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				importWindowViewController.lookupReference('eorCmbRef').setValue(eorCmb.getValue());
 				importWindowViewController.lookupReference('overheadCategoryTypeCmb').setValue(categoryType);
 				importWindowViewController.lookupReference('overheadCategoryTypeNameCmb').setValue(categoryTypeName);
-				//importWindowViewController.lookupReference('sickTimeAccrualRuleNameRef').setValue(sickTimeAccrualRule.getRawValue());
 				importWindowViewController.parentViewController = me;
 			} else {
 				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);

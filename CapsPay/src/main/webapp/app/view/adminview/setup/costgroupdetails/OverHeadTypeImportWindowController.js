@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 		var me = this, view = me.getView();
 		var importGrid = me.lookupReference('overHeadTypeImportGrid');
 		var impStore = importGrid.getStore();
-		var sickTimeZipCodeList = [];
+		var overheadDetailsList = [];
 		var costGroupName = me.lookupReference('costCodeDetailRawValueRef').getValue();
 		var costGroupCategoryName = me.lookupReference('overheadCategoryTypeNameCmb').getValue();
 		costGroupCategoryName = costGroupCategoryName.replace(/ +/g, "");
@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			record.costGroupId = me.lookupReference('costCodeDetailRef').getValue();
 			record.categoryTypeId =  me.lookupReference('overheadCategoryTypeCmb').getValue();
 			record.eorId = me.lookupReference('eorCmbRef').getValue();
-			sickTimeZipCodeList.push(record);
+			overheadDetailsList.push(record);
 		}
 		Helper.showProgressWin('Uploading...', 'Please wait...');
 		Ext.Ajax.request({
@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			headers : {
 				"Accept" : "application/json"
 			},
-			jsonData : sickTimeZipCodeList,
+			jsonData : overheadDetailsList,
 			success : function(response, opts) {
 				try {
 					if (response.responseText == 'Success') {

@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 		var me = this, view = me.getView();
 		var importGrid = me.lookupReference('costGroupDetailsImportGrid');
 		var impStore = importGrid.getStore();
-		var sickTimeZipCodeList = [];
+		var costGroupList = [];
 		var costGroupName = me.lookupReference('costCodeDetailRawValueRef').getValue();
 		for (var i = 0; i < impStore.getCount(); i++ ) {
 			var record = impStore.getAt(i).getData();
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 			//var sickTimeAccrualRuleName = me.lookupReference('sickTimeAccrualRuleNameRef').getValue();
 			if (record.tk1Value != null && record.tk1Value.length > 0 && record.categoryType != null && record.categoryType.length > 0 
 					&& record.description != null && record.description.length > 0) {
-				sickTimeZipCodeList.push(record);
+				costGroupList.push(record);
 			} else {
 				Helper.showMessage('Error', 'Invalid Cost Code Details', null, Ext.MessageBox.ERROR);
 				return;
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 			headers : {
 				"Accept" : "application/json"
 			},
-			jsonData : sickTimeZipCodeList,
+			jsonData : costGroupList,
 			success : function(response, opts) {
 				try {
 					if (response.responseText == 'Success') {
