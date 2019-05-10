@@ -47,7 +47,8 @@ FROM CapsPay.Eo_Eor_Employee_Master
 WHERE Eor_Employee_Master_Id=1826538
 DECLARE @masterid BIGINT
 
-SELECT @masterid=MAX(Eor_Employee_Master_Id)
+SELECT --@masterid=
+MAX(Eor_Employee_Master_Id)
 FROM CapsPay.Eo_Eor_Employee_Master
 WHERE SSN='121761029' AND Is_Deleted=0 AND Updated_By=10347
 
@@ -100,7 +101,8 @@ SELECT 3 AS Eor_Id ,
 FROM CapsPay.Eo_Eor_Employee
 WHERE Eor_Employee_Id=1641471
 
-SELECT @pai_eor_employee_id=emp.eor_employee_id
+SELECT --@pai_eor_employee_id=
+emp.eor_employee_id
 FROM CapsPay.Eo_Eor_Employee emp
 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
 WHERE empm.SSN='121761029' AND emp.Is_Deleted=0 AND emp.Eor_Id=3
@@ -323,7 +325,8 @@ ps.Eor_Employee_W4_Fed_Id=fed.Eor_Employee_W4_Fed_Id
 FROM CapsPay.Ps_Pay_Sheet ps
 JOIN CapsPay.Eo_Eor_Employee capemp ON capemp.Eor_Employee_Id = ps.Eor_Employee_Id AND capemp.Eor_Id=1
 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = capemp.Eor_Employee_Master_Id
-JOIN CapsPay.Eo_Eor_Employee paiemp ON paiemp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND paiemp.Eor_Id=3
+JOIN CapsPay.Eo_Eor_Employee_Master paimast ON paimast.SSN = empm.SSN AND paimast.Is_Deleted=0
+JOIN CapsPay.Eo_Eor_Employee paiemp ON paiemp.Eor_Employee_Master_Id = paimast.Eor_Employee_Master_Id AND paiemp.Eor_Id=3
 JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = paiemp.Eor_Employee_Id
 AND addr.Effective_Date='2014-01-01 00:00:00.000'
 JOIN CapsPay.Eo_Eor_Employee_W4_Fed fed ON fed.Eor_Employee_Id = paiemp.Eor_Employee_Id
