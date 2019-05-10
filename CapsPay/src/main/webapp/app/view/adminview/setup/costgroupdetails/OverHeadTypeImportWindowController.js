@@ -49,7 +49,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			record.costGroupId = me.lookupReference('costCodeDetailRef').getValue();
 			record.categoryTypeId =  me.lookupReference('overheadCategoryTypeCmb').getValue();
 			record.eorId = me.lookupReference('eorCmbRef').getValue();
-			overheadDetailsList.push(record);
+			if (record.tk1Value != null && record.tk1Value.length > 0 
+					&& record.tk1Value.length < 20) {
+				overheadDetailsList.push(record);
+			} else {
+				Helper.showMessage('Error', 'Invalid Overhead Details', null, Ext.MessageBox.ERROR);
+				return;
+			}
+			
+			
 		}
 		Helper.showProgressWin('Uploading...', 'Please wait...');
 		Ext.Ajax.request({

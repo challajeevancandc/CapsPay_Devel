@@ -45,7 +45,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 			record.accountType = me.lookupReference('accountTypeDspFieldRef').getValue();
 			record.eorId = me.lookupReference('eorCmbRef').getValue();
 			//var sickTimeAccrualRuleName = me.lookupReference('sickTimeAccrualRuleNameRef').getValue();
-			if (record.tk1Value != null && record.tk1Value.length > 0 && record.categoryType != null && record.categoryType.length > 0 
+			if (record.tk1Value != null && record.tk1Value.length > 0 && record.tk1Value.length < 20
+					&& record.categoryType != null && record.categoryType.length > 0 
 					&& record.description != null && record.description.length > 0) {
 				costGroupList.push(record);
 			} else {

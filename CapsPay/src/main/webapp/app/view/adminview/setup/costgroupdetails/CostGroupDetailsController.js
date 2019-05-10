@@ -403,7 +403,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				importWindowViewController.lookupReference('eorCmbRef').setValue(eorCmb.getValue());
 				importWindowViewController.parentViewController = me;
 			} else {
-				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must select Cost group before importing.', null, Ext.MessageBox.ERROR);
 			}
 		} else {
 			if (costGroupCmb.getValue() != null && costGroupCmb.getValue() != "") {
@@ -424,7 +424,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				importWindowViewController.lookupReference('overheadCategoryTypeNameCmb').setValue(categoryTypeName);
 				importWindowViewController.parentViewController = me;
 			} else {
-				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must select Cost group before importing.', null, Ext.MessageBox.ERROR);
 			}
 		}
 		
@@ -447,13 +447,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				};
 				me.sendAjaxRequestforCostCodeDetails('costGroupDetailController/exportCostCodeDetails', paramsObject);
 			} else {
-				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must select Cost Group before exporting.', null, Ext.MessageBox.ERROR);
 			}
 		} else {
 			if (costGroupCmb != null && costGroupCmb.getValue() != null && costGroupCmb.getValue() != "") {
 				var categoryType = me.lookupReference('overheadCategoryTypeCmb').getValue();
 				if(categoryType == null || categoryType == ""){
-					Helper.showMessage('Error', 'You must select Category type before importing.', null, Ext.MessageBox.ERROR);
+					Helper.showMessage('Error', 'You must select Category type before exporting.', null, Ext.MessageBox.ERROR);
 					return;
 				}
 				var paramsObject = {
@@ -464,7 +464,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				};
 				me.sendAjaxRequestforCostCodeDetails('costGroupDetailController/exportOverheadDetails', paramsObject);
 			} else {
-				Helper.showMessage('Error', 'You must select Costcode group before importing.', null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'You must select Cost Group before exporting.', null, Ext.MessageBox.ERROR);
 			}
 		}
 		

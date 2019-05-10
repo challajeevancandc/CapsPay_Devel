@@ -121,6 +121,9 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	public @ResponseBody
 	String importCostGroupDetails(@RequestBody List<CostCodeDetailsImportVO> costGroupDetailDtos, @RequestParam("eorId") Integer eorId ) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
+		if(costGroupDetailDtos == null || costGroupDetailDtos.isEmpty()) {
+			throw new Exception("Invalid file data");
+		}
 		try {
 			boolean duplicateCheck = false;
 			boolean invalidCategory = false;
@@ -155,7 +158,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
-			throw e;
+			throw new Exception("Error occurred while Importing excel file");
 		}
 	}
 
@@ -299,7 +302,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
-			throw e;
+			throw new Exception("Error occurred while Importing excel file");
 		}
 	}
 
