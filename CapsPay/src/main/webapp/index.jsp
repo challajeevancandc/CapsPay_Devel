@@ -185,6 +185,7 @@
     </div>
     
     <script type="text/javascript">
+    	window.isExternal = 1;
         var Ext = Ext || {}; // Ext namespace won't be defined yet...
 
         var $j = jQuery.noConflict();
