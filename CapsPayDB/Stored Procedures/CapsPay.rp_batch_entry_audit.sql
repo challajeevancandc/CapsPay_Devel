@@ -1147,7 +1147,7 @@ AS
                  Tcg.work_state,
                  iif(@P_Report_Id IN (2, 3)
                      AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
-                                                     OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), IIF(@Report_name ='cba', loc.loc_code, loc.loc_code + ' ' + proj_loc.zip)) AS loc_code,
+                                                     OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), IIF((@Report_name ='cba' OR @P_Report_Id!=1), loc.loc_code, loc.loc_code + ' ' + proj_loc.zip)) AS loc_code,
                  iif(@P_Report_Id IN (2, 3)
                      AND pt.is_show_hours = 1, '', loc.loc_name) AS loc_name,
                  iif(@P_Report_Id IN (2, 3)
@@ -1339,8 +1339,8 @@ AS
         Un.union_id,
         Tcg.work_state,
         iif(@P_Report_Id IN (2, 3)
-            AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
-                                            OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), IIF(@Report_name ='cba', loc.loc_code, loc.loc_code + ' ' + proj_loc.zip)),
+                     AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
+                                                     OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), IIF((@Report_name ='cba' OR @P_Report_Id!=1), loc.loc_code, loc.loc_code + ' ' + proj_loc.zip)),
         iif(@P_Report_Id IN (2, 3)
             AND pt.is_show_hours = 1, '', loc.loc_name),
         iif(@P_Report_Id IN (2, 3)
