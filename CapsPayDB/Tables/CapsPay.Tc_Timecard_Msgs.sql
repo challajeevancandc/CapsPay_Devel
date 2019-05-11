@@ -22,6 +22,8 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Msgs_Is_Deleted_process_type] ON [Caps
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Msgs_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Msgs] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Batch_Id], [Compute_Msg], [Process_Type], [Severity], [Updated_By]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Msgs_Severity_Is_Deleted] ON [CapsPay].[Tc_Timecard_Msgs] ([Severity], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Compute_Msg]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Msgs] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Msgs_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Msgs] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Msgs_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
