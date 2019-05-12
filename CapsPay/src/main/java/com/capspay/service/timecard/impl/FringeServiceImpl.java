@@ -956,19 +956,19 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setIncludeNP(fringeDetails.getIncludeNP());
 		previousFringeDetails.setNpAmount(fringeDetails.getNpAmount());
 
-		if ((!fringeDetails.getPayTypeCode().startsWith("FR-") || previousFringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) == 0)
+		if (((fringeDetails.getPayTypeCode() != null && !fringeDetails.getPayTypeCode().startsWith("FR-")) || previousFringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) == 0)
 				&& fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0) {		
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
 			previousFringeDetails.setHourlyPayRate(fringeDetails.getHourlyPayRate());
 		}
 
-		if ((!fringeDetails.getPayTypeCode().startsWith("FR-") || previousFringeDetails.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0) 
+		if (((fringeDetails.getPayTypeCode() != null && !fringeDetails.getPayTypeCode().startsWith("FR-")) || previousFringeDetails.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0) 
 				&& fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0) {		
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
 			previousFringeDetails.setHourlyOTRate(fringeDetails.getHourlyOTRate());
 		}
 
-		if (!fringeDetails.getPayTypeCode().startsWith("FR-") ||  previousFringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
+		if ((fringeDetails.getPayTypeCode() != null && !fringeDetails.getPayTypeCode().startsWith("FR-")) ||  previousFringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 			//Don't save Fringe Hourly rate unless previously saved amount is zero
 			previousFringeDetails.setHourlyScaleRate(fringeDetails.getHourlyScaleRate());
 		}
