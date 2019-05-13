@@ -77,22 +77,22 @@ AS
 
 		EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id
 
-                -- Update Invoice Balance 
-                UPDATE inv
-                SET    inv.invoice_balance = invt.pay_amount
-                FROM   CapsPay.Pr_Invoice inv
-                       JOIN (   SELECT   Invoice_Id ,
-									 SUM(Pay_amount) AS pay_amount
-							FROM     (   SELECT Invoice_Id ,
-												Pay_amount
-										 FROM   #tmp_invoicetotals
-										 UNION ALL
-										 SELECT Invoice_Id ,
-												amount AS pay_amount
-										 FROM   #invoice_details
-									 ) AS a
-							GROUP BY Invoice_Id
-						) invt ON inv.invoice_id = invt.invoice_id;
+      --          -- Update Invoice Balance 
+      --          UPDATE inv
+      --          SET    inv.invoice_balance = invt.pay_amount
+      --          FROM   CapsPay.Pr_Invoice inv
+      --                 JOIN (   SELECT   Invoice_Id ,
+						--			 SUM(Pay_amount) AS pay_amount
+						--	FROM     (   SELECT Invoice_Id ,
+						--						Pay_amount
+						--				 FROM   #tmp_invoicetotals
+						--				 UNION ALL
+						--				 SELECT Invoice_Id ,
+						--						amount AS pay_amount
+						--				 FROM   #invoice_details
+						--			 ) AS a
+						--	GROUP BY Invoice_Id
+						--) invt ON inv.invoice_id = invt.invoice_id;
 
                 IF @P_IsAdjust_Taxes_Billing = 0
                   BEGIN
