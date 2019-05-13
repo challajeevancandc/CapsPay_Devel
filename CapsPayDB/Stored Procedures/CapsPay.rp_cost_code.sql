@@ -5244,10 +5244,16 @@ AS
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0) + isnull(other2, 0)
                        + isnull(handling_fee, 0)) AS LineTotal,
-                   SUM(isnull(fica, 0) + isnull(medicare, 0)
+				   IIF(@P_Report_Id = 3 , SUM(isnull(fica, 0) + isnull(medicare, 0)
                        + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
                        + isnull(other_tax, 0) + isnull(phw, 0)
-                       + isnull(handling_fee, 0)) AS eff_rate_numerator,
+                       + isnull(vacation_paid, 0)
+                       + isnull(vacation, 0) + isnull(holiday_paid, 0)
+                       + isnull(holiday, 0) + isnull(other2, 0)
+                       + isnull(handling_fee, 0)),                    SUM(isnull(fica, 0) + isnull(medicare, 0)
+                       + isnull(fui, 0) + isnull(sui, 0) + isnull(wc, 0)
+                       + isnull(other_tax, 0) + isnull(phw, 0)
+                       + isnull(handling_fee, 0))) AS eff_rate_numerator,
                    SUM(isnull(regular_amount, 0)
                        + isnull(overtime_amount, 0)
                        + isnull(other_amount, 0)
