@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			minWidth : 200,
 			dataIndex : 'costGroup'
 		}, {
-			text : 'categoryType',
+			text : 'Category Type',
 			minWidth : 200,
 			dataIndex : 'categoryType'
 		}]
