@@ -1,0 +1,10 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+CREATE VIEW [CapsPay].[vw_Deleted_Records_Ps_Pay_Sheet]
+AS
+SELECT *
+FROM CapsPay.Ps_Pay_Sheet WITH (NOLOCK)
+WHERE Is_Deleted=1;
+GO
