@@ -180,7 +180,7 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Invoice_Id_Is_Deleted] ON [CapsPay].[Pr
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Invoice_Num] ON [CapsPay].[Pr_Invoice] ([Invoice_Num]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Is_Deleted] ON [CapsPay].[Pr_Invoice] ([Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Invoice_Id], [Invoice_Num]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Is_Deleted] ON [CapsPay].[Pr_Invoice] ([Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Invoice_Id], [Invoice_Num], [Updated_On]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
 GO

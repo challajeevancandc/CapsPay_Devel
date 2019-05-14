@@ -6,5 +6,5 @@ CREATE VIEW [CapsPay].[vw_Deleted_Records_Ps_Deduction]
 AS
 SELECT *
 FROM CapsPay.Ps_Deduction WITH (NOLOCK)
-WHERE Is_Deleted=1;
+WHERE Is_Deleted>=1;
 GO

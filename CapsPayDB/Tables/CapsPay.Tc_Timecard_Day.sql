@@ -138,7 +138,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] ADD CONSTRAINT [PK_Tc_Timecard_Day] PRIMARY KEY CLUSTERED  ([Timecard_Day_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Date], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Location_Id], [Occupation_Id], [Pay_Rate], [Project_Location_Id], [Schedule_Occupation_Id], [Temp_Id], [Timecard_Day_Id], [Timecard_Header_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Date], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Location_Id], [Occupation_Id], [Pay_Rate], [Project_Location_Id], [Schedule_Occupation_Id], [Temp_Id], [Timecard_Day_Id], [Timecard_Header_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Updated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted_Temp_Id] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted], [Temp_Id]) INCLUDE ([Timecard_Day_Id]) ON [PRIMARY]
 GO

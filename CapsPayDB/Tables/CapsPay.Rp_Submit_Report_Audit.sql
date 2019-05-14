@@ -28,6 +28,10 @@ CREATE TABLE [CapsPay].[Rp_Submit_Report_Audit]
 GO
 ALTER TABLE [CapsPay].[Rp_Submit_Report_Audit] ADD CONSTRAINT [PK__Rp_Submi__CABD3412257B016A] PRIMARY KEY CLUSTERED  ([Report_Audit_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX IX_Rp_Submit_Report_Audit_Invoice_Group_Id ON [CapsPay].[Rp_Submit_Report_Audit] ([Invoice_Group_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX IX_Rp_Submit_Report_Audit_Batch_Id ON [CapsPay].[Rp_Submit_Report_Audit] ([Batch_Id]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Rp_Submit_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Submit_Report_Audit_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
 ALTER TABLE [CapsPay].[Rp_Submit_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Submit_Report_Audit_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])

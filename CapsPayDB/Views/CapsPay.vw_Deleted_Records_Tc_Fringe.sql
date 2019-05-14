@@ -6,5 +6,5 @@ CREATE VIEW [CapsPay].[vw_Deleted_Records_Tc_Fringe]
 AS
 SELECT *
 FROM CapsPay.Tc_Fringe WITH (NOLOCK)
-WHERE Is_Deleted=1;
+WHERE Is_Deleted>=1;
 GO

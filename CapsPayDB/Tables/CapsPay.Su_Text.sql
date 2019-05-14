@@ -13,7 +13,7 @@ CREATE TABLE [CapsPay].[Su_Text]
 GO
 ALTER TABLE [CapsPay].[Su_Text] ADD CONSTRAINT [PK_Su_Text] PRIMARY KEY CLUSTERED  ([Text_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Su_Text_Parent_Key_Is_Deleted] ON [CapsPay].[Su_Text] ([Parent_Key], [Is_Deleted]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Su_Text_Parent_Key_Is_Deleted] ON [CapsPay].[Su_Text] ([Parent_Key], [Is_Deleted]) INCLUDE(Updated_On) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Su_Text_Parent_Table_Is_Deleted] ON [CapsPay].[Su_Text] ([Parent_Table], [Is_Deleted]) INCLUDE ([Parent_Key]) ON [PRIMARY]
 GO

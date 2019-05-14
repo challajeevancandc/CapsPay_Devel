@@ -6,5 +6,5 @@ CREATE VIEW [CapsPay].[vw_Deleted_Records_Eo_Eor_Employee_Garnishment_Credit]
 AS
 SELECT *
 FROM CapsPay.Eo_Eor_Employee_Garnishment_Credit WITH (NOLOCK)
-WHERE Is_Deleted=1;
+WHERE Is_Deleted>=1;
 GO

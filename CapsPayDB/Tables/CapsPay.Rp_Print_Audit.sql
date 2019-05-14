@@ -14,6 +14,8 @@ CREATE TABLE [CapsPay].[Rp_Print_Audit]
 [Updated_By] [int] NULL
 ) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX IX_Rp_Print_Audit_Invoice_Group_Id ON [CapsPay].[Rp_Print_Audit] ([Invoice_Group_Id]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Rp_Print_Audit] ADD CONSTRAINT [PK_Rp_Print_Audit] PRIMARY KEY CLUSTERED  ([Print_Audit_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Rp_Print_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Print_Audit_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])

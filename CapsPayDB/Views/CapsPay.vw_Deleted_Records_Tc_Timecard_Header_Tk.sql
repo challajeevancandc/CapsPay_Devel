@@ -6,5 +6,5 @@ CREATE VIEW [CapsPay].[vw_Deleted_Records_Tc_Timecard_Header_Tk]
 AS
 SELECT *
 FROM CapsPay.Tc_Timecard_Header_Tk WITH (NOLOCK)
-WHERE Is_Deleted=1;
+WHERE Is_Deleted>=1;
 GO
