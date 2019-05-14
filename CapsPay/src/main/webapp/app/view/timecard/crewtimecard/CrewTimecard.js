@@ -1430,7 +1430,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false						
 					},
-					width : 90
+					width : 120
 				}, {
 					text : "Pension Units",
 					dataIndex : 'pensionUnits',
@@ -1447,7 +1447,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						keyNavEnabled : false,
 						mouseWheelEnabled : false						
 					},
-					width : 90
+					width : 110
 				}, {
 					text : "High Hours",
 					dataIndex : 'venueHighHours',
