@@ -545,11 +545,23 @@ AS
           IF OBJECT_ID('tempdb..#tmp_tcg_scale_cards') IS NOT NULL
             DROP TABLE #tmp_tcg_scale_cards
 
+		 CREATE TABLE #tmp_tcg_scale_cards 
+		 (
+		 timecard_gross_id BIGINT NULL,
+		 benefit_hourly_scale_rate DECIMAL (16, 6) NULL,
+		 hourly_scale_rate DECIMAL (16, 6) NULL,
+		 timecard_day_id BIGINT NULL
+		 )
+		 INSERT INTO #tmp_tcg_scale_cards
+		         ( timecard_gross_id,
+		           benefit_hourly_scale_rate,
+		           hourly_scale_rate,
+		           timecard_day_id
+		         )
           SELECT     Tcg.timecard_gross_id,
                      Scale_rate.benefit_hourly_scale_rate,
                      Scale_rate.hourly_scale_rate,
                      tcd.timecard_day_id
-          INTO       #tmp_tcg_scale_cards
           FROM       Capspay.Tc_Timecard_Gross tcg
           INNER JOIN Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tcg.timecard_header_id
                                                     AND Tcd.is_deleted = 0
@@ -571,7 +583,12 @@ AS
                      AND (Tcg.hourly_scale_rate != Scale_rate.hourly_scale_rate
                            OR Tcg.benefit_hourly_scale_rate != Scale_rate.benefit_hourly_scale_rate)
 
-          INSERT INTO #tmp_tcg_scale_cards
+		 INSERT INTO #tmp_tcg_scale_cards
+		         ( timecard_gross_id,
+		           benefit_hourly_scale_rate,
+		           hourly_scale_rate,
+		           timecard_day_id
+		         )
           SELECT     NULL,
                      Scale_rate.benefit_hourly_scale_rate,
                      Scale_rate.hourly_scale_rate,
@@ -1071,7 +1088,7 @@ AS
                      Tcg.pensionhours AS pensionHours,
                      Tcg.guaranteehours AS guaranteeHours,
                      Tcg.actualworkhours AS actualWorkHours,
-                     iif(fl.is_include_pension_gross = 1, Tcg.fringeableamount + TCG.g_pension_gross, iif(fl.is_include_pension_units = 1, (Tcg.payunits + tcg.g_pension_units) * tcg.hourly_pay_rate,
+                     iif(fl.is_include_pension_gross = 1, Tcg.fringeableamount + TCG.g_pension_gross, iif(fl.is_include_pension_units = 1, (isnull(Tcg.payunits, 0)  + tcg.g_pension_units),
                                                                                                       Tcg.fringeableamount))
                      AS fringeableAmount,
                      Tcg.nonfringeableamount AS nonFringeableAmount,
@@ -1273,7 +1290,7 @@ AS
                      Tcg.pensionhours AS pensionHours,
                      Tcg.guaranteehours AS guaranteeHours,
                      Tcg.actualworkhours AS actualWorkHours,
-                     iif(fl.is_include_pension_gross = 1, Tcg.fringeableamount + TCG.g_pension_gross, iif(fl.is_include_pension_units = 1, (Tcg.payunits + tcg.g_pension_units) * tcg.hourly_pay_rate,
+                     iif(fl.is_include_pension_gross = 1, Tcg.fringeableamount + TCG.g_pension_gross, iif(fl.is_include_pension_units = 1, (ISNULL(Tcg.payunits, 0) + tcg.g_pension_units),
                                                                                                       Tcg.fringeableamount))
                      AS fringeableAmount,
                      Tcg.nonfringeableamount AS nonFringeableAmount,
