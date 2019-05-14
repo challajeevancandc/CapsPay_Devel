@@ -20,4 +20,14 @@ BEGIN
     WHERE  pp.payment_type = 'C'
            AND pp.is_deleted = 0
            AND spd.check_number = @P_Check_Number;    
+
+    UPDATE chk
+    SET    chk.Stop_Payment_Status_Id = sps.Stop_Payment_Status_Id
+    FROM   CapsPay.Ps_Payment chk
+	JOIN   CapsPay.Ps_Stop_Payment_status sps
+		on sps.Stop_Status = 'SR'
+    WHERE  chk.payment_type = 'C'
+           AND chk.is_deleted = 0
+           AND chk.check_number = @P_Check_Number;    
+
 END
