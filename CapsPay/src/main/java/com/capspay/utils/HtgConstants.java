@@ -37,6 +37,7 @@ public class HtgConstants {
 	public static final String TC_STATUS_HOL_PAY = "HOLPAY";
 	public static final String TC_STATUS_DOWN = "DOWN";
 	public static final String TC_STATUS_IDLE = "Idle";
+	public static final String TC_STATUS_CANC = "CANC";
 
 	public static final String TC_TYPE_CREW = "CREW";
 	public static final String TC_TYPE_VENUE = "VENUE";

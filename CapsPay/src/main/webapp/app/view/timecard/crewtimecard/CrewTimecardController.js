@@ -5296,13 +5296,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				} else {
 					me.keepHourcardGrossList = null;
 				}
-
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
-
 	},
 
 	showErrors : function(errorList) {
@@ -5410,7 +5408,39 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		return timecardTypeId;
 	},
 
-	saveCrewTimecard : function(crewTimecardData, url) {
+	saveCrewTimecard : function(crewTimecardData, url) {//sendAjaxRequestSaveCrewTimecard
+		var me = this;
+		if (Helper.isClientUser()) {
+			var timecardDayList = crewTimecardData.timecardDayList;
+			var msg = null;
+			for (var i = 0; i < timecardDayList.length; i++ ) {
+				if (timecardDayList[i].workStatus == "CANC") {
+					msg = 'CAPS will process payroll and P&W pursuant to your Cancellation selection. Please note, it remains the customer’s obligation to ensure the selection is accurate. Customer will be liable for any resulting damages should the provided selection be incorrect.';
+					break;
+				}
+			}
+			if (msg != null) {
+				Ext.Msg.show({
+					title : 'Warning',
+					msg : msg,
+					buttons : Ext.Msg.OK,
+					icon : Ext.Msg.WARNING,
+					closable : false,
+					fn : function(btn) {
+						if (btn === "ok") {
+							me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
+						}
+					}
+				});
+			} else {
+				me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
+			}
+		} else {
+			me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
+		}
+	},
+	
+	sendAjaxRequestSaveCrewTimecard : function(crewTimecardData, url) {
 		// write code here to save crewtimecard
 		var me = this;
 		crewTimecardData.isClientUser = Helper.isClientUser() == true ? 1 : 0;
@@ -5537,8 +5567,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		});
-
 	},
+	
 	onReimbursementsBtnClick : function(btn) {
 		var me = this;
 		try {
