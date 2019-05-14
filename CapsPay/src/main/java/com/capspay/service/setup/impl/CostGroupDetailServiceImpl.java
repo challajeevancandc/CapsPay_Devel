@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.CostCodeDao;
 import com.capspay.dao.setup.CostGroupDetailDao;
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.combo.CostCodeComboDto;
 import com.capspay.dto.setup.CostCodeDto;
 import com.capspay.dto.setup.CostCodeExportDataVO;
@@ -215,8 +216,8 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 	}
 
 	@Override
-	public List<String> fetchAllCostCodeDetails() throws Exception {
-		return costCodeDao.fetchAllCostCodeDetails();
+	public List<CategoryTypeComboDto> fetchAllCostCodeDetails(Integer eorId) throws Exception {
+		return costCodeDao.fetchAllCostCodeDetails(eorId);
 	}
 
 

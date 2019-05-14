@@ -55,8 +55,8 @@
 			   AND t2.cost_group_id = #{costGroupId}
     </select>
     
-    <select id="fetchAllCostCodeDetails" resultType="java.lang.Object" parameterType="java.util.Map">
-    	select concat(LTRIM(RTRIM(tk1_val)), '#', LTRIM(RTRIM(LOWER(description))) ) from CapsPay.Cc_Cost_Code where is_deleted = 0
+    <select id="fetchAllCostCodeDetails" resultType="com.capspay.dto.combo.CategoryTypeComboDto" parameterType="java.util.Map">
+    	select LTRIM(RTRIM(tk1_val)) as categoryType, LTRIM(RTRIM(UPPER(description))) as description from CapsPay.Cc_Cost_Code where is_deleted = 0 and Eor_id=#{eorId} 
     </select>
     
 </mapper>

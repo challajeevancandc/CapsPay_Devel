@@ -2,6 +2,7 @@ package com.capspay.dao.setup;
 
 import java.util.List;
 
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.combo.CostCodeComboDto;
 
 public interface CostCodeDao {
@@ -10,5 +11,5 @@ public interface CostCodeDao {
 
 	CostCodeComboDto getCostCodeComboListByTKValueAndCatType(String tk1Value, String accountType, String desc, Integer eorId, Integer costGroupId);
 
-	List<String> fetchAllCostCodeDetails()throws Exception;
+	List<CategoryTypeComboDto> fetchAllCostCodeDetails(Integer eorId);
 }

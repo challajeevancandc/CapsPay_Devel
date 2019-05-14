@@ -128,17 +128,24 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			boolean duplicateCheck = false;
 			boolean invalidCategory = false;
 			List<CategoryTypeComboDto> categoryTypeComboDtoList  = this.categoryTypeService.getCategoryTypeComboList(eorId);
+			List<CategoryTypeComboDto> costCodes = costGroupDetailService.fetchAllCostCodeDetails(eorId);
+			Map<String, String> costCodesMap = this.prepareCostCodesMap(costCodes);
+			System.out.println(costCodesMap);
 			Map<String, CategoryTypeComboDto> categoryMap = this.convertCategoryListToMap(categoryTypeComboDtoList);
 			for (CostCodeDetailsImportVO costGroupDetailDto : costGroupDetailDtos) {
 				if(categoryMap.containsKey(costGroupDetailDto.getCategoryType())) {
 					CostCodeComboDto  duplicateCostCodeGroup = costGroupDetailService.getCostCodeComboListByTKValueAndCatType(costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType(), 
 							costGroupDetailDto.getDescription(), costGroupDetailDto.getEorId(), costGroupDetailDto.getCostGroupId());
+					
 					if(duplicateCostCodeGroup == null) {
 						CostGroupDetailDto coGroupDetailDto = new CostGroupDetailDto();
 						BeanUtils.copyProperties(costGroupDetailDto, coGroupDetailDto);
 						coGroupDetailDto.setCostGroupDetailId(0);
 						CategoryTypeComboDto dto = categoryMap.get(costGroupDetailDto.getCategoryType());
 						coGroupDetailDto.setCategoryTypeId(dto.getCategoryTypeId());
+						if(costCodesMap.containsKey(costGroupDetailDto.getTk1Value().trim())) {
+							coGroupDetailDto.setDescription(costCodesMap.get(costGroupDetailDto.getTk1Value().trim()));
+						}
 						coGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(coGroupDetailDto);
 					} else {
 						logger.info("Duplicate data found");
@@ -162,11 +169,20 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		}
 	}
 
+	private Map<String, String> prepareCostCodesMap(List<CategoryTypeComboDto> costCodes) {
+		Map<String, String> data = new HashMap<>();
+		for(CategoryTypeComboDto costCode : costCodes) {
+			//System.out.println(costCode + " costCode");
+				data.put(costCode.getCategoryType(), costCode.getDescription());
+		}
+		return data;
+	}
+
 	private Map<String, CategoryTypeComboDto> convertCategoryListToMap(
 			List<CategoryTypeComboDto> categoryTypeComboDtoList) {
 		Map<String, CategoryTypeComboDto> data = new HashMap<>();
 		for (CategoryTypeComboDto categoryTypeComboDto : categoryTypeComboDtoList) {
-			data.put(categoryTypeComboDto.getDescription().trim(), categoryTypeComboDto);
+			data.put(categoryTypeComboDto.getCategoryType().trim(), categoryTypeComboDto);
 		}
 		return data;
 	}
@@ -188,12 +204,9 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			HSSFWorkbook workbook = new HSSFWorkbook();
 			HSSFSheet sheet = workbook.createSheet("CostCodes");  
 			HSSFRow rowhead = sheet.createRow((short)0);
-			rowhead.createCell(0).setCellValue("Corp Code");
-			rowhead.createCell(1).setCellValue("Cost Group");
-			rowhead.createCell(2).setCellValue("Account Type");
-			rowhead.createCell(3).setCellValue("AICP#");
-			rowhead.createCell(4).setCellValue("Description");
-			rowhead.createCell(5).setCellValue("Category");
+			rowhead.createCell(0).setCellValue("AICP#");
+			rowhead.createCell(1).setCellValue("Description");
+			rowhead.createCell(2).setCellValue("Category");
 
 			//Create a new font and alter it.
 			HSSFFont font = workbook.createFont();
@@ -213,12 +226,9 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			logger.info("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
-				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCorpCode());
-				rowObj.createCell(1).setCellValue(costGroupDetailDtoList.get(i).getCostGroup());
-				rowObj.createCell(2).setCellValue(costGroupDetailDtoList.get(i).getAcctType());
-				rowObj.createCell(3).setCellValue(costGroupDetailDtoList.get(i).getTk1Value());
-				rowObj.createCell(4).setCellValue(costGroupDetailDtoList.get(i).getDescription());
-				rowObj.createCell(5).setCellValue(costGroupDetailDtoList.get(i).getCatType());
+				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getTk1Value());
+				rowObj.createCell(1).setCellValue(costGroupDetailDtoList.get(i).getDescription());
+				rowObj.createCell(2).setCellValue(costGroupDetailDtoList.get(i).getCatType());
 			}
 
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
@@ -260,6 +270,9 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		try {
 			boolean duplicateCheck = false;
 			Map<String, Integer> mapData = costGroupDetailService.getOverheadTypeData(eorId);
+			
+			List<CategoryTypeComboDto> costCodes = costGroupDetailService.fetchAllCostCodeDetails(eorId);
+			Map<String, String> costCodesMap = this.prepareCostCodesMap(costCodes);
 			Integer costGroupId = null;
 			Integer categoryTypeId = null;
 			for (CostGroupOverHeadDto costGroupOverHeadDto : costGroupOverHeadDtos) {
@@ -277,8 +290,8 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			List<String> invalidOverheadTypes = new ArrayList<String>();
 			
 			for (CostGroupOverHeadDto costGroupOverHeadDto : costGroupOverHeadDtos) {
-				key = costGroupOverHeadDto.getOverheadType() + "-" + costGroupOverHeadDto.getOverheadDescription();
-				duplicateCheckKey = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getOverheadDescription() + "#" + costGroupOverHeadDto.getTk1Value();
+				key = costGroupOverHeadDto.getOverheadType();
+				duplicateCheckKey = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getTk1Value();
 
 				if(mapData.containsKey(key) ) {
 					if(!existingOverheadGrps.contains(duplicateCheckKey)) {
@@ -311,7 +324,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		String key = null;
 		List<String> existingOverheadGrps  = new ArrayList<String>();
 		for (CostGroupOverHeadDto costGroupOverHeadDto : overheadGrs) {
-			key = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getOverheadDescription() + "#" + costGroupOverHeadDto.getTk1Value();
+			key = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getTk1Value();
 			existingOverheadGrps.add(key);
 		}
 		return existingOverheadGrps;
@@ -339,11 +352,10 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			HSSFWorkbook workbook = new HSSFWorkbook();
 			HSSFSheet sheet = workbook.createSheet("Overhead");  
 			HSSFRow rowhead = sheet.createRow((short)0);
-			rowhead.createCell(0).setCellValue("Cost Group");
-			rowhead.createCell(1).setCellValue("Category");
-			rowhead.createCell(2).setCellValue("Overhead Type");
-			rowhead.createCell(3).setCellValue("AICP#");
-			rowhead.createCell(4).setCellValue("Description");
+			rowhead.createCell(0).setCellValue("Overhead Type");
+			rowhead.createCell(1).setCellValue("Description");
+			rowhead.createCell(2).setCellValue("AICP#");
+			
 
 			//Create a new font and alter it.
 			HSSFFont font = workbook.createFont();
@@ -353,7 +365,8 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			//Set font into style
 			HSSFCellStyle style = workbook.createCellStyle();
-			style.setFont(font);style.setBorderBottom((short)5);
+			style.setFont(font);
+			style.setBorderBottom((short)5);
 
 			rowhead.setRowStyle(style);
 
@@ -361,11 +374,10 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			costGroupDetailDtoList = costGroupDetailService.getOverheadExportData(eorId, costGroupId, tk1Value, categoryTypeId);
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
-				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCostGroup());
-				rowObj.createCell(1).setCellValue(costGroupDetailDtoList.get(i).getCategoryType());
-				rowObj.createCell(2).setCellValue(costGroupDetailDtoList.get(i).getOverHeadType());
-				rowObj.createCell(3).setCellValue(costGroupDetailDtoList.get(i).getTk1Value());
-				rowObj.createCell(4).setCellValue(costGroupDetailDtoList.get(i).getOverHeadDescription());
+				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getOverHeadType());
+				rowObj.createCell(1).setCellValue(costGroupDetailDtoList.get(i).getOverHeadDescription());
+				rowObj.createCell(2).setCellValue(costGroupDetailDtoList.get(i).getTk1Value());
+				
 			}
 
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");

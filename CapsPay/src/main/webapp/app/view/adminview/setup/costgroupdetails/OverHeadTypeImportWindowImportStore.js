@@ -22,20 +22,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			source : 'AICP#'
 		},
 		mandatory : true
-	}, {
-		name : 'costGroup',
-		type : 'string',
-		mapping : {
-			source : 'Cost Group'
-		},
-		mandatory : true
-	}, {
-		name : 'categoryType',
-		type : 'string',
-		mapping : {
-			source : 'Category'
-		},
-		mandatory : true
 	}],
 	autoGuessMapping : false,
 	proxy : {

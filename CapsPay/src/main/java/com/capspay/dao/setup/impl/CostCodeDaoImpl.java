@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.CostCodeDao;
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.combo.CostCodeComboDto;
 
 @Repository
@@ -59,10 +60,11 @@ public class CostCodeDaoImpl implements CostCodeDao {
 	}
 	
 	@Override
-	public List<String> fetchAllCostCodeDetails() {
+	public List<CategoryTypeComboDto> fetchAllCostCodeDetails(Integer eorId) {
 		logger.info("CostCodeDaoImpl -> fetchAllCostCodeDetails");
-		List<String> list = new ArrayList<>();;
+		List<CategoryTypeComboDto> list = new ArrayList<>();;
 		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
 		list = sessionTemplate.selectList("costCodeComboSqlMap.fetchAllCostCodeDetails", params);
 		return list;
 	}

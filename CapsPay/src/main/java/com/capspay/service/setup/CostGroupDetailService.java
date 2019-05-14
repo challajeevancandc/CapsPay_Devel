@@ -3,6 +3,7 @@ package com.capspay.service.setup;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.combo.CostCodeComboDto;
 import com.capspay.dto.setup.CostCodeExportDataVO;
 import com.capspay.dto.setup.CostGroupDetailDto;
@@ -28,11 +29,11 @@ public interface CostGroupDetailService {
 	CostCodeComboDto getCostCodeComboListByTKValueAndCatType(String tk1Value, String accountType, String desc,
 			Integer eorId, Integer costGroupId) throws Exception;
 
-	List<String> fetchAllCostCodeDetails()throws Exception;
-
 	Map<String, Integer> getOverheadTypeData(Integer eorId) throws Exception;
 
 	List<OverheadExportDataVO> getOverheadExportData(Integer eorId, Integer costGroupId, String tk1Value,
 			Integer categoryTypeId) throws Exception;
+
+	List<CategoryTypeComboDto> fetchAllCostCodeDetails(Integer eorId) throws Exception;
 	
 }

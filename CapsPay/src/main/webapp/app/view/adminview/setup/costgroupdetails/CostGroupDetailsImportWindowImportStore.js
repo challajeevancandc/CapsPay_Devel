@@ -27,12 +27,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 		mapping : {
 			source : 'Category'
 		}
-	},{
-		name : 'costGroup',
-		type : 'string',
-		mapping : {
-			source : 'Cost Group'
-		}
 	}],
 	autoGuessMapping : false,
 	proxy : {

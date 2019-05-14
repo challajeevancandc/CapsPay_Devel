@@ -73,6 +73,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 	    }, {
 			text : 'Description',
 			minWidth : 300,
+			hidden : true,
 			dataIndex : 'description'
 		}, {
 			text : 'Category',
@@ -81,6 +82,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 		}, {
 			text : 'Cost Group',
 			minWidth : 200,
+			hidden : true,
 			dataIndex : 'costGroup'
 		}]
 	}],

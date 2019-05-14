@@ -35,14 +35,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 		for (var i = 0; i < impStore.getCount(); i++ ) {
 			var record = impStore.getAt(i).getData();
 			
-			if(costGroupName != record.costGroup){
-				Helper.showMessage('Error', 'Invalid Cost Group ', null, Ext.MessageBox.ERROR);
-				return;
-			}
-			if(costGroupCategoryName != record.categoryType.replace(/ +/g, "")){
-				Helper.showMessage('Error', 'Invalid Category ', null, Ext.MessageBox.ERROR);
-				return;
-			}
+//			if(costGroupName != record.costGroup){
+//				Helper.showMessage('Error', 'Invalid Cost Group ', null, Ext.MessageBox.ERROR);
+//				return;
+//			}
+//			if(costGroupCategoryName != record.categoryType.replace(/ +/g, "")){
+//				Helper.showMessage('Error', 'Invalid Category ', null, Ext.MessageBox.ERROR);
+//				return;
+//			}
 			
 			record.updateCount = 0;
 			record.updateUser = Helper.getLoginData().securityUserId;
