@@ -1,7 +1,21 @@
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWindowImportStore', {
 	extend : 'Gearbox.data.file.Store',
 	//SickTimeZipCodeImportStore
-	fields : [ {
+	fields : [{
+		name : 'costGroup',
+		type : 'string',
+		mapping : {
+			source : 'Cost Group'
+		},
+		mandatory : true
+	}, {
+		name : 'categoryType',
+		type : 'string',
+		mapping : {
+			source : 'Category'
+		},
+		mandatory : true
+	}, {
 		name : 'overheadType',
 		type : 'string',
 		mapping : {

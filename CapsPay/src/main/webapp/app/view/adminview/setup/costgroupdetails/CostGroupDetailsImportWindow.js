@@ -67,23 +67,21 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 			minWidth : 60,
 			resizable : true
 		}, {
+			text : 'Cost Group',
+			minWidth : 200,
+			dataIndex : 'costGroup'
+		}, {
 			text: 'AICP#',
 	    	minWidth : 200,
 	    	dataIndex : 'tk1Value'
 	    }, {
 			text : 'Description',
 			minWidth : 300,
-			hidden : true,
 			dataIndex : 'description'
 		}, {
 			text : 'Category',
 			minWidth : 200,
 			dataIndex : 'categoryType'
-		}, {
-			text : 'Cost Group',
-			minWidth : 200,
-			hidden : true,
-			dataIndex : 'costGroup'
 		}]
 	}],
 	bbar : ['->', {

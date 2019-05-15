@@ -443,7 +443,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 						costGroupId : costGroupCmb.getValue(),
 						tk1Value : tk1Value.getValue(),
 						category : categoryTypeCmb.getValue()== null?"":categoryTypeCmb.getValue(),
-						eorId : eorCmb.getValue()
+						eorId : eorCmb.getValue(),
+						tk1Name : me.lookupReference('costCodeTk1Column').text						
 				};
 				me.sendAjaxRequestforCostCodeDetails('costGroupDetailController/exportCostCodeDetails', paramsObject);
 			} else {
@@ -460,7 +461,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 						costGroupId : costGroupCmb.getValue(),
 						tk1Value : tk1Value.getValue(),
 						category : categoryType,
-						eorId : eorCmb.getValue()
+						eorId : eorCmb.getValue(),
+						tk1Name : me.lookupReference('overheadTypeTk1Column').text
 				};
 				me.sendAjaxRequestforCostCodeDetails('costGroupDetailController/exportOverheadDetails', paramsObject);
 			} else {
@@ -471,7 +473,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 	
 	sendAjaxRequestforCostCodeDetails  : function(serviceUrl, paramsObject) {
-		window.open(serviceUrl + "?costGroupId=" + paramsObject.costGroupId + "&tk1Value=" + paramsObject.tk1Value + "&category=" + paramsObject.category + "&eorId=" + paramsObject.eorId);
+		window.open(serviceUrl + "?costGroupId=" + paramsObject.costGroupId + "&tk1Value=" + paramsObject.tk1Value + "&category=" + paramsObject.category + "&eorId=" + paramsObject.eorId + "&tk1Name=" +paramsObject.tk1Name);
 		return;
 	}
 	

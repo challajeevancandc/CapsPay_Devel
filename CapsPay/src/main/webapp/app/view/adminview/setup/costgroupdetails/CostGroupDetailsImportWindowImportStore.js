@@ -7,6 +7,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 		mapping : {
 			source : 'Cost Group Id'
 		}
+	},{
+		name : 'costGroup',
+		type : 'string',
+		mapping : {
+			source : 'Cost Group'
+		}
 	}, {
 		name : 'tk1Value',
 		type : 'string',

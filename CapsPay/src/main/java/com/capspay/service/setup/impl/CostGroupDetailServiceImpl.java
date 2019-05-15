@@ -118,9 +118,13 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 		ObjectMapper mapper = new ObjectMapper();
 		try {
 			// Concurrency Control
-			if (costGroupDetailDto.getCostGroupDetailId() != null && costGroupDetailDto.getCostGroupDetailId() > 0) {
+			if (costGroupDetailDto.getCostGroupDetailId() != null && costGroupDetailDto.getCostGroupDetailId() > 0  ) {
 				costGroupDetail = getEntityById(CostGroupDetail.class, costGroupDetailDto.getCostGroupDetailId());
-				checkConcurrencyControl(costGroupDetail.getUpdateCount(), costGroupDetailDto.getUpdateCount());
+				if(costGroupDetailDto.getMessage() != null && costGroupDetailDto.getMessage().equals("file")) {
+					logger.info("Data coming from file");
+				} else {
+					checkConcurrencyControl(costGroupDetail.getUpdateCount(), costGroupDetailDto.getUpdateCount());
+				}
 			}
 			BeanUtils.copyProperties(costGroupDetailDto, costGroupDetail);
 

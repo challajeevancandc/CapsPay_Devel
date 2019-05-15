@@ -15,6 +15,7 @@ public class CostCodeComboDto implements Serializable {
 	private String description;
 	private Integer categoryTypeId;
 	private Integer updateCount;
+	private Integer costGroupDetailId;
 
 	public Integer getCostCodeId() {
 		return costCodeId;
@@ -88,4 +89,12 @@ public class CostCodeComboDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
+	public Integer getCostGroupDetailId() {
+		return costGroupDetailId;
+	}
+
+	public void setCostGroupDetailId(Integer costGroupDetailId) {
+		this.costGroupDetailId = costGroupDetailId;
+	}
+	
 }
