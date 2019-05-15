@@ -975,6 +975,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 					if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
 						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
+					} else {
+						me.lookupReference('dspCurrentCorporation').setValue('');
 					}
 
 					var currentEmployee = eorEmployeeDataRecord.get('lastName') + ', ' + eorEmployeeDataRecord.get('firstName') + ' : ' + eorEmployeeDataRecord.get('ssn').substring(0, 3) + '-' + eorEmployeeDataRecord.get('ssn').substring(3, 5) + '-'
@@ -1326,6 +1328,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					var stateCorpStore = me.getStore('stateComboCorpList');
 					stateCorpStore.filter('iso', eorEmployeeCorpRecord.get('country'));
 					me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);
+					me.lookupReference('dspCurrentCorporation').setValue(eorEmployeeCorpRecord.get('corpName'));
 
 					var corpStateListStore = me.getStore('eorEmployeeCorpStateList');
 					corpStateListStore.getProxy().setExtraParams({
@@ -1351,7 +1354,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
 				}
 			},
 			failure : function(response) {

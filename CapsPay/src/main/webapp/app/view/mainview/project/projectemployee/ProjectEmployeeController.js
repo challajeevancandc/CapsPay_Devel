@@ -77,6 +77,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	onEOREmpBtnClick : function(btn) {
 		var me = this;
 		var eorEmployeeId = me.lookupReference('txtEorEmployeeId').getValue();
+		var ssn = me.lookupReference('txtSSN').getValue();
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		if (eorEmployeeId && eorEmployeeId != 0) {
 			// get the tabitem and remove it from tabpanel after eor change
@@ -89,7 +90,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 			var employeeInquiryViewController = employeeInquiryView.getController();
 			employeeInquiryViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+			employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
 			employeeInquiryViewController.loadEorEmployeeData();
+			employeeInquiryViewController.loadEorEmployeeDataNoteTabList();
+			employeeInquiryViewController.lookupReference('empSearchCombo').setValue('SSN');
+			employeeInquiryViewController.lookupReference('txtSSN').focus();
 		} else {
 			Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}

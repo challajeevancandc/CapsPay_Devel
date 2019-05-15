@@ -311,6 +311,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
 				employeeInquiryViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
 				employeeInquiryViewController.loadEorEmployeeData();
+				employeeInquiryViewController.loadEorEmployeeDataNoteTabList();
 				employeeInquiryViewController.lookupReference('empSearchCombo').setValue('SSN');
 				employeeInquiryViewController.lookupReference('txtSSN').focus();
 			}
