@@ -187,7 +187,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		}
 		return data;
 	}
-
+	
 	private Map<String, CategoryTypeComboDto> convertCategoryListToMap(
 			List<CategoryTypeComboDto> categoryTypeComboDtoList) {
 		Map<String, CategoryTypeComboDto> data = new HashMap<>();
@@ -281,7 +281,6 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		try {
 			boolean duplicateCheck = false;
 			Map<String, Integer> mapData = costGroupDetailService.getOverheadTypeData(eorId);
-			
 			List<CategoryTypeComboDto> costCodes = costGroupDetailService.fetchAllCostCodeDetails(eorId);
 			Map<String, String> costCodesMap = this.prepareCostCodesMap(costCodes);
 			Integer costGroupId = null;
@@ -295,21 +294,26 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				throw new Exception("Invalid Category type");
 			}
 			List<CostGroupOverHeadDto>  overheadGrs = costGroupDetailService.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
-			List<String> existingOverheadGrps = this.prepareExistingOverheadGrps(overheadGrs, eorId);
+			Map<String, CostGroupOverHeadDto> existingOverheadGrps = this.prepareExistingOverheadGrps(overheadGrs, eorId);
 			String key = null;
 			String duplicateCheckKey = null;
 			List<String> invalidOverheadTypes = new ArrayList<String>();
 			
 			for (CostGroupOverHeadDto costGroupOverHeadDto : costGroupOverHeadDtos) {
 				key = costGroupOverHeadDto.getOverheadType();
-				duplicateCheckKey = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getTk1Value();
+				duplicateCheckKey = costGroupOverHeadDto.getOverheadType();
 
 				if(mapData.containsKey(key) ) {
-					if(!existingOverheadGrps.contains(duplicateCheckKey)) {
+					if(!existingOverheadGrps.containsKey(duplicateCheckKey)) {
 						costGroupOverHeadDto.setOverheadTypeId(mapData.get(key));
 						costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
 					} else {
-						//duplicateCheck = true;
+						CostGroupOverHeadDto updatedCostGroupOverHeadDto = new CostGroupOverHeadDto();
+						updatedCostGroupOverHeadDto = existingOverheadGrps.get(duplicateCheckKey);
+						updatedCostGroupOverHeadDto.setOverheadTypeId(mapData.get(key));
+						updatedCostGroupOverHeadDto.setTk1Value(costGroupOverHeadDto.getTk1Value());
+						updatedCostGroupOverHeadDto.setEorId(eorId);
+						costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(updatedCostGroupOverHeadDto);
 					}
 				} else {
 					invalidOverheadTypes.add(key);
@@ -331,14 +335,16 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	}
 
 
-	private List<String> prepareExistingOverheadGrps(List<CostGroupOverHeadDto> overheadGrs, Integer eorId) {
+	private Map<String, CostGroupOverHeadDto> prepareExistingOverheadGrps(List<CostGroupOverHeadDto> overheadGrs, Integer eorId) {
 		String key = null;
 		List<String> existingOverheadGrps  = new ArrayList<String>();
+		Map<String, CostGroupOverHeadDto> map = new HashMap<>();
 		for (CostGroupOverHeadDto costGroupOverHeadDto : overheadGrs) {
 			key = costGroupOverHeadDto.getOverheadType() + "#" + costGroupOverHeadDto.getTk1Value();
+			map.put(costGroupOverHeadDto.getOverheadType(), costGroupOverHeadDto);
 			existingOverheadGrps.add(key);
 		}
-		return existingOverheadGrps;
+		return map;
 	}
 
 	@RequestMapping(value = "/costGroupDetailController/exportOverheadDetails", method = RequestMethod.GET, headers = "Accept=application/json")
