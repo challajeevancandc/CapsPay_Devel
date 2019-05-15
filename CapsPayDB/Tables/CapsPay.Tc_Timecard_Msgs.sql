@@ -16,6 +16,8 @@ ALTER TABLE [CapsPay].[Tc_Timecard_Msgs] ADD CONSTRAINT [PK_Tc_Timecard_Msgs] PR
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Msgs_Batch_Id] ON [CapsPay].[Tc_Timecard_Msgs] ([Batch_Id]) ON [PRIMARY]
 GO
+Create Index IX_Tc_Timecard_Msgs_Is_Deleted ON CapsPay.Tc_Timecard_Msgs(Is_Deleted)INCLUDE(Timecard_Header_Id, Batch_Id) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Msgs_Batch_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Msgs] ([Batch_Id], [Is_Deleted]) INCLUDE ([Compute_Msg], [Process_Type], [Severity], [Timecard_Header_Id], [Updated_By]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Msgs_Is_Deleted_process_type] ON [CapsPay].[Tc_Timecard_Msgs] ([Is_Deleted], [Process_Type]) INCLUDE ([Batch_Id], [Compute_Msg], [Severity], [Timecard_Header_Id], [Updated_By]) ON [PRIMARY]

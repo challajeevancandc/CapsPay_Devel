@@ -1,10 +1,22 @@
 SET QUOTED_IDENTIFIER ON
+
 GO
+
 SET ANSI_NULLS ON
+
 GO
+
 CREATE VIEW [CapsPay].[vw_Deleted_Records_Ps_Payment]
 AS
-SELECT *
-FROM CapsPay.Ps_Payment WITH (NOLOCK)
-WHERE Is_Deleted>=1;
-GO
+  SELECT *
+  FROM   CapsPay.Ps_Payment pp WITH (NOLOCK)
+  WHERE  pp.is_deleted >= 1
+         AND pp.ps_payment_id NOT IN (SELECT ps_payment_void_from_id
+                                      FROM   CapsPay.Ps_Payment WITH (NOLOCK)
+                                      WHERE  ps_payment_void_from_id IS NOT NULL
+                                      UNION ALL
+                                      SELECT ps_payment_reissue_from_id
+                                      FROM   CapsPay.Ps_Payment WITH (NOLOCK)
+                                      WHERE  ps_payment_reissue_from_id IS NOT NULL)
+
+GO 

@@ -7,6 +7,7 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_payment_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
       SET Nocount ON;
+	  SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
