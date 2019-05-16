@@ -400,6 +400,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			hidden : false,
 			dataIndex : 'payDate'
 		}, {
+			text : 'DD Effective Date',
+			width : 85,
+			hidden : false,
+			dataIndex : 'ddEffectiveDate'
+		}, {
 			text : 'Invoices',
 			width : 70,
 			hidden : false,

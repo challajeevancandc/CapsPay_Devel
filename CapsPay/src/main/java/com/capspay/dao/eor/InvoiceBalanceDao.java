@@ -10,7 +10,7 @@ public interface InvoiceBalanceDao {
 	
 	List<InvoiceBalanceDto> getInvoiceBalance(Integer invoiceNumber);
 	
-	Invoice updateInvoiceBalance(Invoice invoice);
+	Invoice updateInvoice(Invoice invoice);
 	
 	void addPaymentRecord(Long invoiceId, BigDecimal paymentRecordAmount, String paymentRecordNotes, Integer updatedBy);
 }

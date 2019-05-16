@@ -36,7 +36,7 @@ public class InvoiceBalanceDaoImpl implements InvoiceBalanceDao {
 	}
 
 	@Override
-	public Invoice updateInvoiceBalance(Invoice invoice) {
+	public Invoice updateInvoice(Invoice invoice) {
 		logger.info("InvoiceBalanceDaoImpl -> updateInvoiceBalance");
 		invoice = entityManager.merge(invoice);
 		return invoice;

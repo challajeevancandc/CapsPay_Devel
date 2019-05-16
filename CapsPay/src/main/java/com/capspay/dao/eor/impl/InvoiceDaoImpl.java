@@ -18,6 +18,7 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
 
@@ -122,6 +123,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	@Override
 	public InvoiceGroup updateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception {
 		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");
+		System.out.println(invoiceGroup.toString());
 		invoiceGroup = entityManager.merge(invoiceGroup);
 		return invoiceGroup;
 	}
@@ -214,6 +216,16 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		params.put("invoiceGroups", invoiceGroups);
 		result = sessionTemplate.selectOne("invoiceSqlMap.checkACHDebitToConfirmOrNot", params);
 		return result;
+	}
+	
+	@Override
+	public InvoiceGroup getInvoiceGroupByInvoiceNumber(Long invoiceNumber) throws Exception {
+		String result;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceNumber", invoiceNumber);
+		result = sessionTemplate.selectOne("invoiceSqlMap.checkACHDebitToConfirmOrNot", params);
+		InvoiceGroup invoice  = entityManager.find(InvoiceGroup.class, invoiceNumber);
+		return invoice;
 	}
 
 }

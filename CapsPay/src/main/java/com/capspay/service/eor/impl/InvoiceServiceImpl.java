@@ -3,19 +3,27 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.eor.InvoiceBalanceDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.model.gtn.Invoice;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.eor.InvoiceService;
 
 
@@ -26,6 +34,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	
 	@Autowired
 	InvoiceDao invoiceDao; 
+	
+	@Autowired
+	InvoiceBalanceDao invoiceBalanceDao;
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
@@ -130,5 +141,22 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			e.printStackTrace();
 		}
 		return result;
+	}
+	
+	public void updateInvoiceGroup(InvoiceGroupDto invoice) throws Exception {
+		InvoiceGroup invoiceGroup = new InvoiceGroup();
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		System.out.println("date ::::   " + invoice.getDdEffectiveDate());
+		Date date = formatter.parse(invoice.getDdEffectiveDate());
+		
+		invoiceGroup.setDdEffectiveDate(date);
+		BeanUtils.copyProperties(invoice, invoiceGroup);
+		invoiceGroup.setDdEffectiveDate(date);
+		invoiceGroup.setIsFinalized(1);
+		invoiceDao.updateInvoiceGroup(invoiceGroup);
+	}
+	@Override
+	public InvoiceGroupDto getInvoiceGroupByInvoiceGroupID(Long invoiceGroupId) {
+		return invoiceDao.getInvoiceGroupById(invoiceGroupId);
 	}
 }

@@ -40,6 +40,7 @@ public class InvoiceGroupDto implements Serializable {
 	int isExecutivePay;
 	int isPriorYearW2;
 	int isAdjustedPreCloseW2;
+	String ddEffectiveDate;
 	
 
 	public Long getInvoiceGroupId() {
@@ -280,6 +281,14 @@ public class InvoiceGroupDto implements Serializable {
 
 	public void setIsAdjustedPreCloseW2(int isAdjustedPreCloseW2) {
 		this.isAdjustedPreCloseW2 = isAdjustedPreCloseW2;
+	}
+
+	public String getDdEffectiveDate() {
+		return ddEffectiveDate;
+	}
+
+	public void setDdEffectiveDate(String ddEffectiveDate) {
+		this.ddEffectiveDate = ddEffectiveDate;
 	}
 
 }

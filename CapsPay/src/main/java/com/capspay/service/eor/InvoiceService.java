@@ -2,6 +2,7 @@ package com.capspay.service.eor;
 
 import java.util.List;
 
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -21,4 +22,8 @@ public interface InvoiceService {
 	public PostGtnDto remapFringes(Long invoiceGroupId, Integer updateUser) throws Exception;
 	
 	public String checkACHDebitToConfirmOrNot(String invoiceGroups) throws Exception;
+
+	public void updateInvoiceGroup(InvoiceGroupDto invoice)throws Exception;
+
+	public InvoiceGroupDto getInvoiceGroupByInvoiceGroupID(Long invoiceGroupId);
 }

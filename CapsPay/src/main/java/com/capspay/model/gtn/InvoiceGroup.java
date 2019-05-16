@@ -108,6 +108,9 @@ public class InvoiceGroup implements Serializable {
 	@Column(name = "Is_Adjusted_Pre_Close_W2")
 	private Integer isAdjustedPreCloseW2 = 0;
 	
+	@Column(name="Dd_Effective_Date")
+	private Date ddEffectiveDate;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -347,5 +350,28 @@ public class InvoiceGroup implements Serializable {
 	public void setIsAdjustedPreCloseW2(Integer isAdjustedPreCloseW2) {
 		this.isAdjustedPreCloseW2 = isAdjustedPreCloseW2;
 	}
+	public Date getDdEffectiveDate() {
+		return ddEffectiveDate;
+	}
 
+	public void setDdEffectiveDate(Date ddEffectiveDate) {
+		this.ddEffectiveDate = ddEffectiveDate;
+	}
+
+	@Override
+	public String toString() {
+		return "InvoiceGroup [invoiceGroupId=" + invoiceGroupId + ", eorId=" + eorId + ", clientId=" + clientId
+				+ ", projectId=" + projectId + ", officeId=" + officeId + ", invoiceOfficeId=" + invoiceOfficeId
+				+ ", wcGroupId=" + wcGroupId + ", dueDate=" + dueDate + ", payDate=" + payDate + ", status=" + status
+				+ ", isGtnRan=" + isGtnRan + ", isError=" + isError + ", isFinalized=" + isFinalized
+				+ ", isCheckReissue=" + isCheckReissue + ", isCheckNumbersAssigned=" + isCheckNumbersAssigned
+				+ ", isChecksPrinted=" + isChecksPrinted + ", isDdCreated=" + isDdCreated + ", isSentToAccounting="
+				+ isSentToAccounting + ", isOnHold=" + isOnHold + ", isDeleted=" + isDeleted + ", updateCount="
+				+ updateCount + ", createdOn=" + createdOn + ", finalizedDate=" + finalizedDate + ", updatedOn="
+				+ updatedOn + ", updatedBy=" + updatedBy + ", bankId=" + bankId + ", bankDdId=" + bankDdId
+				+ ", isExecutivePay=" + isExecutivePay + ", isPriorYearW2=" + isPriorYearW2 + ", isAdjustedPreCloseW2="
+				+ isAdjustedPreCloseW2 + ", ddEffectiveDate=" + ddEffectiveDate + "]";
+	}
+	
+	
 }

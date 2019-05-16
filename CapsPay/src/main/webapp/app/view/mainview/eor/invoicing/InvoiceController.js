@@ -32,7 +32,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
 					me.enableDisablebuttons(null);
 				}
-
+				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp' || invoiceGroupStatus.toUpperCase() =='PROCESSED') {
+					me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
+					me.lookupReference('btnAddDDEffectiveDate').enable();
+				} else {
+					me.lookupReference('btnAddDDEffectiveDate').disable();
+				}
 				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
 					me.lookupReference('holdFromGLBtn').enable();
 				} else {
@@ -118,6 +123,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('achDebitApprovedBtn').disable();
 				me.lookupReference('achDebitNoteBtn').disable();
 				me.lookupReference('btnRemapFringes').disable();
+				me.lookupReference('btnAddDDEffectiveDate').disable();
 			}
 
 			if (!Permission.isUserAuthorized("InvoiceAllowOutstandingAmountCheckPrinting", null)) {
@@ -222,6 +228,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		if (!Permission.isUserAuthorized("InvoiceHoldFromGL", null)) {
 			me.lookupReference('holdFromGLBtn').hide();
 		}
+		if (!Permission.isUserAuthorized("InvoiceDDEffectiveDate", null)) {
+			me.lookupReference('btnAddDDEffectiveDate').hide();
+		} 
 	},
 	populateDefaultValuesAfterViewRender : function() {
 		// Write code here to populate default values in view after view render
@@ -310,6 +319,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('achDebitNoteBtn').disable();
 			me.lookupReference('approvedUserId').hide();
 			me.lookupReference('approvedDate').hide();
+			me.lookupReference('btnAddDDEffectiveDate').disable();
 		}
 	},
 	
@@ -1245,5 +1255,36 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			invoiceListStore.removeAll();
 		}
+	}, 
+	onAddDDEffectiveDateBtnClick : function() {
+		var me = this;
+		var invoiceGroupData = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
+		var ddEffectiveDate = me.lookupReference('ddEffectiveDate').getValue();
+		Helper.showProgressWin('Saving...', 'Please wait...');
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : 'invoiceController/addDDEffectiveDate',
+			headers : {
+				"Accept" : "application/json"
+			},
+			method : 'POST',
+			jsonData: true,
+			params: {
+				'ddEffectiveDate' : ddEffectiveDate,
+				'invoiceGroupId' : invoiceGroupData.invoiceGroupId
+		    },
+			success : function(response) {
+				//Ext.Msg.alert('Message', response.responseText);
+				me.onRefreshBtnClick();
+				me.lookupReference('btnAddDDEffectiveDate').disable();
+				Ext.MessageBox.hide();
+				view.destroy();
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	}
 });

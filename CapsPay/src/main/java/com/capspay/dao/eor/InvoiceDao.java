@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 
 public interface InvoiceDao {
@@ -36,4 +37,6 @@ public interface InvoiceDao {
 	public Integer checkSentToGLOrNot(Long invoiceGroupId);
 
 	public String checkACHDebitToConfirmOrNot(String invoiceGroups);
+
+	InvoiceGroup getInvoiceGroupByInvoiceNumber(Long invoiceNumber) throws Exception;
 }

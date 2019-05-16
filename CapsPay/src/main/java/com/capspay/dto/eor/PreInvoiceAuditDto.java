@@ -2,6 +2,7 @@ package com.capspay.dto.eor;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
@@ -77,6 +78,9 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String timePrinted;
 	
 	private String creditTerms;
+	private String ddEffectiveDate;
+	
+	
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -117,8 +121,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setProjectName(String projectName) {
 		this.projectName = projectName;
 	}
-
 	public Integer getProjectId() {
+		
 		return projectId;
 	}
 
@@ -540,6 +544,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setCreditTerms(String creditTerms) {
 		this.creditTerms = creditTerms;
+	}
+
+	public String getDdEffectiveDate() {
+		return ddEffectiveDate;
+	}
+
+	public void setDdEffectiveDate(String ddEffectiveDate) {
+		this.ddEffectiveDate = ddEffectiveDate;
 	}
 
 }

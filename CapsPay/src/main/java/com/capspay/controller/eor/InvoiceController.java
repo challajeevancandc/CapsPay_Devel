@@ -4,6 +4,9 @@ import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -17,9 +20,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.model.gtn.Invoice;
+import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.service.eor.InvoiceBalanceService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.utils.ResponseList;
@@ -31,9 +38,12 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@Autowired
 	InvoiceService invoiceService;
-	
+
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+
+	@Autowired
+	InvoiceBalanceService invoiceBalanceService;
 
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
@@ -48,59 +58,75 @@ public class InvoiceController extends ErrorHandlingController {
 		logger.info("InvoiceController -> getInvoiceList - END");
 		return response;
 	}
-	
+
 	@RequestMapping(value = "/invoiceController/unFinalizeInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public Integer unFinalizeInvoice(@RequestBody List<UnfinalizeInvoiceDto> unfinalizeInvoiceList) throws Exception {
 		logger.info("InvoiceController -> unFinalizeInvoice");
 		return invoiceService.unFinalizeInvoice(unfinalizeInvoiceList);
 	}
-	
+
 	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold) throws Exception {
 		logger.info("InvoiceController -> updateInvoiceGroupOnHold");
 		return invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold);
 	}
-	
+
 	@RequestMapping(value = "/invoiceController/updateAchDebit", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	void updateAchDebit(@RequestParam Long invoiceGroupId) throws Exception {
 		logger.info("InvoiceController -> updateAchDebit");
 		invoiceService.updateAchDebit(invoiceGroupId);
 	}
-	
+
 	@RequestMapping(value = "/invoiceController/achDebitApprove", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	Integer achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser) throws Exception {
 		logger.info("InvoiceController -> achDebitApprove");
 		return invoiceService.achDebitApprove(invoiceGroupId, updateUser);
 	}
-	
+
 	@RequestMapping(value = "/invoiceController/remapFringes", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	PostGtnDto remapFringes(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser) throws Exception {
 		logger.info("InvoiceController -> remapFringes");
 		PostGtnDto postGtnDto = new PostGtnDto();
 		gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, RUNNING);
-		
+
 		//Remap Fringe TK values
 		postGtnDto = invoiceService.remapFringes(invoiceGroupId, updateUser);
-		
+
 		if (postGtnDto.getProcedureReturnCode() < 0) {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
 		} else {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
 		}
-		
+
 		return postGtnDto;
 	}
-	
+
 	@RequestMapping(value = "/invoiceController/checkACHDebitToConfirmOrNot", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	String checkACHDebitToConfirmOrNot(@RequestParam String invoiceGroupIds) throws Exception {
 		logger.info("InvoiceController -> checkACHDebitConfirmForSelectedInvoices");
 		return invoiceService.checkACHDebitToConfirmOrNot(invoiceGroupIds);
 	}
-	
+
+	@RequestMapping(value = "/invoiceController/addDDEffectiveDate", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String addDDEffectiveDate(@RequestParam("ddEffectiveDate") String ddEffectiveDate,  @RequestParam("invoiceGroupId") Long invoiceGroupId) throws Exception {
+		logger.info("InvoiceController -> checkACHDebitConfirmForSelectedInvoices");
+		if(invoiceGroupId == null) {
+			throw new Exception("Invoice id is required");
+		}
+		InvoiceGroupDto invoice = invoiceService.getInvoiceGroupByInvoiceGroupID(invoiceGroupId);
+		if(invoice == null) {
+			throw new Exception("No Invoice found with given id");
+		}
+		invoice.setDdEffectiveDate(ddEffectiveDate);
+		invoiceService.updateInvoiceGroup(invoice);
+		return "Success";
+	}
+
 }
