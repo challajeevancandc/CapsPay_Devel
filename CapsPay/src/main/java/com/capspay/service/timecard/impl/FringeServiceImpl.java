@@ -167,7 +167,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0) == 0) {
 						result = 0;
 					}
-				    
+					
 					if (result >= 0 && isFringeWritten) {
 						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,new Long(batchId));
 						TimecardFringeDto fringeDetails = new TimecardFringeDto();
@@ -193,7 +193,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					//hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));
 					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
 				} 
-			    fringeDao.saveIdleDayFringes(timecardHeaderId, userId);
 			}
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
@@ -462,6 +461,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		        		if (!saveTCFringe(previousFringeRuleDetails)) {
 		        			result = -1;
 		        		}
+                        
+		        		 fringeDao.saveIdleDayFringes(timecardHeaderId, pass);
 		        		
 		        		if (previousFringeRuleDetails.getPayToEmployee() == 1) {
 			        		employeeTotal = employeeTotal.add(previousFringeRuleDetails.getFringeAmount());
@@ -577,8 +578,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 	        
 	        fringeDao.updateTimecardFringeData(fringe);
-
-	        
 	        isFringeWritten = true;
 	    	
 	        if (result) {

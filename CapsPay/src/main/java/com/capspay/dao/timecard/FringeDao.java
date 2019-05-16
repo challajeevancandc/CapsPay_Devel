@@ -54,6 +54,6 @@ public interface FringeDao {
 	
 	public Integer checkTimecardIsErrored(Long timecardHeaderId);
 	
-	public Integer saveIdleDayFringes(long timecardHeaderId, Integer userId);
+	public Integer saveIdleDayFringes(long timecardHeaderId, Integer pass);
 
 }
