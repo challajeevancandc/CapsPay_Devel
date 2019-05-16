@@ -41,6 +41,17 @@ AS
                                  UNION ALL
                                  SELECT batch_id
                                  FROM   CapsPay.Vi_Interface_Batch WITH (NOLOCK)
-                                 WHERE  batch_id IS NOT NULL)
-
-GO 
+                                 WHERE  batch_id IS NOT NULL
+								 UNION ALL
+								 SELECT Batch_Id
+								 FROM CapsPay.Pa_Batch_Expense_Costcode_Mapping WITH (NOLOCK)
+								 WHERE Batch_Id IS NOT NULL
+								 UNION ALL
+								 SELECT Batch_Id
+								 FROM CapsPay.Pa_Batch_Gross_Costcode_Mapping WITH (NOLOCK)
+								 WHERE Batch_Id IS NOT NULL
+								 UNION ALL
+								 SELECT Batch_Id
+								 FROM CapsPay.Rp_Submit_Report_Audit WITH (NOLOCK)
+								 WHERE Batch_Id IS NOT NULL)
+GO

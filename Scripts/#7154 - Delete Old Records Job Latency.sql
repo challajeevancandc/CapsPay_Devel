@@ -132,7 +132,7 @@ BEGIN TRY
            garncred.Timecard_Deduction_Id = NULL
     FROM   CapsPay.Eo_Eor_Employee_Garnishment_Credit garncred
     WHERE  garncred.is_deleted = 1
-           AND YEAR(garncred.updated_on) <= YEAR(GETDATE()) - 1
+           AND YEAR(garncred.updated_on) <= YEAR(GETDATE()) - 2
 
     UPDATE invmsg
     SET    invmsg.Is_Deleted = 1,
@@ -183,7 +183,7 @@ BEGIN TRY
                                    + ' WHERE Is_Deleted>=1 AND YEAR('
                                    + iif( tablename IN ( 'vw_Deleted_Records_Tc_Timecard_Msgs', 'vw_Deleted_Records_Pr_Invoice_Messages' ), 'Created_On', 'Updated_On')
                                    + ')<='
-                                   + CONVERT(VARCHAR, YEAR(GETDATE()) - 1)
+                                   + CONVERT(VARCHAR, YEAR(GETDATE()) - 2)
                             FROM   #table_list
                             WHERE  id = @i);							
 

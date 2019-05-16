@@ -73,6 +73,9 @@ AS
                                             UNION ALL
                                             SELECT timecard_header_id
                                             FROM   CapsPay.Tc_Timecard_Msgs
+                                            WHERE  timecard_header_id IS NOT NULL
+                                            UNION ALL
+                                            SELECT timecard_header_id
+                                            FROM   CapsPay.Tc_Timecard_Billing_Deduction
                                             WHERE  timecard_header_id IS NOT NULL)
-
-GO 
+GO

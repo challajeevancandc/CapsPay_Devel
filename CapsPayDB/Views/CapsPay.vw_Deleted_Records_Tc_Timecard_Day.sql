@@ -17,6 +17,14 @@ AS
                                      UNION ALL
                                      SELECT timecard_day_id
                                      FROM   CapsPay.Tc_Timecard_Gross WITH (NOLOCK)
-                                     WHERE  timecard_day_id IS NOT NULL)
+                                     WHERE  timecard_day_id IS NOT NULL
+                                     UNION ALL
+                                     SELECT Tc_Timecard_Day_Hnw_Payout_Id
+                                     FROM   CapsPay.Tc_Timecard_Gross WITH (NOLOCK)
+                                     WHERE  Tc_Timecard_Day_Hnw_Payout_Id IS NOT NULL
+                                     UNION ALL
+                                     SELECT Timecard_Day_Id
+                                     FROM   CapsPay.Tc_Other_Pay WITH (NOLOCK)
+                                     WHERE  Timecard_Day_Id IS NOT NULL)
 
-GO 
+GO

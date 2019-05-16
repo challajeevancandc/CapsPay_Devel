@@ -25,6 +25,13 @@ AS
 									 UNION ALL
 									 SELECT Pay_Sheet_Id
 									 FROM CapsPay.Tc_Timecard_Header
+									 WHERE Pay_Sheet_Id IS NOT NULL
+									 UNION ALL
+									 SELECT Pay_Sheet_Id
+									 FROM CapsPay.Ps_Garnishment
+									 WHERE Pay_Sheet_Id IS NOT NULL
+									 UNION ALL
+									 SELECT Pay_Sheet_Id
+									 FROM CapsPay.Ps_Gtn_Messages
 									 WHERE Pay_Sheet_Id IS NOT NULL)
-
-GO 
+GO

@@ -17,6 +17,10 @@ AS
                                       UNION ALL
                                       SELECT ps_payment_reissue_from_id
                                       FROM   CapsPay.Ps_Payment WITH (NOLOCK)
-                                      WHERE  ps_payment_reissue_from_id IS NOT NULL)
+                                      WHERE  ps_payment_reissue_from_id IS NOT NULL
+                                      UNION ALL
+                                      SELECT Ps_Payment_Id
+                                      FROM   CapsPay.Ps_Stop_Payment_Detail WITH (NOLOCK)
+                                      WHERE  Ps_Payment_Id IS NOT NULL)
 
-GO 
+GO

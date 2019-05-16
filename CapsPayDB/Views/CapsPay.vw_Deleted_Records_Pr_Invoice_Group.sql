@@ -41,6 +41,14 @@ AS
                                          UNION ALL
                                          SELECT invoice_group_id
                                          FROM   CapsPay.Pr_Invoice_Messages WITH (NOLOCK)
+                                         WHERE  invoice_group_id IS NOT NULL
+                                         UNION ALL
+                                         SELECT invoice_group_id
+                                         FROM   CapsPay.Rp_Submit_Report_Audit WITH (NOLOCK)
+                                         WHERE  invoice_group_id IS NOT NULL
+                                         UNION ALL
+                                         SELECT invoice_group_id
+                                         FROM   CapsPay.Ps_Gtn_Messages WITH (NOLOCK)
                                          WHERE  invoice_group_id IS NOT NULL)
 
-GO 
+GO
