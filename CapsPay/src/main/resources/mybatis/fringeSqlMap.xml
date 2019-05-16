@@ -497,7 +497,9 @@
 		WHERE   timecard_header_id = #{timecardHeaderId}; 
 
 	</select>
-	
+	<select id="saveIdleDayFringes" parameterType="java.util.Map">
+		EXEC capspay.usp_htg_idle_day_fringes  #{timecardHeaderId}, #{pass}; 		
+	</select>
 	<select id="insertPayCardGrossForEmployeeFringe" parameterType="java.util.Map">
 		EXEC capspay.usp_htg_tc_employee_fringe_to_tc_gross_insert #{batchId}, #{timecardHeaderId}, #{updateUser}; 		
 	</select>
