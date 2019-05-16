@@ -39,7 +39,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 				Helper.showMessage('Error', 'Invalid Cost Group ', null, Ext.MessageBox.ERROR);
 				return;
 			}
-			if(costGroupCategoryName != record.categoryType.replace(/ +/g, "")){
+			var categorType = costGroupCategoryName.replace(/ +/g, "");
+			var catTypeKey = categorType.split("-")[0];
+			if(catTypeKey != record.categoryType.replace(/ +/g, "")){
 				Helper.showMessage('Error', 'Invalid Category ', null, Ext.MessageBox.ERROR);
 				return;
 			}
