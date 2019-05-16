@@ -2,7 +2,7 @@ CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id 
                                                          @P_Pass               INT,--1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
                                                          @P_Accrual            INT
 AS
-  BEGIN
+ BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -882,7 +882,7 @@ AS
                  Tcg.hourly_ot_rate AS hourlyOtRate,
 				 iif(ISNULL(fl.is_include_pension_units, 0)  = 1 AND ISNULL(tcg.g_pension_units, 0.00) != 0.00, 1.00, Tcg.hourlyscalerate) AS hourlyScaleRate,                 
                  Tcg.payunits AS payUnits,
-				 iif(ISNULL(fl.is_include_pension_units, 0)  = 1 AND ISNULL(tcg.g_pension_units, 0.00) != 0.00, tcg.g_pension_units, Tcg.pensionhours) AS pensionhours,                 
+				 iif(ISNULL(fl.is_include_pension_units, 0)  = 1 AND ISNULL(tcg.g_pension_units, 0.00) != 0.00, tcg.g_pension_units, iif(ISNULL(fl.is_include_pension_gross, 0) = 1, ISNULL(TCG.g_pension_gross, 0.00),Tcg.pensionhours)) AS pensionhours,                 
                  Tcg.guaranteehours AS guaranteeHours,
                  Tcg.actualworkhours AS actualWorkHours,
                  iif(ISNULL(fl.is_include_pension_gross, 0.00) = 1 AND ISNULL(TCG.g_pension_gross, 0.00) != 0.00, TCG.g_pension_gross, iif(ISNULL(fl.is_include_pension_units, 0) = 1,  tcg.g_pension_units, Tcg.fringeableamount)) AS fringeableAmount,
