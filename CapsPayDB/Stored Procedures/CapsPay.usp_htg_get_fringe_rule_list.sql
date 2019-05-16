@@ -1,15 +1,9 @@
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-
-GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
                                                          @P_Pass               INT,--1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
                                                          @P_Accrual            INT
 AS
- BEGIN
+  BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -127,9 +121,7 @@ AS
                         tcg.updated_by,
                         tcg.is_hide_rate,
                         tcg.is_override_sick_time_hours,
-                        tcg.sick_time_hours,
-						0.00 AS g_pension_gross,
-                        0.00 AS g_pension_units
+                        tcg.sick_time_hours
                  FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
                         INNER JOIN Capspay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                            AND tcd.is_deleted = 0
@@ -159,132 +151,7 @@ AS
                                                                          AND un.is_deleted = 0
                         LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk (NOLOCK) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                          AND tch_tk.is_deleted = 0
-                 WHERE  tch.is_deleted = 0 AND (ISNULL(tcd.G_Pension_Gross, 0.00) = 0.00 AND ISNULL(tcd.G_Pension_Units, 0.00) = 0.00)
-
-				 UNION ALL
-
-				 SELECT cl.client_id,
-                        cl.am_customer_num,
-                        proj.project_id,
-                        proj.proj_name,
-                        pb.batch_id,
-                        tch.timecard_header_id,
-                        tcd.timecard_day_id,
-                        tcg.timecard_gross_id,
-                        NULL AS Timecard_Expense_Id,
-                        NULL AS Timecard_Other_Pay_Id,
-                        Isnull(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
-                        tch.eor_employee_id,
-                        cont.contract_id,
-                        un.union_local_id,
-                        un.union_id,
-                        tch.hire_location_id,
-                        Isnull(tcg.voucher_number, tch.voucher_number) AS Voucher_Number,
-                        loc.location_id,
-                        proj_loc.project_location_id,
-                        COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
-                        occ.occupation_id,
-                        sched_occ.schedule_occupation_id,
-                        --tcg.work_status,
-                        sched_occ.occ_code,
-                        sched_occ.[description] AS occ_desc,
-                        COALESCE(tcg.pay_rate, tcd.pay_rate, tch.pay_rate) AS pay_rate,
-                        COALESCE(tcg.hourly_pay_rate, tcd.hourly_pay_rate, tch.hourly_pay_rate) AS Hourly_Pay_Rate,
-                        COALESCE(tcg.hourly_ot_rate, tcd.hourly_ot_rate, tch.hourly_ot_rate) AS Hourly_Ot_Rate,
-                        --tcd.g_guarantee_hours,
-                        Isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
-                        Isnull(tcg.work_end_date, tcd.g_date) AS Work_End_Date,
-                        --tcd.g_grid_index,
-                        tch.rate_units,
-                        --ISNULL(tcg.work_day_num, tcd.g_work_day_num) AS Work_Day_Num,
-                        tcg.work_state,
-                        COALESCE(tcg.tk1_val, tcd.tk1_val, tch_tk.tk1_val) AS tk1_val,
-                        COALESCE(tcg.tk2_val, tcd.tk2_val, tch_tk.tk2_val) AS tk2_val,
-                        COALESCE(tcg.tk3_val, tcd.tk3_val, tch_tk.tk3_val) AS tk3_val,
-                        COALESCE(tcg.tk4_val, tcd.tk4_val, tch_tk.tk4_val) AS tk4_val,
-                        COALESCE(tcg.tk5_val, tcd.tk5_val, tch_tk.tk5_val) AS tk5_val,
-                        COALESCE(tcg.tk6_val, tcd.tk6_val, tch_tk.tk6_val) AS tk6_val,
-                        COALESCE(tcg.tk7_val, tcd.tk7_val, tch_tk.tk7_val) AS tk7_val,
-                        COALESCE(tcg.tk8_val, tcd.tk8_val, tch_tk.tk8_val) AS tk8_val,
-                        COALESCE(tcg.tk9_val, tcd.tk9_val, tch_tk.tk9_val) AS tk9_val,
-                        COALESCE(tcg.tk10_val, tcd.tk10_val, tch_tk.tk10_val) AS tk10_val,
-                        tcg.pay_type_code AS Pay_Type_Code,
-                        tcg.pay_type,
-                        tcg.g_calc_pay_rate AS calc_rate,
-                        tcg.g_mult AS multiplier,
-                        tcg.g_hours AS pay_units,
-                        tcg.g_gross AS pay_amount,
-                        tcg.actual_work_hours,
-                        tcg.g_pension_hours AS pension_hours,
-                        tcg.hourly_scale_rate,
-                        tcg.benefit_hourly_scale_rate,
-                        tcg.sort_order,
-                        tcg.pay_type_id,
-                        tcg.is_multiple,
-                        tcg.is_usage,
-                        tcg.is_other_pay,
-                        tcg.scale,
-                        tcg.is_vacationable AS is_vacation,
-                        tcg.is_holidayable AS is_holiday,
-                        tcg.is_misc,
-                        tcg.is_expense,
-                        tcg.is_taxable,
-                        tcg.is_compable,
-                        tcg.is_pensionable AS is_fringeable,
-                        tcg.is_commissionable,
-                        tcg.is_feesable,
-                        tcg.rev_mask,
-                        tcg.exp_mask,
-                        --tcg.work_zone,
-                        --tcg.is_on_prod,
-                        tcg.job_gl,
-                        tcg.proj_gl,
-                        tcg.work_div,
-                        tcg.work_dept,
-                        tcg.rev_mask_corp,
-                        tcg.exp_mask_corp,
-                        tcg.is_supplemental_pay,
-                        tcg.geocode,
-                        tcg.is_override_pay_amount,
-                        tcg.is_deleted,
-                        tcg.update_count,
-                        tcg.updated_on,
-                        tcg.updated_by,
-                        tcg.is_hide_rate,
-                        tcg.is_override_sick_time_hours,
-                        tcg.sick_time_hours,
-						ISNULL(tcd.G_Pension_Gross, 0.00) AS g_pension_gross,
-                        ISNULL(tcd.G_Pension_Units, 0.00) AS g_pension_units
-                 FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
-                        INNER JOIN Capspay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                           AND tcd.is_deleted = 0
-                                                                           AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
-                        INNER JOIN Capspay.Tc_Timecard_Gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                             AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                                             AND tcg.is_deleted = 0
-                        INNER JOIN Capspay.Pa_Batch pb (NOLOCK) ON pb.batch_id = tch.batch_id
-                                                                   AND pb.is_deleted = 0
-                        INNER JOIN Capspay.Cl_Project proj (NOLOCK) ON proj.project_id = pb.project_id
-                                                                       AND proj.is_deleted = 0
-                        INNER JOIN Capspay.Cl_Client cl (NOLOCK) ON cl.client_id = proj.client_id
-                                                                    AND cl.is_deleted = 0
-                        INNER JOIN Capspay.Em_Occupation occ (NOLOCK) ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
-                                                                         AND occ.is_deleted = 0
-                        INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
-                                                                                        AND sched_occ.is_deleted = 0
-                        INNER JOIN Capspay.Hg_Schedule sched (NOLOCK) ON sched.schedule_id = sched_occ.schedule_id
-                                                                         AND sched.is_deleted = 0
-                        INNER JOIN Capspay.Cl_Project_Location proj_loc (NOLOCK) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
-                                                                                    AND proj_loc.is_deleted = 0
-                        INNER JOIN Capspay.Su_Location loc (NOLOCK) ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
-                                                                       AND loc.is_deleted = 0
-                        INNER JOIN Capspay.Hg_Contract cont (NOLOCK) ON cont.contract_id = Isnull(tcg.contract_id, tch.contract_id)
-                                                                        AND cont.is_deleted = 0
-                        INNER JOIN Capspay.Ax_Union_Local un (NOLOCK) ON un.union_local_id = Isnull(tcg.union_local_id, tch.union_local_id)
-                                                                         AND un.is_deleted = 0
-                        LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk (NOLOCK) ON tch_tk.timecard_header_id = tch.timecard_header_id
-                                                                                         AND tch_tk.is_deleted = 0
-                 WHERE  tch.is_deleted = 0 AND (tcd.G_Pension_Gross != 0.00 OR tcd.G_Pension_Units != 0.00)
+                 WHERE  tch.is_deleted = 0
                  --Expenses
                  UNION ALL
                  SELECT cl.client_id,
@@ -376,9 +243,7 @@ AS
                         tce.updated_by,
                         0 AS is_hide_rate,
                         0 AS is_override_sick_time_hours,
-                        0 AS sick_time_hours,
-						0.00 AS g_pension_gross,
-                        0.00 AS g_pension_units
+                        0 AS sick_time_hours
                  FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
                         INNER JOIN Capspay.Tc_Expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
                                                                       AND tce.is_deleted = 0
@@ -499,9 +364,7 @@ AS
                          tco.updated_by,
                          0 AS is_hide_rate,
                          0 AS is_override_sick_time_hours,
-                         0 AS sick_time_hours,
-						 0.00 AS g_pension_gross,
-                         0.00 AS g_pension_units
+                         0 AS sick_time_hours
                   FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
                          INNER JOIN Capspay.Tc_Other_Pay tco (NOLOCK) ON tco.timecard_header_id = tch.timecard_header_id
                                                                          AND tco.is_deleted = 0
@@ -613,6 +476,7 @@ AS
 
           IF Object_id('tempdb..#tmp_tcg_cards') IS NOT NULL
             DROP TABLE #tmp_tcg_cards
+
           SELECT Tcg.timecard_gross_id,
                  Isnull(Tcg.contract_id, Tch.contract_id) AS Contract_id,
                  Un_cont.union_contract_id,
@@ -698,9 +562,7 @@ AS
                  Tcg.tk7_val AS Tk7value,
                  Tcg.tk8_val AS Tk8value,
                  Tcg.tk9_val AS Tk9value,
-                 Tcg.tk10_val AS Tk10value,
-				 tcg.g_pension_gross AS g_pension_gross,
-				 tcg.g_pension_units AS g_pension_units
+                 Tcg.tk10_val AS Tk10value
           INTO   #tmp_tcg_cards
           FROM   #tmp_gross_lines tcg
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
@@ -887,12 +749,12 @@ AS
                  Tcg.pay_rate AS payRate,
                  Tcg.hourly_pay_rate AS hourlyPayRate,
                  Tcg.hourly_ot_rate AS hourlyOtRate,
-				 iif(ISNULL(fl.is_include_pension_units, 0)  = 1 AND ISNULL(tcg.g_pension_units, 0.00) != 0.00, 1.00, Tcg.hourlyscalerate) AS hourlyScaleRate,                 
+                 Tcg.hourlyscalerate AS hourlyScaleRate,
                  Tcg.payunits AS payUnits,
-				 iif(ISNULL(fl.is_include_pension_units, 0)  = 1 AND ISNULL(tcg.g_pension_units, 0.00) != 0.00, tcg.g_pension_units, iif(ISNULL(fl.is_include_pension_gross, 0) = 1, ISNULL(TCG.g_pension_gross, 0.00),Tcg.pensionhours)) AS pensionhours,                 
+                 Tcg.pensionhours AS pensionHours,
                  Tcg.guaranteehours AS guaranteeHours,
                  Tcg.actualworkhours AS actualWorkHours,
-                 iif(ISNULL(fl.is_include_pension_gross, 0.00) = 1 AND ISNULL(TCG.g_pension_gross, 0.00) != 0.00, TCG.g_pension_gross, iif(ISNULL(fl.is_include_pension_units, 0) = 1,  tcg.g_pension_units, Tcg.fringeableamount)) AS fringeableAmount,
+                 Tcg.fringeableamount AS fringeableAmount,
                  Tcg.nonfringeableamount AS nonFringeableAmount,
                  COALESCE(Fl.is_include_np, 0) AS includeNp,
                  CASE
