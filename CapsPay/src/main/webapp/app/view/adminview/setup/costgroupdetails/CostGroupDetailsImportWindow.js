@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 	autoShow : true,
 	width : 800,
 	height : 500,
-	title : 'Import Cost Group Details',
+	title : 'Import Cost Group Details  ( Please ensure the Excel file: Columns are Text formatted before Importing.)  ',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',

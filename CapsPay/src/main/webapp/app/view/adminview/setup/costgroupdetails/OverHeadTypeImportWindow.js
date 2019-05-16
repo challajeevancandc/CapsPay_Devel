@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 	autoShow : true,
 	width : 800,
 	height : 500,
-	title : 'Import Over Head Details',
+	title : 'Import Over Head Details  ( Please ensure the Excel file: Columns are Text formatted before Importing.)',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
