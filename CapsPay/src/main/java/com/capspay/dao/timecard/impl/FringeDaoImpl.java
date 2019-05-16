@@ -235,6 +235,17 @@ public class FringeDaoImpl implements FringeDao {
 		return result;
 	}
 	
+	public Integer saveIdleDayFringes(long timecardHeaderId, Integer pass) {
+		Integer result = 0;
+		logger.info("FringeDaoImpl -> saveIdleDayFringes");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("pass", pass);
+		result = sessionTemplate.update("fringeSqlMap.saveIdleDayFringes", params);	
+		System.out.println("this is saveIdleDayFringes");
+		return result;
+	}
+	
 	@Override
 	public Integer checkTimecardIsErrored(Long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> checkTimecardIsErrored");

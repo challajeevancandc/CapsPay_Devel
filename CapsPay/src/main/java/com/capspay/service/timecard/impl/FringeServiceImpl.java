@@ -461,7 +461,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		        		if (!saveTCFringe(previousFringeRuleDetails)) {
 		        			result = -1;
 		        		}
-
+                        
+		        		 fringeDao.saveIdleDayFringes(timecardHeaderId, pass);
+		        		
 		        		if (previousFringeRuleDetails.getPayToEmployee() == 1) {
 			        		employeeTotal = employeeTotal.add(previousFringeRuleDetails.getFringeAmount());
 		        		}
