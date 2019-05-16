@@ -98,6 +98,40 @@
 		   			AND DATEDIFF(day , '1900-01-01', t7.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
 					 AND DATEDIFF(day , '1900-01-01', t7.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
 			]]>
+		UNION
+		SELECT DISTINCT t7.Holiday_Date AS holidayDate ,
+		        t8.Holiday_Code AS holidayName
+		FROM    
+			<if test="timecardHeaderId != 0">
+				CapsPay.Tc_Timecard_Header t1 WITH (NOLOCK)
+		        INNER JOIN 
+			</if>        
+		        CapsPay.Em_Project_Employee t2 WITH (NOLOCK) 
+			<if test="timecardHeaderId != 0">
+		        ON t1.Project_Employee_Id = t2.Project_Employee_Id AND t2.Is_Deleted = 0
+			</if>
+		        INNER JOIN CapsPay.Hg_Schedule t3 WITH (NOLOCK) ON t2.Schedule_Id = t3.Schedule_Id AND t3.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Union_Contract t4 WITH (NOLOCK) ON t4.Union_Contract_Id = t3.Union_Contract_Id AND t4.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Local t5 WITH (NOLOCK) ON t5.Union_Local_Id = t4.Union_Local_Id  AND t5.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Contract con WITH ( NOLOCK ) ON con.Contract_Id = t4.Contract_Id AND con.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Holiday t6 WITH (NOLOCK) ON t6.Contract_Id = con.Contract_Id AND t6.Is_Deleted = 0 
+		        INNER JOIN CapsPay.Su_Holiday_Date t7 WITH (NOLOCK) ON t6.Holiday_Def_Id = t7.Holiday_Def_Id  AND t7.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Def t8 WITH (NOLOCK) ON t7.Holiday_Def_Id = t8.Holiday_Def_Id AND t8.Is_Deleted = 0
+		WHERE
+			<if test="timecardHeaderId != 0">
+				t1.Timecard_Header_Id = #{timecardHeaderId}
+			</if>
+			<if test="timecardHeaderId == 0 and projectEmployeeId != 0">
+				t2.Project_Employee_Id = #{projectEmployeeId}
+			</if>
+			<if test="timecardHeaderId != 0">
+				AND t1.Is_Deleted = 0
+			</if>
+		   <![CDATA[ 
+		   		 
+		   			AND DATEDIFF(day , '1900-01-01', t7.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
+					 AND DATEDIFF(day , '1900-01-01', t7.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
+			]]>
 		ORDER BY t7.Holiday_Date;
     
     </select>
