@@ -168,6 +168,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						result = 0;
 					}
 					
+				    fringeDao.saveIdleDayFringes(timecardHeaderId, userId);
+				    
 					if (result >= 0 && isFringeWritten) {
 						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,new Long(batchId));
 						TimecardFringeDto fringeDetails = new TimecardFringeDto();
@@ -461,8 +463,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		        		if (!saveTCFringe(previousFringeRuleDetails)) {
 		        			result = -1;
 		        		}
-                        
-		        		 fringeDao.saveIdleDayFringes(timecardHeaderId, pass);
 		        		
 		        		if (previousFringeRuleDetails.getPayToEmployee() == 1) {
 			        		employeeTotal = employeeTotal.add(previousFringeRuleDetails.getFringeAmount());
@@ -578,6 +578,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 	        
 	        fringeDao.updateTimecardFringeData(fringe);
+
+	        
 	        isFringeWritten = true;
 	    	
 	        if (result) {
