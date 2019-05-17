@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
 					me.enableDisablebuttons(null);
 				}
-				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp' || invoiceGroupStatus.toUpperCase() =='PROCESSED') {
+				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
 					me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
 					me.lookupReference('btnAddDDEffectiveDate').enable();
 				} else {

@@ -43,6 +43,7 @@ public class PrintJobDto implements Serializable {
 	private int checkReissue;
 	private String batchType;
 	private String userName = "";
+	private String ddEffectiveDate;
 
 	public long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -274,6 +275,14 @@ public class PrintJobDto implements Serializable {
 
 	public void setUserName(String userName) {
 		this.userName = userName;
+	}
+
+	public String getDdEffectiveDate() {
+		return ddEffectiveDate;
+	}
+
+	public void setDdEffectiveDate(String ddEffectiveDate) {
+		this.ddEffectiveDate = ddEffectiveDate;
 	}
 
 	

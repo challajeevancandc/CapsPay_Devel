@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 				maxWidth : 100,
 				maxLength : 10,
 				// forceSelection : true,
+				minValue : new Date(), 
 				format : Helper.getDefaultDateFormat(),// 'm/d/Y',
 				value : Ext.Date.add(new Date(), Ext.Date.DAY, 1),
 				name : 'ddEffectiveDate',
