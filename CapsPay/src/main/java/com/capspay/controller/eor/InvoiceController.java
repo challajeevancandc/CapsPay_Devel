@@ -6,6 +6,7 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -20,15 +21,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.eor.InvoiceBalanceService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
 
 @RestController
@@ -44,6 +44,9 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@Autowired
 	InvoiceBalanceService invoiceBalanceService;
+	
+	@Autowired
+	EmailService emailService;
 
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
@@ -123,18 +126,33 @@ public class InvoiceController extends ErrorHandlingController {
 		if(ddEffectiveDate == null) {
 			throw new Exception("DD Effective Date id is required");
 		}
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		Date date = formatter.parse(ddEffectiveDate);
+		this.validateDate(date);
 		InvoiceGroup invoice = invoiceService.getInvoiceGroupByInvoiceGroupID(invoiceGroupId);
 		if(invoice == null) {
 			throw new Exception("No Invoice found with given id");
 		}
 		
-		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		System.out.println("date ::::   " + invoice.getDdEffectiveDate() + "");
-		Date date = formatter.parse(ddEffectiveDate);
-		
 		invoice.setDdEffectiveDate(date);
 		invoiceService.updateInvoiceGroup(invoice);
 		return "Success";
 	}
+	private void validateDate(Date date) throws Exception {
+		Date currentDate = new Date();
+		currentDate = removeTime(currentDate);
+		if(date.getTime() < currentDate.getTime()) {
+			throw new Exception("Selected date could not be less than current date");
+		}
+	}
 
+	public static Date removeTime(Date date) {    
+        Calendar cal = Calendar.getInstance();  
+        cal.setTime(date);  
+        cal.set(Calendar.HOUR_OF_DAY, 0);  
+        cal.set(Calendar.MINUTE, 0);  
+        cal.set(Calendar.SECOND, 0);  
+        cal.set(Calendar.MILLISECOND, 0);  
+        return cal.getTime(); 
+    }
 }
