@@ -202,6 +202,8 @@ AS
                                                                                                           AND ws2.is_deleted = 0
                                                                                                           AND (ws2.contract_type_id = proj.contract_type_id
                                                                                                                 OR COALESCE(ws2.contract_type_id, '') = '')
+																										  AND (ws2.Union_Local_Id IS NULL OR
+                                                                                                          tch.Union_Local_Id=ws2.Union_Local_Id)
                                                                                                    ORDER  BY
                                                                                                     COALESCE(cont_type.contract_type, '') DESC,
                                                                                                     COALESCE(ws2.work_status_desc, '') DESC,
