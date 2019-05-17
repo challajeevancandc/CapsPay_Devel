@@ -1441,7 +1441,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					editor : {
 						xtype : 'numberfield',
 						selectOnFocus : true,						
-						maxValue : 99,
+						maxValue : 999999,
 						minValue : 0,
 						hideTrigger : true,
 						keyNavEnabled : false,
