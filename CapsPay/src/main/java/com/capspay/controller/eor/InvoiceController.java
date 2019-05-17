@@ -120,11 +120,19 @@ public class InvoiceController extends ErrorHandlingController {
 		if(invoiceGroupId == null) {
 			throw new Exception("Invoice id is required");
 		}
-		InvoiceGroupDto invoice = invoiceService.getInvoiceGroupByInvoiceGroupID(invoiceGroupId);
+		if(ddEffectiveDate == null) {
+			throw new Exception("DD Effective Date id is required");
+		}
+		InvoiceGroup invoice = invoiceService.getInvoiceGroupByInvoiceGroupID(invoiceGroupId);
 		if(invoice == null) {
 			throw new Exception("No Invoice found with given id");
 		}
-		invoice.setDdEffectiveDate(ddEffectiveDate);
+		
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		System.out.println("date ::::   " + invoice.getDdEffectiveDate() + "");
+		Date date = formatter.parse(ddEffectiveDate);
+		
+		invoice.setDdEffectiveDate(date);
 		invoiceService.updateInvoiceGroup(invoice);
 		return "Success";
 	}

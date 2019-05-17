@@ -219,12 +219,8 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
-	public InvoiceGroup getInvoiceGroupByInvoiceNumber(Long invoiceNumber) throws Exception {
-		String result;
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceNumber", invoiceNumber);
-		result = sessionTemplate.selectOne("invoiceSqlMap.checkACHDebitToConfirmOrNot", params);
-		InvoiceGroup invoice  = entityManager.find(InvoiceGroup.class, invoiceNumber);
+	public InvoiceGroup getInvoiceGroupByInvoiceNumber(Long invoiceGroupId) throws Exception {
+		InvoiceGroup invoice  = entityManager.find(InvoiceGroup.class, invoiceGroupId);
 		return invoice;
 	}
 

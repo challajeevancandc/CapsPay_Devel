@@ -56,6 +56,9 @@ public class Invoice implements Serializable {
 	
 	@Column(name = "Credit_Terms")
 	private String CreditTerms = ApplicationConstants.EMPTY_STRING;
+	
+	
+	
 
 	public Long getInvoiceId() {
 		return invoiceId;
@@ -153,5 +156,4 @@ public class Invoice implements Serializable {
 		CreditTerms = creditTerms;
 	}
 
-	
 }

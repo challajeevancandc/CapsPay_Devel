@@ -33,7 +33,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.enableDisablebuttons(null);
 				}
 				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
-					me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
+					if(selectedRecord.data.ddEffectiveDate == null || selectedRecord.data.ddEffectiveDate == "") {
+						me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
+					} else  {
+						me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
+					}
 					me.lookupReference('btnAddDDEffectiveDate').enable();
 				} else {
 					me.lookupReference('btnAddDDEffectiveDate').disable();
@@ -320,6 +324,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('approvedUserId').hide();
 			me.lookupReference('approvedDate').hide();
 			me.lookupReference('btnAddDDEffectiveDate').disable();
+			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
 		}
 	},
 	
@@ -1234,7 +1239,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var invoiceListStore = me.getStore('invoiceList');
-
+		
 		if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
 			invoiceListStore.getProxy().setExtraParams({
 				'eorId' : eorId,
@@ -1260,6 +1265,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var invoiceGroupData = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
 		var ddEffectiveDate = me.lookupReference('ddEffectiveDate').getValue();
+		if(ddEffectiveDate == null || ddEffectiveDate == "" ){
+			Ext.Msg.alert('Error', "Invalid date");
+			return;
+		}
 		Helper.showProgressWin('Saving...', 'Please wait...');
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({

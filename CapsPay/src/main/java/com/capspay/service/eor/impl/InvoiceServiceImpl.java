@@ -143,20 +143,12 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		return result;
 	}
 	
-	public void updateInvoiceGroup(InvoiceGroupDto invoice) throws Exception {
-		InvoiceGroup invoiceGroup = new InvoiceGroup();
-		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		System.out.println("date ::::   " + invoice.getDdEffectiveDate());
-		Date date = formatter.parse(invoice.getDdEffectiveDate());
-		
-		invoiceGroup.setDdEffectiveDate(date);
-		BeanUtils.copyProperties(invoice, invoiceGroup);
-		invoiceGroup.setDdEffectiveDate(date);
-		invoiceGroup.setIsFinalized(1);
-		invoiceDao.updateInvoiceGroup(invoiceGroup);
+	public void updateInvoiceGroup(InvoiceGroup invoice) throws Exception {
+		invoiceDao.updateInvoiceGroup(invoice);
 	}
 	@Override
-	public InvoiceGroupDto getInvoiceGroupByInvoiceGroupID(Long invoiceGroupId) {
-		return invoiceDao.getInvoiceGroupById(invoiceGroupId);
+	public InvoiceGroup getInvoiceGroupByInvoiceGroupID(Long invoiceGroupId) throws Exception {
+		InvoiceGroup invoiceGroup = invoiceDao.getInvoiceGroupByInvoiceNumber(invoiceGroupId);
+		return invoiceGroup;
 	}
 }

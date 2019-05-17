@@ -38,5 +38,5 @@ public interface InvoiceDao {
 
 	public String checkACHDebitToConfirmOrNot(String invoiceGroups);
 
-	InvoiceGroup getInvoiceGroupByInvoiceNumber(Long invoiceNumber) throws Exception;
+	public InvoiceGroup getInvoiceGroupByInvoiceNumber(Long invoiceNumber) throws Exception;
 }
