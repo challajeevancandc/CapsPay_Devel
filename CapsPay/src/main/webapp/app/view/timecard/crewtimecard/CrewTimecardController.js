@@ -5145,8 +5145,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					var workStatusList = me.getStore('workStatusComboList');
 					var isShowPensionGross = 0, isShowPensionUnits = 0;
-					var workStatusRecord = workStatusList.findRecord('workStatusDescription', timecardDay.workStatusDescription);
-					if (workStatusRecord != null) {
+					var workStatusIndex = workStatusList.findExact('workStatusDescription', timecardDay.workStatusDescription);
+					if (workStatusIndex >= 0) {
+						var workStatusRecord = workStatusList.getAt(workStatusIndex); 
 						timecardDay.workStatus = workStatusRecord.get('workStatus');
 						timecardDay.isDisallowInOutTimes = workStatusRecord.get('isDisallowInOutTimes');
 						isShowPensionGross = workStatusRecord.get('isShowPensionGross');
