@@ -19,8 +19,11 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Time;
 import java.sql.Types;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Deque;
@@ -2476,5 +2479,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public void setGtnCalculationService(GtnCalculationService gtnCalculationService) {
 		this.gtnCalculationService = gtnCalculationService;
 	}
-
+	
+	@Override
+	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId)throws Exception {
+		String ddEffectiveDate = DateUtil.getNextDayDateString();
+		submitReportDao.updateDDEffectiveDate(invoiceGroupId, ddEffectiveDate);
+	}
+	
+	
 }

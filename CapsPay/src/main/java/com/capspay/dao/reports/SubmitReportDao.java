@@ -53,4 +53,6 @@ public interface SubmitReportDao {
 	void updateBatchInvoiceOffice(Long invoiceGroupId);
 	
 	Integer getReportId (String reportCode);
+
+	public void updateDDEffectiveDate(Long invoiceGroupId, String ddEffectiveDate);
 }

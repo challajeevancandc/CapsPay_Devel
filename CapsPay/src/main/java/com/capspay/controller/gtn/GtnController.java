@@ -1,8 +1,8 @@
 package com.capspay.controller.gtn;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.GtnConstants.RUNNING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
+import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -174,6 +174,7 @@ public class GtnController  extends ErrorHandlingController {
 				try {
 					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
 					submitReportService.generateReports(invoiceData, true);
+					submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
@@ -182,6 +183,7 @@ public class GtnController  extends ErrorHandlingController {
 		return printJobs;
 	}
 	
+
 	@RequestMapping(value = "/gtnController/exportToDirectory", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String exportToDirectory(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {

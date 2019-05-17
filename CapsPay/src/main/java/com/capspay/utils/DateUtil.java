@@ -1,5 +1,6 @@
 package com.capspay.utils;
 
+import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -28,5 +29,16 @@ public class DateUtil {
 	
 	public static Date getFullDate() {
 		return Calendar.getInstance().getTime();
+	}
+	
+	public static String getNextDayDateString() {
+		Date dt = new Date();
+		Calendar c = Calendar.getInstance(); 
+		c.setTime(dt); 
+		c.add(Calendar.DATE, 1);
+		dt = c.getTime();
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		String date = formatter.format(dt);
+		return date;
 	}
 }

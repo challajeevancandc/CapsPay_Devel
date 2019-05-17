@@ -251,5 +251,19 @@
 		                                          AND pb.Is_Deleted = 0
 		WHERE   invg.Invoice_Group_Id = #{invoiceGroupId};    
     </update>
-	
+    
+    <update id="updateBatchInvoiceOffice" parameterType="java.lang.Long">
+		UPDATE  invg 
+		SET     Invoice_Office_Id = pb.Invoice_Office_Id
+		FROM    CapsPay.Pr_Invoice_Group invg
+		        INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = invg.Invoice_Group_Id
+		                                             AND inv.Is_Deleted = 0
+		        INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+		                                          AND pb.Is_Deleted = 0
+		WHERE   invg.Invoice_Group_Id = #{invoiceGroupId};    
+    </update>
+    
+    <update id="updateDDEffectiveDate" parameterType="java.util.Map">
+    	UPDATE CapsPay.Pr_Invoice_Group  SET dd_effective_date=#{ddEffectiveDate} WHERE Invoice_Group_Id=#{invoiceGroupId}
+    </update>
 </mapper>
