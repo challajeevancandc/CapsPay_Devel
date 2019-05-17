@@ -2482,8 +2482,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId)throws Exception {
-		String ddEffectiveDate = DateUtil.getNextDayDateString();
-		submitReportDao.updateDDEffectiveDate(invoiceGroupId, ddEffectiveDate);
+		submitReportDao.updateDDEffectiveDate(invoiceGroupId);
 	}
 	
 	

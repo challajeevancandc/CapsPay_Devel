@@ -1,6 +1,7 @@
 package com.capspay.dao.reports.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -312,11 +313,10 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 	
 	@Override
-	public void updateDDEffectiveDate(Long invoiceGroupId, String ddEffectiveDate) {
+	public void updateDDEffectiveDate(Long invoiceGroupId) {
 		logger.info("SubmitReportDaoImpl -> updateDDEffectiveDate");
 		Map<String, Object> map = new HashMap<String, Object>();
 		map.put("invoiceGroupId", invoiceGroupId);
-		map.put("ddEffectiveDate", ddEffectiveDate);
 		sessionTemplate.update("reportSqlMap.updateDDEffectiveDate", invoiceGroupId);
 	}
 	

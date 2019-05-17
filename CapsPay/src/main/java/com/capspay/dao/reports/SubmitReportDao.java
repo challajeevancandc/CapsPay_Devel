@@ -1,5 +1,6 @@
 package com.capspay.dao.reports;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -54,5 +55,5 @@ public interface SubmitReportDao {
 	
 	Integer getReportId (String reportCode);
 
-	public void updateDDEffectiveDate(Long invoiceGroupId, String ddEffectiveDate);
+	public void updateDDEffectiveDate(Long invoiceGroupId);
 }
