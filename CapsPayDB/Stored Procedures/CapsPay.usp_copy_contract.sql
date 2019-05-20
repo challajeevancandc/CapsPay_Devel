@@ -1138,8 +1138,31 @@ AS
           FROM   Capspay.Ax_Union_Holiday
           WHERE  contract_id = @P_Contract_Id_Old
 				 AND Is_Deleted = 0
+				 AND Union_Local_Id IS NULL
 
-          COMMIT
+          INSERT INTO Capspay.Ax_Union_Holiday
+                      (holiday_def_id,
+                       contract_id,
+                       union_local_id,
+                       is_deleted,
+                       update_count,
+                       updated_on,
+                       updated_by)
+          SELECT holiday_def_id,
+                 @P_Contract_Id_New AS Contract_Id,
+                 uh.union_local_id,
+                 0 AS Is_Deleted,
+                 0 AS Update_Count,
+                 GETDATE() AS Updated_On,
+                 @P_User_Id AS Updated_By
+          FROM   Capspay.Ax_Union_Holiday uh
+		  INNER JOIN Capspay.Ax_Union_Local ul ON uh.union_local_id = ul.union_local_id
+                                                  AND ul.is_deleted = 0
+          WHERE  uh.contract_id = @P_Contract_Id_Old
+				 AND uh.Is_Deleted = 0
+				 AND uh.Union_Local_Id IS NOT NULL
+
+		  COMMIT
       END TRY
 
       BEGIN CATCH
