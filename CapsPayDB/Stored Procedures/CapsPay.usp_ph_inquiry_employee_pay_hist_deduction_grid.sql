@@ -242,6 +242,8 @@ AS
             ded_type.short_description,
             ded_type.calc_by
 
+		/*
+		/*As part of #7118, PFL has been made part of State Grid*/
           INSERT INTO #tmp_results
           SELECT     'Totals' AS Totals,
                      ps.eor_employee_id,
@@ -281,7 +283,7 @@ AS
                            OR ps.check_number = @P_Chk_Num)
           GROUP      BY
             ps.eor_employee_id,
-            tc_ded.tax_type
+            tc_ded.tax_type*/
 
           SELECT eoremployeeid AS eorEmployeeId,
                  deductioncode AS deductionCode,

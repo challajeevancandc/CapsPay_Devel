@@ -350,9 +350,15 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					renderer : Ext.util.Format.numberRenderer('0.00')
 				}, {
 					text : 'SDI W/H',
-					minWidth : 80,
+					minWidth : 70,
 					flex : 1,
 					dataIndex : 'stateSDIWh',
+					renderer : Ext.util.Format.numberRenderer('0.00')
+				}, {
+					text : 'PFL W/H',
+					minWidth : 70,
+					flex : 1,
+					dataIndex : 'pflWh',
 					renderer : Ext.util.Format.numberRenderer('0.00')
 				}],
 				bind : {
