@@ -1128,6 +1128,7 @@ AS
           INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
           WHERE      Proj_emp_exp_new.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
+					 and ISNULL(tch.Timecard_Type_Id,0)!=5
                      AND @V_Copy_To_Diff_Project = 0;
 
           -- Copy timecard expenses when copying to a different project
