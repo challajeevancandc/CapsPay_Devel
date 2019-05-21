@@ -51,6 +51,7 @@ public class ApplicationConstants {
 	public static final String ADMIN = "Admin";
 	
 	public static final String OTP = "One Time Password";
+	public static final String SUBJECT = "User login details";
 	public static final String FROM_ADDRESS = "CapsPay_System <capspay@capspayroll.com>";
 	
 	public static final String ERROR = "E";
@@ -83,5 +84,4 @@ public class ApplicationConstants {
 	public static final String CREW = "CREW";
 	public static final String MATCH = "MATCH";
 	public static final String CLEMP = "CL_EMP";
-	
 }

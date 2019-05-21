@@ -193,7 +193,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			}
 			// Sending mail
 			if (otp != null) {
-				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp);
+				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId());
 			}
 
 			BeanUtils.copyProperties(user, securityUserDto);
@@ -223,13 +223,19 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 
 	@Override
-	public void sendResetPassword(String toAddresses, String ccAddresses, String userId, String oneTimePassword) {
-
-		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
-				 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
-		
-		emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
-		
+	public void sendResetPassword(String toAddresses, String ccAddresses, String userId, String oneTimePassword, Integer clientId) {
+		String message = "";
+		if (clientId != null) {
+			message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
+					 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
+			emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
+		} else {
+			if (toAddresses.toLowerCase().contains("capspayroll.com") || toAddresses.toLowerCase().contains("castandcrew.com")) {
+				message = "Your userId is " + toAddresses.toLowerCase() + " \n"
+						+ "Your password will be windows authentication password. For support assistance, contact capspaysupport@capspayroll.com.";
+				emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.SUBJECT, message);
+			}
+		}
 	}
 	
 	@Override

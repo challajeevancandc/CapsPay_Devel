@@ -266,7 +266,7 @@ public class LoginServiceImpl implements LoginService {
 				loginDao.forgetPassword(userData);
 				
 				// send one time password to user's email
-				userService.sendResetPassword(user.getEmail(), ApplicationConstants.EMPTY_STRING, user.getUserId(), otp);
+				userService.sendResetPassword(user.getEmail(), ApplicationConstants.EMPTY_STRING, user.getUserId(), otp, user.getClientId());
 				return true;
 			}
 		}

@@ -49,16 +49,16 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/clientbillingSuiController/getClientBillingSuiListExport")
 				&& !request.getRequestURL().toString().contains("/clientbillingSuiController/importClientBillingSui")
 				&& !request.getRequestURL().toString().contains("/wcGroupDetailsController/getWcGroupDetailExportList")
-				&& !request.getRequestURL().toString().contains("/clientProtocolController/getClientProtocolList") 
+				&& !request.getRequestURL().toString().contains("/clientProtocolController/getClientProtocolList")				
 				) {
 			boolean isSecured = false;
 			// Check whether request contains token or not.
 			String securedToken = request.getHeader("securedtoken");
-			System.out.println(LoginServiceImpl.oktaExpireDate + "securedToken :::    " + securedToken.length());
+			//System.out.println(LoginServiceImpl.oktaExpireDate + "securedToken :::    " + (securedToken !=null ?securedToken.length() : 0));
 			
 			if (securedToken != null && !securedToken.isEmpty()) {
 				isSecured = true;
-				System.out.println("cache  : " + CapsPayCache.securedTokenCache);
+				//System.out.println("cache  : " + CapsPayCache.securedTokenCache);
 				
 				if (CapsPayCache.securedTokenCache == null || CapsPayCache.securedTokenCache.isEmpty() || !CapsPayCache.securedTokenCache.containsKey(securedToken)) {
 					if(CapsPayOktaCache.securedTokenCache != null && CapsPayOktaCache.securedTokenCache.containsKey(securedToken)) {
@@ -67,24 +67,27 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						System.out.println(" Security token is not null but securedTokenCache not have token" + request.getRequestURL());
 						validRequest = false;
 					}
-					
-					
 				} else {
+					
 					// Valid request and update the time
 					Long currentTime = new Date().getTime();
+					Long timeLogin =((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60));
+					System.out.println("timeLogin after calc :::: "  + timeLogin);
 					String oktaExpireDate = LoginServiceImpl.oktaExpireDate;
-					if (oktaExpireDate != null && !oktaExpireDate.isEmpty()) {
+					System.out.println("Okta session expire time : " + oktaExpireDate);
+					if (oktaExpireDate != null && !oktaExpireDate.isEmpty() && securedToken.length() > 128) {
 						SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
 						Date date = inputFormat.parse(oktaExpireDate);
 						if (currentTime <= date.getTime()) {
 							CapsPayCache.securedTokenCache.put(securedToken, currentTime);
 							validRequest = true;
 						} else {
+							System.out.println("Okta session expired");
 							validRequest = false;
 						}
 					}
 					// 240 min session
-					else if (((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60)) <= 240) {
+					else if ( timeLogin.intValue() <= 240) {
 						 CapsPayCache.securedTokenCache.put(securedToken, currentTime);
 						 validRequest = true;
 					} else {

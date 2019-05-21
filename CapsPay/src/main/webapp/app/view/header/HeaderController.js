@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Header Section view controller
  */
 Ext.define('CapsPay.view.header.HeaderController', {

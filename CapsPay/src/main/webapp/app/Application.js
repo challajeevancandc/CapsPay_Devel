@@ -313,7 +313,7 @@ Ext.define('CapsPay.Application', {
             	
             	if(!accessToken){
             		var accessToken = localStorage.getItem('access_token');
-            		if(accessToken) {
+            		if(!accessToken) {
             			console.log("No accessToken");
             			location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
             			return;
@@ -430,8 +430,8 @@ Ext.define('CapsPay.Application', {
 					failure : function(response) {
 						console.log("No accessToken");
 						window.localStorage.clear();
-						Ext.Msg.alert('Status', 'Internal server error, Please try later');
-	            	//	location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
+						//Ext.Msg.alert('Status', 'Internal server error, Please try later');
+	            	    location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
 	            		return;
 					}
             	});
@@ -602,7 +602,7 @@ Ext.define('CapsPay.Application', {
 									// Open login window
 									Ext.widget('login');
 								} else {
-									location.href = "https://sso-uat.dev.aws.castandcrew.com/logout";
+									window.location.reload();
 								}
 	    				}
 	    			}
