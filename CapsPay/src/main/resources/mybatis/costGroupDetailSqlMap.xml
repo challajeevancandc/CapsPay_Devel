@@ -131,7 +131,7 @@
     </select>
     
     <select id="getOverheadExportData" resultType="com.capspay.dto.setup.OverheadExportDataVO" parameterType="java.util.Map">
-    	SELECT concat(cattype.cat_type, '-', cattype.description) AS categoryType,
+    	SELECT cattype.cat_type AS categoryType,
 		       cg.cost_group AS costGroup,
 		       overhead.overhead_type AS overHeadType,
 		       overhead.description AS overHeadDescription,
