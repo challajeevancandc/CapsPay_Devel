@@ -40,6 +40,9 @@ Ext.define('CapsPay.model.eor.DirectDepositAutomation', {
 		name : 'checkDate',
 		type : 'string'
 	}, {
+		name : 'ddEffectiveDate',
+		type : 'string'
+	},{
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {

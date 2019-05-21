@@ -97,6 +97,10 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		var selctedBank = me.lookupReference('gridBankCmb').getSelectedRecord();
 		var corpName = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getSelectedRecord().get('corpName');
 
+/*		if (effectiveDate.getValue() == null) {
+			Helper.showMessage('Error', 'Effective Date must be selected.', null, Ext.MessageBox.ERROR);
+			return;
+		}*/
 		if (selectedRecords.length == 0) {
 			Helper.showMessage('Error', 'No Checks have been selected.', null, Ext.MessageBox.ERROR);
 			return;
@@ -142,11 +146,12 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.employerTransactionCode = selectedRecords[i].get('employerTransactionCode');
 				
 				directDepositData.corpName = corpName;
-
-				directDepositData.ddEffectiveDate = selectedRecords[i].get('ddEffectiveDate');
+				
+				directDepositData.ddEffectiveDate = Ext.util.Format.date(new Date(selectedRecords[i].get('ddEffectiveDate')), Helper.getDefaultDateFormat());
 				
 				grandTotalAmount += parseFloat(directDepositData.checkAmount);
 				ddEffectiveDateList.push(directDepositData.ddEffectiveDate);
+				totalAmount += parseFloat(directDepositData.checkAmount);
 				directDepositList.push(directDepositData);
 			}
 			var ddEffectiveDateSortList = me.sortToRemoveDuplicateEffectiveDate(ddEffectiveDateList);

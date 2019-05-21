@@ -1,13 +1,3 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-
--- ===================================================================================
--- Create date: 03/18/2017
--- Description:	stored procedure to fetch DD & Positive Pay information for automation
--- ===================================================================================
-
 CREATE PROCEDURE [CapsPay].[usp_dd_pos_to_bank] (@P_Bank_Id      TINYINT,
                                                 @P_Payment_Type VARCHAR(1),
                                                 @P_Order_By     VARCHAR(100),
@@ -78,7 +68,8 @@ AS
            achfileheaderprioritycode             VARCHAR(2),
            achbatchcontrolrecordtype             VARCHAR(1),
            achbatchcontrolserviceclasscode       VARCHAR(3),
-           achfilecontrolrecordtype              VARCHAR(1)
+           achfilecontrolrecordtype              VARCHAR(1),
+		   ddEffectiveDate                       DATE
         )
 
       IF ( @P_Payment_Type = 'D' )
@@ -178,7 +169,8 @@ AS
 					   bank.Ach_File_Header_Priority_Code                               AS achFileHeaderPriorityCode,
 					   bank.Ach_Batch_Control_Record_Type                               AS achBatchControlRecordType,
 					   bank.Ach_Batch_control_Service_Class_Code                        AS achBatchcontrolServiceClassCode,
-					   bank.Ach_file_Control_Record_Type                                AS achFileControlRecordType
+					   bank.Ach_file_Control_Record_Type                                AS achFileControlRecordType,
+					   ig.Dd_Effective_Date                                             AS ddEffectiveDate
 				    FROM #zz_dd_info t1
 				    INNER JOIN CapsPay.Ps_Payment pm ON pm.Check_Number = t1.Check_Number AND COALESCE(pm.Acct_Type, ''C'') = t1.Acct_Type
 				    INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON  sheet.Pay_Sheet_Id = pm.Pay_Sheet_Id
@@ -246,7 +238,8 @@ AS
 				    bank.Ach_File_Header_Priority_Code AS achFileHeaderPriorityCode,
 				    bank.Ach_Batch_Control_Record_Type  as achBatchControlRecordType,
 				    bank.Ach_Batch_control_Service_Class_Code as achBatchcontrolServiceClassCode,
-				    bank.Ach_file_Control_Record_Type as achFileControlRecordType
+				    bank.Ach_file_Control_Record_Type as achFileControlRecordType,
+					ig.Dd_Effective_Date as ddEffectiveDate
 				    FROM       Capspay.Pr_Invoice_Group ig
 				    INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
 							 AND ps.is_deleted = 0

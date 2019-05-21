@@ -53,16 +53,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				listeners : {
 					select : 'onBankSelect'
 				}
-			}, {
-				xtype : 'datefield',
-				fieldLabel : 'Effective Date',
-				labelWidth : 90,
-				maxWidth : 200,
-				margin : '0 0 0 10',
-				format : 'Y-m-d',
-				name : 'effectiveDate',
-				reference : 'effectiveDate'
-			}, {
+			},  {
 				xtype : 'button',
 				text : 'Generate DD File',
 				margin : '0 0 0 10',
@@ -161,6 +152,13 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		}, {
 			text : 'Check Date',
 			dataIndex : 'checkDate',
+			flex : 1,
+			minWidth : 100,
+			filterField : true
+
+		},{
+			text : 'DDEffective Date',
+			dataIndex : 'ddEffectiveDate',
 			flex : 1,
 			minWidth : 100,
 			filterField : true

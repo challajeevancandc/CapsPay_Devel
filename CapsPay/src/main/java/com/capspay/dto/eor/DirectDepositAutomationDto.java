@@ -56,6 +56,7 @@ public class DirectDepositAutomationDto implements Serializable {
 	private int batchNumber;
 	private Long psPaymentId;
 	private String errorMessage;
+	private String ddEffectiveDate;
 	
 	private List<PaymentRecordUpdateDto> checkNumbers = new ArrayList<PaymentRecordUpdateDto>();;
 	
@@ -443,6 +444,14 @@ public class DirectDepositAutomationDto implements Serializable {
 
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
+	}
+
+	public String getDdEffectiveDate() {
+		return ddEffectiveDate;
+	}
+
+	public void setDdEffectiveDate(String ddEffectiveDate) {
+		this.ddEffectiveDate = ddEffectiveDate;
 	}
 
 }
