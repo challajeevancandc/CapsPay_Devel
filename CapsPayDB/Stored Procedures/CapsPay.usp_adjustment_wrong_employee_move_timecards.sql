@@ -1132,7 +1132,7 @@ AS
                        hg_rest_violation_rule_id,
                        night_premium_id,
 					   g_pension_gross,
-					   g_pension_units)
+					   g_pension_hours)
           SELECT     DISTINCT
                      Tch_new.timecard_header_id,
                      Tcd.g_grid_index,
