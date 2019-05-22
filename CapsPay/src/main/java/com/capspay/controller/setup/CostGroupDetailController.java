@@ -217,7 +217,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			HSSFSheet sheet = workbook.createSheet("CostCodes");  
 			HSSFRow rowhead = sheet.createRow((short)0);
 			rowhead.createCell(0).setCellValue("Cost Group");
-			rowhead.createCell(1).setCellValue(tk1Name);
+			rowhead.createCell(1).setCellValue("AICP");
 			rowhead.createCell(2).setCellValue("Description");
 			rowhead.createCell(3).setCellValue("Category");
 
@@ -380,8 +380,8 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			rowhead.createCell(0).setCellValue("Cost Group");
 			rowhead.createCell(1).setCellValue("Category");
 			rowhead.createCell(2).setCellValue("Overhead Type");
-			rowhead.createCell(3).setCellValue("Description");
-			rowhead.createCell(4).setCellValue(tk1Name);
+			//rowhead.createCell(3).setCellValue("Description");
+			rowhead.createCell(3).setCellValue("AICP");
 
 
 			//Create a new font and alter it.
@@ -401,11 +401,12 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			costGroupDetailDtoList = costGroupDetailService.getOverheadExportData(eorId, costGroupId, tk1Value, categoryTypeId);
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
+				
 				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCostGroup());
 				rowObj.createCell(1).setCellValue(costGroupDetailDtoList.get(i).getCategoryType());
 				rowObj.createCell(2).setCellValue(costGroupDetailDtoList.get(i).getOverHeadType());
-				rowObj.createCell(3).setCellValue(costGroupDetailDtoList.get(i).getOverHeadDescription());
-				rowObj.createCell(4).setCellValue(costGroupDetailDtoList.get(i).getTk1Value());
+				//rowObj.createCell(3).setCellValue(costGroupDetailDtoList.get(i).getOverHeadDescription());
+				rowObj.createCell(3).setCellValue(costGroupDetailDtoList.get(i).getTk1Value());
 			}
 
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
