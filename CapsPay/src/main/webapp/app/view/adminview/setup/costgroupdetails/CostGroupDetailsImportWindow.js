@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 			minWidth : 200,
 			dataIndex : 'costGroup'
 		}, {
-			text: 'AICP#',
+			text: 'TK1',
 	    	minWidth : 200,
 	    	dataIndex : 'tk1Value'
 	    }, {

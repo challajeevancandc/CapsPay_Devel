@@ -207,8 +207,6 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			@RequestParam(value="tk1Name" , required=false, defaultValue="") String tk1Name,
 			HttpServletResponse response ) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
-
-
 		List<CostCodeExportDataVO> costGroupDetailDtoList = new ArrayList<CostCodeExportDataVO>();
 		try {
 			String filename = "CostCodeDetails"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xls" ;
@@ -217,7 +215,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			HSSFSheet sheet = workbook.createSheet("CostCodes");  
 			HSSFRow rowhead = sheet.createRow((short)0);
 			rowhead.createCell(0).setCellValue("Cost Group");
-			rowhead.createCell(1).setCellValue("AICP");
+			rowhead.createCell(1).setCellValue(tk1Name);
 			rowhead.createCell(2).setCellValue("Description");
 			rowhead.createCell(3).setCellValue("Category");
 
@@ -381,7 +379,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			rowhead.createCell(1).setCellValue("Category");
 			rowhead.createCell(2).setCellValue("Overhead Type");
 			//rowhead.createCell(3).setCellValue("Description");
-			rowhead.createCell(3).setCellValue("AICP");
+			rowhead.createCell(3).setCellValue(tk1Name);
 
 
 			//Create a new font and alter it.

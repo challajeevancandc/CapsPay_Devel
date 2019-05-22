@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 		name : 'tk1Value',
 		type : 'string',
 		mapping : {
-			source : '#AICP'
+			source : 'TK1'
 		},
 		mandatory : true
 	}, {

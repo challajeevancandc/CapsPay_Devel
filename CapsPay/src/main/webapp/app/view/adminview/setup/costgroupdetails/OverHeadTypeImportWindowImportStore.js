@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 		name : 'tk1Value',
 		type : 'string',
 		mapping : {
-			source : 'AICP#'
+			source : 'TK1'
 		},
 		mandatory : true
 	}],
