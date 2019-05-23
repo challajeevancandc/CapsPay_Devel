@@ -110,25 +110,6 @@ AS
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys
       
-      IF OBJECT_ID('tempdb..#temp_Sym') IS NOT NULL
-        DROP TABLE #temp_Sym;
-      
-      CREATE TABLE #temp_Sym
-        (
-           utaxid VARCHAR(30)
-        );
-      
-      INSERT INTO #temp_Sym
-                  (utaxid)
-      SELECT pa.utaxid
-      FROM   SymmetryTaxes.dbo.Pa_Locals pa
-      UNION
-      SELECT ste.utaxid
-      FROM   dbo.Symmetry_Taxes_Pa_Locals ste
-      WHERE  NOT EXISTS (SELECT 1
-                         FROM   SymmetryTaxes.dbo.Pa_Locals st
-                         WHERE  ste.utaxid = st.utaxid);
-      
       SET @Taxsubtype = 'SIT-000'; 
       SET @Taxsubtype = '%SIT%';
       SET @Which_Quarter = DATEPART(Quarter, @Month1_Start);
@@ -2187,7 +2168,7 @@ AS
 	  AND tax.is_deleted = 0
 	  JOIN
 	  (
-		SELECT tt.tax_type_id, tt.Mastertax_Code FROM capspay.pr_tax_type tt JOIN  #temp_Sym pa on tt.tax_type = pa.uTaxID where tt.is_deleted = 0
+		SELECT tt.tax_type_id, tt.Mastertax_Code FROM capspay.pr_tax_type tt JOIN  CapsPay.Symmetry_Taxes_Pa_Locals pa on tt.tax_type = pa.uTaxID where tt.is_deleted = 0
 	  ) tt
 	  ON tax.tax_type_id = tt.tax_type_id
 	  GROUP BY ps.ssn, tax.state, tt.Mastertax_Code

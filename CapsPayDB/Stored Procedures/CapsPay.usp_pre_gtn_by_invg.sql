@@ -32,51 +32,7 @@ AS
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
 
-          IF OBJECT_ID('tempdb..#temp_Sym') IS NOT NULL
-			DROP TABLE #temp_Sym;
-          
-		  CREATE TABLE #temp_Sym
-			(
-			   stateabbrev        VARCHAR(10),
-			   stateno            CHAR(2),
-			   description        VARCHAR(128),
-			   internalparmname   VARCHAR(128),
-			   internaluseonly    SMALLINT,
-			   taxEffectiveDate  DATE,
-			   taxterminationdate DATE
-			);
-      
-		  INSERT INTO #temp_Sym
-					  (stateabbrev,
-					   stateno,
-					   description,
-					   internalparmname,
-					   internaluseonly,
-					   taxEffectiveDate,
-					   taxterminationdate)
-		  SELECT sym.stateabbrev,
-				 sym.stateno,
-				 sym.description,
-				 sym.internalparmname,
-				 sym.internaluseonly,
-				 sym.taxeffectivedate,
-				 sym.taxterminationdate
-		  FROM   SymmetryTaxes.dbo.State_Parms sym
-		  UNION
-		  SELECT ste.stateabbrev,
-				 ste.stateno,
-				 ste.description,
-				 ste.internalparmname,
-				 ste.internaluseonly,
-				 ste.taxactivationdate,
-				 ste.taxterminationdate
-		  FROM   dbo.Symmetry_Taxes_State_Parms ste
-		  WHERE  NOT EXISTS(SELECT 1
-							FROM   SymmetryTaxes.dbo.State_Parms st
-							WHERE  ste.stateabbrev = st.stateabbrev
-								   AND ste.internalparmname = st.internalparmname);
-
-		  SELECT          ROW_NUMBER()
+          SELECT          ROW_NUMBER()
                             OVER(
                               ORDER BY a.timecard_header_id, a.timecard_gross_id, a.timecard_expense_id) AS rownum,
                           a.*,
@@ -1810,7 +1766,7 @@ AS
                                                                  AND w4.value = 'TRUE'
                                                                  AND w4.state = st.state_code
                                                                  AND w4.is_deleted = 0
-          INNER JOIN      #temp_Sym sym ON sym.internalparmname = 'NONRESCERTIFICATE'
+          INNER JOIN      CapsPay.Symmetry_Taxes_State_Parms sym ON sym.internalparmname = 'NONRESCERTIFICATE'
                                                             AND sym.stateabbrev = st.state_code
           LEFT OUTER JOIN Capspay.Pr_Tax_States_Non_Res_Cert nonres ON nonres.work_state = st.state_code
                                                                        AND (nonres.res_state = paddr.state

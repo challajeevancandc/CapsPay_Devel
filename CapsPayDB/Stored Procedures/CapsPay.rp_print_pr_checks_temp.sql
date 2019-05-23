@@ -1970,7 +1970,7 @@ AS
                        LEFT JOIN  Capspay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
                                                                                AND w4_state.is_deleted = 0
                                                                                AND eor_emp.is_deleted = 0
-                       LEFT JOIN  Symmetrytaxes.Dbo.State_Parms sym ON w4_state.state = sym.stateabbrev
+                       LEFT JOIN  CapsPay.Symmetry_Taxes_State_Parms sym ON w4_state.state = sym.stateabbrev
                                                                        AND w4_state.internal_param_name = sym.internalparmname
                        WHERE      sym.description = 'Regular allowances') state_tax ON state_tax.eor_employee_id = w4_state_effective.eor_employee_id
                                                                                        AND state_tax.state = eor_w4_fed.res_state
@@ -1985,7 +1985,7 @@ AS
                        LEFT JOIN  Capspay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
                                                                                AND w4_state.is_deleted = 0
                                                                                AND eor_emp.is_deleted = 0
-                       LEFT JOIN  Symmetrytaxes.Dbo.State_Parms sym ON w4_state.state = sym.stateabbrev
+                       LEFT JOIN  CapsPay.Symmetry_Taxes_State_Parms sym ON w4_state.state = sym.stateabbrev
                                                                        AND w4_state.internal_param_name = sym.internalparmname
                        WHERE      sym.description = 'Filing Status') state_filing_status ON state_filing_status.eor_employee_id = w4_state_effective.eor_employee_id
                                                                                             AND state_filing_status.state = eor_w4_fed.res_state
@@ -2002,7 +2002,7 @@ AS
                        LEFT JOIN  Capspay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
                                                                                AND w4_state.is_deleted = 0
                                                                                AND eor_emp.is_deleted = 0
-                       LEFT JOIN  Symmetrytaxes.Dbo.State_Parms sym ON w4_state.state = sym.stateabbrev
+                       LEFT JOIN  CapsPay.Symmetry_Taxes_State_Parms sym ON w4_state.state = sym.stateabbrev
                                                                        AND w4_state.internal_param_name = sym.internalparmname
                        WHERE      sym.description = 'Additional Allowances') state_add_wh ON state_add_wh.eor_employee_id = w4_state_effective.eor_employee_id
                                                                                              AND state_add_wh.state = eor_w4_fed.res_state
