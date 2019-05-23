@@ -90,15 +90,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			text : 'Overhead Type',
 			minWidth : 300,
 			dataIndex : 'overheadType'
-		} , {
-			text: 'AICP#',
+		}, {
+			text: 'TK1',
 	    	minWidth : 300,
 	    	dataIndex : 'tk1Value'
-	    } , {
-			text: 'Overhead Type Description',
-	    	minWidth : 300,
-	    	hidden : true,
-	    	dataIndex : 'overheadDescription'
 	    }]
 	}],
 	bbar : ['->', {

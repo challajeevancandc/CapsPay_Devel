@@ -22,14 +22,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			source : 'Overhead Type'
 		},
 		mandatory : true
-	} ,{
-		name : 'overheadDescription',
-		type : 'string',
-		mapping : {
-			source : 'Overhead Type Description'
-		},
-		mandatory : true
-	} , {
+	}, {
 		name : 'tk1Value',
 		type : 'string',
 		mapping : {
