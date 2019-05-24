@@ -1,6 +1,5 @@
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImportWindowImportStore', {
 	extend : 'Gearbox.data.file.Store',
-	//SickTimeZipCodeImportStore
 	fields : [ {
 		name : 'costGroupDetailId',
 		type : 'int',
