@@ -264,6 +264,17 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 	}, {
 		name : 'updateUser',
 		type : 'string'
+	}, {
+		name : 'pensionGross',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		},
+		type : 'float'
+	}, {
+		name : 'pensionUnits',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		},
+		type : 'float'
 	}]
-
 });

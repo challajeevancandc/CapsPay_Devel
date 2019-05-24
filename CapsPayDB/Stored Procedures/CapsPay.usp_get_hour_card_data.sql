@@ -101,7 +101,9 @@ AS
                       COALESCE(tcg.project_employee_id, tch.project_employee_id) AS projectEmployeeId,
                       tch.is_cfwt_exempt AS isCwftExempt,
                       loc.loc_code AS locationCode,
-					  loc.Country AS workCountry
+					  loc.Country AS workCountry,
+					  tcd.G_Pension_Gross AS pensionGross,
+					  tcd.G_Pension_Units AS pensionUnits
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
