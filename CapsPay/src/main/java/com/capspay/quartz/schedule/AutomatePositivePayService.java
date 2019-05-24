@@ -28,23 +28,20 @@ public class AutomatePositivePayService {
     		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
     		System.out.println("Bank account list size  : " + bankAccountList.size());
     		if(bankAccountList != null && !bankAccountList.isEmpty()) {
-    			// call directDepositAutomationController/generateDDFile
     			for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-    				//getDirectDepositAutomationList?_dc=1558441890536&bankId=8&eorId=1&page=1&startIndex=0&pageSize=5000
     				List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
-    				//List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationDao.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 1, null, null, 5000, "", 1);
     				if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
-    					System.out.println("Data dd generation  found " + positivePayAutomationFileDtoList.size());
+    					System.out.println("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
     					this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId());
     				} else {
-    					System.out.println("Data dd generation not found " + positivePayAutomationFileDtoList.size());
+    					System.out.println("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
     				}
     			}
     		} else {
-    			System.out.println("No Checks found to generate to DD");
+    			System.out.println("No Checks found to generate to paychecks");
     		}
 		} catch (Exception e) {
-			// TODO: handle exception
+			e.printStackTrace();
 		}
     
     }
