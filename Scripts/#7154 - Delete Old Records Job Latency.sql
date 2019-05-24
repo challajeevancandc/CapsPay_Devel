@@ -1,5 +1,6 @@
 SET NOCOUNT ON;
-SET TRAN ISOLATION LEVEL Read Uncommitted;
+SET TRAN ISOLATION LEVEL READ Uncommitted;
+
 BEGIN TRY
     DECLARE @Delete_record_count INT;
     DECLARE @sql NVARCHAR(4000);
@@ -14,7 +15,10 @@ BEGIN TRY
          id        INT,
          tablename VARCHAR(500)
       );
-	  Create Index IX_#table_list_tablename on #table_list(tablename);
+
+    CREATE INDEX IX_#table_list_tablename
+      ON #table_list(tablename);
+
     INSERT INTO #table_list
     SELECT 1,
            'vw_Deleted_Records_Tc_Timecard_Gross_Alloc'
@@ -162,51 +166,232 @@ BEGIN TRY
     SET    msg.Is_Deleted = 1,
            msg.Timecard_Header_Id = NULL,
            msg.Batch_Id = NULL
-    FROM   CapsPay.Tc_Timecard_Msgs msg --WITH (INDEX(IX_Tc_Timecard_Msgs_Timecard_Header_Id_Is_Deleted))
-    WHERE   msg.is_deleted = 0
-		   and exists(select 1 From CapsPay.Tc_Timecard_Header tch WHERE tch.timecard_header_id = msg.timecard_header_id
-		   and tch.Is_Deleted=1)
+    FROM   CapsPay.Tc_Timecard_Msgs msg
+    WHERE  msg.is_deleted = 0
+           AND EXISTS(SELECT 1
+                      FROM   CapsPay.Tc_Timecard_Header tch
+                      WHERE  tch.timecard_header_id = msg.timecard_header_id
+                             AND tch.is_deleted = 1)
 
-    Print 'Delete Started'
-    Print getdate()
+    PRINT 'Delete Started'
+
+    PRINT GETDATE()
+
     DECLARE @i INT = 1;
     DECLARE @c INT = (SELECT COUNT(*)
        FROM   #table_list);
-    DECLARE @r INT = 1;
+
+    IF OBJECT_ID('tempdb..#tmp_id') IS NOT NULL
+      DROP TABLE #tmp_id
+
+    CREATE TABLE #tmp_id
+      (
+         id BIGINT PRIMARY KEY,
+		 is_deleted INT,
+		 Last_Updated_On DATETIME
+      )
+
+    DECLARE @where VARCHAR(8000)='';
+    DECLARE @tablename VARCHAR(1000);
+    DECLARE @ids VARCHAR(max);
 
     WHILE (@i <= @c)
       BEGIN
-                BEGIN TRANSACTION;
-                SET @sql = (SELECT 'Delete top('
-                                   + CONVERT(VARCHAR, @Delete_record_count)
-                                   + ') From capspay.' + tablename
-                                   + ' WHERE Is_Deleted>=1 AND YEAR('
-                                   + iif( tablename IN ( 'vw_Deleted_Records_Tc_Timecard_Msgs', 'vw_Deleted_Records_Pr_Invoice_Messages' ), 'Created_On', 'Updated_On')
-                                   + ')<='
-                                   + CONVERT(VARCHAR, YEAR(GETDATE()) - 2)
+                SET @sql = (SELECT 'INSERT INTO #tmp_id Select top('
+                                   + CONVERT(VARCHAR, 300000)
+                                   + ') * From capspay.' + tablename
+                                   + ' WHERE Is_Deleted>=1 AND YEAR(Last_Updated_On)<='
+                                   + CONVERT(VARCHAR, YEAR(GETDATE()) - 2)+' Order By 1'
                             FROM   #table_list
-                            WHERE  id = @i);							
+                            WHERE  id = @i);
+							--PRINT @sql;
+          EXEC sp_executesql
+            @sql;
 
-                PRINT @sql;
+          SELECT @tablename = tablename
+          FROM   #table_list
+          WHERE  id = @i;
+
+          IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Gross_Alloc')
+            BEGIN
+                SET @where = 'Timecard_Gross_Alloc_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Expense_Alloc')
+            BEGIN
+                SET @where = 'Timecard_Expense_Alloc_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Deduction_Alloc')
+            BEGIN
+                SET @where = 'Timecard_Deduction_Alloc_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Eo_Eor_Employee_Garnishment_Credit')
+            BEGIN
+                SET @where = 'Eor_Employee_Garnishment_Credit_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Eo_Eor_Employee_Minor_Trust_Fund_Credit')
+            BEGIN
+                SET @where = 'Eor_Employee_Minor_Trust_Fund_Credit_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Deduction')
+            BEGIN
+                SET @where = 'Timecard_Deduction_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Billing_Workers_Comp')
+            BEGIN
+                SET @where = 'Timecard_Billing_Workers_Comp_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Billing_Tax')
+            BEGIN
+                SET @where = 'Timecard_Billing_Tax_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Billing_Fee')
+            BEGIN
+                SET @where = 'Timecard_Billing_Fee_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Billing_Deduction')
+            BEGIN
+                SET @where = 'Timecard_Billing_Deduction_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Other_Pay')
+            BEGIN
+                SET @where = 'Timecard_Other_Pay_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Gross')
+            BEGIN
+                SET @where = 'Timecard_Gross_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Fringe')
+            BEGIN
+                SET @where = 'Tc_Fringe_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Expense')
+            BEGIN
+                SET @where = 'Timecard_Expense_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Header_Adjustment')
+            BEGIN
+                SET @where = 'Timecard_Header_Adjustment_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Header_Tk')
+            BEGIN
+                SET @where = 'Timecard_Header_Tk_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Day')
+            BEGIN
+                SET @where = 'Timecard_Day_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Ps_Eor_Tax')
+            BEGIN
+                SET @where = 'Ps_Eor_Tax_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Msgs')
+            BEGIN
+                SET @where = 'Message_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Header')
+            BEGIN
+                SET @where = 'Timecard_Header_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pa_Batch_Billing')
+            BEGIN
+                SET @where = 'Batch_Billing_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pa_Batch_Deduction')
+            BEGIN
+                SET @where = 'Batch_Deduction_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pa_Batch_Defaults')
+            BEGIN
+                SET @where = 'Batch_Defaults_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pa_Batch_Expense_Costcode_Mapping')
+            BEGIN
+                SET @where = 'Batch_Expense_Costcode_Mapping_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pa_Batch_Fee')
+            BEGIN
+                SET @where = 'Batch_Fee_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pa_Batch_Gross_Costcode_Mapping')
+            BEGIN
+                SET @where = 'Batch_Gross_Costcode_Mapping_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pa_Batch_Other_Pay_Costcode_Mapping')
+            BEGIN
+                SET @where = 'Batch_Other_Pay_Costcode_Mapping_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pa_Batch')
+            BEGIN
+                SET @where = 'Batch_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pr_Invoice_Messages')
+            BEGIN
+                SET @where = 'Invoice_Messages_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pr_Invoice')
+            BEGIN
+                SET @where = 'Invoice_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pr_Invoice_Sheet')
+            BEGIN
+                SET @where = 'Invoice_Sheet_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Ps_Deduction')
+            BEGIN
+                SET @where = 'Ps_Deduction_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Ps_Payment')
+            BEGIN
+                SET @where = 'Ps_Payment_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Ps_Pay_Sheet')
+            BEGIN
+                SET @where = 'Pay_Sheet_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Eo_Eor_Employee_Deduction')
+            BEGIN
+                SET @where = 'Eor_Employee_Deduction_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Pr_Invoice_Group')
+            BEGIN
+                SET @where = 'Invoice_Group_Id'
+            END
+          ELSE IF(@tablename = 'vw_Deleted_Records_Su_Text')
+            BEGIN
+                SET @where = 'Text_Id'
+            END
+
+          SET @where=' Where Is_Deleted>=1 AND ' + @where
+                     + ' in (Select id From #tmp_id)'
+
+                BEGIN TRANSACTION Delete_Records;
+
+          IF ((SELECT COUNT(*)
+               FROM   #tmp_id) > 0)
+            BEGIN
+
+                SET @sql = (SELECT 'Delete From capspay.' + tablename + @where
+                            FROM   #table_list
+                            WHERE  id = @i);
+
+                --PRINT @sql;
+
                 EXEC sp_executesql
                   @sql;
+            END;
 
-                SET @r = @@ROWCOUNT;
-				Print getdate();
-                PRINT 'r is ' + CONVERT(VARCHAR(10), @r);                
+                COMMIT TRANSACTION Delete_Records;
 
-			COMMIT TRANSACTION;
 
-          Print getdate()
-          PRINT 'r is ' + CONVERT(VARCHAR(10), @r) + ', i is '
-                + CONVERT(VARCHAR(10), @i);
+          TRUNCATE TABLE #tmp_id;
 
           SET @i = @i + 1;
       END
 END TRY
 
 BEGIN Catch
-rollback tran;
+    ROLLBACK TRANSACTION Delete_Records;
+
     DECLARE @ErrorMessage NVARCHAR(4000);
     DECLARE @ErrorSeverity INT;
     DECLARE @ErrorState INT;

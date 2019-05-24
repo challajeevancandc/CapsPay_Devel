@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 CREATE VIEW [CapsPay].[vw_Deleted_Records_Pa_Batch_Defaults]
 AS
-SELECT *
+SELECT Batch_Defaults_Id,Is_Deleted,Updated_On AS Last_Updated_On
 FROM CapsPay.Pa_Batch_Defaults WITH (NOLOCK)
 WHERE Is_Deleted>=1;
 GO

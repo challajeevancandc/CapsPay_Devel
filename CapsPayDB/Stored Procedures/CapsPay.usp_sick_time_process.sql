@@ -6,7 +6,7 @@ SET QUOTED_IDENTIFIER ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
+ALTER PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                    @P_Rerun_Start_Date  VARCHAR(100),
                                                    @P_Rerun_End_Date    VARCHAR(100),
                                                    @P_SSN               VARCHAR(20)
@@ -15,6 +15,7 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
+  CREATE TABLE #tmp_log(id INT IDENTITY,step VARCHAR(100),processed_time DATETIME)
       --Audit
       INSERT INTO CapsPay.Sick_Time_Audit
                   (invoice_groups,
@@ -153,15 +154,15 @@ AS
                           0 AS is_sick_time_processed,
                           cl.client_sick_time_pool_id
           FROM            CapsPay.Ps_Pay_Sheet ps
-          INNER LOOP JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+          INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                            AND invg.is_deleted = 0
           INNER JOIN      CapsPay.Cl_Client cl ON cl.client_id = invg.client_id
-                                                  AND cl.is_deleted = 0
+                                                  AND cl.is_deleted = 0		  
           WHERE           (@P_Invoice_Group_Ids IS NULL
                            AND ((@P_Start_Date IS NULL
-                                 AND (ps.pay_date BETWEEN format(GETDATE() - 7, 'yyyy-MM-dd') AND format(GETDATE(), 'yyyy-MM-dd')))
+                                 AND (ps.pay_date BETWEEN DATEADD(DAY,-7,CONVERT(DATE,GETDATE())) AND CONVERT(DATE,GETDATE())))
                                  OR (@P_Start_Date IS NOT NULL
-                                     AND (ps.pay_date BETWEEN format(@P_Start_Date, 'yyyy-MM-dd') AND format(@P_End_Date, 'yyyy-MM-dd')))))
+                                     AND (ps.pay_date BETWEEN CONVERT(DATE,@P_Start_Date) AND CONVERT(DATE,@P_End_Date)))))
                           AND ps.is_deleted = 0
                           AND invg.is_sent_to_accounting = 1
           UNION ALL
@@ -183,7 +184,7 @@ AS
                                                   FROM   #tmp_invg_id)
                           AND ps.is_deleted = 0
                           AND invg.is_sent_to_accounting = 1
-
+INSERT INTO #tmp_log VALUES('paysheet_insert',GETDATE())
           -- Sick Accrual
           SELECT *
           INTO   #tmp_main_sick_accrual_rule
@@ -386,6 +387,10 @@ AS
                                                               AND sr.is_active = 1
                   WHERE  poolsick.is_deleted = 0
                          AND poolsick.is_active = 1) AS a
+
+				CREATE INDEX IX_#tmp_sick_accrual_rule_work_state ON #tmp_sick_accrual_rule(State) INCLUDE(City)
+
+				INSERT INTO #tmp_log VALUES('sick_rule_insert',GETDATE())
 
           IF OBJECT_ID('tempdb..#tmp_client_cap') IS NOT NULL
             DROP TABLE #tmp_client_cap
@@ -666,6 +671,7 @@ AS
                 WHERE  tcg.sick_time_hours != #tmp.sick_time_hours;
             -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
             END
+			INSERT INTO #tmp_log VALUES('timecard_sick_hour_fix',GETDATE())
 
           -----------------------------------------------------------------------------------------------------
           SELECT sph.client_id,
@@ -680,6 +686,10 @@ AS
             sph.eor_employee_id,
             sph.rule_id;
 
+			CREATE NONCLUSTERED INDEX _IX_#tmp_hist_client_id_eor_employee_id_rule_id
+			ON [dbo].[#tmp_hist] ([client_id],[eor_employee_id],[rule_id])
+			INCLUDE ([Last_Worked_Date])
+			INSERT INTO #tmp_log VALUES('timecard_tmp_hist',GETDATE())
           SELECT sph.client_sick_time_pool_id,
                  sph.eor_employee_id,
                  sph.rule_id,
@@ -695,22 +705,14 @@ AS
           CREATE INDEX IX_#tmp_hist_pool_client_eor_employee_id_rule_id_last_worked_date
             ON #tmp_hist_pool(client_sick_time_pool_id, eor_employee_id, rule_id)
             INCLUDE(Last_Worked_Date)
+			INSERT INTO #tmp_log VALUES('timecard_tmp_hist_pool',GETDATE())
 
-          SELECT isnull(cur.client_id, hist.client_id) AS Client_Id,
-                 cur.client_sick_time_pool_id,
-                 isnull(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
-                 isnull(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
-                 hist.last_worked_date,
-                 cur.rule_id,
-                 DATEDIFF(DAY, hist.last_worked_date, isnull(cur.first_start_date, CONVERT(DATE, GETDATE()))) AS dg,
-                 CONVERT(BIT, 0) AS is_new
-          INTO   #tmp_for_rehiregapcheck
-          FROM   #tmp_hist AS hist
-          JOIN   (SELECT     ig.client_id,
+				  SELECT     ig.client_id,
                              cl.client_sick_time_pool_id,
                              ps.eor_employee_id,
                              sickRule.rule_id,
                              MIN(tcg.work_start_date) AS first_start_date
+							 INTO #cur
                   FROM       CapsPay.Ps_Pay_Sheet ps
                   JOIN       #tmp_paysheet sheet ON ps.pay_sheet_id = sheet.pay_sheet_id
                   JOIN       CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
@@ -756,10 +758,23 @@ AS
                    ig.client_id,
                    cl.client_sick_time_pool_id,
                    ps.eor_employee_id,
-                   sickRule.rule_id) cur ON cur.client_id = hist.client_id
+                   sickRule.rule_id
+
+
+          SELECT isnull(cur.client_id, hist.client_id) AS Client_Id,
+                 cur.client_sick_time_pool_id,
+                 isnull(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
+                 isnull(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
+                 hist.last_worked_date,
+                 cur.rule_id,
+                 DATEDIFF(DAY, hist.last_worked_date, isnull(cur.first_start_date, CONVERT(DATE, GETDATE()))) AS dg,
+                 CONVERT(BIT, 0) AS is_new
+          INTO   #tmp_for_rehiregapcheck
+          FROM   #tmp_hist AS hist
+          JOIN   #cur cur ON cur.client_id = hist.client_id
                                             AND cur.eor_employee_id = hist.eor_employee_id
                                             AND cur.rule_id = hist.rule_id;
-
+		  INSERT INTO #tmp_log VALUES('timecard_tmp_rehire_gap_check',GETDATE())
           SELECT isnull(cur.client_sick_time_pool_id, hist.client_sick_time_pool_id) AS client_sick_time_pool_id,
                  isnull(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
                  isnull(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
@@ -769,64 +784,16 @@ AS
                  CONVERT(BIT, 0) AS is_new
           INTO   #tmp_for_rehiregapcheck_pool
           FROM   #tmp_hist_pool AS hist
-          JOIN   (SELECT     cl.client_sick_time_pool_id,
-                             ps.eor_employee_id,
-                             sickRule.rule_id,
-                             MIN(tcg.work_start_date) AS first_start_date
-                  FROM       CapsPay.Ps_Pay_Sheet ps
-                  JOIN       #tmp_paysheet sheet ON ps.pay_sheet_id = sheet.pay_sheet_id
-                  JOIN       CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
-                                                            AND ig.is_deleted = 0
-                  JOIN       CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                               AND tch.is_deleted = 0
-                  JOIN       CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                              AND tcg.is_deleted = 0
-                  LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                           AND tcha.is_deleted = 0
-                  INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                    AND pb.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Project cpl ON cpl.project_id = pb.project_id
-                                                       AND cpl.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id
-                                                     AND cl.is_deleted = 0
-                  INNER JOIN CapsPay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
-                                                                AND epe.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_id = epe.project_id
-                                                                                AND loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
-                                                                                AND loc.is_deleted = 0
-                  LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
-                                                                                            AND loc.zip BETWEEN map.zip_from AND map.zip_to
-                                                                                            AND (tcg.work_start_date >= map.effective_date)
-                  LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-                                                                AND sickRule.is_deleted = 0
-                                                                AND sickrule.is_active = 1
-                                                                AND (isnull(sickRule.city, '') = isnull(map.city, '')
-                                                                      OR isnull(sickRule.city, '') = '')
-                                                                AND ((sickrule.pool_sick_time_accrual_rule_id IS NOT NULL
-                                                                      AND sickrule.clientid = sheet.client_id)
-                                                                      OR (sheet.eor_employee_id = sickrule.eoremployeeid
-                                                                          AND sheet.client_id = sickrule.clientid
-                                                                          AND sickrule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                      OR (sheet.client_id = sickrule.clientid
-                                                                          AND sickrule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                      OR (sickrule.eoremployeeid IS NULL
-                                                                          AND sickrule.clientid IS NULL))-- Standard sick rule
-                  WHERE      ps.is_deleted = 0
-                             AND ig.is_sent_to_accounting = 1
-                             AND isnull(tcha.is_negative_adjustment, 0) = 0
-                  GROUP      BY
-                   cl.client_sick_time_pool_id,
-                   ps.eor_employee_id,
-                   sickRule.rule_id) cur ON cur.client_sick_time_pool_id = hist.client_sick_time_pool_id
+          JOIN   #cur cur ON cur.client_sick_time_pool_id = hist.client_sick_time_pool_id
                                             AND cur.eor_employee_id = hist.eor_employee_id
                                             AND cur.rule_id = hist.rule_id;
-
+		  INSERT INTO #tmp_log VALUES('timecard_tmp_rehire_gap_check_pool',GETDATE())
+		  
+		  
           IF OBJECT_ID('tempdb..#pre_employee_work_days2') IS NOT NULL
             DROP TABLE #pre_employee_work_days2
 
-          SELECT *
-          INTO   #pre_employee_work_days2
-          FROM   (SELECT     DISTINCT
+			SELECT     DISTINCT
                              cl.client_id AS client_id,
                              cl.client_sick_time_pool_id,
                              sheet.eor_employee_id AS eor_employee_id,
@@ -839,10 +806,11 @@ AS
                              tcg.work_end_date AS Work_End_Date,
                              tcg.sick_time_hours,
                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_line,
-                             isnull(zip.city, '')AS city,
                              tch.is_sick_time_processed,
                              tch.timecard_header_adjusted_from_id,
-                             NULL AS Timecard_Header_Adjusted_To_Id
+                             NULL AS Timecard_Header_Adjusted_To_Id,
+							 loc.State,loc.Zip
+							 INTO #pre_details
                   FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
                   INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
                   INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
@@ -875,60 +843,56 @@ AS
                              AND ig.is_sent_to_accounting = 1
                              AND sheet.pay_date >= '2014-01-01'
                              AND tcg.work_start_date >= '2014-01-01'
-                  UNION ALL
-                  SELECT     DISTINCT
-                             cl.client_id AS client_id,
-                             cl.client_sick_time_pool_id,
-                             sheet.eor_employee_id AS eor_employee_id,
-                             sheet.pay_sheet_id,
-                             tch.batch_id,
-                             tch.timecard_header_id,
-                             tcg.timecard_gross_id,
-                             tcg.work_state,
-                             tcg.work_start_date AS Work_Start_Date,
-                             tcg.work_end_date AS Work_End_Date,
-                             tcg.sick_time_hours,
-                             isnull(tcha.is_negative_adjustment, 0) AS is_negative_line,
+		  INSERT INTO #tmp_log VALUES('pre_details',GETDATE())
+
+          SELECT DISTINCT *
+          INTO   #pre_employee_work_days2
+          FROM   (SELECT     
+							 pd.client_id,
+                             pd.client_sick_time_pool_id,
+                             pd.eor_employee_id,
+                             pd.pay_sheet_id,
+                             pd.batch_id,
+                             pd.timecard_header_id,
+                             pd.timecard_gross_id,
+                             pd.work_state,
+                             pd.Work_Start_Date,
+                             pd.Work_End_Date,
+                             pd.sick_time_hours,
+                             pd.is_negative_line,
                              isnull(zip.city, '')AS city,
-                             tch.is_sick_time_processed,
-                             tch.timecard_header_adjusted_from_id,
-                             NULL AS Timecard_Header_Adjusted_To_Id
-                  FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
-                  INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
-                  INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
-                  --AND tch.Is_Sick_Time_Processed = 0
-                  LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                           AND tcha.is_deleted = 0
-                  --AND tcha.Is_Negative_Adjustment = 1
-                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
-                  INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
-                                                       AND pt.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
-                                                                                AND loc.is_deleted = 0
-                  INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.state = tcg.work_state
+                             pd.is_sick_time_processed,
+                             pd.timecard_header_adjusted_from_id,
+                             pd.Timecard_Header_Adjusted_To_Id
+				  FROM #pre_details pd
+                  INNER JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
+                                                                            AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
+                                                                                  OR isnull(zip.city, '') = '')
+                  UNION ALL
+                  SELECT     
+                             pd.client_id AS client_id,
+                             pd.client_sick_time_pool_id,
+                             pd.eor_employee_id,
+                             pd.pay_sheet_id,
+                             pd.batch_id,
+                             pd.timecard_header_id,
+                             pd.timecard_gross_id,
+                             pd.work_state,
+                             pd.Work_Start_Date,
+                             pd.Work_End_Date,
+                             pd.sick_time_hours,
+                             pd.is_negative_line,
+                             isnull(zip.city, '')AS city,
+                             pd.is_sick_time_processed,
+                             pd.timecard_header_adjusted_from_id,
+                             pd.Timecard_Header_Adjusted_To_Id
+                  FROM #pre_details pd
+                  INNER JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.state = pd.work_state
                                                                   AND sr.is_deleted = 0
                   LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = sr.state
-                                                                            AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
-                                                                                  OR isnull(zip.city, '') = '')
-                  INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                    AND pb.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
-                                                        AND proj.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                     AND cl.is_deleted = 0
-                                                     AND zip.sick_time_city_zip_code_mapping_id IS NULL
-                  INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                       AND inv.is_deleted = 0
-                  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = inv.invoice_group_id
-                                                                            AND ig.is_deleted = 0
-                  WHERE      sheet.is_deleted = 0
-                             AND ig.is_deleted = 0
-                             AND tch.is_deleted = 0
-                             AND tcg.is_deleted = 0
-                             AND ig.is_sent_to_accounting = 1
-                             AND sheet.pay_date >= '2014-01-01'
-                             AND tcg.work_start_date >= '2014-01-01') AS a
-
+                                                                            AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
+                                                                                  OR isnull(zip.city, '') = '')) AS a
+		  INSERT INTO #tmp_log VALUES('pre_details2',GETDATE())
           SELECT sw.client_id,
                  sw.eor_employee_id,
                  sw.work_state,
@@ -1008,68 +972,32 @@ AS
                  0 AS is_current_hours
           INTO   #employee_work_days
           FROM   (SELECT     DISTINCT
-                             cl.client_id AS client_id,
-                             cl.client_sick_time_pool_id,
-                             sheet.eor_employee_id AS eor_employee_id,
-                             sheet.pay_sheet_id,
-                             tch.batch_id,
-                             tch.timecard_header_id,
-                             tcg.timecard_gross_id,
-                             tcg.work_state,
-                             tcg.work_start_date AS Work_Start_Date,
-                             tcg.work_end_date AS Work_End_Date,
-                             tcg.sick_time_hours,
-                             isnull(tcha.is_negative_adjustment, 0) AS is_negative_line,
+                             pd.client_id,
+                             pd.client_sick_time_pool_id,
+                             pd.eor_employee_id,
+                             pd.pay_sheet_id,
+                             pd.batch_id,
+                             pd.timecard_header_id,
+                             pd.timecard_gross_id,
+                             pd.work_state,
+                             pd.Work_Start_Date,
+                             pd.Work_End_Date,
+                             pd.sick_time_hours,
+                             pd.is_negative_line,
                              isnull(zip.city, '') AS city,
-                             tch.is_sick_time_processed,
-                             tch.timecard_header_adjusted_from_id,
+                             pd.is_sick_time_processed,
+                             pd.timecard_header_adjusted_from_id,
                              NULL AS Timecard_Header_Adjusted_To_Id
-                  FROM       CapsPay.Ps_Pay_Sheet sheet WITH ( NOLOCK )
-                  INNER JOIN #tmp_paysheet ps ON ps.eor_employee_id = sheet.eor_employee_id
-                  INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
-                  --AND tch.Is_Sick_Time_Processed = 0
-                  LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                           AND tcha.is_deleted = 0
-                  --AND tcha.Is_Negative_Adjustment = 1
-                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
-                  INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
-                                                       AND pt.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
-                                                                                AND loc.is_deleted = 0
-                  LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = loc.state
-                                                                            AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
+                  FROM       #pre_details pd
+                  LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
+                                                                            AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR isnull(zip.city, '') = '')
-                  INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                    AND pb.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
-                                                        AND proj.is_deleted = 0
-                  INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                     AND cl.is_deleted = 0
-                  INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                       AND inv.is_deleted = 0
-                  INNER JOIN CapsPay.Pr_Invoice_Group ig WITH ( NOLOCK ) ON ig.invoice_group_id = inv.invoice_group_id
-                                                                            AND ig.is_deleted = 0
-                  WHERE      sheet.is_deleted = 0
-                             AND ig.is_deleted = 0
-                             AND tch.is_deleted = 0
-                             AND tcg.is_deleted = 0
-                             AND ig.is_sent_to_accounting = 1
-                             AND sheet.pay_date <= ps.pay_date
-                             AND sheet.pay_date >= '2014-01-01'
-                             AND tcg.work_start_date >= '2014-01-01'
-                             AND NOT EXISTS (SELECT 1
+                  WHERE      NOT EXISTS (SELECT 1
                                              FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
-                                             WHERE  sw.eor_employee_id = sheet.eor_employee_id
-                                                    AND cl.client_id = sw.client_id
-                                                    AND sw.work_state = tcg.work_state
+                                             WHERE  sw.eor_employee_id = pd.eor_employee_id
+                                                    AND pd.client_id = sw.client_id
+                                                    AND sw.work_state = pd.work_state
                                                     AND sw.city = isnull(zip.city, ''))
-                  /*AND NOT EXISTS(
-                  SELECT 1
-                                                    FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data sw
-                                                    WHERE  sw.eor_employee_id = sheet.eor_employee_id
-                                                           AND cl.Client_Sick_Time_Pool_Id = sw.Client_Sick_Time_Pool_Id
-                                                           AND sw.work_state = tcg.work_state
-                                                           AND sw.city = ISNULL(zip.city,''))*/
                   UNION ALL
                   SELECT DISTINCT
                          empd2.client_id AS client_id,
@@ -1093,10 +1021,6 @@ AS
                                                                           AND empd2.client_id = sp.client_id
                                                                           AND sp.work_state = empd2.work_state
                                                                           AND sp.city = empd2.city
-                 /*
-                 /*below condition is failing for adjustments when adjusted with reduced first worked date with before rehire date*/
-                 AND (sp.rehire_date IS NULL
-                       OR empd2.work_start_date >= sp.rehire_date)*/
                  ) AS a
           GROUP  BY
             client_id,
@@ -1112,6 +1036,9 @@ AS
             a.timecard_header_adjusted_from_id,
             a.is_negative_line,
             a.timecard_header_adjusted_to_id
+
+			INSERT INTO #tmp_log VALUES('emp_work_days',GETDATE())
+			SELECT * FROM #tmp_log
 
 			INSERT INTO #employee_work_days
 						(client_id,
@@ -1167,6 +1094,8 @@ AS
 			WHERE  isnull(empwd.city, '') != ''
 			AND isnull(sickRule.city, '') = ''
 			AND ISNULL(sickRule.Record_type,'')='Standard'
+
+			CREATE INDEX IX_#employee_work_days_work_state ON #employee_work_days(Work_State) INCLUDE(city)
 
           UPDATE Empd
           SET    empd.is_current_hours = 1
@@ -1663,28 +1592,19 @@ AS
 
           SET @V_Prev_Data = CASE
                                WHEN EXISTS (SELECT 1
-                                            FROM   #tmp_tch_id tch
-                                            JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                                    AND tcg.is_deleted = 0
-                                            JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = tch.invoice_group_id
-                                                                              AND ps.is_deleted = 0
-                                            WHERE  YEAR(tcg.work_start_date) < YEAR(isnull(@P_Start_Date, ps.pay_date))
-                                                   AND YEAR(isnull(@P_Start_Date, ps.pay_date)) >= 2014
-                                                   AND EXISTS(SELECT 1
-                                                              FROM   #tmp_sick_accrual_rule sr
-                                                              WHERE  sr.state = tcg.work_state)) THEN
+                                            FROM #employee_work_days empd
+											JOIN #tmp_sick_accrual_rule sr ON sr.Rule_Id = empd.Rule_Id
+											WHERE empd.is_current_hours=1
+											AND YEAR(work_start_date)<YEAR(isnull(@P_Start_Date, ps.pay_date))) THEN
                                  1
                                ELSE
                                  0
                              END;
           SET @V_Cur_Data = CASE
                               WHEN EXISTS (SELECT 1
-                                           FROM   #tmp_tch_id tch
-                                           JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                                   AND tcg.is_deleted = 0
-                                           JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = tch.invoice_group_id
-                                                                             AND ps.is_deleted = 0
-                                           WHERE  YEAR(tcg.work_start_date) = YEAR(isnull(@P_Start_Date, ps.pay_date))
+                                           FROM   #employee_work_days empd
+										   JOIN #tmp_sick_accrual_rule sr ON sr.Rule_Id = empd.Rule_Id
+                                           WHERE  YEAR(empd.work_start_date) = YEAR(isnull(@P_Start_Date, ps.pay_date))
                                                   AND YEAR(isnull(@P_Start_Date, ps.pay_date)) >= 2014) THEN
                                 1
                               ELSE

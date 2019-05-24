@@ -8,7 +8,7 @@ GO
 
 CREATE VIEW [CapsPay].[vw_Deleted_Records_Pr_Invoice_Group]
 AS
-  SELECT *
+  SELECT ig.Invoice_Group_Id,Is_Deleted,Updated_On AS Last_Updated_On
   FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
   WHERE  ig.is_deleted >= 1
          AND ig.invoice_group_id NOT IN (SELECT invoice_group_id

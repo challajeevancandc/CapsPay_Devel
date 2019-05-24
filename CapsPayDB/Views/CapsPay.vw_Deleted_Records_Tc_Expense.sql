@@ -8,7 +8,7 @@ GO
 
 CREATE VIEW [CapsPay].[vw_Deleted_Records_Tc_Expense]
 AS
-  SELECT *
+  SELECT tce.Timecard_Expense_Id,Is_Deleted,Updated_On AS Last_Updated_On
   FROM   CapsPay.Tc_Expense tce WITH (NOLOCK)
   WHERE  tce.is_deleted >= 1
          AND NOT EXISTS(SELECT 1

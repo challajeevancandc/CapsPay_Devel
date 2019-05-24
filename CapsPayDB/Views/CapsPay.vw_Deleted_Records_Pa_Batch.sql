@@ -8,7 +8,7 @@ GO
 
 CREATE VIEW [CapsPay].[vw_Deleted_Records_Pa_Batch]
 AS
-  SELECT *
+  SELECT pb.Batch_Id,Is_Deleted,Updated_On AS Last_Updated_On
   FROM   CapsPay.Pa_Batch pb WITH (NOLOCK)
   WHERE  pb.is_deleted >= 1
          AND pb.batch_id NOT IN (SELECT batch_id

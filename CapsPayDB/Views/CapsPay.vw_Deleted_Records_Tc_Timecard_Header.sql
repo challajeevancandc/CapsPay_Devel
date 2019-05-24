@@ -8,7 +8,7 @@ GO
 
 CREATE VIEW [CapsPay].[vw_Deleted_Records_Tc_Timecard_Header]
 AS
-  SELECT *
+  SELECT tch.Timecard_Header_Id,Is_Deleted,tch.Updated_On AS Last_Updated_On
   FROM   CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
   WHERE  tch.is_deleted >= 1
          AND tch.timecard_header_id NOT IN (SELECT tcd.timecard_header_id

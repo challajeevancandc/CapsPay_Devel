@@ -8,7 +8,7 @@ GO
 
 CREATE VIEW [CapsPay].[vw_Deleted_Records_Tc_Fringe]
 AS
-  SELECT *
+  SELECT tcf.Tc_Fringe_Id,Is_Deleted,Updated_On AS Last_Updated_On
   FROM   CapsPay.Tc_Fringe tcf WITH (NOLOCK)
   WHERE  tcf.is_deleted >= 1
          AND NOT EXISTS (SELECT 1

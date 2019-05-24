@@ -8,7 +8,7 @@ GO
 
 CREATE VIEW [CapsPay].[vw_Deleted_Records_Ps_Pay_Sheet]
 AS
-  SELECT *
+  SELECT ps.Pay_Sheet_Id,Is_Deleted,Updated_On AS Last_Updated_On
   FROM   CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
   WHERE  ps.is_deleted >= 1
          AND ps.pay_sheet_id NOT IN (SELECT pay_sheet_reprint_id AS Pay_Sheet_Id
