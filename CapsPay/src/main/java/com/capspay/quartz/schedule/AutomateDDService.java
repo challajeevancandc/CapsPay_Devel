@@ -1,0 +1,95 @@
+package com.capspay.quartz.schedule;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import com.capspay.dao.eor.BankAccountDao;
+import com.capspay.dao.eor.DirectDepositAutomationDao;
+import com.capspay.dao.eor.EorDao;
+import com.capspay.dto.combo.BankAccountComboDto;
+import com.capspay.dto.eor.DirectDepositAutomationDto;
+import com.capspay.model.eor.Eor;
+import com.capspay.service.eor.DirectDepositAutomationService;
+import com.capspay.utils.ApplicationConstants;
+
+@Component("automateDDService")
+public class AutomateDDService {
+     
+	@Autowired
+	BankAccountDao bankAccountDao;
+	
+	@Autowired
+	DirectDepositAutomationDao directDepositAutomationDao;
+	
+	@Autowired
+	DirectDepositAutomationService directDepositAutomationService;
+	
+	@Autowired
+	EorDao eorDao;
+   
+   
+    public void processDirectDepositGeneration() {
+    	try {
+    		// get bank ids 
+    		// fetch directDeposit data
+    		//Reading Bank Account List For Combo
+    		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
+    		System.out.println("Bank account list size  : " + bankAccountList.size());
+    		if(bankAccountList != null && !bankAccountList.isEmpty()) {
+    			// call directDepositAutomationController/generateDDFile
+    			for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
+    				//getDirectDepositAutomationList?_dc=1558441890536&bankId=8&eorId=1&page=1&startIndex=0&pageSize=5000
+    				List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
+    				//List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationDao.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 1, null, null, 5000, "", 1);
+    				if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
+    					System.out.println("Data dd generation  found " + directDepositAutomationList.size());
+    					this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId());
+    				} else {
+    					System.out.println("Data dd generation not found " + directDepositAutomationList.size());
+    				}
+    			}
+    		} else {
+    			System.out.println("No Checks found to generate to DD");
+    		}
+    	} catch (Exception e) {
+    		e.printStackTrace();
+    	}
+
+    }
+    
+    public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId) throws Exception {
+    	directDepositData =  this.prepareDirectDepositData(directDepositData, bankId);
+		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto(); 
+		int batchNumber = 0;
+		batchNumber = directDepositAutomationService.getLatestBatchNumber();
+		bankId = directDepositData.get(0).getBankId();
+		directDepositData.get(0).setBatchNumber(batchNumber);
+		directDepositAutomationDto = directDepositAutomationService.generateDDFile(directDepositData);
+		
+		if (directDepositAutomationDto != null) {
+			// update aa_bank
+			directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
+			
+			//update ps_payment
+			directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
+		}
+		return directDepositAutomationDto;
+	}
+    private List<DirectDepositAutomationDto> prepareDirectDepositData(
+			List<DirectDepositAutomationDto> directDepositData , int bankId) throws Exception {
+    	List<DirectDepositAutomationDto> directDepositDataList = new ArrayList<DirectDepositAutomationDto>();
+    	Eor eor = eorDao.getEorById(directDepositData.get(0).getEorId());
+		for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
+			directDepositAutomationDto.setBankId(bankId);
+			directDepositAutomationDto.setCorpName(eor.getCorpName());
+			directDepositDataList.add(directDepositAutomationDto);
+		}
+		return directDepositDataList;
+	}
+
+	
+}

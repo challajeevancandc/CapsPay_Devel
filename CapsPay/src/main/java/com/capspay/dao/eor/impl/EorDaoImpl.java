@@ -94,5 +94,11 @@ public class EorDaoImpl implements EorDao {
 		String exportDirectory = sessionTemplate.selectOne("eorSqlMap.getEportDirectoryForEor", eorId);
 		return exportDirectory;
 	}
+	@Override
+	public Eor getEorById(int eorId) {
+		logger.info("EorDaoImpl -> getExportDirectoryForEor");
+		Eor eor = entityManager.find(Eor.class, eorId);
+		return eor;
+	}
 	
 }

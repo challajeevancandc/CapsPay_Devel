@@ -22,4 +22,6 @@ public interface EorDao {
 	List<EorStatusDto> getEorStatusList(Integer eorId);
 
 	String getExportDirectoryForEor(int eorId);
+
+	Eor getEorById(int eorId)throws Exception;
 }
