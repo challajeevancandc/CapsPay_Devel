@@ -1,6 +1,10 @@
 package com.capspay.controller.eor;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,21 +45,38 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 	@RequestMapping(value = "/directDepositAutomationController/generateDDFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData) throws Exception {
-		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto(); 
+		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
+		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
 		int batchNumber = 0;
 		int bankId = 0;
 		batchNumber = directDepositAutomationService.getLatestBatchNumber();
 		bankId = directDepositData.get(0).getBankId();
 		directDepositData.get(0).setBatchNumber(batchNumber);
-		directDepositAutomationDto = directDepositAutomationService.generateDDFile(directDepositData);
-		
-		if (directDepositAutomationDto != null) {
-			// update aa_bank
-			directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
-			
-			//update ps_payment
-			directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
+		List<DirectDepositAutomationDto> updatedSplitList = null;
+
+		for (DirectDepositAutomationDto ddDto : directDepositData) {
+			if (splitMapByEffectiveDate.containsKey(ddDto.getDdEffectiveDate())) {
+				updatedSplitList = splitMapByEffectiveDate.get(ddDto.getDdEffectiveDate());
+			} else {
+				updatedSplitList = new ArrayList<>();
+			}
+			updatedSplitList.add(ddDto);
+			splitMapByEffectiveDate.put(ddDto.getDdEffectiveDate(), updatedSplitList);
+
 		}
+
+		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
+			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
+			if (directDepositAutomationDto != null) {
+				// update aa_bank
+				directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
+
+				// update ps_payment
+				directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
+			}
+
+		}
+		
 		return directDepositAutomationDto;
 	}
 	
