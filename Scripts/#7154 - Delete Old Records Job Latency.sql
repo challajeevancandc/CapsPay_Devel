@@ -130,6 +130,44 @@ BEGIN TRY
     UNION ALL
     SELECT 37,
            'vw_Deleted_Records_Su_Text';
+/*
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Gross_Alloc'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Expense_Alloc'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Deduction_Alloc'
+EXEC sp_refreshview N'vw_Deleted_Records_Eo_Eor_Employee_Garnishment_Credit'
+EXEC sp_refreshview N'vw_Deleted_Records_Eo_Eor_Employee_Minor_Trust_Fund_Credit'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Deduction'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Billing_Workers_Comp'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Billing_Tax'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Billing_Fee'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Billing_Deduction'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Other_Pay'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Gross'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Fringe'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Expense'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Header_Adjustment'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Header_Tk'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Day'
+EXEC sp_refreshview N'vw_Deleted_Records_Ps_Eor_Tax'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Msgs'
+EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Header'
+EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Billing'
+EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Deduction'
+EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Defaults'
+EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Expense_Costcode_Mapping'
+EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Fee'
+EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Gross_Costcode_Mapping'
+EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Other_Pay_Costcode_Mapping'
+EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch'
+EXEC sp_refreshview N'vw_Deleted_Records_Pr_Invoice_Messages'
+EXEC sp_refreshview N'vw_Deleted_Records_Pr_Invoice'
+EXEC sp_refreshview N'vw_Deleted_Records_Pr_Invoice_Sheet'
+EXEC sp_refreshview N'vw_Deleted_Records_Ps_Deduction'
+EXEC sp_refreshview N'vw_Deleted_Records_Ps_Payment'
+EXEC sp_refreshview N'vw_Deleted_Records_Ps_Pay_Sheet'
+EXEC sp_refreshview N'vw_Deleted_Records_Eo_Eor_Employee_Deduction'
+EXEC sp_refreshview N'vw_Deleted_Records_Pr_Invoice_Group'
+EXEC sp_refreshview N'vw_Deleted_Records_Su_Text';*/
 
     UPDATE garncred
     SET    garncred.Invoice_Group_Id = NULL,
@@ -194,17 +232,19 @@ BEGIN TRY
     DECLARE @where VARCHAR(8000)='';
     DECLARE @tablename VARCHAR(1000);
     DECLARE @ids VARCHAR(max);
-
+	DECLARE @iterator INT=1;
+	WHILE (@iterator<@Delete_record_count)
+	BEGIN
     WHILE (@i <= @c)
       BEGIN
                 SET @sql = (SELECT 'INSERT INTO #tmp_id Select top('
-                                   + CONVERT(VARCHAR, 300000)
+                                   + CONVERT(VARCHAR, 1000)
                                    + ') * From capspay.' + tablename
                                    + ' WHERE Is_Deleted>=1 AND YEAR(Last_Updated_On)<='
                                    + CONVERT(VARCHAR, YEAR(GETDATE()) - 2)+' Order By 1'
                             FROM   #table_list
                             WHERE  id = @i);
-							--PRINT @sql;
+							PRINT @sql;
           EXEC sp_executesql
             @sql;
 
@@ -370,11 +410,31 @@ BEGIN TRY
                FROM   #tmp_id) > 0)
             BEGIN
 
+		  Update tcd set tcd.timecard_header_id=null,tcd.is_deleted=1
+		  From CapsPay.Tc_Timecard_Day tcd
+		  join #tmp_id tid on tcd.timecard_header_id=tid.id
+		  where @tablename='vw_Deleted_Records_Tc_Timecard_Header'
+
+		  Update tcd set tcd.timecard_header_id=null,tcd.is_deleted=1
+		  From CapsPay.Tc_Timecard_Msgs tcd
+		  join #tmp_id tid on tcd.timecard_header_id=tid.id
+		  where @tablename='vw_Deleted_Records_Tc_Timecard_Header'
+
+		  Update tcd set tcd.timecard_header_id=null,tcd.is_deleted=1
+		  From CapsPay.Tc_Timecard_Billing_Deduction tcd
+		  join #tmp_id tid on tcd.timecard_header_id=tid.id
+		  where @tablename='vw_Deleted_Records_Tc_Timecard_Header'
+
+		  Update tcd set tcd.timecard_header_overriden_from_id=null,tcd.is_deleted=1
+		  From CapsPay.Tc_Timecard_Header tcd
+		  join #tmp_id tid on tcd.timecard_header_overriden_from_id=tid.id
+		  where @tablename='vw_Deleted_Records_Tc_Timecard_Header'
+
                 SET @sql = (SELECT 'Delete From capspay.' + tablename + @where
                             FROM   #table_list
                             WHERE  id = @i);
 
-                --PRINT @sql;
+                PRINT @sql;
 
                 EXEC sp_executesql
                   @sql;
@@ -387,6 +447,10 @@ BEGIN TRY
 
           SET @i = @i + 1;
       END
+	  print @iterator;
+	  SET @iterator=@iterator+1000;
+	  SET @i=1;
+	END
 END TRY
 
 BEGIN Catch
