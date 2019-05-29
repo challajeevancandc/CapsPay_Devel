@@ -157,7 +157,7 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			filterField : true
 
 		},{
-			text : 'DDEffective Date',
+			text : 'DD Effective Date',
 			dataIndex : 'ddEffectiveDate',
 			flex : 1,
 			minWidth : 100,
