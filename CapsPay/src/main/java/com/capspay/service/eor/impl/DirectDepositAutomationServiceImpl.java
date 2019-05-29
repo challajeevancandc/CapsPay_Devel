@@ -203,10 +203,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						paymentRecordUpdateDto.setPsPaymentId(directDepositAutomationDto.getPsPaymentId());
 						
 						if (directDepositAutomationDto.getAchEntryDetailRecordType().equals("6")) {
-							if(directDepositAutomationDto.getEmployeeBankRouteNumber() != null && !directDepositAutomationDto.getEmployeeBankRouteNumber().isEmpty()) {
-								sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()) + sumOfRoutingNumbers;
-							} 
-							
+							sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()+ sumOfRoutingNumbers) ;
 						}
 						if (directDepositAutomationDto.getEmployeeTransactionCode().equals("22") || directDepositAutomationDto.getEmployeeTransactionCode().equals("32")) {
 							sumOfCredits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));

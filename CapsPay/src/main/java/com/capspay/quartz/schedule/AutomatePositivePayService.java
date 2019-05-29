@@ -1,5 +1,7 @@
 package com.capspay.quartz.schedule;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +43,7 @@ public class AutomatePositivePayService {
     				} else {
     					System.out.println("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
     				}
+    				
     			}
     		} else {
     			System.out.println("No Checks found to generate to paychecks");
@@ -53,11 +56,15 @@ public class AutomatePositivePayService {
     
 	private void generatePositivePayFile(List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList,
 			Integer bankAccountId) throws Exception {
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 		PositivePayAutomationFileDto positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationFileDtoList);
 		if (positivePayAutomationFileDto != null) {
 			//update ps_payment
 			directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
-			emailService.sendEmail("directdeposit@castandcrew.com", "vyella@capspayroll.com", "DD Automation Status", "Automate Direct Deposit Success");
+			String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
+			Date date  = new Date();
+			String subject = "Direct Deposit Files Generated  - " + date.getHours() + " pm ON - " + format.format(date); 
+			emailService.sendEmail("vyella@capspayroll.com", null, subject, message);
 			
 		}
 	}

@@ -1,6 +1,8 @@
 package com.capspay.quartz.schedule;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +55,7 @@ public class AutomateDDService {
     				} else {
     					System.out.println("Data dd generation not found " + directDepositAutomationList.size());
     				}
+    				
     			}
     		} else {
     			System.out.println("No Checks found to generate to DD");
@@ -83,7 +86,7 @@ public class AutomateDDService {
 			splitMapByEffectiveDate.put(ddDto.getDdEffectiveDate(), updatedSplitList);
 
 		}
-
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
 			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
 			if (directDepositAutomationDto != null) {
@@ -93,7 +96,11 @@ public class AutomateDDService {
 				// update ps_payment
 				directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 			}
-			emailService.sendEmail("directdeposit@castandcrew.com", "vyella@capspayroll.com", "DD Automation Status", "Automate Direct Deposit Success");
+			
+			String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
+			Date date  = new Date();
+			String subject = "Direct Deposit Files Generated  - " + date.getHours() + " pm ON - " + format.format(date); 
+			emailService.sendEmail("vyella@capspayroll.com", null, subject, message);
 		}
 		return directDepositAutomationDto;
 	}
