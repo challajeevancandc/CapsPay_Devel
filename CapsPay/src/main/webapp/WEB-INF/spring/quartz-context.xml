@@ -47,7 +47,7 @@
       <!-- Run the job every 1 hour -->
     <bean id="cronTriggerHourly"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="positivePayJobDetails" />
-        <property name="cronExpression" value="0 0 0/1 1/1 * MON-FRI *" />
+        <property name="cronExpression" value="0 0 0/1 1/1 * ? *" />
     </bean>
    
   <!-- Run the job every 1 min  
