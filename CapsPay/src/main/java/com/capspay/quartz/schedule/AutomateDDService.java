@@ -18,6 +18,7 @@ import com.capspay.dto.eor.DirectDepositAutomationDto;
 import com.capspay.model.eor.Eor;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.EmailService;
 
 @Component("automateDDService")
 public class AutomateDDService {
@@ -33,21 +34,19 @@ public class AutomateDDService {
 	
 	@Autowired
 	EorDao eorDao;
+	
+	@Autowired
+	EmailService emailService;
    
    
     public void processDirectDepositGeneration() {
     	try {
-    		// get bank ids 
-    		// fetch directDeposit data
     		//Reading Bank Account List For Combo
     		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
     		System.out.println("Bank account list size  : " + bankAccountList.size());
     		if(bankAccountList != null && !bankAccountList.isEmpty()) {
-    			// call directDepositAutomationController/generateDDFile
     			for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-    				//getDirectDepositAutomationList?_dc=1558441890536&bankId=8&eorId=1&page=1&startIndex=0&pageSize=5000
     				List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
-    				//List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationDao.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 1, null, null, 5000, "", 1);
     				if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
     					System.out.println("Data dd generation  found " + directDepositAutomationList.size());
     					this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId());
@@ -94,7 +93,7 @@ public class AutomateDDService {
 				// update ps_payment
 				directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 			}
-
+			emailService.sendEmail("directdeposit@castandcrew.com", "vyella@capspayroll.com", "DD Automation Status", "Automate Direct Deposit Success");
 		}
 		return directDepositAutomationDto;
 	}

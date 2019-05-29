@@ -11,6 +11,7 @@ import com.capspay.dto.eor.PositivePayAutomationFileDto;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.service.eor.PositivePayAutomationService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.EmailService;
 
 @Component("automatePositivePayService")
 public class AutomatePositivePayService {
@@ -23,6 +24,10 @@ public class AutomatePositivePayService {
 	
 	@Autowired
 	BankAccountDao bankAccountDao;
+	
+	@Autowired
+	EmailService emailService;
+	
     public void processPositivePayDataAutomation() {
     	try {
     		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
@@ -52,6 +57,8 @@ public class AutomatePositivePayService {
 		if (positivePayAutomationFileDto != null) {
 			//update ps_payment
 			directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
+			emailService.sendEmail("directdeposit@castandcrew.com", "vyella@capspayroll.com", "DD Automation Status", "Automate Direct Deposit Success");
+			
 		}
 	}
 }

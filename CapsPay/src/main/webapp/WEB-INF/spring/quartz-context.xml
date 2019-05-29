@@ -30,32 +30,32 @@
       <!-- Run the job every day 4PM -->
     <bean id="cronTrigger4PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
-        <property name="cronExpression" value="0 0 16 1/1 * ? *" />
+        <property name="cronExpression" value="0 0 16 ? * MON-FRI *" />
        <!-- <property name="cronExpression" value="0/5 * * ? * SAT-SUN" /> --> 
     </bean>
       <!-- Run the job every day 6PM -->
     <bean id="cronTrigger6PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
-        <property name="cronExpression" value="0 0 18 1/1 * ? *" />
+        <property name="cronExpression" value="0 0 18 ? * MON-FRI *" />
     </bean>
     
     <!-- Run the job every day 8PM  -->
     <bean id="cronTrigger8PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
-        <property name="cronExpression" value="0 0 20 1/1 * ? *" />
+        <property name="cronExpression" value="0 0 20 ? * MON-FRI *" />
     </bean>
       <!-- Run the job every 1 hour -->
     <bean id="cronTriggerHourly"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="positivePayJobDetails" />
-        <property name="cronExpression" value="0 0 0/1 1/1 * ? *" />
+        <property name="cronExpression" value="0 0 0/1 1/1 * MON-FRI *" />
     </bean>
    
-  <!-- Run the job every 1 min 
+  <!-- Run the job every 1 min  
     <bean id="cronTrigger1Min"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
-        <property name="jobDetail" ref="positivePayJobDetails" />
+        <property name="jobDetail" ref="ddJobDetails" />
         <property name="cronExpression" value="0 0/1 * 1/1 * ? *" />
-    </bean>
- -->
+    </bean>-->
+
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
         <property name="jobDetails">
@@ -71,7 +71,7 @@
                 <ref bean="cronTrigger6PM" />
                 <ref bean="cronTrigger8PM" />
                 <ref bean="cronTriggerHourly" />
-               <!--  <ref bean="cronTrigger1Min"/> -->
+              <!-- <ref bean="cronTrigger1Min"/> --> 
             </list>
         </property>
     </bean>
