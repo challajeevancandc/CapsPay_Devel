@@ -56,16 +56,20 @@ public class AutomatePositivePayService {
     
 	private void generatePositivePayFile(List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList,
 			Integer bankAccountId) throws Exception {
-		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 		PositivePayAutomationFileDto positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationFileDtoList);
 		if (positivePayAutomationFileDto != null) {
 			//update ps_payment
 			directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
-			String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
-			Date date  = new Date();
-			String subject = "Direct Deposit Files Generated  - " + date.getHours() + " pm ON - " + format.format(date); 
-			emailService.sendEmail("vyella@capspayroll.com", null, subject, message);
+			if(positivePayAutomationFileDto.getGeneratedFileName() != null) {
+				String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
+				Date date  = new Date();
+				String subject = "Positive Pay Files Generated  ON - " + format.format(date); 
+				emailService.sendEmail(ApplicationConstants.AUTOMATION_EMAIL, null, subject, message);
+			}
 			
 		}
 	}
+	
+	
 }

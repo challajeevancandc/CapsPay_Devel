@@ -86,7 +86,7 @@ public class AutomateDDService {
 			splitMapByEffectiveDate.put(ddDto.getDdEffectiveDate(), updatedSplitList);
 
 		}
-		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
 			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
 			if (directDepositAutomationDto != null) {
@@ -96,11 +96,12 @@ public class AutomateDDService {
 				// update ps_payment
 				directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 			}
-			
-			String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
-			Date date  = new Date();
-			String subject = "Direct Deposit Files Generated  - " + date.getHours() + " pm ON - " + format.format(date); 
-			emailService.sendEmail("vyella@capspayroll.com", null, subject, message);
+			if(directDepositAutomationDto.getGeneratedFileName() != null) {
+				String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
+				Date date  = new Date();
+				String subject = "Direct Deposit Files Generated ON - " + format.format(date); 
+				emailService.sendEmail("vyella@capspayroll.com", null, subject, message);
+			}
 		}
 		return directDepositAutomationDto;
 	}
