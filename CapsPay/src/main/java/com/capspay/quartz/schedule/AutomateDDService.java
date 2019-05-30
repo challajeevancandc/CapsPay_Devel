@@ -11,6 +11,7 @@ import java.util.Map.Entry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -43,26 +44,32 @@ public class AutomateDDService {
 	@Autowired
 	EmailService emailService;
 
-
+	@Autowired
+	Environment environment;
+	
 	public void processDirectDepositGeneration() {
 		try {
-			//Reading Bank Account List For Combo
-			List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
-			logger.info("Bank account list size  : " + bankAccountList.size());
-			if(bankAccountList != null && !bankAccountList.isEmpty()) {
-				for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-					List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
-					if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
-						logger.info("Data dd generation  found " + directDepositAutomationList.size());
-						this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId());
-					} else {
-						logger.info("Data dd generation not found " + directDepositAutomationList.size());
-					}
+			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
+			if(scheduleStatus != null && scheduleStatus.equals("true")) {
+				//Reading Bank Account List For Combo
+				List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
+				logger.info("Bank account list size  : " + bankAccountList.size());
+				if(bankAccountList != null && !bankAccountList.isEmpty()) {
+					for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
+						List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
+						if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
+							logger.info("Data dd generation  found " + directDepositAutomationList.size());
+							this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId());
+						} else {
+							logger.info("Data dd generation not found " + directDepositAutomationList.size());
+						}
 
+					}
+				} else {
+					logger.info("No Checks found to generate to DD");
 				}
-			} else {
-				logger.info("No Checks found to generate to DD");
 			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
