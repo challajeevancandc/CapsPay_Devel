@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,6 +26,7 @@ import com.capspay.utils.EmailService;
 
 @Component("automateDDService")
 public class AutomateDDService {
+	private static final Logger logger = LoggerFactory.getLogger(AutomateDDService.class);
      
 	@Autowired
 	BankAccountDao bankAccountDao;
@@ -45,20 +48,20 @@ public class AutomateDDService {
     	try {
     		//Reading Bank Account List For Combo
     		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
-    		System.out.println("Bank account list size  : " + bankAccountList.size());
+    		logger.info("Bank account list size  : " + bankAccountList.size());
     		if(bankAccountList != null && !bankAccountList.isEmpty()) {
     			for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
     				List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
     				if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
-    					System.out.println("Data dd generation  found " + directDepositAutomationList.size());
+    					logger.info("Data dd generation  found " + directDepositAutomationList.size());
     					this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId());
     				} else {
-    					System.out.println("Data dd generation not found " + directDepositAutomationList.size());
+    					logger.info("Data dd generation not found " + directDepositAutomationList.size());
     				}
     				
     			}
     		} else {
-    			System.out.println("No Checks found to generate to DD");
+    			logger.info("No Checks found to generate to DD");
     		}
     	} catch (Exception e) {
     		e.printStackTrace();
@@ -100,7 +103,7 @@ public class AutomateDDService {
 				String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
 				Date date  = new Date();
 				String subject = "Direct Deposit Files Generated ON - " + format.format(date); 
-				emailService.sendEmail("vyella@capspayroll.com", null, subject, message);
+				emailService.sendEmail(ApplicationConstants.AUTOMATION_EMAIL, null, subject, message);
 			}
 		}
 		return directDepositAutomationDto;
