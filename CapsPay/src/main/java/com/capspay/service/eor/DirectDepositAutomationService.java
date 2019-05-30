@@ -11,7 +11,7 @@ public interface DirectDepositAutomationService {
 	
 	public DirectDepositAutomationDto generateDDFile(List<DirectDepositAutomationDto> directDepositData) throws Exception;
 	
-	public void updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) throws Exception;
+	public int updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) throws Exception;
 	
 	public void updateBatchNumberForBank(int batchNumber, int bankId) throws Exception;
 	
