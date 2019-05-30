@@ -27,51 +27,51 @@ import com.capspay.utils.EmailService;
 @Component("automateDDService")
 public class AutomateDDService {
 	private static final Logger logger = LoggerFactory.getLogger(AutomateDDService.class);
-     
+
 	@Autowired
 	BankAccountDao bankAccountDao;
-	
+
 	@Autowired
 	DirectDepositAutomationDao directDepositAutomationDao;
-	
+
 	@Autowired
 	DirectDepositAutomationService directDepositAutomationService;
-	
+
 	@Autowired
 	EorDao eorDao;
-	
+
 	@Autowired
 	EmailService emailService;
-   
-   
-    public void processDirectDepositGeneration() {
-    	try {
-    		//Reading Bank Account List For Combo
-    		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
-    		logger.info("Bank account list size  : " + bankAccountList.size());
-    		if(bankAccountList != null && !bankAccountList.isEmpty()) {
-    			for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-    				List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
-    				if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
-    					logger.info("Data dd generation  found " + directDepositAutomationList.size());
-    					this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId());
-    				} else {
-    					logger.info("Data dd generation not found " + directDepositAutomationList.size());
-    				}
-    				
-    			}
-    		} else {
-    			logger.info("No Checks found to generate to DD");
-    		}
-    	} catch (Exception e) {
-    		e.printStackTrace();
-    	}
 
-    }
-    
-    public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId) throws Exception {
-    	directDepositData =  this.prepareDirectDepositData(directDepositData, bankId);
-    	DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
+
+	public void processDirectDepositGeneration() {
+		try {
+			//Reading Bank Account List For Combo
+			List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
+			logger.info("Bank account list size  : " + bankAccountList.size());
+			if(bankAccountList != null && !bankAccountList.isEmpty()) {
+				for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
+					List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
+					if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
+						logger.info("Data dd generation  found " + directDepositAutomationList.size());
+						this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId());
+					} else {
+						logger.info("Data dd generation not found " + directDepositAutomationList.size());
+					}
+
+				}
+			} else {
+				logger.info("No Checks found to generate to DD");
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId) throws Exception {
+		directDepositData =  this.prepareDirectDepositData(directDepositData, bankId);
+		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
 		int batchNumber = 0;
 		batchNumber = directDepositAutomationService.getLatestBatchNumber();
@@ -90,6 +90,7 @@ public class AutomateDDService {
 
 		}
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+		int status = 0;
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
 			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
 			if (directDepositAutomationDto != null) {
@@ -97,9 +98,10 @@ public class AutomateDDService {
 				directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
 
 				// update ps_payment
-				directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
+				 status = directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 			}
-			if(directDepositAutomationDto.getGeneratedFileName() != null) {
+			logger.info("status :" + status);
+			if(directDepositAutomationDto.getGeneratedFileName() != null && status > 0) {
 				String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
 				Date date  = new Date();
 				String subject = "Direct Deposit Files Generated ON - " + format.format(date); 
@@ -108,10 +110,10 @@ public class AutomateDDService {
 		}
 		return directDepositAutomationDto;
 	}
-    private List<DirectDepositAutomationDto> prepareDirectDepositData(
+	private List<DirectDepositAutomationDto> prepareDirectDepositData(
 			List<DirectDepositAutomationDto> directDepositData , int bankId) throws Exception {
-    	List<DirectDepositAutomationDto> directDepositDataList = new ArrayList<DirectDepositAutomationDto>();
-    	Eor eor = eorDao.getEorById(directDepositData.get(0).getEorId());
+		List<DirectDepositAutomationDto> directDepositDataList = new ArrayList<DirectDepositAutomationDto>();
+		Eor eor = eorDao.getEorById(directDepositData.get(0).getEorId());
 		for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
 			directDepositAutomationDto.setBankId(bankId);
 			directDepositAutomationDto.setCorpName(eor.getCorpName());
@@ -120,5 +122,5 @@ public class AutomateDDService {
 		return directDepositDataList;
 	}
 
-	
+
 }
