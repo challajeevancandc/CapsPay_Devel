@@ -1,105 +1,75 @@
 package com.capspay.quartz.schedule;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.ResourceBundle;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.capspay.dao.eor.BankAccountDao;
-import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.combo.BankAccountComboDto;
-import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.PositivePayAutomationFileDto;
-import com.capspay.model.eor.Eor;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.service.eor.PositivePayAutomationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
-import org.springframework.core.env.Environment;
 
 @Component("automatePositivePayService")
 public class AutomatePositivePayService {
-	private static final Logger logger = LoggerFactory.getLogger(AutomatePositivePayService.class);
-
+     
 	@Autowired
 	PositivePayAutomationService positivePayAutomationService;
-
+	
 	@Autowired
 	DirectDepositAutomationService directDepositAutomationService;
-
+	
 	@Autowired
 	BankAccountDao bankAccountDao;
-
+	
 	@Autowired
 	EmailService emailService;
 	
-	@Autowired
-	Environment environment;
-	
-	@Autowired
-	EorDao eorDao;
-
-	public void processPositivePayDataAutomation() {
-		
-		try {
-			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
-			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
-			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
-			List<EorDto> eorList = eorDao.getEorList();
-			for (EorDto eorDto : eorList) {
-				if(scheduleStatus != null && scheduleStatus.equals("true")) {
-					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
-					logger.info("Bank account list size  : " + bankAccountList.size());
-					if(bankAccountList != null && !bankAccountList.isEmpty()) {
-						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
-							if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
-								List<PositivePayAutomationFileDto> updatedPositivePayAutomationFileDtoList  = new ArrayList<PositivePayAutomationFileDto>();
-								for(PositivePayAutomationFileDto positivePayAutomationFileDto : positivePayAutomationFileDtoList) {
-									positivePayAutomationFileDto.setBankName(bankAccountComboDto.getBankNumber());
-									updatedPositivePayAutomationFileDtoList.add(positivePayAutomationFileDto);
-								}
-								logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
-								this.generatePositivePayFile(updatedPositivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
-								Thread.sleep(2000);
-							} else {
-								logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
-							}
-						}
-					} else {
-						logger.info("No Checks found to generate to paychecks");
-					}
-				}
-				
-			}
+    public void processPositivePayDataAutomation() {
+    	try {
+    		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
+    		System.out.println("Bank account list size  : " + bankAccountList.size());
+    		if(bankAccountList != null && !bankAccountList.isEmpty()) {
+    			for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
+    				List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
+    				if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
+    					System.out.println("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
+    					this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId());
+    				} else {
+    					System.out.println("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
+    				}
+    				
+    			}
+    		} else {
+    			System.out.println("No Checks found to generate to paychecks");
+    		}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-
-	}
-
+    
+    }
+    
 	private void generatePositivePayFile(List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList,
-			Integer bankAccountId, String email, String ccEmail) throws Exception {
+			Integer bankAccountId) throws Exception {
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 		PositivePayAutomationFileDto positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationFileDtoList);
 		if (positivePayAutomationFileDto != null) {
 			//update ps_payment
-			int status = directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
-			logger.info("status :" + status);
-			if(positivePayAutomationFileDto.getGeneratedFileName() != null && status > 0) {
+			directDepositAutomationService.updateChecksAsSentToBank(positivePayAutomationFileDto.getCheckNumbers());
+			if(positivePayAutomationFileDto.getGeneratedFileName() != null) {
 				String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
 				Date date  = new Date();
 				String subject = "Positive Pay Files Generated  ON - " + format.format(date); 
-				emailService.sendEmail(email, ccEmail, subject, message);
+				emailService.sendEmail(ApplicationConstants.AUTOMATION_EMAIL, null, subject, message);
 			}
+			
 		}
 	}
-
-
+	
+	
 }
