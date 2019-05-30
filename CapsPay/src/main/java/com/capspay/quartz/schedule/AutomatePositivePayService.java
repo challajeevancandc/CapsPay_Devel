@@ -4,6 +4,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +19,7 @@ import com.capspay.utils.EmailService;
 
 @Component("automatePositivePayService")
 public class AutomatePositivePayService {
+	private static final Logger logger = LoggerFactory.getLogger(AutomatePositivePayService.class);
      
 	@Autowired
 	PositivePayAutomationService positivePayAutomationService;
@@ -33,20 +36,20 @@ public class AutomatePositivePayService {
     public void processPositivePayDataAutomation() {
     	try {
     		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
-    		System.out.println("Bank account list size  : " + bankAccountList.size());
+    		logger.info("Bank account list size  : " + bankAccountList.size());
     		if(bankAccountList != null && !bankAccountList.isEmpty()) {
     			for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
     				List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
     				if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
-    					System.out.println("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
+    					logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
     					this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId());
     				} else {
-    					System.out.println("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
+    					logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
     				}
     				
     			}
     		} else {
-    			System.out.println("No Checks found to generate to paychecks");
+    			logger.info("No Checks found to generate to paychecks");
     		}
 		} catch (Exception e) {
 			e.printStackTrace();
