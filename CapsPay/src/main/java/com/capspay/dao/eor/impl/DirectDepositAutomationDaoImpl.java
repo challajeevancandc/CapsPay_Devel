@@ -64,6 +64,9 @@ public class DirectDepositAutomationDaoImpl implements DirectDepositAutomationDa
 		if ("employeeName".equalsIgnoreCase(sortColumn)) {
 			orderCols = "employeeName "+ sortOrder; 
 		}
+		if (sortColumn.equalsIgnoreCase("ddEffectiveDate")) {
+			orderCols = "ddEffectiveDate "+ sortOrder;
+		}
 		
 		parameters.put("bankId", bankId);
 		parameters.put("pageOffset", pageOffset);
