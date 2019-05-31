@@ -13,6 +13,8 @@ AS
       DECLARE @Total_Rec_Count INT
       DECLARE @V_Sql NVARCHAR(Max)
 
+	  SET @P_Filter_Param=REPLACE(@P_Filter_Param,'ddEffectiveDate','convert(date,ddEffectiveDate)')
+
 	 IF OBJECT_ID('tempdb..#zz_dd_info') IS NOT NULL
         DROP TABLE #zz_dd_info
 	 
