@@ -42,6 +42,7 @@ public class AutomatePositivePayService {
 		
 		try {
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
+			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
 				logger.info("Bank account list size  : " + bankAccountList.size());
@@ -50,7 +51,7 @@ public class AutomatePositivePayService {
 						List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
 						if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
 							logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
-							this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId());
+							this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email);
 						} else {
 							logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
 						}
@@ -68,7 +69,7 @@ public class AutomatePositivePayService {
 	}
 
 	private void generatePositivePayFile(List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList,
-			Integer bankAccountId) throws Exception {
+			Integer bankAccountId, String email) throws Exception {
 		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 		PositivePayAutomationFileDto positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationFileDtoList);
 		if (positivePayAutomationFileDto != null) {
@@ -79,7 +80,7 @@ public class AutomatePositivePayService {
 				String message = "File " + positivePayAutomationFileDto.getGeneratedFileName() + " is generated successfully with " + positivePayAutomationFileDto.getCheckCount() + " no. of Checks and total amount of $" + positivePayAutomationFileDto.getTotalChecksAmount();
 				Date date  = new Date();
 				String subject = "Positive Pay Files Generated  ON - " + format.format(date); 
-				emailService.sendEmail(ApplicationConstants.AUTOMATION_EMAIL, null, subject, message);
+				emailService.sendEmail(email, null, subject, message);
 			}
 		}
 	}
