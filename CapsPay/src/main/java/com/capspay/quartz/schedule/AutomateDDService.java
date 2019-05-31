@@ -50,6 +50,7 @@ public class AutomateDDService {
 	public void processDirectDepositGeneration() {
 		try {
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
+			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				//Reading Bank Account List For Combo
 				List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
@@ -59,7 +60,7 @@ public class AutomateDDService {
 						List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
 						if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
 							logger.info("Data dd generation  found " + directDepositAutomationList.size());
-							this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId());
+							this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email);
 						} else {
 							logger.info("Data dd generation not found " + directDepositAutomationList.size());
 						}
@@ -76,7 +77,7 @@ public class AutomateDDService {
 
 	}
 
-	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId) throws Exception {
+	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId, String email) throws Exception {
 		directDepositData =  this.prepareDirectDepositData(directDepositData, bankId);
 		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
@@ -112,7 +113,7 @@ public class AutomateDDService {
 				String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
 				Date date  = new Date();
 				String subject = "Direct Deposit Files Generated ON - " + format.format(date); 
-				emailService.sendEmail(ApplicationConstants.AUTOMATION_EMAIL, null, subject, message);
+				emailService.sendEmail(email, null, subject, message);
 			}
 		}
 		return directDepositAutomationDto;
