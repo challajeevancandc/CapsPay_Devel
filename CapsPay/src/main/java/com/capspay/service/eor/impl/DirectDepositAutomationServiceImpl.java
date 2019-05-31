@@ -127,7 +127,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			}
 			int isDDGenerated = directDepositAutomationDao.checkDDGeneratedOrNot(checkNumbers, psPaymentIds);
 			if (isDDGenerated == 1) {
-				directDepositAutomation.setErrorMessage("DD is already being generated for some Check Numbers.");
+				directDepositAutomation.setErrorMessage("Warning - DD is already being generated for some Check Numbers for DD Effective Date " + directDepositData.get(0).getDdEffectiveDate() + ".");
 				return directDepositAutomation;
 			} else {
 				String uniqueFileName = (directDepositData.get(0).getEorId() == 1 ? "CAPS_DD_" : "PAI_DD_") + directDepositData.get(0).getEmployerBankAccountNumber() + UNDER_SCORE + directDepositData.get(0).getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";

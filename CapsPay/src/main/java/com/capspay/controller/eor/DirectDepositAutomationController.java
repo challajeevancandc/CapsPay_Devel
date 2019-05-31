@@ -44,8 +44,9 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/directDepositAutomationController/generateDDFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData) throws Exception {
+	public List<DirectDepositAutomationDto> generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData) throws Exception {
 		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
+		List<DirectDepositAutomationDto> directDepositAutomationDtoList = new ArrayList<DirectDepositAutomationDto>();
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
 		int batchNumber = 0;
 		int bankId = 0;
@@ -74,10 +75,10 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 				// update ps_payment
 				directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 			}
-
+			directDepositAutomationDtoList.add(directDepositAutomationDto);
 		}
 		
-		return directDepositAutomationDto;
+		return directDepositAutomationDtoList;
 	}
 	
 }

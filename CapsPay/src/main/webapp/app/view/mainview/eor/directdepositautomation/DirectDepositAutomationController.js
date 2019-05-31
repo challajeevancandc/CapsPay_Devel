@@ -93,19 +93,16 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		var me = this;
 		var selectedRecords = me.lookupReference('directDepositAutomationGrid').getSelection();
 		var directDepositList = [];
-		var effectiveDate = me.lookupReference('effectiveDate');
+		//var effectiveDate = me.lookupReference('effectiveDate');
 		var selctedBank = me.lookupReference('gridBankCmb').getSelectedRecord();
 		var corpName = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getSelectedRecord().get('corpName');
 
-		if (effectiveDate.getValue() == null) {
-			Helper.showMessage('Error', 'Effective Date must be selected.', null, Ext.MessageBox.ERROR);
-			return;
-		}
 		if (selectedRecords.length == 0) {
 			Helper.showMessage('Error', 'No Checks have been selected.', null, Ext.MessageBox.ERROR);
 			return;
 		} else {
-			var totalAmount = 0;
+			var grandTotalAmount = 0;
+			var ddEffectiveDateList = [];
 			for (var i = 0; i < selectedRecords.length; i++ ) {
 				var directDepositData = {};
 				directDepositData.batchId = selectedRecords[i].get('batchId');
@@ -143,17 +140,33 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.achBatchControlServiceClassCode = selectedRecords[i].get('achBatchControlServiceClassCode');
 				directDepositData.achFileControlRecordType = selectedRecords[i].get('achFileControlRecordType');
 				directDepositData.employerTransactionCode = selectedRecords[i].get('employerTransactionCode');
-
+				
 				directDepositData.corpName = corpName;
 
-				directDepositData.effectiveDate = Ext.util.Format.date(new Date(effectiveDate.getValue()), Helper.getDefaultDateFormat());
-
-				totalAmount += parseFloat(directDepositData.checkAmount);
+				directDepositData.ddEffectiveDate = Ext.util.Format.date(new Date(selectedRecords[i].get('ddEffectiveDate')), Helper.getDefaultDateFormat());
+				
+				grandTotalAmount += parseFloat(directDepositData.checkAmount);
+				ddEffectiveDateList.push(directDepositData.ddEffectiveDate);
 				directDepositList.push(directDepositData);
 			}
-			var message = "You are going to create a DD file with Total Amount - " + parseFloat(totalAmount).toFixed(2) + ". Do you want to Proceed?";
+			var ddEffectiveDateSortList = me.sortToRemoveDuplicateEffectiveDate(ddEffectiveDateList);
+			
+			var message = "";
+			for (var i = 0; i < ddEffectiveDateSortList.length; i++ ) {
+				var totalAmount = 0;
+				for (var j = 0; j < directDepositList.length; j++ ) {
+					if (directDepositList[j].ddEffectiveDate == ddEffectiveDateSortList[i]) {
+						totalAmount += parseFloat(directDepositList[j].checkAmount);
+					}
+				}
+				if(message.length > 0) {
+					message += '<br/>';
+				}
+				message += "You are going to create a DD file for Effective Date " + ddEffectiveDateSortList[i] + " with Total Amount - " + parseFloat(totalAmount).toFixed(2);
+			}
+			message += "<br/>Total Amount for all selected checks - " + parseFloat(grandTotalAmount).toFixed(2);
 			Ext.Msg.show({
-				title : 'Confirm',
+				title : 'Please Confirm?',
 				msg : message,
 				buttons : Ext.Msg.YESNO,
 				icon : Ext.Msg.QUESTION,
@@ -165,8 +178,19 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 					}
 				}
 			});
-
 		}
+	},
+	
+	sortToRemoveDuplicateEffectiveDate : function(arr) {
+		var me = this;
+		var c, len = arr.length, result = [], obj = {};
+        for (c = 0; c < len; c++)  {
+           obj[arr[c]] = 0;
+        }
+        for (c in obj) {
+           result.push(c);
+        }
+        return result;
 	},
 
 	generateDDFile : function(directDepositList) {
@@ -186,13 +210,13 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				try {
 					var result = Ext.decode(response.responseText);
 					var message = '';
-					var title = '';
-					if (result.errorMessage != null) {
-						message = result.errorMessage;
-						title = 'Warning';
-					} else {
-						message = 'File ' + result.generatedFileName + ' is generated successfully with ' + result.checkCount + ' no. of Checks and total amount of $' + result.totalChecksAmount;
-						title = 'Info';
+					var title = 'Info';
+					for (var i = 0; i < result.length; i++ ) {
+						if (result[i].errorMessage != null) {
+							message += result[i].errorMessage + '<br/>';
+						} else {
+							message += 'File ' + result[i].generatedFileName + ' is generated successfully with ' + result[i].checkCount + ' no. of Checks and total amount of $' + result[i].totalChecksAmount + ' <br/>';
+						}
 					}
 					Ext.Msg.show({
 						title : title,
@@ -201,7 +225,6 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 						fn : function(btn) {
 							if (btn === 'ok') {
 								me.onBankSelect();
-								me.lookupReference('effectiveDate').setValue('');
 							} else {
 								return;
 							}
