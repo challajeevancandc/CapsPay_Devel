@@ -108,6 +108,12 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 			minWidth : 100,
 			hidden : true
 		}, {
+			text : 'DD Effective Date',
+			dataIndex : 'ddEffectiveDate',
+			flex : 1,
+			minWidth : 100,
+			filterField : true
+		}, {
 			text : 'Check #',
 			dataIndex : 'checkNumber',
 			minWidth : 100,
@@ -152,13 +158,6 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 		}, {
 			text : 'Check Date',
 			dataIndex : 'checkDate',
-			flex : 1,
-			minWidth : 100,
-			filterField : true
-
-		},{
-			text : 'DD Effective Date',
-			dataIndex : 'ddEffectiveDate',
 			flex : 1,
 			minWidth : 100,
 			filterField : true
