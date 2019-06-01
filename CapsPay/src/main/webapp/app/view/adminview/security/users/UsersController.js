@@ -241,6 +241,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		formValues.clientName = me.lookupReference('refClient').getValue();
 		formValues.projectName = me.lookupReference('projectNameDisplayField').getValue();
 		formValues.isResetPassword = isResetPassword;
+		formValues.isOktaExternal = window.isExternal; 
 		var currentSelectedRoles = rolesGrid.getSelectionModel().getSelection();
 		var currentSelectedRolesCount = currentSelectedRoles.length;
 		for (var i = 0; i < currentSelectedRoles.length; ) {

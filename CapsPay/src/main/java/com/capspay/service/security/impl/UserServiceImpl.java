@@ -193,7 +193,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			}
 			// Sending mail
 			if (otp != null) {
-				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId());
+				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId(), securityUserDto.getIsOktaExternal());
 			}
 
 			BeanUtils.copyProperties(user, securityUserDto);
@@ -223,9 +223,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 
 	@Override
-	public void sendResetPassword(String toAddresses, String ccAddresses, String userId, String oneTimePassword, Integer clientId) {
+	public void sendResetPassword(String toAddresses, String ccAddresses, String userId, String oneTimePassword, Integer clientId, Integer isOktaExternal) {
 		String message = "";
-		if (clientId != null) {
+		if (clientId != null || isOktaExternal == 1) {
 			message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
 					 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
 			emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);

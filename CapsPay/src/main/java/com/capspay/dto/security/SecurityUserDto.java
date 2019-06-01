@@ -57,6 +57,7 @@ public class SecurityUserDto implements Serializable {
 	private boolean isAdmin;
 	private String securedToken;
 	private Integer totalCount;
+	private Integer isOktaExternal = 0;
 	
 	private String updatedUserId;
 	
@@ -491,6 +492,14 @@ public class SecurityUserDto implements Serializable {
 
 	public void setTotalCount(Integer totalCount) {
 		this.totalCount = totalCount;
+	}
+
+	public Integer getIsOktaExternal() {
+		return isOktaExternal;
+	}
+
+	public void setIsOktaExternal(Integer isOktaExternal) {
+		this.isOktaExternal = isOktaExternal;
 	}
 
 }
