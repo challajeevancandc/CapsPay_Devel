@@ -30,6 +30,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		// No security for Java scripts and login page.
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				&& !request.getRequestURL().toString().contains("/loginController/")
+				&& !request.getRequestURL().toString().contains("/loginController/changePassword")	
 				&& !request.getRequestURL().toString().contains("/venueInterfaceController/")
 				&& !request.getRequestURL().toString().contains("/etcController/")
 				&& !request.getRequestURL().toString().contains("/contractUnionScheduleOccupationScaleController/exportScaleRates")
