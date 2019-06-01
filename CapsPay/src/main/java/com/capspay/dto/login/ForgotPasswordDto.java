@@ -10,6 +10,7 @@ public class ForgotPasswordDto implements Serializable {
 	private String securityQuestion;
 	private String securityAnswer;
 	private String userId;
+	private Integer isOktaExternal = 0;
 
 	public Integer getSecurityQuestionId() {
 		return securityQuestionId;
@@ -42,5 +43,13 @@ public class ForgotPasswordDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
+
+	public Integer getIsOktaExternal() {
+		return isOktaExternal;
+	}
+
+	public void setIsOktaExternal(Integer isOktaExternal) {
+		this.isOktaExternal = isOktaExternal;
+	}	
 
 }
