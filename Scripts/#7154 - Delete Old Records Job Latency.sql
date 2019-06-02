@@ -130,44 +130,44 @@ BEGIN TRY
     UNION ALL
     SELECT 37,
            'vw_Deleted_Records_Su_Text';
-/*
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Gross_Alloc'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Expense_Alloc'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Deduction_Alloc'
-EXEC sp_refreshview N'vw_Deleted_Records_Eo_Eor_Employee_Garnishment_Credit'
-EXEC sp_refreshview N'vw_Deleted_Records_Eo_Eor_Employee_Minor_Trust_Fund_Credit'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Deduction'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Billing_Workers_Comp'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Billing_Tax'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Billing_Fee'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Billing_Deduction'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Other_Pay'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Gross'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Fringe'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Expense'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Header_Adjustment'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Header_Tk'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Day'
-EXEC sp_refreshview N'vw_Deleted_Records_Ps_Eor_Tax'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Msgs'
-EXEC sp_refreshview N'vw_Deleted_Records_Tc_Timecard_Header'
-EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Billing'
-EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Deduction'
-EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Defaults'
-EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Expense_Costcode_Mapping'
-EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Fee'
-EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Gross_Costcode_Mapping'
-EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch_Other_Pay_Costcode_Mapping'
-EXEC sp_refreshview N'vw_Deleted_Records_Pa_Batch'
-EXEC sp_refreshview N'vw_Deleted_Records_Pr_Invoice_Messages'
-EXEC sp_refreshview N'vw_Deleted_Records_Pr_Invoice'
-EXEC sp_refreshview N'vw_Deleted_Records_Pr_Invoice_Sheet'
-EXEC sp_refreshview N'vw_Deleted_Records_Ps_Deduction'
-EXEC sp_refreshview N'vw_Deleted_Records_Ps_Payment'
-EXEC sp_refreshview N'vw_Deleted_Records_Ps_Pay_Sheet'
-EXEC sp_refreshview N'vw_Deleted_Records_Eo_Eor_Employee_Deduction'
-EXEC sp_refreshview N'vw_Deleted_Records_Pr_Invoice_Group'
-EXEC sp_refreshview N'vw_Deleted_Records_Su_Text';*/
+
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Gross_Alloc';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Expense_Alloc';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Deduction_Alloc';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Eo_Eor_Employee_Garnishment_Credit';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Eo_Eor_Employee_Minor_Trust_Fund_Credit';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Deduction';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Billing_Workers_Comp';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Billing_Tax';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Billing_Fee';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Billing_Deduction';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Other_Pay';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Gross';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Fringe';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Expense';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Header_Adjustment';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Header_Tk';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Day';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Ps_Eor_Tax';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Msgs';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Tc_Timecard_Header';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pa_Batch_Billing';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pa_Batch_Deduction';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pa_Batch_Defaults';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pa_Batch_Expense_Costcode_Mapping';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pa_Batch_Fee';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pa_Batch_Gross_Costcode_Mapping';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pa_Batch_Other_Pay_Costcode_Mapping';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pa_Batch';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pr_Invoice_Messages';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pr_Invoice';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pr_Invoice_Sheet';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Ps_Deduction';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Ps_Payment';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Ps_Pay_Sheet';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Eo_Eor_Employee_Deduction';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Pr_Invoice_Group';
+EXEC sp_refreshview N'CapsPay.vw_Deleted_Records_Su_Text';
 
     UPDATE garncred
     SET    garncred.Invoice_Group_Id = NULL,
@@ -229,17 +229,23 @@ EXEC sp_refreshview N'vw_Deleted_Records_Su_Text';*/
 		 Last_Updated_On DATETIME
       )
 
-    DECLARE @where VARCHAR(8000)='';
-    DECLARE @tablename VARCHAR(1000);
-    DECLARE @ids VARCHAR(max);
-	DECLARE @iterator INT=1;
-	WHILE (@iterator<@Delete_record_count)
-	BEGIN
-    WHILE (@i <= @c)
+    IF OBJECT_ID('tempdb..#tmp_id_all') IS NOT NULL
+      DROP TABLE #tmp_id_all
+
+    CREATE TABLE #tmp_id_all
+      (
+         id BIGINT,
+		 is_deleted INT,
+		 Last_Updated_On DATETIME,
+		 table_name VARCHAR(500)
+      )
+
+
+	WHILE (@i <= @c)
       BEGIN
-                SET @sql = (SELECT 'INSERT INTO #tmp_id Select top('
-                                   + CONVERT(VARCHAR, 1000)
-                                   + ') * From capspay.' + tablename
+                SET @sql = (SELECT 'INSERT INTO #tmp_id_all Select top('
+                                   + CONVERT(VARCHAR, @Delete_record_count)
+                                   + ') *,'''+tablename+''' From capspay.' + tablename
                                    + ' WHERE Is_Deleted>=1 AND YEAR(Last_Updated_On)<='
                                    + CONVERT(VARCHAR, YEAR(GETDATE()) - 2)+' Order By 1'
                             FROM   #table_list
@@ -248,9 +254,34 @@ EXEC sp_refreshview N'vw_Deleted_Records_Su_Text';*/
           EXEC sp_executesql
             @sql;
 
+			SET @i=@i+1;
+	END
+
+	SET @i=1;
+
+    DECLARE @where VARCHAR(8000)='';
+    DECLARE @tablename VARCHAR(1000);
+    DECLARE @ids VARCHAR(max);
+	DECLARE @iterator INT=1;
+	WHILE (@iterator<@Delete_record_count)
+	BEGIN
+    WHILE (@i <= @c)
+      BEGIN
+
           SELECT @tablename = tablename
           FROM   #table_list
           WHERE  id = @i;
+
+		   SET @sql=N'INSERT INTO #tmp_id (   id ,
+		                          is_deleted ,
+		                          Last_Updated_On
+		                      )
+			SELECT id,is_deleted,Last_Updated_On
+			FROM #tmp_id_all
+			WHERE table_name='''+@tablename+
+			''' ORDER BY id OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY'
+			print @sql;
+			EXEC sp_executesql @sql;		
 
           IF(@tablename = 'vw_Deleted_Records_Tc_Timecard_Gross_Alloc')
             BEGIN
@@ -404,7 +435,7 @@ EXEC sp_refreshview N'vw_Deleted_Records_Su_Text';*/
           SET @where=' Where Is_Deleted>=1 AND ' + @where
                      + ' in (Select id From #tmp_id)'
 
-                BEGIN TRANSACTION Delete_Records;
+                --BEGIN TRANSACTION Delete_Records;
 
           IF ((SELECT COUNT(*)
                FROM   #tmp_id) > 0)
@@ -440,10 +471,11 @@ EXEC sp_refreshview N'vw_Deleted_Records_Su_Text';*/
                   @sql;
             END;
 
-                COMMIT TRANSACTION Delete_Records;
+                --COMMIT TRANSACTION Delete_Records;
 
 
-          TRUNCATE TABLE #tmp_id;
+          DELETE FROM #tmp_id_all WHERE id IN (SELECT id FROM #tmp_id);
+		  TRUNCATE TABLE #tmp_id;
 
           SET @i = @i + 1;
       END
@@ -454,7 +486,7 @@ EXEC sp_refreshview N'vw_Deleted_Records_Su_Text';*/
 END TRY
 
 BEGIN Catch
-    ROLLBACK TRANSACTION Delete_Records;
+    --ROLLBACK TRANSACTION Delete_Records;
 
     DECLARE @ErrorMessage NVARCHAR(4000);
     DECLARE @ErrorSeverity INT;
