@@ -41,6 +41,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnAddDDEffectiveDate').enable();
 				} else {
 					me.lookupReference('btnAddDDEffectiveDate').disable();
+					if(selectedRecord.data.ddEffectiveDate != null && selectedRecord.data.ddEffectiveDate != "") {
+						me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
+					}
 				}
 				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
 					me.lookupReference('holdFromGLBtn').enable();

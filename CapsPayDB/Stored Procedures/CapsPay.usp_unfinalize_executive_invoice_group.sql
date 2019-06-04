@@ -172,7 +172,8 @@ AS
                  is_checks_printed = 0,
                  is_on_hold = 1,
                  updated_on = GETDATE(),
-                 updated_by = @P_User_Id
+                 updated_by = @P_User_Id,
+				 dd_effective_date = NULL
           FROM   Capspay.Pr_Invoice_Group ig
                  INNER JOIN #tmp_executive_pay_sheets sheets ON sheets.invoice_group_id = ig.invoice_group_id
           WHERE  is_finalized = 1
