@@ -27,7 +27,9 @@ AS
                 origSheet.pay_sheet_id AS orig_pay_sheet_id,
                 origSheet.net_amount,
                 tcha.Is_Force_Mtf_Refund,
-                tcha.Is_Force_Garnishments_Refund
+                tcha.Is_Force_Garnishments_Refund,
+				tcha.Adjustment_Type,
+				tcha.Is_Void_Check
         INTO    #zz_pay_sheets
         FROM    Capspay.Ps_Pay_Sheet sheet
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = sheet.pay_sheet_id
@@ -100,7 +102,7 @@ AS
                         NULL timecard_header_void_id
                 FROM    #zz_pay_sheets t1
                         INNER JOIN Capspay.Ps_Payment t2 ON t2.pay_sheet_id = t1.orig_pay_sheet_id
-                                                            AND t2.is_deleted = 0;
+                                                            AND t2.is_deleted = 0 AND ISNULL(t1.Adjustment_Type, '') != 'CUSTOMER_VOID' AND ISNULL(t1.Is_Void_Check, 0) != 1;
 
 
         IF ISNULL(@P_Void_Type, '') = 'ChkCashed'  -- as we call this SP only if it is Customervoid
