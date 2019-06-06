@@ -67,7 +67,6 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 		}
 
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
-			synchronized (this) {
 				directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
 				if (directDepositAutomationDto != null) {
 					// update aa_bank
@@ -77,8 +76,8 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 					directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
 				}
 				directDepositAutomationDtoList.add(directDepositAutomationDto);
+				Thread.sleep(2000);
 			}
-		}
 		return directDepositAutomationDtoList;
 	}
 	
