@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import javax.transaction.Synchronization;
+
+import org.hibernate.annotations.Synchronize;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,17 +70,18 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 		}
 
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
-			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
-			if (directDepositAutomationDto != null) {
-				// update aa_bank
-				directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
+			synchronized (this) {
+				directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
+				if (directDepositAutomationDto != null) {
+					// update aa_bank
+					directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
 
-				// update ps_payment
-				directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
+					// update ps_payment
+					directDepositAutomationService.updateChecksAsSentToBank(directDepositAutomationDto.getCheckNumbers());
+				}
+				directDepositAutomationDtoList.add(directDepositAutomationDto);
 			}
-			directDepositAutomationDtoList.add(directDepositAutomationDto);
 		}
-		
 		return directDepositAutomationDtoList;
 	}
 	
