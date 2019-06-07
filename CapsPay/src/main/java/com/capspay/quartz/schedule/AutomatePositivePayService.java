@@ -51,7 +51,6 @@ public class AutomatePositivePayService {
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			List<EorDto> eorList = eorDao.getEorList();
 			for (EorDto eorDto : eorList) {
-				System.out.println("Data in list" + eorDto.getEorId());
 				if(scheduleStatus != null && scheduleStatus.equals("true")) {
 					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
 					logger.info("Bank account list size  : " + bankAccountList.size());
