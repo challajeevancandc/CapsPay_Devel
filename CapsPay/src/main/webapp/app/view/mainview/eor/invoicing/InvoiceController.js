@@ -1099,7 +1099,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 		var paramsObject = {
-			invoiceGroupId : selectedRecord.invoiceGroupId
+			invoiceGroupId : selectedRecord.invoiceGroupId,
+			invoiceNumber :  selectedRecord.invoiceList,
+			batchNumber : selectedRecord.batchList,
+			isFinalized : 1
 		};
 
 		me.sendAjaxRequestForReportAuditId('gtnController/getReportAuditIdByFuzzyName', paramsObject);

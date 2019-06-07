@@ -53,5 +53,7 @@ public interface PreInvoiceAuditDao {
 	void createRecoupDeduction(Long invoiceGroupId, Integer updateUser) throws Exception;
 	
 	PreInvoiceAuditDto checkFinalizedOrNot(Long invoiceGroupId);
+
+	List<PreInvoiceAuditDto> getInvoiceDataForReport(Long invoiceGroupId) throws Exception;
 	
 }

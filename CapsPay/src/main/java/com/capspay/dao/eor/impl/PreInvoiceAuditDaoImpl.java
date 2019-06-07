@@ -284,6 +284,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkFinalizedOrNot", invoiceGroupId);		
 	}
 	
+	@Override
+	public List<PreInvoiceAuditDto> getInvoiceDataForReport(Long invoiceGroupId)throws Exception {
+		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceDataForReport");
+		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceDataForReport", invoiceGroupId);	
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

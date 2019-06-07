@@ -41,6 +41,7 @@ public class InvoiceGroupDto implements Serializable {
 	int isPriorYearW2;
 	int isAdjustedPreCloseW2;
 	String ddEffectiveDate;
+	Integer invoiceNumber;
 	
 
 	public Long getInvoiceGroupId() {
