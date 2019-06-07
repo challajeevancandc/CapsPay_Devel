@@ -61,7 +61,7 @@ public class AutomateDDService {
 					logger.info("Bank account list size  : " + bankAccountList.size());
 					if(bankAccountList != null && !bankAccountList.isEmpty()) {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-							List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
+							List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
 								logger.info("Data dd generation  found " + directDepositAutomationList.size());
 								this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email);
@@ -75,6 +75,8 @@ public class AutomateDDService {
 					}
 				}
 				
+			} else {
+				logger.info("No schedule");
 			}
 			
 		} catch (Exception e) {
