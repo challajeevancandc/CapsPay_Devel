@@ -260,7 +260,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
-	public PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
+	public PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception {
 		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
 		}
@@ -277,6 +277,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setClientId(clientId);
 		result.setEorId(eorId);
 		result.setPayDate(payDate);
+		result.setBatchList(batchList);
+		result.setInvoiceList(invoiceList);
 		
 		PreInvoiceAuditDto auditDto = preInvoiceAuditDao.checkFinalizedOrNot(invoiceGroupId);
 		if (auditDto == null) {
@@ -363,6 +365,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		preInvoiceAudit.setEorId(eorId);
 		preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 		preInvoiceAudit.setStatus(PROCESSED);
+		
 		
 		submitReportService.generateReports(preInvoiceAudit, true);		
 	}

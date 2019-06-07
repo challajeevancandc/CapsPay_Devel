@@ -47,4 +47,8 @@ public interface SubmitReportService {
 	Integer getReportId (String reportCode);
 
 	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId) throws Exception;
+
+	Integer getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String reportName, Integer invoiceGroupId);
+
+	Integer getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId);
 }

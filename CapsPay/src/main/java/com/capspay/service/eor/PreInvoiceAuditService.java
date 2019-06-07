@@ -22,7 +22,7 @@ public interface PreInvoiceAuditService {
 
 	PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updatedUser, int isPensionAdjustment) throws Exception;
 
-	PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception;
+	PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception;
 
 	PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch,
 			Integer updateUser) throws Exception;

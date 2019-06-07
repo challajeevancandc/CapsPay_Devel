@@ -440,7 +440,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				isAdjustment : selectedInvoiceGrp.isAdjustment,
 				eorId : eorId,
 				updateUser : Helper.getLoginUserId(),
-				date : payDate
+				date : payDate,
+				batchList : selectedInvoiceGrp.batchList,
+				invoiceList : selectedInvoiceGrp.invoiceList
 			};
 			var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
 			var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex);
@@ -575,6 +577,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 			Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
 			me.enableDisablebuttons(null);
+			paramsObject.clientName=preInvoiceStore.data.clientName;
+			paramsObject.invoiceList=preInvoiceStore.data.invoiceList;
+			paramsObject.batchList=preInvoiceStore.data.batchList;
 			me.sendAjaxRequestForRegenerateReport('gtnController/generateReports', paramsObject, preInvoiceStore);
 		}
 		/*
@@ -668,7 +673,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		var paramsObject = {
-			invoiceGroupId : selectedRecord.invoiceGroupId
+			invoiceGroupId : selectedRecord.invoiceGroupId,
+			invoiceNumber :  selectedRecord.invoiceList,
+			batchNumber : selectedRecord.batchList,
+			isFinalized : 0
 		};
 
 		me.sendAjaxRequestForReportAuditId('gtnController/getReportAuditIdByFuzzyName', paramsObject);

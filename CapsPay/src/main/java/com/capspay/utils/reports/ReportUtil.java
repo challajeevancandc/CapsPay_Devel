@@ -119,6 +119,24 @@ public class ReportUtil {
 		}
 		return colName.toString();
 	}
+	
+	public static String getCollatedNameNew(String clNmae , String name, String invoiceNumber, boolean isConsolidate, String batchNumber, Long invoiceGroupId) {
+		StringBuffer colName = new StringBuffer();
+		String invoiceStatus = null;
+		if (isConsolidate) {
+			invoiceStatus = "PREINVOICE";
+		} else {
+			invoiceStatus = "INVOICE";
+		}
+		if(batchNumber.contains(",")) {
+			colName.append(clNmae).append("_").append(name).append("_").append(invoiceStatus).append("_").append(invoiceNumber).append("_").append(invoiceGroupId);
+		} else {
+			colName.append(clNmae).append("_").append(name).append("_").append(invoiceStatus).append("_").append(invoiceNumber).append("_").append(batchNumber);
+		}
+		String finalStr = colName.toString().replaceAll("[^\\d|^\\w]", " ");
+		finalStr.replaceAll("  ", " ");
+		return finalStr;
+	}
 
 	public static Map<String, String> cloneParams(Map<String, String> parameters) {
 		Map<String, String> clone = new LinkedHashMap<String, String>();
