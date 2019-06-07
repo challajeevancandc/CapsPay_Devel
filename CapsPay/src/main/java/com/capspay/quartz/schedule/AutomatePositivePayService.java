@@ -56,7 +56,7 @@ public class AutomatePositivePayService {
 					logger.info("Bank account list size  : " + bankAccountList.size());
 					if(bankAccountList != null && !bankAccountList.isEmpty()) {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
+							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
 								logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
 								this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email);
@@ -70,8 +70,6 @@ public class AutomatePositivePayService {
 				}
 				
 			}
-			
-			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
