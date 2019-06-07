@@ -11,8 +11,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.capspay.dao.eor.BankAccountDao;
+import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.combo.BankAccountComboDto;
+import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.PositivePayAutomationFileDto;
+import com.capspay.model.eor.Eor;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.service.eor.PositivePayAutomationService;
 import com.capspay.utils.ApplicationConstants;
@@ -37,28 +40,36 @@ public class AutomatePositivePayService {
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	EorDao eorDao;
 
 	public void processPositivePayDataAutomation() {
 		
 		try {
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
-			if(scheduleStatus != null && scheduleStatus.equals("true")) {
-				List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(1, ApplicationConstants.EMPTY_STRING);
-				logger.info("Bank account list size  : " + bankAccountList.size());
-				if(bankAccountList != null && !bankAccountList.isEmpty()) {
-					for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-						List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
-						if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
-							logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
-							this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email);
-						} else {
-							logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
+			List<EorDto> eorList = eorDao.getEorList();
+			for (EorDto eorDto : eorList) {
+				System.out.println("Data in list" + eorDto.getEorId());
+				if(scheduleStatus != null && scheduleStatus.equals("true")) {
+					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
+					logger.info("Bank account list size  : " + bankAccountList.size());
+					if(bankAccountList != null && !bankAccountList.isEmpty()) {
+						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
+							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, 1);
+							if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
+								logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
+								this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email);
+							} else {
+								logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
+							}
 						}
+					} else {
+						logger.info("No Checks found to generate to paychecks");
 					}
-				} else {
-					logger.info("No Checks found to generate to paychecks");
 				}
+				
 			}
 			
 			
