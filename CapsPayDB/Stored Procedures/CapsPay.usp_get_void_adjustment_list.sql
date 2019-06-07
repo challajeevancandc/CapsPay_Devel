@@ -225,6 +225,7 @@ AS
                                      Tch.pay_sheet_id,
                                      Pb.batch_type,
                                      Cl.client_name,
+									 cl.Client_Id,
                                      Proj.project_id,
                                      Proj.proj_name) Bat ON Bat.pay_sheet_id = ps.pay_sheet_id
                   INNER JOIN       Capspay.Aa_Eor_Status Eor_status ON Eor_status.eor_id = Ig.eor_id
