@@ -195,6 +195,7 @@ AS
                                                MAX(Tch.batch_id) AS Max_idbatch,
                                                Pb.batch_type Batch_type,
                                                Cl.client_name AS Client_name,
+											   cl.Client_Id AS Client_id,
                                                Proj.project_id AS Project_id,
                                                Proj.proj_name AS Proj_name
                                     FROM       Capspay.Tc_Timecard_Header tch
@@ -232,10 +233,10 @@ AS
                                                                   AND emp.is_deleted = 0
                   RIGHT OUTER JOIN Capspay.Em_Employee cl_emp ON cl_emp.eor_employee_id = emp.eor_employee_id
                                                                  AND cl_emp.is_deleted = 0
-                                                                 AND cl_emp.client_id = ig.client_id
+                                                                 AND cl_emp.client_id = Bat.Client_Id
                   INNER JOIN       Capspay.Em_Project_Employee proj_emp ON proj_emp.employee_id = cl_emp.employee_id
                                                                            AND proj_emp.is_deleted = 0
-                                                                           AND proj_emp.project_id = ig.project_id
+                                                                           AND proj_emp.project_id = Bat.Project_Id
                   WHERE            ps.is_deleted = 0
                                    AND ps.net_amount >= 0) AS A
 
