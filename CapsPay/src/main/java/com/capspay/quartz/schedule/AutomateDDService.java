@@ -52,6 +52,8 @@ public class AutomateDDService {
 		try {
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
+			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
+			
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				
 				List<EorDto> eorList = eorDao.getEorList();
@@ -64,7 +66,7 @@ public class AutomateDDService {
 							List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
 								logger.info("Data dd generation  found " + directDepositAutomationList.size());
-								this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email);
+								this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
 							} else {
 								logger.info("Data dd generation not found " + directDepositAutomationList.size());
 							}
@@ -85,7 +87,7 @@ public class AutomateDDService {
 
 	}
 
-	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId, String email) throws Exception {
+	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId, String email, String ccEmail) throws Exception {
 		directDepositData =  this.prepareDirectDepositData(directDepositData, bankId);
 		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
@@ -109,6 +111,7 @@ public class AutomateDDService {
 		int status = 0;
 		for (Entry<String, List<DirectDepositAutomationDto>> entry : splitMapByEffectiveDate.entrySet()) {
 			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
+			Thread.sleep(2000);
 			if (directDepositAutomationDto != null) {
 				// update aa_bank
 				directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
@@ -121,7 +124,7 @@ public class AutomateDDService {
 				String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
 				Date date  = new Date();
 				String subject = "Direct Deposit Files Generated ON - " + format.format(date); 
-				emailService.sendEmail(email, null, subject, message);
+				emailService.sendEmail(email, ccEmail, subject, message);
 			}
 		}
 		return directDepositAutomationDto;
