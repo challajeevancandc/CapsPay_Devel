@@ -219,6 +219,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero(), false);
 						
 					}
+				} else if (locationStateCode.equals("25")) { //to get Massachusetts PFLI Tax for Employee and Employer
+					ste.setMassachusettsPFML(1000, 1000, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
+					ste.getMassachusettsPFML();
 				}
 			}
 			
@@ -542,6 +545,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
 		ste.getWashingtonPFML();
+		
+		if (stateCode.equals("25")) {
+			ste.setMassachusettsPFML(1000, 1000, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
+			ste.getMassachusettsPFML();
+		}
 		
 		ste.setStateParameters(stateCode + DEFAULT_TAX_CODE,
 				stateCode.equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
