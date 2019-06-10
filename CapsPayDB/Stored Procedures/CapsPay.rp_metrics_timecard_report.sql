@@ -6,6 +6,10 @@ AS
       SET NOCOUNT ON;
       SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
 
+      IF @P_Created_On_To IS NULL
+         AND @P_Created_On_From IS NOT NULL
+        SET @P_Created_On_To=@P_Created_On_From
+
       IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
         DROP TABLE #tmp_keys
 
@@ -18,10 +22,16 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_details') IS NOT NULL
         DROP TABLE #tmp_gross_details
 
+      IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
+        DROP TABLE #tmp_pre_results
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results
+
       CREATE TABLE #tmp_keys
         (
            timecard_header_id BIGINT PRIMARY KEY,
-		   office			  INT,
+           office             INT,
            created_by         INT,
            week_ending        DATE,
            is_etc_batch       BIT
@@ -30,7 +40,7 @@ AS
       CREATE TABLE #tmp_count
         (
            week_ending               DATE,
-		   office			  INT,
+           office                    INT,
            [internal timecard count] BIGINT,
            [external timecard count] BIGINT,
            [etc timecard count]      BIGINT
@@ -43,7 +53,7 @@ AS
       CREATE TABLE #tmp_gross_details
         (
            week_ending               DATE,
-		   office			  INT,
+           office                    INT,
            [internal timecard gross] DECIMAL(36, 2),
            [external timecard gross] DECIMAL(36, 2),
            [etc timecard gross]      DECIMAL(36, 2)
@@ -56,7 +66,7 @@ AS
       CREATE TABLE #tmp_gross
         (
            week_ending               DATE,
-		   office			  INT,
+           office                    INT,
            [internal timecard gross] DECIMAL(36, 2),
            [external timecard gross] DECIMAL(36, 2),
            [etc timecard gross]      DECIMAL(36, 2)
@@ -67,9 +77,10 @@ AS
         INCLUDE([Internal Timecard Gross], [External Timecard Gross], [ETC Timecard Gross])
 
       INSERT INTO #tmp_keys
-      SELECT     tch.timecard_header_id,pb.Office_Id,
+      SELECT     tch.timecard_header_id,
+                 pb.office_id,
                  tch.created_by,
-                 CONVERT(DATE, DATEADD(DAY, 7 - DATEPART(WEEKDAY, ISNULL(tch.created_on,tch.Updated_On)), ISNULL(tch.created_on,tch.Updated_On))),
+                 CONVERT(DATE, DATEADD(DAY, 7 - DATEPART(WEEKDAY, isnull(tch.created_on, tch.updated_on)), isnull(tch.created_on, tch.updated_on))),
                  pb.is_etc_batch
       FROM       CapsPay.Tc_Timecard_Header tch
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -80,13 +91,14 @@ AS
                                          AND cl.is_deleted = 0
       WHERE      @P_Product_Line_Id IS NULL
                  AND (@P_Created_On_From IS NULL
-                       OR (ISNULL(tch.created_on,tch.Updated_On) >= @P_Created_On_From
-                           AND ISNULL(tch.created_on,tch.Updated_On) <= @P_Created_On_To))
-
+                       OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
+                           AND isnull(tch.created_on, tch.updated_on) <= @P_Created_On_To))
+                 AND pb.office_id IN (1, 3) /* As per ticket # 7222, this report data is limited to offices LA(Office ID 1) and NY(Office ID 3)*/
       INSERT INTO #tmp_keys
-      SELECT     tch.timecard_header_id,pb.Office_Id,
+      SELECT     tch.timecard_header_id,
+                 pb.office_id,
                  tch.created_by,
-                 CONVERT(DATE, DATEADD(DAY, 7 - DATEPART(WEEKDAY, ISNULL(tch.created_on,tch.Updated_On)), ISNULL(tch.created_on,tch.Updated_On))),
+                 CONVERT(DATE, DATEADD(DAY, 7 - DATEPART(WEEKDAY, isnull(tch.created_on, tch.updated_on)), isnull(tch.created_on, tch.updated_on))),
                  pb.is_etc_batch
       FROM       CapsPay.Tc_Timecard_Header tch
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -102,11 +114,12 @@ AS
       WHERE      @P_Product_Line_Id IS NOT NULL
                  AND COALESCE(projprodline.product_line_id, clprodline.product_line_id, 0) = @P_Product_Line_Id
                  AND (@P_Created_On_From IS NULL
-                       OR (ISNULL(tch.created_on,tch.Updated_On) >= @P_Created_On_From
-                           AND ISNULL(tch.created_on,tch.Updated_On) <= @P_Created_On_To))
-
+                       OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
+                           AND isnull(tch.created_on, tch.updated_on) <= @P_Created_On_To))
+                 AND pb.office_id IN (1, 3) /* As per ticket # 7222, this report data is limited to offices LA(Office ID 1) and NY(Office ID 3)*/
       INSERT INTO #tmp_count
-      SELECT     tk.week_ending,tk.office,
+      SELECT     tk.week_ending,
+                 tk.office,
                  SUM(CASE
                        WHEN usr.client_id IS NULL
                             AND tk.is_etc_batch = 0 THEN
@@ -131,10 +144,12 @@ AS
       INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
                                                   AND usr.is_deleted = 0
       GROUP      BY
-        tk.week_ending,tk.office
+        tk.week_ending,
+        tk.office
 
       INSERT INTO #tmp_gross_details
-      SELECT     tk.week_ending,tk.office,
+      SELECT     tk.week_ending,
+                 tk.office,
                  SUM(CASE
                        WHEN usr.client_id IS NULL
                             AND tk.is_etc_batch = 0 THEN
@@ -161,9 +176,11 @@ AS
       INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
                                                   AND usr.is_deleted = 0
       GROUP      BY
-        tk.week_ending,tk.office
+        tk.week_ending,
+        tk.office
       UNION ALL
-      SELECT     tk.week_ending,tk.office,
+      SELECT     tk.week_ending,
+                 tk.office,
                  SUM(CASE
                        WHEN usr.client_id IS NULL
                             AND tk.is_etc_batch = 0 THEN
@@ -190,9 +207,11 @@ AS
       INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
                                                   AND usr.is_deleted = 0
       GROUP      BY
-        tk.week_ending,tk.office
+        tk.week_ending,
+        tk.office
       UNION ALL
-      SELECT     tk.week_ending,tk.office,
+      SELECT     tk.week_ending,
+                 tk.office,
                  SUM(CASE
                        WHEN usr.client_id IS NULL
                             AND tk.is_etc_batch = 0 THEN
@@ -219,27 +238,96 @@ AS
       INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
                                                   AND usr.is_deleted = 0
       GROUP      BY
-        tk.week_ending,tk.office
+        tk.week_ending,
+        tk.office
 
       INSERT INTO #tmp_gross
-      SELECT week_ending,office,
+      SELECT week_ending,
+             office,
              SUM([internal timecard gross]) AS [Internal Timecard Gross],
              SUM([external timecard gross]) AS [External Timecard Gross],
              SUM([etc timecard gross]) AS [ETC Timecard Gross]
       FROM   #tmp_gross_details
       GROUP  BY
-        week_ending,office
+        week_ending,
+        office
 
-      SELECT     tc.week_ending AS weekEnding,ofc.Office_Abrev AS officeAbbrev,
+      SELECT     tc.week_ending AS weekEnding,
+                 ofc.office_abrev AS officeAbbrev,
                  tc.[internal timecard count] AS internalTimecardCount,
                  tg.[internal timecard gross] AS internalTimecardGross,
                  tc.[external timecard count] AS externalTimecardCount,
                  tg.[external timecard gross] AS externalTimecardGross,
                  tc.[etc timecard count] AS etcTimecardCount,
                  tg.[etc timecard gross] AS etcTimecardGross
+      INTO       #tmp_pre_results
       FROM       #tmp_count tc
-      INNER JOIN #tmp_gross tg ON tg.week_ending = tc.week_ending AND tg.office = tc.office
-	  INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id=tc.office
+      INNER JOIN #tmp_gross tg ON tg.week_ending = tc.week_ending
+                                  AND tg.office = tc.office
+      INNER JOIN CapsPay.Ax_Office ofc ON ofc.office_id = tc.office
+
+      CREATE TABLE #tmp_results
+        (
+           weekending              DATE,
+           lainternaltimecardcount BIGINT,
+           lainternaltimecardgross DECIMAL(36, 2),
+           laexternaltimecardcount BIGINT,
+           laexternaltimecardgross DECIMAL(36, 2),
+           laetctimecardcount      BIGINT,
+           laetctimecardgross      DECIMAL(36, 2),
+           nyinternaltimecardcount BIGINT,
+           nyinternaltimecardgross DECIMAL(36, 2),
+           nyexternaltimecardcount BIGINT,
+           nyexternaltimecardgross DECIMAL(36, 2),
+           nyetctimecardcount      BIGINT,
+           nyetctimecardgross      DECIMAL(36, 2)
+        )
+
+      INSERT INTO #tmp_results
+                  (weekending)
+      SELECT DISTINCT
+             week_ending
+      FROM   #tmp_count
+
+      UPDATE Results
+      SET    results.lainternaltimecardcount = preresults.internaltimecardcount,
+             results.lainternaltimecardgross = internaltimecardgross,
+             results.laexternaltimecardcount = externaltimecardcount,
+             results.laexternaltimecardgross = externaltimecardgross,
+             results.laetctimecardcount = etctimecardcount,
+             results.laetctimecardgross = etctimecardgross
+      FROM   #tmp_results results
+             JOIN #tmp_pre_results preresults ON preresults.weekending = results.weekending
+      WHERE  preresults.officeabbrev = 'LA'
+
+      UPDATE Results
+      SET    results.nyinternaltimecardcount = preresults.internaltimecardcount,
+             results.nyinternaltimecardgross = internaltimecardgross,
+             results.nyexternaltimecardcount = externaltimecardcount,
+             results.nyexternaltimecardgross = externaltimecardgross,
+             results.nyetctimecardcount = etctimecardcount,
+             results.nyetctimecardgross = etctimecardgross
+      FROM   #tmp_results results
+             JOIN #tmp_pre_results preresults ON preresults.weekending = results.weekending
+      WHERE  preresults.officeabbrev = 'NY'
+
+      UPDATE Results
+      SET    results.lainternaltimecardcount = isnull(Results.lainternaltimecardcount, 0),
+             results.lainternaltimecardgross = isnull(Results.lainternaltimecardgross, 0),
+             results.laexternaltimecardcount = isnull(Results.laexternaltimecardcount, 0),
+             results.laexternaltimecardgross = isnull(Results.laexternaltimecardgross, 0),
+             results.laetctimecardcount = isnull(Results.laetctimecardcount, 0),
+             results.laetctimecardgross = isnull(Results.laetctimecardgross, 0),
+             results.nyinternaltimecardcount = isnull(Results.nyinternaltimecardcount, 0),
+             results.nyinternaltimecardgross = isnull(Results.nyinternaltimecardgross, 0),
+             results.nyexternaltimecardcount = isnull(Results.nyexternaltimecardcount, 0),
+             results.nyexternaltimecardgross = isnull(Results.nyexternaltimecardgross, 0),
+             results.nyetctimecardcount = isnull(Results.nyetctimecardcount, 0),
+             results.nyetctimecardgross = isnull(Results.nyetctimecardgross, 0)
+      FROM   #tmp_results results
+
+      SELECT *
+      FROM   #tmp_results
 
       IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
         DROP TABLE #tmp_keys
@@ -252,4 +340,10 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_gross_details') IS NOT NULL
         DROP TABLE #tmp_gross_details
-  END 
+
+      IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
+        DROP TABLE #tmp_pre_results
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results
+  END
