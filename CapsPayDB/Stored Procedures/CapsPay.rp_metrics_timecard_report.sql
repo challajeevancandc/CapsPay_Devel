@@ -1,6 +1,7 @@
 CREATE PROCEDURE CapsPay.rp_metrics_timecard_report @P_Product_Line_Id INT,
                                                     @P_Created_On_From DATE,
-                                                    @P_Created_On_To   DATE
+                                                    @P_Created_On_To   DATE,
+													@P_Eor_Id		   TINYINT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -90,6 +91,7 @@ AS
       INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
                                          AND cl.is_deleted = 0
       WHERE      @P_Product_Line_Id IS NULL
+				 AND cl.Eor_Id=@P_Eor_Id				 
                  AND (@P_Created_On_From IS NULL
                        OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
                            AND isnull(tch.created_on, tch.updated_on) <= @P_Created_On_To))
@@ -112,6 +114,7 @@ AS
       LEFT JOIN  CapsPay.Ax_Product_Line projprodline ON projprodline.product_line_id = cl.product_line_id
                                                          AND projprodline.is_deleted = 0
       WHERE      @P_Product_Line_Id IS NOT NULL
+				 AND cl.Eor_Id=@P_Eor_Id
                  AND COALESCE(projprodline.product_line_id, clprodline.product_line_id, 0) = @P_Product_Line_Id
                  AND (@P_Created_On_From IS NULL
                        OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
