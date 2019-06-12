@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Timecard_Report" pageWidth="1440" pageHeight="612" orientation="Landscape" columnWidth="1400" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="249c1699-1011-4855-af50-8b794134a3ee">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pProductLine_Id" class="java.lang.Integer"/>
+	<parameter name="pCreatedOn_from" class="java.lang.String"/>
+	<parameter name="pCreatedOn_to" class="java.lang.String"/>
+	<parameter name="peor" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[exec CapsPay.rp_metrics_timecard_report
+$P{pProductLine_Id},
+$P{pCreatedOn_from},
+$P{pCreatedOn_to},
+$P{peor}]]>
+	</queryString>
+	<field name="weekEnding" class="java.lang.String"/>
+	<field name="laInternalTimecardCount" class="java.lang.Long"/>
+	<field name="laInternalTimecardGross" class="java.math.BigDecimal"/>
+	<field name="laExternalTimecardCount" class="java.lang.Long"/>
+	<field name="laExternalTimecardGross" class="java.math.BigDecimal"/>
+	<field name="laEtcTimecardCount" class="java.lang.Long"/>
+	<field name="laEtcTimecardGross" class="java.math.BigDecimal"/>
+	<field name="nyInternalTimecardCount" class="java.lang.Long"/>
+	<field name="nyInternalTimecardGross" class="java.math.BigDecimal"/>
+	<field name="nyExternalTimecardCount" class="java.lang.Long"/>
+	<field name="nyExternalTimecardGross" class="java.math.BigDecimal"/>
+	<field name="nyEtcTimecardCount" class="java.lang.Long"/>
+	<field name="nyEtcTimecardGross" class="java.math.BigDecimal"/>
+	<variable name="variable1" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="63" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="e9d5d1e5-92a0-42ce-ab46-b9e97f360f5d" x="74" y="1" width="550" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Newyork]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="844714ad-e1e0-4457-b23c-e917f7836345" x="626" y="1" width="558" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Los Angeles]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3941e13a-6cc6-47e8-bc4e-538d8f43e26c" x="1187" y="1" width="152" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Overall Totals]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a681c900-455f-4843-97fb-c379d275fd6c" x="1" y="32" width="71" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Week Endings]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="525f80ca-ac12-4400-b31f-70239d351ddf" x="74" y="32" width="71" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Internal TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a7d51fcf-932c-4103-815e-0c9654b4a036" x="205" y="32" width="65" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[External TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ca2853da-2826-444f-8df3-b49c371fde17" x="145" y="32" width="60" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Internal TC Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1648d604-3faa-41af-8eee-0e76d8a1f557" x="270" y="32" width="68" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[External Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5f7d325c-5822-4f30-bc64-ea9de9df51b7" x="338" y="32" width="59" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ETC TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="8861648e-bc06-4eec-87a6-faf0175da57f" x="397" y="32" width="81" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ETC Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e20e6c98-d6f3-42b2-8a59-472e88d1af3e" x="478" y="32" width="69" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Office Total TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e1f909b4-4f00-4cf9-9397-42090620c44a" x="547" y="32" width="77" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Office Total TC Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ff2891ae-43f6-4e14-a2a6-34fe19ed02e0" x="1187" y="32" width="71" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b826b8c1-32f1-439b-b1d3-1993627a4569" x="1259" y="32" width="81" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="55b262e0-2c62-4283-be3f-3b82dcdd8f7d" x="1107" y="32" width="77" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Office Total TC Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f19a9326-b9a9-4c58-b4d4-d53d519d43e6" x="758" y="32" width="65" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[External TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="58d90e51-5199-4be0-a086-ebf1540fbe3e" x="1039" y="32" width="68" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Office Total TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f781645b-36c6-4edf-8c54-744c06c72939" x="888" y="32" width="68" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ETC TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="58ad4cf6-7ebc-4aba-9a1c-e630325eef61" x="698" y="32" width="60" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Internal TC Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6f6fb79d-e735-4e5e-b2dd-2af2daa9d7a4" x="626" y="32" width="72" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Internal TC Count]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="25371f68-016d-4b45-bdb2-bae2803c0321" x="823" y="32" width="65" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[External Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="72fb1234-5416-4e9b-935e-23943f96fa46" x="956" y="32" width="83" height="31"/>
+				<textElement>
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ETC Gross Wages]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="40eb97cd-6b03-4214-b007-e5a7d9e72403" stretchType="RelativeToBandHeight" x="72" y="0" width="1" height="63"/>
+				<graphicElement>
+					<pen lineWidth="2.0"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="ec0ae933-1ba8-4b2a-9db9-c391f090300c" x="625" y="0" width="1" height="63"/>
+				<graphicElement>
+					<pen lineWidth="2.0"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="20542be3-50ab-420c-bce9-0f9c0ec614c0" x="1185" y="0" width="1" height="63"/>
+				<graphicElement>
+					<pen lineWidth="2.0"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="5f5078b6-56ca-4128-85a7-d62ac42bb0c1" x="1340" y="0" width="1" height="63"/>
+				<graphicElement>
+					<pen lineWidth="2.0"/>
+				</graphicElement>
+			</line>
+		</band>
+	</title>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<textField>
+				<reportElement uuid="a3e8d703-431c-4794-a925-7753c538f387" x="0" y="1" width="71" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{weekEnding}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="417e22d1-d34a-41a9-9ab8-84faf536864e" x="73" y="1" width="72" height="20"/>
+				<textElement textAlignment="Justified"/>
+				<textFieldExpression><![CDATA[$F{nyInternalTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="dda0b5f3-b1a2-4bd6-bbb3-18dcc1d7cee6" x="145" y="1" width="60" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nyInternalTimecardGross}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="eaefbaa2-5c6e-4950-9f01-65f17e70ed8e" x="205" y="1" width="65" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nyExternalTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="7491c9cb-1fc6-4bb7-8352-e72cdf437a73" x="270" y="1" width="68" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nyExternalTimecardGross}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9b671f13-66ce-44d1-b5e0-5d50530161ac" x="338" y="1" width="59" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nyEtcTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="292eae55-49c5-40d3-9ae8-063ca235b149" x="397" y="1" width="81" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nyEtcTimecardGross}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="3e2c49ba-3287-45a2-b04c-5cc6ac6f6bcb" x="626" y="1" width="72" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laInternalTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="496d4885-7c8b-4cf0-a954-25c0fa8cf249" x="698" y="1" width="60" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laInternalTimecardGross}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="08dcada6-6321-44fa-bd21-02f959e13e15" x="758" y="1" width="65" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laExternalTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="400da19d-684d-4277-b579-2e0af9374104" x="823" y="1" width="65" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laExternalTimecardGross}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f70e52da-f081-4bfb-b442-747f72bbb03e" x="888" y="1" width="68" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laEtcTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="679a999d-927c-40d3-951a-558addcc0738" x="956" y="1" width="83" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laEtcTimecardGross}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="388c2f1c-341a-432b-adb1-4cbd5d4fbaa2" x="478" y="1" width="69" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nyInternalTimecardCount}+$F{nyExternalTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="9fdd1311-94d1-4354-97d9-44338159a737" x="547" y="1" width="77" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nyInternalTimecardGross}.add($F{nyExternalTimecardGross})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="c17e0ad8-79a1-4b99-a5b4-aeed9a068140" x="1039" y="1" width="68" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laInternalTimecardCount}+$F{laExternalTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="a3394b5c-5528-46d5-a97e-85f236272e06" x="1107" y="1" width="77" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laInternalTimecardGross}.add($F{laExternalTimecardGross})]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="6c0e8940-0ca8-4c14-8ec4-9eadea431ebe" x="1188" y="1" width="71" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laInternalTimecardCount}+$F{laExternalTimecardCount}+$F{nyInternalTimecardCount}+$F{nyExternalTimecardCount}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="ba73025e-4fda-4944-a51b-eb63584b46d1" x="1259" y="1" width="81" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{laInternalTimecardGross}.add($F{laExternalTimecardGross}).add($F{laEtcTimecardGross})]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="fdee6b66-f4fa-4c7f-a015-fb66217efce4" stretchType="RelativeToBandHeight" x="72" y="0" width="1" height="20"/>
+				<graphicElement>
+					<pen lineWidth="2.0"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="3b6aa801-7d12-4759-a954-43994cc2f092" x="625" y="0" width="1" height="20"/>
+				<graphicElement>
+					<pen lineWidth="2.0"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="e9920c47-f709-4240-8f0a-4ee064092662" x="1185" y="0" width="1" height="20"/>
+				<graphicElement>
+					<pen lineWidth="2.0"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="c874d488-02be-419c-a1f2-06482b6681cf" x="1340" y="0" width="1" height="20"/>
+				<graphicElement>
+					<pen lineWidth="2.0"/>
+				</graphicElement>
+			</line>
+		</band>
+	</detail>
+	<summary>
+		<band height="42" splitType="Stretch"/>
+	</summary>
+</jasperReport>
