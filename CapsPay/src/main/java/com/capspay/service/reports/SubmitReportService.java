@@ -51,4 +51,6 @@ public interface SubmitReportService {
 	Integer getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String reportName, Integer invoiceGroupId);
 
 	Integer getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId);
+
+	Integer getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber);
 }

@@ -199,9 +199,10 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(value = "submitReportController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
-	public Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
+	public Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
-		Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
+		//Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
+		Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
 		return batchEntryAuditId;
 	}
 

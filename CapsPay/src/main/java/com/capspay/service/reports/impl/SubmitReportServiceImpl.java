@@ -1523,9 +1523,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 						}
 						if(dataFromDbForReport.getIsFinalized() == 0) {
-							collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), automationDetail.get(0).getProjectName(), dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId);
+							collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId);
 						} else {
-							collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), automationDetail.get(0).getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
+							collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
 						}
 						
 						logger.info("collatedName :: " + collatedName);
@@ -1818,7 +1818,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated) throws Exception {
 		String fileName = report.getFileName(); // file system name xxxx.yyy
-		String uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
+		String uniqFilename = null;
+		if(fileName != null && fileName.toLowerCase().contains("batch")) {
+			uniqFilename = getGroupFilenameForBatchEntry(fileName, parameters.get("idInvoiceGroup"), cpjNum);
+		} else {
+			uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
+		}
 		parameters.put("uniqFilename", uniqFilename);
 		String reportName = report.getReportName(); // name of the report
 													// "Invoice / Tax Wage Statement"
@@ -2163,6 +2168,35 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			grpFilename += "_cpjn_" + cpjNum;
 		return grpFilename;
 	}
+	
+	private String getGroupFilenameForBatchEntry(String fileName, String invoiceGroupId, String cpjNum)throws Exception {
+		System.out.println("getGroupFilename : " + fileName);
+		List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(Long.parseLong(invoiceGroupId));
+		PreInvoiceAuditDto dataFromDbForReport  = null;
+		boolean isMultipleBatches = false;
+		if(!dataFromDbForReports.isEmpty()) {
+			dataFromDbForReport  = dataFromDbForReports.get(0);
+			if(dataFromDbForReports.size() > 1 || dataFromDbForReport.getBatchList().contains(",")) {
+				isMultipleBatches = true;
+			}
+		}
+		;
+		StringBuilder name = new StringBuilder(dataFromDbForReport.getClientName());
+		String clientOrBatch = null;
+		if(fileName.toLowerCase().contains("client")) {
+			clientOrBatch = "_CLIENTAUDIT_";
+		} else {
+			clientOrBatch = "_BATCHAUDIT_";
+		}
+		if(isMultipleBatches) {
+			name.append("_").append(dataFromDbForReport.getProjectName()).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(invoiceGroupId);
+		} else {
+			name.append("_").append(dataFromDbForReport.getProjectName()).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(dataFromDbForReport.getBatchList());
+		}
+		String finalStr = name.toString().replaceAll("[^\\d|^\\w]", " ");
+		finalStr = finalStr.replaceAll(" +", " ");
+		return finalStr;
+	}
 
 	/************
 	 * | UTILITY FUNCTIONS...
@@ -2232,6 +2266,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
 		String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
 		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
+		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
+	}
+	
+	@Override
+	public Integer getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber) {
+		logger.info("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
+		//String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
+		//fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
+		String fuzzyName = reportName.contains("Client") ? "%_CLIENTAUDIT_"+invoiceNumber+"%" : "%_BATCHAUDIT_"+invoiceNumber+"%" ;
+		System.out.println(fuzzyName);
+		System.out.println(reportName);
 		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 	}
 	

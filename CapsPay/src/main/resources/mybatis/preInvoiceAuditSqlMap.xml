@@ -143,7 +143,8 @@
                    i.invoice_num as invoiceList,
                    b.batch_id as batchList,
                    cl.client_name as clientName,
-                   ig.is_finalized as isFinalized
+                   ig.is_finalized as isFinalized,
+                   proj.Proj_Name as projectName
         FROM       Capspay.Pr_Invoice_Group AS ig
         INNER JOIN Capspay.Pr_Invoice AS i ON ig.invoice_group_id = i.invoice_group_id
         INNER JOIN Capspay.Pa_Batch AS b ON b.invoice_id = i.invoice_id
