@@ -141,7 +141,7 @@ AS
                  row_number()
                    OVER(
                      ORDER BY bankname, checknumbersmaximum) AS R_num,
-                 NULL AS totalRows
+                 NULL AS offsetRecordCount
           INTO   #tmp_results
           FROM   (SELECT           DISTINCT
                                    Bat.project_id AS Projectid,
@@ -274,7 +274,7 @@ AS
                        '' AS Eorstatus,
                        '' AS eorEmployeeId,
                        NULL AS rownum,
-                       COUNT(*) AS totalRows
+                       COUNT(*) AS offsetRecordCount
                 FROM   #tmp_results
             END
       END TRY
