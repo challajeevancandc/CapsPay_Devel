@@ -1481,7 +1481,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					// Invoice has report group set up. Execute reports based on order.
 					
 					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
-					
 					if (automationDetail.size() == 0) {
 						// If not reports set up under report group
 						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
@@ -1717,7 +1716,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									String rptFileName = keyName.substring(4);
 									fis = new FileInputStream(environment.getProperty("FILESERVER_TMPPATH") + rptFileName);
 									PdfReader pdfReader = new PdfReader(new BufferedInputStream(fis));
+									if (autoRpt.getIsEditCopies() == 1){
+										isEdit=true;
+									}
 									int copies = (isEdit ? (autoRpt.getIsEditCopies()) : autoRpt.getIsInvoiceCopies());
+
 									boolean isCheck = autoRpt.getIsCheck() == 1;
 									for (int copy = 0; copy < copies; copy++) {
 										int numPages = pdfReader.getNumberOfPages();
@@ -1731,6 +1734,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											pdfCopy.addPage(pdfCopy.getImportedPage(pdfReader, ++page));
 										}
 									}
+									isEdit=false;
 								}
 							}
 							collatedPDF.close();
