@@ -101,6 +101,8 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 
 					if (result.loginSuccess) {
 						Helper.setLoginData(result);
+						// store secured token
+						localStorage.setItem('securedToken', result.securedToken);
 						// store user and header information in local storage
 						me.setLocalStorageValue(result);
 						// Helper.setLoginUserId(result.securityUserId);
