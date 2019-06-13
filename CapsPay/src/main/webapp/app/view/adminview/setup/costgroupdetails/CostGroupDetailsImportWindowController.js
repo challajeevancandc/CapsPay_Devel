@@ -49,8 +49,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 			
 			record.accountType = me.lookupReference('accountTypeDspFieldRef').getValue();
 			record.eorId = me.lookupReference('eorCmbRef').getValue();
-			if (record.tk1Value != null && record.tk1Value.length > 0 && record.tk1Value.length <= 20
-					&& record.categoryType != null && record.categoryType.length > 0) {
+			if (record.tk1Value != null && record.tk1Value.trim != '' && record.tk1Value.length > 0 && record.tk1Value.length <= 20
+					&& record.categoryType != null && record.categoryType.trim != '' && record.categoryType.length > 0) {
 				costGroupList.push(record);
 			} else {
 				Helper.showMessage('Error', 'Invalid Cost Code Details', null, Ext.MessageBox.ERROR);
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 			}
 			
 			if(record.description == null || record.description.trim() == '' ) {
-				Helper.showMessage('Error', 'Invalid Desciption', null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'Invalid Description', null, Ext.MessageBox.ERROR);
 				return;
 			}
 		}
