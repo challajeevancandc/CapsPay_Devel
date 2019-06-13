@@ -40,7 +40,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 				Helper.showMessage('Error', 'Invalid Cost Group ', null, Ext.MessageBox.ERROR);
 				return;
 			}
-			if(costGroupName != record.cost )
+			
+		
 			record.updateCount = 0;
 			record.updateUser = Helper.getLoginData().securityUserId;
 			record.costGroupId = me.lookupReference('costCodeDetailRef').getValue();
@@ -53,6 +54,11 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsImport
 				costGroupList.push(record);
 			} else {
 				Helper.showMessage('Error', 'Invalid Cost Code Details', null, Ext.MessageBox.ERROR);
+				return;
+			}
+			
+			if(record.description == null || record.description.trim() == '' ) {
+				Helper.showMessage('Error', 'Invalid Desciption', null, Ext.MessageBox.ERROR);
 				return;
 			}
 		}
