@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.rp_metrics_timecard_report @P_Product_Line_Id INT,
+CREATE PROCEDURE CapsPay.rp_metrics_timecard_report @P_Product_Line_Id VARCHAR(MAX),
                                                     @P_Created_On_From DATE,
                                                     @P_Created_On_To   DATE,
 													@P_Eor_Id		   TINYINT
@@ -6,6 +6,8 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
+
+	  DECLARE @Sql NVARCHAR(MAX);
 
       IF @P_Created_On_To IS NULL
          AND @P_Created_On_From IS NOT NULL
@@ -28,6 +30,21 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results
+
+      IF OBJECT_ID('tempdb..#tmp_Product_Line_Id') IS NOT NULL
+        DROP TABLE #tmp_Product_Line_Id
+
+
+      CREATE TABLE #tmp_Product_Line_Id
+        (
+           Product_Line_Id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_Product_Line_Id Select '
+               + REPLACE(@P_Product_Line_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
 
       CREATE TABLE #tmp_keys
         (
@@ -96,6 +113,10 @@ AS
                        OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
                            AND isnull(tch.created_on, tch.updated_on) <= @P_Created_On_To))
                  AND pb.office_id IN (1, 3) /* As per ticket # 7222, this report data is limited to offices LA(Office ID 1) and NY(Office ID 3)*/
+				 AND ISNULL(pb.Batch_Type,'')!='Adjustment'
+				 AND ISNULL(pb.Batch_Type,'')!='Reissue-Checks'
+
+
       INSERT INTO #tmp_keys
       SELECT     tch.timecard_header_id,
                  pb.office_id,
@@ -109,17 +130,20 @@ AS
                                             AND proj.is_deleted = 0
       INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
                                          AND cl.is_deleted = 0
+      INNER JOIN  CapsPay.Ax_Product_Line projprodline ON projprodline.product_line_id = proj.product_line_id
+                                                         AND projprodline.is_deleted = 0
       LEFT JOIN  CapsPay.Ax_Product_Line clprodline ON clprodline.product_line_id = cl.product_line_id
                                                        AND clprodline.is_deleted = 0
-      LEFT JOIN  CapsPay.Ax_Product_Line projprodline ON projprodline.product_line_id = cl.product_line_id
-                                                         AND projprodline.is_deleted = 0
       WHERE      @P_Product_Line_Id IS NOT NULL
 				 AND cl.Eor_Id=@P_Eor_Id
-                 AND COALESCE(projprodline.product_line_id, clprodline.product_line_id, 0) = @P_Product_Line_Id
+                 AND COALESCE(projprodline.product_line_id, clprodline.product_line_id, 0) in (SELECT * FROM #tmp_Product_Line_Id)
                  AND (@P_Created_On_From IS NULL
                        OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
                            AND isnull(tch.created_on, tch.updated_on) <= @P_Created_On_To))
                  AND pb.office_id IN (1, 3) /* As per ticket # 7222, this report data is limited to offices LA(Office ID 1) and NY(Office ID 3)*/
+				 AND ISNULL(pb.Batch_Type,'')!='Adjustment'
+				 AND ISNULL(pb.Batch_Type,'')!='Reissue-Checks'
+
       INSERT INTO #tmp_count
       SELECT     tk.week_ending,
                  tk.office,
