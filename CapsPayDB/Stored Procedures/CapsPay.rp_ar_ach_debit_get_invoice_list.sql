@@ -187,7 +187,7 @@ GO
                                            AND inv.is_deleted = 0
                                            AND (
 												(
-													ig.[is_ach_debit] IN (0, 1)
+													ig.[is_ach_debit] IN (1)
                                                  AND ig.[is_sent_to_accounting] IN (0, 1)
                                                  AND inv.credit_terms LIKE '%COD ACH%'
                                                  AND ig.is_deleted = 0
@@ -361,5 +361,3 @@ GO
 Go
 
 GRANT EXECUTE ON [capspay].[rp_ar_ach_debit_get_invoice_list] TO [db_executor]
-
-Go 
