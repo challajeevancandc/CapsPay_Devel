@@ -110,7 +110,7 @@ public class ReportUtil {
 	}
 
 	public static String getCollatedName(String name, Long invoiceGroupId, boolean isConsolidate) {
-		StringBuffer colName = new StringBuffer(name.replaceAll("[^\\d|^\\w]", "_"));
+		StringBuffer colName = new StringBuffer(name.replaceAll("[^a-zA-Z0-9 ]", "_"));
 
 		if (isConsolidate) {
 			colName.append("_").append("EDIT").append("_").append(invoiceGroupId);
@@ -133,8 +133,8 @@ public class ReportUtil {
 		} else {
 			colName.append(clNmae).append("_").append(name).append("_").append(invoiceStatus).append("_").append(invoiceNumber).append("_").append(batchNumber);
 		}
-		String finalStr = colName.toString().replaceAll("[^\\d|^\\w]", " ");
-		finalStr.replaceAll("  ", " ");
+		String finalStr = colName.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
+		finalStr = finalStr.replaceAll(" +", " ");
 		return finalStr;
 	}
 
