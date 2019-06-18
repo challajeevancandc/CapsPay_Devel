@@ -2188,13 +2188,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			clientOrBatch = "_BATCHAUDIT_";
 		}
+		String finalStr = name.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
 		if(isMultipleBatches) {
 			name.append("_").append(dataFromDbForReport.getProjectName()).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(invoiceGroupId);
 		} else {
 			name.append("_").append(dataFromDbForReport.getProjectName()).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(dataFromDbForReport.getBatchList());
 		}
 		//String finalStr = name.toString().replaceAll("[^\\d|^\\w]", " ");
-		String finalStr = name.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
+		
 		finalStr = finalStr.replaceAll(" +", " ");
 		return finalStr;
 	}
