@@ -123,7 +123,7 @@ public class ReportUtil {
 	public static String getCollatedNameNew(String clNmae , String name, String invoiceNumber, boolean isConsolidate, String batchNumber, Long invoiceGroupId) {
 		StringBuffer colName = new StringBuffer();
 		String invoiceStatus = null;
-		String finalStr = colName.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
+		name = name.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
 		if (isConsolidate) {
 			invoiceStatus = "PREINVOICE";
 		} else {
@@ -132,6 +132,7 @@ public class ReportUtil {
 		if(invoiceNumber.contains(",")) {
 			invoiceNumber = invoiceNumber.split(",")[0];
 		}
+		clNmae = clNmae.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
 		if(batchNumber.contains(",")) {
 			colName.append(clNmae).append("_").append(name).append("_").append(invoiceStatus).append("_").append(invoiceNumber).append("_").append(invoiceGroupId);
 		} else {

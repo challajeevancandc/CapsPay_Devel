@@ -2333,6 +2333,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				isMultipleBatches = true;
 			}
 		}
+		
 		StringBuilder name = new StringBuilder(clNam.replaceAll("[^a-zA-Z0-9 ]", " "));
 		String clientOrBatch = null;
 		if(fileName.toLowerCase().contains("client")) {
