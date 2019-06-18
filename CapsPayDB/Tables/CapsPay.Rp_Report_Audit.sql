@@ -1,10 +1,10 @@
 CREATE TABLE [CapsPay].[Rp_Report_Audit]
 (
 [Report_Audit_Id] [int] NOT NULL IDENTITY(7731459, 1) NOT FOR REPLICATION,
-[File_Name] [varchar] (128) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[File_Name] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [File_Ext] [varchar] (8) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Report_Id] [int] NULL,
-[Report_Name_Id] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Report_Name_Id] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Security_User_Id] [int] NULL,
 [Eor_Id] [tinyint] NULL,
 [Invoice_Group_Id] [bigint] NULL,
