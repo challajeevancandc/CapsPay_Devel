@@ -1833,7 +1833,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								gtnData.getIsExemptSdi() == 1);	
 					}
 					
-				} else if ((localTaxCode.startsWith("-000-0000-FLI") || (localTaxCode.startsWith("-000-0000-ER_FLI") && gtnData.getIsBilling() == 1 && stateCode.equals("11")))
+				} else if ((localTaxCode.startsWith("-000-0000-FLI") || (localTaxCode.startsWith("-000-0000-ER_FLI") && stateCode.equals("11")))
 						&& (gtnData.getIsFLIProcess() != 2 || stateCode.equals("53") || stateCode.equals("34"))) {
 					// Employee Family Leave Insurance (FLI) - will follow SUTA State
 					
