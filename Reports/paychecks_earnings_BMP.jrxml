@@ -225,7 +225,7 @@
 	</detail>
 	<columnFooter>
 		<band height="35" splitType="Stretch">
-			<printWhenExpression><![CDATA[$V{sick_count}==0]]></printWhenExpression>
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</columnFooter>
 	<pageFooter>

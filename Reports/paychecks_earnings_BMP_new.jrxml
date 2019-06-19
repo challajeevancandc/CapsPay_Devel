@@ -227,12 +227,12 @@
 			</staticText>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</detail>
 	<columnFooter>
 		<band height="35" splitType="Stretch">
-			<printWhenExpression><![CDATA[$V{sick_count}==0]]></printWhenExpression>
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</columnFooter>
 	<pageFooter>
