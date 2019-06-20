@@ -20,10 +20,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverHeadTypeImportWind
 			var importGrid = me.lookupReference('overHeadTypeImportGrid');
 			var impStore = importGrid.getStore();
 			impStore.getProxy().setReader('file.xls');
-			var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
-			if (trackingKeyRecord != undefined && !Ext.isEmpty(trackingKeyRecord.tk1Name)) {
-				impStore.getProxy().getMapping().tk1Value.source = trackingKeyRecord.tk1Name;
-			} 
+			impStore.getProxy().getMapping().tk1Value.source = me.parentViewController.lookupReference('overheadTypeTk1Column').text;
 			impStore.loadFile(file.getEl().down('input[type=file]').dom.files[0]);
 		}
 	},
