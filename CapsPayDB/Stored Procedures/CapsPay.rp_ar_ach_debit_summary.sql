@@ -1,18 +1,11 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER OFF
-GO
--- select * from capspay.pr_invoice_payment_batch where batch_processed_on = '2017-05-30'
--- select * from capspay.eo_eor_employee_garnishment_credit order by 1 desc;
 CREATE PROCEDURE [CapsPay].[rp_ar_ach_debit_summary] (@P_Payment_Processed_On DATE,
 													  @P_Eor_Id              INT)
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-	  -- SELECT * FROM capspay.pr_invoice_payment_batch order by batch_processed_on desc;
-	  -- exec [CapsPay].[rp_ar_ach_debit_summary] '2018-01-10',3
-	  	  DECLARE @Report_Grand_Total DECIMAL(18, 2);
+	  -- exec rp_ar_ach_debit_summary '2019-06-20', 3
+  	  DECLARE @Report_Grand_Total DECIMAL(18, 2);
 
       DECLARE @Invoice_List TABLE
         (
@@ -133,28 +126,9 @@ AS
 		@client_row_id			BIGINT;
 
       DECLARE
-        @Message_Body     VARCHAR(Max) = '<body><table width="100%">',
+        @Message_Body     VARCHAR(Max) = '<body><table width=100%>',
         @Invoice_Line_Out VARCHAR(Max) = SPACE(0);
-		/*
-      DECLARE C1 CURSOR FOR
-        SELECT cc_prodco,
-               cc_project,
-               client_name,
-               proj_name,
-               s.invoice_num,
-               invoice_total,
-               invoice_date,
-               email,
-               production_company,
-               l.payment_effective_date,
-               l.credit_terms,
-               l.corp_code,
-			   st.credit_terms_subtotal
-        FROM   Capspay.Vw_Invoice_Summary s
-        JOIN   @Invoice_List l ON s.invoice_num = l.invoice_num
-		JOIN   @Invoice_Summary_Totals st on l.credit_terms = st.credit_terms
-		ORDER BY l.credit_terms;
-		*/
+
       DECLARE C1 CURSOR FOR
         SELECT cc_prodco,
                cc_project,
@@ -198,25 +172,24 @@ AS
       WHILE @@FETCH_STATUS = 0
         BEGIN
             SET @Invoice_Line_Out = '';
-            SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<tr>', '<td valign="top" style="white-space:nowrap">', 'Emailed To: ', isnull(@Email, 'no email address found'), '</td>', '</tr>', CHAR(13), CHAR(10));
-            SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<tr>', '<td valign="top" style="white-space:nowrap">', 'The following invoices are being processed for Direct Debit on ',
+            SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<tr>', '<td valign=top style=white-space:nowrap>', 'Emailed To: ', isnull(@Email, 'no email address found'), '</td>', '</tr>', CHAR(13), CHAR(10));
+            SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<tr>', '<td valign=top style=white-space:nowrap>', 'The following invoices are being processed for Direct Debit on ',
                                     format(isnull(@Payment_Effective_Date, GETDATE()), 'MM/dd/yyyy'), ':</td>', '</tr>', CHAR(13), CHAR(10)
                                     );
             SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<strong><b><tr>',
-'<td valign="top" style="white-space:nowrap"><u>Prod</u></td><td valign="top" style="white-space:nowrap"><u>Proj</u></td><td valign="top" style="white-space:nowrap"><u>Production Name</u></td><td valign="top" style="white-space:nowrap"><u>Project Title</u></td><td valign="top" style="white-space:nowrap"><u>Invoice #</u></td><td valign="top" style="white-space:nowrap"><u>Invoice Date</u></td><td valign="top" style="white-space:nowrap"><u>Invoice Total</u></td><td valign="top" style="white-space:nowrap"><u>', @Credit_Terms, '</u></td>'
+'<td valign=top style=white-space:nowrap><u>Prod</u></td><td valign=top style=white-space:nowrap><u>Proj</u></td><td valign=top style=white-space:nowrap><u>Production Name</u></td><td valign=top style=white-space:nowrap><u>Project Title</u></td><td valign=top style=white-space:nowrap><u>Invoice #</u></td><td valign=top style=white-space:nowrap><u>Invoice Date</u></td><td valign=top style=white-space:nowrap><u>Invoice Total</u></td><td valign=top style=white-space:nowrap><u>', @Credit_Terms, '</u></td>'
 , '</tr>', CHAR(13), CHAR(10));
-    SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<tr>', '<td valign="top" style="white-space:nowrap">', @Cc_Prodco, '</td><td valign="top" style="white-space:nowrap">', @Cc_Project, '</td><td valign="left" style="white-space:nowrap">', @Client_Name, '</td>',
+    SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<tr>', '<td valign=top style=white-space:nowrap>', @Cc_Prodco, '</td><td valign=top style=white-space:nowrap>', @Cc_Project, '</td><td valign=left style=white-space:nowrap>', @Client_Name, '</td>',
                             @Proj_Name,
-                                                    '</td><td valign="top" style="white-space:nowrap">', @Invoice_Num, '</td><td valign="left" style="white-space:nowrap">', format(@Invoice_Date, 'MM/dd/yyyy'), '</td><td valign="top" style="white-space:nowrap">',
+                                                    '</td><td valign=top style=white-space:nowrap>', @Invoice_Num, '</td><td valign=left style=white-space:nowrap>', format(@Invoice_Date, 'MM/dd/yyyy'), '</td><td valign=top style=white-space:nowrap>',
                             format(@Invoice_Total, '#,##0.00'), '</td>',
 							
                                                     '</tr></b></strong>', CHAR(13), CHAR(10));
     SET @Invoice_Line_Out = concat(@Invoice_Line_Out, '<tr><td></td></tr>', CHAR(13), CHAR(10));
     SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
-	-- print concat('client_row_id = ', convert(varchar, @client_row_id));
 	IF @client_row_id = 1
 	BEGIN
-		SET @Invoice_line_out = CONCAT('<b><u><tr><td></td>', '<td valign="top" style="white-space:nowrap">Total for: ', @Cc_Prodco, '</td>', '<td valign="top" style="white-space:nowrap">', '</td><td valign="left" style="white-space:nowrap">', @Client_Name, '</td><td valign="left" style="white-space:nowrap">',  '</td><td valign="top" style="white-space:nowrap">',
+		SET @Invoice_line_out = CONCAT('<b><u><tr><td></td>', '<td valign=top style=white-space:nowrap>Total for: ', @Cc_Prodco, '</td>', '<td valign=top style=white-space:nowrap>', '</td><td valign=left style=white-space:nowrap>', @Client_Name, '</td><td valign=left style=white-space:nowrap>',  '</td><td valign=top style=white-space:nowrap>',
                             format(@Client_SubTotal, '#,##0.00'), '</td></tr></u></b>', CHAR(13), CHAR(10));
 		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
 		SET @Invoice_line_out = concat('<tr><td></td></tr>', CHAR(13), CHAR(10));
@@ -227,7 +200,7 @@ AS
 	BEGIN
 		SET @Invoice_line_out = CONCAT('<tr><td></td></tr>', CHAR(13), CHAR(10));
 		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
-		SET @Invoice_line_out = CONCAT('<b><u><tr><td></td>', '<td valign="top" style="white-space:nowrap">Grand Total for: ', @Credit_Terms, '</td>', '<td valign="top" style="white-space:nowrap">', '</td><td valign="left" style="white-space:nowrap">', '</td><td valign="left" style="white-space:nowrap">',  '</td><td valign="top" style="white-space:nowrap">',
+		SET @Invoice_line_out = CONCAT('<b><u><tr><td></td>', '<td valign=top style=white-space:nowrap>Grand Total for: ', @Credit_Terms, '</td>', '<td valign=top style=white-space:nowrap>', '</td><td valign=left style=white-space:nowrap>', '</td><td valign=left style=white-space:nowrap>',  '</td><td valign=top style=white-space:nowrap>',
                             format(@Credit_terms_subtotal, '#,##0.00'), '</td></tr></u></b>', CHAR(13), CHAR(10));
 		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
 		SET @Invoice_line_out = concat('<tr><td></td></tr>', CHAR(13), CHAR(10));
@@ -258,7 +231,7 @@ END
     DEALLOCATE C1;
 		SET @Invoice_line_out = CONCAT('<tr><td></td></tr>', CHAR(13), CHAR(10));
 		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
-		SET @Invoice_line_out = CONCAT('<b><u><tr><td></td>', '<td valign="top" style="white-space:nowrap">Report Total  ', '</td>', '<td valign="top" style="white-space:nowrap">', '</td><td valign="left" style="white-space:nowrap">', '</td><td valign="left" style="white-space:nowrap">',  '</td><td valign="top" style="white-space:nowrap">',
+		SET @Invoice_line_out = CONCAT('<b><u><tr><td></td>', '<td valign=top style=white-space:nowrap>Report Total  ', '</td>', '<td valign=top style=white-space:nowrap>', '</td><td valign=left style=white-space:nowrap>', '</td><td valign=left style=white-space:nowrap>',  '</td><td valign=top style=white-space:nowrap>',
                             format(@Report_Grand_Total, '#,##0.00'), '</td></tr></u></b>', CHAR(13), CHAR(10));
 		SET @Message_Body = concat(@Message_Body, @Invoice_Line_Out);
 		SET @Invoice_line_out = concat('<tr><td></td></tr>', CHAR(13), CHAR(10));
@@ -270,12 +243,11 @@ END
       -- @Recipients = N'laurie.london@castandcrew.com; accounts_receivable@castandcrew.com;',
     EXEC Msdb.Dbo.sp_send_dbmail
       @Recipients = N'laurie.london@castandcrew.com; accounts_receivable@castandcrew.com; ar@capspayroll.com',
-      @Copy_Recipients = N'syoo@capspayroll.com; ajaffery@capspayroll.com; dwayne.bilka@castandcrew.com;',
+      @Copy_Recipients = N'dwayne.bilka@castandcrew.com;',
       @Subject = N'AR Summary Report - The following invoices are being processed for Direct Debit',
       @Profile_Name = 'CapsAR',
       @Body = @Message_Body,
       @Body_Format = 'html';
-
       IF OBJECT_ID('tempdb..#tmpkeys') IS NOT NULL
         DROP TABLE #tmpkeys
 
@@ -287,4 +259,6 @@ END
 
 	  PRINT @Message_Body;
 END 
+
+
 
