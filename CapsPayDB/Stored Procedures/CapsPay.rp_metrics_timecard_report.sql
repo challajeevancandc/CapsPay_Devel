@@ -127,12 +127,12 @@ AS
                                         AND pb.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
       INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-      INNER JOIN  CapsPay.Ax_Product_Line projprodline ON projprodline.product_line_id = proj.product_line_id
+      INNER JOIN  CapsPay.Ax_Product_Line projprodline ON projprodline.product_line_id = COALESCE(proj.product_line_id, cl.product_line_id, 0) AND projprodline.Is_Deleted = 0
       INNER JOIN  CapsPay.Ax_Product_Line clprodline ON clprodline.product_line_id = cl.product_line_id
       WHERE      tch.Is_Deleted=0
 				 AND @P_Product_Line_Id IS NOT NULL
 				 AND cl.Eor_Id=@P_Eor_Id
-                 AND COALESCE(projprodline.product_line_id, clprodline.product_line_id, 0) in (SELECT * FROM #tmp_Product_Line_Id)
+                 AND projprodline.product_line_id in (SELECT * FROM #tmp_Product_Line_Id)
                  AND (@P_Created_On_From IS NULL
                        OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
                            AND isnull(tch.created_on, tch.updated_on) <= @P_Created_On_To))

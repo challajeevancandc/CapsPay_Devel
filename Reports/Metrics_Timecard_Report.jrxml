@@ -3,7 +3,7 @@
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pProductLine_Id" class="java.lang.String">
+	<parameter name="pProductLine_from" class="java.lang.String">
 		<parameterDescription><![CDATA[ProductionLineId]]></parameterDescription>
 	</parameter>
 	<parameter name="pCreatedOn_from" class="java.lang.String"/>
@@ -11,7 +11,7 @@
 	<parameter name="peor" class="java.lang.Long"/>
 	<queryString>
 		<![CDATA[exec CapsPay.rp_metrics_timecard_report
-$P{pProductLine_Id},
+$P{pProductLine_from},
 $P{pCreatedOn_from},
 $P{pCreatedOn_to},
 $P{peor}]]>
