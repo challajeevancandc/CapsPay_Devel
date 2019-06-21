@@ -34,14 +34,14 @@ DECLARE @P_Invoice_Group_From bigint
 DECLARE @P_Invoice_Group_To bigint
 DECLARE @P_Invoice_Number_From bigint
 DECLARE @P_Invoice_Number_To bigint
-DECLARE @P_Invoice_Date_From date = '2018-01-01'
-DECLARE @P_Invoice_Date_To date = '2018-10-02'
-DECLARE @P_Payment_Due_Date_From date= '2018-01-01'
-DECLARE @P_Payment_Due_Date_To date= '2018-10-02'
+DECLARE @P_Invoice_Date_From date = '2019-05-24'
+DECLARE @P_Invoice_Date_To date = '2019-05-31'
+DECLARE @P_Payment_Due_Date_From date= '2019-05-30'
+DECLARE @P_Payment_Due_Date_To date= '2019-05-31'
 DECLARE @P_Credit_Terms varchar(10)
 DECLARE @P_Is_Payment_On_Hold bit = 0
-DECLARE @P_ACH_Debit_Special_Requirements BIT = 1
-DECLARE @P_Include_Credit_Invoices BIT = 1
+DECLARE @P_ACH_Debit_Special_Requirements BIT = 0
+DECLARE @P_Include_Credit_Invoices BIT = 0
 DECLARE @P_Eor_Id tinyint = 1
 DECLARE @P_User_Id int = 707
 
@@ -71,6 +71,10 @@ GO
 	  
 	  
       DECLARE @Sql NVARCHAR(Max);
+
+      IF OBJECT_ID('tempdb..#default_bank_list') IS NOT NULL
+        DROP TABLE #default_bank_list;
+
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys;
@@ -269,6 +273,38 @@ GO
 	  DELETE FROM #tmpkeys WHERE @P_Include_Credit_Invoices = 0 AND invoice_balance <= 0
 
 
+		SELECT
+				b.bank_route,
+				b.bank_acct,
+				b.acct_type,
+				b.bank_name,
+				b.comments,
+				b.sequence, 
+				b.client_bank_id, 
+				b.client_id,
+				b.is_active,
+				b.restrict_bank_project_id,
+				b.Is_Deleted
+		INTO #default_bank_list
+		FROM capspay.cl_client_bank b             
+		join
+		(    
+		select t1.Client_Id, min(cb.sequence) sequence
+		from #tmpkeys t1
+		join capspay.cl_client_bank cb
+		on t1.client_id = cb.Client_Id
+		and cb.Is_Active = 1
+		AND cb.is_deleted = 0
+		and isnull(cb.restrict_bank_project_id, 0) = 0
+		group by t1.client_id
+		) t2
+		on b.Client_Id = t2.client_id
+		and b.Sequence = t2.sequence
+		and b.Is_Active = 1
+		and b.is_deleted = 0
+		and ISNULL(b.restrict_bank_project_id, 0) = 0
+
+
 
 	  UPDATE
       #tmpkeys
@@ -281,10 +317,10 @@ GO
              #tmpkeys.sequence = b.sequence,
              #tmpkeys.client_bank_id = b.client_bank_id
 	  FROM #tmpkeys k
-      JOIN   Capspay.Cl_Client_Bank b ON k.client_id = b.client_id
+      JOIN   #default_bank_list b ON k.client_id = b.client_id
                                          AND b.is_active = 1
                                          AND b.is_deleted = 0
-										 AND (b.restrict_bank_project_id IS NULL)
+										 AND (ISNULL(b.restrict_bank_project_id, 0) = 0)
 
 	  UPDATE
       #tmpkeys
@@ -309,6 +345,9 @@ GO
 	  UPDATE #tmpkeys 
 	  SET is_selected = 0 
 	  WHERE ISNULL(ACH_Debit_Special_Requirements, 0) = 1 ;
+
+	  IF ISNULL(@P_ACH_Debit_Special_Requirements, 0) = 1
+		DELETE FROM #tmpkeys WHERE ISNULL(ACH_Debit_Special_Requirements, 0) = 0;
 
 	  UPDATE #tmpkeys 
 	  SET is_selected = 0 
@@ -348,6 +387,12 @@ GO
       FROM   #tmpkeys k
 	  ORDER BY k.credit_terms, k.client_name, k.payment_due_on, k.invoice_num;
 
+
+--	  select * from #default_bank_list
+
+      IF OBJECT_ID('tempdb..#default_bank_list') IS NOT NULL
+        DROP TABLE #default_bank_list;
+
       IF OBJECT_ID('tempdb..#tmpkeys') IS NOT NULL
         DROP TABLE #tmpkeys;
 
@@ -361,3 +406,5 @@ GO
 Go
 
 GRANT EXECUTE ON [capspay].[rp_ar_ach_debit_get_invoice_list] TO [db_executor]
+
+Go
