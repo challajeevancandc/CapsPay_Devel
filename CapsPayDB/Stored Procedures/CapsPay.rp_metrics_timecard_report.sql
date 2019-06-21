@@ -109,8 +109,8 @@ AS
 				 AND @P_Product_Line_Id IS NULL
 				 AND cl.Eor_Id=@P_Eor_Id				 
                  AND (@P_Created_On_From IS NULL
-                       OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
-                           AND isnull(tch.created_on, tch.updated_on) <= @P_Created_On_To))
+                       OR (isnull(CONVERT(DATE, tch.created_on), CONVERT(DATE, tch.updated_on)) >= @P_Created_On_From
+                           AND isnull(CONVERT(DATE, tch.created_on), CONVERT(DATE, tch.updated_on)) <= @P_Created_On_To))
                  AND pb.office_id IN (1, 3) /* As per ticket # 7222, this report data is limited to offices LA(Office ID 1) and NY(Office ID 3)*/
 				 AND ISNULL(pb.Batch_Type,'')!='Adjustment'
 				 AND ISNULL(pb.Batch_Type,'')!='Reissue-Checks'
@@ -134,8 +134,8 @@ AS
 				 AND cl.Eor_Id=@P_Eor_Id
                  AND projprodline.product_line_id in (SELECT * FROM #tmp_Product_Line_Id)
                  AND (@P_Created_On_From IS NULL
-                       OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
-                           AND isnull(tch.created_on, tch.updated_on) <= @P_Created_On_To))
+                       OR (isnull(CONVERT(DATE, tch.created_on), CONVERT(DATE, tch.updated_on)) >= @P_Created_On_From
+                           AND isnull(CONVERT(DATE, tch.created_on), CONVERT(DATE, tch.updated_on)) <= @P_Created_On_To))
                  AND pb.office_id IN (1, 3) /* As per ticket # 7222, this report data is limited to offices LA(Office ID 1) and NY(Office ID 3)*/
 				 AND ISNULL(pb.Batch_Type,'')!='Adjustment'
 				 AND ISNULL(pb.Batch_Type,'')!='Reissue-Checks'
