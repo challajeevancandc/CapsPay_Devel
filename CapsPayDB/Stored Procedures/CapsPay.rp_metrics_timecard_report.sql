@@ -104,10 +104,9 @@ AS
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
-                                            AND proj.is_deleted = 0
       INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-                                         AND cl.is_deleted = 0
-      WHERE      @P_Product_Line_Id IS NULL
+      WHERE      tch.Is_Deleted=0
+				 AND @P_Product_Line_Id IS NULL
 				 AND cl.Eor_Id=@P_Eor_Id				 
                  AND (@P_Created_On_From IS NULL
                        OR (isnull(tch.created_on, tch.updated_on) >= @P_Created_On_From
@@ -127,14 +126,11 @@ AS
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
-                                            AND proj.is_deleted = 0
       INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-                                         AND cl.is_deleted = 0
       INNER JOIN  CapsPay.Ax_Product_Line projprodline ON projprodline.product_line_id = proj.product_line_id
-                                                         AND projprodline.is_deleted = 0
-      LEFT JOIN  CapsPay.Ax_Product_Line clprodline ON clprodline.product_line_id = cl.product_line_id
-                                                       AND clprodline.is_deleted = 0
-      WHERE      @P_Product_Line_Id IS NOT NULL
+      INNER JOIN  CapsPay.Ax_Product_Line clprodline ON clprodline.product_line_id = cl.product_line_id
+      WHERE      tch.Is_Deleted=0
+				 AND @P_Product_Line_Id IS NOT NULL
 				 AND cl.Eor_Id=@P_Eor_Id
                  AND COALESCE(projprodline.product_line_id, clprodline.product_line_id, 0) in (SELECT * FROM #tmp_Product_Line_Id)
                  AND (@P_Created_On_From IS NULL
@@ -169,7 +165,7 @@ AS
                      END) AS [ETC Timecard Count]
       FROM       #tmp_keys tk
       INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
-                                                  AND usr.is_deleted = 0
+                                                  --AND usr.is_deleted = 0
       GROUP      BY
         tk.week_ending,
         tk.office
@@ -184,14 +180,14 @@ AS
                        ELSE
                          0
                      END) AS [Internal Timecard Gross],
-                 SUM(DISTINCT CASE
+                 SUM(CASE
                                 WHEN usr.client_id IS NOT NULL
                                      AND tk.is_etc_batch = 0 THEN
                                   tcg.g_gross
                                 ELSE
                                   0
                               END) AS [External Timecard Gross],
-                 SUM(DISTINCT CASE
+                 SUM(CASE
                                 WHEN tk.is_etc_batch = 1 THEN
                                   tcg.g_gross
                                 ELSE
@@ -201,7 +197,7 @@ AS
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tk.timecard_header_id
                                                   AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
-                                                  AND usr.is_deleted = 0
+                                                  --AND usr.is_deleted = 0
       GROUP      BY
         tk.week_ending,
         tk.office
