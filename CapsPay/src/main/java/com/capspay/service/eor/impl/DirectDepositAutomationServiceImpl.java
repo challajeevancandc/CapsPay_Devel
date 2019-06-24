@@ -173,7 +173,7 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 							+ ddInfo.getAchBatchHeaderCompanyId() 
 							+ ddInfo.getAchBatchHeaderStandardEntryClassCode()
 							+ ddInfo.getAchBatchHeaderCompanyEntryDescription() 
-							+ yymmdd.format(new Date())
+							+ yymmdd.format(yyyymmdd.parse(ddInfo.getDdEffectiveDate()))
 							+ yymmdd.format(yyyymmdd.parse(ddInfo.getDdEffectiveDate())) 
 							+ "   1"
 							+ ddInfo.getAchBatchHeaderImmediateOriginDfi() + "0000001";
