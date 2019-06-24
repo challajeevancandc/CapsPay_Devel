@@ -98,6 +98,8 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 					filterParams.append(" AND checkDate LIKE '%" + filter.getValue() + "%'");
 				} else if ("checkAmount".equals(filter.getProperty())) {
 					filterParams.append(" AND checkAmount LIKE '%" + filter.getValue() + "%'");
+				} else if ("ddEffectiveDate".equals(filter.getProperty())) {
+					filterParams.append(" AND ddEffectiveDate LIKE '%" + filter.getValue() + "%'");
 				}
 			}
 		} else {
@@ -171,8 +173,8 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 							+ ddInfo.getAchBatchHeaderCompanyId() 
 							+ ddInfo.getAchBatchHeaderStandardEntryClassCode()
 							+ ddInfo.getAchBatchHeaderCompanyEntryDescription() 
-							+ yymmdd.format(new Date())
-							+ yymmdd.format(yyyymmdd.parse(ddInfo.getEffectiveDate())) 
+							+ yymmdd.format(yyyymmdd.parse(ddInfo.getDdEffectiveDate()))
+							+ yymmdd.format(yyyymmdd.parse(ddInfo.getDdEffectiveDate())) 
 							+ "   1"
 							+ ddInfo.getAchBatchHeaderImmediateOriginDfi() + "0000001";
 					
@@ -201,7 +203,10 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 						paymentRecordUpdateDto.setPsPaymentId(directDepositAutomationDto.getPsPaymentId());
 						
 						if (directDepositAutomationDto.getAchEntryDetailRecordType().equals("6")) {
-							sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()) + sumOfRoutingNumbers;
+							if(directDepositAutomationDto.getEmployeeBankRouteNumber() != null && !directDepositAutomationDto.getEmployeeBankRouteNumber().isEmpty()) {
+								sumOfRoutingNumbers = Long.parseLong(directDepositAutomationDto.getEmployeeBankRouteNumber()) + sumOfRoutingNumbers;
+							} 
+							
 						}
 						if (directDepositAutomationDto.getEmployeeTransactionCode().equals("22") || directDepositAutomationDto.getEmployeeTransactionCode().equals("32")) {
 							sumOfCredits = sumOfCredits.add(directDepositAutomationDto.getCheckAmount().setScale(2, RoundingMode.HALF_UP));
@@ -287,9 +292,9 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 	}
 
 	@Override
-	public void updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) throws Exception {
+	public int updateChecksAsSentToBank(List<PaymentRecordUpdateDto> checkNumbers) throws Exception {
 		logger.info("DirectDepositAutomationServiceImpl -> updateChecksAsSentToBank");
-		directDepositAutomationDao.updateChecksAsSentToBank(checkNumbers);
+		return directDepositAutomationDao.updateChecksAsSentToBank(checkNumbers);
 	}
 
 	@Override
