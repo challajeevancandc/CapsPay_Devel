@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Metrics_Timecard_Report" pageWidth="1512" pageHeight="612" orientation="Landscape" columnWidth="1472" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="249c1699-1011-4855-af50-8b794134a3ee">
 	<property name="ireport.zoom" value="1.0"/>
-	<property name="ireport.x" value="156"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pProductLine_from" class="java.lang.String">
 		<parameterDescription><![CDATA[ProductionLineId]]></parameterDescription>
@@ -36,7 +36,7 @@ $P{peor}]]>
 	<title>
 		<band height="63" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="e9d5d1e5-92a0-42ce-ab46-b9e97f360f5d" mode="Transparent" x="70" y="0" width="604" height="31" backcolor="#FFFFFF"/>
+				<reportElement uuid="e9d5d1e5-92a0-42ce-ab46-b9e97f360f5d" mode="Transparent" x="70" y="1" width="604" height="31" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="14" isBold="true"/>
 				</textElement>
