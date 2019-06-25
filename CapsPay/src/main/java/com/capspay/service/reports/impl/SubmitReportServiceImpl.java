@@ -2346,8 +2346,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("entry into checkFileExistOrNot " + (reportNameByInvoiceGrpName+ ".pdf"));
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameByInvoiceGrpName+ ".pdf");
 		//System.out.println(resultFile.exists());
-		if (!resultFile.exists()) {
-			//System.out.println("File not exist");
+		//if (!resultFile.exists()) {
+		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+			System.out.println("File exist with data");
+		} else {
+			System.out.println("File not exist");
 			dataFromDbForReport.setStatus("Processed");
 			this.generateReports(dataFromDbForReport, false);
 		}
