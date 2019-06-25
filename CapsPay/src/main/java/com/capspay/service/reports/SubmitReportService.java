@@ -48,9 +48,12 @@ public interface SubmitReportService {
 
 	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId) throws Exception;
 
-	Integer getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String reportName, Integer invoiceGroupId);
+	Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String reportName, Integer invoiceGroupId) throws Exception;
 
-	Integer getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId);
+	Map<String, Object> getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) throws Exception;
 
-	Integer getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber);
+	Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber)throws Exception;
+
+	File displayReportNew(String tcReportName, Integer auditReportId, Integer userId, String reportName,
+			HttpServletResponse response);
 }

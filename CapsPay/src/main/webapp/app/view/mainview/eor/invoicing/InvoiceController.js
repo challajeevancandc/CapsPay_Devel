@@ -1107,6 +1107,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.setTimeout(6000000);
+		this.showProgressWindow('Report is in Progress, please wait...', 'Loading...');
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 6000000, // 120 seconds
@@ -1114,11 +1115,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			params : paramsObject,
 			success : function(response) {
 				try {
-					var result = response.responseText;
+					var json = Ext.util.JSON.decode(response.responseText)
+					var result =json.AUDIT_ID;
 					if (result) {
 						var param = {
 							auditReportId : result,
-							userId : Helper.getLoginUserId()
+							userId : Helper.getLoginUserId(),
+							reportName : json.REPORT_NAME
 						};
 						me.sendAjaxRequestforDisplayReport('gtnController/displayReport', param);
 					}
@@ -1166,7 +1169,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
 		var me = this;
-		window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
+		Ext.MessageBox.hide();
+		window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId + "&reportName="+paramsObject.reportName, "_blank");
 		return;
 		var win = Ext.create('Ext.window.Window', {
 			title : 'Reports',

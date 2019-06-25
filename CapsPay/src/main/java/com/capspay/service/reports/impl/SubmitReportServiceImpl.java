@@ -1319,6 +1319,89 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		return resultFile;
 	}
+	
+	@Override
+	public File displayReportNew(String tcReportName, Integer auditReportId, Integer userId, String reportName,  HttpServletResponse response) {
+		
+		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
+		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
+		File resultFile = null;
+		String inputFilename = null;
+		
+		try {
+			if (auditReportId != null) {
+				auditRow = submitReportDao.getAuditRowById(auditReportId);
+			} else {
+				// for TC report
+				auditRow.setFileName(tcReportName.substring(0, tcReportName.indexOf(ApplicationConstants.STR_PERIOD)));
+				auditRow.setFileExt("jprint");
+			}
+			
+			inputFilename = auditRow.getFileName() + ApplicationConstants.STR_PERIOD + auditRow.getFileExt();
+			logger.info("inputFilename ::  " + inputFilename);
+			// Streams the export directly to the client.
+
+			// Export all .jprint files to PDF if they don't already exist
+			if (auditRow.getFileExt().equals("jprint")) {
+				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
+				if (jprintFile.exists() && jprintFile.canRead() && jprintFile.length() != 0) {
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
+					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
+					response.setContentType("application/pdf");
+					response.setHeader("Content-Disposition", "inline; filename=\"" + reportName + ".pdf\"");
+				} else {
+					// Jprint file not found
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				}
+			} else {
+				String contentDisposition = "attachment";
+				resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename);
+				if(!resultFile.exists()) {
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName+".pdf");
+				}
+				if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+
+					// Set the ContentType
+					String fileExt = auditRow.getFileExt();
+					if (fileExt.equalsIgnoreCase("PDF")) {
+						response.setContentType("application/pdf");
+						contentDisposition = "inline";
+					} else if (fileExt.equalsIgnoreCase("CSV") || fileExt.equalsIgnoreCase("XLS")) {
+						response.setContentType("application/xls");
+					} else if (fileExt.equalsIgnoreCase("TXT")) {
+						contentDisposition = "attachment";
+						response.setContentType("text/plain");
+					}
+					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + reportName + ApplicationConstants.STR_PERIOD + fileExt + "\"");
+				} else {
+					// File not found
+					response.setContentType("application/text");
+					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.debug(e.toString(), e);
+			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
+			reportEvents.add(reportError);
+			try {
+				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+			} catch (Exception ex) {
+				logger.error(ex.toString(), ex);
+				ex.printStackTrace();
+			}
+		} finally {
+			if (logger.isDebugEnabled()) {
+				logger.debug("******************* ReportControllerService EVENTS");
+				for (ReportEvent event : reportEvents) {
+					logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
+				}
+				logger.debug("******************* END ReportControllerService EVENTS");
+			}
+		}
+		return resultFile;
+	}
 
 	@Override
 	public File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response) {
@@ -1528,7 +1611,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
 						}
 						
-						logger.info("collatedName :: " + collatedName);
+						//System.out.println("collatedName :: " + collatedName);
 						// The unique name for Collated Automatic report type is the collated name
 						parameters.put("uniqFilename", collatedName);
 						parameters.put("fileExt", "pdf");
@@ -1540,7 +1623,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						reportEvents = new ArrayDeque<ReportEvent>();
 						ReportEvent buildStartEvent = new ReportEvent("'" + collatedName + "' Build Start");
 						reportEvents.add(buildStartEvent);
-
 						collatedAuditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
 						collatedAuditRow.setCreatedOn(buildStartEvent.getStartTime().toDate());
 						collatedAuditRow.setUserViewable(true); // default for the collated report
@@ -2170,7 +2252,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	private String getGroupFilenameForBatchEntry(String fileName, String invoiceGroupId, String cpjNum)throws Exception {
-		System.out.println("getGroupFilename : " + fileName);
+		logger.info("getGroupFilename : " + fileName);
 		List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(Long.parseLong(invoiceGroupId));
 		PreInvoiceAuditDto dataFromDbForReport  = null;
 		boolean isMultipleBatches = false;
@@ -2180,8 +2262,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				isMultipleBatches = true;
 			}
 		}
-		;
-		StringBuilder name = new StringBuilder(dataFromDbForReport.getClientName());
+		StringBuilder name = new StringBuilder(dataFromDbForReport.getClientName().replaceAll("[^a-zA-Z0-9 ]", " "));
 		String clientOrBatch = null;
 		if(fileName.toLowerCase().contains("client")) {
 			clientOrBatch = "_CLIENTAUDIT_";
@@ -2232,34 +2313,96 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public Integer getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) {
+	public Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) throws Exception {
 		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName" + invoiceNumber +  " , " + batchNumber);
 		String reportName = "";
-		if(batchNumber.contains(",")) {
+		
+		if(batchNumber.contains(",") || invoiceNumber.contains(",")) {
+			if(invoiceNumber.contains(",")) {
+				invoiceNumber = invoiceNumber.split(",")[0].trim();
+			}
 			reportName =  ReportCollatedNameType.PREINVOICE.name()+"_"+invoiceNumber+"_"+invoiceGroupId;
 		} else {
 			batchNumber = batchNumber.replace("*", "");
 			reportName =  ReportCollatedNameType.PREINVOICE.name()+"_"+invoiceNumber+"_"+batchNumber;
 		}
-	
+		//System.out.println(reportName);
 		String fuzzyName = "%"+reportName;
-		return submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
+		Map<String, Object> map = new HashMap<String, Object>();
+		Integer auditId = submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
+		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId);
+		String reportNameByInvoiceGrpName = this.getReportNameByInvoiceGrp(dataFromDbForReport, invoiceGroupId, reportName);
 		
+		if(auditId == null) {
+			auditId = getReportAuditIdByFuzzyName(invoiceGroupId);
+		} 
+		map.put("AUDIT_ID", auditId);
+		map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+		this.checkFileExistOrNot(reportNameByInvoiceGrpName, invoiceGroupId, dataFromDbForReport);
+		return map;
 	}
 	
+	private void checkFileExistOrNot(String reportNameByInvoiceGrpName, Integer invoiceGroupId, PreInvoiceAuditDto dataFromDbForReport ) throws Exception {
+		logger.info("entry into checkFileExistOrNot " + (reportNameByInvoiceGrpName+ ".pdf"));
+		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameByInvoiceGrpName+ ".pdf");
+		//System.out.println(resultFile.exists());
+		if (!resultFile.exists()) {
+			//System.out.println("File not exist");
+			dataFromDbForReport.setStatus("Processed");
+			this.generateReports(dataFromDbForReport, false);
+		}
+		
+	}
+
+	private String getReportNameByInvoiceGrp(PreInvoiceAuditDto dataFromDbForReport, Integer invoiceGroupId, String reportName)throws Exception {
+		String collatedName = "";
+		if(dataFromDbForReport.getIsFinalized() == 0) {
+			collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId.longValue());
+		} else {
+			collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId.longValue());
+		}
+		return collatedName;
+	}
+	
+	private PreInvoiceAuditDto getPreInvoiceAuditInfoByInvoiceGrp(Integer invoiceGroupId) throws Exception {
+		List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId.longValue());
+		
+		PreInvoiceAuditDto dataFromDbForReport  = null;
+		if(!dataFromDbForReports.isEmpty()) {
+			dataFromDbForReport  = dataFromDbForReports.get(0);
+			if(dataFromDbForReports.size() > 1) {
+				dataFromDbForReport.setBatchList(",");
+			}
+		}
+		return dataFromDbForReport;
+	}
+
 	@Override
-	public Integer getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) {
+	public Map<String, Object> getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId)throws Exception {
 		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName" + invoiceNumber +  " , " + batchNumber);
-		String reportName = "";
-		if(batchNumber.contains(",")) {
+		String reportName = null;
+		if(invoiceNumber.contains(",")) {
+			invoiceNumber = invoiceNumber.split(",")[0].trim();
+		}
+		batchNumber = batchNumber.replace("*", "");
+		if(batchNumber.contains(",") || invoiceNumber.contains(",")) {
 			reportName =  ReportCollatedNameType.INVOICE.name()+"_"+invoiceNumber+"_"+invoiceGroupId;
 		} else {
-			batchNumber = batchNumber.replace("*", "");
 			reportName =  ReportCollatedNameType.INVOICE.name()+"_"+invoiceNumber+"_"+batchNumber;
 		}
-	
+		Map<String, Object> map = new HashMap<String, Object>();
+		Integer auditId  = null;
 		String fuzzyName = "%"+reportName;
-		return submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
+		auditId = submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
+		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId);
+		String reportNameByInvoiceGrpName = this.getReportNameByInvoiceGrp(dataFromDbForReport, invoiceGroupId, reportName);
+		if(auditId == null) {
+			auditId = getReportAuditIdByFuzzyName(invoiceGroupId);
+		} 
+		map.put("AUDIT_ID", auditId);
+		map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+		this.checkFileExistOrNot(reportNameByInvoiceGrpName, invoiceGroupId, dataFromDbForReport);
+		return map;
 		
 	}
 
@@ -2272,14 +2415,24 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public Integer getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber) {
-		logger.info("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
-		//String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
-		//fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
+	public Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
+		logger.info("SubmitReportServiceImpl -> getBatchEntryAuditIdByFuzzyNameNew");
 		String fuzzyName = reportName.contains("Client") ? "%_CLIENTAUDIT_"+invoiceNumber+"%" : "%_BATCHAUDIT_"+invoiceNumber+"%" ;
-		System.out.println(fuzzyName);
-		System.out.println(reportName);
-		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
+		
+		Integer batchEntryAuditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
+		
+		// For old reports changes
+		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId.intValue());
+		String reportNameByInvoiceGrpName = getGroupFilenameForBatchEntry(reportName, invoiceGroupId.toString(), null);
+		if(batchEntryAuditId == null) {
+			batchEntryAuditId = getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
+		} 
+		this.checkFileExistOrNot(reportNameByInvoiceGrpName, invoiceGroupId.intValue(), dataFromDbForReport);
+		
+		Map<String, Object> map = new HashMap<String, Object>();
+		map.put("AUDIT_ID", batchEntryAuditId);
+		map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+		return map;
 	}
 	
 	public Integer getCheckStubReportId (Integer clientId) {
@@ -2574,6 +2727,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId)throws Exception {
 		submitReportDao.updateDDEffectiveDate(invoiceGroupId);
 	}
+	
 	
 	
 }

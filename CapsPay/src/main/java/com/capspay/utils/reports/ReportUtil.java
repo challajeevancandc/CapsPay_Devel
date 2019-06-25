@@ -135,7 +135,8 @@ public class ReportUtil {
 			colName.append(clNmae).append("_").append(name).append("_").append(invoiceStatus).append("_").append(invoiceNumber).append("_").append(batchNumber);
 		}
 		
-		finalStr = finalStr.replaceAll(" +", " ");
+		String finalStr = colName.toString().replaceAll(" +", " ");
+		System.out.println(finalStr);
 		return finalStr;
 	}
 

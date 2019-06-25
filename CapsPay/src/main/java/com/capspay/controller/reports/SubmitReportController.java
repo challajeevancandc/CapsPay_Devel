@@ -192,18 +192,23 @@ public class SubmitReportController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/submitReportController/getReportAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
-	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId) throws Exception {
+	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
-		return submitReportService.getReportAuditIdByFuzzyName(invoiceGroupId);
+		//return submitReportService.getReportAuditIdByFuzzyName(invoiceGroupId);
+		if(isFinalized == 0 ) {
+			return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber, invoiceGroupId);
+		} else {
+			return submitReportService.getReportAuditIdByFuzzyNameForInvoice(invoiceNumber, batchNumber, invoiceGroupId);
+		}
 	}
 
 	@RequestMapping(value = "submitReportController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
-	public Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
+	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
 		//Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
-		Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
-		return batchEntryAuditId;
+		Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
+		return batchEntryAuditIdMap;
 	}
 
 	@RequestMapping(value = "/submitReportController/getMonthlyWageCountList", method = RequestMethod.GET)

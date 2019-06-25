@@ -146,9 +146,10 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
-	public FileSystemResource displayReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
+	public FileSystemResource displayReport(Integer auditReportId, Integer userId, String reportName, HttpServletResponse response) throws Exception {
 		logger.info("GtnController -> displayReport");
-		File report = submitReportService.displayReport(null, auditReportId, userId, response);
+	//	File report = submitReportService.displayReport(null, auditReportId, userId, response);
+		File report = submitReportService.displayReportNew(null, auditReportId, userId, reportName, response);
 		return new FileSystemResource(report);
 	}
 
