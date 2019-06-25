@@ -162,8 +162,7 @@ AS
                          0
                      END) AS [ETC Timecard Count]
       FROM       #tmp_keys tk
-      INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
-                                                  --AND usr.is_deleted = 0
+      LEFT JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
       GROUP      BY
         tk.week_ending,
         tk.office
@@ -194,8 +193,7 @@ AS
       FROM       #tmp_keys tk
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tk.timecard_header_id
                                                   AND tcg.is_deleted = 0
-      INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
-                                                  --AND usr.is_deleted = 0
+      LEFT JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
       GROUP      BY
         tk.week_ending,
         tk.office
@@ -225,8 +223,7 @@ AS
       FROM       #tmp_keys tk
       INNER JOIN CapsPay.Tc_Expense tcg ON tcg.timecard_header_id = tk.timecard_header_id
                                            AND tcg.is_deleted = 0
-      INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
-                                                  AND usr.is_deleted = 0
+      LEFT JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
       GROUP      BY
         tk.week_ending,
         tk.office
@@ -256,8 +253,7 @@ AS
       FROM       #tmp_keys tk
       INNER JOIN CapsPay.Tc_Other_Pay tcg ON tcg.timecard_header_id = tk.timecard_header_id
                                              AND tcg.is_deleted = 0
-      INNER JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
-                                                  AND usr.is_deleted = 0
+      LEFT JOIN CapsPay.Sys_Security_User usr ON tk.created_by = usr.security_user_id
       GROUP      BY
         tk.week_ending,
         tk.office
