@@ -2482,6 +2482,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportServiceImpl -> getBatchEntryAuditIdByFuzzyNameNew");
+		if(invoiceNumber.contains(",")) {
+			invoiceNumber = invoiceNumber.split(",")[0];
+		}
 		String fuzzyName = reportName.contains("Client") ? "%_CLIENTAUDIT_"+invoiceNumber+"%" : "%_BATCHAUDIT_"+invoiceNumber+"%" ;
 		
 		Integer batchEntryAuditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
