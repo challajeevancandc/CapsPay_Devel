@@ -191,8 +191,8 @@ AS
                                      payment_type) Pmt ON Pmt.pay_sheet_id = ps.pay_sheet_id
                                                           AND ps.is_deleted = 0
                   INNER JOIN       (SELECT     Tch.pay_sheet_id,
-                                               MIN(Tch.batch_id) AS Min_idbatch,
-                                               MAX(Tch.batch_id) AS Max_idbatch,
+                                               Tch.batch_id AS Min_idbatch,
+                                               Tch.batch_id AS Max_idbatch,
                                                Pb.batch_type Batch_type,
                                                Cl.client_name AS Client_name,
 											   cl.Client_Id AS Client_id,
@@ -220,14 +220,7 @@ AS
                                     WHERE      (tchadj.timecard_header_adjusted_from_id IS NULL
                                                  OR 1 = @P_Reissue_Chk)
                                                AND COALESCE(tcha.is_negative_adjustment, 0) = 0
-                                               AND Tch.is_deleted = 0
-                                    GROUP      BY
-                                     Tch.pay_sheet_id,
-                                     Pb.batch_type,
-                                     Cl.client_name,
-									 cl.Client_Id,
-                                     Proj.project_id,
-                                     Proj.proj_name) Bat ON Bat.pay_sheet_id = ps.pay_sheet_id
+                                               AND Tch.is_deleted = 0) Bat ON Bat.pay_sheet_id = ps.pay_sheet_id
                   INNER JOIN       Capspay.Aa_Eor_Status Eor_status ON Eor_status.eor_id = Ig.eor_id
                                                                        AND Eor_status.eor_year = YEAR(Ig.pay_date)
                   INNER JOIN       CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
