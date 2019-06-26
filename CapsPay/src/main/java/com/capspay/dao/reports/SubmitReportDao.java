@@ -1,6 +1,5 @@
 package com.capspay.dao.reports;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -8,6 +7,7 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.PointZeroDto;
+import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.model.reports.SubmitReportAudit;
@@ -56,4 +56,8 @@ public interface SubmitReportDao {
 	Integer getReportId (String reportCode);
 
 	public void updateDDEffectiveDate(Long invoiceGroupId);
+
+	List<Object[]> adjestmentConsolidatedReportInfo(Long invoiceGroupId);
+
+	ReportAuditDto getReportAuditDataByFuzzyName(String fuzzyName);
 }

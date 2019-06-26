@@ -256,4 +256,35 @@
     <update id="updateDDEffectiveDate" parameterType="java.util.Map">
     	UPDATE CapsPay.Pr_Invoice_Group  SET dd_effective_date=FORMAT (DATEADD(day,1,GETDATE()), 'yyyy-MM-dd') WHERE Invoice_Group_Id=#{invoiceGroupId}
     </update>
+    
+    <select id="adjestmentConsolidatedReportInfo" parameterType="java.util.Map" resultType="java.lang.Object">
+		SELECT     ig.invoice_group_id,
+		           ig.eor_id
+		FROM       CapsPay.Pr_Invoice_Group AS ig
+		INNER JOIN CapsPay.Pr_Invoice AS i ON i.invoice_group_id = ig.invoice_group_id
+		                                      AND i.is_deleted = 0
+		INNER JOIN CapsPay.Pa_Batch AS b ON b.invoice_id = i.invoice_id
+		                                    AND b.is_deleted = 0
+		INNER JOIN CapsPay.Cl_Project AS p ON p.project_id = b.project_id
+		                                      AND p.is_deleted = 0
+		INNER JOIN capspay.Cl_Client cl ON cl.client_id = p.client_id
+		                                   AND cl.is_deleted = 0
+		WHERE      ig.is_deleted = 0
+		           AND ig.invoice_group_id = #{invoiceGroupId}
+		           AND EXISTS(SELECT     1
+		                      FROM       CapsPay.Pr_Invoice_Group AS iig
+		                      INNER JOIN CapsPay.Pr_Invoice AS ii ON ii.invoice_group_id = iig.invoice_group_id
+		                                                             AND ii.is_deleted = 0
+		                      INNER JOIN CapsPay.Pa_Batch AS ib ON ib.invoice_id = ii.invoice_id
+		                                                           AND ib.is_deleted = 0
+		                      WHERE      ig.invoice_group_id = iig.invoice_group_id
+		                                 AND ib.batch_type = 'Adjustment')
+		GROUP      BY
+		  ig.invoice_group_id,
+		  ig.eor_id
+		HAVING
+		  (COUNT(DISTINCT p.project_id) > 1
+		   OR COUNT(DISTINCT cl.client_id) > 1) 
+    </select>
+    
 </mapper>

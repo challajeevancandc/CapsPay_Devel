@@ -1,7 +1,6 @@
 package com.capspay.dao.reports.impl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +21,7 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.PointZeroDto;
+import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.model.reports.SubmitReportAudit;
@@ -254,7 +254,13 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("SubmitReportDaoImpl -> getReportAuditIdByFuzzyName");
 		Integer abc = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getAuditRowByFuzzyName", fuzzyName);
 		return abc;
-
+	}
+	
+	@Override
+	public ReportAuditDto getReportAuditDataByFuzzyName(String fuzzyName){
+		logger.info("SubmitReportDaoImpl -> getReportAuditDataByFuzzyName");
+		ReportAuditDto abc = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getAuditDataByFuzzyName", fuzzyName);
+		return abc;
 	}
 
 	@Override
@@ -319,6 +325,15 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		map.put("invoiceGroupId", invoiceGroupId);
 		sessionTemplate.update("reportSqlMap.updateDDEffectiveDate", invoiceGroupId);
 	}
+	
+	@Override
+	public List<Object[]> adjestmentConsolidatedReportInfo(Long invoiceGroupId) {
+		logger.info("SubmitReportDaoImpl -> adjestmentConsolidatedReportInfo");
+		Map<String, Object> map = new HashMap<String, Object>();
+		map.put("invoiceGroupId", invoiceGroupId);
+		return sessionTemplate.selectList("reportSqlMap.adjestmentConsolidatedReportInfo", invoiceGroupId);
+	}
+	
 	
 	
 	public void setEntityManager(EntityManager entityManager) {

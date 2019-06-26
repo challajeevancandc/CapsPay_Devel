@@ -59,6 +59,18 @@
 			 
 	</select>
 	
+	
+	<select id="getAuditDataByFuzzyName" parameterType="java.lang.String" resultType="com.capspay.dto.reports.ReportAuditDto">
+		SELECT 
+			Report_Audit_Id AS reportAuditId,
+			file_name AS fileName
+		FROM CapsPay.Rp_report_audit WITH ( NOLOCK )
+		WHERE Report_Name_Id LIKE #{value}
+			AND Remove_datetime IS NULL
+		ORDER BY Report_complete_datetime DESC
+		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+			 
+	</select>
 	<select id="getBatchEntryAuditRowByFuzzyName" parameterType="java.lang.String" resultType="java.lang.Integer">
 		SELECT report_audit_id AS reportAuditId
         FROM   Capspay.Rp_Report_Audit WITH ( Nolock )

@@ -37,6 +37,7 @@ import com.capspay.dto.inquiry.PayTypeComboDto;
 import com.capspay.dto.inquiry.PayrollHistoryDetailDto;
 import com.capspay.dto.inquiry.ProjectInquiryDto;
 import com.capspay.dto.reports.ParamsComboDto;
+import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.service.inquiry.BatchInquiryService;
 import com.capspay.service.inquiry.DuplicatePaymentService;
@@ -194,7 +195,14 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
-		//return submitReportService.getReportAuditIdByFuzzyName(invoiceGroupId);
+		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
+		if(isConsolidatedAdjustment) {
+			ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
+			Map<String, Object> map = new HashMap<String, Object>();
+			map.put("AUDIT_ID", reportAuditDto.getReportAuditId());
+			map.put("REPORT_NAME", "");
+			return map;
+		}
 		if(isFinalized == 0 ) {
 			return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber, invoiceGroupId);
 		} else {

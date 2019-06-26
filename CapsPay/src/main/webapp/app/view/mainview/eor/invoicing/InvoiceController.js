@@ -1117,6 +1117,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				try {
 					var json = Ext.util.JSON.decode(response.responseText)
 					var result =json.AUDIT_ID;
+					
 					if (result) {
 						var param = {
 							auditReportId : result,

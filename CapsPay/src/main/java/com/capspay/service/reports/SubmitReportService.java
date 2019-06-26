@@ -10,6 +10,7 @@ import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ParamsComboDto;
+import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 
 public interface SubmitReportService {
@@ -48,12 +49,16 @@ public interface SubmitReportService {
 
 	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId) throws Exception;
 
-	Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String reportName, Integer invoiceGroupId) throws Exception;
+	public Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String reportName, Integer invoiceGroupId) throws Exception;
 
-	Map<String, Object> getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) throws Exception;
+	public Map<String, Object> getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) throws Exception;
 
-	Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber)throws Exception;
+	public Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber)throws Exception;
 
-	File displayReportNew(String tcReportName, Integer auditReportId, Integer userId, String reportName,
+	public File displayReportNew(String tcReportName, Integer auditReportId, Integer userId, String reportName,
 			HttpServletResponse response);
+
+	public boolean IsAdjustmentsConsolidatedInvoiceData(Integer invoiceGrpId) throws Exception;
+
+	public ReportAuditDto getReportAuditDataByFuzzyName(Integer invoiceGroupId) throws Exception;
 }

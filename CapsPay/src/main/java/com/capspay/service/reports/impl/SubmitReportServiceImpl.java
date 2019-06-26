@@ -1242,7 +1242,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public File displayReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response) {
-		
+		logger.info("GtnController -> displayReport" + tcReportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -1322,7 +1322,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public File displayReportNew(String tcReportName, Integer auditReportId, Integer userId, String reportName,  HttpServletResponse response) {
-		
+		logger.info("Entry into displayReportNew " + reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -1405,7 +1405,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response) {
-		
+		logger.info("Entry into displaySubmitReport ");
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -1596,20 +1596,29 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							exportDirectory = eorDao.getExportDirectoryForEor(eorId);
 						}
 						parameters.put("eorExportDir", exportDirectory);
-					
-						List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId);
-						PreInvoiceAuditDto dataFromDbForReport  = null;
-						if(!dataFromDbForReports.isEmpty()) {
-							dataFromDbForReport  = dataFromDbForReports.get(0);
-							if(dataFromDbForReports.size() > 1) {
-								dataFromDbForReport.setBatchList(",");
+						List<Object[]> consolidatedReports = submitReportDao.adjestmentConsolidatedReportInfo(invoiceGroupId);
+						boolean isConsolidatedAndAdjustmentInvoice = false;
+						if(consolidatedReports == null || consolidatedReports.isEmpty()) {
+							List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId);
+							PreInvoiceAuditDto dataFromDbForReport  = null;
+							if(!dataFromDbForReports.isEmpty()) {
+								dataFromDbForReport  = dataFromDbForReports.get(0);
+								if(dataFromDbForReports.size() > 1) {
+									dataFromDbForReport.setBatchList(",");
+								}
 							}
-						}
-						if(dataFromDbForReport.getIsFinalized() == 0) {
-							collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId);
+							
+							
+							if(dataFromDbForReport.getIsFinalized() == 0) {
+								collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId);
+							} else {
+								collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
+							}
 						} else {
-							collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
+							isConsolidatedAndAdjustmentInvoice = true;
+							collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
 						}
+					
 						
 						//System.out.println("collatedName :: " + collatedName);
 						// The unique name for Collated Automatic report type is the collated name
@@ -1721,7 +1730,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											}
 											fileName = buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated);
 										} else {
-											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated);
+											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false);
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
@@ -1737,7 +1746,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							
 							for (ReportGroupAutomationDetailDto batchEntryAuditReport : batchEntryAuditReports) {
 								try {
-									buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated);
+									buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated, isConsolidatedAndAdjustmentInvoice);
 								} catch (Exception e) {
 									e.printStackTrace();
 									logger.info(e.getLocalizedMessage());
@@ -1759,7 +1768,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										// for run-by-cpjn, loop around the reports, setting the cpjn param for each.
 										if (report.getIsCheck() == 0 && report.getIsRunByCPJN() == 1) {
 											try {
-												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated);
+												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
 												e.printStackTrace();
@@ -1780,7 +1789,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 								if (report.getIsCheck() == 1) {
 									try {
-										fileName = buildJasperPDF(report, parameters, null, isAutomated);
+										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										e.printStackTrace();
@@ -1898,10 +1907,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return preInvoiceAudit;
 	}
 
-	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated) throws Exception {
+	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated, boolean isConsolidatedAndAdjustmentInvoice) throws Exception {
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String uniqFilename = null;
-		if(fileName != null && fileName.toLowerCase().contains("batch")) {
+		if(fileName != null && fileName.toLowerCase().contains("batch") && isConsolidatedAndAdjustmentInvoice) {
 			uniqFilename = getGroupFilenameForBatchEntry(fileName, parameters.get("idInvoiceGroup"), cpjNum);
 		} else {
 			uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
@@ -2309,9 +2318,39 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String reportName =  ReportCollatedNameType.EDIT.name()+"_"+invoiceGroupId;
 		String fuzzyName = "%"+reportName;
 		return submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
-		
 	}
 	
+	
+	/**
+	 * This method is used to fetch the adjustments consolidated files 
+	 */
+	@Override
+	public ReportAuditDto getReportAuditDataByFuzzyName(Integer invoiceGroupId)throws Exception  {
+		logger.info("SubmitReportServiceImpl -> getReportAuditDataByFuzzyName");
+		String reportName =  ReportCollatedNameType.EDIT.name()+"_"+invoiceGroupId;
+		String fuzzyName = "%"+reportName;
+		ReportAuditDto reportAuditDto = submitReportDao.getReportAuditDataByFuzzyName(fuzzyName);
+		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId);
+		this.checkFileExistOrNot(reportAuditDto.getFileName(), invoiceGroupId, dataFromDbForReport);
+		return reportAuditDto;
+	}
+	
+	/**
+	 * This method is used to check Adjustments Consolidated InvoiceData
+	 */
+	@Override
+	public boolean IsAdjustmentsConsolidatedInvoiceData(Integer invoiceGrpId) throws Exception {
+		List<Object[]> data = submitReportDao.adjestmentConsolidatedReportInfo(invoiceGrpId.longValue());
+		if(data != null && !data.isEmpty()) {
+			return true;
+		} else {
+			return false;
+		}
+	}
+	
+	/**
+	 * This method is used to fetch pre-invoice display reports  
+	 */
 	@Override
 	public Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) throws Exception {
 		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName" + invoiceNumber +  " , " + batchNumber);
@@ -2369,7 +2408,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	private PreInvoiceAuditDto getPreInvoiceAuditInfoByInvoiceGrp(Integer invoiceGroupId) throws Exception {
 		List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId.longValue());
-		
 		PreInvoiceAuditDto dataFromDbForReport  = null;
 		if(!dataFromDbForReports.isEmpty()) {
 			dataFromDbForReport  = dataFromDbForReports.get(0);
@@ -2380,6 +2418,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return dataFromDbForReport;
 	}
 
+	/**
+	 * This method is used to fetch invoice display reports  
+	 */
 	@Override
 	public Map<String, Object> getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId)throws Exception {
 		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName" + invoiceNumber +  " , " + batchNumber);
@@ -2409,6 +2450,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 	}
 
+	/**
+	 * This method is used to fetch batch entry / client batch entry  display reports  old
+	 */
 	@Override
 	public Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName) {
 		logger.info("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
@@ -2417,6 +2461,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 	}
 	
+	/**
+	 * This method is used to fetch batch entry display reports  new
+	 */
 	@Override
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportServiceImpl -> getBatchEntryAuditIdByFuzzyNameNew");
