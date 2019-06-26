@@ -61,4 +61,6 @@ public interface SubmitReportService {
 	public boolean IsAdjustmentsConsolidatedInvoiceData(Integer invoiceGrpId) throws Exception;
 
 	public ReportAuditDto getReportAuditDataByFuzzyName(Integer invoiceGroupId) throws Exception;
+
+	public ReportAuditDto getBatchEntryAuditDataByFuzzyName(Long invoiceGroupId, String reportName) throws Exception;
 }

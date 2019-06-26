@@ -1910,7 +1910,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated, boolean isConsolidatedAndAdjustmentInvoice) throws Exception {
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String uniqFilename = null;
-		if(fileName != null && fileName.toLowerCase().contains("batch") && isConsolidatedAndAdjustmentInvoice) {
+		if(fileName != null && fileName.toLowerCase().contains("batch") && !isConsolidatedAndAdjustmentInvoice) {
 			uniqFilename = getGroupFilenameForBatchEntry(fileName, parameters.get("idInvoiceGroup"), cpjNum);
 		} else {
 			uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
@@ -2381,9 +2381,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return map;
 	}
 	
-	private void checkFileExistOrNot(String reportNameByInvoiceGrpName, Integer invoiceGroupId, PreInvoiceAuditDto dataFromDbForReport ) throws Exception {
+	private PreInvoiceAuditDto  checkFileExistOrNot(String reportNameByInvoiceGrpName, Integer invoiceGroupId, PreInvoiceAuditDto dataFromDbForReport ) throws Exception {
 		logger.info("entry into checkFileExistOrNot " + (reportNameByInvoiceGrpName+ ".pdf"));
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameByInvoiceGrpName+ ".pdf");
+		PreInvoiceAuditDto  preInvoiceAuditDto = null;
 		//System.out.println(resultFile.exists());
 		//if (!resultFile.exists()) {
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
@@ -2391,9 +2392,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			System.out.println("File not exist");
 			dataFromDbForReport.setStatus("Processed");
-			this.generateReports(dataFromDbForReport, false);
+			preInvoiceAuditDto = this.generateReports(dataFromDbForReport, false);
 		}
-		
+		return preInvoiceAuditDto;
 	}
 
 	private String getReportNameByInvoiceGrp(PreInvoiceAuditDto dataFromDbForReport, Integer invoiceGroupId, String reportName)throws Exception {
@@ -2461,6 +2462,20 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 	}
 	
+	@Override
+	public ReportAuditDto getBatchEntryAuditDataByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
+		logger.info("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
+		String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
+		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
+		Integer auditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
+		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId.intValue());
+		fuzzyName = fuzzyName.replace("%", "");
+		this.checkFileExistOrNot(fuzzyName, invoiceGroupId.intValue(), dataFromDbForReport);
+		ReportAuditDto reportAuditDto = new ReportAuditDto();
+		reportAuditDto.setReportAuditId(auditId);
+		
+		return reportAuditDto;
+	}
 	/**
 	 * This method is used to fetch batch entry display reports  new
 	 */

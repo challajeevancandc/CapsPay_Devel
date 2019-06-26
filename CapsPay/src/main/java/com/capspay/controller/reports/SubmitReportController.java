@@ -214,9 +214,19 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
-		//Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
-		Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
-		return batchEntryAuditIdMap;
+		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
+		if(isConsolidatedAdjustment) {
+			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
+			Map<String, Object> map = new HashMap<String, Object>();
+			map.put("AUDIT_ID", reportAuditDto.getReportAuditId());
+			map.put("REPORT_NAME", "");
+			return map;
+		} else {
+			//Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
+			Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
+			return batchEntryAuditIdMap;
+		}
+		
 	}
 
 	@RequestMapping(value = "/submitReportController/getMonthlyWageCountList", method = RequestMethod.GET)
