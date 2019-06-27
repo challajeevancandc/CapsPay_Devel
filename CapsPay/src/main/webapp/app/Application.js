@@ -412,7 +412,7 @@ Ext.define('CapsPay.Application', {
 		    						Ext.Ajax.setDefaultHeaders({
 		    							'securedToken' : result[0].securedToken
 		    						});
-		    						if (result.systemMessage != undefined && result[0].systemMessage != "") {
+		    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
 		    							Ext.get('prodMaintenanceMessage').update(systemMsg);
 		    							Ext.Msg.show({
 		    								title : 'Info',
