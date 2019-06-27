@@ -685,7 +685,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.setTimeout(6000000);
-		this.showProgressWindow('Report is in Progress, please wait...', 'Loading...'); 
+		//this.showProgressWindow('Report is in Progress, please wait...', 'Loading...'); 
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout : 6000000, // 120 seconds
@@ -755,7 +755,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 
 	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
 		var me = this;
-		Ext.MessageBox.hide(); 
+		//Ext.MessageBox.hide(); 
 		window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId+"&reportName=" + paramsObject.reportName, "_blank");
 		
 		return;
