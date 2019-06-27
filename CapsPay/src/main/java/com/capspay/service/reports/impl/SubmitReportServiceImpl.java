@@ -22,6 +22,7 @@ import java.sql.Types;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Deque;
 import java.util.HashMap;
@@ -1600,6 +1601,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						boolean isConsolidatedAndAdjustmentInvoice = false;
 						if(consolidatedReports == null || consolidatedReports.isEmpty()) {
 							List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId);
+							String clientName = this.prepareClientName(dataFromDbForReports);
+							String projectName = this.prepareProjectName(dataFromDbForReports);
 							PreInvoiceAuditDto dataFromDbForReport  = null;
 							if(!dataFromDbForReports.isEmpty()) {
 								dataFromDbForReport  = dataFromDbForReports.get(0);
@@ -1610,9 +1613,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							
 							
 							if(dataFromDbForReport.getIsFinalized() == 0) {
-								collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId);
+								collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId);
 							} else {
-								collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
+								collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
 							}
 						} else {
 							isConsolidatedAndAdjustmentInvoice = true;
@@ -1905,6 +1908,47 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "EndInvoiceReports");
 		return preInvoiceAudit;
+	}
+
+	private String prepareProjectName(List<PreInvoiceAuditDto> dataFromDbForReports) {
+		List<Integer> projectIds  = new ArrayList<Integer>();
+		HashMap<Integer,String> map = new HashMap<>();
+		for (PreInvoiceAuditDto preInvoiceAuditDto : dataFromDbForReports) {
+			if(!map.containsKey(preInvoiceAuditDto.getProjectId())) {
+				projectIds.add(preInvoiceAuditDto.getProjectId());
+				map.put(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getProjectName());
+			}
+		}
+		Collections.sort(projectIds);
+		
+		return this.commaSeperatedStringByList(projectIds, map);
+	}
+
+	private String commaSeperatedStringByList(List<Integer> clientIds, HashMap<Integer,String> map ) {
+		String namesStr = "";
+		for(Integer name : clientIds)
+		{
+			if(namesStr.length() > 0) {
+				namesStr = namesStr+","+map.get(name);
+			} else {
+				namesStr = namesStr+map.get(name);
+			}
+		}
+		//System.out.println("Prepared name   : " +namesStr.toString() );
+		return namesStr;
+	}
+
+	private String prepareClientName(List<PreInvoiceAuditDto> dataFromDbForReports) {
+		List<Integer> clientIds  = new ArrayList<Integer>();
+		HashMap<Integer,String> map = new HashMap<>();
+		for (PreInvoiceAuditDto preInvoiceAuditDto : dataFromDbForReports) {
+			if(!map.containsKey(preInvoiceAuditDto.getClientId())) {
+				clientIds.add(preInvoiceAuditDto.getClientId());
+				map.put(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getClientName());
+			}
+		}
+		Collections.sort(clientIds);
+		return this.commaSeperatedStringByList(clientIds, map);
 	}
 
 	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated, boolean isConsolidatedAndAdjustmentInvoice) throws Exception {
@@ -2278,15 +2322,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			clientOrBatch = "_BATCHAUDIT_";
 		}
-		String finalStr = name.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
+		//String finalStr = name.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
+		String projName = dataFromDbForReport.getProjectName().replaceAll("[^a-zA-Z0-9 ]", " ");
+		
 		if(isMultipleBatches) {
-			name.append("_").append(dataFromDbForReport.getProjectName()).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(invoiceGroupId);
+			name.append("_").append(projName).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(invoiceGroupId);
 		} else {
-			name.append("_").append(dataFromDbForReport.getProjectName()).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(dataFromDbForReport.getBatchList());
+			name.append("_").append(projName).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(dataFromDbForReport.getBatchList());
 		}
 		//String finalStr = name.toString().replaceAll("[^\\d|^\\w]", " ");
-		
-		finalStr = finalStr.replaceAll(" +", " ");
+		String finalStr = name.toString().replaceAll(" +", " ");
 		return finalStr;
 	}
 
@@ -2411,10 +2456,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId.longValue());
 		PreInvoiceAuditDto dataFromDbForReport  = null;
 		if(!dataFromDbForReports.isEmpty()) {
+			String clientName = this.prepareClientName(dataFromDbForReports);
+			String projectName = this.prepareProjectName(dataFromDbForReports);
 			dataFromDbForReport  = dataFromDbForReports.get(0);
 			if(dataFromDbForReports.size() > 1) {
 				dataFromDbForReport.setBatchList(",");
 			}
+			dataFromDbForReport.setClientName(clientName);
+			dataFromDbForReport.setProjectName(projectName);
 		}
 		return dataFromDbForReport;
 	}
@@ -2489,6 +2538,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		Integer batchEntryAuditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 		
+		Integer batchEntryAuditId1 = getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
+		//System.out.println(batchEntryAuditId1 + "     " + batchEntryAuditId);
 		// For old reports changes
 		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId.intValue());
 		String reportNameByInvoiceGrpName = getGroupFilenameForBatchEntry(reportName, invoiceGroupId.toString(), null);

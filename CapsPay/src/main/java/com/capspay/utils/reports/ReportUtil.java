@@ -129,6 +129,9 @@ public class ReportUtil {
 		} else {
 			invoiceStatus = "INVOICE";
 		}
+		if(invoiceNumber.contains(",")) {
+			invoiceNumber = invoiceNumber.split(",")[0];
+		}
 		if(batchNumber.contains(",")) {
 			colName.append(clNmae).append("_").append(name).append("_").append(invoiceStatus).append("_").append(invoiceNumber).append("_").append(invoiceGroupId);
 		} else {
