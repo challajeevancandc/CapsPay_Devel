@@ -1591,6 +1591,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						// Sanity check
 						if (invoiceGroupReports.size() == 0) {
 							String msg = "No Edit copies are configured for idProject " + projectId + " - reportGroupId " + reportGroupId;
+							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 							throw new RuntimeException(msg);
 						}
 						ReportEvent buildReportsEvent = new ReportEvent("'" + collatedName + "' Building Individual Reports");
