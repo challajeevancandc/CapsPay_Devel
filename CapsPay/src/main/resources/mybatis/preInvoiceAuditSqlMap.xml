@@ -157,13 +157,15 @@
                    cl.client_name as clientName,
                    ig.is_finalized as isFinalized,
                    proj.Proj_Name as projectName,
-                   ig.Updated_By as userId
-        FROM       Capspay.Pr_Invoice_Group AS ig
+                   ig.Updated_By as userId,
+                   cl.client_id as clientId,
+                   proj.project_id as projectId
+        FROM     Capspay.Pr_Invoice_Group AS ig
         INNER JOIN Capspay.Pr_Invoice AS i ON ig.invoice_group_id = i.invoice_group_id
         INNER JOIN Capspay.Pa_Batch AS b ON b.invoice_id = i.invoice_id
         INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = b.project_id
                                               AND proj.is_deleted = 0
         INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-        WHERE      ig.invoice_group_id = #{invoiceGroupId} 
+        WHERE      ig.invoice_group_id = #{invoiceGroupId} ORDER BY  i.invoice_num  ASC
       </select>
 </mapper>
