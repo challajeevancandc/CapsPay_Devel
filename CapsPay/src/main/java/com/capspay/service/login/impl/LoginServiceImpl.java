@@ -120,7 +120,14 @@ public class LoginServiceImpl implements LoginService {
 					continue;
 				}
         	userDto.setLoginSuccess(true);
-        	// Assign roles, securables and create user session
+        	
+			SystemMessageDto systemMessageDto = loginDao.getSystemMessage();
+			
+			if (systemMessageDto != null && !systemMessageDto.getSystemMessage().isEmpty()) {
+				userDto.setSystemMessage(systemMessageDto.getSystemMessage());
+				userDto.setSystemDown(systemMessageDto.isSystemDown());
+			}
+			// Assign roles, securables and create user session
         	oktaAssignRoles(userDto);
         	userDto.setSecuredToken(acessToken);
         	usersdataList.add(userDto);

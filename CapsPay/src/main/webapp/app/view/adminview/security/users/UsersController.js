@@ -63,6 +63,19 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 					me.lookupReference('lockToProjectCheckBox').enable();
 				}
 			}
+			
+			if(window.isExternal == 0) {
+				var resetBtn = Ext.ComponentQuery.query('button[text="Reset Password"]', me.getView())[0];
+				if(selectedRecord.get('clientId') != 0){
+					if (resetBtn != undefined) {
+						resetBtn.enable();
+					}
+				} else {
+					if (resetBtn != undefined) {
+						resetBtn.disable();
+					}
+				}
+			}
 
 			// load roles list based upon user
 			me.getRoleList(selectedRecord.get('securityUserId'));
@@ -311,6 +324,13 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			me.lookupReference('cbIsAttachToClient').setDisabled(false);
 		} else {
 			me.lookupReference('cbIsAttachToClient').setDisabled(true);
+		}
+		
+		if(window.isExternal == 0) {
+			var resetBtn = Ext.ComponentQuery.query('button[text="Reset Password"]', me.getView())[0];
+			if (resetBtn != undefined) {
+				resetBtn.disable();
+			}
 		}
 	},
 	onClientChecked : function(checkbox, newValue, oldValue, eOpts) {
