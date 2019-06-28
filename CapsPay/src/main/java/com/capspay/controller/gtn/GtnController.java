@@ -6,7 +6,9 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
@@ -221,4 +224,45 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		return "success";
 	}
+	
+	
+	@RequestMapping(value = "/gtnController/getReportAuditIdByFuzzyName", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized) throws Exception {
+		logger.info("SubmitReportController -> getPreInvoiceReport");
+		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
+		if(isConsolidatedAdjustment) {
+			ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
+			Map<String, Object> map = new HashMap<String, Object>();
+			map.put("AUDIT_ID", reportAuditDto.getReportAuditId());
+			map.put("REPORT_NAME", "");
+			return map;
+		}
+		if(isFinalized == 0 ) {
+			return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber, invoiceGroupId);
+		} else {
+			return submitReportService.getReportAuditIdByFuzzyNameForInvoice(invoiceNumber, batchNumber, invoiceGroupId);
+		}
+	}
+
+	@RequestMapping(value = "/gtnController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
+	@ResponseBody
+	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
+		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
+		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
+		if(isConsolidatedAdjustment) {
+			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
+			Map<String, Object> map = new HashMap<String, Object>();
+			map.put("AUDIT_ID", reportAuditDto.getReportAuditId());
+			map.put("REPORT_NAME", "");
+			return map;
+		} else {
+			//Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
+			Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
+			return batchEntryAuditIdMap;
+		}
+		
+	}
+	
+	
 }

@@ -1102,7 +1102,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			invoiceGroupId : selectedRecord.invoiceGroupId
 		};
 
-		me.sendAjaxRequestForReportAuditId('submitReportController/getReportAuditIdByFuzzyName', paramsObject);
+		me.sendAjaxRequestForReportAuditId('gtnController/getReportAuditIdByFuzzyName', paramsObject);
 	},
 	sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject) {
 		var me = this;

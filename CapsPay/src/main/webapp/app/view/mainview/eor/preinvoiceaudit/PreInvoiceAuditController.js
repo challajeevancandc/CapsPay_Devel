@@ -625,7 +625,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			reportName : btn.text
 		};
 
-		me.sendAjaxRequestForReportAuditId('submitReportController/getBatchEntryAuditIdByFuzzyName', paramsObject);
+		me.sendAjaxRequestForReportAuditId('gtnController/getBatchEntryAuditIdByFuzzyName', paramsObject);
 	},
 
 	sendAjaxRequest : function(serviceUrl, paramsObject, preInvoiceStore) {
@@ -671,7 +671,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			invoiceGroupId : selectedRecord.invoiceGroupId
 		};
 
-		me.sendAjaxRequestForReportAuditId('submitReportController/getReportAuditIdByFuzzyName', paramsObject);
+		me.sendAjaxRequestForReportAuditId('gtnController/getReportAuditIdByFuzzyName', paramsObject);
 	},
 	sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject) {
 		var me = this;
