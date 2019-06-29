@@ -24,7 +24,7 @@ IF NOT EXISTS(SELECT 1
                    is_database_connection,
                    report_formats,
                    sproc)
-      SELECT 'TJ_TRANSAUDIT_FEATURES' AS Report_Code,
+      SELECT 'TJ_TRANSAUDIT_FEATURES_SHARP' AS Report_Code,
              'Batch Entry Audit Sharp' AS Report_Name,
              is_usercol,
              is_kodak_report,
@@ -66,7 +66,7 @@ IF NOT EXISTS(SELECT 1
                    update_count,
                    updated_on,
                    updated_by)
-      SELECT @report_id AS Report_Id,
+      SELECT 1 AS Report_Id,
              param_id,
              display_order,
              param_code,
