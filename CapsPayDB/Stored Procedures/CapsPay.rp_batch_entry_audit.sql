@@ -20,6 +20,7 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
       --  variables
       DECLARE @V_Username VARCHAR(255);
       DECLARE @V_Eor_Name VARCHAR(255);
@@ -29,13 +30,14 @@ AS
       DECLARE @V_Print_Params VARCHAR(MAX);
       DECLARE @V_Batch_Count INT;
       DECLARE @V_Errors_Count INT;
-	  DECLARE @Report_name VARCHAR(10);
+      DECLARE @Report_name VARCHAR(10);
 
       IF @P_Report_Id IS NULL
         SET @P_Report_Id = 1
 
-	  IF OBJECT_ID('tempdb..#tmp_cba') IS NOT NULL
-	  SET @Report_name = (SELECT * FROM #tmp_cba);
+      IF OBJECT_ID('tempdb..#tmp_cba') IS NOT NULL
+        SET @Report_name = (SELECT *
+                            FROM   #tmp_cba);
 
       -- Changes made as per Ticket# 1834
       SET @V_Batch_Count = (SELECT     isnull(COUNT(DISTINCT pb.batch_id), 0)
@@ -205,6 +207,8 @@ AS
            pay_units              DECIMAL(31, 2) DEFAULT 0,
            calc_rate              DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
            pay_amount             DECIMAL(31, 2) DEFAULT 0,
+           taxable_pay_amount     DECIMAL(31, 2) DEFAULT 0,
+           non_taxable_pay_amount DECIMAL(31, 2) DEFAULT 0,
            pension_hours          DECIMAL(31, 2) DEFAULT NULL,
            rate_units             VARCHAR(3) DEFAULT NULL,
            is_hide_rate           TINYINT DEFAULT 0,
@@ -261,6 +265,8 @@ AS
            pay_units              DECIMAL(31, 2) DEFAULT NULL,
            calc_rate              DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
            pay_amount             DECIMAL(31, 2) DEFAULT NULL,
+           taxable_pay_amount     DECIMAL(31, 2) DEFAULT 0,
+           non_taxable_pay_amount DECIMAL(31, 2) DEFAULT 0,
            pension_hours          DECIMAL(31, 2) DEFAULT NULL,
            rate_units             VARCHAR(3) DEFAULT NULL,
            is_hide_rate           TINYINT,
@@ -1147,7 +1153,10 @@ AS
                  Tcg.work_state,
                  iif(@P_Report_Id IN (2, 3)
                      AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
-                                                     OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), IIF((@Report_name ='cba' OR @P_Report_Id!=1), loc.loc_code, loc.loc_code + ' ' + proj_loc.zip)) AS loc_code,
+                                                     OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), iif((@Report_name = 'cba'
+                                                                                                                               OR @P_Report_Id != 1), loc.loc_code, loc.loc_code + ' ' + proj_loc.zip))
+                 AS
+                 loc_code,
                  iif(@P_Report_Id IN (2, 3)
                      AND pt.is_show_hours = 1, '', loc.loc_name) AS loc_name,
                  iif(@P_Report_Id IN (2, 3)
@@ -1295,6 +1304,8 @@ AS
                          AND pt.is_show_hours = 1, 0, COALESCE(tcga.split_hours, Tcg.pay_units, 0))) AS pay_units,
                  Tcg.calc_rate,
                  SUM(COALESCE(tcga.split_gross, Tcg.pay_amount, 0)) AS Pay_amount,
+                 -SUM(iif(Tcg.is_taxable = 1, COALESCE(tcga.split_gross, Tcg.pay_amount, 0), 0)) AS Taxable_Pay_amount,
+                 -SUM(iif(Tcg.is_taxable = 0, COALESCE(tcga.split_gross, Tcg.pay_amount, 0), 0)) AS Non_Taxable_Pay_amount,
                  SUM(CASE
                        WHEN is_suppress_pension = 1 THEN
                          NULL
@@ -1317,7 +1328,8 @@ AS
       INNER JOIN Capspay.Pr_Pay_Type Pt ON Tcg.pay_type_id = Pt.pay_type_id
                                            AND Pt.is_deleted = 0
       LEFT JOIN  Capspay.Su_Location Loc ON tcg.location_id = Loc.location_id
-	  LEFT JOIN  CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tcg.Project_Location_Id AND proj_loc.Is_Deleted = 0
+      LEFT JOIN  CapsPay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
+                                                         AND proj_loc.is_deleted = 0
       LEFT JOIN  Capspay.Ax_Union_Local Un ON tcg.union_local_id = Un.union_local_id
       LEFT JOIN  Capspay.Hg_Schedule_Occupation Sched_occ ON Tcg.schedule_occupation_id = Sched_occ.schedule_occupation_id
       LEFT JOIN  Capspay.Hg_Contract Cont ON tcg.contract_id = Cont.contract_id
@@ -1339,8 +1351,9 @@ AS
         Un.union_id,
         Tcg.work_state,
         iif(@P_Report_Id IN (2, 3)
-                     AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
-                                                     OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), IIF((@Report_name ='cba' OR @P_Report_Id!=1), loc.loc_code, loc.loc_code + ' ' + proj_loc.zip)),
+            AND pt.is_show_hours = 1, iif((tcg.expense_location IS NULL
+                                            OR tcg.expense_location = ''), loc.loc_code, tcg.expense_location), iif((@Report_name = 'cba'
+                                                                                                                      OR @P_Report_Id != 1), loc.loc_code, loc.loc_code + ' ' + proj_loc.zip)),
         iif(@P_Report_Id IN (2, 3)
             AND pt.is_show_hours = 1, '', loc.loc_name),
         iif(@P_Report_Id IN (2, 3)
@@ -1592,6 +1605,8 @@ AS
                    SUM(pay_units) pay_units,
                    calc_rate,
                    SUM(pay_amount) pay_amount,
+                   -SUM(taxable_pay_amount) taxable_pay_amount,
+                   -SUM(non_taxable_pay_amount) non_taxable_pay_amount,
                    SUM(pension_hours) pension_hours,
                    rate_units,
                    is_hide_rate,
@@ -2102,7 +2117,7 @@ AS
       INTO   #tmp_ig_employee_state_w42
       FROM   #tmp_ig_employee_state_w4;
 
-      --	
+      --
       --	summarize into single row per pay_sheet
       --
       IF OBJECT_ID('tempdb..#state_withholding') IS NOT NULL
@@ -2513,8 +2528,8 @@ AS
                  W4lu.description AS filing_status,
                  W4_fed.num_allowances AS num_allowances,
                  W4_fed.additional_wh AS additional_wh,
-                 -- --3166 
-                 -- When a corporation is listed, the FWT Exempt should default to YES, instead of NO 
+                 -- --3166
+                 -- When a corporation is listed, the FWT Exempt should default to YES, instead of NO
                  -- w4_fed.is_fwt_exempt,
                  iif(@P_Report_Id = 1
                      AND Emp_type.description = 'Corporation', 1, W4_fed.is_fwt_exempt) AS is_fwt_exempt,
@@ -2574,6 +2589,8 @@ AS
                  #beatx.pay_units AS pay_units,
                  #beatx.calc_rate,
                  #beatx.pay_amount AS pay_amount,
+                 -#beatx.taxable_pay_amount AS taxable_pay_amount,
+                 -#beatx.non_taxable_pay_amount AS non_taxable_pay_amount,
                  #beatx.pension_hours AS pension_hours,
                  #beatx.rate_units AS rate_units,
                  #beatx.is_hide_rate,
@@ -2785,6 +2802,8 @@ AS
              pay_units AS pay_units,
              calc_rate,
              pay_amount AS pay_amount,
+             taxable_pay_amount AS taxable_pay_amount,
+             non_taxable_pay_amount AS non_taxable_pay_amount,
              pension_hours AS pension_hours,
              rate_units,
              is_hide_rate,
@@ -2811,38 +2830,38 @@ AS
 
       CREATE TABLE #tmp_errors
         (
-           first_name VARCHAR(50),
-		   last_name VARCHAR(50),
-		   ssn VARCHAR(10),
-		   timecard_header_id BIGINT,
-		   error_message VARCHAR(MAX)
+           first_name         VARCHAR(50),
+           last_name          VARCHAR(50),
+           ssn                VARCHAR(10),
+           timecard_header_id BIGINT,
+           error_message      VARCHAR(MAX)
         );
 
-	  IF(@P_Report_Id = 1) 
-	  BEGIN
-      INSERT INTO #tmp_errors
-      EXEC [CapsPay].[rp_timecard_gtn_errors]
-        @P_Client_Id,
-        @P_Project_Id,
-        @P_Client_Prod_Job_Num_Id,
-        @P_Invoice_Group_Id_From,
-        @P_Invoice_Group_Id_To,
-        @P_Invoice_Num_From,
-        @P_Invoice_Num_To,
-        @P_Batch_Id_From,
-        @P_Batch_Id_To,
-        @P_Ssn_From,
-        @P_Ssn_To,
-        @P_Invoice_Date_From,
-        @P_Invoice_Date_To,
-        @P_Eor_Id,
-        @P_User_Id,
-		@P_Is_Gtn_Process
-		
+      IF(@P_Report_Id = 1)
+        BEGIN
+            INSERT INTO #tmp_errors
+            EXEC [CapsPay].[rp_timecard_gtn_errors]
+              @P_Client_Id,
+              @P_Project_Id,
+              @P_Client_Prod_Job_Num_Id,
+              @P_Invoice_Group_Id_From,
+              @P_Invoice_Group_Id_To,
+              @P_Invoice_Num_From,
+              @P_Invoice_Num_To,
+              @P_Batch_Id_From,
+              @P_Batch_Id_To,
+              @P_Ssn_From,
+              @P_Ssn_To,
+              @P_Invoice_Date_From,
+              @P_Invoice_Date_To,
+              @P_Eor_Id,
+              @P_User_Id,
+              @P_Is_Gtn_Process
 
-      SET @V_Errors_Count = (SELECT COUNT(*)
-                             FROM   #tmp_errors);
-      END
+            SET @V_Errors_Count = (SELECT COUNT(*)
+                                   FROM   #tmp_errors);
+        END
+
       SELECT eor_name,
              logo_path,
              process_center_name,
@@ -2926,6 +2945,8 @@ AS
              SUM(pay_units) AS pay_units,
              calc_rate,
              SUM(pay_amount) AS pay_amount,
+             -SUM(taxable_pay_amount) AS taxable_pay_amount,
+             -SUM(non_taxable_pay_amount) AS non_taxable_pay_amount,
              SUM(pension_hours) AS pension_hours,
              rate_units,
              is_hide_rate,
@@ -2942,7 +2963,7 @@ AS
              sort_by_aggregate,
              start_of_week,
              @V_Print_Params AS Params,
-             IIF(@P_Report_Id = 1, @V_Errors_Count, 0) AS errors_count
+             iif(@P_Report_Id = 1, @V_Errors_Count, 0) AS errors_count
       FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
@@ -3099,4 +3120,4 @@ AS
         DROP TABLE #tmp_pre_results
   END;
 
-GO 
+GO
