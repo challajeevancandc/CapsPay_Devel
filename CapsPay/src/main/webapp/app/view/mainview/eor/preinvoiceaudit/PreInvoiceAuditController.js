@@ -698,6 +698,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					var result =json.AUDIT_ID;
 					var reportStrName = json.REPORT_NAME;
 					if (result) {
+						if(json.REPORT_LENGTH_EXCEEDED != null && json.REPORT_LENGTH_EXCEEDED == 'TRUE') {
+							Ext.Msg.alert('Status', 'File length limit is exceeded, File renamed to old format');
+						}
 						var param = {
 							auditReportId : result,
 							userId : Helper.getLoginUserId(),

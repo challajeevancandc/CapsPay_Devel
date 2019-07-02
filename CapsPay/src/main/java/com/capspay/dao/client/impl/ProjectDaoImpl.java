@@ -161,6 +161,12 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.update("projectSqlMap.turnOffPmLogOn", projectId);
 	}
 	
+	@Override
+	public String getProjectNameById(Integer projectId) {
+		Project proj = entityManager.getReference(Project.class, projectId);
+		return proj.getProjectName();
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

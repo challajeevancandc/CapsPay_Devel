@@ -27,4 +27,6 @@ public interface ProjectDao {
 	String checkProjectInUse(Integer projectId);
 	
 	Integer turnOffPmLogOn(final Integer projectId);
+
+	String getProjectNameById(Integer projectId);
 }
