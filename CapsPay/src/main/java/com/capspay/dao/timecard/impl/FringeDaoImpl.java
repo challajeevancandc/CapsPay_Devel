@@ -2,6 +2,7 @@ package com.capspay.dao.timecard.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
 import com.capspay.dto.timecard.OneDayPayAssignmentDto;
+import com.capspay.dto.timecard.TimecardFringeDayDataDto;
 import com.capspay.dto.timecard.TimecardFringeDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.TimecardFringe;
@@ -252,6 +254,17 @@ public class FringeDaoImpl implements FringeDao {
 		return sessionTemplate.selectOne("fringeSqlMap.checkTimecardIsErrored", timecardHeaderId);
 	}
 	
+	public TimecardFringeDayDataDto getFringeDayData(long timecardHeaderId, String workDate, Integer clientId, Integer fringeLineId) {
+		logger.info("FringeDaoImpl -> getFringeDayData");
+		TimecardFringeDayDataDto result= new TimecardFringeDayDataDto();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId",timecardHeaderId);
+		params.put("workDate", workDate);
+		params.put("clientId", clientId);
+		params.put("fringeLineId", fringeLineId);
+		result = sessionTemplate.selectOne("fringeSqlMap.getFringeDayData", params);
+		return result;		
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
