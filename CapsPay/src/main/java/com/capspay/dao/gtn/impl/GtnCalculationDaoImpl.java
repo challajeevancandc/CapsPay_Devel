@@ -507,6 +507,15 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		}
 		return result;
 	}
+	
+	@Override
+	public void createPositivesForCustomCreditDebitAdjustments(Long invoiceGroupId, Integer updateUser) {
+		logger.info("GtnCalculationDaoImpl -> createPositivesForCustomCreditDebitAdjustments");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.insert("gtnCalculationSqlMap.createPositivesForCustomCreditDebitAdjustments", params);
+	}
 
 	@Override
 	public void updateAdjustedEorTaxes(List<AdjustmentDto> adjustmentTaxes) {

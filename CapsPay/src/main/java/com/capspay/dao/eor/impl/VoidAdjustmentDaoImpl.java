@@ -211,7 +211,8 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 			String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund,
 			Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees,
 			Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup,
-			Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment) {
+			Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment,
+			Integer isDoNotReCalculateEmployerTaxes, Integer isDoNotReCalculateEmployeeTaxes, Integer isDoNotReCalculateWorkersComp, Integer isDoNotReCalculateHandlingFees) {
 		
 		logger.info("VoidAdjustmentDaoImpl -> performCreditDebitAdjustment");
 		
@@ -222,6 +223,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("userId", userId);
 		params.put("isNegativeOnly", isNegativeOnly);
 		params.put("negativeType", negativeType);
+		params.put("adjustmentType", adjustmentType);
 		params.put("isForceGarnishmentsRefund", isForceGarnishmentsRefund);
 		params.put("isUseOriginalResidentGeoCode", isUseOriginalResidentGeoCode);
 		params.put("isUseOriginalFederalStateW4", isUseOriginalFederalStateW4);
@@ -238,6 +240,10 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("batchNotes", batchNotes);
 		params.put("customerNotes", customerNotes);
 		params.put("isPensionAdjustment", isPensionAdjustment);
+		params.put("isDoNotReCalculateEmployerTaxes", isDoNotReCalculateEmployerTaxes);
+		params.put("isDoNotReCalculateEmployeeTaxes", isDoNotReCalculateEmployeeTaxes);
+		params.put("isDoNotReCalculateWorkersComp", isDoNotReCalculateWorkersComp);
+		params.put("isDoNotReCalculateHandlingFees", isDoNotReCalculateHandlingFees);
 		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performCreditDebitAdjustment", params);
 		return message;
 	}

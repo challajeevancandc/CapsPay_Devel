@@ -587,6 +587,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			throw new Exception("Negative Adjustment Error: " + message);
 		}
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void createPositivesForCustomCreditDebitAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception {
+		logger.info("GtnServiceImpl -> createPositivesForCustomCreditDebitAdjustments");
+		gtnCalculationDao.createPositivesForCustomCreditDebitAdjustments(invoiceGroupId, updateUser);
+	}
 
 	@Override
 	public void processInvoiceGroupAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception {

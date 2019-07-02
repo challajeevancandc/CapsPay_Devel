@@ -70,6 +70,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel', {
 				"adjustmentId" : "CREDIT_DEBIT",
 				"valueAdjustment" : "Create Customer Credit/Debit Adjustment"
 			}, {
+				"adjustmentId" : "CUSTOM_CREDIT_DEBIT",
+				"valueAdjustment" : "Custom Credit/Debit Adjustment"
+			}, {
 				"adjustmentId" : "REISSUE_CHECK",
 				"valueAdjustment" : "Create Void-Reissue Check Adjustment - just voids the check(s) and creates replacements"
 			}, {
@@ -78,9 +81,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel', {
 			}, {
 				"adjustmentId" : "WAGE_MOVE",
 				"valueAdjustment" : "Wage Move/Merge employee records - No Adjustment - move all pay from one eor-employee to another"
-			}
-			// ...
-			]
+			}]
 		},
 
 		// for Employee Search Combo
@@ -121,5 +122,4 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel', {
 			}
 		}
 	}
-
 });

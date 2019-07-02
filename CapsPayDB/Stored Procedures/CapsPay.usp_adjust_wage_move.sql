@@ -9,7 +9,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_adjust_wage_move] @P_Pay_Sheet_Id           INT,
                                                   @P_Batch_Id_New           BIGINT,
                                                   @P_User_Id                INT,
-                                                  @P_Adjustment_Type        VARCHAR(15),
+                                                  @P_Adjustment_Type        VARCHAR(20),
                                                   @P_Target_Eor_Employee_Id INT,
                                                   @P_Message                VARCHAR(255) OUTPUT
 AS

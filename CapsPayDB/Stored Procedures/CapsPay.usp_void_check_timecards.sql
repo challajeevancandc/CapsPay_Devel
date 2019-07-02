@@ -11,7 +11,7 @@ CREATE PROCEDURE [CapsPay].[usp_void_check_timecards] (@P_Void_Batch_Id         
                                                        @P_User_Id                    INT,
                                                        @P_Is_Neg_Only                BIT,
                                                        @P_Neg_Type                   VARCHAR(10),
-                                                       @P_Adj_Type                   VARCHAR(15),
+                                                       @P_Adj_Type                   VARCHAR(20),
                                                        @P_Is_Adj_Billing             BIT,
                                                        @P_Adj_Eor                    BIT,
                                                        @P_Use_Orig_Res_Geocode       BIT,

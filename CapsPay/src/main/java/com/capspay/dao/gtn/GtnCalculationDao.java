@@ -127,6 +127,8 @@ public interface GtnCalculationDao {
 	List<MtdLocalTaxLimitData> getMtdLocalTaxLimitList();
 
 	String createNegativesForAdjustments(Long invoiceGroupId, Integer updateUser);
+	
+	void createPositivesForCustomCreditDebitAdjustments(Long invoiceGroupId, Integer updateUser);
 
 	List<AdjustmentDto> getAdjustmentList(Long invoiceGroupId);
 

@@ -41,8 +41,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 				layout : 'hbox',
 				fieldLabel : 'Employee SSN',
 				labelWidth : 100,
-				// cls :
-				// 'fieldContainerCls',
+				// cls : 'fieldContainerCls',
 				defaults : {
 					labelSeparator : ''
 				// labelAlign : 'top'
@@ -69,7 +68,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					}
 				}, {
 					columnWidth : .25,
-					// width : 100,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
 					reference : 'txtSSN',
@@ -575,13 +573,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					xtype : 'checkboxgroup',
 					fieldLabel : 'Type of Adjustment',
 					labelWidth : 110,
-					// Arrange
-					// radio
-					// buttons
-					// into two
-					// columns,
-					// distributed
-					// vertically
+					// Arrange radio buttons into two columns, distributed vertically
 					columns : 3,
 					vertical : true,
 					items : [{
@@ -627,6 +619,42 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					 * width : 200, inputValue : '2', disabled : true, reference : 'cbEOR', checked : true }, { boxLabel : 'Refund Original Handling Fees', width : 200, disabled : true, reference : 'cbRefundOrigFees', inputValue : '5' }, { boxLabel : 'Use Original Resident Address', width : 190,
 					 * inputValue : '3', disabled : true, reference : 'cbOrigResidentAddress', checked : true }, { boxLabel : 'Force MTF Refund', width : 190, inputValue : '3', disabled : true, reference : 'cbForceMTFRefund', checked : false }
 					 */]
+				}, {
+					xtype : 'checkboxgroup',
+					fieldLabel : 'Custom Adjustment',
+					labelWidth : 110,
+					// Arrange radio buttons into two columns, distributed vertically
+					columns : 2,
+					vertical : true,
+					items : [{
+						boxLabel : 'Do Not Re-Calculate Employer Taxes',
+						width : 230,
+						inputValue : '1',
+						disabled : true,
+						reference : 'cbDoNotReCalculateEmployerTaxes',
+						checked : false
+					}, {
+						boxLabel : 'Do Not Re-Calculate Workers Comp',
+						width : 230,
+						inputValue : '3',
+						disabled : true,
+						reference : 'cbDoNotReCalculateWorkersComp',
+						checked : false
+					}, {
+						boxLabel : 'Do Not Re-Calculate Employee Taxes',
+						width : 230,
+						inputValue : '2',
+						disabled : true,
+						reference : 'cbDoNotReCalculateEmployeeTaxes',
+						checked : false
+					}, {
+						boxLabel : 'Do Not Re-Calculate Handling Fees',
+						width : 230,
+						inputValue : '4',
+						disabled : true,
+						reference : 'cbDoNotReCalculateHandlingFees',
+						checked : false
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					layout : 'hbox',
@@ -686,7 +714,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 				type : 'column',
 				align : 'stretch'
 			},
-
 			items : [{
 				columnWidth : 0.3,
 				xtype : 'container',
@@ -730,5 +757,4 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 	listeners : {
 		afterrender : 'voidAdjustAfterRender'
 	}
-
 });

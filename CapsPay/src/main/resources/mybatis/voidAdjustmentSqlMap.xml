@@ -30,7 +30,8 @@
 		EXEC CAPSPAY.usp_adjustment_credit_debit_timecards #{batchId}, #{paySheetIds}, #{userId}, #{isNegativeOnly}, 
 				#{negativeType}, #{adjustmentType}, 1, 1, #{isUseOriginalResidentGeoCode}, 
 				#{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, #{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, 
-				#{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
+				#{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment},
+				#{isDoNotReCalculateEmployerTaxes}, #{isDoNotReCalculateEmployeeTaxes}, #{isDoNotReCalculateWorkersComp}, #{isDoNotReCalculateHandlingFees};
 	</select>
 	
 	

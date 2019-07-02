@@ -375,6 +375,10 @@
 	 	EXEC Capspay.usp_adjust_inv_group_negatives #{invoiceGroupId}, #{updateUser}, #{message, mode=INOUT, jdbcType=VARCHAR, javaType=java.lang.String};
 	 </select>
 	 
+	 <insert id="createPositivesForCustomCreditDebitAdjustments" parameterType="java.util.Map">
+	 	EXEC Capspay.usp_adjust_inv_group_custom_credit_debit #{invoiceGroupId}, #{updateUser};
+	 </insert>
+	 
 	 <select id="getAdjustmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.AdjustmentDto">
 	 	EXEC Capspay.usp_gtn_get_adjustment_list #{invoiceGroupId}, 1, 1;
 	 </select>

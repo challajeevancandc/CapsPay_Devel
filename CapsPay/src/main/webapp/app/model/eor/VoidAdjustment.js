@@ -5,9 +5,7 @@
  */
 Ext.define('CapsPay.model.eor.VoidAdjustment', {
 	extend : 'Ext.data.Model',
-	fields : [
-
-	{
+	fields : [{
 		name : 'checkNumbersMinimum',
 		type : 'int'
 	}, {

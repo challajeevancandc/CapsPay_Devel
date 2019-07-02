@@ -13,7 +13,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header_Adjustment]
 [Is_Check_Reissue] [bit] NULL CONSTRAINT [DF__Tc_Timeca__Is_Ch__59B43E70] DEFAULT ((0)),
 [Is_Force_Mtf_Refund] [bit] NULL CONSTRAINT [DF__Tc_Timeca__Is_Fo__5AA862A9] DEFAULT ((0)),
 [Is_Force_Garnishments_Refund] [bit] NULL CONSTRAINT [DF__Tc_Timeca__Is_Fo__5B9C86E2] DEFAULT ((0)),
-[Adjustment_Type] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Adjustment_Type] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Void_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [smallint] NULL CONSTRAINT [DF_Tc_Timecard_Header_Adjustment_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL,
@@ -21,7 +21,11 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header_Adjustment]
 [Created_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Is_Pension_Adjustment] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__Is_Pe__6467A264] DEFAULT ((0))
+[Is_Pension_Adjustment] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__Is_Pe__6467A264] DEFAULT ((0)),
+[Is_Do_Not_ReCalculate_Employer_Taxes] [bit] NOT NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Is_Do_Not_ReCalculate_Employer_Taxes] DEFAULT ((0)),
+[Is_Do_Not_ReCalculate_Employee_Taxes] [bit] NOT NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Is_Do_Not_ReCalculate_Employee_Taxes] DEFAULT ((0)),
+[Is_Do_Not_ReCalculate_Workers_Comp] [bit] NOT NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Is_Do_Not_ReCalculate_Workers_Comp] DEFAULT ((0)),
+[Is_Do_Not_ReCalculate_Handling_Fees] [bit] NOT NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Is_Do_Not_ReCalculate_Handling_Fees] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header_Adjustment] ADD CONSTRAINT [PK_Tc_Timecard_Header_Adjustment] PRIMARY KEY CLUSTERED  ([Timecard_Header_Adjustment_Id]) ON [PRIMARY]

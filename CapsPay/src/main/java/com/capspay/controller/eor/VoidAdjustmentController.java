@@ -82,14 +82,15 @@ public class VoidAdjustmentController {
 					String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund,
 					Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4,
 					Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup,
-					Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned,
-					Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment) throws Exception {
+					Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId,
+					String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment, Integer isDoNotReCalculateEmployerTaxes,
+					Integer isDoNotReCalculateEmployeeTaxes, Integer isDoNotReCalculateWorkersComp, Integer isDoNotReCalculateHandlingFees) throws Exception {
 		
 		logger.info("VoidAdjustmentController -> performVoidAdjustment");
 		String message = null;
 		message = voidAdjustmentService.validatePensionAdjustments(batchId, isPensionAdjustment);
 		if (message == null) {
-			message = this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment);
+			message = this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment, isDoNotReCalculateEmployerTaxes, isDoNotReCalculateEmployeeTaxes, isDoNotReCalculateWorkersComp, isDoNotReCalculateHandlingFees);
 			List<TimecardHeaderDto> positiveTimecards = new ArrayList<TimecardHeaderDto>();
 			
 			if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType) && isPensionAdjustment == 1) {

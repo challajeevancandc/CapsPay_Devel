@@ -387,6 +387,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// delete GTN deductions
 			gtnService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 			
+			String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
+			//insert Positive taxes for CUSTOM_CREDIT_DEBIT based on flags
+			if (adjustmentType.equalsIgnoreCase("CUSTOM_CREDIT_DEBIT")) {
+				gtnService.createPositivesForCustomCreditDebitAdjustments(invoiceGroupId, updateUser);
+			}
 			
 			// Calculate new deductions
 			Map<Integer, List<GtnDeductionDto>> deductionList = new HashMap<Integer, List<GtnDeductionDto>>();

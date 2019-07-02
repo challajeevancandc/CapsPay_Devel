@@ -70,8 +70,11 @@ AS
                                                                                     AND proj_loc.is_deleted = 0
                  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                     AND tch_tk.is_deleted = 0
+				 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ( NOLOCK ) ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+																					AND tcha.Is_Deleted = 0
                  WHERE           inv.is_deleted = 0
                                  AND inv.invoice_group_id = @P_Invoice_Group_Id
+								 AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                  UNION ALL
                  --Hour card expenses with no timecard day
                  SELECT          inv.invoice_group_id,
@@ -108,9 +111,12 @@ AS
                                                                                     AND proj_loc.is_deleted = 0
                  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                     AND tch_tk.is_deleted = 0
-                 WHERE           inv.is_deleted = 0
+                 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ( NOLOCK ) ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+																					AND tcha.Is_Deleted = 0
+				 WHERE           inv.is_deleted = 0
                                  AND tcg.timecard_day_id IS NULL
                                  AND inv.invoice_group_id = @P_Invoice_Group_Id
+								 AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                  --Expenses
                  UNION ALL
                  SELECT          inv.invoice_group_id,
@@ -149,9 +155,12 @@ AS
                                                                                      AND exp_def.is_deleted = 0
                  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                     AND tch_tk.is_deleted = 0
-                 WHERE           inv.is_deleted = 0
+                 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ( NOLOCK ) ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+																					AND tcha.Is_Deleted = 0
+				 WHERE           inv.is_deleted = 0
                                  AND inv.invoice_group_id = @P_Invoice_Group_Id
                                  AND ISNULL(tch.timecard_type_id, 0) != 5
+								 AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                   --Other Pay
                   UNION ALL
                   SELECT          inv.invoice_group_id,
@@ -190,9 +199,12 @@ AS
                                                                                               AND other_pay_def.is_deleted = 0
                   LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                      AND tch_tk.is_deleted = 0
-                  WHERE           inv.is_deleted = 0
+                  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ( NOLOCK ) ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+																					AND tcha.Is_Deleted = 0
+				  WHERE           inv.is_deleted = 0
                                   AND inv.invoice_group_id = @P_Invoice_Group_Id
-                                  AND ISNULL(tch.timecard_type_id, 0) != 5) AS a
+                                  AND ISNULL(tch.timecard_type_id, 0) != 5
+								  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0) AS a
 
           ----
           ---- Client Level

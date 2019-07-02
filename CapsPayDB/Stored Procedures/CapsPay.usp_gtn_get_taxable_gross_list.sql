@@ -58,6 +58,8 @@ AS
                              tcg.is_supplemental_pay,
                              tcg.is_worked_hours
                   FROM       Capspay.Tc_Timecard_Header tch
+				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+																		  AND tcha.Is_Deleted = 0
                   INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.is_deleted = 0
                   INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -69,6 +71,14 @@ AS
                   WHERE      tch.is_deleted = 0
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                              AND tcg.is_taxable = 1
+							 AND CASE
+								WHEN ((@P_Rs_Type = 'EOR' 
+									AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employee_Taxes, 0) = 0)
+									OR (@P_Rs_Type = 'BILL' AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employer_Taxes, 0) = 0))
+									THEN 1
+								ELSE
+									0
+							END = 1
                   --Expenses
                   UNION ALL
                   SELECT     tch.timecard_header_id,
@@ -86,6 +96,8 @@ AS
                              tce.is_supplemental_pay,
                              tce.is_worked_hours
                   FROM       Capspay.Tc_Timecard_Header tch
+				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+																		  AND tcha.Is_Deleted = 0
                   INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
                   INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -100,6 +112,14 @@ AS
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                              AND tch.timecard_type_id != 5
                              AND tce.is_taxable = 1
+							 AND CASE
+								WHEN ((@P_Rs_Type = 'EOR' 
+									AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employee_Taxes, 0) = 0)
+									OR (@P_Rs_Type = 'BILL' AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employer_Taxes, 0) = 0))
+									THEN 1
+								ELSE
+									0
+							END = 1
                   --Other Pay
                   UNION ALL
                   SELECT     tch.timecard_header_id,
@@ -117,6 +137,8 @@ AS
                              tco.is_supplemental_pay,
                              tco.is_worked_hours
                   FROM       Capspay.Tc_Timecard_Header tch
+				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+																		  AND tcha.Is_Deleted = 0
                   INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                          AND tco.is_deleted = 0
                   INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -130,7 +152,15 @@ AS
                   WHERE      tch.is_deleted = 0
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                              AND tch.timecard_type_id != 5
-                             AND tco.is_taxable = 1) a
+                             AND tco.is_taxable = 1
+							 AND CASE
+								WHEN ((@P_Rs_Type = 'EOR' 
+									AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employee_Taxes, 0) = 0)
+									OR (@P_Rs_Type = 'BILL' AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employer_Taxes, 0) = 0))
+									THEN 1
+								ELSE
+									0
+							END = 1) a
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)

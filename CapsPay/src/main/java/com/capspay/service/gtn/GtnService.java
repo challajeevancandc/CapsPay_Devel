@@ -114,4 +114,5 @@ public interface GtnService {
 	
 	String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 	
+	void createPositivesForCustomCreditDebitAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception;
 }

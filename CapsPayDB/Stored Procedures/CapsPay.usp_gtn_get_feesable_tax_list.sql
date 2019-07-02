@@ -231,6 +231,7 @@ AS
                                                                   AND emp_m.is_deleted = 0
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+						  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                           AND ig.is_deleted = 0
                           AND tax.is_deleted = 0
                           AND ((pbFee.rate IS NOT NULL)

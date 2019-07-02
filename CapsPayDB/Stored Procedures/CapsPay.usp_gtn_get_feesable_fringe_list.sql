@@ -225,6 +225,7 @@ AS
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+						  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND (Fee_type.union_local_id IS NULL
                                 OR Un.union_local_id = Fee_type.union_local_id)
@@ -595,6 +596,7 @@ AS
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
                           AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+						  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND (Fee_type.union_local_id IS NULL
                                 OR Un.union_local_id = Fee_type.union_local_id)

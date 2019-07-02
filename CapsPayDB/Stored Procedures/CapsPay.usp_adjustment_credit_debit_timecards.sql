@@ -6,26 +6,30 @@ SET QUOTED_IDENTIFIER ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_adjustment_credit_debit_timecards] (@P_Cred_Debt_Batch_Id         BIGINT,
-                                                                    @P_Original_Pay_Sheet_Id      VARCHAR(MAX),
-                                                                    @P_User_Id                    INT,
-                                                                    @P_Is_Neg_Only                BIT,
-                                                                    @P_Neg_Type                   VARCHAR(10),
-                                                                    @P_Adj_Type                   VARCHAR(15),
-                                                                    @P_Is_Adj_Billing             BIT,
-                                                                    @P_Adj_Eor                    BIT,
-                                                                    @P_Use_Orig_Res_Geocode       BIT,
-                                                                    @P_Use_Orig_Fed_State_W4      BIT,
-                                                                    @P_Refund_Orig_Fees           BIT,
-                                                                    @P_Force_Mtf_Refund           BIT,
-                                                                    @P_Force_Garnishments_Refund  BIT,
-                                                                    @P_Reduce_Fwt_To_Avoid_Recoup BIT,
-                                                                    @P_Reduce_Swt_To_Avoid_Recoup BIT,
-                                                                    @P_Net_Returned               BIT,
-                                                                    @P_Void_Type                  VARCHAR(20),
-                                                                    @P_Batch_Notes                VARCHAR(255),
-                                                                    @P_Customer_Notes             VARCHAR(255),
-                                                                    @P_Is_Pension_Adjustment      BIT)
+CREATE PROCEDURE [CapsPay].[usp_adjustment_credit_debit_timecards] (@P_Cred_Debt_Batch_Id					BIGINT,
+                                                                    @P_Original_Pay_Sheet_Id				VARCHAR(MAX),
+                                                                    @P_User_Id								INT,
+                                                                    @P_Is_Neg_Only							BIT,
+                                                                    @P_Neg_Type								VARCHAR(10),
+                                                                    @P_Adj_Type								VARCHAR(20),
+                                                                    @P_Is_Adj_Billing						BIT,
+                                                                    @P_Adj_Eor								BIT,
+                                                                    @P_Use_Orig_Res_Geocode					BIT,
+                                                                    @P_Use_Orig_Fed_State_W4				BIT,
+                                                                    @P_Refund_Orig_Fees						BIT,
+                                                                    @P_Force_Mtf_Refund						BIT,
+                                                                    @P_Force_Garnishments_Refund			BIT,
+                                                                    @P_Reduce_Fwt_To_Avoid_Recoup			BIT,
+                                                                    @P_Reduce_Swt_To_Avoid_Recoup			BIT,
+                                                                    @P_Net_Returned							BIT,
+                                                                    @P_Void_Type							VARCHAR(20),
+                                                                    @P_Batch_Notes							VARCHAR(255),
+                                                                    @P_Customer_Notes						VARCHAR(255),
+                                                                    @P_Is_Pension_Adjustment				BIT,
+																	@P_Is_Do_Not_ReCalculate_Employer_Taxes	BIT,
+																	@P_Is_Do_Not_ReCalculate_Employee_Taxes	BIT,
+																	@P_Is_Do_Not_ReCalculate_Workers_Comp	BIT,
+																	@P_Is_Do_Not_ReCalculate_Handling_Fees	BIT)
 AS
     SET NOCOUNT ON;
 
@@ -292,7 +296,11 @@ AS
                    created_on,
                    updated_by,
                    updated_on,
-                   is_pension_adjustment)
+                   is_pension_adjustment,
+				   is_do_not_recalculate_employer_taxes,
+				   is_do_not_recalculate_employee_taxes,
+				   is_do_not_recalculate_workers_comp,
+				   is_do_not_recalculate_handling_fees)
       SELECT     DISTINCT
                  tch.timecard_header_id AS Timecard_Header_Id,
                  0 AS Is_Negative_Adjustment,
@@ -306,7 +314,7 @@ AS
                  0 AS Is_Check_Reissue,
                  @P_Force_Mtf_Refund AS Is_Force_Mtf_Refund,
                  @P_Force_Garnishments_Refund AS Is_Force_Garnishments_Refund,
-                 'CREDIT_DEBIT' AS Adjustment_Type,
+                 @P_Adj_Type AS Adjustment_Type,
                  @P_Void_Type AS Void_Type,
                  0 AS Is_Deleted,
                  0 AS Update_Count,
@@ -314,7 +322,11 @@ AS
                  GETDATE() AS Created_On,
                  @P_User_Id AS Updated_By,
                  GETDATE() AS Updated_On,
-                 @P_Is_Pension_Adjustment
+                 @P_Is_Pension_Adjustment,
+				 @P_Is_Do_Not_ReCalculate_Employer_Taxes,
+				 @P_Is_Do_Not_ReCalculate_Employee_Taxes,
+				 @P_Is_Do_Not_ReCalculate_Workers_Comp,
+				 @P_Is_Do_Not_ReCalculate_Handling_Fees
       FROM       Capspay.Tc_Timecard_Header tch
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
@@ -1421,7 +1433,11 @@ AS
                    created_on,
                    updated_by,
                    updated_on,
-                   is_pension_adjustment)
+                   is_pension_adjustment,
+				   is_do_not_recalculate_employer_taxes,
+				   is_do_not_recalculate_employee_taxes,
+				   is_do_not_recalculate_workers_comp,
+				   is_do_not_recalculate_handling_fees)
       SELECT     DISTINCT
                  tch.timecard_header_id AS Timecard_Header_Id,
                  @P_Is_Neg_Only AS Is_Negative_Adjustment,
@@ -1435,7 +1451,7 @@ AS
                  0 AS Is_Check_Reissue,
                  @P_Force_Mtf_Refund AS Is_Force_Mtf_Refund,
                  @P_Force_Garnishments_Refund AS Is_Force_Garnishments_Refund,
-                 'CREDIT_DEBIT' AS Adjustment_Type,
+                 @P_Adj_Type AS Adjustment_Type,
                  @P_Void_Type AS Void_Type,
                  0 AS Is_Deleted,
                  0 AS Update_Count,
@@ -1443,7 +1459,11 @@ AS
                  GETDATE() AS Created_On,
                  @P_User_Id AS Updated_By,
                  GETDATE() AS Updated_On,
-                 @P_Is_Pension_Adjustment
+                 @P_Is_Pension_Adjustment,
+				 @P_Is_Do_Not_ReCalculate_Employer_Taxes,
+				 @P_Is_Do_Not_ReCalculate_Employee_Taxes,
+				 @P_Is_Do_Not_ReCalculate_Workers_Comp,
+				 @P_Is_Do_Not_ReCalculate_Handling_Fees
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id

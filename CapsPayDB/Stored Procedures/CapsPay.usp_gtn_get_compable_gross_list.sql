@@ -111,6 +111,8 @@ AS
                                  tcg.geocode,
                                  COALESCE(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id
                  FROM            Capspay.Tc_Timecard_Header tch
+				 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+																		 AND tcha.Is_Deleted = 0
                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                 AND tcd.is_deleted = 0
                  INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
@@ -152,6 +154,7 @@ AS
                  WHERE           tch.is_deleted = 0
                                  AND tcg.is_compable = 1
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
+								 AND ISNULL(tcha.Is_Do_Not_ReCalculate_Workers_Comp, 0) = 0
                 
                  --Expenses
                  UNION ALL
@@ -185,6 +188,8 @@ AS
                                  loc.geocode,
                                  tch.project_employee_id
                  FROM            Capspay.Tc_Timecard_Header tch
+				 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+																		 AND tcha.Is_Deleted = 0
                  INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                            AND tce.is_deleted = 0
                  LEFT JOIN       CapsPay.Tc_Timecard_Expense_Alloc tcea ON tcea.timecard_expense_id = tce.timecard_expense_id
@@ -225,6 +230,7 @@ AS
                                  AND tce.is_compable = 1
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
                                  AND ISNULL(tch.timecard_type_id, 0) != 5
+								 AND ISNULL(tcha.Is_Do_Not_ReCalculate_Workers_Comp, 0) = 0
                   --Other Pay
                   UNION ALL
                   SELECT          tch.timecard_header_id,
@@ -257,6 +263,8 @@ AS
                                   loc.geocode,
                                   tch.project_employee_id
                   FROM            Capspay.Tc_Timecard_Header Tch
+				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+																		  AND tcha.Is_Deleted = 0
                   INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                               AND tco.is_deleted = 0
                   INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -294,7 +302,8 @@ AS
                   WHERE           tch.is_deleted = 0
                                   AND tco.is_compable = 1
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
-                                  AND ISNULL(tch.timecard_type_id, 0) != 5) AS a
+                                  AND ISNULL(tch.timecard_type_id, 0) != 5
+								  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Workers_Comp, 0) = 0) AS a
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
