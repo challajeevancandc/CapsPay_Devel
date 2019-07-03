@@ -123,6 +123,7 @@ AS
                             LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                                       AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                                       AND (tcg.work_start_date >= map.effective_date)
+																									  AND map.is_deleted=0
                             LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                           AND sickRule.is_deleted = 0
                                                                           AND sickrule.is_active = 1

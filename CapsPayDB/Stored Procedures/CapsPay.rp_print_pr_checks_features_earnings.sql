@@ -464,6 +464,7 @@ AS
                                                      AND ploc.is_deleted = 0
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = Ploc.state
                                                                  AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																 AND szip.is_deleted=0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
       WHERE      (@P_Pay_Sheet_Id = tcg.pay_sheet_id)
                  AND (@P_Void_Status IS NULL

@@ -732,6 +732,7 @@ AS
           LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                     AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                     AND (tcg.work_start_date >= map.effective_date)
+																					AND map.is_deleted = 0
           LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                         AND sickRule.is_deleted = 0
                                                         AND sickrule.is_active = 1
@@ -864,6 +865,7 @@ AS
                   INNER JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
                                                                             AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR isnull(zip.city, '') = '')
+																				  AND zip.is_deleted=0
                   UNION ALL
                   SELECT     pd.client_id AS client_id,
                              pd.client_sick_time_pool_id,
@@ -888,6 +890,7 @@ AS
                   LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = sr.state
                                                                             AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR isnull(zip.city, '') = '')
+																				  AND zip.is_deleted=0
 			      WHERE zip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL) AS a
 
           SELECT sw.client_id,
@@ -991,6 +994,7 @@ AS
                   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
                                                                            AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                  OR isnull(zip.city, '') = '')
+																				 AND zip.is_deleted=0
                   WHERE     NOT EXISTS (SELECT 1
                                         FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw
                                         WHERE  sw.eor_employee_id = pd.eor_employee_id
