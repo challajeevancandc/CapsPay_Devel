@@ -361,6 +361,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'voidType'
+		}, {
+			text : 'DoNot ReCalculate Employer Taxes',
+			minWidth : 200,
+			align : 'center',
+			hidden : true,
+			dataIndex : 'isDoNotReCalculateEmployerTaxes'
+		}, {
+			text : 'DoNot ReCalculate Employee Taxes',
+			minWidth : 200,
+			align : 'center',
+			hidden : true,
+			dataIndex : 'isDoNotReCalculateEmployeeTaxes'
+		}, {
+			text : 'DoNot ReCalculate Workers Comp',
+			minWidth : 200,
+			align : 'center',
+			hidden : true,
+			dataIndex : 'isDoNotReCalculateWorkersComp'
+		}, {
+			text : 'DoNot ReCalculate Handling Fees',
+			minWidth : 200,
+			align : 'center',
+			hidden : true,
+			dataIndex : 'isDoNotReCalculateHandlingFees'
 		}],
 		bind : {
 			store : '{timecardList}'

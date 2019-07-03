@@ -201,7 +201,11 @@ AS
 				  IIF(ISNULL(pb.Batch_Status,'') NOT IN ('Open','InReview','Submitted'),NULL,#tmp_eff_scale_rate_msg.eff_scale_rate_msg) AS effectiveScaleRateMessage,
                       '01-details' AS detail_type,
 				  cl_emp.Employee_Id AS clientEmployeeId,
-				  Tc_work_loc.work_loc AS workLocation
+				  Tc_work_loc.work_loc AS workLocation,
+				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Employer_Taxes,0) AS isDoNotReCalculateEmployerTaxes,
+				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Employee_Taxes,0) AS isDoNotReCalculateEmployeeTaxes,
+				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Workers_Comp,0) AS isDoNotReCalculateWorkersComp,
+				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Handling_Fees,0) AS isDoNotReCalculateHandlingFees
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = tch.Project_Employee_Id AND proj_emp.Is_Deleted=0
@@ -304,7 +308,11 @@ AS
 		   '' AS effectiveScaleRateMessage,
              '02-Totals' AS detail_type,
 		   0 AS clientEmployeeId,
-		   '' AS workLocation
+		   '' AS workLocation,
+		   0 AS isDoNotReCalculateEmployerTaxes,
+		   0 AS isDoNotReCalculateEmployeeTaxes,
+		   0 AS isDoNotReCalculateWorkersComp,
+		   0 AS isDoNotReCalculateHandlingFees
       FROM   #tc_list
 
       SELECT *

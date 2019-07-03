@@ -101,6 +101,30 @@ Ext.define('CapsPay.model.batch.Timecard', {
 	}, {
 		name : 'workLocation',
 		type : 'string'
+	}, {
+		name : 'isDoNotReCalculateEmployerTaxes',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isDoNotReCalculateEmployeeTaxes',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isDoNotReCalculateWorkersComp',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isDoNotReCalculateHandlingFees',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
 	}]
 
 });

@@ -65,6 +65,10 @@ public class TimecardDto implements Serializable {
 	private Integer isUnlockCommonOccupationPayRates;
 	private String workLocation;
 	private Integer isPensionAdjustment;
+	private Integer isDoNotReCalculateEmployerTaxes;
+	private Integer isDoNotReCalculateEmployeeTaxes;
+	private Integer isDoNotReCalculateWorkersComp;
+	private Integer isDoNotReCalculateHandlingFees;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -496,6 +500,38 @@ public class TimecardDto implements Serializable {
 
 	public void setIsPensionAdjustment(Integer isPensionAdjustment) {
 		this.isPensionAdjustment = isPensionAdjustment;
+	}
+
+	public Integer getIsDoNotReCalculateEmployerTaxes() {
+		return isDoNotReCalculateEmployerTaxes;
+	}
+
+	public void setIsDoNotReCalculateEmployerTaxes(Integer isDoNotReCalculateEmployerTaxes) {
+		this.isDoNotReCalculateEmployerTaxes = isDoNotReCalculateEmployerTaxes;
+	}
+
+	public Integer getIsDoNotReCalculateEmployeeTaxes() {
+		return isDoNotReCalculateEmployeeTaxes;
+	}
+
+	public void setIsDoNotReCalculateEmployeeTaxes(Integer isDoNotReCalculateEmployeeTaxes) {
+		this.isDoNotReCalculateEmployeeTaxes = isDoNotReCalculateEmployeeTaxes;
+	}
+
+	public Integer getIsDoNotReCalculateWorkersComp() {
+		return isDoNotReCalculateWorkersComp;
+	}
+
+	public void setIsDoNotReCalculateWorkersComp(Integer isDoNotReCalculateWorkersComp) {
+		this.isDoNotReCalculateWorkersComp = isDoNotReCalculateWorkersComp;
+	}
+
+	public Integer getIsDoNotReCalculateHandlingFees() {
+		return isDoNotReCalculateHandlingFees;
+	}
+
+	public void setIsDoNotReCalculateHandlingFees(Integer isDoNotReCalculateHandlingFees) {
+		this.isDoNotReCalculateHandlingFees = isDoNotReCalculateHandlingFees;
 	}
 
 }
