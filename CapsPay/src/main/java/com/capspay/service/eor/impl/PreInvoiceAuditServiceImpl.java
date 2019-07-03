@@ -389,7 +389,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
 			//insert Positive taxes for CUSTOM_CREDIT_DEBIT based on flags
-			if (adjustmentType.equalsIgnoreCase("CUSTOM_CREDIT_DEBIT")) {
+			if (StringUtils.isNotBlank(adjustmentType) && adjustmentType.equalsIgnoreCase("CUSTOM_CREDIT_DEBIT")) {
 				gtnService.createPositivesForCustomCreditDebitAdjustments(invoiceGroupId, updateUser);
 			}
 			

@@ -5089,7 +5089,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			// if Start of week is changed set as 1
 			crewTimecardData.isStartOfWeekChanged = me.isStartOfWeekChanged;
-
+			crewTimecardData.timecardHeaderAdjustedFromId = me.crewTimecardData.timecardHeaderAdjustedFromId;
+			
 			if (me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				// Check for manual delete
