@@ -194,38 +194,9 @@
 	</select>
 
 	<select id="getFringeDayData" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardFringeDayDataDto">
-	    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-		SELECT  tcd.g_date as workDate,
-		              SUM(tcf.fringe_amount) as fringeAmount,
-		              tcf.multiplier_code,
-					  tch.Timecard_Header_Id as timecardHeaderId
-		FROM   CapsPay.Tc_Fringe tcf
-		JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcf.timecard_header_id
-		                                         AND tch.is_deleted = 0
-		JOIN   CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
-		                                      AND tcd.is_deleted = 0
-		JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-		                                  AND ps.is_deleted = 0
-		JOIN   CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
-		                                        AND invg.is_deleted = 0
-		JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-		                              AND pb.is_deleted = 0
-		JOIN   CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
-		                                  AND proj.is_deleted = 0
-		JOIN   CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-		                               AND cl.is_deleted = 0
-		JOIN   CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-		                                      AND emp.is_deleted = 0	
-		WHERE  tcf.is_deleted = 0
-			   AND invg.is_checks_printed = 1
-		       AND tcd.g_date = #{workDate}
-		       AND tch.eor_employee_id = (select top 1 eor_employee_id from CapsPay.Tc_Timecard_Header where timecard_header_id = #{timecardHeaderId} )
-			   AND cl.Client_Id = #{clientId}
-			   AND tcf.Fr_Fringe_Line_Id = #{fringeLineId}
-		       AND tch.Timecard_Header_Id != #{timecardHeaderId}
-			   GROUP BY tcd.g_date,
-		              tcf.multiplier_code,
-					  tch.Timecard_Header_Id
+
+		EXEC CapsPay.usp_get_day_fringe_data #{timecardHeaderId}, #{workDate}, #{clientId}, #{fringeLineId};
+
 	</select>
 	
 	<select id="getTimecardFringeDayTotalsList" parameterType="java.util.Map">
