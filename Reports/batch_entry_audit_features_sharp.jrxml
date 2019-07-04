@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.2000000000000073"/>
-	<property name="ireport.x" value="444"/>
-	<property name="ireport.y" value="689"/>
+	<property name="ireport.x" value="131"/>
+	<property name="ireport.y" value="450"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -822,7 +822,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     : $V{agg_subtotal_amount}.add($V{agg_subtotal_fees})]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="36a72f2f-a325-4e26-839d-9f78222280cd" x="433" y="25" width="84" height="11"/>
+					<reportElement uuid="36a72f2f-a325-4e26-839d-9f78222280cd" x="400" y="25" width="117" height="11"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="6" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -830,7 +830,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Total Dollars:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="46e22641-b257-40f3-a124-7a2fe87de7ac" x="434" y="13" width="83" height="11"/>
+					<reportElement uuid="46e22641-b257-40f3-a124-7a2fe87de7ac" x="400" y="13" width="117" height="11"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -838,7 +838,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Non Taxable Total:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="9cc4ca3b-39d3-4bdd-a3c6-03e959a874ed" x="434" y="1" width="83" height="11"/>
+					<reportElement uuid="9cc4ca3b-39d3-4bdd-a3c6-03e959a874ed" x="400" y="1" width="117" height="11"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -1644,7 +1644,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$V{agg_non_taxable_amount}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="960cb5bd-32d6-46be-ade9-d7c3ca1ffb1f" x="450" y="1" width="67" height="11"/>
+					<reportElement uuid="960cb5bd-32d6-46be-ade9-d7c3ca1ffb1f" x="400" y="1" width="117" height="11"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -1652,7 +1652,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Taxable Total:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="687bd33b-a128-44d0-879e-1c57d0733a8d" x="450" y="13" width="67" height="11"/>
+					<reportElement uuid="687bd33b-a128-44d0-879e-1c57d0733a8d" x="400" y="13" width="117" height="11"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph leftIndent="2"/>
