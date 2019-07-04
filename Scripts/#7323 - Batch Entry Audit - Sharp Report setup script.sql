@@ -66,7 +66,7 @@ IF NOT EXISTS(SELECT 1
                    update_count,
                    updated_on,
                    updated_by)
-      SELECT 1 AS Report_Id,
+      SELECT @report_id AS Report_Id,
              param_id,
              display_order,
              param_code,
