@@ -2433,7 +2433,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId);
 		map = this.getReportNameByInvoiceGrp(dataFromDbForReport, invoiceGroupId, reportName, map);
-		 String reportNameByInvoiceGrpName = (String) map.get("REPORT_NAME");
+		String reportNameByInvoiceGrpName = (String) map.get("REPORT_NAME");
 		System.out.println("File name :: " +  reportNameByInvoiceGrpName);
 		
 		if(auditId == null) {
@@ -2547,7 +2547,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public ReportAuditDto getBatchEntryAuditDataByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
-		logger.info("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
+		System.out.println("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
 		String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
 		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
 		Integer auditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
@@ -2563,7 +2563,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	 */
 	@Override
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
-		logger.info("SubmitReportServiceImpl -> getBatchEntryAuditIdByFuzzyNameNew");
+		System.out.println("SubmitReportServiceImpl -> getBatchEntryAuditIdByFuzzyNameNew");
 		if(invoiceNumber.contains(",")) {
 			invoiceNumber = invoiceNumber.split(",")[0];
 		}
@@ -2578,19 +2578,19 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if(reportNameByInvoiceGrpName.length() > 200) {
 			String dataName =  reportName.contains("Client") ? "client_batch_entry_audit" : "batch_entry_audit";
 			reportNameByInvoiceGrpName = getGroupFilename(dataName, String.valueOf(invoiceGroupId), null);
+			
+			batchEntryAuditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(dataName + "%");
+			map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+			map.put("REPORT_LENGTH_EXCEEDED", "TRUE");
+		} else {
+			map.put("REPORT_NAME", reportNameByInvoiceGrpName);
 		}
 		if(batchEntryAuditId == null) {
 			batchEntryAuditId = getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
 		} 
 		this.checkFileExistOrNot(reportNameByInvoiceGrpName, invoiceGroupId.intValue(), dataFromDbForReport);
-		
 		map.put("AUDIT_ID", batchEntryAuditId);
-		if(reportNameByInvoiceGrpName.length() > 200) {
-			map.put("REPORT_NAME", "");
-			map.put("REPORT_LENGTH_EXCEEDED", "TRUE");
-		} else {
-			map.put("REPORT_NAME", reportNameByInvoiceGrpName);
-		}
+		
 		return map;
 	}
 	
