@@ -125,6 +125,48 @@ Ext.define('CapsPay.model.batch.Timecard', {
 		convert : function(value) {
 			return value == 1 ? "Yes" : "No";
 		}
+	}, {
+		name : 'isReduceFWT',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isReduceSWT',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isResidentAddress',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isFederalStateW4s',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isForceMTFRefund',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isForceGarnRefund',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
+	}, {
+		name : 'isRefundOriginalHF',
+		type : 'int',
+		convert : function(value) {
+			return value == 1 ? "Yes" : "No";
+		}
 	}]
 
 });

@@ -205,7 +205,13 @@ AS
 				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Employer_Taxes,0) AS isDoNotReCalculateEmployerTaxes,
 				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Employee_Taxes,0) AS isDoNotReCalculateEmployeeTaxes,
 				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Workers_Comp,0) AS isDoNotReCalculateWorkersComp,
-				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Handling_Fees,0) AS isDoNotReCalculateHandlingFees
+				  ISNULL(tch_adj.Is_Do_Not_ReCalculate_Handling_Fees,0) AS isDoNotReCalculateHandlingFees,
+				  ISNULL(tch.is_reduce_fwt_to_avoid_recoup,0)  AS isReduceFWT,
+				  ISNULL(tch.is_reduce_swt_to_avoid_recoup, 0) AS isReduceSWT,
+				  ISNULL(tch_adj.Is_Adjust_Orig_Geocode, 0) AS isResidentAddress,
+				  ISNULL(tch_adj.Is_Adjust_Orig_Fed_State_W4, 0) AS isFederalStateW4s,
+				  ISNULL(tch_adj.Is_Force_Mtf_Refund, 0) AS isForceMTFRefund,
+				  ISNULL(tch_adj.Is_Force_Garnishments_Refund,0) AS isForceGarnRefund
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = tch.Project_Employee_Id AND proj_emp.Is_Deleted=0
@@ -312,7 +318,13 @@ AS
 		   0 AS isDoNotReCalculateEmployerTaxes,
 		   0 AS isDoNotReCalculateEmployeeTaxes,
 		   0 AS isDoNotReCalculateWorkersComp,
-		   0 AS isDoNotReCalculateHandlingFees
+		   0 AS isDoNotReCalculateHandlingFees,
+		   0 AS isReduceFWT,
+		   0 AS isReduceSWT,
+		   0 AS isResidentAddress,
+		   0 AS isFederalStateW4s,
+		   0 AS isForceMTFRefund,
+		   0 AS isForceGarnRefund
       FROM   #tc_list
 
       SELECT *

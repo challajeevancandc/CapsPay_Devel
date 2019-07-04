@@ -69,6 +69,15 @@ public class TimecardDto implements Serializable {
 	private Integer isDoNotReCalculateEmployeeTaxes;
 	private Integer isDoNotReCalculateWorkersComp;
 	private Integer isDoNotReCalculateHandlingFees;
+	// #7321 changes
+	private Integer isReduceFWT;
+	private Integer isReduceSWT;
+	private Integer isResidentAddress;
+	private Integer isFederalStateW4s;
+	private Integer isRefundOriginalHF;
+	private Integer isForceMTFRefund;
+	private Integer isForceGarnRefund;
+	
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -533,5 +542,62 @@ public class TimecardDto implements Serializable {
 	public void setIsDoNotReCalculateHandlingFees(Integer isDoNotReCalculateHandlingFees) {
 		this.isDoNotReCalculateHandlingFees = isDoNotReCalculateHandlingFees;
 	}
+
+	public Integer getIsReduceFWT() {
+		return isReduceFWT;
+	}
+
+	public void setIsReduceFWT(Integer isReduceFWT) {
+		this.isReduceFWT = isReduceFWT;
+	}
+
+	public Integer getIsReduceSWT() {
+		return isReduceSWT;
+	}
+
+	public void setIsReduceSWT(Integer isReduceSWT) {
+		this.isReduceSWT = isReduceSWT;
+	}
+
+	public Integer getIsResidentAddress() {
+		return isResidentAddress;
+	}
+
+	public void setIsResidentAddress(Integer isResidentAddress) {
+		this.isResidentAddress = isResidentAddress;
+	}
+
+	public Integer getIsFederalStateW4s() {
+		return isFederalStateW4s;
+	}
+
+	public void setIsFederalStateW4s(Integer isFederalStateW4s) {
+		this.isFederalStateW4s = isFederalStateW4s;
+	}
+
+	public Integer getIsRefundOriginalHF() {
+		return isRefundOriginalHF;
+	}
+
+	public void setIsRefundOriginalHF(Integer isRefundOriginalHF) {
+		this.isRefundOriginalHF = isRefundOriginalHF;
+	}
+
+	public Integer getIsForceMTFRefund() {
+		return isForceMTFRefund;
+	}
+
+	public void setIsForceMTFRefund(Integer isForceMTFRefund) {
+		this.isForceMTFRefund = isForceMTFRefund;
+	}
+
+	public Integer getIsForceGarnRefund() {
+		return isForceGarnRefund;
+	}
+
+	public void setIsForceGarnRefund(Integer isForceGarnRefund) {
+		this.isForceGarnRefund = isForceGarnRefund;
+	}
+
 
 }

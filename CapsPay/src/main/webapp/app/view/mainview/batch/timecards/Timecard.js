@@ -385,6 +385,41 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			align : 'center',
 			hidden : true,
 			dataIndex : 'isDoNotReCalculateHandlingFees'
+		}, {
+			text : 'Reduce FWT',
+			minWidth : 200,
+			align : 'center',
+			dataIndex : 'isReduceFWT'
+		}, {
+			text : 'Reduce SWT',
+			minWidth : 200,
+			align : 'center',
+			dataIndex : 'isReduceSWT'
+		}, {
+			text : 'Resident Address',
+			minWidth : 200,
+			align : 'center',
+			dataIndex : 'isResidentAddress'
+		}, {
+			text : 'Fed/State W4s',
+			minWidth : 200,
+			align : 'center',
+			dataIndex : 'isFederalStateW4s'
+		}, {
+			text : 'Force MTF Refund',
+			minWidth : 200,
+			align : 'center',
+			dataIndex : 'isForceMTFRefund'
+		}, {
+			text : 'Refund Original HF',
+			minWidth : 200,
+			align : 'center',
+			dataIndex : 'isRefundOriginalHF'
+		}, {
+			text : 'Force Garn Refund',
+			minWidth : 200,
+			align : 'center',
+			dataIndex : 'isForceGarnRefund'
 		}],
 		bind : {
 			store : '{timecardList}'
