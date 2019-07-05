@@ -1924,6 +1924,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getProjectId())) && !projectIds.contains(preInvoiceAuditDto.getProjectId())) {
 				projectIds.add(preInvoiceAuditDto.getProjectId());
 				map.put(String.valueOf(preInvoiceAuditDto.getProjectId()), preInvoiceAuditDto.getProjectName());
+				//System.out.println(" data debug proj :: " +String.valueOf(preInvoiceAuditDto.getProjectId()) + "         " +  preInvoiceAuditDto.getProjectName());
 			}
 		}
 		Collections.sort(projectIds);
@@ -1952,6 +1953,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getClientId()))) {
 				clientIds.add(preInvoiceAuditDto.getClientId());
 				map.put(String.valueOf(preInvoiceAuditDto.getClientId()), preInvoiceAuditDto.getClientName());
+				//System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
 			}
 		}
 		Collections.sort(clientIds);
@@ -2454,7 +2456,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
 			System.out.println("File exist with data");
 		} else {
-			System.out.println("File not exist");
+			System.out.println("File not exist *******************" + resultFile);
 			List<PreInvoiceAuditDto> dataFromDbForReports1 = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId.longValue());
 			if(!dataFromDbForReports1.isEmpty()) {
 				preInvoiceAuditDto = this.generateReports(dataFromDbForReports1.get(0), false);
@@ -2552,7 +2554,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
 		Integer auditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId.intValue());
-		fuzzyName = fuzzyName.replace("%", "");
+		//fuzzyName = fuzzyName.replace("%", "");
 		this.checkFileExistOrNot(fuzzyName, invoiceGroupId.intValue(), dataFromDbForReport);
 		ReportAuditDto reportAuditDto = new ReportAuditDto();
 		reportAuditDto.setReportAuditId(auditId);
@@ -2572,11 +2574,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		Integer batchEntryAuditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 		
 		// For old reports changes
-		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId.intValue());
+		//PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId.intValue());
 		String reportNameByInvoiceGrpName = getGroupFilenameForBatchEntry(reportName, invoiceGroupId.toString(), null);
 		Map<String, Object> map = new HashMap<String, Object>();
 		if(reportNameByInvoiceGrpName.length() > 200) {
-			String dataName =  reportName.contains("Client") ? "client_batch_entry_audit" : "batch_entry_audit";
+			System.out.println("Old format file name more than 200 chars");
+			String dataName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
 			reportNameByInvoiceGrpName = getGroupFilename(dataName, String.valueOf(invoiceGroupId), null);
 			
 			batchEntryAuditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(dataName + "%");
@@ -2588,7 +2591,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if(batchEntryAuditId == null) {
 			batchEntryAuditId = getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
 		} 
-		this.checkFileExistOrNot(reportNameByInvoiceGrpName, invoiceGroupId.intValue(), dataFromDbForReport);
+		this.checkFileExistOrNot(reportNameByInvoiceGrpName, invoiceGroupId.intValue(), null);
 		map.put("AUDIT_ID", batchEntryAuditId);
 		
 		return map;
