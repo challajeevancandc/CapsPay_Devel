@@ -407,6 +407,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Fed/State W4s',
 			minWidth : 200,
 			align : 'center',
+			hidden : true,
 			dataIndex : 'isFederalStateW4s'
 		}, {
 			text : 'Force MTF Refund',
