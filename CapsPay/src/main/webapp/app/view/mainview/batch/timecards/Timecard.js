@@ -389,16 +389,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Reduce FWT',
 			minWidth : 200,
 			align : 'center',
+			hidden : true,
 			dataIndex : 'isReduceFWT'
 		}, {
 			text : 'Reduce SWT',
 			minWidth : 200,
 			align : 'center',
+			hidden : true,
 			dataIndex : 'isReduceSWT'
 		}, {
 			text : 'Resident Address',
 			minWidth : 200,
 			align : 'center',
+			hidden : true,
 			dataIndex : 'isResidentAddress'
 		}, {
 			text : 'Fed/State W4s',
@@ -409,16 +412,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Force MTF Refund',
 			minWidth : 200,
 			align : 'center',
+			hidden : true,
 			dataIndex : 'isForceMTFRefund'
 		}, {
 			text : 'Refund Original HF',
 			minWidth : 200,
 			align : 'center',
+			hidden : true,
 			dataIndex : 'isRefundOriginalHF'
 		}, {
 			text : 'Force Garn Refund',
 			minWidth : 200,
 			align : 'center',
+			hidden : true,
 			dataIndex : 'isForceGarnRefund'
 		}],
 		bind : {
