@@ -2449,6 +2449,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	private PreInvoiceAuditDto  checkFileExistOrNot(String reportNameByInvoiceGrpName, Integer invoiceGroupId, PreInvoiceAuditDto dataFromDbForReport) throws Exception {
 		logger.info("entry into checkFileExistOrNot " + (reportNameByInvoiceGrpName+ ".pdf"));
+		if(reportNameByInvoiceGrpName.contains("%")) {
+			reportNameByInvoiceGrpName = reportNameByInvoiceGrpName.replace("%", "");
+		}
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameByInvoiceGrpName+ ".pdf");
 		PreInvoiceAuditDto  preInvoiceAuditDto = null;
 		//System.out.println(resultFile.exists());
