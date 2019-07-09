@@ -1070,6 +1070,22 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				name : 'isAllowSpecialCharacterTKValues'
 			}]
 		}, {
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Pay Frequency',
+			forceSelection : true,
+			labelWidth : 140,
+			maxWidth : 250,
+			valueField : 'payFrequencyId',
+			displayField : 'payFrequencyValue',
+			value : 'W',
+			queryMode : 'local',
+			allowBlank : false,
+			bind : {
+				store : '{payFrequencyList}'
+			},
+			name : 'payFrequency'
+		}, {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
