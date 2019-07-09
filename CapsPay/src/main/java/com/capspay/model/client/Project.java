@@ -238,6 +238,9 @@ public class Project implements Serializable {
 	@Column(name = "is_Allow_Special_Character_TK_Values")
 	private Integer isAllowSpecialCharacterTKValues;
 	
+	@Column(name= "Pay_Frequency")
+	private String payFrequency;
+	
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -821,6 +824,14 @@ public class Project implements Serializable {
 
 	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
 		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
+	}
+
+	public String getPayFrequency() {
+		return payFrequency;
+	}
+
+	public void setPayFrequency(String payFrequency) {
+		this.payFrequency = payFrequency;
 	}
 	
 }
