@@ -1,6 +1,6 @@
 IF NOT EXISTS(SELECT 1
               FROM   CapsPay.Rp_Report
-              WHERE  report_name = 'Batch Entry Audit Sharp')
+              WHERE  report_name = 'Batch Entry Audit Features - Sharp')
   BEGIN
       INSERT INTO CapsPay.Rp_Report
                   (report_code,
@@ -25,7 +25,7 @@ IF NOT EXISTS(SELECT 1
                    report_formats,
                    sproc)
       SELECT 'TJ_TRANSAUDIT_FEATURES_SHARP' AS Report_Code,
-             'Batch Entry Audit Sharp' AS Report_Name,
+             'Batch Entry Audit Features - Sharp' AS Report_Name,
              is_usercol,
              is_kodak_report,
              export_dir,
@@ -50,7 +50,7 @@ IF NOT EXISTS(SELECT 1
 
       DECLARE @report_id BIGINT=(SELECT report_id
         FROM   CapsPay.Rp_Report
-        WHERE  report_name = 'Batch Entry Audit Sharp')
+        WHERE  report_name = 'Batch Entry Audit Features - Sharp')
 
       INSERT INTO CapsPay.Rp_Report_Param
                   (report_id,
