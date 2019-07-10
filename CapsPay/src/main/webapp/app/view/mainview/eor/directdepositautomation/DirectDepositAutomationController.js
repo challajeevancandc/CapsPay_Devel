@@ -162,9 +162,9 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				if(message.length > 0) {
 					message += '<br/>';
 				}
-				message += "You are going to create a DD file for Effective Date " + ddEffectiveDateSortList[i] + " with Total Amount - " + parseFloat(totalAmount).toFixed(2);
+				message += "You are going to create a DD file for Effective Date " + ddEffectiveDateSortList[i] + " with Total Amount $" + parseFloat(totalAmount).toFixed(2);
 			}
-			message += "<br/>Total Amount for all selected checks - " + parseFloat(grandTotalAmount).toFixed(2);
+			message += "<br/>Total Amount for all selected checks $" + parseFloat(grandTotalAmount).toFixed(2);
 			Ext.Msg.show({
 				title : 'Please Confirm?',
 				msg : message,
