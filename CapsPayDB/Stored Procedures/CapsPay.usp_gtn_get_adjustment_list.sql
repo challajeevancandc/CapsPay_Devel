@@ -105,7 +105,7 @@ AS
           LEFT OUTER JOIN Capspay.Pr_Tax_Non_Symmetry nonsym ON tax_type.tax_type_id = nonsym.tax_type_id
           WHERE           pb.is_deleted = 0
                           AND 1 = @P_Adjust_Eor_Taxes
-						  AND tcha.Is_Do_Not_ReCalculate_Employee_Taxes = 0
+						  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employee_Taxes, 0) = 0
                           AND wb.id = (SELECT TOP(1) wb2.id
                                        FROM   CapsPay.Symmetry_Taxes_Tax_Locals wb2
                                        WHERE  (tax_type.tax_type = wb2.utaxid
@@ -204,7 +204,7 @@ AS
           LEFT OUTER JOIN Capspay.Pr_Tax_Non_Symmetry nonsym ON tax_type.tax_type_id = nonsym.tax_type_id
           WHERE           pb.is_deleted = 0
                           AND 1 = @P_Adjust_Billing_Taxes
-						  AND tcha.Is_Do_Not_ReCalculate_Employer_Taxes = 0
+						  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employer_Taxes, 0) = 0
                           AND wb.id = (SELECT TOP(1) wb2.id
                                        FROM   CapsPay.Symmetry_Taxes_Tax_Locals wb2
                                        WHERE  (tax_type.tax_type = wb2.utaxid
