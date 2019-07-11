@@ -10,6 +10,7 @@ AS
       SELECT    tcd.g_date AS workDate,
                 SUM(tcf.fringe_amount) AS fringeAmount,
                 tcf.multiplier_code,
+				tcf.fr_fringe_line_id,
                 tch.timecard_header_id AS timecardHeaderId
       FROM      CapsPay.Tc_Fringe tcf
       JOIN      CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcf.timecard_header_id
@@ -46,6 +47,7 @@ AS
       GROUP     BY
         tcd.g_date,
         tcf.multiplier_code,
+		tcf.fr_fringe_line_id,
         tch.timecard_header_id
   END
 
