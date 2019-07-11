@@ -1080,7 +1080,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			displayField : 'payFrequencyValue',
 			value : 'W',
 			queryMode : 'local',
-			allowBlank : false,
+			allowBlank : true,
 			bind : {
 				store : '{payFrequencyList}'
 			},
