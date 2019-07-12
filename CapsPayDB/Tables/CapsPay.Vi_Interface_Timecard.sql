@@ -51,7 +51,9 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [Timecard_Header_Id] [bigint] NULL,
 [Alternate_Employee_ID] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Project_Location_Id] [int] NULL,
-[Location_Id] [smallint] NULL
+[Location_Id] [smallint] NULL,
+[Work_Status] [varchar] (30) NULL,
+[Estimated_Gross] [decimal] (20, 2) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] ADD CONSTRAINT [PK__Vi_Inter__70E15BF3302FB361] PRIMARY KEY CLUSTERED  ([Interface_Timecard_Id]) ON [PRIMARY]
