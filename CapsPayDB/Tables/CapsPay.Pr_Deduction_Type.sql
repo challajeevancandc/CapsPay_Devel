@@ -29,7 +29,8 @@ CREATE TABLE [CapsPay].[Pr_Deduction_Type]
 [Is_Restrict_To_Client] [bit] NULL,
 [Gl_Acct_Debit] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Gl_Acct_Credit] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Send_To_AP] [bit] NOT NULL CONSTRAINT [Pr_Deduction_Type_Is_Send_To_AP] DEFAULT ((1))
+[Is_Send_To_AP] [bit] NOT NULL CONSTRAINT [Pr_Deduction_Type_Is_Send_To_AP] DEFAULT ((1)),
+[Is_Agent_Fee] [bit] NULL DEFAULT 0,
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Deduction_Type] ADD CONSTRAINT [PK_Pr_Deduction_Type] PRIMARY KEY CLUSTERED  ([Deduction_Type_Id]) ON [PRIMARY]

@@ -76,7 +76,10 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 	}, {
 		name : 'isSendToAP',
 		type : 'int'
-	}, {
+	},{
+		name : 'isAgentFee',
+		type : 'int'
+	},{
 		name : 'deleted',
 		type : 'int'
 	}, {

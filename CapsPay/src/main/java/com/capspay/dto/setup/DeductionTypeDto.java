@@ -37,6 +37,7 @@ public class DeductionTypeDto implements Serializable {
 	private String glDebitAccount;
 	private String glCreditAccount;
 	private Integer isSendToAP;
+	private Integer isAgentFee;
 	
 	private Integer isRestrictToClient;
 	private Integer isRecoup;
@@ -296,6 +297,14 @@ public class DeductionTypeDto implements Serializable {
 
 	public void setIs401K(Integer is401k) {
 		is401K = is401k;
+	}
+
+	public Integer getIsAgentFee() {
+		return isAgentFee;
+	}
+
+	public void setIsAgentFee(Integer isAgentFee) {
+		this.isAgentFee = isAgentFee;
 	}
 
 }

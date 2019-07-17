@@ -99,6 +99,9 @@ public class DeductionType implements Serializable {
 	
 	@Column(name = "Is_Send_To_AP")
 	private Integer isSendToAP;
+	
+	@Column(name = "Is_Agent_Fee")
+	private Integer isAgentFee;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -314,6 +317,14 @@ public class DeductionType implements Serializable {
 
 	public void setIsSendToAP(Integer isSendToAP) {
 		this.isSendToAP = isSendToAP;
+	}
+
+	public Integer getIsAgentFee() {
+		return isAgentFee;
+	}
+
+	public void setIsAgentFee(Integer isAgentFee) {
+		this.isAgentFee = isAgentFee;
 	}
 
 }

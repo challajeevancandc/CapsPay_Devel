@@ -218,11 +218,16 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					xtype : 'checkbox',
 					fieldLabel : 'DGA Employee Pension',
 					width : '50%',
-					maxWidth : 300,
+					maxWidth : 185,
 					margin : '0 0 0 10',
 					labelWidth : 150,
 					name : 'isDgaEmployeePension'
-				}]
+				}, {
+                    xtype : 'checkbox',
+                    fieldLabel : 'Agent Fee',
+                    labelWidth : 60,
+                    name : 'isAgentFee'
+                }]
 			}, {
 				xtype : 'container',
 				margin : '0 0 5 0',
