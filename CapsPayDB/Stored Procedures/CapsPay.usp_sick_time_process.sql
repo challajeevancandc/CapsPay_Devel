@@ -155,8 +155,10 @@ AS
           FROM       CapsPay.Ps_Pay_Sheet ps
           INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
                                                       AND invg.is_deleted = 0
-          INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = invg.client_id
-                                             AND cl.is_deleted = 0
+          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
           WHERE      (@P_Invoice_Group_Ids IS NULL
                       AND ((@P_Start_Date IS NULL
                             AND (ps.pay_date BETWEEN DATEADD(DAY, -7, CONVERT(DATE, GETDATE())) AND CONVERT(DATE, GETDATE())))
@@ -174,11 +176,13 @@ AS
                           invg.eor_id,
                           0 AS is_sick_time_processed,
                           cl.client_sick_time_pool_id
-          FROM            CapsPay.Ps_Pay_Sheet ps
-          INNER LOOP JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
-                                                           AND invg.is_deleted = 0
-          INNER JOIN      CapsPay.Cl_Client cl ON cl.client_id = invg.client_id
-                                                  AND cl.is_deleted = 0
+          FROM       CapsPay.Ps_Pay_Sheet ps
+          INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+                                                      AND invg.is_deleted = 0
+          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
           WHERE           ps.invoice_group_id IN (SELECT *
                                                   FROM   #tmp_invg_id)
                           AND ps.is_deleted = 0
@@ -1046,7 +1050,6 @@ AS
                        client_sick_time_pool_id,
                        eor_employee_id,
                        a.pay_sheet_id,
-					   a.pay_date,
                        batch_id,
                        timecard_header_id,
                        work_state,
@@ -1071,7 +1074,6 @@ AS
                      empwd.client_sick_time_pool_id,
                      empwd.eor_employee_id,
                      empwd.pay_sheet_id,
-					 empwd.Pay_Date,
                      empwd.batch_id,
                      empwd.timecard_header_id,
                      empwd.work_state,
