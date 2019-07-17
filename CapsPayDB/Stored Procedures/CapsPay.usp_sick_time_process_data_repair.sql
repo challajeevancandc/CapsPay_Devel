@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_sick_time_process_data_repair] @P_Invoice_Group_Ids VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[usp_sick_time_process_data_repair] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                                @P_Rerun_Start_Date  VARCHAR(100),
                                                                @P_Rerun_End_Date    VARCHAR(100),
                                                                @P_Is_Delete_Data    BIT
