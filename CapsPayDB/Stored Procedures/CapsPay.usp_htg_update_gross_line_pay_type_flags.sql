@@ -50,6 +50,7 @@ AS
                 WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
                        AND tch.batch_id = @P_Batch_Id
                        AND tch.is_deleted = 0
+                       AND tch.timecard_type_id IN (1, 5)
 
           --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross
