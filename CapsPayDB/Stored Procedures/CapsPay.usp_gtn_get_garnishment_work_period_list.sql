@@ -36,7 +36,7 @@ AS
       SELECT     sheet.eor_employee_id,
                  ISNULL(tcg.work_start_date, tcd.g_date) workStartDate,
                  ISNULL(tcg.work_end_date, tcd.g_date) AS workEndDate,
-				 COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, eo.pay_frequency),
+                 COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, eo.pay_frequency) as pay_frequency,
                  cp.garnishment_work_week AS garnishmentWorkWeek
       INTO       #zz_employee_info
       FROM       CapsPay.Tc_Timecard_Gross tcg
