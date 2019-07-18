@@ -179,8 +179,8 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			hidden : true,
 			dataIndex : 'isDgaEmployeePension'
 		}, {
-			text : 'IsAgentFee',
-			minWidth : 200,
+			text : 'Agent Fee',
+			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isAgentFee'
 		},{
