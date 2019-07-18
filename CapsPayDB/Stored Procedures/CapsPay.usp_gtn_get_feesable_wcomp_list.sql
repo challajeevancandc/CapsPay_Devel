@@ -26,28 +26,28 @@ AS
                           Emp_m.last_name AS lastName,
                           Emp_m.first_name AS firstName,
                           Emp_type.employee_type AS employeeType,
-                          Emp.pay_frequency AS payFrequency,
+                          COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) AS payFrequency,
                           Pb.batch_id AS batchId,
                           Pb.work_start_date AS startOfWeek,
                           Wcbill.timecard_header_id AS timecardHeaderId,
                           Ivs.invoice_sheet_id AS invoiceSheetId,
                           YEAR(Pb.work_start_date) AS workYear,
                           CASE
-                            WHEN Emp.pay_frequency = 'D' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'D' THEN
                               work_period_d
-                            WHEN Emp.pay_frequency = 'W' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'W' THEN
                               work_period_w
-                            WHEN Emp.pay_frequency = 'BW' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'BW' THEN
                               work_period_bw
-                            WHEN Emp.pay_frequency = 'SM' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'SM' THEN
                               work_period_sm
-                            WHEN Emp.pay_frequency = 'M' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'M' THEN
                               work_period_m
-                            WHEN Emp.pay_frequency = 'Q' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'Q' THEN
                               work_period_q
-                            WHEN Emp.pay_frequency = 'SA' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'SA' THEN
                               work_period_sa
-                            WHEN Emp.pay_frequency = 'A' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'A' THEN
                               work_period_a
                             ELSE
                               work_period_w
@@ -216,28 +216,28 @@ AS
             Emp_m.last_name,
             Emp_m.first_name,
             Emp_type.employee_type,
-            Emp.pay_frequency,
+			COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency),
             Pb.batch_id,
             Pb.work_start_date,
             Wcbill.timecard_header_id,
             Ivs.invoice_sheet_id,
             YEAR(Pb.work_start_date),
             CASE
-              WHEN Emp.pay_frequency = 'D' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'D' THEN
                 work_period_d
-              WHEN Emp.pay_frequency = 'W' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'W' THEN
                 work_period_w
-              WHEN Emp.pay_frequency = 'BW' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'BW' THEN
                 work_period_bw
-              WHEN Emp.pay_frequency = 'SM' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'SM' THEN
                 work_period_sm
-              WHEN Emp.pay_frequency = 'M' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'M' THEN
                 work_period_m
-              WHEN Emp.pay_frequency = 'Q' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'Q' THEN
                 work_period_q
-              WHEN Emp.pay_frequency = 'SA' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'SA' THEN
                 work_period_sa
-              WHEN Emp.pay_frequency = 'A' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'A' THEN
                 work_period_a
               ELSE
                 work_period_w
@@ -296,28 +296,28 @@ AS
                           Emp_m.last_name AS Lastname,
                           Emp_m.first_name AS Firstname,
                           Emp_type.employee_type AS Employeetype,
-                          Emp.pay_frequency AS Payfrequency,
+                          COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) AS Payfrequency,
                           Pb.batch_id AS Idbatch,
                           Pb.work_start_date AS Startofweek,
                           Wcbill.timecard_header_id AS Idtimecardheader,
                           Ivs.invoice_sheet_id AS Idinvoicesheet,
                           YEAR(Pb.work_start_date) AS Workyear,
                           CASE
-                            WHEN Emp.pay_frequency = 'D' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'D' THEN
                               work_period_d
-                            WHEN Emp.pay_frequency = 'W' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'W' THEN
                               work_period_w
-                            WHEN Emp.pay_frequency = 'BW' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'BW' THEN
                               work_period_bw
-                            WHEN Emp.pay_frequency = 'SM' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'SM' THEN
                               work_period_sm
-                            WHEN Emp.pay_frequency = 'M' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'M' THEN
                               work_period_m
-                            WHEN Emp.pay_frequency = 'Q' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'Q' THEN
                               work_period_q
-                            WHEN Emp.pay_frequency = 'SA' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'SA' THEN
                               work_period_sa
-                            WHEN Emp.pay_frequency = 'A' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'A' THEN
                               work_period_a
                             ELSE
                               work_period_w
@@ -537,28 +537,28 @@ AS
             Emp_m.last_name,
             Emp_m.first_name,
             Emp_type.employee_type,
-            Emp.pay_frequency,
+            COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency),
             Pb.batch_id,
             Pb.work_start_date,
             Wcbill.timecard_header_id,
             Ivs.invoice_sheet_id,
             YEAR(Pb.work_start_date),
             CASE
-              WHEN Emp.pay_frequency = 'D' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'D' THEN
                 work_period_d
-              WHEN Emp.pay_frequency = 'W' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'W' THEN
                 work_period_w
-              WHEN Emp.pay_frequency = 'BW' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'BW' THEN
                 work_period_bw
-              WHEN Emp.pay_frequency = 'SM' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'SM' THEN
                 work_period_sm
-              WHEN Emp.pay_frequency = 'M' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'M' THEN
                 work_period_m
-              WHEN Emp.pay_frequency = 'Q' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'Q' THEN
                 work_period_q
-              WHEN Emp.pay_frequency = 'SA' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'SA' THEN
                 work_period_sa
-              WHEN Emp.pay_frequency = 'A' THEN
+              WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) = 'A' THEN
                 work_period_a
               ELSE
                 work_period_w

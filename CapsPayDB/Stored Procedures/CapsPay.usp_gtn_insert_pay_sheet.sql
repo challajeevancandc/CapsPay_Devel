@@ -85,28 +85,29 @@ AS
                  emp.eor_loan_out_corp_id,
                  emp.is_pay_to_agent,
                  emp.agent_id,
+
                  CASE
                    WHEN bat.batch_type = 'Extras' THEN
-                     'D'
+                     COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency)
                    WHEN (SELECT COUNT(DISTINCT tch_pf.pay_freq)
                          FROM   CapsPay.Tc_Timecard_Header tch_pf
                          WHERE  tch_pf.batch_id = tch.batch_id
                                 AND tch_pf.is_deleted = 0
                                 AND tch.eor_employee_id = tch_pf.eor_employee_id) > 1 THEN
-                     emp.pay_frequency
+                      COALESCE(proj.pay_frequency, emp.pay_frequency)
                    ELSE
                      (CASE
-                        WHEN tch.pay_freq = 'Bi-Weekly' THEN
+                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Bi-Weekly' THEN
                           'BW'
-                        WHEN tch.pay_freq = 'Monthly' THEN
+                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Monthly' THEN
                           'M'
-                        WHEN tch.pay_freq = 'Semi-Mthly' THEN
+                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Semi-Mthly' THEN
                           'SM'
-                        WHEN tch.pay_freq = 'Weekly'
-                              OR tch.pay_freq = 'W' THEN
+                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Weekly'
+                              OR COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'W' THEN
                           'W'
                         ELSE
-                          emp.pay_frequency
+                          COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency)
                       END)
                  END,
                  emp_m.last_name,
@@ -129,6 +130,8 @@ AS
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Pa_Batch bat ON bat.invoice_id = inv.invoice_id
                                          AND bat.is_deleted = 0
+	  INNER JOIN  Capspay.Cl_Project proj ON bat.project_id = proj.project_id
+                                                           AND proj.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
@@ -159,6 +162,7 @@ AS
                                                               AND emp_w4_fed.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                          AND emp_m.is_deleted = 0
+		
       WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
                  AND ig.is_deleted = 0
                  AND tch.eor_employee_id IS NOT NULL
