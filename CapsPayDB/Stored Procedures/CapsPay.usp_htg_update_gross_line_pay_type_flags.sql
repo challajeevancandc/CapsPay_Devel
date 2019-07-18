@@ -38,27 +38,18 @@ AS
           WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
                  AND pb.batch_id = @P_Batch_Id
                  AND tch.is_sick_time_accrual = 0
-                 AND cc.is_sick_time_accrual = 1
+                 AND cc.is_sick_time_accrual = 1				 
 
-          IF @V_Batch_Type = 'Extras'
-            BEGIN
                 UPDATE tch
-                SET    pay_freq = 'D'
+                SET    pay_freq = COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency)
                 FROM   CapsPay.Tc_Timecard_Header tch
+				 INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                   AND pb.is_deleted = 0
+                 INNER JOIN CapsPay.Cl_Project cp ON cp.project_id = pb.project_id
+				 INNER JOIN CapsPay.Eo_Eor_Employee AS emp on emp.eor_employee_id = tch.Eor_Employee_Id
                 WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
                        AND tch.batch_id = @P_Batch_Id
                        AND tch.is_deleted = 0
-            END
-          ELSE
-            BEGIN
-                UPDATE tch
-                SET    tch.Pay_Freq = emp.pay_frequency
-                FROM   CapsPay.Tc_Timecard_Header tch
-                       JOIN CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-                                                           AND emp.is_deleted = 0
-                WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
-                       AND tch.timecard_type_id IN (1, 5)
-            END
 
           --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross

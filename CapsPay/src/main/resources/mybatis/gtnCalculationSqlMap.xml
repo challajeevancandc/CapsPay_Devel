@@ -513,6 +513,10 @@
 	            INNER JOIN Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.timecard_header_id = tcg.timecard_header_id
 	            LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK) ON tcha.timecard_header_id = tch.timecard_header_id
 	                                                                     AND tcha.is_deleted = 0
+	        	INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = Pb.batch_id
+                                                       AND Pb.is_deleted = 0
+                INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id and proj.is_deleted = 0      
+                                                 
 	            INNER JOIN Capspay.Eo_Eor_Employee eo WITH (NOLOCK) ON eo.eor_employee_id = tch.eor_employee_id
 	            WHERE      tcg.is_deleted = 0
 	                       AND tch.is_deleted = 0
@@ -520,13 +524,14 @@
 	                       AND tcg.is_taxable = 1
 	                       AND COALESCE(tcha.is_negative_adjustment, 0) = 0
 	                       AND tch.pay_sheet_id = #{paySheetId}
-	                       AND ((eo.pay_frequency = 'W'
+	                       
+	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency)= 'W'
 	                             AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod}))
 	            GROUP      BY
 	             tch.pay_sheet_id) grs ON grs.pay_sheet_id = recoup.pay_sheet_id
@@ -538,19 +543,22 @@
 	            LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK) ON tcha.timecard_header_id = tch.timecard_header_id
 	                                                                     AND tcha.is_deleted = 0
 	            INNER JOIN Capspay.Eo_Eor_Employee eo WITH (NOLOCK) ON eo.eor_employee_id = tch.eor_employee_id
+	            INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = Pb.batch_id
+                                                       AND Pb.is_deleted = 0
+                INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id and proj.is_deleted = 0  
 	            WHERE      tax.is_deleted = 0
 	                       AND tch.is_deleted = 0
 	                       AND eo.is_deleted = 0
 	                       AND tch.pay_sheet_id = #{paySheetId}
 	                       AND tax.is_employee_tax = 1
 	                       AND COALESCE(tcha.is_negative_adjustment, 0) = 0
-	                       AND ((eo.pay_frequency = 'W'
+	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                             AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod}))
 	            GROUP      BY
 	             tch.pay_sheet_id
@@ -560,6 +568,9 @@
 			                       SUM(tcd.amount) AS deductionAmount
 	            FROM       Capspay.Tc_Timecard_Deduction tcd WITH (NOLOCK)
 	            INNER JOIN Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.timecard_header_id = tcd.timecard_header_id
+	            INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = Pb.batch_id
+                                                       AND Pb.is_deleted = 0
+                INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id and proj.is_deleted = 0  
 	            LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK) ON tcha.timecard_header_id = tch.timecard_header_id
 	                                                                     AND tcha.is_deleted = 0
 	            INNER JOIN Capspay.Eo_Eor_Employee eo WITH (NOLOCK) ON eo.eor_employee_id = tch.eor_employee_id
@@ -569,13 +580,13 @@
 	                       AND tcd.deduction_type_id != 1139
 	                       AND tch.pay_sheet_id = #{paySheetId}
 	                       AND COALESCE(tcha.is_negative_adjustment, 0) = 0
-	                       AND ((eo.pay_frequency = 'W'
+	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                             AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR (eo.pay_frequency = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod}))
 	            GROUP      BY
 	             tch.pay_sheet_id

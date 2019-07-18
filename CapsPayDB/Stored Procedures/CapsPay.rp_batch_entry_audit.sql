@@ -339,10 +339,10 @@ AS
                             Tch.start_of_week,
                             isnull(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
                             CASE
-                              WHEN COALESCE(Ps.pay_frequency, iif(isnull(tch.pay_freq, '') = '', NULL, tch.pay_freq), emp.pay_frequency) IS NULL THEN
+                              WHEN COALESCE(Ps.pay_frequency, iif(isnull(tch.pay_freq, '') = '', NULL, tch.pay_freq), proj.pay_frequency, emp.pay_frequency) IS NULL THEN
                                 'W'
                               ELSE
-                                COALESCE(Ps.pay_frequency, iif(isnull(tch.pay_freq, '') = '', NULL, tch.pay_freq), emp.pay_frequency)
+                                COALESCE(Ps.pay_frequency, iif(isnull(tch.pay_freq, '') = '', NULL, tch.pay_freq), proj.pay_frequency, emp.pay_frequency)
                             END AS Pay_frequency,
                             CASE
                               WHEN Ig.pay_date IS NULL THEN
@@ -540,10 +540,10 @@ AS
                             Tch.start_of_week,
                             isnull(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
                             CASE
-                              WHEN COALESCE(Ps.pay_frequency, iif(isnull(tch.pay_freq, '') = '', NULL, tch.pay_freq), emp.pay_frequency) IS NULL THEN
+                              WHEN COALESCE(Ps.pay_frequency, iif(isnull(tch.pay_freq, '') = '', NULL, tch.pay_freq), proj.pay_frequency, emp.pay_frequency) IS NULL THEN
                                 'W'
                               ELSE
-                                COALESCE(Ps.pay_frequency, iif(isnull(tch.pay_freq, '') = '', NULL, tch.pay_freq), emp.pay_frequency)
+                                COALESCE(Ps.pay_frequency, iif(isnull(tch.pay_freq, '') = '', NULL, tch.pay_freq), proj.pay_frequency, emp.pay_frequency)
                             END AS Pay_frequency,
                             CASE
                               WHEN Ig.pay_date IS NULL THEN

@@ -30,6 +30,8 @@
 		                                                        AND ded.is_deleted = 0
 		        INNER JOIN CapsPay.pa_batch pb WITH (NOLOCK) ON tch.batch_id = pb.batch_id
 		                                          AND pb.is_deleted = 0
+		        INNER JOIN  Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                           AND proj.is_deleted = 0
 		        LEFT OUTER JOIN CapsPay.pa_batch_deduction pbded WITH (NOLOCK) ON pbded.batch_id = pb.batch_id
 		                                                            AND (ded.eor_employee_deduction_id IS NOT NULL AND ded.eor_employee_deduction_id = #{eorEmployeeDeductionId}
 		                                                            	 OR ded.union_contract_deduction_id IS NOT NULL AND ded.union_contract_deduction_id = #{contractUnionDeductionId}
@@ -46,14 +48,14 @@
 		                                                     AND eoremp.is_deleted = 0
 		WHERE   ing.is_deleted = 0
 		        AND ing.is_finalized = 1
-		        AND ( ( eoremp.pay_frequency = 'D' AND work_period_d = #{workPeriod} )
-		              OR ( eoremp.pay_frequency = 'W' AND work_period_w = #{workPeriod} )
-		              OR ( eoremp.pay_frequency = 'BW' AND work_period_bw = #{workPeriod} )
-		              OR ( eoremp.pay_frequency = 'SM' AND work_period_sm = #{workPeriod} )
-		              OR ( eoremp.pay_frequency = 'M' AND work_period_m = #{workPeriod} )
-		              OR ( eoremp.pay_frequency = 'Q' AND work_period_q = #{workPeriod} )
-		              OR ( eoremp.pay_frequency = 'SA' AND work_period_sa = #{workPeriod} )
-		              OR ( eoremp.pay_frequency = 'A' AND work_period_a = #{workPeriod} )
+		        AND ( ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'D' AND work_period_d = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'W' AND work_period_w = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'BW' AND work_period_bw = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'SM' AND work_period_sm = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'M' AND work_period_m = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'Q' AND work_period_q = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'SA' AND work_period_sa = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'A' AND work_period_a = #{workPeriod} )
 		            ); 
 	
 	</select>

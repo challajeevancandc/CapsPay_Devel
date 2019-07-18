@@ -77,7 +77,7 @@ AS
           SELECT          DISTINCT
                           emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
-                          emp.pay_frequency AS payFrequency,
+                          COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency)  AS payFrequency,
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNra,
                           ps.pay_sheet_id AS paySheetId,
@@ -85,21 +85,21 @@ AS
                           -- tch.start_of_week AS startOfWeek,
                           -- tch.timecard_header_id AS timecardHeaderId,
                           CASE
-                            WHEN emp.pay_frequency = 'D' THEN
+                            WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'D' THEN
                               work_period_d
-                            WHEN emp.pay_frequency = 'W' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'W' THEN
                               work_period_w
                             WHEN emp.pay_frequency = 'BW' THEN
                               CONCAT(YEAR(tch.start_of_week), (FLOOR(DATEPART(WEEK, tch.start_of_week) / 2) + DATEPART(WEEK, tch.start_of_week) % 2)) -- work_period_bw
-                            WHEN emp.pay_frequency = 'SM' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'SM' THEN
                               work_period_sm
-                            WHEN emp.pay_frequency = 'M' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'M' THEN
                               work_period_m
-                            WHEN emp.pay_frequency = 'Q' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'Q' THEN
                               work_period_q
-                            WHEN emp.pay_frequency = 'SA' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'SA' THEN
                               work_period_sa
-                            WHEN emp.pay_frequency = 'A' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'A' THEN
                               work_period_a
                             ELSE
                               work_period_w
@@ -107,21 +107,21 @@ AS
                           --MONTH(tch.start_of_week) AS workMonth,
                           DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
                           CASE
-                            WHEN emp.pay_frequency = 'D' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'D' THEN
                               ps.pay_period_d
-                            WHEN emp.pay_frequency = 'W' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'W' THEN
                               ps.pay_period_w
-                            WHEN emp.pay_frequency = 'BW' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'BW' THEN
                               ps.pay_period_bw
-                            WHEN emp.pay_frequency = 'SM' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'SM' THEN
                               ps.pay_period_sm
-                            WHEN emp.pay_frequency = 'M' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'M' THEN
                               ps.pay_period_m
-                            WHEN emp.pay_frequency = 'Q' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'Q' THEN
                               ps.pay_period_q
-                            WHEN emp.pay_frequency = 'SA' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'SA' THEN
                               ps.pay_period_sa
-                            WHEN emp.pay_frequency = 'A' THEN
+                            WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'A' THEN
                               1
                             ELSE
                               work_period_w
@@ -184,18 +184,18 @@ AS
                                 WHEN garn_type.garnishment_type_id = 4
                                       OR garn_type.garnishment_type_id = 3 THEN
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
-                                WHEN emp.pay_frequency = 'W' THEN
+                                WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
-                                WHEN emp.pay_frequency = 'BW'
+                                WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'BW'
                                       OR emp.pay_frequency = 'SM' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 60
-                                WHEN emp.pay_frequency = 'M' THEN
+                                WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'M' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 120
-                                WHEN emp.pay_frequency = 'Q' THEN
+                                WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'Q' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 360
-                                WHEN emp.pay_frequency = 'SA' THEN
+                                WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'SA' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 720
-                                WHEN emp.pay_frequency = 'A' THEN
+                                WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'A' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 1440
                                 ELSE
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
@@ -216,6 +216,7 @@ AS
                                                     AND inv.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
                                                  AND pb.is_deleted = 0
+		  INNER JOIN CapsPay.Cl_Project cp ON cp.project_id = pb.project_id AND cp.is_deleted=0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
                                                             AND tch.batch_id = pb.batch_id
@@ -240,7 +241,7 @@ AS
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp.eor_employee_id = emp_garn.eor_employee_id
-                                                                          AND emp.pay_frequency = emp_garn.pay_cycle
+                                                                          AND COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = emp_garn.pay_cycle
                                                                           AND COALESCE(emp_garn.expiry_date, '2099-12-31') > @P_Pay_Date
           LEFT JOIN       Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
                                                                    AND garn_type.is_deleted = 0
@@ -278,7 +279,7 @@ AS
           ORDER           BY
             emp.eor_employee_id,
             emp_type.employee_type,
-            emp.pay_frequency,
+            payFrequency,
             workperiod,
             emp_garn.priority,
             emp_garn.eor_employee_garnishment_id,
@@ -288,7 +289,7 @@ AS
           SELECT          DISTINCT
                           emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
-                          emp.pay_frequency AS payFrequency,
+                          COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) AS payFrequency,
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNra,
                           ps.pay_sheet_id AS paySheetId,
@@ -357,18 +358,18 @@ AS
                                 WHEN garn_type.garnishment_type_id = 4
                                       OR garn_type.garnishment_type_id = 3 THEN
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
-                                WHEN emp.pay_frequency = 'W' THEN
+                                WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'W' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 30
-                                WHEN emp.pay_frequency = 'BW'
-                                      OR emp.pay_frequency = 'SM' THEN
+                                WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'BW'
+                                      OR  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'SM' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 60
-                                WHEN emp.pay_frequency = 'M' THEN
+                                WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'M' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 120
-                                WHEN emp.pay_frequency = 'Q' THEN
+                                WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'Q' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 360
-                                WHEN emp.pay_frequency = 'SA' THEN
+                                WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'SA' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 720
-                                WHEN emp.pay_frequency = 'A' THEN
+                                WHEN  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = 'A' THEN
                                   COALESCE(min_wage.min_wage, 0.00) * 1440
                                 ELSE
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
@@ -393,6 +394,7 @@ AS
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND inv.invoice_id = pb.invoice_id
                                                  AND pb.is_deleted = 0
+		  INNER JOIN CapsPay.Cl_Project cp ON cp.project_id = pb.project_id AND cp.is_deleted=0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
@@ -405,7 +407,7 @@ AS
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp.eor_employee_id = emp_garn.eor_employee_id
-                                                                          AND emp.pay_frequency = emp_garn.pay_cycle
+                                                                          AND  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), cp.pay_frequency, emp.pay_frequency) = emp_garn.pay_cycle
                                                                           AND COALESCE(emp_garn.expiry_date, '2099-12-31') > @P_Pay_Date
           LEFT JOIN       Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
                                                                    AND garn_type.is_deleted = 0
@@ -442,7 +444,7 @@ AS
           ORDER           BY
             emp.eor_employee_id,
             emp_type.employee_type,
-            emp.pay_frequency,
+            payFrequency,
             workperiod,
             emp_garn.priority,
             emp_garn.eor_employee_garnishment_id,

@@ -64,21 +64,21 @@ AS
                                 AND is_deleted = 0)
       SET @V_Work_Period = (SELECT          DISTINCT
                                             CASE
-                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'D' THEN
                                                 work_period_d
-                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'W' THEN
                                                 work_period_w
-                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'BW' THEN
                                                 work_period_bw
-                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'SM' THEN
                                                 work_period_sm
-                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'M' THEN
                                                 work_period_m
-                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'Q' THEN
                                                 work_period_q
-                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'SA' THEN
                                                 work_period_sa
-                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
+                                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'A' THEN
                                                 work_period_a
                                               ELSE
                                                 work_period_w
@@ -86,6 +86,10 @@ AS
                             FROM            CapsPay.Ps_Pay_Sheet ps
                             JOIN            CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                               AND tch.is_deleted = 0
+							INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                             AND pb.is_deleted = 0
+							INNER JOIN  Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                           AND proj.is_deleted = 0
                             JOIN            CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
                                                                            AND emp.is_deleted = 0
                             LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
@@ -282,21 +286,21 @@ AS
                             tch.timecard_header_id,
                             tch.start_of_week,
                             CASE
-                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'D' THEN
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'D' THEN
                                 work_period_d
-                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'W' THEN
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'W' THEN
                                 work_period_w
-                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'BW' THEN
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'BW' THEN
                                 work_period_bw
-                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'SM' THEN
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'SM' THEN
                                 work_period_sm
-                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'M' THEN
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'M' THEN
                                 work_period_m
-                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'Q' THEN
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'Q' THEN
                                 work_period_q
-                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'SA' THEN
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'SA' THEN
                                 work_period_sa
-                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', emp.pay_frequency, ps.pay_frequency) = 'A' THEN
+                              WHEN IIF(ISNULL(ps.pay_frequency, '') = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, ''), ps.pay_frequency) = 'A' THEN
                                 work_period_a
                               ELSE
                                 work_period_w
@@ -307,6 +311,10 @@ AS
                                                        AND ps.is_deleted = 0
             JOIN            CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = ps.eor_employee_id
                                                            AND emp.is_deleted = 0
+			INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                             AND pb.is_deleted = 0
+			INNER JOIN  Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                           AND proj.is_deleted = 0
             LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
                                                                           AND (ISNULL(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                                 OR (tcha.is_adjust_billing = 1
