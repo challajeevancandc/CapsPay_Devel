@@ -60,6 +60,7 @@ import com.symmetry.ste.TransitTaxType;
 import com.symmetry.ste.WageType;
 
 @Service (value = "symmetryTaxCalculationService")
+@SuppressWarnings({"unchecked", "deprecation"})
 public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculationService {
 
 	private static final Logger logger = LoggerFactory.getLogger(SymmetryTaxCalculationServiceImpl.class);
@@ -2007,7 +2008,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								stateCode.equals(gtnData.getResStateCode()));	// Is Resident
 					} else {
 						if (fullLocation.substring(0, 2).equals("21")) {
-							
+							isResident = fullLocation.equals(gtnData.getResLocationCode());
 							Map<String, GtnGrossYtdData> currentPayGrossList = gtnData.getCurrentPayGrossList();
 							
 							BigDecimal currentTaxes = BigDecimal.ZERO;
