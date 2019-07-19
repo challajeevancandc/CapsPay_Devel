@@ -212,7 +212,7 @@ AS
                      empd.is_carry_on_rehire,
                      empd.work_start_date AS minworkstartdate,
                      isnull(empd.prev_work_end_date, empd.work_end_date) AS Prev_Work_End_Date
-              FROM   #employee_work_days_final empd
+              FROM   #employee_work_days_final2 empd
               WHERE  YEAR(work_start_date) = (SELECT DISTINCT
                                                      curyear
                                               FROM   #tmpyear
@@ -478,7 +478,7 @@ AS
                      sick_time_hours AS total_worked_hours,
                      work_state,
                      city
-              FROM   #employee_work_days_final
+              FROM   #employee_work_days_final2
               WHERE  is_deleted = 0
                      AND is_current_hours = 0) AS a
       GROUP  BY

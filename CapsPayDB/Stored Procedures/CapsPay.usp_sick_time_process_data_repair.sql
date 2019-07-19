@@ -1039,7 +1039,8 @@ AS
                  NULL AS client_sick_time_rule_id,
                  CONVERT(INT, NULL) AS is_carry_on_rehire,
                  CONVERT(INT, NULL) AS rehired_days,
-                 0 AS is_current_hours
+                 0 AS is_current_hours,
+				 a.is_sick_time_processed
           INTO   #employee_work_days
           FROM   (SELECT    DISTINCT
                             pd.client_id,
@@ -1108,7 +1109,8 @@ AS
             city,
             a.timecard_header_adjusted_from_id,
             a.is_negative_line,
-            a.timecard_header_adjusted_to_id
+            a.timecard_header_adjusted_to_id,
+			a.is_sick_time_processed
 
           INSERT INTO #employee_work_days
                       (client_id,
@@ -1135,7 +1137,8 @@ AS
                        client_sick_time_rule_id,
                        is_carry_on_rehire,
                        rehired_days,
-                       is_current_hours)
+                       is_current_hours,
+					   is_sick_time_processed)
           SELECT     empwd.client_id,
                      empwd.client_sick_time_pool_id,
                      empwd.eor_employee_id,
@@ -1160,13 +1163,14 @@ AS
                      empwd.client_sick_time_rule_id,
                      empwd.is_carry_on_rehire,
                      empwd.rehired_days,
-                     empwd.is_current_hours
+                     empwd.is_current_hours,
+					 empwd.is_sick_time_processed
           FROM       #employee_work_days empwd
           INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = empwd.work_state
           WHERE      isnull(empwd.city, '') != ''
                      AND isnull(sickRule.city, '') = ''
                      AND isnull(sickRule.record_type, '') = 'Standard'
-
+					 
           CREATE INDEX IX_#employee_work_days_work_state
             ON #employee_work_days(work_state)
             INCLUDE(city)
@@ -1318,25 +1322,25 @@ AS
                                                                        AND ewd.is_negative_line = 1
                                 WHERE      oewd.timecard_header_id = newd.timecard_header_id)
 
-          SELECT row_number()
+          SELECT DISTINCT ROW_NUMBER()
                    OVER(
                      PARTITION BY iif(oewd.client_sick_time_pool_id IS NOT NULL, oewd.client_sick_time_pool_id, oewd.client_id), oewd.eor_employee_id, oewd.work_state, oewd.city
                      ORDER BY oewd.work_end_date) AS rownum,
-                 oewd.*
-          INTO   #employee_work_days_final
+                     oewd.*
+          INTO   #employee_work_days_final2
           FROM   #employee_work_dys_fnl oewd
 
           UPDATE Ed
           SET    ed.is_deleted = 1
-          FROM   #employee_work_days_final ed
+          FROM   #employee_work_days_final2 ed
                  INNER JOIN (SELECT client_id,
                                     client_sick_time_pool_id,
                                     eor_employee_id,
                                     work_state,
                                     city,
                                     MAX(prev_work_end_date) AS Prev_Work_End_Date
-                             FROM   #employee_work_days_final
-                             WHERE  #employee_Work_Days_Final.is_rehire = 1
+                             FROM   #employee_work_days_final2
+                             WHERE  #employee_work_days_final2.is_rehire = 1
                              GROUP  BY
                               client_id,
                               client_sick_time_pool_id,
@@ -1352,14 +1356,14 @@ AS
 
           UPDATE Ed
           SET    ed.is_deleted = 1
-          FROM   #employee_work_days_final ed
+          FROM   #employee_work_days_final2 ed
                  INNER JOIN (SELECT client_sick_time_pool_id,
                                     eor_employee_id,
                                     work_state,
                                     city,
                                     MAX(prev_work_end_date) AS Prev_Work_End_Date
-                             FROM   #employee_work_days_final
-                             WHERE  #employee_Work_Days_Final.is_rehire = 1
+                             FROM   #employee_work_days_final2
+                             WHERE  #employee_work_days_final2.is_rehire = 1
                              GROUP  BY
                               client_sick_time_pool_id,
                               eor_employee_id,
@@ -1380,11 +1384,11 @@ AS
                  MIN(oewd.work_start_date) AS Work_Start_Date,
                  MAX(oewd.work_end_date) AS Work_End_Date
           INTO   #first_work_date_empwd
-          FROM   #employee_work_days_final oewd
+          FROM   #employee_work_days_final2 oewd
           WHERE  oewd.is_negative_line = 0
                  AND NOT EXISTS(SELECT     1
-                                FROM       #employee_work_days_final ewd
-                                INNER JOIN #employee_work_days_final newd ON ewd.timecard_header_adjusted_from_id = newd.timecard_header_id
+                                FROM       #employee_work_days_final2 ewd
+                                INNER JOIN #employee_work_days_final2 newd ON ewd.timecard_header_adjusted_from_id = newd.timecard_header_id
                                                                              AND ewd.is_negative_line = 1
                                 WHERE      oewd.timecard_header_id = newd.timecard_header_id)
                  AND oewd.is_deleted = 0
@@ -1410,6 +1414,128 @@ AS
             work_state,
             city
 
+          SELECT DISTINCT client_id,
+                     client_sick_time_pool_id,
+                     eor_employee_id,
+                     pool_sick_time_accrual_rule_id,
+                     client_employee_sick_time_accrual_id,
+                     client_sick_time_rule_id,
+                     rule_id,
+                     work_state,
+                     city,YEAR(work_start_date) AS wsyear,
+					 CONVERT(BIGINT,0) AS numberOfWorkDays,
+					 CONVERT(BIGINT,0) AS totalNumberOfWorkDays,
+					 CONVERT(DECIMAL(32,2),0) AS Sick_Time_Hours
+          INTO   #employee_work_days_final
+          FROM   #employee_work_days_final2 oewd
+		  WHERE oewd.is_deleted=0
+
+			/*below logic to handle duplicate work dates in gross lines*/
+			;WITH  distinctdays
+			AS(SELECT DISTINCT client_id,
+                     client_sick_time_pool_id,
+                     eor_employee_id,
+                     pool_sick_time_accrual_rule_id,
+                     client_employee_sick_time_accrual_id,
+                     client_sick_time_rule_id,
+                     rule_id,
+                     work_state,
+                     city,YEAR(work_start_date) AS wsyear,
+					 work_start_date,
+					 work_end_date,is_sick_time_processed,is_negative_line
+			FROM #employee_work_days),
+			tcdays
+			AS(
+			SELECT   client_id,
+                     client_sick_time_pool_id,
+                     eor_employee_id,
+                     pool_sick_time_accrual_rule_id,
+                     client_employee_sick_time_accrual_id,
+                     client_sick_time_rule_id,
+                     rule_id,
+                     work_state,
+                     city,wsyear,
+					 SUM(CASE
+                       WHEN is_sick_time_processed = 0 THEN
+                         CASE
+                           WHEN is_negative_line = 1 THEN
+                             (DATEDIFF(DAY, work_start_date, work_end_date)
+                              + 1) * -1
+                           ELSE
+                             DATEDIFF(DAY, work_start_date, work_end_date)
+                             + 1
+                         END
+                       ELSE
+                         0
+                     END) AS numberOfWorkDays,
+					 SUM(CASE
+                       WHEN is_negative_line = 1 THEN
+                         (DATEDIFF(DAY, work_start_date, work_end_date)
+                          + 1) * -1
+                       ELSE
+                         DATEDIFF(DAY, work_start_date, work_end_date)
+                         + 1
+                     END) AS totalNumberOfWorkDays
+			FROM distinctdays
+			GROUP BY client_id,
+                     client_sick_time_pool_id,
+                     eor_employee_id,
+                     pool_sick_time_accrual_rule_id,
+                     client_employee_sick_time_accrual_id,
+                     client_sick_time_rule_id,
+                     rule_id,
+                     work_state,
+                     city,wsyear)
+			
+			UPDATE ed SET ed.numberOfWorkDays=ISNULL(tcd.numberOfWorkDays,0),ed.totalNumberOfWorkDays=ISNULL(tcd.totalNumberOfWorkDays,0)
+			FROM #employee_work_days_final ed
+			JOIN tcdays tcd ON ISNULL(tcd.client_id,0) = ISNULL(ed.client_id,0)
+			AND ISNULL(tcd.client_sick_time_rule_id,0) = ISNULL(ed.client_sick_time_rule_id,0)
+			AND ISNULL(tcd.eor_employee_id,0) = ISNULL(ed.eor_employee_id,0)
+			AND ISNULL(tcd.pool_sick_time_accrual_rule_id,0) = ISNULL(ed.pool_sick_time_accrual_rule_id,0)
+			AND ISNULL(tcd.client_employee_sick_time_accrual_id,0) = ISNULL(ed.client_employee_sick_time_accrual_id,0)
+			AND ISNULL(tcd.client_sick_time_rule_id,0) = ISNULL(ed.client_sick_time_rule_id,0)
+			AND ISNULL(tcd.rule_id,0) = ISNULL(ed.rule_id,0)
+			AND ISNULL(tcd.work_state,'') = ISNULL(ed.work_state,'')
+			AND ISNULL(tcd.city,'') = ISNULL(ed.city,'')
+			AND tcd.wsyear = ed.wsyear
+
+			;WITH tchours
+			AS(
+			SELECT   client_id,
+                     client_sick_time_pool_id,
+                     eor_employee_id,
+                     pool_sick_time_accrual_rule_id,
+                     client_employee_sick_time_accrual_id,
+                     client_sick_time_rule_id,
+                     rule_id,
+                     work_state,
+                     city,YEAR(work_start_date) AS wsyear,
+					 SUM(Sick_Time_Hours) AS Sick_Time_Hours
+			FROM #employee_work_days
+			GROUP BY client_id,
+                     client_sick_time_pool_id,
+                     eor_employee_id,
+                     pool_sick_time_accrual_rule_id,
+                     client_employee_sick_time_accrual_id,
+                     client_sick_time_rule_id,
+                     rule_id,
+                     work_state,
+                     city,YEAR(work_start_date))
+			
+			UPDATE ed SET ed.sick_time_hours=ISNULL(tcd.sick_time_hours,0)
+			FROM #employee_work_days_final ed
+			JOIN tchours tcd ON ISNULL(tcd.client_id,0) = ISNULL(ed.client_id,0)
+			AND ISNULL(tcd.client_sick_time_rule_id,0) = ISNULL(ed.client_sick_time_rule_id,0)
+			AND ISNULL(tcd.eor_employee_id,0) = ISNULL(ed.eor_employee_id,0)
+			AND ISNULL(tcd.pool_sick_time_accrual_rule_id,0) = ISNULL(ed.pool_sick_time_accrual_rule_id,0)
+			AND ISNULL(tcd.client_employee_sick_time_accrual_id,0) = ISNULL(ed.client_employee_sick_time_accrual_id,0)
+			AND ISNULL(tcd.client_sick_time_rule_id,0) = ISNULL(ed.client_sick_time_rule_id,0)
+			AND ISNULL(tcd.rule_id,0) = ISNULL(ed.rule_id,0)
+			AND ISNULL(tcd.work_state,'') = ISNULL(ed.work_state,'')
+			AND ISNULL(tcd.city,'') = ISNULL(ed.city,'')
+			AND tcd.wsyear = ed.wsyear
+			
           SELECT client_sick_time_pool_id,
                  eor_employee_id,
                  work_state,
@@ -1419,14 +1545,15 @@ AS
                  SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
           INTO   #pool_work_days
           FROM   #employee_work_days_final
-          WHERE  is_deleted = 0
+          --WHERE  is_deleted = 0
           GROUP  BY
             client_sick_time_pool_id,
             eor_employee_id,
             work_state,
             city,
             rule_id
-
+			
+			
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 

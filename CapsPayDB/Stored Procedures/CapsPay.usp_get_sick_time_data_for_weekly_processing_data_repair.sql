@@ -858,7 +858,7 @@ AS
                      client_sick_time_rule_id,
                      rule_id,
                      CASE
-                       WHEN YEAR(work_start_date) = (SELECT DISTINCT
+                       WHEN wsyear = (SELECT DISTINCT
                                                             CASE
                                                               WHEN iteration = 1
                                                                    AND prev_data = 1 THEN
@@ -876,7 +876,8 @@ AS
                      work_state,
                      city
               FROM   #employee_work_days_final
-              WHERE  is_deleted = 0) AS a
+              --WHERE  is_deleted = 0
+			  ) AS a
       GROUP  BY
         client_id,
         client_sick_time_pool_id,
