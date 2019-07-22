@@ -45,6 +45,8 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [ACH_Debit_Date] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__ACH_D__2D176D7A] DEFAULT (NULL),
 [Checks_Printed_On] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Check__39D24A1A] DEFAULT (NULL),
 [Dd_Effective_Date] [datetime] NULL CONSTRAINT [DF__Pr_Invoic__Grp_DDEffect_Date__39D24A1A] DEFAULT (NULL),
+[Is_Invoice_Locked_For_ACH_Debit] [bit] NOT NULL CONSTRAINT [DF__Pr_Invoice_Group_Is_Invoice_Locked_For_ACH] DEFAULT ((0)),
+[Invoice_Locked_Date] [datetime] NULL CONSTRAINT [DF__Pr_Invoice_Group_Invoice_Locked_Date] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON

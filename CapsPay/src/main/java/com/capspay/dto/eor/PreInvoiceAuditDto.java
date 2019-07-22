@@ -2,7 +2,6 @@ package com.capspay.dto.eor;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
@@ -79,7 +78,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	
 	private String creditTerms;
 	private String ddEffectiveDate;
-	
+	private Integer isInvoiceLockedForACHDebit;
 	
 	
 	public Integer getOfficeId() {
@@ -552,6 +551,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setDdEffectiveDate(String ddEffectiveDate) {
 		this.ddEffectiveDate = ddEffectiveDate;
+	}
+
+	public Integer getIsInvoiceLockedForACHDebit() {
+		return isInvoiceLockedForACHDebit;
+	}
+
+	public void setIsInvoiceLockedForACHDebit(Integer isInvoiceLockedForACHDebit) {
+		this.isInvoiceLockedForACHDebit = isInvoiceLockedForACHDebit;
 	}
 
 }

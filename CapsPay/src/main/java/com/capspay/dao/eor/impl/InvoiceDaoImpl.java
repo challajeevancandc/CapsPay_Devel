@@ -18,7 +18,6 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
 
@@ -91,6 +90,18 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		if (StringUtils.isNotBlank(nonExecutiveInvoiceGrp)) {
 			 sessionTemplate.selectOne("invoiceSqlMap.unfinalizeInvoiceGroup", parameters);
 			 result = Integer.parseInt(parameters.get("procedureReturnCode").toString());
+		}
+		return result;
+	}
+	
+	public Integer checkInvoiceGroupLocked(String checkInvoiceGrpLocked) {
+		logger.info("InvoiceDaoImpl -> checkInvoiceGroupLocked");
+		int result = 1;
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("checkInvoiceGrpLocked", checkInvoiceGrpLocked);
+		String isLocked = sessionTemplate.selectOne("invoiceSqlMap.checkInvoiceGroupLocked", parameters);
+		if (isLocked == null) {
+			result = 0;
 		}
 		return result;
 	}

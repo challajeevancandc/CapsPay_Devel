@@ -56,4 +56,5 @@ public interface PreInvoiceAuditDao {
 
 	List<PreInvoiceAuditDto> getInvoiceDataForReport(Long invoiceGroupId) throws Exception;
 	
+	Integer checkInvoiceGroupLocked(Long invoiceGroupId);
 }

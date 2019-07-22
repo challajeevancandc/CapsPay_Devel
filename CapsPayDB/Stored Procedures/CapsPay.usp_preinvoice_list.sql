@@ -311,7 +311,8 @@ AS
 					 ig.ACH_Debit_Approve_By AS achDebitApprovedBy,
 					 ach_user.User_Id AS achDebitApprovedByUser,
 					 Isnull(client_ach.isCodAchClient, 0) AS isCodAchClient,
-					 Iif(igachnotes.Num_of_notes>0,1,0) AS achDebitNotes
+					 Iif(igachnotes.Num_of_notes>0,1,0) AS achDebitNotes,
+					 ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0

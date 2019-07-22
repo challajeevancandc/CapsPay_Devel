@@ -104,6 +104,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					approvedUserId.hide();
 					approvedDate.hide();
 				}
+				
+				if (!Permission.getIsMasterAdmin() && invoiceGroupData.isInvoiceLockedForACHDebit == 1 && invoiceGroupStatus.toUpperCase() == 'PROCESSED') {
+					me.lookupReference('btnUnFinalize').disable();
+				} else {
+					me.lookupReference('btnUnFinalize').enable();
+				}
 			} else if (count == 0) {
 				me.enableDisablebuttons(null);
 			} else {
@@ -138,6 +144,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				for (var i = 0; i < selectedRecord.length; i++ ) {
 					if (selectedRecord[i].get('hasOutstandingBalance') == 1) {
 						me.lookupReference('btnPrintChecks').disable();
+					}
+				}
+			}
+			
+			if (!Permission.getIsMasterAdmin()) {
+				var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+				for (var i = 0; i < selectedRecord.length; i++ ) {
+					if (selectedRecord[i].get('isInvoiceLockedForACHDebit') == 1 && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED') {
+						me.lookupReference('btnUnFinalize').disable();
 					}
 				}
 			}
@@ -484,7 +499,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		// update the due date
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
-			url : 'invoiceController/unFinalizeInvoice',
+			url : 'invoiceController/unFinalizeInvoice?isAdmin=' + Permission.getIsMasterAdmin(),
 			timeout : 6000000,
 			method : 'POST',
 			headers : {
@@ -498,6 +513,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var msg = '';
 						if (result == -2) {
 							msg = 'Cannot be Unfinalized, Some Invoices were already SENT TO GL';
+						} else if (result == -3) {
+							msg = 'Cannot be Unfinalized, Some Invoices are Locked';
 						} else {
 							msg = 'Cannot be Unfinalized, Some Invoices were already Unfinalized';
 						}						

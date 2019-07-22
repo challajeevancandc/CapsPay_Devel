@@ -94,6 +94,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			approvedUserId.hide();
 			approvedDate.hide();
 		}
+		
+		if (!Permission.getIsMasterAdmin() && selectedRecord.isInvoiceLockedForACHDebit == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() == 'PROCESSED') {
+			me.lookupReference('btnUnConsolidate').disable();
+		} else {
+			me.lookupReference('btnUnConsolidate').enable();
+		}
 	},
 	enableDisablebuttons : function(selected) {
 		var me = this;
@@ -328,7 +334,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				invoiceGroupId : selectedRecord.invoiceGroupId,
 				updateUser : Helper.getLoginUserId(),
 				procedureReturnCode : 0,
-				process : 'unConsolidate'
+				process : 'unConsolidate',
+				isAdmin : Permission.getIsMasterAdmin()
 			};
 
 			Ext.Ajax.setTimeout(6000000);
@@ -352,6 +359,20 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 									if (btn === 'ok') {
 										me.onRefreshBtnClick();
 										me.finalizePreInvoiceComplete();
+									} else {
+										return;
+									}
+								}
+							});
+						} else if (result.errorMessage != null) {
+							Ext.Msg.show({
+								title : 'Error',
+								msg : result.errorMessage,
+								buttons : Ext.Msg.OK,
+								icon : null,
+								fn : function(btn) {
+									if (btn === 'ok') {
+										me.onRefreshBtnClick();
 									} else {
 										return;
 									}

@@ -86,13 +86,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	@Override
-	public PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process) throws Exception {
+	public PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process, boolean isAdmin) throws Exception {
 		logger.info("PreInvoiceAuditServiceImpl -> unconsolidateInvoiceGroup");
 		PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
-		try {	
+		try {
 			int isFinalized;
-			isFinalized = this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
-			preInvoiceAuditDto.setIsFinalized(isFinalized);
+			int isLocked = 0;
+			if (!isAdmin) {
+				isLocked = this.preInvoiceAuditDao.checkInvoiceGroupLocked(invoiceGroupId);
+			}
+			if (isLocked == 0) {
+				isFinalized = this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
+				preInvoiceAuditDto.setIsFinalized(isFinalized);
+			} else {
+				preInvoiceAuditDto.setErrorMessage("Invoice Group " + invoiceGroupId + " is locked. Cannot be Unconsolidate.");
+			}
 			return preInvoiceAuditDto;
 		} catch (Exception e) {
 			e.printStackTrace();

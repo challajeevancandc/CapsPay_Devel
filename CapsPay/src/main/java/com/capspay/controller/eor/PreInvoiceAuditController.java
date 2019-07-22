@@ -47,9 +47,9 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/preInvoiceAuditController/unconsolidateInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process) throws Exception {
+	PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process, boolean isAdmin) throws Exception {
 		logger.info("PreInvoiceAuditController -> unconsolidateInvoiceGroup");
-		return preInvoiceAuditService.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process);
+		return preInvoiceAuditService.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process, isAdmin);
 	}
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getMessagesOrWarnings", method = RequestMethod.GET)

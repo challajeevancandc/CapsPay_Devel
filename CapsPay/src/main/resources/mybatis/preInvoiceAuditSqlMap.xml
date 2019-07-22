@@ -167,5 +167,13 @@
                                               AND proj.is_deleted = 0
         INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
         WHERE      ig.invoice_group_id = #{invoiceGroupId} ORDER BY  i.invoice_num  ASC
-      </select>
+    </select>
+      
+    <select id="checkInvoiceGroupLocked" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT  Is_Invoice_Locked_For_ACH_Debit
+		FROM    CapsPay.Pr_Invoice_Group
+		WHERE   Invoice_Group_Id = #{invoiceGroupId}
+				AND Status = 'Processed'
+		        AND Is_Deleted = 0;
+	</select>
 </mapper>

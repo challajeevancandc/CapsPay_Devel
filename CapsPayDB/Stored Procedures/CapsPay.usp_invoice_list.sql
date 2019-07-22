@@ -388,7 +388,8 @@ AS
 					FORMAT(Checks_Printed_On, 'HH:mm') AS timePrinted,
 					IIF(SUBSTRING(igbi.creditTerms,LEN(igbi.creditTerms),LEN(igbi.creditTerms))=',',SUBSTRING(igbi.creditTerms,1,LEN(igbi.creditTerms)-1),igbi.creditTerms) AS creditTerms,
 					--DATEPART(, Checks_Printed_On) AS timePrinted
-					FORMAT(ig.Dd_Effective_Date, 'yyyy-MM-dd') AS ddEffectiveDate
+					FORMAT(ig.Dd_Effective_Date, 'yyyy-MM-dd') AS ddEffectiveDate,
+					ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0

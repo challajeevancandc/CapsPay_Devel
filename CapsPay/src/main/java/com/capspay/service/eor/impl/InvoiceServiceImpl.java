@@ -3,26 +3,20 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.InvoiceBalanceDao;
 import com.capspay.dao.eor.InvoiceDao;
-import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.eor.InvoiceService;
 
@@ -50,12 +44,28 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		}
 	}
 	//UnFinalize button 
-	public Integer unFinalizeInvoice(List<UnfinalizeInvoiceDto> unfinalizeInvoiceList) throws Exception {
+	public Integer unFinalizeInvoice(List<UnfinalizeInvoiceDto> unfinalizeInvoiceList, boolean isAdmin) throws Exception {
 		logger.info("InvoiceServiceImpl -> unFinalizeInvoice");
 		Integer result = 0;
 		String executiveInvoiceGrp = EMPTY_STRING;
 		String nonExecutiveInvoiceGrp = EMPTY_STRING;
+		String checkInvoiceGrpLocked = EMPTY_STRING;
 		try {
+			if (!isAdmin) {
+				for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
+					if (StringUtils.isBlank(checkInvoiceGrpLocked)) {
+						checkInvoiceGrpLocked = EMPTY_STRING + invoice.getInvoiceGroupId();
+					} else {
+						checkInvoiceGrpLocked = checkInvoiceGrpLocked + STR_COMMA_SPACE + invoice.getInvoiceGroupId();
+					}
+				}
+				 
+				checkInvoiceGrpLocked = "(" + checkInvoiceGrpLocked + ")";
+				int isLocked = invoiceDao.checkInvoiceGroupLocked(checkInvoiceGrpLocked);
+				if (isLocked == 1) {
+					return -3;
+				}
+			}
 			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
 				Integer isSent = invoiceDao.checkSentToGLOrNot(invoice.getInvoiceGroupId());
 				if (isSent == 1) {

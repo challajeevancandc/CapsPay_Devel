@@ -106,5 +106,8 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 	}, {
 		name : 'achDebitNotes ',
 		type : 'int'
+	}, {
+		name : 'isInvoiceLockedForACHDebit',
+		type : 'int'
 	}]
 });

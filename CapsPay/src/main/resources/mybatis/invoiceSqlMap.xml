@@ -139,4 +139,12 @@
 		       AND ing.is_deleted = 0 
 	</select>
 	
+	<select id="checkInvoiceGroupLocked" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT DISTINCT 1
+		FROM    CapsPay.Pr_Invoice_Group inv
+		WHERE   inv.is_deleted = 0
+				AND inv.Is_Invoice_Locked_For_ACH_Debit = 1
+				AND inv.Status = 'Processed'
+				AND inv.Invoice_Group_Id IN ${checkInvoiceGrpLocked}
+	</select>
 </mapper>

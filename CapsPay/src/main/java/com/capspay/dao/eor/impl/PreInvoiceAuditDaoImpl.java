@@ -242,7 +242,11 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 
 			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runSplitBillingByInvGroup", params);
 
-			postGtnDto.setProcedureReturnCode(Integer.parseInt(params.get("returnCode").toString()));
+			if (params.get("returnCode") != null) {
+				postGtnDto.setProcedureReturnCode(Integer.parseInt(params.get("returnCode").toString()));
+			} else {
+				postGtnDto.setProcedureReturnCode(0);
+			}
 			if (params.get("errorMessage") != null) {
 				postGtnDto.setErrorMessage(params.get("errorMessage").toString());	
 			} else {
@@ -288,6 +292,14 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	public List<PreInvoiceAuditDto> getInvoiceDataForReport(Long invoiceGroupId)throws Exception {
 		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceDataForReport");
 		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceDataForReport", invoiceGroupId);	
+	}
+	
+	@Override
+	public Integer checkInvoiceGroupLocked(Long invoiceGroupId) {
+		logger.info("PreInvoiceAuditDaoImpl -> checkInvoiceGroupLocked");
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkInvoiceGroupLocked", parameters);
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
