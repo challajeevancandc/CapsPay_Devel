@@ -2008,7 +2008,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								stateCode.equals(gtnData.getResStateCode()));	// Is Resident
 					} else {
 						if (fullLocation.substring(0, 2).equals("21")) {
-							isResident = fullLocation.equals(gtnData.getResLocationCode());
+							isResident = fullLocation.substring(0, 6).equals(gtnData.getResLocationCode().substring(0, 6));
 							Map<String, GtnGrossYtdData> currentPayGrossList = gtnData.getCurrentPayGrossList();
 							
 							BigDecimal currentTaxes = BigDecimal.ZERO;
