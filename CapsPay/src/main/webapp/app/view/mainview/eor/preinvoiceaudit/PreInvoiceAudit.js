@@ -375,6 +375,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			text : 'ACH Debit Notes',
 			width : 120,
 			dataIndex : 'achDebitNotes'
+		}, {
+			text : 'Invoice Locked For ACH Debit',
+			width : 120,
+			hidden : true,
+			dataIndex : 'isInvoiceLockedForACHDebit'
 		}],
 		bind : {
 			store : '{preInvoiceGroupList}'
