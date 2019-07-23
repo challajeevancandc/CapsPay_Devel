@@ -66,7 +66,7 @@ public class AutomateDDService {
 							List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
 								logger.info("Data dd generation  found " + directDepositAutomationList.size());
-								this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
+								this.generateDDFile(directDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail, bankAccountComboDto.getBankNumber());
 							} else {
 								logger.info("Data dd generation not found " + directDepositAutomationList.size());
 							}
@@ -87,8 +87,8 @@ public class AutomateDDService {
 
 	}
 
-	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId, String email, String ccEmail) throws Exception {
-		directDepositData =  this.prepareDirectDepositData(directDepositData, bankId);
+	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId, String email, String ccEmail, String bankName) throws Exception {
+		directDepositData =  this.prepareDirectDepositData(directDepositData, bankId, bankName);
 		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
 		int batchNumber = 0;
@@ -130,12 +130,13 @@ public class AutomateDDService {
 		return directDepositAutomationDto;
 	}
 	private List<DirectDepositAutomationDto> prepareDirectDepositData(
-			List<DirectDepositAutomationDto> directDepositData , int bankId) throws Exception {
+			List<DirectDepositAutomationDto> directDepositData , int bankId, String bankName) throws Exception {
 		List<DirectDepositAutomationDto> directDepositDataList = new ArrayList<DirectDepositAutomationDto>();
 		Eor eor = eorDao.getEorById(directDepositData.get(0).getEorId());
 		for (DirectDepositAutomationDto directDepositAutomationDto : directDepositData) {
 			directDepositAutomationDto.setBankId(bankId);
 			directDepositAutomationDto.setCorpName(eor.getCorpName());
+			directDepositAutomationDto.setBankName(bankName);
 			directDepositDataList.add(directDepositAutomationDto);
 		}
 		return directDepositDataList;

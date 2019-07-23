@@ -1,6 +1,7 @@
 package com.capspay.quartz.schedule;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -59,8 +60,13 @@ public class AutomatePositivePayService {
 						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
 							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
+								List<PositivePayAutomationFileDto> updatedPositivePayAutomationFileDtoList  = new ArrayList<PositivePayAutomationFileDto>();
+								for(PositivePayAutomationFileDto positivePayAutomationFileDto : positivePayAutomationFileDtoList) {
+									positivePayAutomationFileDto.setBankName(bankAccountComboDto.getBankNumber());
+									updatedPositivePayAutomationFileDtoList.add(positivePayAutomationFileDto);
+								}
 								logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
-								this.generatePositivePayFile(positivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
+								this.generatePositivePayFile(updatedPositivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
 								Thread.sleep(2000);
 							} else {
 								logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
