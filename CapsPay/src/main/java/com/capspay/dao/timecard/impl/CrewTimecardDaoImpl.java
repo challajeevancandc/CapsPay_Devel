@@ -151,10 +151,11 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 	
 	@Override
-	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId) {
+	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId) {
 		logger.info("TimecardDaoImpl -> deleteTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("hourTimecardHeaderId", Long.parseLong(hourTimecardHeaderId));
 		params.put("updateUser", updateUser);
 		params.put("return", 0);
 		sessionTemplate.update("crewTimecardSqlMap.unDeleteTimecards", params);

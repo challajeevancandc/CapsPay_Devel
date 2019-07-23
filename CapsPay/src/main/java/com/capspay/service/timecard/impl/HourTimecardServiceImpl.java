@@ -781,6 +781,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardTypeId != 5) {
 					this.hourTimecardDao.deleteOverridenExpenseOtherPay(hourTimecardDto.getTimecardHeaderId());
 				}
+				if (hourTimecardDto.getIsOverride() == 1) {
+					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
+				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
 				if (timecardHeaderDto != null) {
 					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);

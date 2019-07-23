@@ -454,6 +454,6 @@
 	</select>    
 	
 	<update id="unDeleteTimecards" parameterType = "java.util.Map">     
-	    EXEC Capspay.usp_undelete_timecard #{timecardHeaderId}, #{updateUser}, null, #{return}	     
+	    EXEC Capspay.usp_undelete_timecard #{timecardHeaderId}, #{hourTimecardHeaderId}, #{updateUser}, null, #{return}	     
     </update> 
 </mapper>

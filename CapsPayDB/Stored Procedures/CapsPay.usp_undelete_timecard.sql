@@ -7,6 +7,7 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_undelete_timecard] (@P_Tch_Id   VARCHAR(1000),
+												  @P_Hour_Tch_Id BIGINT,
                                                   @P_User_Id  INT,
                                                   @P_Batch_Id BIGINT,
                                                   @Return     INT Output)
@@ -136,10 +137,11 @@ AS
           UPDATE Capspay.Tc_Timecard_Header_Adjustment
           SET    is_deleted = 0,
                  updated_by = @P_User_Id,
+				 Timecard_Header_Id = @P_Tch_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Header_Adjustment tcha
-                 JOIN #v_tch_id_list tchid ON tcha.timecard_header_id = tchid.timecard_header_id
-                                              AND tcha.is_deleted = 99
+                 --JOIN #v_tch_id_list tchid ON tcha.timecard_header_id = tchid.timecard_header_id
+          WHERE tcha.Timecard_Header_Id = @P_Hour_Tch_Id
 
           UPDATE Capspay.Tc_Timecard_Header_Tk
           SET    is_deleted = 0,

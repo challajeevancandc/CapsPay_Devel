@@ -2018,9 +2018,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId) throws Exception {
+	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId) throws Exception {
 		logger.info("TimecardServiceImpl -> deleteTimecards");
-		crewTimecardDao.unDeleteTimecards(updateUser, timecardHeaderId);
+		crewTimecardDao.unDeleteTimecards(updateUser, timecardHeaderId, hourTimecardHeaderId);
 	}
 	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {

@@ -284,7 +284,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	TimecardDto unDeleteTimecards(Integer updateUser, String timecardHeaderId, String timecardHeaderOverridenFromId) throws Exception {
 		logger.info("TimecardController -> unDeleteTimecards");
 		try {
-			crewTimecardService.unDeleteTimecards(updateUser, timecardHeaderOverridenFromId);
+			crewTimecardService.unDeleteTimecards(updateUser, timecardHeaderOverridenFromId, timecardHeaderId);
 			return timecardService.deleteTimecards(updateUser, timecardHeaderId, 0);
 		} catch (Exception e) {
 			e.printStackTrace();

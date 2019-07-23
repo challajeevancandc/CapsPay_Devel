@@ -41,5 +41,5 @@ public interface CrewTimecardDao {
 
 	List<CrewTimecardHeaderDto> getCrewTimecardHeaderDetailListByBatch(Long batchId);
 	
-	void unDeleteTimecards(Integer updateUser, String timecardHeaderId);
+	void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId);
 }

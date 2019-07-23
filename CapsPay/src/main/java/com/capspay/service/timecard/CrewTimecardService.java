@@ -45,5 +45,5 @@ public interface CrewTimecardService {
 			Integer contractId, String unionId, String startOfWeek, String endOfWeek,
 			Long timecardHeaderId, Integer projectEmployeeId);
 	
-	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId) throws Exception;
+	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId) throws Exception;
 }

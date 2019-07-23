@@ -361,6 +361,41 @@ AS
                             AND tmp.is_void = 0
 							AND tmp.is_Do_Not_ReCalculate_Workers_Comp = 1;
 
+			UPDATE tcb_tax
+			SET    tcb_tax.Schedule_Occupation_Id = tcg.schedule_occupation_id
+			FROM   CapsPay.Tc_Timecard_Billing_Tax tcb_tax
+				   JOIN #tmp_all_keys tmp ON tcb_tax.timecard_header_id = tmp.adj_timecard_header_id
+				   JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tmp.adj_timecard_header_id
+													   AND tcd.is_deleted = 0
+				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+														 AND tcg.is_deleted = 0
+			WHERE  tcg.work_start_date = tcb_tax.work_date
+				   AND tcb_tax.is_deleted = 0
+				   AND tmp.is_Do_Not_ReCalculate_Employer_Taxes = 1;
+
+			UPDATE tcb_fee
+			SET    tcb_fee.Schedule_Occupation_Id = tcg.schedule_occupation_id
+			FROM   CapsPay.Tc_Timecard_Billing_Fee tcb_fee
+				   JOIN #tmp_all_keys tmp ON tcb_fee.timecard_header_id = tmp.adj_timecard_header_id
+				   JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tmp.adj_timecard_header_id
+													   AND tcd.is_deleted = 0
+				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+														 AND tcg.is_deleted = 0
+			WHERE  tcg.work_start_date = tcb_fee.work_date
+				   AND tcb_fee.is_deleted = 0
+				   AND tmp.is_Do_Not_ReCalculate_Handling_Fees = 1;
+
+			UPDATE tcb_wc
+			SET    tcb_wc.Schedule_Occupation_Id = tcg.schedule_occupation_id
+			FROM   CapsPay.Tc_Timecard_Billing_Workers_Comp tcb_wc
+				   JOIN #tmp_all_keys tmp ON tcb_wc.timecard_header_id = tmp.adj_timecard_header_id
+				   JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tmp.adj_timecard_header_id
+													   AND tcd.is_deleted = 0
+				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+														 AND tcg.is_deleted = 0
+			WHERE  tcg.work_start_date = tcb_wc.work_date
+				   AND tcb_wc.is_deleted = 0
+				   AND tmp.is_Do_Not_ReCalculate_Workers_Comp = 1;
 ------------------------------------------------------------------------------------------------------------------------------------------------
 /*consolidate payment lines*/
             EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_Invoice_group @P_Invoice_Group_Id;

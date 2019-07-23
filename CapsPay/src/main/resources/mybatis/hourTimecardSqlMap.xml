@@ -631,4 +631,15 @@
 		ORDER     BY
 		  ISNULL(cpl.zip, 0)
     </select>
+    
+    <update id="updateTimecardAdjustment" parameterType="java.util.Map">
+		UPDATE  tcha
+		SET     tcha.Timecard_Header_Id = #{timecardHeaderId},
+		        tcha.Is_Deleted = 0,
+		        tcha.Updated_By = #{updateUser}
+		FROM    CapsPay.Tc_Timecard_Header_Adjustment tcha
+		WHERE   tcha.Is_Negative_Adjustment = 0
+				AND tcha.Is_Deleted = 99
+		        AND tcha.Timecard_Header_Id = #{timecardHeaderOverridenFromId};
+    </update>
     </mapper>
