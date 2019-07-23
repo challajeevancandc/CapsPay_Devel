@@ -4846,8 +4846,9 @@ AS
 					  ot.pay_sheet_id) AS b ON wt.pay_sheet_id = b.pay_sheet_id
 											   AND wt.check_page = b.check_page 
 
-
-
+IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
+BEGIN
+INSERT INTO #tworking_pp
       -- Return final recordset
       SELECT invoice_group_id AS idinvoice_group,
              finalized_date,
@@ -5014,6 +5015,176 @@ AS
         employee_middle_initial,
         pay_sheet_id,
         check_page;
+END
+Else
+Begin
+      -- Return final recordset
+      SELECT invoice_group_id AS idinvoice_group,
+             finalized_date,
+             pay_sheet_id AS idpay_sheet,
+             ps_payment_id AS idps_payment,
+             void_status,
+             separate_expense_check_flag,
+             employer_name,
+             employer_fed_id,
+             employer_address1,
+             employer_address2,
+             employer_city,
+             employer_state,
+             employer_zip,
+             office_phone,
+             department,
+             COALESCE(is_pay_to_agent, 0) AS is_pay_to_agent,
+             idagent,
+             agent_name,
+             agent_address1,
+             agent_address2,
+             agent_city,
+             agent_state,
+             agent_zip,
+             eor_employee_id AS idEor_employee,
+             employee_number,
+             employee_name,
+             -- Ticket -- 2138 - In the check report, we need a case statement so that if address line 2 starts with 'c/o', we show it above address line 1. 
+             -- 	employee_address1,
+             -- 	employee_address2,
+             (CASE
+                WHEN employee_address2 LIKE 'C/O%' THEN
+                  employee_address2
+                ELSE
+                  employee_address1
+              END) AS employee_address1,
+             (CASE
+                WHEN employee_address2 LIKE 'C/O%' THEN
+                  employee_address1
+                ELSE
+                  ISNULL(employee_address2, '')
+              END) AS employee_address2,
+             employee_city,
+             employee_state,
+             employee_zip,
+             social_security,
+             employee_type,
+             employee_fed_id AS employee_fedid,
+             employee_corp_name,
+             employee_corp_address1,
+             employee_corp_address2,
+             employee_corp_city,
+             employee_corp_state,
+             employee_corp_zip,
+             home_division,
+             home_department,
+             pay_period_start,
+             pay_period_end,
+             check_pay_period_override,
+             bank_id AS idbank,
+             bank_name,
+             bank_city,
+             bank_state,
+             bank_route,
+             bank_fraction,
+             bank_account,
+             payment_type,
+             check_date,
+             check_number,
+             check_amount,
+             check_amount_words,
+             direct_deposit_amount,
+             REPLACE(REPLACE(IIF(RIGHT(check_stub_notes, 4) = '<br>', SUBSTRING(check_stub_notes, 1, LEN(check_stub_notes) - 4), check_stub_notes), '&lt;', '<'), '&gt;', '>') AS check_stub_notes,
+             print_check_date,
+             print_check_amount,
+             current_federal_taxable_wages,
+             current_taxable,
+             current_nontaxable,
+             current_earnings,
+             current_deductions,
+             net_pay,
+             ytd_taxable,
+             ytd_nontaxable,
+             ytd_earnings,
+             ytd_deductions,
+             ytd_net_pay,
+             customer_name,
+             job_number,
+             batch_number,
+             job_type,
+             job_name,
+             job_client,
+             client_job_number,
+             marital_status_fed,
+             marital_status_state,
+             rec_studio,
+             work_state,
+             residence_state,
+             fed_allowance,
+             fed_additional_wh,
+             state_allowance,
+             state_additional_wh,
+             pay_frequency,
+             recording_city,
+             payment_memo_line,
+             office_memo_line,
+             production_company_memo,
+             div_dept_memo,
+             void_watermark_text,
+             earnings_total_units,
+             earnings_total_pen_units,
+             earnings_total_amount,
+             deduction_rows,
+             earnings_rows,
+             contributions_rows,
+             check_pages_total,
+             check_page,
+             split_payments_flag,
+             direct_deposit_memo_amount,
+             note_vacation_paid,
+             note_holiday_paid,
+             micr_line,
+             is_features,
+             --is_hide_rate,
+             is_corp,
+             employee_mail_address1,
+             ISNULL(employee_mail_address2, '') AS employee_mail_address2,
+             employee_mail_city,
+             employee_mail_state,
+             employee_mail_zip,
+             ISNULL(is_paperless, 0) AS is_paperless,
+             billing_client_name,
+             work_site_employer_address,
+             productioncompany,
+             controlling_employer_address,
+             is_lastpage
+      FROM   #tworking
+      WHERE  ISNULL(dont_print, 0) = 0
+      ORDER  BY
+        CASE
+          WHEN @P_Order_By = 'Check' THEN
+            check_number
+          WHEN @P_Order_By = 'LastFirst' THEN
+            CONCAT(employee_last_name, employee_first_name)
+          WHEN @P_Order_By = 'BatchLastFirst' THEN
+            CONCAT(batch_number, employee_last_name, employee_first_name)
+          WHEN @P_Order_By = 'ProjectLastFirst' THEN
+            CONCAT(job_name, employee_last_name, employee_first_name)
+          WHEN @P_Order_By = 'ClientLastFirst' THEN
+            CONCAT(customer_name, employee_last_name, employee_first_name)
+          WHEN @P_Order_By = 'DDCheckLast' THEN
+            CONCAT(CASE
+                     WHEN payment_type = 'D' THEN
+                       'a'
+                     ELSE
+                       'b'
+                   END, employee_last_name, employee_first_name)
+          ELSE
+            check_number
+        END,
+        check_number,
+        employee_last_name,
+        employee_first_name,
+        employee_middle_initial,
+        pay_sheet_id,
+        check_page;
+END
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
