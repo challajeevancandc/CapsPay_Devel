@@ -22,7 +22,7 @@ INSERT INTO [CapsPay].[Rp_Report]
            ,[Sproc])
      VALUES
            ('CHECK_GENERIC_STATIC_PAY_PERIOD'
-           ,'Payroll Check Generic-Static Pay Period'
+           ,'Payroll Check Generic - Static Pay Period'
            ,0
            ,0
            ,NULL
