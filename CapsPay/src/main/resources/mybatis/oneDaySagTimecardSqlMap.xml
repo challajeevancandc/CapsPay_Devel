@@ -312,7 +312,7 @@
 		                                                              AND Scale.Contract_id = #{contractId}
 		        LEFT OUTER JOIN Capspay.As_other_pay_assignment aexa ON aexa.Other_pay_definition_id = aex.Other_pay_definition_id AND aexa.Is_deleted = 0
 		                                                              AND aexa.Contract_id = #{contractId} 
-<!-- 		                                                              AND aexa.Client_id = #{clientId} -->
+		                                                              AND aexa.Client_id = #{clientId}
 		                                                              AND ( aexa.Union_contract_id = #{contractUnionId} OR aexa.Union_contract_id IS NULL )
 		                                                              AND ( aexa.Schedule_id = #{contractUnionScheduleId} OR aexa.Schedule_id IS NULL )
 		                                                              AND ( aexa.Schedule_occupation_id = #{contractUnionScheduleOccupationId} OR aexa.Schedule_occupation_id IS NULL )
