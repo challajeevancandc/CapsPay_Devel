@@ -1,7 +1,5 @@
 package com.capspay.dto.eor;
 
-import java.util.Date;
-
 public class CheckstubFmsDto {
 	
 	private Long checkNumber;
@@ -21,8 +19,8 @@ public class CheckstubFmsDto {
 	private String firstName;
 	
 	private String lastName;
-	private Date workStartDate;
-	private Date workEndDate;
+	private String workStartDate;
+	private String workEndDate;
 	private Integer taxYear;
 	private float checkAmount;
 	private Boolean isVoided;
@@ -83,16 +81,17 @@ public class CheckstubFmsDto {
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
 	}
-	public Date getWorkStartDate() {
+	
+	public String getWorkStartDate() {
 		return workStartDate;
 	}
-	public void setWorkStartDate(Date workStartDate) {
+	public void setWorkStartDate(String workStartDate) {
 		this.workStartDate = workStartDate;
 	}
-	public Date getWorkEndDate() {
+	public String getWorkEndDate() {
 		return workEndDate;
 	}
-	public void setWorkEndDate(Date workEndDate) {
+	public void setWorkEndDate(String workEndDate) {
 		this.workEndDate = workEndDate;
 	}
 	public Integer getTaxYear() {

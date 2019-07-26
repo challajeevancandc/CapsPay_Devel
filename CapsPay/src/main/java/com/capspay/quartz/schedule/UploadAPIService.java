@@ -149,7 +149,7 @@ public class UploadAPIService {
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 			//LOGGER.info(objectMapper.writeValueAsString(responseVO));
-			MetadataItems metadataItems = (MetadataItems) responseVO.getResult();
+			//MetadataItems metadataItems = (MetadataItems) responseVO.getResult();
 			LOGGER.info(responseVO.getSuccess());
 		} catch (Exception e) {
 			System.err.println("Error occurred in API : " + e.getMessage());
