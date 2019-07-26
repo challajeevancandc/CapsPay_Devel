@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Vendor_deduction_report" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="045ae6df-cae4-4f49-9089-af96fe543e93">
 	<property name="ireport.zoom" value="2.928200000000002"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="137"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
 	<parameter name="pProject_from" class="java.lang.String"/>
@@ -73,7 +73,7 @@ $F{vendor_name} :
 					<text><![CDATA[Client Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="913b5ac4-43a6-48e4-bf15-860f323a2a73" x="608" y="1" width="144" height="25"/>
+					<reportElement uuid="913b5ac4-43a6-48e4-bf15-860f323a2a73" x="608" y="1" width="143" height="25"/>
 					<textElement>
 						<font fontName="Arial" size="9" isBold="true"/>
 					</textElement>
@@ -174,14 +174,14 @@ $F{vendor_name} :
 				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="8d18a7b0-5352-4d1e-a721-b364ca6b45f7" x="608" y="1" width="144" height="20"/>
+				<reportElement uuid="8d18a7b0-5352-4d1e-a721-b364ca6b45f7" x="608" y="1" width="143" height="20"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{proj_name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="b4be3db2-c7b1-4f44-942d-ca6ce8b5d2e1" x="465" y="0" width="154" height="20"/>
+				<reportElement uuid="b4be3db2-c7b1-4f44-942d-ca6ce8b5d2e1" x="465" y="0" width="143" height="20"/>
 				<textElement textAlignment="Justified">
 					<font fontName="Arial" size="7"/>
 				</textElement>
