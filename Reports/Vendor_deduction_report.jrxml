@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Vendor_deduction_report" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="045ae6df-cae4-4f49-9089-af96fe543e93">
 	<property name="ireport.zoom" value="2.928200000000002"/>
-	<property name="ireport.x" value="137"/>
+	<property name="ireport.x" value="431"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
 	<parameter name="pProject_from" class="java.lang.String"/>
@@ -40,56 +40,56 @@ $F{vendor_name} :
 				<staticText>
 					<reportElement uuid="c7c9f9e3-0b91-40a2-b1fc-14427425de1f" x="0" y="1" width="128" height="25" isPrintWhenDetailOverflows="true"/>
 					<textElement>
-						<font fontName="Arial" size="9" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Vendor Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="8b9bbdb7-ea65-4c54-a03b-ffc6d302aef9" x="200" y="1" width="85" height="25"/>
+					<reportElement uuid="8b9bbdb7-ea65-4c54-a03b-ffc6d302aef9" x="200" y="1" width="84" height="25"/>
 					<textElement>
-						<font fontName="Arial" size="9" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Employee Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="8fa338e3-557c-4ebb-b781-e53b77cc0bce" x="285" y="1" width="60" height="25"/>
+					<reportElement uuid="8fa338e3-557c-4ebb-b781-e53b77cc0bce" x="284" y="1" width="56" height="25"/>
 					<textElement>
-						<font fontName="Arial" size="9" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Check Date]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="9bcf86a8-3d69-4c1c-b328-46a4af86fca5" x="398" y="1" width="67" height="21"/>
+					<reportElement uuid="9bcf86a8-3d69-4c1c-b328-46a4af86fca5" x="416" y="1" width="60" height="25"/>
 					<textElement textAlignment="Center" verticalAlignment="Top">
-						<font fontName="Arial" size="9" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Deduction Amount]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="cec38cac-c842-4b0b-8ea8-9a766c4af3ef" x="465" y="1" width="143" height="25"/>
+					<reportElement uuid="cec38cac-c842-4b0b-8ea8-9a766c4af3ef" x="476" y="1" width="140" height="25"/>
 					<textElement>
-						<font fontName="Arial" size="9" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Client Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="913b5ac4-43a6-48e4-bf15-860f323a2a73" x="608" y="1" width="143" height="25"/>
+					<reportElement uuid="913b5ac4-43a6-48e4-bf15-860f323a2a73" x="616" y="1" width="135" height="25"/>
 					<textElement>
-						<font fontName="Arial" size="9" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Project Name]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="750cc5b4-1e72-4201-8bbc-90027985d8ee" x="128" y="1" width="72" height="25"/>
 					<textElement>
-						<font fontName="Arial" size="9" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Deduction Code]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="7503ba32-9644-4e18-9926-9aaddacc33ca" x="345" y="1" width="53" height="21"/>
+					<reportElement uuid="7503ba32-9644-4e18-9926-9aaddacc33ca" stretchType="RelativeToTallestObject" x="340" y="1" width="76" height="25"/>
 					<textElement>
-						<font fontName="Arial" size="9" isBold="true"/>
+						<font fontName="Arial" size="8" isBold="true" isItalic="false"/>
 					</textElement>
 					<text><![CDATA[Employee Check Number]]></text>
 				</staticText>
@@ -99,15 +99,15 @@ $F{vendor_name} :
 			<band/>
 			<band height="12">
 				<staticText>
-					<reportElement uuid="0490dc95-066e-4b6b-a237-405126a1e16b" x="340" y="1" width="58" height="10"/>
+					<reportElement uuid="0490dc95-066e-4b6b-a237-405126a1e16b" x="340" y="1" width="76" height="10"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Total Amount :]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="232507e5-04a7-44eb-87ec-eca6882d3e2e" x="407" y="1" width="97" height="10"/>
-					<textElement>
+					<reportElement uuid="232507e5-04a7-44eb-87ec-eca6882d3e2e" x="416" y="1" width="60" height="10"/>
+					<textElement textAlignment="Center">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{Total Deduction Amount}]]></textFieldExpression>
@@ -121,8 +121,8 @@ $F{vendor_name} :
 	<pageHeader>
 		<band height="24" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="2940527e-3bbf-46ca-89bc-6de7ad9440f0" x="315" y="0" width="170" height="20"/>
-				<textElement>
+				<reportElement uuid="2940527e-3bbf-46ca-89bc-6de7ad9440f0" x="0" y="0" width="751" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Vendor Deduction Report]]></text>
@@ -139,14 +139,14 @@ $F{vendor_name} :
 				<textFieldExpression><![CDATA[$F{vendor_name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="0a6e3359-0ab8-42c7-a930-ef618c727c7a" x="200" y="1" width="85" height="20"/>
+				<reportElement uuid="0a6e3359-0ab8-42c7-a930-ef618c727c7a" x="200" y="1" width="84" height="20"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employeeName}]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
-				<reportElement uuid="f708a27e-672b-475f-8e01-d3106d8dbc19" x="285" y="1" width="55" height="20"/>
+				<reportElement uuid="f708a27e-672b-475f-8e01-d3106d8dbc19" x="284" y="1" width="56" height="20"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -160,28 +160,28 @@ $F{vendor_name} :
 				<textFieldExpression><![CDATA[$F{deduction_type}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="ddea327f-6297-44b7-8b37-ddc3ead92f39" x="398" y="1" width="67" height="20"/>
+				<reportElement uuid="ddea327f-6297-44b7-8b37-ddc3ead92f39" x="416" y="1" width="60" height="20"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{amount}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="0937204f-a4a1-4b73-947f-af967ccca37b" x="345" y="1" width="53" height="20"/>
+				<reportElement uuid="0937204f-a4a1-4b73-947f-af967ccca37b" x="340" y="1" width="76" height="20"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="8d18a7b0-5352-4d1e-a721-b364ca6b45f7" x="608" y="1" width="143" height="20"/>
+				<reportElement uuid="8d18a7b0-5352-4d1e-a721-b364ca6b45f7" x="616" y="1" width="135" height="20"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{proj_name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="b4be3db2-c7b1-4f44-942d-ca6ce8b5d2e1" x="465" y="0" width="143" height="20"/>
+				<reportElement uuid="b4be3db2-c7b1-4f44-942d-ca6ce8b5d2e1" x="476" y="1" width="140" height="20"/>
 				<textElement textAlignment="Justified">
 					<font fontName="Arial" size="7"/>
 				</textElement>
