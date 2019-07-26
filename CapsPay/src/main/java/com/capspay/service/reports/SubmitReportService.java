@@ -63,4 +63,8 @@ public interface SubmitReportService {
 	public ReportAuditDto getReportAuditDataByFuzzyName(Integer invoiceGroupId) throws Exception;
 
 	public ReportAuditDto getBatchEntryAuditDataByFuzzyName(Long invoiceGroupId, String reportName) throws Exception;
+
+	public Map<String, String> buildReportForFMS(Map<String, String> parameters) throws Exception;
+
+	String fetchFileReferenceIdByCheckNumber(String checkNumber);
 }

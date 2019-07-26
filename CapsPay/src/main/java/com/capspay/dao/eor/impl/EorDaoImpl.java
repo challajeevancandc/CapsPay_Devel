@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorDao;
+import com.capspay.dto.eor.CheckstubFmsDto;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.EorStatusDto;
 import com.capspay.model.eor.Eor;
@@ -100,5 +101,21 @@ public class EorDaoImpl implements EorDao {
 		Eor eor = entityManager.find(Eor.class, eorId);
 		return eor;
 	}
+	
+	@Override
+	public List<CheckstubFmsDto> fetchCheckstubEmpDetails() {
+		logger.info("EorDaoImpl -> fetchCheckstubEmpDetails");
+		List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetails");
+		return eor;
+	}
+	
+	@Override
+	public List<CheckstubFmsDto> fetchCheckstubEmpDetailsByCheck(String checkNumber) {
+		logger.info("EorDaoImpl -> fetchCheckstubEmpDetailsByCheck");
+		List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetailsByCheck", checkNumber);
+		return eor;
+	}
+	
+	
 	
 }

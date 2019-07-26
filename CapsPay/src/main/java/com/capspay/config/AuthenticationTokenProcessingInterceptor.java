@@ -28,7 +28,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		boolean validRequest = true;
 		boolean isMainServer = "Y".equals(environment.getProperty("MAIN_SERVER"));
-		
+		response.setHeader("Server", "***");
 
 		//System.out.println("isMainServer : " + isMainServer);
 		// No security for Java scripts and login page.
@@ -56,7 +56,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			String securedToken = request.getHeader("securedtoken");
 
 			if(sessionToken == null ) {
-				System.out.println("CapsPay session fail session id null");
+				//System.out.println("CapsPay session fail session id null");
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			} 
@@ -72,7 +72,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 						validRequest = true;
 					} else {
-						System.out.println("****************Session expired for timeout******************");
+						//System.out.println("****************Session expired for timeout******************");
 						request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 						request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
 						validRequest = false;
@@ -84,13 +84,13 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			//System.out.println("sessionToken :: " +  sessionToken);
 			// If token is not exists, it is un-authorized request.
 			if (!isSecured) {
-				System.out.println("User not authorize this API");
+				//System.out.println("User not authorize this API");
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
 			}
 			// check token expire
 			if (!validRequest) {
-				System.out.println("Request is not a valid one");
+				//System.out.println("Request is not a valid one");
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			}
@@ -170,7 +170,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			SimpleDateFormat formatter =new SimpleDateFormat("E MMM dd yyyy HH:mm:ss");  
 			date = formatter.parse(dateStr);
 			long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date);
-			System.out.println(minutes);
+			//System.out.println(minutes);
 			if(minutes >= 240) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;

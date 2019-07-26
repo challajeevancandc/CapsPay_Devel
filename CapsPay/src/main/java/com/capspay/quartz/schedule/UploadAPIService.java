@@ -1,0 +1,277 @@
+package com.capspay.quartz.schedule;
+
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.http.Consts;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
+import org.apache.http.client.utils.URIBuilder;
+import org.apache.http.entity.ContentType;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.entity.mime.MultipartEntityBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FMSMeta;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.FileReferenceVO;
+import com.capspay.quartz.schedule.vo.FmsMetaVo;
+import com.capspay.quartz.schedule.vo.Metadata;
+import com.capspay.quartz.schedule.vo.MetadataItems;
+import com.capspay.quartz.schedule.vo.MetadataResponseVO;
+import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.utils.URLConstants;
+import com.capspay.utils.HttpClientUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+
+/**
+ * 
+ * @author vyella
+ * @since 22-July-2019
+ * This <p> UploadAPIService </p> class have FMS API calls to upload file and authentication
+ */
+@Service
+public class UploadAPIService {
+	private static final Logger LOGGER = LoggerFactory.getLogger(UploadAPIService.class);
+
+
+	@Autowired
+	Environment environment;
+
+
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
+	
+	/**
+	 * @param fileDetails
+	 * @throws Exception
+	 */
+	public  String uploadCall(FileDataVO fileDetails, Map<String, Object> map)throws Exception {
+		ResponseVO responseVO = checkTenantExist();
+		if(responseVO == null) {
+			throw new AuthenticationException();
+		}
+		LOGGER.info("Tenant exist in FMS ");
+		AuthResponse authResponse = authenticate();
+		if(authResponse == null || authResponse.getAccessToken() == null) {
+			throw new AuthenticationException();
+		}
+		MetadataResponseVO metadataResponseVO = getTenantMetadata(authResponse.getAccessToken());
+
+		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
+		return this.upload(authResponse.getAccessToken(), fileDetails, metadataStr, map);
+	}
+
+
+	private String prepareMetadata(MetadataResponseVO metadataResponseVO, Map<String, Object> map) {
+		String result = null;
+		try {
+			List<FMSMeta> FMSMetaList = new ArrayList<>(); 
+			FMSMeta FMSMeta = null;
+			String key = null;
+			for(Metadata metadata : metadataResponseVO.getResult().getItems()) {
+				key = metadata.getName().toUpperCase();
+				if(map.containsKey(key)) {
+					FMSMeta = new FMSMeta();
+					FMSMeta.setKey(metadata.getId());
+					if(key.equals("WORKSTARTDATE") || key.equals("WORKENDDATE")) {
+						SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
+						String strDate = formatter.format(map.get(key));  
+						FMSMeta.setVal(strDate);
+					} else {
+						FMSMeta.setVal(map.get(key));
+					}
+					FMSMetaList.add(FMSMeta);
+				}
+			}
+			FmsMetaVo FmsMetaVo =new FmsMetaVo();
+			FmsMetaVo.setMetadata(FMSMetaList);
+			ObjectMapper mapper = new ObjectMapper();
+			result = mapper.writeValueAsString(FmsMetaVo);
+			//LOGGER.info(result);
+		} catch (JsonProcessingException e) {
+			e.printStackTrace();
+		}
+		return result;
+	}
+
+
+	/**
+	 * 
+	 * @return
+	 * @throws Exception
+	 */
+	private  ResponseVO checkTenantExist() throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		try {
+			StringEntity input = new StringEntity("{\'tenancyName\':\'"+environment.getProperty("TENANT_NAME")+"\'}"); 
+			input.setContentType("application/json");
+			headers.put("Content-Type", environment.getProperty("CONTENT_TYPE"));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.IS_TENANT_URL, input, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return responseVO;
+	}
+
+	private  MetadataResponseVO getTenantMetadata(String token) throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		MetadataResponseVO responseVO = null;
+		try {
+			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
+			headers.put("Authorization", "Bearer " + token);
+			headers.put("Accept", "application/json");
+			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+environment.getProperty("TEMPLATE_ID"), headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
+			//LOGGER.info(objectMapper.writeValueAsString(responseVO));
+			MetadataItems metadataItems = (MetadataItems) responseVO.getResult();
+			LOGGER.info(responseVO.getSuccess());
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return responseVO;
+	}
+
+	/**
+	 * 
+	 * @return
+	 * @throws Exception
+	 */
+	private  AuthResponse authenticate() throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		try {
+			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
+			input.setContentType("application/json");
+			headers.put("Content-Type", "application/json");
+			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			LOGGER.info( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
+			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return authResponse;
+	}
+
+	/**
+	 * 
+	 * @param token
+	 * @param fileDetails
+	 * @throws Exception
+	 */
+	public  String upload(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
+		LOGGER.info("Inside uplod method ");
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		//for (FileDataVO fileDataVO : fileDetails) {
+		File file =  null;
+		if(fileDataVO.getFileName() != null) {
+			file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+			if(fileDataVO.getFileRefId() == null && fileDataVO.getFileName() != null) {
+				HttpResponse httpResponse = null;
+				Map<String, String> headers = new HashMap<String,String>();
+				LOGGER.info(file.getName());
+				ContentType contentType = ContentType.create("application/pdf");
+
+				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+				builder.setCharset(Consts.UTF_8);
+				builder.addBinaryBody("file", file, contentType, file.getName());
+				HttpEntity multipart = builder.build();
+
+				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+
+				uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+				.setParameter("organizationId", environment.getProperty("ORGANIZATION_ID")  != null?environment.getProperty("ORGANIZATION_ID").toString():"0")
+				.setParameter("fileState",environment.getProperty("FILE_STATE") )
+				.addParameter("templateId", environment.getProperty("TEMPLATE_ID"))
+				.addParameter("fileMetadata", meta);
+				headers.put("Authorization", "Bearer " + token);
+				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+
+				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String refId = String.valueOf(responseVO.getResult());
+					LOGGER.info("File Ref Id: " + refId);
+					// Call save file reference id in Rp_Report_Audit table
+					gtnCalculationDao.updatePaySheetForFMS(fileDataVO.getPaySheetId(), refId);
+					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+					return refId;
+				}
+			} else {
+				if(fileDataVO.getFileRefId() != null) 
+					LOGGER.info("File saved already");
+				LOGGER.info("File saved already ");
+			}
+		}
+		//}
+		return null;
+	}
+
+
+	public String getPreSignedURLByReferenceID(String referenceId) throws Exception {
+		ResponseVO responseVO = checkTenantExist();
+		if(responseVO == null) {
+			throw new AuthenticationException();
+		}
+		LOGGER.info("Tenant exist in FMS ");
+		AuthResponse authResponse = authenticate();
+		if(authResponse == null || authResponse.getAccessToken() == null) {
+			throw new AuthenticationException();
+		}
+		Map<String, String> headers = new HashMap<String,String>();
+		try {
+			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
+			headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+
+			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL + "?fileId="+referenceId + "&expirationHours=24", headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
+			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
+			LOGGER.info(FileReferenceVO.getSuccess() + "");
+			return FileReferenceVO.getResult();
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+	}
+
+
+
+}

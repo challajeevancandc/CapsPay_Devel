@@ -347,7 +347,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} else if (report.getIsCrystal()  == 1) {
 				reportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
 			} else {
-				reportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath);
+				reportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath, false);
 			}
 
 			// Only the main results are returned except if there has been an error
@@ -390,7 +390,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else if (report.getIsCrystal() == 1) {
 					outPathReportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
 				} else {
-					outPathReportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath);
+					outPathReportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath, false);
 				}
 				results.putAll(outPathReportResults);
 			}
@@ -400,8 +400,147 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return results;
 	}
 
+	@Override
+	@Transactional (propagation = Propagation.REQUIRED, timeout = 3600)
+	public Map<String, String> buildReportForFMS(Map<String, String> parameters) throws Exception {
+		logger.debug("*********buildReportForFMS '" + parameters.get("reportName") + "'");
 
-	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception {
+		Map<String, String> results = new HashMap<String, String>();
+
+		ReportComboDto mainReport = getReportById(Integer.parseInt(parameters.get("reportId")));
+		if (mainReport == null) {
+			results.put("ERROR", "Report not found.");
+			return results;
+		}
+
+		// EorExport directory -
+		String exportDirectory = parameters.get("eorExportDir");
+		if (exportDirectory == null || exportDirectory.isEmpty()) {
+			exportDirectory = environment.getProperty("FILESERVER_OUTPATH"); // "/var/tmp";
+		}
+		File eorExportDirectory = new File(exportDirectory);
+		parameters.remove("eorExportDir");
+
+		// Default fileExt is PDF
+		if (parameters.get("pRptFmt") == null ) {
+			parameters.put("reportFormat", "PDF");
+			parameters.put("pRptFmt", "PDF");
+		} else {
+			parameters.put("reportFormat", parameters.get("pRptFmt"));
+		}
+
+		// Create a list of reports to run
+		Deque<ReportComboDto> reports = new ArrayDeque<ReportComboDto>();
+		reports.add(mainReport);
+		// Add to this any child reports
+		reports.addAll(getChildReportsRecursively(mainReport.getReportId(), parameters));
+
+		for (ReportComboDto report : reports) {
+			report.setReportName(parameters.get("pCheckNumber_from"));
+			// Make a copy of the params so they can be reused.
+			Map<String, String> parametersCopy = copyMap(parameters);
+
+			// Determine report format
+			if (report.getReportFormats().indexOf(parametersCopy.get("reportFormat")) == -1) {
+				String[] formats = report.getReportFormats().split(",");
+				parametersCopy.put("reportFormat", formats[0]);
+			}
+
+			File baseDir = null;
+			boolean useOutPath = false;
+			if (report.isChild()) {
+				if (StringUtils.isNotBlank(report.getExportDirectory())) {
+					baseDir = new File(eorExportDirectory, report.getExportDirectory());
+				}
+				else {
+					baseDir = new File(eorExportDirectory, parametersCopy.get("userName"));
+				}
+			} else if (StringUtils.isNotBlank(report.getExportDirectory())) {
+				baseDir = new File(eorExportDirectory, report.getExportDirectory());
+			} else {
+				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
+				useOutPath = true;
+			}
+
+			// Run makeDir to be sure it is there
+			try {
+				if (!baseDir.exists() && !baseDir.mkdirs()) {
+					results.put("ERROR", "The directory '" + baseDir.getPath() + "' could not be created!");
+					return results;
+				}
+			} catch (Exception e) {
+				logger.error(e.getLocalizedMessage(), e);
+				e.printStackTrace();
+				results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
+				return results;
+			}
+
+			Map<String, String> reportResults;
+			
+			if (report.getReportName().equals("SAG PPHP Report - XML") &&  parameters.get("pRptFmt").equals("XML")) { // TODO : change it
+				reportResults = buildSagXmlFile(parametersCopy, report, baseDir, exportDirectory, true);
+			} 
+			else if (report.getReportName().equals("SAG PPHP Report - XML") && parameters.get("pRptFmt").equals("CSV") && StringUtils.isNotBlank(report.getStoreProcedureName())) {
+				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
+			} else if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
+				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
+			} else if (report.getIsCrystal()  == 1) {
+				reportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
+			} else {
+				reportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath, true);
+			}
+
+			// Only the main results are returned except if there has been an error
+			if (!report.isChild() && useOutPath) {
+				results.putAll(reportResults);
+			} else if (reportResults.containsKey("ERROR")) {
+				if (results.containsKey("CHILD_REPORT_ERROR")) {
+					results.put("CHILD_REPORT_ERROR", results.get("ERROR") + "<br/><br/>" + reportResults.get("ERROR"));
+				} else {
+					results.put("CHILD_REPORT_ERROR", reportResults.get("ERROR"));
+				}
+			}
+
+			if (!report.isChild() && !useOutPath) { 
+				// export the primary file again, to OUTPATH
+				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
+				// Make a copy of the params so they can be reused.
+				parametersCopy = copyMap(parameters);
+				useOutPath = true;
+
+				// Run makeDir to be sure it is there
+				try {
+					if (!baseDir.exists() && !baseDir.mkdirs()) {
+						results.put("ERROR", "The directory '" + baseDir.getPath() + "' could not be created!");
+						return results;
+					}
+				} catch (Exception e) {
+					logger.error(e.getLocalizedMessage(), e);
+					e.printStackTrace();
+					results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
+					return results;
+				}
+
+				Map<String, String> outPathReportResults;
+				
+				if (report.getReportName().equals("SAG PPHP Report - XML")) { // TODO : change it
+					outPathReportResults = buildSagXmlFile(parametersCopy, report, baseDir, exportDirectory, useOutPath);
+				} else if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
+					outPathReportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
+				} else if (report.getIsCrystal() == 1) {
+					outPathReportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
+				} else {
+					outPathReportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath, true);
+				}
+				results.putAll(outPathReportResults);
+			}
+
+		}
+		results.put("reportSubmitType", parameters.get("reportSubmitType"));
+		return results;
+	}
+
+	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath, boolean isScheduleFMS) throws Exception {
 
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -409,6 +548,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String reportName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
 
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
+		if(isScheduleFMS) {
+			uniqueFilename = reportName;
+		}
+		
 		parameters.put("uniqFilename", uniqueFilename);
 		parameters.put("fileExt", "jprint");
 		parameters.put("pIsGtnProcess", "false");
@@ -2891,6 +3034,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId)throws Exception {
 		submitReportDao.updateDDEffectiveDate(invoiceGroupId);
+	}
+
+	@Override
+	public String fetchFileReferenceIdByCheckNumber(String checkNumber) {
+		return submitReportDao.fetchFileReferenceIdByCheckNumber(checkNumber);
 	}
 	
 	

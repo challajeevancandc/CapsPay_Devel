@@ -735,4 +735,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getCurrentFedW4Info", params);
 	}
+	
+	public void updatePaySheetForFMS(Long paySheetId, String fileRefId) {
+		logger.info("updatePaySheetForFMS");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("paySheetId", paySheetId);
+		params.put("fileRefId", fileRefId);
+		sessionTemplate.selectList("gtnCalculationSqlMap.updatePaySheetForFMS", params);
+	}
 }

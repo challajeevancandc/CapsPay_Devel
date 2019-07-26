@@ -25,6 +25,16 @@
         </property>
         <property name="durability" value="true" />
     </bean>
+    <!-- Schedule Job For Positive Pay -->
+    <bean name="checkStubJobDetails"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleCheckStubAutomation" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateCheckStubService" value-ref="automateCheckStubService" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
  
      <!-- Run the job every day 10AM -->
     <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
@@ -60,10 +70,10 @@
    
   <!-- Run the job every 1 min  
     <bean id="cronTrigger1Min"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
-        <property name="jobDetail" ref="ddJobDetails" />
+        <property name="jobDetail" ref="checkStubJobDetails" />
         <property name="cronExpression" value="0 0/1 * 1/1 * ? *" />
-    </bean>-->
-
+    </bean>
+-->
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
         <property name="jobDetails">
@@ -81,7 +91,7 @@
                 <ref bean="cronTrigger7PM"/>
                 <ref bean="cronTrigger8PM" />
                 <ref bean="cronTriggerHourly" />
-              <!-- <ref bean="cronTrigger1Min"/> --> 
+            <!-- <ref bean="cronTrigger1Min"/>   --> 
             </list>
         </property>
     </bean>

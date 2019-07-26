@@ -86,5 +86,83 @@
  
     </select>
     
+    <select id="fetchCheckstubEmpDetails" resultType="com.capspay.dto.eor.CheckstubFmsDto">
+			SELECT      top 2
+               ps.check_number AS checkNumber,
+               ig.eor_id AS eorId,
+               ps.ssn AS ssn,
+               ps.pay_date AS payDate,
+               ig.client_id AS clientId,
+               ig.project_id AS projectId,
+			   ps.updated_by AS updatedBy,
+			   ps.first_name AS firstName,
+			   ps.last_name AS lastName,
+			   tcg.work_start_date AS workStartDate,
+			   tcg.work_end_date AS workEndDate,
+			   year(ps.pay_date) AS taxYear,
+			   ps.Net_Amount AS checkAmount,
+			  iif(pp.payment_status ='V', 'true', 'false') AS isVoided,
+			   tch.eor_employee_id AS employeeId,
+			   ps.pay_sheet_id AS paySheetId
+    FROM       CapsPay.Pr_Invoice_Group ig
+    INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
+	INNER JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id
+	INNER JOIN CapsPay.Tc_Timecard_Gross AS tcg ON tcg.timecard_header_id = tch.timecard_header_id
+	INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
+    WHERE      ps.file_reference_id IS NULL
+               -- DATEDIFF(hh, ps.pay_date, GETDATE()) BETWEEN 0 AND 24
+               AND ig.is_checks_printed = 1
+               AND ps.is_deleted = 0
+               AND ig.is_deleted = 0
+               AND tch.is_deleted = 0
+               AND tcg.is_deleted = 0
+               AND pp.is_deleted = 0
+               AND  ps.check_number IS NOT NULL
+    ORDER      BY
+      paydate DESC 
+  	  </select>
+  	  
+  	    <select id="fetchCheckstubEmpDetailsByCheck" resultType="com.capspay.dto.eor.CheckstubFmsDto" parameterType="java.lang.String" >
+			SELECT      
+               ps.check_number AS checkNumber,
+               ig.eor_id AS eorId,
+               ps.ssn AS ssn,
+               ps.pay_date AS payDate,
+               ig.client_id AS clientId,
+               ig.project_id AS projectId,
+			   ps.updated_by AS updatedBy,
+			   ps.first_name AS firstName,
+			   ps.last_name AS lastName,
+			   tcg.work_start_date AS workStartDate,
+			   tcg.work_end_date AS workEndDate,
+			   year(ps.pay_date) AS taxYear,
+			   ps.Net_Amount AS checkAmount,
+			  iif(pp.payment_status ='V', 'true', 'false') AS isVoided,
+			   tch.eor_employee_id AS employeeId,
+			   ps.pay_sheet_id AS paySheetId
+    FROM       CapsPay.Pr_Invoice_Group ig
+    INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
+	INNER JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id
+	INNER JOIN CapsPay.Tc_Timecard_Gross AS tcg ON tcg.timecard_header_id = tch.timecard_header_id
+	INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
+    WHERE      ps.file_reference_id IS NULL
+               -- DATEDIFF(hh, ps.pay_date, GETDATE()) BETWEEN 0 AND 24
+               AND ig.is_checks_printed = 1
+               AND ps.is_deleted = 0
+               AND ig.is_deleted = 0
+               AND tch.is_deleted = 0
+               AND tcg.is_deleted = 0
+               AND pp.is_deleted = 0
+               AND  ps.check_number=#{checkNumber}
+    ORDER      BY
+      paydate DESC 
+  	  </select>
+  	  
+  	  <select id="fetchFileRefByCheck" resultType="java.lang.String" parameterType="java.lang.String">
+			SELECT ps.file_reference_id FROM  CapsPay.Ps_Pay_Sheet AS ps 
+   				 WHERE ps.is_deleted = 0
+               AND  ps.check_number=#{checkNumber}
+  	  </select>
+    
 </mapper>
 

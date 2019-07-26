@@ -247,6 +247,12 @@
 		WHERE Pay_Sheet_Id = #{paySheetId};
 	</update>
 	
+	<update id="updatePaySheetForFMS" parameterType="java.util.Map">
+		UPDATE CapsPay.Ps_Pay_Sheet
+		SET file_reference_id = #{fileRefId}
+		WHERE Pay_Sheet_Id = #{paySheetId};
+	</update>
+	
 	<update id="updateFirstPreInvoicedDateByInvoiceGroupId" parameterType="java.lang.Long">
 		UPDATE CapsPay.Pa_Batch
 		SET    first_preinvoiced_date_time = GETDATE()

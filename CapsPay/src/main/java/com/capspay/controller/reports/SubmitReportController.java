@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -18,6 +17,7 @@ import javax.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -47,6 +47,8 @@ import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.quartz.schedule.AutomateCheckStubService;
+import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.service.inquiry.BatchInquiryService;
 import com.capspay.service.inquiry.DuplicatePaymentService;
 import com.capspay.service.inquiry.EmployeeCheckService;
@@ -99,6 +101,15 @@ public class SubmitReportController extends ErrorHandlingController {
 	
 	@Autowired
 	ExcelExportService excelExportService;
+	
+	@Autowired
+	UploadAPIService uploadAPIService;
+	
+	@Autowired
+	Environment environment;
+	
+	@Autowired
+	AutomateCheckStubService automateCheckStubService;
 
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET)
 	@ResponseBody
@@ -1342,6 +1353,32 @@ public class SubmitReportController extends ErrorHandlingController {
 	public @ResponseBody PayrollHistoryDetailDto getPayrollHistoryDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) throws Exception {
 		logger.info("SubmitReportController -> getPayrollHistoryDetails");
 		return this.payrollHistoryService.getPayrollHistoryDetails(eorEmployeeId, null, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
+	}
+	
+
+	@RequestMapping(value = "/submitReportController/fetchFileFromFMS", method = RequestMethod.POST)
+	public @ResponseBody String test(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("SubmitReportController -> fetchFileFromFMS");
+		try {
+			String fileReferenceId = this.fetchFileReferenceIdByCheckNumber(checkNumber);
+			System.out.println("fileReferenceId : "  + fileReferenceId);
+			if(fileReferenceId == null) {
+				//generate report and get file ref id
+				fileReferenceId = automateCheckStubService.processCheckstubGenerateAutomation(checkNumber);
+				if(fileReferenceId == null) {
+					throw new Exception("File generation failed due to internal error");
+				}
+			} 
+			String url = uploadAPIService.getPreSignedURLByReferenceID(fileReferenceId);
+			return url;
+		}catch (Exception e) {
+			throw new Exception("File generation failed due to internal error");
+		}
+	}
+
+
+	private String fetchFileReferenceIdByCheckNumber(String checkNumber) {
+		return submitReportService.fetchFileReferenceIdByCheckNumber(checkNumber);
 	}
 	
 	public void setSubmitReportService(SubmitReportService submitReportService) {

@@ -1,0 +1,26 @@
+package com.capspay.utils;
+
+public interface URLConstants {
+	
+	String BASE_URL = "";
+	//https://api.dev.fmsplus.castandcrew.com/
+	String IS_TENANT_URL = "/api/services/app/Account/IsTenantAvailable";
+	
+	String AUTHENTICATE_URL = "/api/TokenAuth/Authenticate";
+	
+	String UPLOAD_FILE_URL = "/api/services/app/FileAppServices/UploadSimpleFile";
+	
+	String CREATE_ORG_URL = "/api/services/app/OrganizationUnit/CreateOrganizationUnit";
+	
+	String ADD_USER_TO_ORG = "/api/services/app/OrganizationUnit/AddUsersToOrganizationUnit";
+	
+	String REPORT_REGENERATE_URL = "/CapsPay/gtnController/generateReports ";
+	
+	String TEMPLATE_METADATA_URL = "/api/services/app/AssetFields/GetTemplateAssetFields";
+	
+	String GET_METADATA_URL="/api/services/app/AssetFields/GetTemplateAssetFields";
+	
+	String GET_PRE_SIGNED_URL="/api/services/app/FileAppServices/GetPreSignedUrl";
+	
+	
+}

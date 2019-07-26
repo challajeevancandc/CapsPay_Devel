@@ -60,4 +60,6 @@ public interface SubmitReportDao {
 	List<Object[]> adjestmentConsolidatedReportInfo(Long invoiceGroupId);
 
 	ReportAuditDto getReportAuditDataByFuzzyName(String fuzzyName);
+
+	String fetchFileReferenceIdByCheckNumber(String checkNumber);
 }

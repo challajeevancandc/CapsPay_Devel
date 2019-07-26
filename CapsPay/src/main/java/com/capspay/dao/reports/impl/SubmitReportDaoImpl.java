@@ -334,10 +334,17 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		return sessionTemplate.selectList("reportSqlMap.adjestmentConsolidatedReportInfo", invoiceGroupId);
 	}
 	
+	@Override
+	public String fetchFileReferenceIdByCheckNumber(String checkNumber) {
+		logger.info("Entry into fetchFileReferenceIdByCheckNumber ");
+		return sessionTemplate.selectOne("eorSqlMap.fetchFileRefByCheck", checkNumber);
+	}
 	
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	
 
 }

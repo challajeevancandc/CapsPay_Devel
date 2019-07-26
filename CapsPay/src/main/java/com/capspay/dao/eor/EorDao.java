@@ -2,6 +2,7 @@ package com.capspay.dao.eor;
 
 import java.util.List;
 
+import com.capspay.dto.eor.CheckstubFmsDto;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.EorStatusDto;
 import com.capspay.model.eor.Eor;
@@ -24,4 +25,8 @@ public interface EorDao {
 	String getExportDirectoryForEor(int eorId);
 
 	Eor getEorById(int eorId)throws Exception;
+
+	List<CheckstubFmsDto> fetchCheckstubEmpDetails();
+
+	List<CheckstubFmsDto> fetchCheckstubEmpDetailsByCheck(String checkNumber);
 }

@@ -196,4 +196,7 @@ public interface GtnCalculationDao {
 	String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser);
 
 	List<GtnStateW4Dto> getCurrentFedW4Info(Integer eorEmployeeId, String payDate);
+
+	void updatePaySheetForFMS(Long paySheetId, String fileRefId);
+
 }

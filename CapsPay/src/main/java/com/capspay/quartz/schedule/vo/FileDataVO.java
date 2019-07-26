@@ -1,0 +1,198 @@
+package com.capspay.quartz.schedule.vo;
+
+public class FileDataVO {
+	
+	private String fileName;
+	private String projectName;
+	private String clientName;
+	private Integer projectId;
+	private Integer clientId;
+	private Integer clientOrganizationId;
+	private Integer projectOrganizationId;
+	private Integer invoiceNumber;
+	private Integer invoiceGroupNumber;
+	private String invoiceDate;
+	private String fileRefId;
+	private Integer batchId;
+	private Long reportAuditId;
+	
+	
+	private String ssn;
+	private String firstName;
+	private String lastName;
+	private String workStartDate;
+	private String workEndDate;
+	private String eorEmployeeID;
+	private String checkDate;
+	private String checkNumber;
+	private String checkAmount;
+	private String alternateEmployeeID;
+	private String taxYear;
+	private String isVoid;
+	private String eorId;
+	private Long paySheetId;
+	
+	public String getFileName() {
+		return fileName;
+	}
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
+	}
+	public String getProjectName() {
+		return projectName;
+	}
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+	public String getClientName() {
+		return clientName;
+	}
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+	public Integer getProjectId() {
+		return projectId;
+	}
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+	public Integer getClientId() {
+		return clientId;
+	}
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
+	}
+	public Integer getClientOrganizationId() {
+		return clientOrganizationId;
+	}
+	public void setClientOrganizationId(Integer clientOrganizationId) {
+		this.clientOrganizationId = clientOrganizationId;
+	}
+	public Integer getProjectOrganizationId() {
+		return projectOrganizationId;
+	}
+	public void setProjectOrganizationId(Integer projectOrganizationId) {
+		this.projectOrganizationId = projectOrganizationId;
+	}
+	public Integer getInvoiceNumber() {
+		return invoiceNumber;
+	}
+	public void setInvoiceNumber(Integer invoiceNumber) {
+		this.invoiceNumber = invoiceNumber;
+	}
+	public Integer getInvoiceGroupNumber() {
+		return invoiceGroupNumber;
+	}
+	public void setInvoiceGroupNumber(Integer invoiceGroupNumber) {
+		this.invoiceGroupNumber = invoiceGroupNumber;
+	}
+	public String getInvoiceDate() {
+		return invoiceDate;
+	}
+	public void setInvoiceDate(String invoiceDate) {
+		this.invoiceDate = invoiceDate;
+	}
+	public String getFileRefId() {
+		return fileRefId;
+	}
+	public void setFileRefId(String fileRefId) {
+		this.fileRefId = fileRefId;
+	}
+	public Integer getBatchId() {
+		return batchId;
+	}
+	public void setBatchId(Integer batchId) {
+		this.batchId = batchId;
+	}
+	public Long getReportAuditId() {
+		return reportAuditId;
+	}
+	public void setReportAuditId(Long reportAuditId) {
+		this.reportAuditId = reportAuditId;
+	}
+	public String getSsn() {
+		return ssn;
+	}
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+	public String getFirstName() {
+		return firstName;
+	}
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+	public String getLastName() {
+		return lastName;
+	}
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+	public String getEorEmployeeID() {
+		return eorEmployeeID;
+	}
+	public void setEorEmployeeID(String eorEmployeeID) {
+		this.eorEmployeeID = eorEmployeeID;
+	}
+	public String getCheckDate() {
+		return checkDate;
+	}
+	public void setCheckDate(String checkDate) {
+		this.checkDate = checkDate;
+	}
+	public String getCheckNumber() {
+		return checkNumber;
+	}
+	public void setCheckNumber(String checkNumber) {
+		this.checkNumber = checkNumber;
+	}
+	public String getCheckAmount() {
+		return checkAmount;
+	}
+	public void setCheckAmount(String checkAmount) {
+		this.checkAmount = checkAmount;
+	}
+	public String getAlternateEmployeeID() {
+		return alternateEmployeeID;
+	}
+	public void setAlternateEmployeeID(String alternateEmployeeID) {
+		this.alternateEmployeeID = alternateEmployeeID;
+	}
+	public String getTaxYear() {
+		return taxYear;
+	}
+	public void setTaxYear(String taxYear) {
+		this.taxYear = taxYear;
+	}
+	public String getIsVoid() {
+		return isVoid;
+	}
+	public void setIsVoid(String isVoid) {
+		this.isVoid = isVoid;
+	}
+	public String getEorId() {
+		return eorId;
+	}
+	public void setEorId(String eorId) {
+		this.eorId = eorId;
+	}
+	public Long getPaySheetId() {
+		return paySheetId;
+	}
+	public void setPaySheetId(Long paySheetId) {
+		this.paySheetId = paySheetId;
+	}
+	
+}
