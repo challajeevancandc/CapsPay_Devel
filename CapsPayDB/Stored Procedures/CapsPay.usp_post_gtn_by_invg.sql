@@ -20,7 +20,8 @@ AS
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT= 0;
       DECLARE @V_Missing_Handling_Fee_Tc_Count INT= 0;
       DECLARE @V_Missing_Medicare_Tc_Count INT= 0;
-      DECLARE @V_Multiple_State_Mtf_Tc_Count INT= 0;
+	  DECLARE @V_Multiple_State_Mtf_Tc_Count INT= 0;
+      DECLARE @V_Incorrect_Employee_Id_Count INT= 0;
       DECLARE @V_Incorrect_Net INT= 0;
       DECLARE @V_Corp_Employees_With_401k_Deductions INT= 0;
       DECLARE @V_Previous_Year INT= 0;
@@ -487,6 +488,32 @@ AS
                            AND @V_Reissue_Batch = 0;
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
+
+
+                INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,-- AS Process_Type,
+                             [message],-- AS compute_msg,
+                             is_deleted,-- AS Deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+                SELECT     NULL AS Invoice_id,
+                           NULL AS Invoice_sheet_id,
+                           'GTN' AS Message_type,
+                           concat(ps.ssn, ' - ', ps.first_name, ' ', ps.last_name, ' Eor Employee Id('+CONVERT(VARCHAR(50),tch.eor_employee_id)+' does not match with Paysheet('+CONVERT(VARCHAR(50),ps.Eor_Employee_Id+')')) AS [Message],
+                           0 AS Deleted,
+                           GETDATE() AS Created_on,
+                           @P_User_Id AS Created_by,
+                           @P_Invoice_Group_Id,
+                           'E' AS Severity
+                FROM       CapsPay.Ps_Pay_Sheet ps
+				INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+                WHERE      ps.Is_Deleted=0 AND ps.Eor_Employee_Id!=tch.Eor_Employee_Id AND ps.Invoice_Group_Id=@P_Invoice_Group_Id
+
+				SET @V_Incorrect_Employee_Id_Count=@@ROWCOUNT;
 
                 --Show ID XXXXX - timecard deductions
                 INSERT INTO Capspay.Pr_Invoice_Messages
@@ -1012,7 +1039,8 @@ END*/
                     + isnull(@V_Incorrect_Net, 0)
                     + isnull(@V_Missing_Canada_Deductions, 0)
                     + isnull(@V_Show_Id_Xxxxx, 0)
-                    + isnull(@V_Corp_Has_401k, 0)) > 0
+                    + isnull(@V_Corp_Has_401k, 0)
+					+ ISNULL(@V_Incorrect_Employee_Id_Count,0)) > 0
                   BEGIN
                       SET @P_Return_Code = -1;
                       SET @P_Error_Message = 'Post GTN Validation Error.';
