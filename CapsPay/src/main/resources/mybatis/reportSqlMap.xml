@@ -139,8 +139,8 @@
 	  WHERE     t1.Is_Deleted = 0
 	  			AND (#{eorId} IS NULL OR t1.eor_id = #{eorId}) 
 	            ${searchValue}
-	  ORDER BY ${orderBy}
-	            OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
+	  ORDER BY ${orderBy};
+	            
     </select>
     
     <select id="getProjectDataBasedOnClient" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
