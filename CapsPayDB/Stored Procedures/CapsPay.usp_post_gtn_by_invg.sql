@@ -503,7 +503,7 @@ AS
                 SELECT     NULL AS Invoice_id,
                            NULL AS Invoice_sheet_id,
                            'GTN' AS Message_type,
-                           concat(ps.ssn, ' - ', ps.first_name, ' ', ps.last_name, ' Eor Employee Id('+CONVERT(VARCHAR(50),tch.eor_employee_id)+' does not match with Paysheet('+CONVERT(VARCHAR(50),ps.Eor_Employee_Id+')')) AS [Message],
+                           concat(ps.ssn, ' - ', ps.first_name, ' ', ps.last_name, ' Eor Employee Id('+CONVERT(VARCHAR(50),tch.eor_employee_id)+') does not match with Paysheet(',+CONVERT(VARCHAR(50),ps.Eor_Employee_Id))+')' AS [Message],
                            0 AS Deleted,
                            GETDATE() AS Created_on,
                            @P_User_Id AS Created_by,
