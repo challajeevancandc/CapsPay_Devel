@@ -50,7 +50,7 @@ AS
            vendor_no VARCHAR(50)
         )
 
-      SET @Sql='INSERT INTO #tmp_vendor_id Select '
+      SET @Sql='INSERT INTO #tmp_vendor_code Select '
                + REPLACE(@P_Vendor_Code, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
@@ -94,11 +94,14 @@ AS
              AND invg.is_sent_to_accounting = 1
              AND dtype.is_agent_fee = 1
              AND (@P_Client_Id IS NULL
-                   OR cl.client_id = @P_Client_Id)
+                          OR (Cl.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
              AND (@P_Project_Id IS NULL
-                   OR pb.project_id = @P_Project_Id)
+                   OR (Proj.project_id IN (SELECT *
+                                                         FROM   #tmp_project_id)))
              AND (@P_Vendor_Code IS NULL
-                   OR ven.am_vendor_no = @P_Vendor_Code)
+				   OR (ven.Pr_Vendor_Id IN (SELECT *
+                                                          FROM   #tmp_vendor_code)))
              AND (@P_Check_Date_From IS NULL
                    OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
       ORDER  BY

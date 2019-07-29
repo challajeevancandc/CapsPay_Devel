@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Vendor_deduction_report" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="045ae6df-cae4-4f49-9089-af96fe543e93">
 	<property name="ireport.zoom" value="2.928200000000002"/>
-	<property name="ireport.x" value="431"/>
+	<property name="ireport.x" value="5"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
 	<parameter name="pProject_from" class="java.lang.String"/>
-	<parameter name="pVendor_code" class="java.lang.String"/>
+	<parameter name="pVendor_from" class="java.lang.String"/>
 	<parameter name="pCheckDate_From" class="java.lang.String"/>
 	<parameter name="pCheckDate_To" class="java.lang.String"/>
 	<parameter name="pAggregateBy" class="java.lang.String"/>
@@ -13,7 +13,7 @@
 		<![CDATA[Exec [CapsPay].rp_vendor_deduction
 $P{pClient_from},
 $P{pProject_from},
-$P{pVendor_code},
+$P{pVendor_from},
 $P{pCheckDate_From},
 $P{pCheckDate_To},
 $P{pAggregateBy}]]>
@@ -97,7 +97,7 @@ $F{vendor_name} :
 		</groupHeader>
 		<groupFooter>
 			<band/>
-			<band height="12">
+			<band height="21">
 				<staticText>
 					<reportElement uuid="0490dc95-066e-4b6b-a237-405126a1e16b" x="340" y="1" width="76" height="10"/>
 					<textElement textAlignment="Right">
@@ -106,7 +106,7 @@ $F{vendor_name} :
 					<text><![CDATA[Total Amount :]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="232507e5-04a7-44eb-87ec-eca6882d3e2e" x="416" y="1" width="60" height="10"/>
+					<reportElement uuid="232507e5-04a7-44eb-87ec-eca6882d3e2e" x="416" y="1" width="60" height="20"/>
 					<textElement textAlignment="Center">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
