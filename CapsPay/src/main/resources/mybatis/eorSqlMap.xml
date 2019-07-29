@@ -87,8 +87,7 @@
     </select>
     
     <select id="fetchCheckstubEmpDetails" resultType="com.capspay.dto.eor.CheckstubFmsDto">
-			SELECT      top 2
-               ps.check_number AS checkNumber,
+			SELECT   distinct ps.check_number AS checkNumber,
                ig.eor_id AS eorId,
                ps.ssn AS ssn,
                ps.pay_date AS payDate,
@@ -109,8 +108,9 @@
 	INNER JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id
 	INNER JOIN CapsPay.Tc_Timecard_Gross AS tcg ON tcg.timecard_header_id = tch.timecard_header_id
 	INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
+	INNER JOIN CapsPay.Fms_Check_Stub_File_Upload_Schedule_Params sched_params on 1=1
     WHERE      ps.file_reference_id IS NULL
-               -- DATEDIFF(hh, ps.pay_date, GETDATE()) BETWEEN 0 AND 24
+               AND ps.pay_date between sched_params.start_pay_date and sched_params.end_pay_date
                AND ig.is_checks_printed = 1
                AND ps.is_deleted = 0
                AND ig.is_deleted = 0
@@ -119,7 +119,7 @@
                AND pp.is_deleted = 0
                AND  ps.check_number IS NOT NULL
     ORDER      BY
-      paydate DESC 
+      paydate DESC
   	  </select>
   	  
   	    <select id="fetchCheckstubEmpDetailsByCheck" resultType="com.capspay.dto.eor.CheckstubFmsDto" parameterType="java.lang.String" >
