@@ -85,8 +85,7 @@ AS
                       Created_On,
                       Updated_On,
                       Updated_By,
-                      Timecard_Header_Void_Id,
-                      Is_Courtesy_Tax
+                      Timecard_Header_Void_Id
                     )
                     SELECT     DISTINCT
                             tmp.adj_timecard_header_id,
@@ -110,8 +109,7 @@ AS
                             GETDATE() AS Created_On,
                             GETDATE() AS Updated_On,
                             @P_User_Id AS Updated_By,
-                            NULL AS Timecard_Header_Void_Id,
-                            eor_tax.Is_Courtesy_Tax
+                            NULL AS Timecard_Header_Void_Id
                     FROM    #tmp_all_keys tmp
                             INNER JOIN CapsPay.Ps_Eor_Tax eor_tax ON eor_tax.Timecard_Header_Id = tmp.orig_timecard_header_id
                                                               AND eor_tax.Is_Deleted = 0
