@@ -412,6 +412,15 @@ Ext.define('CapsPay.Application', {
 		    						Ext.Ajax.setDefaultHeaders({
 		    							'securedToken' : result[0].securedToken
 		    						});
+		    						
+		    						if (result.systemDown == true) {
+		    							Ext.Msg.show({
+		    								title : 'Error',
+		    								msg : result[0].systemMessage,
+		    								icon : Ext.Msg.ERROR,
+		    								buttons : Ext.Msg.OK
+		    							});
+		    						}
 		    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
 		    							Ext.get('prodMaintenanceMessage').update(systemMsg);
 		    							Ext.Msg.show({
@@ -421,6 +430,7 @@ Ext.define('CapsPay.Application', {
 		    								buttons : Ext.Msg.OK
 		    							});
 		    						}
+
 		    					}
 							}
 						} catch (ex) {
