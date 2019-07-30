@@ -142,12 +142,11 @@ Ext.define('CapsPay.view.mainview.eor.directdepositautomation.DirectDepositAutom
 				directDepositData.employerTransactionCode = selectedRecords[i].get('employerTransactionCode');
 				
 				directDepositData.corpName = corpName;
-				
-				directDepositData.ddEffectiveDate = Ext.util.Format.date(new Date(selectedRecords[i].get('ddEffectiveDate')), Helper.getDefaultDateFormat());
+
+				directDepositData.ddEffectiveDate = selectedRecords[i].get('ddEffectiveDate');
 				
 				grandTotalAmount += parseFloat(directDepositData.checkAmount);
 				ddEffectiveDateList.push(directDepositData.ddEffectiveDate);
-				totalAmount += parseFloat(directDepositData.checkAmount);
 				directDepositList.push(directDepositData);
 			}
 			var ddEffectiveDateSortList = me.sortToRemoveDuplicateEffectiveDate(ddEffectiveDateList);
