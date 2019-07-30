@@ -17,7 +17,7 @@ public class ScheduleCheckStubAutomation extends QuartzJobBean {
 
 	@Override
 	protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
-		automateCheckStubService.processCheckstubGenerateAutomation(null);
+		automateCheckStubService.processCheckstubGenerateAutomation();
 	}
 
 	
