@@ -76,7 +76,7 @@ VALUES      ((SELECT report_id
             ( (SELECT report_id
                FROM   CapsPay.Rp_Report
                WHERE  report_code = 'TJ_VENDOR_DEDUCTION'),-- Report_Id - int
-              93,-- Param_Id - smallint
+              4,-- Param_Id - smallint
               2,-- Display_Order - smallint
               NULL,-- Param_Code - varchar(255)
               NULL,-- Param_Prompt - varchar(255)
