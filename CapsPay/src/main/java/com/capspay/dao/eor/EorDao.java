@@ -26,7 +26,7 @@ public interface EorDao {
 
 	Eor getEorById(int eorId)throws Exception;
 
-	List<CheckstubFmsDto> fetchCheckstubEmpDetails();
+	List<CheckstubFmsDto> fetchCheckstubEmpDetails(String checkNumber);
 
 	List<CheckstubFmsDto> fetchCheckstubEmpDetailsByCheck(String checkNumber);
 }

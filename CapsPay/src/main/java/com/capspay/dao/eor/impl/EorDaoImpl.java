@@ -103,9 +103,9 @@ public class EorDaoImpl implements EorDao {
 	}
 	
 	@Override
-	public List<CheckstubFmsDto> fetchCheckstubEmpDetails() {
+	public List<CheckstubFmsDto> fetchCheckstubEmpDetails(String checkNumber) {
 		logger.info("EorDaoImpl -> fetchCheckstubEmpDetails");
-		List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetails");
+		List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetails", checkNumber);
 		return eor;
 	}
 	

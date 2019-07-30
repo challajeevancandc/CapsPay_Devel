@@ -88,7 +88,7 @@ public class UploadAPIService {
 				if(map.containsKey(key)) {
 					FMSMeta = new FMSMeta();
 					FMSMeta.setKey(metadata.getId());
-					if(key.equals("WORKSTARTDATE") || key.equals("WORKENDDATE") || key.equals("UPLOADEDDATE")) {
+					if(key.equals("WORKSTARTDATE") || key.equals("WORKENDDATE")) {
 						SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
 						String strDate = formatter.format(map.get(key));  
 						FMSMeta.setVal(strDate);
