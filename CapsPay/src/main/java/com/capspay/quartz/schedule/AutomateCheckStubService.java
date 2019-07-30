@@ -7,9 +7,11 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -56,6 +58,8 @@ public class AutomateCheckStubService {
 	public String processCheckstubGenerateAutomation(String checkNumber)  {
 		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
 		try {
+			Calendar cal = Calendar.getInstance(Locale.getDefault());
+
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			List<CheckstubFmsDto>  checkstubList = null;
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
@@ -116,9 +120,7 @@ public class AutomateCheckStubService {
 		params.put("reportSubmitType", "UserSubmitted");
 		params.put("userViewable", "1");
 		params.put("exportDirectory", "1");
-
 		return this.submitReportService.buildReportForFMS(params);
-
 	}
 
 	private Map<String, Object> prepareUploadMetaData(CheckstubFmsDto checkstubFmsDto){
@@ -138,6 +140,9 @@ public class AutomateCheckStubService {
 		map.put("TAX_YEAR", checkstubFmsDto.getTaxYear());
 		map.put("CLIENT_ID", checkstubFmsDto.getClientId());
 		map.put("PROJECT_ID", checkstubFmsDto.getProjectId());
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
+		String strDate = formatter.format(new Date());  
+		map.put("UPLOADEDDATE", strDate);
 		return map;
 	}
 

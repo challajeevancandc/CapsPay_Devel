@@ -249,7 +249,7 @@
 	
 	<update id="updatePaySheetForFMS" parameterType="java.util.Map">
 		UPDATE CapsPay.Ps_Pay_Sheet
-		SET file_reference_id = #{fileRefId}
+		SET file_reference_id = #{fileRefId} , Schedule_Updated_Date= GETDATE()
 		WHERE Pay_Sheet_Id = #{paySheetId};
 	</update>
 	
