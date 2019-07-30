@@ -71,6 +71,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if (!Permission.isUserAuthorized('ClProject_ProductLine', null)) {
 			me.lookupReference('productLineCmb').disable();
 		}
+		if (!Permission.isUserAuthorized('ClProject_Credit_Terms', null)) {
+			me.lookupReference('txtCreditTerms').disable();
+		}		
 		me.clearFields();
 
 		if (clientCmb.getValue()) {
