@@ -49,5 +49,15 @@ public class DateUtil {
 		return diffMinutes;
 	}
 	
-	
+	public static int getHour24HourFormat() {
+		Date date = new Date();
+		// date.setHours(date.getHours() + 8);
+		System.out.println(date);
+		SimpleDateFormat simpDate;
+		simpDate = new SimpleDateFormat("kk");
+		String dateStr = simpDate.format(date);
+		int hour = Integer.parseInt(dateStr);
+		return hour;
+	}
+
 }
