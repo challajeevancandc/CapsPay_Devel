@@ -127,6 +127,11 @@ public class LoginServiceImpl implements LoginService {
 				userDto.setSystemMessage(systemMessageDto.getSystemMessage());
 				userDto.setSystemDown(systemMessageDto.isSystemDown());
 			}
+
+			if (userDto.isSystemDown()) {
+				userDto.setLoginSuccess(false);
+			}
+
 			// Assign roles, securables and create user session
         	oktaAssignRoles(userDto);
         	userDto.setSecuredToken(acessToken);
