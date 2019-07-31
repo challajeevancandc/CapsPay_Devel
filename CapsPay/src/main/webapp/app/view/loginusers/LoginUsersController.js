@@ -15,85 +15,95 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			// Helper.setLoginUserId(result.securityUserId);
-			Helper.setLoginData(selectedRecord.data);	
-			var currentDate = new Date();
-			Helper.CURRENT_YEAR = currentDate.getFullYear();
-			// store secured token for timecard communications
-			localStorage.setItem('securedToken', selectedRecord.data.securedToken);
-			// store user and header information in local storage    						
-			localStorage.setItem('userId', selectedRecord.data.userId);
-			localStorage.setItem('securityUserId', selectedRecord.data.securityUserId);
-			Helper.setLoginUserId(selectedRecord.data.securityUserId);
-			if (selectedRecord.data.eorId != 0 || selectedRecord.data.clientId != 0) {
-				localStorage.setItem('eorId', selectedRecord.data.eorId);
-				localStorage.setItem('clientId', selectedRecord.data.clientId);
-				localStorage.setItem('clientName', selectedRecord.data.clientName);
-				localStorage.setItem('projectId', selectedRecord.data.projectId);
-				localStorage.setItem('batchId', 0);
-				localStorage.setItem('batchType', '');
-			} else {
-				if (localStorage.getItem('eorId')) {
-					localStorage.setItem('eorId', localStorage.getItem('eorId'));
-				} else {
-					localStorage.setItem('eorId', 0);
-				}
-				if (localStorage.getItem('clientId')) {
-					localStorage.setItem('clientId', localStorage.getItem('clientId'));
-				} else {
-					localStorage.setItem('clientId', 0);
-				}
-				if (localStorage.getItem('clientName')) {
-					localStorage.setItem('clientName', localStorage.getItem('clientName'));
-				} else {
-					localStorage.setItem('clientName', '');
-				}
-				if (localStorage.getItem('projectId')) {
-					localStorage.setItem('projectId', localStorage.getItem('projectId'));
-				} else {
-					localStorage.setItem('projectId', 0);
-				}
-				if (localStorage.getItem('batchId')) {
-					localStorage.setItem('batchId', localStorage.getItem('batchId'));
-				} else {
+			if (selectedRecord.data.loginSuccess) {
+				// Helper.setLoginUserId(result.securityUserId);
+				Helper.setLoginData(selectedRecord.data);	
+				var currentDate = new Date();
+				Helper.CURRENT_YEAR = currentDate.getFullYear();
+				// store secured token for timecard communications
+				localStorage.setItem('securedToken', selectedRecord.data.securedToken);
+				// store user and header information in local storage    						
+				localStorage.setItem('userId', selectedRecord.data.userId);
+				localStorage.setItem('securityUserId', selectedRecord.data.securityUserId);
+				Helper.setLoginUserId(selectedRecord.data.securityUserId);
+				if (selectedRecord.data.eorId != 0 || selectedRecord.data.clientId != 0) {
+					localStorage.setItem('eorId', selectedRecord.data.eorId);
+					localStorage.setItem('clientId', selectedRecord.data.clientId);
+					localStorage.setItem('clientName', selectedRecord.data.clientName);
+					localStorage.setItem('projectId', selectedRecord.data.projectId);
 					localStorage.setItem('batchId', 0);
-				}
-				if (localStorage.getItem('batchType')) {
-					localStorage.setItem('batchType', localStorage.getItem('batchType'));
-				} else {
 					localStorage.setItem('batchType', '');
+				} else {
+					if (localStorage.getItem('eorId')) {
+						localStorage.setItem('eorId', localStorage.getItem('eorId'));
+					} else {
+						localStorage.setItem('eorId', 0);
+					}
+					if (localStorage.getItem('clientId')) {
+						localStorage.setItem('clientId', localStorage.getItem('clientId'));
+					} else {
+						localStorage.setItem('clientId', 0);
+					}
+					if (localStorage.getItem('clientName')) {
+						localStorage.setItem('clientName', localStorage.getItem('clientName'));
+					} else {
+						localStorage.setItem('clientName', '');
+					}
+					if (localStorage.getItem('projectId')) {
+						localStorage.setItem('projectId', localStorage.getItem('projectId'));
+					} else {
+						localStorage.setItem('projectId', 0);
+					}
+					if (localStorage.getItem('batchId')) {
+						localStorage.setItem('batchId', localStorage.getItem('batchId'));
+					} else {
+						localStorage.setItem('batchId', 0);
+					}
+					if (localStorage.getItem('batchType')) {
+						localStorage.setItem('batchType', localStorage.getItem('batchType'));
+					} else {
+						localStorage.setItem('batchType', '');
+					}
 				}
-			}
-			// for permission
-			if (selectedRecord.data.userSecurables) {
-				Permission.setUserSecurablesList(selectedRecord.data.userSecurables);
-			}
-			if (selectedRecord.data.userRoles) {
-				Permission.setUserRolesList(selectedRecord.data.userRoles);
-				// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
-			}
-			if (selectedRecord.data.admin) {
-				Permission.setIsMasterAdmin(selectedRecord.data.admin);
-			} else {
-				Permission.setIsMasterAdmin(false);
-			}
-			
-			me.getView().destroy();
-			// Add the main view to the viewport
-			Ext.widget('app-main');
-			// Display login user
-			var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + selectedRecord.data.systemMessage + '</span></p>';
-			Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(selectedRecord.data.userId, 25, false));
-
-			Ext.Ajax.setDefaultHeaders({
-				'securedToken' : selectedRecord.data.securedToken
-			});
-			if (selectedRecord.data.systemMessage != undefined && selectedRecord.data.systemMessage != "") {
-				Ext.get('prodMaintenanceMessage').update(systemMsg);
+				// for permission
+				if (selectedRecord.data.userSecurables) {
+					Permission.setUserSecurablesList(selectedRecord.data.userSecurables);
+				}
+				if (selectedRecord.data.userRoles) {
+					Permission.setUserRolesList(selectedRecord.data.userRoles);
+					// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+				}
+				if (selectedRecord.data.admin) {
+					Permission.setIsMasterAdmin(selectedRecord.data.admin);
+				} else {
+					Permission.setIsMasterAdmin(false);
+				}
+				
+				me.getView().destroy();
+				// Add the main view to the viewport
+				Ext.widget('app-main');
+				// Display login user
+				var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + selectedRecord.data.systemMessage + '</span></p>';
+				Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(selectedRecord.data.userId, 25, false));
+	
+				Ext.Ajax.setDefaultHeaders({
+					'securedToken' : selectedRecord.data.securedToken
+				});
+				if (selectedRecord.data.systemMessage != undefined && selectedRecord.data.systemMessage != "") {
+					Ext.get('prodMaintenanceMessage').update(systemMsg);
+					Ext.Msg.show({
+						title : 'Info',
+						msg : selectedRecord.data.systemMessage,
+						icon : Ext.Msg.INFO,
+						buttons : Ext.Msg.OK
+					});
+				}
+			} else if (selectedRecord.data.systemDown == true) {
+				me.getView().destroy();
 				Ext.Msg.show({
-					title : 'Info',
+					title : 'Error',
 					msg : selectedRecord.data.systemMessage,
-					icon : Ext.Msg.INFO,
+					icon : Ext.Msg.ERROR,
 					buttons : Ext.Msg.OK
 				});
 			}
