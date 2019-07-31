@@ -105,7 +105,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					approvedDate.hide();
 				}
 				
-				if (!Permission.getIsMasterAdmin() && invoiceGroupData.isInvoiceLockedForACHDebit == 1 && invoiceGroupStatus.toUpperCase() == 'PROCESSED') {
+				if (!Permission.getIsMasterAdmin() && invoiceGroupData.isInvoiceLockedForACHDebit == 1 
+						&& (invoiceGroupStatus == 'Processed' || invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp')) {
 					me.lookupReference('btnUnFinalize').disable();
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
@@ -151,7 +152,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			if (!Permission.getIsMasterAdmin()) {
 				var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				for (var i = 0; i < selectedRecord.length; i++ ) {
-					if (selectedRecord[i].get('isInvoiceLockedForACHDebit') == 1 && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED') {
+					if (selectedRecord[i].get('isInvoiceLockedForACHDebit') == 1 
+							&& (selectedRecord[i].get('invoiceGroupStatus') == 'Processed' 
+								|| selectedRecord[i].get('invoiceGroupStatus') == 'Processed-cp(H)'
+								|| selectedRecord[i].get('invoiceGroupStatus') == 'Processed-cp')) {
 						me.lookupReference('btnUnFinalize').disable();
 					}
 				}
