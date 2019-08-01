@@ -106,8 +106,9 @@ AS
                    OR ps.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To)
       ORDER  BY
         Aggregate_by,
-		employeeName
-
+		employeeName,
+		check_number,
+		checkDate
 
 	
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
