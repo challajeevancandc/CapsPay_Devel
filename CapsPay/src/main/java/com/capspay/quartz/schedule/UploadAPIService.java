@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FMSMeta;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.FileReferenceVO;
@@ -60,7 +61,36 @@ public class UploadAPIService {
 	 * @param fileDetails
 	 * @throws Exception
 	 */
+	public  Map<String , FMSDataVO> uploadCall(FileDataVO fileDetails, Map<String, Object> map, Map<String , FMSDataVO> responseMap)throws Exception {
+		MetadataResponseVO metadataResponseVO = null;
+		FMSDataVO fmsDataVo = null;
+		if(!responseMap.containsKey("FMS-DATA")) {
+			ResponseVO responseVO = checkTenantExist();
+			if(responseVO == null) {
+				throw new AuthenticationException();
+			}
+			LOGGER.info("Tenant exist in FMS ");
+			AuthResponse authResponse = authenticate();
+			if(authResponse == null || authResponse.getAccessToken() == null) {
+				throw new AuthenticationException();
+			}
+			 metadataResponseVO = getTenantMetadata(authResponse.getAccessToken());
+			fmsDataVo = new FMSDataVO();
+			fmsDataVo.setToken(authResponse.getAccessToken());
+			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
+			responseMap.put("FMS-DATA", fmsDataVo);
+		} else {
+			System.out.println("Map contains data ********************************");
+			fmsDataVo = responseMap.get("FMS-DATA");
+		}
+		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
+		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
+		this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+		return responseMap;
+	}
+	
 	public  String uploadCall(FileDataVO fileDetails, Map<String, Object> map)throws Exception {
+		
 		ResponseVO responseVO = checkTenantExist();
 		if(responseVO == null) {
 			throw new AuthenticationException();
@@ -71,7 +101,6 @@ public class UploadAPIService {
 			throw new AuthenticationException();
 		}
 		MetadataResponseVO metadataResponseVO = getTenantMetadata(authResponse.getAccessToken());
-
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		return this.upload(authResponse.getAccessToken(), fileDetails, metadataStr, map);
 	}
