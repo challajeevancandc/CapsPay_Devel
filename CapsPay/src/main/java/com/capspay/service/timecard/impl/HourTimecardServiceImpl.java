@@ -338,7 +338,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeaderDto.setGuaranteeHours(BigDecimal.ZERO);
 					timecardHeaderDto.setGuaranteeDays(0);
 				}				
-				timecardHeaderDto.setPayFrequency("W");
+				//timecardHeaderDto.setPayFrequency("W");
 				timecardHeaderDto.setIsAllowPartialWorkWeek(0);
 				timecardHeaderDto.setIsNewCommercial(0);
 				timecardHeaderDto.setIsSickTimeAccrual(hourTimecardDto.getHourTimecardGrossList().get(0).getIsSickTimeAccrual());
