@@ -757,7 +757,9 @@ import com.symmetry.ste.FederalFilingStatus;
 						|| (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")
 								&& !GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2)))) {
 					// Exclude Non-withholding state taxes (SIT)
-					continue;
+					if (!GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2))) {
+						continue;
+					}
 				}
 				
 				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 
@@ -776,6 +778,11 @@ import com.symmetry.ste.FederalFilingStatus;
 					tax.setAmount(eorTax.getTaxAmount());
 					tax.setTaxableAmount(eorTax.getTaxGrossSubjectWages());
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
+					
+					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0) {
+						tax.setTaxableAmount(eorTax.getTaxGrossWages());
+						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
+					}
 					
 					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
 						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
