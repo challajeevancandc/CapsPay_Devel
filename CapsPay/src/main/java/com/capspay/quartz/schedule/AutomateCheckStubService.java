@@ -83,6 +83,8 @@ public class AutomateCheckStubService {
 				for(CheckstubFmsDto checkstubFmsDto : checkstubList) {
 					System.out.println(checkstubFmsDto.toString());
 					System.out.println("hour    :  " + hour + " isHoliday : " + isHoliday);
+					hour = DateUtil.getHour24HourFormat();
+					
 					if(hour >= 4  && hour < 20 && isHoliday == false) {
 						System.out.println("Schedular process terminated ");
 						return null;
