@@ -58,7 +58,8 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [First_Name] [varchar] (50) NULL,
 [Guarantee_Hours] [decimal] (5,2) NULL,
 [Guarantee_Days] [smallint] NULL,
-[Rate_Units] [varchar] (3) NULL
+[Rate_Units] [varchar] (3) NULL,
+[Bump] [decimal] (20, 2) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] ADD CONSTRAINT [PK__Vi_Inter__70E15BF3302FB361] PRIMARY KEY CLUSTERED  ([Interface_Timecard_Id]) ON [PRIMARY]
