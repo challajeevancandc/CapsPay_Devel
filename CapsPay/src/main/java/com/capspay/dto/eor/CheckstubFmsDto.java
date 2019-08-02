@@ -27,6 +27,9 @@ public class CheckstubFmsDto {
 	private Integer employeeId;
 	
 	private Long paySheetId;
+	private Boolean isOverride;
+	private String fileRefId;
+	
 	public Long getCheckNumber() {
 		return checkNumber;
 	}
@@ -124,13 +127,17 @@ public class CheckstubFmsDto {
 	public void setPaySheetId(Long paySheetId) {
 		this.paySheetId = paySheetId;
 	}
-	@Override
-	public String toString() {
-		return "CheckstubFmsDto [checkNumber=" + checkNumber + ", eorId=" + eorId + ", ssn=" + ssn + ", payDate="
-				+ payDate + ", clientId=" + clientId + ", projectId=" + projectId + ", updatedBy=" + updatedBy
-				+ ", firstName=" + firstName + ", lastName=" + lastName + ", workStartDate=" + workStartDate
-				+ ", workEndDate=" + workEndDate + ", taxYear=" + taxYear + ", checkAmount=" + checkAmount
-				+ ", isVoided=" + isVoided + ", employeeId=" + employeeId + ", paySheetId=" + paySheetId + "]";
+	public Boolean getIsOverride() {
+		return isOverride;
+	}
+	public void setIsOverride(Boolean isOverride) {
+		this.isOverride = isOverride;
+	}
+	public String getFileRefId() {
+		return fileRefId;
+	}
+	public void setFileRefId(String fileRefId) {
+		this.fileRefId = fileRefId;
 	}
 	
 }

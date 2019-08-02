@@ -249,9 +249,16 @@
 	
 	<update id="updatePaySheetForFMS" parameterType="java.util.Map">
 		UPDATE CapsPay.Ps_Pay_Sheet
-		SET file_reference_id = #{fileRefId} , Schedule_Updated_Date= GETDATE()
+		SET file_reference_id = #{fileRefId} , Fms_File_Uploaded_On= GETDATE()
 		WHERE Pay_Sheet_Id = #{paySheetId};
 	</update>
+	
+	<update id="updatePaySheetForFMSIsOverride" parameterType="java.util.Map">
+		UPDATE CapsPay.Ps_Pay_Sheet
+		SET Is_Override = 0 , Fms_File_Uploaded_On= GETDATE()
+		WHERE Pay_Sheet_Id = #{paySheetId};
+	</update>
+	
 	
 	<update id="updateFirstPreInvoicedDateByInvoiceGroupId" parameterType="java.lang.Long">
 		UPDATE CapsPay.Pa_Batch

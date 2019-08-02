@@ -199,4 +199,6 @@ public interface GtnCalculationDao {
 
 	void updatePaySheetForFMS(Long paySheetId, String fileRefId);
 
+	void updatePaySheetForFMSIsOverride(Long paySheetId);
+
 }

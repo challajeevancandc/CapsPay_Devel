@@ -745,4 +745,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("fileRefId", fileRefId);
 		sessionTemplate.selectList("gtnCalculationSqlMap.updatePaySheetForFMS", params);
 	}
+	@Override
+	public void updatePaySheetForFMSIsOverride(Long paySheetId) {
+		logger.info("updatePaySheetForFMS");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("paySheetId", paySheetId);
+		sessionTemplate.selectList("gtnCalculationSqlMap.updatePaySheetForFMSIsOverride", params);
+	}
 }

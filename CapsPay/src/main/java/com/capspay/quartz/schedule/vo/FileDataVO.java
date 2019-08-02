@@ -31,6 +31,7 @@ public class FileDataVO {
 	private String isVoid;
 	private String eorId;
 	private Long paySheetId;
+	private Boolean isOverride;
 	
 	public String getFileName() {
 		return fileName;
@@ -194,5 +195,12 @@ public class FileDataVO {
 	public void setPaySheetId(Long paySheetId) {
 		this.paySheetId = paySheetId;
 	}
+	public Boolean getIsOverride() {
+		return isOverride;
+	}
+	public void setIsOverride(Boolean isOverride) {
+		this.isOverride = isOverride;
+	}
+	
 	
 }

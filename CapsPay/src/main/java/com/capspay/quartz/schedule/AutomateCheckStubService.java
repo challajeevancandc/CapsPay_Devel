@@ -90,7 +90,7 @@ public class AutomateCheckStubService {
 						return null;
 					}
 
-					Map reportMap = this.checkStubReport(checkstubFmsDto.getCheckNumber().toString(), checkstubFmsDto.getClientId().intValue(), 1, checkstubFmsDto.getUpdatedBy(), checkstubFmsDto.getEorId(), "SCHEDULE_USER");
+					Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
 					if(reportMap.isEmpty()) {
 						continue;
 					}
@@ -102,6 +102,8 @@ public class AutomateCheckStubService {
 					fileDetailsVo.setFileName(checkstubFmsDto.getCheckNumber().toString());
 					fileDetailsVo.setProjectOrganizationId(Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
 					fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
+					fileDetailsVo.setFileRefId(checkstubFmsDto.getFileRefId());
+					fileDetailsVo.setIsOverride(checkstubFmsDto.getIsOverride());
 					Map<String, Object> map = prepareUploadMetaData(checkstubFmsDto);
 					responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
 					if(resultFile.exists()) {
@@ -133,7 +135,7 @@ public class AutomateCheckStubService {
 				checkstubList = eorDao.fetchCheckstubEmpDetails(checkNumber);
 				for(CheckstubFmsDto checkstubFmsDto : checkstubList) {
 					logger.info(checkstubFmsDto.toString());
-					Map reportMap = this.checkStubReport(checkstubFmsDto.getCheckNumber().toString(), checkstubFmsDto.getClientId().intValue(), 1, checkstubFmsDto.getUpdatedBy(), checkstubFmsDto.getEorId(), "SCHEDULE_USER");
+					Map reportMap = this.checkStubReport( 1, "SCHEDULE_USER", checkstubFmsDto);
 					if(reportMap.isEmpty()) {
 						break;
 					}
@@ -158,26 +160,22 @@ public class AutomateCheckStubService {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
-//			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
-//			Date date  = new Date();
-//			String subject = "Errored: Upload Check Stub to FMS - " + format.format(date); 
-//			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject, "Schedule job failed due to Error : " + e.getMessage());
-		}
+			}
 		return null;
 	}
 
-	private Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName) throws Exception {
+	private Map<String, String> checkStubReport(Integer isCheckStub, String userName, CheckstubFmsDto checkstubFmsDto) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
-		reportId = submitReportService.getCheckStubReportId(clientId);
+		reportId = submitReportService.getCheckStubReportId(checkstubFmsDto.getClientId().intValue());
 		Map<String, String> params = new HashMap<String, String>();
 		if(reportId == null) {
 			return params;
 		}
-		params.put("pCheckNumber_from", checkNumber.toString());
-		params.put("pCheckNumber_to", checkNumber.toString());
-		params.put("pUserId", userId + EMPTY_STRING);
-		params.put("peor", eorId + EMPTY_STRING);
+		params.put("pCheckNumber_from", checkstubFmsDto.getCheckNumber().toString());
+		params.put("pCheckNumber_to", checkstubFmsDto.getCheckNumber().toString());
+		params.put("pUserId", checkstubFmsDto.getUpdatedBy() + EMPTY_STRING);
+		params.put("peor", checkstubFmsDto.getEorId() + EMPTY_STRING);
 		params.put("pCheckStub", isCheckStub + EMPTY_STRING);
 		params.put("reportId", reportId + EMPTY_STRING);
 		params.put("exportDirectory", "/var/export_dir");

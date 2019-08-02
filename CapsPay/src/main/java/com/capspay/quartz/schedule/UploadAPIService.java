@@ -1,6 +1,8 @@
 package com.capspay.quartz.schedule;
 
 import java.io.File;
+import java.io.IOException;
+import java.net.URISyntaxException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,6 +13,7 @@ import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
+import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
@@ -85,7 +88,11 @@ public class UploadAPIService {
 		}
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
-		this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+		if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
+			this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+		} else {
+			this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+		}
 		return responseMap;
 	}
 	
@@ -271,6 +278,42 @@ public class UploadAPIService {
 		return null;
 	}
 
+	
+	private String replaceFileInFMS(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws ClientProtocolException, IOException, URISyntaxException {
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		//for (FileDataVO fileDataVO : fileDetails) {
+		File file =  null;
+		file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+		HttpResponse httpResponse = null;
+		Map<String, String> headers = new HashMap<String,String>();
+		LOGGER.info(file.getName());
+		ContentType contentType = ContentType.create("application/pdf");
+
+		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+		builder.setCharset(Consts.UTF_8);
+		builder.addBinaryBody("file", file, contentType, file.getName());
+		HttpEntity multipart = builder.build();
+		System.out.println("meta : " +  meta);
+		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.REPLACE_FILE_URL);
+
+		uriBuilder.setParameter("organizationId", environment.getProperty("ORGANIZATION_ID")  != null?environment.getProperty("ORGANIZATION_ID").toString():"0")
+		.addParameter("templateId", environment.getProperty("TEMPLATE_ID"))
+		.addParameter("fileKey", fileDataVO.getFileRefId());
+		headers.put("Authorization", "Bearer " + token);
+		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+
+		LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+			// Call save IS_OVERRIDE flag to 0
+			gtnCalculationDao.updatePaySheetForFMSIsOverride(fileDataVO.getPaySheetId());
+			LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+			return null;
+		}
+		return null;
+	}
 
 	public String getPreSignedURLByReferenceID(String referenceId) throws Exception {
 		ResponseVO responseVO = checkTenantExist();

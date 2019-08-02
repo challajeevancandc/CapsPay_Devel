@@ -71,7 +71,7 @@
   <!-- Run the job every 10 min  -->
     <bean id="cronTrigger10Min"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="checkStubJobDetails" />
-        <property name="cronExpression" value="0 0/10 * 1/1 * ? *" />
+        <property name="cronExpression" value="0 0 0/4 1/1 * ? *" />
     </bean>
 
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
@@ -92,7 +92,7 @@
                 <ref bean="cronTrigger7PM"/>
                 <ref bean="cronTrigger8PM" />
                 <ref bean="cronTriggerHourly" />
-            	<ref bean="cronTrigger10Min"/>   
+            	<ref bean="cronTrigger10Min" />   
             </list>
         </property>
     </bean>
