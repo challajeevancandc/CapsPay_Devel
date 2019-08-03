@@ -1,4 +1,4 @@
-ALTER PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
                                                  @P_Proc_Return_Code INT OUTPUT
@@ -688,6 +688,67 @@ AS
                        OR ISNULL(proj.cc_project, 0) = 0)
                      AND invg.is_deleted = 0
                      AND invg.invoice_group_id = @P_Invoice_Group_Id
+
+				-- Multiple pay-frequencies
+				IF OBJECT_ID('tempdb..#tmp_multiple_pay_frequencies') IS NOT NULL
+					DROP TABLE #tmp_multiple_pay_frequencies;
+
+				SELECT   ps.Ssn ,
+						 ps.First_Name ,
+						 ps.Last_Name ,
+						 ps.Eor_Employee_Id ,
+						 ig.Invoice_Group_Id
+				INTO     #tmp_multiple_pay_frequencies
+				FROM     CapsPay.Pr_Invoice_Group ig
+						 INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+															  AND inv.Is_Deleted = 0
+						 INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+														   AND pb.Is_Deleted = 0
+						 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+																	  AND tch.Is_Deleted = 0
+						 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+															   AND ps.Is_Deleted = 0
+						 INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+															   AND proj.Is_Deleted = 0
+						 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+																   AND emp.Is_Deleted = 0
+				WHERE    ig.Invoice_Group_Id = @P_Invoice_Group_Id
+				GROUP BY ps.Ssn ,
+						 ps.First_Name ,
+						 ps.Last_Name ,
+						 ps.Eor_Employee_Id ,
+						 ig.Invoice_Group_Id
+				HAVING   COUNT(DISTINCT
+								  COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+											   NULL ,
+											   tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+							  ) > 1;
+
+				INSERT INTO CapsPay.Pr_Invoice_Messages (   Invoice_Id ,
+															Invoice_Sheet_Id ,
+															Message_Type , -- AS Process_Type,
+															[Message] ,    -- AS compute_msg,
+															Is_Deleted ,   -- AS Deleted,
+															Created_On ,
+															Created_By ,
+															Invoice_Group_Id ,
+															Severity
+														)
+							SELECT NULL AS Invoice_id ,
+								   NULL AS Invoice_sheet_id ,
+								   'GTN' AS Message_type ,
+								   CONCAT(
+											 'SSN - ' ,
+											 Ssn + ' ' + First_Name + ', ' + Last_Name
+											 + ' has multiple pay-frequencies in Invoice Group id # '
+											 + CONVERT(VARCHAR(20), Invoice_Group_Id)
+										 ) AS [Message] ,
+								   0 AS Deleted ,
+								   GETDATE() AS Created_on ,
+								   @P_User_Id AS Created_by ,
+								   Invoice_Group_Id ,
+								   'E' AS Severity
+							FROM   #tmp_multiple_pay_frequencies;
 
           --canada taxes exempt
           INSERT INTO Capspay.Pr_Invoice_Messages
