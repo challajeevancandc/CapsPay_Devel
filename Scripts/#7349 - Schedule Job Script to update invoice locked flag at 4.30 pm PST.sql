@@ -1,6 +1,6 @@
-UPDATE inv
-SET    inv.Is_Invoice_Locked_For_ACH_Debit = 1 ,
-       inv.Invoice_Locked_Date = GETDATE()
+UPDATE ig
+SET    ig.Is_Invoice_Locked_For_ACH_Debit = 1 ,
+       ig.Invoice_Locked_Date = GETDATE()
 FROM   CapsPay.Pr_Invoice_Group ig
        JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
                                       AND inv.Is_Deleted = 0
