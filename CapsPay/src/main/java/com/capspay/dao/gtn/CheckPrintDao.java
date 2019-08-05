@@ -2,6 +2,7 @@ package com.capspay.dao.gtn;
 
 import java.util.List;
 
+import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.model.gtn.BankCheckNumberAudit;
@@ -42,4 +43,8 @@ public interface CheckPrintDao {
 	void updateInvoiceGroupsForCheck(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
 	
 	void updateChecksPrintedDate(List<Long> invoiceGroupIds);
+	
+	PaySheetDto getDuplicateCheckNumbersData(Long invoiceGroupId);
+	
+	void revertCheckNumbersAssignment(Long invoiceGroupId, int userId);
 }

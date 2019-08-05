@@ -34,6 +34,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.CheckPrintDao;
+import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.PrintJobDto;
@@ -288,6 +289,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	public void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) throws Exception{
 		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
+	    PaySheetDto paySheetDto = new PaySheetDto();
 		
 		if (job.getIsReprintChecks() != 1) {
 			if (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y")) {
@@ -330,6 +332,18 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				return;
 			} 
+		}
+		paySheetDto = checkPrintDao.getDuplicateCheckNumbersData(checkNumberDto.getInvoiceGroupId());
+		if (paySheetDto != null) {
+			System.out.println("getDuplicateCheckNumbersData : "+paySheetDto.getCheckNumber());
+			//logger.error(checkNumberDto.getErrorMessage());
+			
+			job.setErrorMessage("Duplicate Check Number printed for SSN #"+ paySheetDto.getSsn() + "in Invoice Group Id " + paySheetDto.getInvoiceGroupId() );
+			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+			checkPrintDao.revertCheckNumbersAssignment(checkNumberDto.getInvoiceGroupId(), checkNumberDto.getLockUser());
+			gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), "Duplicate Check Number printed for SSN # "+ paySheetDto.getSsn() + " in Invoice Group Id " + paySheetDto.getInvoiceGroupId());
+			System.out.println("the error message is :"+job.getErrorMessage());
+			return;
 		}
 		printCheckReport(job, checkPrintParams, checkNumberDto);
 		logger.info("printCheckJob - Completed");

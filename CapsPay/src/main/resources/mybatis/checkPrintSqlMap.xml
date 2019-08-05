@@ -181,6 +181,19 @@
 		FROM   Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
 		WHERE  ig.is_deleted = 0 AND ig.Invoice_Group_Id = #{invoiceGroupId}
 	</select>
+
+	<select id="getDuplicateCheckNumbersData" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.PaySheetDto">
+		SELECT TOP 1 ips.invoice_group_id as invoiceGroupId,
+		       ips.check_number as checkNumber,
+		       ips.ssn
+		FROM   CapsPay.Ps_Pay_Sheet ips WITH (NOLOCK)
+		JOIN   (SELECT ps.check_number,
+		               ps.eor_employee_id
+		        FROM   CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
+		        WHERE  ps.is_deleted = 0
+		               AND ps.invoice_group_id = #{invoiceGroupId}) AS a ON a.check_number = ips.check_number
+		                                                         AND a.eor_employee_id != ips.eor_employee_id 
+	</select>
 	
 	<update id="updateInvoiceGroupsForCheck"  parameterType="java.util.List">
 		<foreach collection="list" item="ig"  separator=";">
@@ -198,6 +211,11 @@
 			SET Checks_Printed_On = GETDATE()
 			WHERE Invoice_Group_Id = #{invoiceGroupId}
 		</foreach>
+	</update>
+
+
+	<update id="revertCheckNumbersAssignment" parameterType="java.util.Map">
+		EXEC CapsPay.usp_revert_check_number_assignment #{invoiceGroupId}, #{userId};
 	</update>
 	
 </mapper>

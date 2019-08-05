@@ -1,6 +1,8 @@
 package com.capspay.dao.gtn.impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -10,8 +12,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.CheckPrintDao;
+import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.model.gtn.BankCheckNumberAudit;
@@ -130,6 +135,22 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	public void updateChecksPrintedDate(List<Long> invoiceGroupIds) {
 		logger.info("CheckPrintDaoImpl -> updateInvoiceGroup");
 		sessionTemplate.update("checkPrintSqlMap.updateChecksPrintedDate", invoiceGroupIds);
+	}
+	
+	@Override
+	public PaySheetDto getDuplicateCheckNumbersData(Long invoiceGroupId) {
+		logger.info("CheckPrintDaoImpl -> getDuplicateCheckNumbersData");
+		return sessionTemplate.selectOne("checkPrintSqlMap.getDuplicateCheckNumbersData", invoiceGroupId);		
+	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void revertCheckNumbersAssignment(Long invoiceGroupId, int userId) {
+		logger.info("CheckPrintDaoImpl -> revertCheckNumbersAssignment");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("userId", userId);
+		sessionTemplate.update("checkPrintSqlMap.revertCheckNumbersAssignment", params);
 	}
 
 }
