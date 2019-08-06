@@ -247,7 +247,7 @@ public class UploadAPIService {
 				builder.setCharset(Consts.UTF_8);
 				builder.addBinaryBody("file", file, contentType, file.getName());
 				HttpEntity multipart = builder.build();
-				System.out.println("meta : " +  meta);
+				//System.out.println("meta : " +  meta);
 				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 
 				uriBuilder.setParameter("displayName", fileDataVO.getFileName())

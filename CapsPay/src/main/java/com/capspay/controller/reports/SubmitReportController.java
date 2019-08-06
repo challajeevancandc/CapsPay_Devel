@@ -1357,7 +1357,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	
 
 	@RequestMapping(value = "/submitReportController/fetchFileFromFMS", method = RequestMethod.POST)
-	public @ResponseBody String test(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, HttpServletRequest request, HttpServletResponse response) throws Exception {
+	public @ResponseBody String fetchFileFromFMS(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> fetchFileFromFMS");
 		try {
 			String fileReferenceId = this.fetchFileReferenceIdByCheckNumber(checkNumber);
