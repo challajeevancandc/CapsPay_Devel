@@ -20,14 +20,12 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 		}
 	},
 	onPayoutBtnClick : function(btn) {
-		// write code for Copy TimeCards
 		var me = this;
 		if (Helper.getBatchType().toUpperCase() != 'ACCR-PAYOUT') {
 			;
 			Helper.showMessage('Error', 'You must select a new payout batch in the header.', null, Ext.MessageBox.ERROR);
 		} else {
 			var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-			// Helper.showConfirmation('Do you want to payout the selected accruals to batch' +batchCmb.getValue()+' ?', 'Confirm', me.getPayOut());
 			Ext.Msg.show({
 				title : 'Confirm',
 				msg : 'Do you want to payout the selected accruals to batch ' + batchCmb.getValue() + ' ?',
@@ -37,9 +35,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 					if (btn === 'yes') {
 						Helper.showMessage('', 'Payout done.');
 						me.getPayOut();
-					} /*
-						 * else { return; }
-						 */
+					}
 				}
 			});
 		}
@@ -50,7 +46,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var currentForm = me.lookupReference('projectAccruedForm').getValues();
-		// var selectedRecord = me.lookupReference('projectAccForm').getSelectionModel().getSelection()[0].data;
 		if (projectCmb.getValue() != null) {
 			var paramsObject = {
 				projectId : projectCmb.getValue(),
@@ -99,10 +94,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
-			/*
-			 * //Getting the current form object this.currentForm = this.lookupReference(this.getView().formReference); // load record in form this.currentForm.loadRecord(selectedRecord); // calling this mixin function to enable the toolbar // buttons like save/delete/duplicate
-			 * this.enableButtonsOnRecordSelection(this.currentForm);
-			 */
 		}
 	}
 });

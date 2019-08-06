@@ -9,7 +9,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedModel', {
 	alias : 'viewmodel.project-projectaccrued-viewmodel',
 	requires : ['CapsPay.model.project.ProjectAccrued'],
 	stores : {
-
 		projectAccruedList : {
 			model : 'CapsPay.model.project.ProjectAccrued',
 			autoLoad : true,
@@ -54,7 +53,5 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedModel', {
 				}
 			}
 		}
-
 	}
-
 });

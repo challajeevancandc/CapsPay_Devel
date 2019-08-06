@@ -29,7 +29,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		modelName : 'CapsPay.model.project.ProjectAccrued',
 		margin : '5 5 5 5',
 		layout : 'hbox',
-
 		items : [{
 			xtype : 'datefield',
 			cls : 'tbLblCls',
@@ -132,7 +131,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 				handler : 'onRefreshBtnClick'
 			}]
 		},
-
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -140,25 +138,21 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			text : 'ProjectId',
 			dataIndex : 'projectId',
 			minWidth : 100,
-			// flex : 1,
 			hidden : true
 		}, {
 			text : 'Pay Type Code',
 			dataIndex : 'payTypeCode',
 			minWidth : 100,
-			// flex : 1,
 			hidden : true
 		}, {
 			text : 'Update Count',
 			dataIndex : 'updateCount',
 			minWidth : 100,
-			flex : 1,
 			hidden : true
 		}, {
 			text : 'Name',
 			dataIndex : 'employeeName',
-			minWidth : 200,
-			flex : 1
+			minWidth : 350
 		}, {
 			text : 'SSN',
 			dataIndex : 'ssn',
@@ -166,11 +160,11 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		}, {
 			text : 'Fringe Type',
 			dataIndex : 'fringeType',
-			minWidth : 100
+			minWidth : 130
 		}, {
 			text : 'Batch',
-			dataIndex : 'batchnumber',
-			minWidth : 100
+			dataIndex : 'batchNumber',
+			minWidth : 500
 		}, {
 			text : 'From',
 			dataIndex : 'fromDate',
@@ -189,14 +183,17 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			dataIndex : 'paidHnw',
 			renderer : Ext.util.Format.numberRenderer('0.000000'),
 			minWidth : 100
+		}, {
+			text : 'Payout Balance',
+			dataIndex : 'payoutBalance',
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			minWidth : 110
 		}],
 		bind : {
 			store : '{projectAccruedList}'
 		},
-		// flex : 1,
 		split : true
 	}],
-
 	listeners : {
 		afterrender : 'populateDefaultValuesAfterViewRender'
 	}

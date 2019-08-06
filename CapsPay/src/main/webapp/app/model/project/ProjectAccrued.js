@@ -22,7 +22,7 @@ Ext.define('CapsPay.model.project.ProjectAccrued', {
 		name : 'fringeType',
 		type : 'string'
 	}, {
-		name : 'batchnumber',
+		name : 'batchNumber',
 		type : 'string'
 	}, {
 		name : 'fromDate',
@@ -54,6 +54,8 @@ Ext.define('CapsPay.model.project.ProjectAccrued', {
 	}, {
 		name : 'employeeName',
 		type : 'string'
+	}, {
+		name : 'payoutBalance',
+		type : 'string'
 	}]
-
 });

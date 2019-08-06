@@ -1,23 +1,29 @@
 SET ANSI_NULLS ON
+
 GO
+
 SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_projects_accrued_list] (@P_Project_Id           INT,
-                                                            @P_Start_Of_Week_From   DATE,
-                                                            @P_Start_Of_Week_To     DATE,
-                                                            @P_Fringe_Type_Id       SMALLINT,
-                                                            @P_Show_Pending_Batches BIT,
-                                                            @P_Filter               VARCHAR(250),
-                                                            @P_Order_By             VARCHAR(100),
-                                                            @P_Offset               INT,
-                                                            @P_Pagelimit            INT)
+                                                           @P_Start_Of_Week_From   DATE,
+                                                           @P_Start_Of_Week_To     DATE,
+                                                           @P_Fringe_Type_Id       SMALLINT,
+                                                           @P_Show_Pending_Batches BIT,
+                                                           @P_Filter               VARCHAR(250),
+                                                           @P_Order_By             VARCHAR(100),
+                                                           @P_Offset               INT,
+                                                           @P_Pagelimit            INT)
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
       DECLARE @Sql NVARCHAR(4000);
+
+      IF OBJECT_ID('tempdb..#tmp_pre_results_details') IS NOT NULL
+        DROP TABLE #tmp_pre_results_details;
 
       IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
         DROP TABLE #tmp_pre_results;
@@ -31,14 +37,12 @@ AS
                       Frt.fringe_type AS Fringetype,
                       Frl.pay_type_code AS Paytypecode,
                       Proj_emp.project_id AS projectId,
-                      '' AS Batchnumber,
-                      SUM(Tcf.fringe_amount) AS Amount,
+                      pb.batch_id AS batchNumber,
+                      Tcf.fringe_amount AS Amount,
                       COALESCE(Hnw.paid_hnw, 0) AS Paidhnw,
-                      MIN(Tch.start_of_week) AS Fromdate,
-                      MAX(Tch.start_of_week) AS Todate,
-                      NULL AS totalCount,
-                      '01-details' AS detailType
-      INTO            #tmp_pre_results
+                      Tch.start_of_week AS Fromdate,
+                      Tch.start_of_week AS Todate
+      INTO            #tmp_pre_results_details
       FROM            Capspay.Tc_Fringe tcf
       INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_day_id = Tcf.timecard_day_id
                                                      AND Tcd.is_deleted = 0
@@ -90,9 +94,9 @@ AS
                                        AND Usedhnw.tc_timecard_day_hnw_payout_id IS NULL
                                        AND Pb.is_deleted = 0
                                        AND Tcd.g_time_out = 0
-                                      
                                        /*pay_type_code is not matching when tc override to HRC type, changing condition to pay_type rather pay_type_code*/
-                                        AND (tcg.pay_type_code = 'HOL'  OR tcg.pay_type = '172')
+                                       AND (tcg.pay_type_code = 'HOL'
+                                             OR tcg.pay_type = '172')
                                        AND Tcd.work_status NOT IN ('Work', 'Travel', 'Idle', 'Paid Idle', 'Hold')
                                        AND Tcd.g_is_holiday = 1
                                        AND Tch.start_of_week BETWEEN isnull(@P_Start_Of_Week_From, Tch.start_of_week) AND isnull(@P_Start_Of_Week_To, Tch.start_of_week)
@@ -108,14 +112,57 @@ AS
                             OR pb.batch_status != 'Open')
                       AND Tch.start_of_week BETWEEN isnull(@P_Start_Of_Week_From, Tch.start_of_week) AND isnull(@P_Start_Of_Week_To, Tch.start_of_week)
                       AND Frt.fr_fringe_type_id = isnull(@P_Fringe_Type_Id, Frt.fr_fringe_type_id)
-      GROUP           BY
-        Cl_emp.employee_id,
-        concat(Cl_emp.last_name, ', ', Cl_emp.first_name),
-        Frt.fringe_type,
-        Frl.pay_type_code,
-        Proj_emp.project_id,
-        Hnw.paid_hnw,
-        Cl_emp.ssn
+
+      SELECT employeeid,
+             employeename,
+             ssn,
+             fringetype,
+             paytypecode,
+             projectid,
+             CONVERT(VARCHAR(8000), NULL) AS batchNumber,
+             SUM(amount) AS Amount,
+             paidhnw AS Paidhnw,
+             MIN(fromdate) AS Fromdate,
+             MAX(todate) AS Todate,
+             (SUM(amount) - COALESCE(paidhnw, 0)) AS payoutBalance,
+             NULL AS totalCount,
+             '01-details' AS detailType
+      INTO   #tmp_pre_results
+      FROM   #tmp_pre_results_details
+      GROUP  BY
+        employeeid,
+        employeename,
+        ssn,
+        fringetype,
+        paytypecode,
+        projectid,
+        paidhnw
+
+      UPDATE Tcd
+      SET    tcd.batchNumber = a.batchNumber
+      FROM   #tmp_pre_results tcd
+             JOIN (SELECT DISTINCT
+                          employeeid,
+                          employeename,
+                          ssn,
+                          fringetype,
+                          paytypecode,
+                          projectid,
+                          paidhnw,
+                          STUFF((SELECT DISTINCT
+                                        concat(',', td.batchNumber)
+                                 FROM   #tmp_pre_results_details td
+                                 WHERE  tcd.employeeid = td.employeeid
+                                        AND tcd.fringetype = td.fringetype
+                                        AND tcd.projectid = td.projectid
+                                        AND tcd.paidhnw = td.paidhnw
+                                        AND tcd.paytypecode = td.paytypecode
+                                 FOR XML PATH('')), 1, 1, '') AS batchNumber
+                   FROM   #tmp_pre_results_details tcd) AS a ON a.employeeid = tcd.employeeid
+                                                                AND a.fringetype = tcd.fringetype
+                                                                AND a.paytypecode = tcd.paytypecode
+                                                                AND a.projectid = tcd.projectid
+                                                                AND a.paidhnw = tcd.paidhnw
 
       --Offset @P_Offset Rows FETCH Next 101 Rows Only
       SELECT TOP 0 *
@@ -143,11 +190,12 @@ AS
              '' AS Fringetype,
              '' AS Paytypecode,
              0 AS projectId,
-             '' AS Batchnumber,
+             '' AS batchNumber,
              0 AS Amount,
              0 AS Paidhnw,
              GETDATE() AS Fromdate,
              GETDATE() AS Todate,
+             0 AS payoutBalance,
              COUNT(*) AS totalCount,
              '02-Totals' AS Detail_type
       FROM   #tmp_pre_results;
@@ -162,5 +210,4 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results;
-  END
-
+  END 
