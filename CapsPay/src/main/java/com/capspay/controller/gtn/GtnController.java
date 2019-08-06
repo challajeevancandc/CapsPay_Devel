@@ -162,6 +162,8 @@ public class GtnController  extends ErrorHandlingController {
 	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
+		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
+		
 		for (PrintJobDto printJobDto : printJobs) {
 			printJobDto.setPrintType(PrintType.CHECK);
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
@@ -187,6 +189,18 @@ public class GtnController  extends ErrorHandlingController {
 					e.printStackTrace();
 				}
 			}
+			else {
+				if (job.getErrorMessage().contains("Duplicate")) {
+					if (duplicateCheckNumberErrorMessage.length() > 0) {
+						duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
+					} else {
+						duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
+					}
+				}
+			}
+		}
+		if(duplicateCheckNumberErrorMessage.length() > 0) {
+			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
 		return printJobs;
 	}

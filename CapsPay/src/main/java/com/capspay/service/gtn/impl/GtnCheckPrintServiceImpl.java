@@ -52,6 +52,7 @@ import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
 import com.capspay.utils.reports.InvalidPrinterException;
 import com.capspay.utils.reports.ReportUtil;
+import com.itextpdf.text.log.SysoCounter;
 
 import net.sf.jasperreports.engine.JRParameter;
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -230,6 +231,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					} catch (Exception e) {
 						e.printStackTrace();
 						logger.error(e.getLocalizedMessage());
+					
 						job.setErrorMessage("Error: " + e.getLocalizedMessage());
 						gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
 						gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
@@ -268,8 +270,9 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		for (PrintJobDto job : jobs) {
 			try {
 				job.setTotalNetAmount(NumberFormat.getCurrencyInstance().format(totalNetAmount));
-				printCheckJob(job, checkNumberDto);
-				processedJobs.add(job);
+					printCheckJob(job, checkNumberDto);
+					processedJobs.add(job);
+
 				
 				if (StringUtils.isNotBlank(job.getErrorMessage())) {
 					gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
@@ -277,8 +280,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			} catch (Exception e) {
 				e.printStackTrace();
 				logger.error(e.getLocalizedMessage());
-				job.setErrorMessage("Error: " + e.getLocalizedMessage());
+				job.setErrorMessage(e.getLocalizedMessage());
+				if(!job.getErrorMessage().contains("Duplicate Check Number")) { 
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+				}
 				processedJobs.add(job);
 			}
 		}
@@ -289,7 +294,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	public void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) throws Exception{
 		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
-	    PaySheetDto paySheetDto = new PaySheetDto();
 		
 		if (job.getIsReprintChecks() != 1) {
 			if (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y")) {
@@ -333,17 +337,16 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				return;
 			} 
 		}
+		
+		PaySheetDto paySheetDto = new PaySheetDto();
 		paySheetDto = checkPrintDao.getDuplicateCheckNumbersData(checkNumberDto.getInvoiceGroupId());
 		if (paySheetDto != null) {
-			System.out.println("getDuplicateCheckNumbersData : "+paySheetDto.getCheckNumber());
-			//logger.error(checkNumberDto.getErrorMessage());
-			
-			job.setErrorMessage("Duplicate Check Number printed for SSN #"+ paySheetDto.getSsn() + "in Invoice Group Id " + paySheetDto.getInvoiceGroupId() );
-			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+			System.out.println("getDuplicateCheckNumbersData : " + paySheetDto.getCheckNumber());
+			job.setErrorMessage("Duplicate Check Number printed for SSN #" + paySheetDto.getSsn() + " in Invoice Group Id " + paySheetDto.getInvoiceGroupId());
+			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
 			checkPrintDao.revertCheckNumbersAssignment(checkNumberDto.getInvoiceGroupId(), checkNumberDto.getLockUser());
-			gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), "Duplicate Check Number printed for SSN # "+ paySheetDto.getSsn() + " in Invoice Group Id " + paySheetDto.getInvoiceGroupId());
-			System.out.println("the error message is :"+job.getErrorMessage());
-			return;
+			System.out.println("the error message is :" + job.getErrorMessage());
+			throw new Exception(job.getErrorMessage());
 		}
 		printCheckReport(job, checkPrintParams, checkNumberDto);
 		logger.info("printCheckJob - Completed");
