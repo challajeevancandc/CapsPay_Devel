@@ -898,7 +898,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				},
 				failure : function(response) {
 					if (response.responseText) {
-						Ext.Msg.alert('Error', response.responseText);
+						//Ext.Msg.alert('Error', response.responseText);
+						Ext.Msg.show({
+                            title : 'Error',
+                            msg : response.responseText,
+                            buttons : Ext.Msg.OK,
+                            fn : function(btn) {
+                                if (btn === 'ok') {
+                                    // timeCard will Refresh
+                                    me.onRefreshBtnClick();
+                                    var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+                                    if (timecardView != undefined) {
+                                        var timecardController = timecardView.getController();
+                                        timecardController.getTimecardList();
+                                        Ext.MessageBox.hide();
+                                        timecardController.setButtonsDisabled();
+                                    }
+                                } else {
+                                    return;
+                                }
+                            }
+                        });
 					}
 				}
 			});
