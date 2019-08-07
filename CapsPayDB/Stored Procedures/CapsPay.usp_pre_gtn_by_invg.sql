@@ -706,7 +706,7 @@ AS
 														   AND pb.Is_Deleted = 0
 						 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
 																	  AND tch.Is_Deleted = 0
-						 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+						 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
 															   AND ps.Is_Deleted = 0
 						 INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
 															   AND proj.Is_Deleted = 0
