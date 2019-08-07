@@ -2612,12 +2612,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	
 	@Override
-	public void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response) {
+	public void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
 		
 		String userName = printJobs.get(0).getUserName();
 		for (PrintJobDto job : printJobs) {
-			Integer auditReportId = getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
-			
+			Map<String, Object> map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			Integer auditReportId = (Integer) map.get("AUDIT_ID");
 			if (auditReportId != null && auditReportId !=0) {
 				File reportFile = displayReport(null, auditReportId, 4756, response);
 				
@@ -2644,7 +2644,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response) throws MessagingException {
+	public void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
 		
 		String userName = printJobs.get(0).getUserName();
 
@@ -2656,12 +2656,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
 		for (PrintJobDto job : printJobs) {
-			Integer auditReportId = getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
-			
+			//Integer auditReportId = getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
+			Map<String, Object> map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			Integer auditReportId = (Integer) map.get("AUDIT_ID");
 			if (auditReportId != null && auditReportId !=0) {
 				File reportFile = displayReport(null, auditReportId, 4756, response);
 			
-				
+				logger.info("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
 					FileAttachmentDto attachementDto = new FileAttachmentDto();
 					
@@ -2679,7 +2680,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if (fileList != null && !fileList.isEmpty()) {
 			emailService.sendEmailWithAttachments(userName, null, "CapsPay Report Export : " + DateUtil.getCurrentDate(), message.toString(), fileList);
 		}
-		
 	}
 	
 	Map<String,String> buildSagXmlFile(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean useOutPath) throws Exception {

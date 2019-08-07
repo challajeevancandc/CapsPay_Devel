@@ -39,7 +39,7 @@ public interface SubmitReportService {
 	
 	String getBatchEntryAuditReportName (Integer projectId);
 
-	void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response);
+	void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception;
 
 	void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception;
 	

@@ -231,13 +231,15 @@ public class GtnController  extends ErrorHandlingController {
 		for (PrintJobDto job : printJobs) {
 			// Get report Id
 			job.setPrintType(PrintType.REPORT);
-
-			Integer auditReportId = submitReportService.getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
+			
+			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			Integer auditReportId = (Integer) map.get("AUDIT_ID");
+			//Integer auditReportId = submitReportService.getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
 			if (auditReportId != null && auditReportId != 0) {
 				File reportFile = submitReportService.displayReport(null, auditReportId, job.getUserId(), response);
-				
+				logger.info("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
-					checkPrintService.printInvoiceReprots(job, reportFile);
+					//checkPrintService.printInvoiceReprots(job, reportFile);
 				}
 			}
 		}
