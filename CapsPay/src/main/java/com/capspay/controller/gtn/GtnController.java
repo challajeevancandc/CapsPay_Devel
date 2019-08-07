@@ -190,7 +190,7 @@ public class GtnController  extends ErrorHandlingController {
 				}
 			}
 			else {
-				if (job.getErrorMessage().contains("Duplicate")) {
+				if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
 					if (duplicateCheckNumberErrorMessage.length() > 0) {
 						duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
 					} else {
