@@ -341,11 +341,9 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		PaySheetDto paySheetDto = new PaySheetDto();
 		paySheetDto = checkPrintDao.getDuplicateCheckNumbersData(checkNumberDto.getInvoiceGroupId());
 		if (paySheetDto != null) {
-			System.out.println("getDuplicateCheckNumbersData : " + paySheetDto.getCheckNumber());
-			job.setErrorMessage("Duplicate Check Number printed for SSN #" + paySheetDto.getSsn() + "assigned in Invoice Group Id " + paySheetDto.getInvoiceGroupId());
+			job.setErrorMessage("Duplicate Check Number assigned for SSN #" + paySheetDto.getSsn() + " in Invoice Group Id " + paySheetDto.getInvoiceGroupId()+ ". Please Print Checks again.");
 			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
 			checkPrintDao.revertCheckNumbersAssignment(checkNumberDto.getInvoiceGroupId(), checkNumberDto.getLockUser());
-			System.out.println("the error message is :" + job.getErrorMessage());
 			throw new Exception(job.getErrorMessage());
 		}
 		printCheckReport(job, checkPrintParams, checkNumberDto);
