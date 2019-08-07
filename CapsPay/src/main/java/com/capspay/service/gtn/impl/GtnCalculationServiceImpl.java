@@ -778,8 +778,8 @@ import com.symmetry.ste.FederalFilingStatus;
 					tax.setAmount(eorTax.getTaxAmount());
 					tax.setTaxableAmount(eorTax.getTaxGrossSubjectWages());
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
-					
-					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0) {
+
+					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")) {
 						tax.setTaxableAmount(eorTax.getTaxGrossWages());
 						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
 					}
