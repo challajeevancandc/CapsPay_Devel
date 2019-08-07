@@ -1073,12 +1073,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Pay Frequency',
-			forceSelection : true,
 			labelWidth : 140,
 			maxWidth : 250,
 			valueField : 'payFrequencyId',
 			displayField : 'payFrequencyValue',
-			value : 'W',
 			queryMode : 'local',
 			allowBlank : true,
 			bind : {
