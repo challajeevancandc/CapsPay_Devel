@@ -239,7 +239,7 @@ public class GtnController  extends ErrorHandlingController {
 				File reportFile = submitReportService.displayReport(null, auditReportId, job.getUserId(), response);
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
-					//checkPrintService.printInvoiceReprots(job, reportFile);
+					checkPrintService.printInvoiceReprots(job, reportFile);
 				}
 			}
 		}
