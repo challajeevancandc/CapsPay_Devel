@@ -30,6 +30,15 @@ public class CheckstubFmsDto {
 	private Boolean isOverride;
 	private String fileRefId;
 	
+	private String employeeName;
+	private String checkName;
+	private String checkStatus;
+	private String clearDate;
+	private String checkGross;
+	private String weekEndingDate;
+	private String prodcoName;
+	private String projectTitle;
+	
 	public Long getCheckNumber() {
 		return checkNumber;
 	}
@@ -139,5 +148,55 @@ public class CheckstubFmsDto {
 	public void setFileRefId(String fileRefId) {
 		this.fileRefId = fileRefId;
 	}
+	
+	public String getEmployeeName() {
+		return employeeName;
+	}
+	public void setEmployeeName(String employeeName) {
+		this.employeeName = employeeName;
+	}
+	public String getCheckName() {
+		return checkName;
+	}
+	public void setCheckName(String checkName) {
+		this.checkName = checkName;
+	}
+	public String getCheckStatus() {
+		return checkStatus;
+	}
+	public void setCheckStatus(String checkStatus) {
+		this.checkStatus = checkStatus;
+	}
+	public String getClearDate() {
+		return clearDate;
+	}
+	public void setClearDate(String clearDate) {
+		this.clearDate = clearDate;
+	}
+	public String getCheckGross() {
+		return checkGross;
+	}
+	public void setCheckGross(String checkGross) {
+		this.checkGross = checkGross;
+	}
+	public String getWeekEndingDate() {
+		return weekEndingDate;
+	}
+	public void setWeekEndingDate(String weekEndingDate) {
+		this.weekEndingDate = weekEndingDate;
+	}
+	public String getProdcoName() {
+		return prodcoName;
+	}
+	public void setProdcoName(String prodcoName) {
+		this.prodcoName = prodcoName;
+	}
+	public String getProjectTitle() {
+		return projectTitle;
+	}
+	public void setProjectTitle(String projectTitle) {
+		this.projectTitle = projectTitle;
+	}
+	
 	
 }

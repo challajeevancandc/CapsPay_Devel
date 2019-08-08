@@ -84,7 +84,7 @@ public class AutomateCheckStubService {
 				for(CheckstubFmsDto checkstubFmsDto : checkstubList) {
 					try {
 
-						System.out.println(checkstubFmsDto.toString());
+						//System.out.println(checkstubFmsDto.toString());
 						System.out.println("hour    :  " + hour + " isHoliday : " + isHoliday);
 						hour = DateUtil.getHour24HourFormat();
 						
@@ -117,6 +117,7 @@ public class AutomateCheckStubService {
 						}
 					
 					} catch (Exception e) {
+						e.printStackTrace();
 						errorMessagesList.append(e.getMessage()).append(" \n");
 					}
 					
@@ -205,8 +206,8 @@ public class AutomateCheckStubService {
 	private Map<String, Object> prepareUploadMetaData(CheckstubFmsDto checkstubFmsDto){
 		Map<String, Object> map = new HashMap<>();
 		map.put("SSN", checkstubFmsDto.getSsn());
-		map.put("FIRST_NAME", checkstubFmsDto.getFirstName());
-		map.put("LAST_NAME", checkstubFmsDto.getLastName());
+		map.put("FIRST_NAME", checkstubFmsDto.getFirstName() == null ? "" : checkstubFmsDto.getFirstName() );
+		map.put("LAST_NAME", checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
 		map.put("EOR_EMPLOYEE_ID", checkstubFmsDto.getEmployeeId());
 		map.put("EOR_ID", checkstubFmsDto.getEorId());
 		map.put("WORK_START_DATE", checkstubFmsDto.getWorkStartDate());
@@ -222,6 +223,17 @@ public class AutomateCheckStubService {
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
 		String strDate = formatter.format(new Date());  
 		map.put("UPLOADEDDATE", strDate);
+		map.put("CHECK_SEQUENCE", checkstubFmsDto.getCheckNumber());
+		map.put("EMPLOYEE_NAME", checkstubFmsDto.getFirstName() + " , " + checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
+		map.put("CHECK_NAME", "");
+		map.put("EFFECTIVE_DATE", checkstubFmsDto.getPayDate());
+		map.put("CHECK_STATUS", checkstubFmsDto.getCheckStatus());
+		map.put("CLEAR_DATE", checkstubFmsDto.getClearDate() == null ? "" : checkstubFmsDto.getClearDate());
+		map.put("CHECK_GROSS", checkstubFmsDto.getCheckGross() == null ? 0 : checkstubFmsDto.getCheckGross());
+		map.put("CHECK_NET", checkstubFmsDto.getCheckAmount());
+		map.put("WEEK_ENDING_DATE", checkstubFmsDto.getWeekEndingDate() == null ? checkstubFmsDto.getWorkEndDate():checkstubFmsDto.getWeekEndingDate());
+		map.put("PRODCO_NAME", checkstubFmsDto.getProdcoName() == null ? "": checkstubFmsDto.getProdcoName() );
+		map.put("PROJECT_TITLE", checkstubFmsDto.getProjectTitle()  == null ? "": checkstubFmsDto.getProjectTitle() );
 		return map;
 	}
 
