@@ -102,6 +102,9 @@ public class DeductionType implements Serializable {
 	
 	@Column(name = "Is_Agent_Fee")
 	private Integer isAgentFee;
+	
+	@Column(name = "Is_401k_Deduction")
+	private Integer is401kDeduction;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -325,6 +328,14 @@ public class DeductionType implements Serializable {
 
 	public void setIsAgentFee(Integer isAgentFee) {
 		this.isAgentFee = isAgentFee;
+	}
+
+	public Integer getIs401kDeduction() {
+		return is401kDeduction;
+	}
+
+	public void setIs401kDeduction(Integer is401kDeduction) {
+		this.is401kDeduction = is401kDeduction;
 	}
 
 }
