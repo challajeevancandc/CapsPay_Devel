@@ -166,7 +166,7 @@ $F{vendor_name} :
 				</textElement>
 				<textFieldExpression><![CDATA[$F{amount}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement uuid="0937204f-a4a1-4b73-947f-af967ccca37b" x="340" y="1" width="76" height="20"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
