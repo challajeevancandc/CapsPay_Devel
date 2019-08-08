@@ -1259,12 +1259,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('payTypeTxtField').focus();
 			return false;
 		}
-		if (jobDescription != null && jobDescription.indexOf("EXEMPT") >= 0 && me.lookupReference('payUnitsField').getValue() > 8) {
-			Helper.showMessage("Error", "Pay Units cannot be greater than 8", null, Ext.MessageBox.ERROR);
-			me.lookupReference('payUnitsField').focus();
-			return false;
-		}
-		
+
 		if (trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
 			return me.checkRequiredTrackingKey(trackingKeyRecord.tk1Name, me.lookupReference('tk1Name'));
 		}
