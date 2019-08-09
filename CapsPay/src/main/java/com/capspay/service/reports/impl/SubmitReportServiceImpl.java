@@ -1528,14 +1528,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
-	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
-		boolean isEdit = preInvoiceAudit.getIsFinalized()==1?false:true;
+	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
 		
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "StartInvoiceReports");
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		Integer eorId = preInvoiceAudit.getEorId();
-		
+		boolean isEdit = invoiceGroup.getIsFinalized()==1?false:true;
 		// update invoice group status if it is generate report from the application
 		
 		if (!isAutomated) {
