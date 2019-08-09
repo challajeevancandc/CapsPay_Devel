@@ -515,15 +515,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var result = Ext.decode(response.responseText);
 					if (result < 0) {
 						var msg = '';
+						var title = 'Warning';
 						if (result == -2) {
 							msg = 'Cannot be Unfinalized, Some Invoices were already SENT TO GL';
 						} else if (result == -3) {
-							msg = 'Cannot be Unfinalized, Some Invoices are Locked';
+							msg = 'Some Invoices are Locked, Cannot be Unfinalized.';
+							title = 'Error';
 						} else {
 							msg = 'Cannot be Unfinalized, Some Invoices were already Unfinalized';
 						}						
 						Ext.Msg.show({
-							title : 'Warning',
+							title : title,
 							msg : msg,
 							buttons : Ext.Msg.OK,
 							icon : null,
