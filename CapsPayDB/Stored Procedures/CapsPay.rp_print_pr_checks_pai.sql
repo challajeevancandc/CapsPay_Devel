@@ -946,9 +946,9 @@ AS
                          tco.pay_type_id,
                          is_expense AS is_expense,
                          is_taxable AS is_taxable
-              FROM       #tmp_filter_pr_invoice_group filt_ig
-              INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = filt_ig.invoice_group_id
-                                                    AND ps.is_deleted = 0
+             FROM       #tmp_filter_ps_pay_sheet_master filt_ps
+             INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = filt_ps.pay_sheet_id
+                                                   AND ps.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                            AND tch.is_deleted = 0
               INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
