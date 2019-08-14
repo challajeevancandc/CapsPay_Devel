@@ -1,4 +1,4 @@
- CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
                                                 @P_Invoice_Group_Id_From BIGINT,
@@ -30,7 +30,7 @@ IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 
 CREATE TABLE #tworking_pp
         (
-           
+           id BIGINT IDENTITY(1,1) PRIMARY KEY,
            idinvoice_group              BIGINT,
            finalized_date                DATETIME,
            idpay_sheet                  BIGINT,
@@ -181,7 +181,8 @@ UPDATE #tworking_pp
 SET pay_period_start=DATEADD(DAY,(-1*DATEPART(WEEKDAY,pay_period_start))+1,pay_period_start),
     pay_period_end=DATEADD(DAY,7-DATEPART(WEEKDAY,pay_period_end),pay_period_end)
 
-SELECT * FROM #tworking_pp;
+SELECT * FROM #tworking_pp
+ORDER BY Id;
 
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 DROP TABLE #tworking_pp;
