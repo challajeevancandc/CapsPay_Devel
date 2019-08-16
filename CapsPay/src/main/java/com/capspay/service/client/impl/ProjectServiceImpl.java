@@ -182,7 +182,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			if (projectDto.getProductLineId() == null || projectDto.getProductLineId() == 0) {
 				projectDto.setProductLineId(null);
-			}
+			}	
+			if (projectDto.getPayFrequency()=="" || projectDto.getPayFrequency()==null ) {
+							projectDto.setPayFrequency(null);
+			}				
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;
