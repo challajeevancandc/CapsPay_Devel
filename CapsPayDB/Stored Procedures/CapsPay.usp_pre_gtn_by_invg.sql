@@ -713,6 +713,7 @@ AS
 						 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
 																   AND emp.Is_Deleted = 0
 				WHERE    ig.Invoice_Group_Id = @P_Invoice_Group_Id
+				AND ISNULL(pb.Batch_Type,'') NOT IN ('Adjustment','Reissue-Checks')
 				GROUP BY ps.Ssn ,
 						 ps.First_Name ,
 						 ps.Last_Name ,
