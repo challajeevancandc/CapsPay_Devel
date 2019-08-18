@@ -62,7 +62,6 @@ AS
                 JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Inv.invoice_group_id
                                                     AND Ig.is_deleted = 0
                                                     AND Inv.is_deleted = 0
-													AND LEN(RTRIM(ISNULL(Inv.Credit_Terms, ''))) = 0
                 JOIN [Capspay].Pa_Batch ba ON inv.invoice_id = ba.invoice_id
                                               AND ba.is_deleted = 0
                 JOIN [Capspay].Cl_Project proj ON ba.project_id = proj.project_id
