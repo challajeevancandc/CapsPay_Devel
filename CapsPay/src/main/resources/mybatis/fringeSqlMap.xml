@@ -192,12 +192,6 @@
 	            AND Is_Holidayable = 0
 	            AND Is_Vacationable = 0;
 	</select>
-
-	<select id="getFringeDayData" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardFringeDayDataDto">
-
-		EXEC CapsPay.usp_get_day_fringe_data #{timecardHeaderId}, #{workDate}, #{clientId}, #{fringeLineId};
-
-	</select>
 	
 	<select id="getTimecardFringeDayTotalsList" parameterType="java.util.Map">
 		SELECT  Tcf.fr_fringe_line_id AS fringeLineId,

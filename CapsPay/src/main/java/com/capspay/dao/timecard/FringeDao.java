@@ -1,13 +1,11 @@
 package com.capspay.dao.timecard;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
 import com.capspay.dto.timecard.OneDayPayAssignmentDto;
-import com.capspay.dto.timecard.TimecardFringeDayDataDto;
 import com.capspay.dto.timecard.TimecardFringeDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.TimecardFringe;
@@ -57,7 +55,5 @@ public interface FringeDao {
 	public Integer checkTimecardIsErrored(Long timecardHeaderId);
 	
 	public Integer saveIdleDayFringes(long timecardHeaderId, Integer userId);
-	
-	public TimecardFringeDayDataDto getFringeDayData(long timecardHeaderId, String workDate, Integer clientId, Integer fringeLineId);
 
 }

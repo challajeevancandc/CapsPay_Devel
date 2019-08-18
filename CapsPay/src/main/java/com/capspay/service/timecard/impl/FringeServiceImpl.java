@@ -1,12 +1,7 @@
 package com.capspay.service.timecard.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.HtgConstants.FRINGE;
-import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -24,6 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.HtgConstants.FRINGE;
+import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
+
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -31,7 +30,6 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
 import com.capspay.dto.timecard.OneDayPayAssignmentDto;
-import com.capspay.dto.timecard.TimecardFringeDayDataDto;
 import com.capspay.dto.timecard.TimecardFringeDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
@@ -365,17 +363,13 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					result = -1;
 				}
 
-				if(fringeDetails.getCapDaily().compareTo(BigDecimal.ZERO) != 0.00 && !fringeDetails.getWorkStartDate().equals(fringeDetails.getWorkEndDate())) {
-					fringeDetails.setIsMultiDayError(1);
-				}
 				if (fringeDetails.getIsMultiDayError() == 1) {
 					result = 0;
-					timecardMessage.setSeverity("W");
+					timecardMessage.setSeverity(RATE_UNIT_WEEK);
 					timecardMessage.setBatchId(fringeDetails.getBatchId());
 					timecardMessage.setProcessType(FRINGE);
 					timecardMessage.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
-					//timecardMessage.setComputeMessage("Fringe " + fringeDetails.getFringeType() + " cannot be used with a date-range of more than one day");
-					timecardMessage.setComputeMessage("This contract has fringes that are limited per day. Please key as individual days");
+					timecardMessage.setComputeMessage("Fringe " + fringeDetails.getFringeType() + " cannot be used with a date-range of more than one day");
 					if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
 						timecardMessage.setBatchId(null);
 					}
@@ -384,7 +378,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					timecardMessage.setIsDeleted(0);
 					timecardMessage.setCreatedOn(new Date());
-					
 					timecardMessage.setUpdateUser(fringeDetails.getUpdateUser());
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 				}
@@ -532,32 +525,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	public boolean saveTCFringe(FringeRuleDetailDto fringeDetails) {
 
-		if (fringeDetails.getCapDaily() != null && fringeDetails.getCapDaily().compareTo(BigDecimal.ZERO) != 0.00) {
-			TimecardFringeDayDataDto fringedata = new TimecardFringeDayDataDto();
-
-				fringedata = fringeDao.getFringeDayData(fringeDetails.getTimecardHeaderId(), fringeDetails.getWorkStartDate(), fringeDetails.getClientId(), fringeDetails.getFringeLineId());
-			
-			if(fringedata != null) {
-				if (fringedata.getFringeAmount() != null && fringedata.getFringeAmount().compareTo(fringeDetails.getCapDaily()) >= 0) {
-					fringeDetails.setFringeAmount(BigDecimal.ZERO);
-				}
-				else {
-					BigDecimal cap= fringeDetails.getCapDaily().subtract(fringedata.getFringeAmount());
-					if(cap.compareTo(fringeDetails.getFringeAmount())<=0){
-						fringeDetails.setFringeAmount(cap);
-					}
-				}
-			}
-			else {
-				
-				if(fringeDetails.getCapDaily().compareTo(fringeDetails.getFringeAmount())<0) {
-					fringeDetails.setFringeAmount(fringeDetails.getCapDaily());
-				}
-				
-			}
-			
-		}
-		
 		boolean result = true;
 		
 		TimecardFringeDto tcf = new TimecardFringeDto();
