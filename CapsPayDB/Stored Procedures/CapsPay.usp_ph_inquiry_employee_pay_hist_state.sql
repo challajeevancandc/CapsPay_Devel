@@ -30,6 +30,7 @@ AS
 	  DROP TABLE #state_gross
 
       SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
+
       BEGIN Try
           IF @P_Quarter = 5
             BEGIN
@@ -66,7 +67,10 @@ AS
                paysheetid    BIGINT,timecard_header_id BIGINT,
                work_state    VARCHAR(5) NULL,
 			   res_state     VARCHAR(5) NULL,
-               taxablewages  DECIMAL(18, 2)
+               taxablewages  DECIMAL(18, 2),
+			   nontaxablewages  DECIMAL(18, 2),
+			   stategrosspercent DECIMAL(9,6),
+			   grossExclPreTax  DECIMAL(18, 2)
             )
 
           INSERT INTO #state_gross
@@ -74,7 +78,10 @@ AS
                  a.paysheetid,a.timecard_header_id,
                  A.work_state,
 				 NULL,
-                 SUM(taxablewages) AS taxableWages
+                 SUM(taxablewages) AS taxableWages,
+				 SUM(A.nontaxablewages) AS taxableWages,
+				 0.00,
+				 0.00
           FROM   (
                  --Gross
                  SELECT     CASE
@@ -83,6 +90,12 @@ AS
                               ELSE
                                 0
                             END AS taxableWages,
+							CASE
+                              WHEN tcg.is_taxable = 0 THEN
+                                Tcg.g_gross
+                              ELSE
+                                0
+                            END AS nontaxablewages,
                             Ps.eor_employee_id AS Eoremployeeid,
                             ps.Pay_Sheet_Id Paysheetid,
                             tcg.work_state,tcg.timecard_header_id
@@ -118,6 +131,12 @@ AS
                               ELSE
                                 0
                             END AS taxableWages,
+							CASE
+                              WHEN tce.is_taxable = 0 THEN
+                                tce.expense_amount
+                              ELSE
+                                0
+                            END AS nontaxablewages,
                             Ps.eor_employee_id AS Eoremployeeid,
                             ps.Pay_Sheet_Id Paysheetid,
                             Tce.work_state,tce.timecard_header_id
@@ -156,6 +175,12 @@ AS
                                ELSE
                                  0
                              END AS taxableWages,
+							CASE
+                              WHEN tco.is_taxable = 0 THEN
+                                tco.other_pay_total_gross
+                              ELSE
+                                0
+                            END AS nontaxablewages,
                              Ps.eor_employee_id AS Eoremployeeid,
                              ps.Pay_Sheet_Id Paysheetid,
                              tco.work_state,tco.timecard_header_id
@@ -191,6 +216,32 @@ AS
             a.paysheetid,a.Timecard_Header_Id,
             A.work_state
 
+			UPDATE sg SET sg.stategrosspercent=ISNULL(sg.taxablewages/paygross.totalwages,0.00)
+			FROM #state_gross sg
+			INNER JOIN (
+			SELECT paysheetid,SUM(ISNULL(taxablewages,0)+ISNULL(nontaxablewages,0)) AS totalwages
+			FROM #state_gross
+			GROUP BY paysheetid) AS paygross ON paygross.paysheetid = sg.paysheetid			
+
+			
+			IF OBJECT_ID('tempdb..#pre_ded_details') IS NOT NULL
+			DROP TABLE #pre_ded_details;
+
+			SELECT DISTINCT tcded.Timecard_Deduction_Id,tcded.Amount,tcded.Timecard_Header_Id
+			INTO #pre_ded_details
+			FROM #state_gross tcg
+			JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.timecard_header_id AND tch.Is_Deleted=0
+			JOIN CapsPay.Tc_Timecard_Deduction tcded ON tcded.Timecard_Header_Id = tch.Timecard_Header_Id AND tcded.Is_Deleted=0
+			JOIN CapsPay.Pr_Deduction_Type dedtype ON dedtype.Deduction_Type_Id = tcded.Deduction_Type_Id AND dedtype.Is_Deleted=0
+			JOIN CapsPay.Pr_Deduction_Class dedclass ON dedclass.Deduction_Class_Id = dedtype.Deduction_Class_Id AND dedclass.Is_Deleted=0
+			WHERE dedclass.Symmetry_Tax_Id>0
+			
+			UPDATE sg SET sg.grossExclPreTax=IIF(ISNULL(pd.Amount,0)!=0,sg.taxablewages-(pd.Amount*sg.stategrosspercent),sg.taxablewages)
+			FROM #state_gross sg
+			LEFT JOIN (SELECT pd.Timecard_Header_Id,SUM(pd.Amount) AS Amount
+			FROM #pre_ded_details pd
+			GROUP BY pd.Timecard_Header_Id) AS pd ON pd.Timecard_Header_Id = sg.timecard_header_id
+
 			UPDATE sg SET sg.res_state=addr.state
 			FROM #state_gross sg
 			JOIN CapsPay.Ps_Pay_Sheet ps ON sg.paysheetid=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
@@ -199,7 +250,6 @@ AS
           INSERT INTO #tmp_results
           SELECT *,
                  isnull(statewh, 0) + isnull(statesdiwh, 0)
-                 + isnull(stateotherwh, 0) AS stateTaxTotal
                  + isnull(stateotherwh, 0)+ISNULL(pflWh,0) AS stateTaxTotal
           FROM   (SELECT     'Totals' AS Totals,
                              SUM(CASE
@@ -220,7 +270,7 @@ AS
                              SUM(CASE
                                    WHEN eor_tax.is_courtesy_tax = 1
                                         AND tax_type.state = sg.work_state THEN
-                                     sg.taxablewages
+                                     sg.grossExclPreTax
                                    WHEN eor_tax.is_courtesy_tax = 1
                                         AND tax_type.state != isnull(sg.work_state, '') THEN
                                      0
@@ -262,7 +312,6 @@ AS
                              SUM(CASE
                                    WHEN tax_type.is_employer = 0
                                         AND tax_type.tax_type NOT LIKE '%-SIT-%'
-                                        AND tax_type.tax_type NOT LIKE '%-SDI-%' THEN
                                         AND tax_type.tax_type NOT LIKE '%-SDI-%'
 										AND tax_type.tax_type NOT LIKE '%-FLI-%' THEN
                                      eor_tax.amount
@@ -289,7 +338,8 @@ AS
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                        AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
+                                                        AND (@P_Eor_Employee_Id IS NULL
+                                                              OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND ps.is_deleted = 0
                                                         AND (@P_Pay_Sheet_Id IS NULL
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
@@ -302,13 +352,13 @@ AS
                   WHERE      eor_tax.is_deleted = 0
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-							 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)
+                             AND (@P_CheckNumber IS NULL
+                                   OR ps.check_number = @P_CheckNumber)
                   
                   GROUP      BY
                     tax_type.[state]
-				   
                   UNION ALL
-                  SELECT     'Totals' AS Totals,
+                  SELECT 'Totals' AS Totals,
                          0 AS sutaTaxableGross,
                          0 AS sutaWh,
                          SUM(sg.taxablewages) AS stateTaxableGross,
@@ -317,6 +367,7 @@ AS
                          0 AS stateSDIWh,
                          0 AS stateOtherTaxableGross,
                          0 AS stateOtherWh,
+						 0 AS pflWh,
                          sg.work_state AS [state],
                          '' AS taxType,
                          '' AS stateDescription
@@ -400,18 +451,19 @@ AS
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                        AND (@P_Eor_Employee_Id IS NULL OR ps.eor_employee_id = @P_Eor_Employee_Id)
+                                                        AND (@P_Eor_Employee_Id IS NULL
+                                                              OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                                         AND ps.is_deleted = 0
                                                         AND (@P_Pay_Sheet_Id IS NULL
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                             AND ig.is_checks_printed = 1
-                  WHERE      eor_tax.is_deleted = 0 AND tax_type.Description ='Washington Industrial Insurance'
                   WHERE      eor_tax.is_deleted = 0
                              AND tax_type.description = 'Washington Industrial Insurance'
                              AND (@P_All_Chk_Dates = 1
                                    OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-							 AND (@P_CheckNumber IS NULL OR ps.Check_Number=@P_CheckNumber)
+                             AND (@P_CheckNumber IS NULL
+                                   OR ps.check_number = @P_CheckNumber)
                   GROUP      BY
                     tax_type.[state]) AS a
 
@@ -426,8 +478,6 @@ AS
 				 SUM(pflWh) AS pflWh,
                  SUM(statetaxtotal) AS stateTaxTotal,
                  [state],
-                 MAX(taxtype) AS taxtype,
-                 MAX(statedescription) AS statedescription
                  MAX(taxtype) AS taxtype,
                  MAX(statedescription) AS statedescription
           FROM   #tmp_results
