@@ -7,8 +7,8 @@ import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.batch.TimecardDeductionDto;
-import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 
@@ -370,7 +370,7 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private List<TimecardOccupationComboDto> occupationList;
     
-    private List<TCWorkStatusComboDto> workStatusList;
+    private List<WorkStatusComboDto> workStatusList;
     
     private List<PayDetailDto> payDetailList;
     
@@ -1609,11 +1609,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.occupationList = occupationList;
 	}
 
-	public List<TCWorkStatusComboDto> getWorkStatusList() {
+	public List<WorkStatusComboDto> getWorkStatusList() {
 		return workStatusList;
 	}
 
-	public void setWorkStatusList(List<TCWorkStatusComboDto> workStatusList) {
+	public void setWorkStatusList(List<WorkStatusComboDto> workStatusList) {
 		this.workStatusList = workStatusList;
 	}
 

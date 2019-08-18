@@ -38,15 +38,6 @@ Ext.define('CapsPay.model.system.WorkStatus', {
 	}, {
 		name : 'isHideFromExternalUsers',
 		type : 'int'
-	},  {
-		name : 'isShowPensionGross',
-		type : 'int'
-	},  {
-		name : 'isShowPensionUnits',
-		type : 'int'
-	},  {
-		name : 'isDisallowInOutTimes',
-		type : 'int'
 	}, {
 		name : 'deleted',
 		type : 'int'

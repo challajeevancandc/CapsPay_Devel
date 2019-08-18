@@ -28,8 +28,6 @@ public class FringeRuleLineDto implements Serializable {
 	private Integer includeTravelday;
 	private Integer includeIdleDay;
 	private Integer includeExpense;
-	private Integer isIncludePensionGross;
-	private Integer isIncludePensionUnits;
 	private Integer deleted;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
@@ -375,19 +373,4 @@ public class FringeRuleLineDto implements Serializable {
 		this.inUse = inUse;
 	}
 
-	public Integer getIsIncludePensionGross() {
-		return isIncludePensionGross;
-	}
-
-	public void setIsIncludePensionGross(Integer isIncludePensionGross) {
-		this.isIncludePensionGross = isIncludePensionGross;
-	}
-
-	public Integer getIsIncludePensionUnits() {
-		return isIncludePensionUnits;
-	}
-
-	public void setIsIncludePensionUnits(Integer isIncludePensionUnits) {
-		this.isIncludePensionUnits = isIncludePensionUnits;
-	}
 }

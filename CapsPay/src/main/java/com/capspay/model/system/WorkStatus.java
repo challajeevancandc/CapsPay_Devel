@@ -48,15 +48,6 @@ public class WorkStatus implements Serializable {
 	@Column(name = "Is_Hide_From_External_Users")
 	private Integer isHideFromExternalUsers;
 	
-	@Column(name = "Is_Show_Pension_Gross")
-	private Integer isShowPensionGross;
-	
-	@Column(name = "Is_Show_Pension_Units")
-	private Integer isShowPensionUnits;
-	
-	@Column(name = "Is_Disallow_InOut_Times")
-	private Integer isDisallowInOutTimes;
-	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
@@ -163,30 +154,6 @@ public class WorkStatus implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public Integer getIsShowPensionGross() {
-		return isShowPensionGross;
-	}
-
-	public void setIsShowPensionGross(Integer isShowPensionGross) {
-		this.isShowPensionGross = isShowPensionGross;
-	}
-
-	public Integer getIsShowPensionUnits() {
-		return isShowPensionUnits;
-	}
-
-	public void setIsShowPensionUnits(Integer isShowPensionUnits) {
-		this.isShowPensionUnits = isShowPensionUnits;
-	}
-
-	public Integer getIsDisallowInOutTimes() {
-		return isDisallowInOutTimes;
-	}
-
-	public void setIsDisallowInOutTimes(Integer isDisallowInOutTimes) {
-		this.isDisallowInOutTimes = isDisallowInOutTimes;
 	}
 
 }

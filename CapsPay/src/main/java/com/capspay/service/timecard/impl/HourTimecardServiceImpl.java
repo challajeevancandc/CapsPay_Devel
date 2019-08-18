@@ -538,8 +538,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setBump(BigDecimal.ZERO);
 							timecardDay.setAllowance(BigDecimal.ZERO);
 							timecardDay.setIsHalfDay(0);
-							timecardDay.setPensionGross(hourTimecardGross.getPensionGross());
-							timecardDay.setPensionUnits(hourTimecardGross.getPensionUnits());
 							
 
 							if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {

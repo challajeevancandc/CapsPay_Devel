@@ -171,10 +171,7 @@ AS
                           proj_emp.update_count AS projectEmployeeUpdateCount,
                           occ.update_count AS occupationUpdateCount,
                           tcd.sick_or_vacation AS sickOrVacation,
-                          tcd.sick_or_vacation_hrs AS sickOrVacationHours,
-						  tcd.G_Pension_Gross AS pensionGross,
-						  tcd.G_Pension_Units AS pensionUnits,
-						  tcd.Is_Disallow_InOut_Times AS isDisallowInOutTimes
+                          tcd.sick_or_vacation_hrs AS sickOrVacationHours
           FROM            Capspay.Tc_Timecard_Day tcd
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -202,8 +199,6 @@ AS
                                                                                                           AND ws2.is_deleted = 0
                                                                                                           AND (ws2.contract_type_id = proj.contract_type_id
                                                                                                                 OR COALESCE(ws2.contract_type_id, '') = '')
-																										  AND (ws2.Union_Local_Id IS NULL OR
-                                                                                                          tch.Union_Local_Id=ws2.Union_Local_Id)
                                                                                                    ORDER  BY
                                                                                                     COALESCE(cont_type.contract_type, '') DESC,
                                                                                                     COALESCE(ws2.work_status_desc, '') DESC,

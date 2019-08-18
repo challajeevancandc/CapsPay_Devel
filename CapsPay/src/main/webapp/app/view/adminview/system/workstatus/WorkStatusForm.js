@@ -59,20 +59,10 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			fieldLabel : 'Hide From External Users',
 			margin : '0 0 0 10',
 			width : '50%',
-			maxWidth : 170,
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'isHideFromExternalUsers'
-		},
-		{
-			xtype : 'checkbox',
-			fieldLabel : 'Show Pension Gross',
-			margin : '0 0 0 11',
-			width : '50%',
 			maxWidth : 150,
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'isShowPensionGross'
+			name : 'isHideFromExternalUsers'
 		}]
 	}, {
 		xtype : 'container',
@@ -104,62 +94,23 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			fieldLabel : 'Hide From Internal Users',
 			margin : '0 0 0 10',
 			width : '50%',
-			maxWidth : 170,
+			maxWidth : 150,
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isHideFromInternalUsers'
-		},{
-			xtype : 'checkbox',
-			fieldLabel : 'Show Pension Units',
-			margin : '0 0 0 11',
-			width : '50%',
-			maxWidth : 150,
-			maxLength : 100,
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'isShowPensionUnits'
 		}]
 	}, {
-		xtype : 'container',
-		anchor : '80%',
-		layout : 'hbox',
-		defaults : {
-			labelSeparator : '',
-			margin : '0 0 5 0'
-		},
-		items : [{
-			xtype : 'numberfield',
-			fieldLabel : 'Sort Order',
-			minValue : 0,
-			hideTrigger : true,
-			keyNavEnabled : false,
-			mouseWheelEnabled : false,
-			allowBlank : false,
-			maxWidth : 200,
-			maxLength : 4,
-			name : 'workStatusOrder'
-		}, {
-			xtype : 'displayfield',
-			fieldLabel : 'Blank',
-			maxWidth : 300,
-			labelStyle : 'visibility : hidden ;'
-		}, {
-			xtype : 'displayfield',
-			fieldLabel : 'Blank',
-			maxWidth : 300,
-			margin : '0 0 0 10',
-			labelStyle : 'visibility : hidden ;'
-		}, {	
-			xtype : 'checkbox',
-			fieldLabel : 'Disallow In/Out Times',
-			margin : '0 0 0 20',
-			maxWidth : 200,
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'isDisallowInOutTimes'
-		}]
-	},
-	{
+		xtype : 'numberfield',
+		fieldLabel : 'Sort Order',
+		minValue : 0,
+		hideTrigger : true,
+		keyNavEnabled : false,
+		mouseWheelEnabled : false,
+		allowBlank : false,
+		maxWidth : 200,
+		maxLength : 4,
+		name : 'workStatusOrder'
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

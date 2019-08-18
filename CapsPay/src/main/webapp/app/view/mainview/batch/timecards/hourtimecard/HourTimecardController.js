@@ -250,9 +250,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.lookupReference('revertToCrewButton').show();
 						if (hourcardDetail.prevTypeCardTypeId == 1) {
 							me.lookupReference('revertToCrewButton').setText('Revert to 1DSAG');
-						} else {
-							me.lookupReference('pensionGrossColumn').show();
-							me.lookupReference('pensionUnitsColumn').show();
 						}
 					}
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
@@ -289,9 +286,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					me.prevTypeCardTypeId = hourcardDetail.timecardTypeId;
 					if (me.prevTypeCardTypeId == 1) {
 						me.lookupReference('revertToCrewButton').setText('Revert to 1DSAG');
-					} else {
-						me.lookupReference('pensionGrossColumn').show();
-						me.lookupReference('pensionUnitsColumn').show();
 					}
 					me.rateUnits = hourcardDetail.rateUnit;
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);

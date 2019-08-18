@@ -10,209 +10,12 @@ CREATE PROCEDURE [CapsPay].[usp_get_override_to_hour_card_data] (@P_Timecard_Hea
 AS
   BEGIN
       SET TRAN Isolation Level READ Uncommitted;
-	  DECLARE @V_Batch_Id BIGINT;
+
       -- update pay_type flags before override
       EXEC Capspay.usp_htg_update_expense_line_pay_type_flags
         @P_Timecard_Header_Id
 
-      IF @V_Batch_Id IS NULL SET @V_Batch_Id=(SELECT batch_id FROM CapsPay.Tc_Timecard_Header WHERE timecard_header_id=@P_Timecard_Header_Id)
-
-	  INSERT   INTO CapsPay.Tc_Timecard_Gross
-                ( Timecard_Header_Id ,
-                  Timecard_Day_Id ,
-                  Tk1_Val ,
-                  Tk2_Val ,
-                  Tk3_Val ,
-                  Tk4_Val ,
-                  Tk5_Val ,
-                  Tk6_Val ,
-                  Tk7_Val ,
-                  Tk8_Val ,
-                  Tk9_Val ,
-                  Tk10_Val ,
-                  Pay_Type_Code ,
-                  Pay_Type ,
-                  G_Mp1units ,
-                  G_Mp2units ,
-                  G_Is_Force ,
-                  G_Calc_Pay_Rate ,
-                  G_Mult ,
-                  G_Hours ,
-                  G_Gross ,
-                  Is_Actual_Work ,
-                  Is_Pensionable ,
-                  Is_Compable ,
-                  Is_Billable ,
-                  Is_Holidayable ,
-                  Is_Vacationable ,
-                  Is_Taxable ,
-                  G_Pension_Hours ,
-                  Is_From_Calc ,
-                  Schedule_Occupation_Id ,
-                  Tc_Fringe_Payout_Id ,
-                  Tc_Timecard_Day_Hnw_Payout_Id ,
-                  Is_Deleted ,
-                  Update_Count ,
-                  Updated_On ,
-                  Updated_By ,
-                  Temp_Id ,
-                  Hourly_Scale_Rate ,
-                  Benefit_Hourly_Scale_Rate ,
-                  Pay_Type_Id ,
-                  Scale ,
-                  Job_Gl ,
-                  Proj_Gl ,
-                  Work_Div ,
-                  Work_Dept ,
-                  Is_Hide_Rate ,
-                  Is_Override_Sick_Time_Hours ,
-                  Sick_Time_Hours ,
-                  Is_Override_Pay_Amount ,
-                  Work_State ,
-                  Actual_Work_Hours ,
-                  Sort_Order ,
-                  Is_Multiple ,
-                  Is_Usage ,
-                  Exp_Mask ,
-                  Exp_Mask_Corp ,
-                  Is_Commissionable ,
-                  Is_Expense ,
-                  Is_Feesable ,
-                  Is_Misc ,
-                  Is_Other_Pay ,
-                  Is_Supplemental_Pay ,
-                  Rev_Mask ,
-                  Rev_Mask_Corp ,
-                  Client_Prod_Job_Num_Id ,
-                  Voucher_Number ,
-                  Work_Zone ,
-                  Work_Status ,
-                  Work_Day_Num ,
-                  Is_On_Prod ,
-                  Work_Start_Date ,
-                  Work_End_Date ,
-                  Pay_Rate ,
-                  Hourly_Pay_Rate ,
-                  Hourly_Ot_Rate ,
-                  Geocode ,
-                  Project_Employee_Id ,
-                  Contract_Id ,
-                  Union_Local_Id ,
-                  Union_Id ,
-                  Project_Location_Id ,
-                  Expense_Location ,
-                  Occupation_Id ,
-                  Location_Id ,
-                  Is_Split ,
-                  Is_Pay_Type_Sick_Time_Accrual ,
-                  is_worked_hours
-                )
-                SELECT  tcd.Timecard_Header_Id ,
-                        tcd.Timecard_Day_Id ,
-                        tcd.Tk1_Val ,
-                        tcd.Tk2_Val ,
-                        tcd.Tk3_Val ,
-                        tcd.Tk4_Val ,
-                        tcd.Tk5_Val ,
-                        tcd.Tk6_Val ,
-                        tcd.Tk7_Val ,
-                        tcd.Tk8_Val ,
-                        tcd.Tk9_Val ,
-                        tcd.Tk10_Val ,
-                        tcd.Work_Status AS paytypecode ,
-                        '' AS paycode ,
-                        0.00 ,
-                        0.00 ,
-                        0 ,
-                        tcd.Hourly_Pay_Rate ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        occ.Schedule_Occupation_Id ,
-                        NULL ,
-                        NULL ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        tcd.Updated_By ,
-                        NULL ,
-                        tcd.Hourly_Pay_Rate ,
-                        0.00 ,
-                        NULL ,
-                        NULL ,
-                        '' ,
-                        '' ,
-                        '' ,
-                        tcd.G_Work_Zone ,
-                        0.00 ,
-                        0.00 ,
-                        tcd.Sick_Or_Vacation_Hrs ,
-                        0 ,
-                        '' ,
-                        tcd.Worked_All_Hours ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        0 ,
-                        tcd.Client_Prod_Job_Num_Id ,
-                        0 ,
-                        tcd.G_Work_Zone ,
-                        tcd.Work_Status ,
-                        tcd.G_Work_Day_Num ,
-                        tcd.G_Is_On_Prod ,
-                        tcd.G_Date ,
-                        tcd.G_Date ,
-                        tcd.Pay_Rate ,
-                        tcd.Hourly_Pay_Rate ,
-                        tcd.Hourly_Ot_Rate ,
-                        NULL ,
-                        tch.Project_Employee_Id ,
-                        tch.Contract_Id ,
-                        tch.Union_Local_Id ,
-                        ul.Union_Id ,
-                        tch.Project_Location_Id ,
-                        NULL ,
-                        tch.Occupation_Id ,
-                        tcd.Location_Id ,
-                        0 ,
-                        0 ,
-                        tcd.G_Is_Work
-                FROM    CapsPay.Tc_Timecard_Day tcd
-                        LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
-                                                              AND tcg.Is_Deleted = 0
-                        JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
-                                                              AND tch.Is_Deleted = 0
-						JOIN CapsPay.Em_Project_Employee pm ON pm.Project_Employee_Id = tch.Project_Employee_Id AND pm.Is_Deleted = 0
-						JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = tch.Occupation_Id AND occ.Is_Deleted = 0
-						JOIN CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.Schedule_Occupation_Id = occ.Schedule_Occupation_Id AND sch_occ.Is_Deleted = 0
-						JOIN CapsPay.Hg_Schedule sch ON sch.Schedule_Id = pm.Schedule_Id AND sch.Is_Deleted = 0
-						JOIN CapsPay.Ax_Union_Local ul ON ul.Union_Local_Id = tch.Union_Local_Id AND ul.Is_Deleted = 0
-                WHERE   tcg.Timecard_Gross_Id IS NULL
-						AND tcd.Is_Deleted = 0
-                        AND tcd.Timecard_Header_Id = @P_Timecard_Header_Id;
-
-	  -- update pay_type flags before override
-	  EXEC CapsPay.usp_htg_update_gross_line_pay_type_flags @P_Timecard_Header_Id, @V_Batch_Id
-
-	  --Gross
+      --Gross
       SELECT          DISTINCT
                       tch.batch_id AS batchId,
                       tch.guarantee_hours AS guaranteeHours,
@@ -307,9 +110,7 @@ AS
                       tcg.expense_location AS expenseLocation,
                       COALESCE(tcg.project_employee_id, tch.project_employee_id) AS projectEmployeeId,
                       loc.loc_code AS locationCode,
-					  loc.Country AS workCountry,
-					  tcd.G_Pension_Gross AS pensionGross,
-					  tcd.G_Pension_Units AS pensionUnits
+					  loc.Country AS workCountry
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
@@ -431,9 +232,7 @@ AS
                       tce.expense_location AS Expenselocation,
                       Tch.project_employee_id AS Projectemployeeid,
                       Loc.loc_code AS Locationcode,
-					  loc.Country AS workCountry,
-					  0 AS pensionGross,
-					  0 AS pensionUnits
+					  loc.Country AS workCountry
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
@@ -555,9 +354,7 @@ AS
                       NULL AS Expenselocation,
                       Tch.project_employee_id AS Projectemployeeid,
                       Loc.loc_code AS Locationcode,
-					  Loc.Country AS workCountry,
-					  0 AS pensionGross,
-					  0 AS pensionUnits
+					  Loc.Country AS workCountry
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0

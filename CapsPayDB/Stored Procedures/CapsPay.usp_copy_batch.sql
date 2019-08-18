@@ -896,10 +896,7 @@ AS
                        hg_consec_day_rule_id,
                        hg_change_of_day_rule_id,
                        hg_rest_violation_rule_id,
-                       night_premium_id,
-					   G_Pension_Gross,
-					   G_Pension_Units
-					   )
+                       night_premium_id)
           SELECT          Zz.timecard_header_id_new,
                           Tcd.g_grid_index,
                           --tcd.idpremiumpay,
@@ -1046,9 +1043,7 @@ AS
                           Tcd.hg_consec_day_rule_id,
                           Tcd.hg_change_of_day_rule_id,
                           Tcd.hg_rest_violation_rule_id,
-                          Tcd.night_premium_id,
-						  Tcd.G_Pension_Gross,
-						  Tcd.G_Pension_Units
+                          Tcd.night_premium_id
           FROM            Capspay.Tc_Timecard_Day tcd
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcd.timecard_header_id
                                                             AND Tch.is_deleted = 0

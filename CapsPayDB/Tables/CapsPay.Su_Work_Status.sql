@@ -11,11 +11,7 @@ CREATE TABLE [CapsPay].[Su_Work_Status]
 [Updated_By] [int] NULL,
 [Contract_Type_Id] [smallint] NULL,
 [Is_Hide_From_Internal_Users] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__is_Hi__679914CA] DEFAULT ((0)),
-[Is_Hide_From_External_Users] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__is_Hi__688D3903] DEFAULT ((0)),
-[Is_Show_Pension_Gross] [bit] NOT NULL  DEFAULT 0,
-[Is_Show_Pension_Units] [bit] NOT NULL DEFAULT 0,
-[Is_Disallow_InOut_Times] [bit] NOT NULL DEFAULT 0
-
+[Is_Hide_From_External_Users] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__is_Hi__688D3903] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Su_Work_Status] ADD CONSTRAINT [PK_Su_Work_Status] PRIMARY KEY CLUSTERED  ([Work_Status_Id]) ON [PRIMARY]

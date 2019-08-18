@@ -5089,7 +5089,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			// if Start of week is changed set as 1
 			crewTimecardData.isStartOfWeekChanged = me.isStartOfWeekChanged;
-
+			crewTimecardData.timecardHeaderAdjustedFromId = me.crewTimecardData.timecardHeaderAdjustedFromId;
+			
 			if (me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				// Check for manual delete
@@ -5144,27 +5145,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.isWalkingMeal2 = (timecardDay.isWalkingMeal2 ? 1 : 0);
 					
 					var workStatusList = me.getStore('workStatusComboList');
-					var isShowPensionGross = 0, isShowPensionUnits = 0;
-					var workStatusIndex = workStatusList.findExact('workStatusDescription', timecardDay.workStatusDescription);
-					if (workStatusIndex >= 0) {
-						var workStatusRecord = workStatusList.getAt(workStatusIndex); 
+					var workStatusRecord = workStatusList.findRecord('workStatusDescription', timecardDay.workStatusDescription);
+					if (workStatusRecord != null) {
 						timecardDay.workStatus = workStatusRecord.get('workStatus');
-						timecardDay.isDisallowInOutTimes = workStatusRecord.get('isDisallowInOutTimes');
-						isShowPensionGross = workStatusRecord.get('isShowPensionGross');
-						isShowPensionUnits = workStatusRecord.get('isShowPensionUnits');
 					} else {
 						timecardDay.workStatus = "";
-						timecardDay.isDisallowInOutTimes = 0;
-					}
-					if (timecardDay.isDisallowInOutTimes) {
-						timecardDay.timeIn = "";
-						timecardDay.timeOut = "";
-					}
-					if (!isShowPensionGross) {
-						timecardDay.pensionGross = "";
-					}
-					if (!isShowPensionUnits) {
-						timecardDay.pensionUnits = "";
 					}
 
 					// locationState
@@ -5312,13 +5297,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				} else {
 					me.keepHourcardGrossList = null;
 				}
-
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
-
 	},
 
 	showErrors : function(errorList) {
@@ -5426,7 +5409,39 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		return timecardTypeId;
 	},
 
-	saveCrewTimecard : function(crewTimecardData, url) {
+	saveCrewTimecard : function(crewTimecardData, url) {//sendAjaxRequestSaveCrewTimecard
+		var me = this;
+		if (Helper.isClientUser()) {
+			var timecardDayList = crewTimecardData.timecardDayList;
+			var msg = null;
+			for (var i = 0; i < timecardDayList.length; i++ ) {
+				if (timecardDayList[i].workStatus == "CANC") {
+					msg = 'CAPS will process payroll and P&W pursuant to your Cancellation selection. Please note, it remains the customer’s obligation to ensure the selection is accurate. Customer will be liable for any resulting damages should the provided selection be incorrect.';
+					break;
+				}
+			}
+			if (msg != null) {
+				Ext.Msg.show({
+					title : 'Warning',
+					msg : msg,
+					buttons : Ext.Msg.OK,
+					icon : Ext.Msg.WARNING,
+					closable : false,
+					fn : function(btn) {
+						if (btn === "ok") {
+							me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
+						}
+					}
+				});
+			} else {
+				me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
+			}
+		} else {
+			me.sendAjaxRequestSaveCrewTimecard(crewTimecardData, url);
+		}
+	},
+	
+	sendAjaxRequestSaveCrewTimecard : function(crewTimecardData, url) {
 		// write code here to save crewtimecard
 		var me = this;
 		crewTimecardData.isClientUser = Helper.isClientUser() == true ? 1 : 0;
@@ -5553,8 +5568,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		});
-
 	},
+	
 	onReimbursementsBtnClick : function(btn) {
 		var me = this;
 		try {
@@ -6638,7 +6653,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var numOfEnteredRows = 0;
 			for (var i = 0; i < timecardDayList.getCount(); i++ ) {
 				var workStatus = "";
-				var isDisallowInOutTimes = 0;
 				var isTimecardDayValid = true;
 				var record = timecardDayList.getAt(i);
 				var gridDateVal = record.get('gridDate').replace(/-/g, "/");
@@ -6659,7 +6673,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							record.set('workStatusDescription', workStatusRecord.get('workStatusDescription'));
 							record.commit();
 							workStatus = "Work";
-							isDisallowInOutTimes = workStatusRecord.get('isDisallowInOutTimes');
 						}
 					} else {
 
@@ -6682,7 +6695,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 					} else {
 						workStatus = workStatusRecord.get('workStatus');
-						isDisallowInOutTimes = workStatusRecord.get('isDisallowInOutTimes');
 						if (workStatus == null || workStatus == "") {
 							errorList.push("Invalid Work Status on day " + dayOfWeek + " " + gridDate);
 							isTimecardDayValid = false;
@@ -6945,7 +6957,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				if (me.timecardType != null && (me.timecardType == "7DSAG" || me.timecardType == "7S" || me.timecardType == "CREW2" || me.timecardType == "C2")) {
-					if ((me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) == 0) || (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > me.getFloatValue(record.get('sagMakeUpWardFromOut')))
+					if ((record.get('sagMakeUpWardFromIn').length > 0 && record.get('sagMakeUpWardFromOut').length == 0) || (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > me.getFloatValue(record.get('sagMakeUpWardFromOut')))
 							|| (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromIn')) == me.getFloatValue(record.get('sagMakeUpWardFromOut')))
 							|| (me.getFloatValue(record.get('sagMakeUpWardFromIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromIn')) <= me.getFloatValue(timeOutVal))
 							|| (me.getFloatValue(record.get('sagMakeUpWardFromOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardFromOut')) <= me.getFloatValue(timeOutVal))) {
@@ -6954,7 +6966,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 					}
 
-					if ((me.getFloatValue(record.get('travelFromLeave')) > 0 && me.getFloatValue(record.get('travelFromArrive')) == 0)
+					if ((record.get('travelFromLeave').length > 0 && record.get('travelFromArrive').length == 0)
 							|| (me.getFloatValue(record.get('travelFromLeave')) > me.getFloatValue(record.get('travelFromArrive')) && me.getFloatValue(record.get('travelFromArrive')) != 0)
 							|| (me.getFloatValue(record.get('travelFromLeave')) > 0 && (me.getFloatValue(record.get('travelFromLeave')) == me.getFloatValue(record.get('travelFromArrive')) || me.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(timeOutVal) || me
 									.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(record.get('sagMakeUpWardFromOut'))))
@@ -7004,14 +7016,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							isTimecardDayValid = false;
 							if (me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) {
 								isTimecardDayValid = true;
-							} else if (!isDisallowInOutTimes) {
+							} else {
 								if ((Helper.getClientType() == "COMMERCIAL")) {
 									errorList.push("You must specify Guaranteed Daily Hours for Work Days without punch times " + dayOfWeek + " " + gridDate);
 								} else {
 									errorList.push("You must enter in/out times for " + dayOfWeek + " " + gridDate);
 								}
-							} else {
-								isTimecardDayValid = true;
 							}
 						}
 					}
@@ -7320,11 +7330,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 	},
 
-	
 	/*
 	 * workStatusRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) { var me = this; var workStatusList = me.getStore('workStatusComboList'); var workStatusRecord = workStatusList.findRecord('workStatus', value); if (workStatusRecord != null) { return
 	 * workStatusRecord.get('workStatusDescription'); } else { return ""; } },
-	 */ 
+	 */
 
 	workLocationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
 		var me = this;
@@ -7378,68 +7387,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			return 0;
 		} else {
 			return parseFloat(value);
-		}
-	},
-	
-	onSelectWorkStatus : function(combo, record) {
-		var me = this;
-		if (me.isOpen()) {
-			var view =  me.getView(),
-			timecardGrid = view.down('#crewTimecardGridId'),
-			editingPlugin = timecardGrid ? timecardGrid.editingPlugin : null,
-			editingRec = editingPlugin ? editingPlugin.activeRecord : null;
-			
-			if(editingRec && combo.getSelectedRecord() && combo.getSelectedRecord().get('isDisallowInOutTimes')) {
-				editingRec.set({
-					'timeIn' : '',
-					'timeOut' : ''
-				});
-			}
-			if (editingRec && combo.getSelectedRecord() && !combo.getSelectedRecord().get('isShowPensionGross')) {
-				editingRec.set({
-					'pensionGross' : ''
-				});
-			}
-			if (editingRec && combo.getSelectedRecord() && !combo.getSelectedRecord().get('isShowPensionUnits')) {
-				editingRec.set({
-					'pensionUnits' : ''
-				});
-			}
-		}
-	},
-	
-	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
-		var me = this;
-		me.currentRowIndex = ctx.rowIdx;
-		me.currentColIndex = ctx.colIdx;
-		var record = ctx.record;
-		if (ctx.column.dataIndex == "pensionGross" || ctx.column.dataIndex == "pensionUnits") {
-			if (record.get('workStatusDescription') == null) {
-				return false;
-			} else {
-				var workStatusList = me.getStore('workStatusComboList');
-				var workStatusIndex = workStatusList.findExact('workStatusDescription', record.get('workStatusDescription'));
-				if (workStatusIndex >= 0) {
-					var isShowPensionGross = workStatusList.getAt(workStatusIndex).get('isShowPensionGross');
-					var isShowPensionUnits = workStatusList.getAt(workStatusIndex).get('isShowPensionUnits');
-					if (isShowPensionGross == 0 && ctx.column.dataIndex == "pensionGross") {
-						return false;
-					} else if (isShowPensionUnits == 0 && ctx.column.dataIndex == "pensionUnits") {
-						return false;
-					}
-				} else {
-					return false;
-				}
-			}
-		} else if ((ctx.column.dataIndex == "timeIn" || ctx.column.dataIndex == "timeOut") && !Ext.isEmpty(record.get('workStatusDescription'))) {
-			var workStatusList = me.getStore('workStatusComboList');
-			var workStatusIndex = workStatusList.findExact('workStatusDescription', record.get('workStatusDescription'));
-			if (workStatusIndex >= 0) {
-				var isDisallowInOutTimes = workStatusList.getAt(workStatusIndex).get('isDisallowInOutTimes');
-				if (isDisallowInOutTimes == 1) {
-					return false;
-				}
-			}
 		}
 	}
 });	

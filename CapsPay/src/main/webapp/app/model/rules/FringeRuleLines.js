@@ -65,12 +65,6 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 		name : 'includeExpense',
 		type : 'int'
 	}, {
-		name : 'isIncludePensionGross',
-		type : 'int'
-	}, {
-		name : 'isIncludePensionUnits',
-		type : 'int'
-	},{
 		name : 'fringeType',
 		type : 'string'
 	}, {

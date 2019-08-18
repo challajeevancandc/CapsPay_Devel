@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.WorkStatusDao;
-import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.model.system.WorkStatus;
@@ -176,7 +175,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	
 	@Override
 	@Transactional(readOnly = true)
-	public List<TCWorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
+	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByUnionId");
 		try {
 			if (contractType == null || contractType.isEmpty()) {

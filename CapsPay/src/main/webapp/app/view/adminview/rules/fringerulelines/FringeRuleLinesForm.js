@@ -210,35 +210,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				fieldLabel : 'Night Premium Gross',
 				inputValue : 1,
 				uncheckedValue : 0,
-				width : '30%',
-				maxWidth : 120,
 				margin : '0 0 0 10',
 				reference : 'includeNpCheckBox',
 				name : 'includeNp'
-			}, {
-				xtype : 'checkbox',
-				fieldLabel : 'Pension Gross',
-				inputValue : 1,
-				uncheckedValue : 0,
-				width : '30%',
-				maxWidth : 120,
-				margin : '0 0 0 10',
-				reference : 'includePGCheckBox',
-				name : 'isIncludePensionGross',
-				listeners : {
-					change : 'isIncludePensionGrossChange'
-				}
-			}, {
-				xtype : 'checkbox',
-				fieldLabel : 'Pension Units',
-				inputValue : 1,
-				uncheckedValue : 0,
-				margin : '0 0 0 10',
-				reference : 'includePUCheckBox',
-				name : 'isIncludePensionUnits',
-				listeners : {
-					change : 'isIncludePensionUnitsChange'
-				}
 			}]
 		}]
 	}, {

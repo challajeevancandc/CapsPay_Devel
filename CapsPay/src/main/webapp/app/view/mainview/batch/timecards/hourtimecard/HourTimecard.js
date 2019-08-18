@@ -621,16 +621,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						reference : 'expenseLocationField',
 						name : 'expenseLocation'
 						
-					}, {
-						xtype : 'hiddenfield',
-						fieldLabel : 'Pension Gross',
-						reference : 'pensionGrossField',
-						name : 'pensionGross'						
-					}, {
-						xtype : 'hiddenfield',
-						fieldLabel : 'Pension Units',
-						reference : 'pensionUnitsField',
-						name : 'pensionUnits'						
 					}]
 				}, {
 					xtype : 'form',
@@ -809,7 +799,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'Work Status',
-								selectOnFocus : true,
+								// selectOnFocus : true,
 								reference : 'workStatusCombo',
 								bind : {
 									store : '{workStatusComboList}'
@@ -946,26 +936,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				dataIndex : 'payAmount',
 				align : 'right',
 				renderer : Ext.util.Format.numberRenderer('0.00'),
-				width : 110
+				width : 150
 			}, {
 				text : 'Pen.Hrs.',
 				dataIndex : 'pensionHours',
 				align : 'right',
 				renderer : Ext.util.Format.numberRenderer('0.00'),
-				width : 100
-			}, {
-				text : 'Pen.Gross',
-				dataIndex : 'pensionGross',
-				reference : 'pensionGrossColumn',
-				hidden : true,
-				align : 'right',
-				width : 100
-			}, {
-				text : 'Pen.Units',
-				dataIndex : 'pensionUnits',
-				reference : 'pensionUnitsColumn',
-				hidden : true,
-				align : 'right',
 				width : 100
 			}, {
 				text : 'TK1',

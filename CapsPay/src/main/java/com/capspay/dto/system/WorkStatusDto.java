@@ -16,10 +16,6 @@ public class WorkStatusDto implements Serializable {
 	private String workStatusOrder;
 	private Integer isHideFromInternalUsers;
 	private Integer isHideFromExternalUsers;
-	private Integer isShowPensionGross;
-	private Integer isShowPensionUnits;
-	private Integer isDisallowInOutTimes;
-	
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -136,30 +132,6 @@ public class WorkStatusDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
-	}
-
-	public Integer getIsShowPensionGross() {
-		return isShowPensionGross;
-	}
-
-	public void setIsShowPensionGross(Integer isShowPensionGross) {
-		this.isShowPensionGross = isShowPensionGross;
-	}
-
-	public Integer getIsShowPensionUnits() {
-		return isShowPensionUnits;
-	}
-
-	public void setIsShowPensionUnits(Integer isShowPensionUnits) {
-		this.isShowPensionUnits = isShowPensionUnits;
-	}
-
-	public Integer getIsDisallowInOutTimes() {
-		return isDisallowInOutTimes;
-	}
-
-	public void setIsDisallowInOutTimes(Integer isDisallowInOutTimes) {
-		this.isDisallowInOutTimes = isDisallowInOutTimes;
 	}
 
 }
