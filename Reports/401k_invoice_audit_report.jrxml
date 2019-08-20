@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="401k_invoice_audit_report" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="11e98226-c4dc-4d70-84a9-801c5271bd93">
+	<property name="ireport.zoom" value="1.7715610000000013"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pClient_from" class="java.lang.String"/>
+	<parameter name="pProject_from" class="java.lang.String"/>
+	<parameter name="pInvoiceGroup_from" class="java.lang.String"/>
+	<parameter name="pInvoiceGroup_to" class="java.lang.String"/>
+	<parameter name="pInvoice_from" class="java.lang.String"/>
+	<parameter name="pInvoice_to" class="java.lang.String"/>
+	<parameter name="pBatch_from" class="java.lang.String"/>
+	<parameter name="pBatch_to" class="java.lang.String"/>
+	<parameter name="pInvoiceDate_from" class="java.lang.String"/>
+	<parameter name="pInvoiceDate_to" class="java.lang.String"/>
+	<parameter name="peor" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[EXEC CapsPay.rp_401k_invoice_audit
+$P{pClient_from},
+$P{pProject_from},
+$P{pInvoiceGroup_from},
+$P{pInvoiceGroup_to},
+$P{pInvoice_from},
+$P{pInvoice_to},
+$P{pBatch_from},
+$P{pBatch_to},
+$P{pInvoiceDate_from},
+$P{pInvoiceDate_to},
+$P{peor}]]>
+	</queryString>
+	<field name="SSN" class="java.lang.String"/>
+	<field name="Last_Name" class="java.lang.String"/>
+	<field name="First_Name" class="java.lang.String"/>
+	<field name="occupation" class="java.lang.String"/>
+	<field name="workDays" class="java.lang.String"/>
+	<field name="gross" class="java.math.BigDecimal"/>
+	<field name="ded_amount" class="java.math.BigDecimal"/>
+	<variable name="Total_Ded_Amount" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{ded_amount}]]></variableExpression>
+	</variable>
+	<variable name="Total_Gross_Amount" class="java.lang.Float" calculation="Sum">
+		<variableExpression><![CDATA[$F{gross}]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="23" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="ccde71c2-fa06-4b6e-9f96-b293a9b9cdc6" x="218" y="0" width="150" height="20"/>
+				<textElement>
+					<font fontName="Arial" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[401K Invoice Audit Report]]></text>
+			</staticText>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="23" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="053d85f4-5d0a-46ad-bdce-87db8a6c2449" x="0" y="1" width="70" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SSN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ff212c7e-073f-4c6a-ba28-57745ddae210" x="70" y="1" width="70" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Last Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="867751b2-65e9-465c-98cd-cf61e43ca5d0" x="140" y="1" width="70" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[First Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="85fa69f5-8f00-4cf8-92c7-a35653b1a45b" x="210" y="1" width="131" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Occupation]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="19de4fab-3f96-4335-8de0-c6c61e6ed2f6" x="341" y="1" width="86" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Work Dates]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="f64b29e1-e77a-4254-b24d-7866c2b1551e" x="427" y="1" width="52" height="15"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="59efbba6-a2bd-4d39-a56b-64312859d2f5" x="479" y="1" width="75" height="21"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[401k Deduction amount]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="6532909c-5a8f-41f1-9558-253c27f7b701" x="0" y="1" width="70" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SSN}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="b00d6cf5-1797-4b53-9cdd-4c9603af54dd" x="70" y="1" width="70" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Last_Name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ea32ff70-2c49-4c74-9721-099a9ea102a5" x="140" y="1" width="70" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Last_Name}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="5af48cf6-0ff8-49dd-b391-6bcb34555878" x="210" y="1" width="131" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{occupation}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="false">
+				<reportElement uuid="cdfc6b7a-d50d-4582-87ea-ec0652c4d0f3" x="341" y="1" width="86" height="15" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{workDays}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;###0.00-">
+				<reportElement uuid="d6b14d57-1cba-4853-9946-17933caa2f53" x="427" y="1" width="52" height="15"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{gross}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="0c5083b3-e6f9-4965-8c31-0590324b9496" x="479" y="1" width="75" height="15"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ded_amount}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="16">
+			<textField pattern="¤ #,##0.00">
+				<reportElement uuid="d45137db-9d1c-490f-9162-697f938e68e8" x="479" y="0" width="75" height="15"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Total_Ded_Amount}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="826941b9-80c8-4ebb-9d09-c823ec4b2b12" x="361" y="0" width="66" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Totals :]]></text>
+			</staticText>
+			<textField pattern="¤ #,##0.00">
+				<reportElement uuid="f6627404-4754-4dff-a436-e346f4dd4f09" x="427" y="0" width="52" height="15"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Total_Gross_Amount}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>
