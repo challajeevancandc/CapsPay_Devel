@@ -41,20 +41,20 @@
 	<Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver"
 		global="jdbc/capspayAdmin" maxActive="100" maxIdle="20" maxWait="10000"
 		minIdle="5" name="jdbc/capspayAdmin" password="c@ps2015" type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
-		username="jndi1" />
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-UAT;instance=Capspay;DatabaseName=Caps_Pay_Payroll_UAT"
+		username="jndi4" />
 
 	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
 		global="jdbc/capspayReport" maxActive="100" maxIdle="20" maxWait="10000"
 		minIdle="5" name="jdbc/capspayReport" password="c@ps2015" type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
-		username="jndi2" />
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-UAT;instance=Capspay;DatabaseName=Caps_Pay_Payroll_UAT"
+		username="jndi4" />
 		
 	<Resource auth="Contaikiner" driverClassName="net.sourceforge.jtds.jdbc.Driver"
 		global="jdbc/capspaySubmitReport" maxActive="100" maxIdle="20" maxWait="10000"
 		minIdle="5" name="jdbc/capspaySubmitReport" password="c@ps2015" type="javax.sql.DataSource"
-		url="jdbc:jtds:sqlserver://EL-CP2-SQL-STG;instance=Capspay;DatabaseName=Caps_Pay_Payroll_STAGE"
-		username="jndi3" />
+		url="jdbc:jtds:sqlserver://EL-CP2-SQL-UAT;instance=Capspay;DatabaseName=Caps_Pay_Payroll_UAT"
+		username="jndi4" />
 				
   </GlobalNamingResources>
 
