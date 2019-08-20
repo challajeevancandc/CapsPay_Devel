@@ -622,15 +622,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						name : 'expenseLocation'
 						
 					}, {
-						xtype : 'hiddenfield',
+						xtype : 'customnumberfield',
 						fieldLabel : 'Pension Gross',
 						reference : 'pensionGrossField',
-						name : 'pensionGross'						
+						disabled : true,
+						margin : '0 0 0 10',
+						width : 150,
+						labelWidth : 80,
+						name : 'pensionGross'
 					}, {
-						xtype : 'hiddenfield',
+						xtype : 'customnumberfield',
 						fieldLabel : 'Pension Units',
 						reference : 'pensionUnitsField',
-						name : 'pensionUnits'						
+						disabled : true,
+						margin : '0 0 0 10',
+						width : 150,
+						labelWidth : 80,
+						name : 'pensionUnits'
 					}]
 				}, {
 					xtype : 'form',
@@ -817,13 +825,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								listConfig : {
 									minWidth : 300
 								},
-								valueField : 'workStatus',
+								valueField : 'workStatusDescription',
 								displayField : 'workStatusDescription',
 								/*
 								 * tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{workStatus} - {workStatusDescription}', '</div>', '</tpl>' ),
 								 */
 								queryMode : 'local',
-								name : 'workStatus'
+								name : 'workStatus',
+								listeners : {
+									change : 'onChangeWorkStatus'
+								}
 							}, {
 								xtype : 'numberfield',
 								minValue : 0, // prevents negative numbers
@@ -957,14 +968,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				text : 'Pen.Gross',
 				dataIndex : 'pensionGross',
 				reference : 'pensionGrossColumn',
-				hidden : true,
 				align : 'right',
 				width : 100
 			}, {
 				text : 'Pen.Units',
 				dataIndex : 'pensionUnits',
 				reference : 'pensionUnitsColumn',
-				hidden : true,
 				align : 'right',
 				width : 100
 			}, {
