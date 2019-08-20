@@ -26,7 +26,11 @@
         <property name="durability" value="true" />
     </bean>
  
-    
+     <!-- Run the job every day 10AM -->
+    <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="ddJobDetails" />
+        <property name="cronExpression" value="0 0 10 ? * MON-FRI *" />
+    </bean>
       <!-- Run the job every day 4PM -->
     <bean id="cronTrigger4PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
@@ -67,6 +71,7 @@
  
         <property name="triggers">
             <list>
+               <ref bean="cronTrigger10AM" />
                <ref bean="cronTrigger4PM" />
                 <ref bean="cronTrigger6PM" />
                 <ref bean="cronTrigger8PM" />
