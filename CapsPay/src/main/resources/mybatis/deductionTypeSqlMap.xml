@@ -38,8 +38,7 @@
 		        t1.updated_by AS updateUser,
 		        t1.update_count AS updateCount,
 		        t2.user_id AS userId,
-		        t1.is_agent_fee AS isAgentFee,
-		        t1.is_401k_deduction as is401kDeduction
+		        t1.is_agent_fee AS isAgentFee
 		FROM    capspay.pr_deduction_type t1
 		        LEFT OUTER JOIN capspay.pr_deduction_class prc ON t1.deduction_class_id = prc.deduction_class_id
 		                                                  AND prc.is_deleted = 0
