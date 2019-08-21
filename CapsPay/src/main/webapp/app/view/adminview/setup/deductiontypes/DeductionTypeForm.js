@@ -258,7 +258,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					name : 'isAllowForBatch'
 				},{
                     xtype : 'checkbox',
-                    fieldLabel : '401k',
+                    fieldLabel : '401K',
                     labelWidth : 60,
                     name : 'is401kDeduction'
                 }]
