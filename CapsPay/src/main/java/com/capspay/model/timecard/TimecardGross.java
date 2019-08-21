@@ -276,6 +276,12 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Location_Id")
 	private Integer locationId;
 	
+	@Column(name = "G_Pension_Gross")
+	private BigDecimal pensionGross;
+	
+	@Column(name = "G_Pension_Units")
+	private BigDecimal pensionUnits;
+	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -954,6 +960,22 @@ public class TimecardGross implements Serializable {
 
 	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
+	}
+
+	public BigDecimal getPensionGross() {
+		return pensionGross;
+	}
+
+	public void setPensionGross(BigDecimal pensionGross) {
+		this.pensionGross = pensionGross;
+	}
+
+	public BigDecimal getPensionUnits() {
+		return pensionUnits;
+	}
+
+	public void setPensionUnits(BigDecimal pensionUnits) {
+		this.pensionUnits = pensionUnits;
 	}
 	
 }

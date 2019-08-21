@@ -537,10 +537,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setIsForeignUse(0);
 							timecardDay.setBump(BigDecimal.ZERO);
 							timecardDay.setAllowance(BigDecimal.ZERO);
-							timecardDay.setIsHalfDay(0);
-							timecardDay.setPensionGross(hourTimecardGross.getPensionGross());
-							timecardDay.setPensionUnits(hourTimecardGross.getPensionUnits());
-							
+							timecardDay.setIsHalfDay(0);							
 
 							if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {
 								timecardDay.setClientProductionJobNumberId(null);
@@ -772,6 +769,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							
 							BeanUtils.copyProperties(timecardGrossDto, timecardGross);
+							timecardGross.setPensionGross(hourTimecardGross.getPensionGross());
+							timecardGross.setPensionUnits(hourTimecardGross.getPensionUnits());
 							timecardGross.setPayRate(hourTimecardGross.getPayRate());
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
 							saveOrUpdateTimecardGross(timecardGross);

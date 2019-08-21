@@ -88,7 +88,9 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [Location_Id] [smallint] NULL,
 [Is_Split] [bit] NULL CONSTRAINT [DF__Tc_Timeca__Is_Sp__1D9F5469] DEFAULT ((0)),
 [Is_Pay_Type_Sick_Time_Accrual] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__Is_Pa__49B3AC28] DEFAULT ((0)),
-[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__is_wo__4C26047F] DEFAULT ((0))
+[is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__is_wo__4C26047F] DEFAULT ((0)),
+[G_Pension_Gross] [decimal] (9, 2) NULL,
+[G_Pension_Units] [decimal] (9, 2) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY CLUSTERED  ([Timecard_Gross_Id]) ON [PRIMARY]
