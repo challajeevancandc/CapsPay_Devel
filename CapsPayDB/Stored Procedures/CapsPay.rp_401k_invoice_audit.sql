@@ -8,7 +8,7 @@ CREATE PROCEDURE [CapsPay].[rp_401k_invoice_audit] @P_Client_Id             VARC
                                                   @P_Batch_Id_To           BIGINT,
                                                   @P_Invoice_Date_From     DATE,
                                                   @P_Invoice_Date_To       DATE,
-                                                  @P_Eor_Id                INT
+												  @P_Eor_Id                INT
 AS
   BEGIN
     SET NOCOUNT ON;
@@ -194,16 +194,18 @@ AS
     JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                      AND sch_occ.is_deleted = 0
     WHERE  tcg.is_deleted = 0
-
     SELECT Eor_Employee_Id,
-	Schedule_Occupation_Id,
-           work_start_date AS min_work_date,
-           work_end_date AS max_work_date,
+	MAX(Schedule_Occupation_Id) AS Schedule_Occupation_Id,
+           MIN(work_start_date) AS min_work_date,
+           MAX(work_end_date) AS max_work_date,
            row_number()
              OVER(
                ORDER BY timecard_header_id) AS rownum
     INTO   #tmp_pay_sheet_emp_work_dates
     FROM   #tmp_tc_gross
+	GROUP BY
+	Eor_Employee_Id,
+	Timecard_Header_Id
 
     CREATE TABLE #generic_gross_dates_stuff
       (
@@ -317,7 +319,7 @@ AS
                                           AND emp.is_deleted = 0
     JOIN   CapsPay.Eo_Eor_Employee_Master em ON em.eor_employee_master_id = emp.eor_employee_master_id
                                                 AND em.is_deleted = 0
-    JOIN   #generic_dates_stuff4 wokdays ON  wokdays.Eor_Employee_Id = tcg.Eor_Employee_Id AND wokdays.Schedule_Occupation_Id = tcg.Schedule_Occupation_Id
+    JOIN   #generic_dates_stuff4 wokdays ON  wokdays.Eor_Employee_Id = tcg.Eor_Employee_Id 
     GROUP  BY
       tcg.Eor_Employee_Id,
 	  tcg.Timecard_Header_Id,
