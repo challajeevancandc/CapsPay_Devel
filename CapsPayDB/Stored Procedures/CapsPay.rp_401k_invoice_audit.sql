@@ -194,10 +194,11 @@ AS
     JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                      AND sch_occ.is_deleted = 0
     WHERE  tcg.is_deleted = 0
+
     SELECT Eor_Employee_Id,
 	MAX(Schedule_Occupation_Id) AS Schedule_Occupation_Id,
-           MIN(work_start_date) AS min_work_date,
-           MAX(work_end_date) AS max_work_date,
+          work_start_date AS min_work_date,
+           work_end_date AS max_work_date,
            row_number()
              OVER(
                ORDER BY timecard_header_id) AS rownum
@@ -205,12 +206,14 @@ AS
     FROM   #tmp_tc_gross
 	GROUP BY
 	Eor_Employee_Id,
-	Timecard_Header_Id
+	Timecard_Header_Id,
+	work_start_date,
+	work_end_date
 
     CREATE TABLE #generic_gross_dates_stuff
       (
          Eor_Employee_Id INT,
-		 Schedule_Occupation_Id INT,
+		 --Schedule_Occupation_Id INT,
          work_start_date    DATE,
          dt                 INT,
          dm                 INT,
@@ -234,7 +237,7 @@ AS
                 INSERT INTO #generic_gross_dates_stuff
                 SELECT DISTINCT
                        Eor_Employee_Id,
-					   Schedule_Occupation_Id,
+					  -- Schedule_Occupation_Id,
                        DATEADD(DAY, @I, @V_Min_Work_Date),
                        DATENAME(DAY, DATEADD(DAY, @I, @V_Min_Work_Date)) AS dt,
                        MONTH(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dm,
@@ -256,14 +259,14 @@ AS
 
     SELECT DISTINCT
            t2.Eor_Employee_Id,
-		   t2.Schedule_Occupation_Id,
+		   --t2.Schedule_Occupation_Id,
            dense_rank()
              OVER(
                ORDER BY dy, dm) AS rk,
            dy,
            concat(' ', dm, '/', STUFF((SELECT concat(', ', dt)
                                        FROM   #generic_dates_stuff AS t1
-                                       WHERE  t1.Eor_Employee_Id = t2.Eor_Employee_Id AND t1.Schedule_Occupation_Id = t2.Schedule_Occupation_Id
+                                       WHERE  t1.Eor_Employee_Id = t2.Eor_Employee_Id --AND t1.Schedule_Occupation_Id = t2.Schedule_Occupation_Id
                                               AND t1.dm = t2.dm
                                               AND t1.dy = t2.dy
                                        GROUP  BY
@@ -276,13 +279,13 @@ AS
 
     SELECT DISTINCT
            t2.Eor_Employee_Id,
-		   t2.Schedule_Occupation_Id,
+		   --t2.Schedule_Occupation_Id,
            dense_rank()
              OVER(
                ORDER BY dy) AS rk,
            concat(STUFF((SELECT concat(',', t1.returnval)
                          FROM   #generic_dates_stuff2 t1
-                         WHERE  t1.Eor_Employee_Id = t2.Eor_Employee_Id AND t1.Schedule_Occupation_Id = t2.Schedule_Occupation_Id
+                         WHERE  t1.Eor_Employee_Id = t2.Eor_Employee_Id --AND t1.Schedule_Occupation_Id = t2.Schedule_Occupation_Id
                                 AND t1.dy = t2.dy
                          ORDER  BY
                           rk
@@ -292,10 +295,10 @@ AS
 
     SELECT DISTINCT
            t2.Eor_Employee_Id,
-		   t2.Schedule_Occupation_Id,
+		   --t2.Schedule_Occupation_Id,
            STUFF((SELECT concat(',', t1.returnval)
                   FROM   #generic_dates_stuff3 t1
-                  WHERE  t1.Eor_Employee_Id = t2.Eor_Employee_Id AND t1.Schedule_Occupation_Id = t2.Schedule_Occupation_Id
+                  WHERE  t1.Eor_Employee_Id = t2.Eor_Employee_Id --AND t1.Schedule_Occupation_Id = t2.Schedule_Occupation_Id
                   ORDER  BY
                    rk
                   FOR XML PATH('')), 1, 1, '') AS returnval

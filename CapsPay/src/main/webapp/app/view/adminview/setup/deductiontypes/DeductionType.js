@@ -184,7 +184,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			hidden : true,
 			dataIndex : 'isAgentFee'
 		}, {
-			text : '401k',
+			text : '401K',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'is401kDeduction'

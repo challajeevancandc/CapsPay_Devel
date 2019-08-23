@@ -129,7 +129,7 @@ $P{peor}]]>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{Last_Name}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{First_Name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="5af48cf6-0ff8-49dd-b391-6bcb34555878" x="210" y="1" width="125" height="15"/>
@@ -145,7 +145,7 @@ $P{peor}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{workDays}]]></textFieldExpression>
 			</textField>
-			<textField pattern="###0.00;###0.00-">
+			<textField pattern="#,##0.00">
 				<reportElement uuid="d6b14d57-1cba-4853-9946-17933caa2f53" x="427" y="1" width="52" height="15"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
