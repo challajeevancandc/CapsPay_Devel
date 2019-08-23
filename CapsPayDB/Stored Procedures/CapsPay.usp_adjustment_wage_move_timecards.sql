@@ -56,15 +56,10 @@ AS
                  @V_Agent_Commission = emp.agent_commission,
                  @V_Term_Date = emp.term_date,
                  @V_Pay_Frequency = IIF(ps.pay_frequency IS NULL
-					 OR ps.pay_frequency = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,Emp.pay_frequency, ''), ps.pay_frequency)
-          FROM   Capspay.Eo_Eor_Employee Emp
-          JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = Emp.eor_employee_id
+                                         OR ps.pay_frequency = '', emp.pay_frequency, ps.pay_frequency)
+          FROM   Capspay.Eo_Eor_Employee emp
+          JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
                                             AND ps.is_deleted = 0
-	  INNER JOIN Capspay.Tc_Timecard_Header tch ON  tch.eor_employee_id=Emp.Eor_Employee_Id
-	  INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                             AND pb.is_deleted = 0
-	  INNER JOIN  Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-                                                           AND proj.is_deleted = 0
           WHERE  Emp.eor_employee_id = @P_Eor_Employee_Id_To
                  AND Emp.is_deleted = 0
                  AND ps.pay_sheet_id = @P_Original_Pay_Sheet_Id

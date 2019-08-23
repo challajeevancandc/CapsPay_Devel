@@ -328,7 +328,7 @@ AS
             DROP TABLE #tmp_compable_gross_list
 
           SELECT          ig.client_id AS clientId,
-                          COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) AS payFrequency,
+                          emp.pay_frequency AS payFrequency,
                           wcstate.[state] AS statewc,
                           wcstate.wc_state_id,
                           wcstate.wc_group_id AS wcGroupId,
@@ -531,7 +531,7 @@ AS
             emp.eor_employee_id,
             wcstate.wc_state_id,
             emp_m.ssn,
-            COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency),
+            emp.pay_frequency,
             emp_type.employee_type,
             ps.pay_sheet_id,
             -- ivs.invoice_sheet_id,
@@ -566,7 +566,7 @@ AS
 
           INSERT INTO #tmp_compable_gross_list
           SELECT          ig.client_id AS clientId,
-                          COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) AS payFrequency,
+                          emp.pay_frequency AS payFrequency,
                           wcstate.state AS statewc,
                           wcstate.wc_state_id,
                           wcstate.wc_group_id AS wcGroupId,
@@ -767,7 +767,7 @@ AS
             emp.eor_employee_id,
             wcstate.wc_state_id,
             emp_m.ssn,
-            COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency),
+            emp.pay_frequency,
             emp_type.employee_type,
             ps.pay_sheet_id,
             -- ivs.invoice_sheet_id,

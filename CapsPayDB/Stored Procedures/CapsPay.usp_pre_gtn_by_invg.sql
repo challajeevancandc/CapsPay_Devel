@@ -363,7 +363,7 @@ AS
                           emp_m.middle_initial,
                           emp.agent_id,
                           emp.eor_loan_out_corp_id,
-						  ISNULL(ps.pay_frequency,  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')) AS pay_frequency,
+                          ISNULL(ps.pay_frequency, emp.pay_frequency) AS pay_frequency,
                           w4.eor_employee_w4_fed_id,
                           w4.origw4paydate,
                           res.eor_employee_address_id AS eor_employee_address_res_id,
@@ -375,10 +375,6 @@ AS
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
                                                          AND ps.is_deleted = 0
                                                          AND ps.invoice_group_id = @P_Invoice_Group_Id
-		  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.eor_employee_id = emp.eor_employee_id
-                                                       AND tch.is_deleted = 0
-		  INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id AND pb.is_deleted = 0
-		  INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id AND proj.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp loan_out_corp ON emp.eor_loan_out_corp_id = loan_out_corp.eor_loan_out_corp_id
@@ -481,21 +477,21 @@ AS
                                       ps.pay_sheet_id,
                                       emp_m.birth_date,
                                       CASE
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'D' THEN
+                                        WHEN emp.pay_frequency = 'D' THEN
                                           tch_old.work_period_d
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'W' THEN
+                                        WHEN emp.pay_frequency = 'W' THEN
                                           tch_old.work_period_w
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'BW' THEN
+                                        WHEN emp.pay_frequency = 'BW' THEN
                                           tch_old.work_period_bw
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'SM' THEN
+                                        WHEN emp.pay_frequency = 'SM' THEN
                                           tch_old.work_period_sm
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'M' THEN
+                                        WHEN emp.pay_frequency = 'M' THEN
                                           tch_old.work_period_m
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'Q' THEN
+                                        WHEN emp.pay_frequency = 'Q' THEN
                                           tch_old.work_period_q
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'SA' THEN
+                                        WHEN emp.pay_frequency = 'SA' THEN
                                           tch_old.work_period_sa
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'A' THEN
+                                        WHEN emp.pay_frequency = 'A' THEN
                                           tch_old.work_period_a
                                         ELSE
                                           tch_old.work_period_w
@@ -509,8 +505,6 @@ AS
                                                                  AND ps.is_deleted = 0
                            INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                                      AND ig.is_deleted = 0
-						   INNER JOIN Capspay.Cl_Project proj ON proj.project_id = ig.project_id AND proj.is_deleted = 0
- 
                            INNER JOIN Capspay.Tc_Timecard_Header tch_old ON tch_old.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                                             AND tch_old.is_deleted = 0
                            INNER JOIN Capspay.Ps_Pay_Sheet ps_old ON tch_old.pay_sheet_id = ps_old.pay_sheet_id
@@ -688,68 +682,6 @@ AS
                        OR ISNULL(proj.cc_project, 0) = 0)
                      AND invg.is_deleted = 0
                      AND invg.invoice_group_id = @P_Invoice_Group_Id
-
-				-- Multiple pay-frequencies
-				IF OBJECT_ID('tempdb..#tmp_multiple_pay_frequencies') IS NOT NULL
-					DROP TABLE #tmp_multiple_pay_frequencies;
-
-				SELECT   ps.Ssn ,
-						 ps.First_Name ,
-						 ps.Last_Name ,
-						 ps.Eor_Employee_Id ,
-						 ig.Invoice_Group_Id
-				INTO     #tmp_multiple_pay_frequencies
-				FROM     CapsPay.Pr_Invoice_Group ig
-						 INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
-															  AND inv.Is_Deleted = 0
-						 INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
-														   AND pb.Is_Deleted = 0
-						 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
-																	  AND tch.Is_Deleted = 0
-						 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-															   AND ps.Is_Deleted = 0
-						 INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
-															   AND proj.Is_Deleted = 0
-						 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
-																   AND emp.Is_Deleted = 0
-				WHERE    ig.Invoice_Group_Id = @P_Invoice_Group_Id
-				AND ISNULL(pb.Batch_Type,'') NOT IN ('Adjustment','Reissue-Checks')
-				GROUP BY ps.Ssn ,
-						 ps.First_Name ,
-						 ps.Last_Name ,
-						 ps.Eor_Employee_Id ,
-						 ig.Invoice_Group_Id
-				HAVING   COUNT(DISTINCT
-								  COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
-											   NULL ,
-											   tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
-							  ) > 1;
-
-				INSERT INTO CapsPay.Pr_Invoice_Messages (   Invoice_Id ,
-															Invoice_Sheet_Id ,
-															Message_Type , -- AS Process_Type,
-															[Message] ,    -- AS compute_msg,
-															Is_Deleted ,   -- AS Deleted,
-															Created_On ,
-															Created_By ,
-															Invoice_Group_Id ,
-															Severity
-														)
-							SELECT NULL AS Invoice_id ,
-								   NULL AS Invoice_sheet_id ,
-								   'GTN' AS Message_type ,
-								   CONCAT(
-											 'SSN - ' ,
-											 Ssn + ' ' + First_Name + ', ' + Last_Name
-											 + ' has multiple pay-frequencies in Invoice Group id # '
-											 + CONVERT(VARCHAR(20), Invoice_Group_Id)
-										 ) AS [Message] ,
-								   0 AS Deleted ,
-								   GETDATE() AS Created_on ,
-								   @P_User_Id AS Created_by ,
-								   Invoice_Group_Id ,
-								   'E' AS Severity
-							FROM   #tmp_multiple_pay_frequencies;
 
           --canada taxes exempt
           INSERT INTO Capspay.Pr_Invoice_Messages
@@ -2293,7 +2225,7 @@ AS
                           emp.eor_employee_id,
                           'GTN',
                           'W',
-                          CONCAT(' has a Garnishment that does not match their Pay Frequency (', MAX(COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')), ')')
+                          CONCAT(' has a Garnishment that does not match their Pay Frequency (', MAX(emp.pay_frequency), ')')
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
@@ -2320,12 +2252,12 @@ AS
                                                                      AND COALESCE(gar.effective_date, '2000-01-01') <= ig.pay_date
                                                                      AND COALESCE(gar.expiry_date, '2099-01-01') >= ig.pay_date
                                                                      AND gar.is_active = 1
-                                                                     AND gar.pay_cycle != COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')
+                                                                     AND gar.pay_cycle != emp.pay_frequency
                                                                      AND gar.is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Garnishment gar2 ON gar.eor_employee_id = gar2.eor_employee_id
                                                                       AND COALESCE(gar2.effective_date, '2000-01-01') <= ig.pay_date
                                                                       AND COALESCE(gar2.expiry_date, '2099-01-01') >= ig.pay_date
-                                                                      AND gar2.pay_cycle = COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')
+                                                                      AND gar2.pay_cycle = emp.pay_frequency
                                                                       AND gar.garnishment_type_id = gar2.garnishment_type_id
                                                                       AND COALESCE(gar.state, '') = COALESCE(gar2.state, '')
                                                                       AND COALESCE(gar.identifier, '') = COALESCE(gar2.identifier, '')

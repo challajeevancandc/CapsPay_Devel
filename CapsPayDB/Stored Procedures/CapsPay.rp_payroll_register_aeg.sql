@@ -650,7 +650,7 @@ AS
                  COALESCE(su_lookup_filing_status.description, state_filing_status.state_tax_item) AS marital_status_state,
                  w4_fed.num_allowances AS exemptions,
                  NULL AS state_allowance,
-                 COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency) AS pay_freq,
+                 emp.pay_frequency AS pay_freq,
                  emp.eor_hire_date AS hire_date,
                  emp.is_pay_to_agent AS lpayagent,
                  agent.agent_num AS cagentno,

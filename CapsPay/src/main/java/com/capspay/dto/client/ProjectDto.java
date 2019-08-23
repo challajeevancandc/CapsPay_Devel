@@ -145,7 +145,6 @@ public class ProjectDto implements Serializable {
 	private String ccProjectNumber;
 	private String message;
 	private Integer offsetRecordCount;
-	private String payFrequency;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1138,13 +1137,4 @@ public class ProjectDto implements Serializable {
 	public void setCcProjectNumber(String ccProjectNumber) {
 		this.ccProjectNumber = ccProjectNumber;
 	}
-
-	public String getPayFrequency() {
-		return payFrequency;
-	}
-
-	public void setPayFrequency(String payFrequency) {
-		this.payFrequency = payFrequency;
-	}
-	
 }

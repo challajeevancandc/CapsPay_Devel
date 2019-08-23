@@ -584,11 +584,6 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'isSickTimeAccrualForClient',
 			minWidth : 100,
 			hidden : true
-		}, {
-			text : 'payFrequency',
-			dataIndex : 'payFrequency',
-			minWidth : 100,
-			hidden : true
 		}],
 		bind : {
 			store : '{projectsList}'

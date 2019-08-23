@@ -37,31 +37,27 @@ AS
                                                           AND emp_keys.eor_id = ig.eor_id
                                                           AND emp_keys.eor_employee_id = @P_Eor_Employee_Id
           INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
-		  INNER JOIN Capspay.Pa_Batch bat ON bat.batch_id = tch.batch_id
-                                         AND bat.is_deleted = 0
-		  INNER JOIN  Capspay.Cl_Project proj ON bat.project_id = proj.project_id
-                                                           AND proj.is_deleted = 0
           WHERE      ig.is_deleted = 0
                      AND (ig.is_finalized = 1
                            OR ig.invoice_group_id = @P_Invoice_Group_Id)
                      AND ig.pay_date <= @P_Pay_Date
                      AND YEAR(tch.start_of_week) = YEAR(@P_Pay_Date)
                      AND tc_ded.is_not_taken = 0
-                     AND ((COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'D'
+                     AND ((emp.pay_frequency = 'D'
                            AND tch.work_period_d = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'W'
+                           OR (emp.pay_frequency = 'W'
                                AND tch.work_period_w = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'BW'
+                           OR (emp.pay_frequency = 'BW'
                                AND tch.work_period_bw = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'SM'
+                           OR (emp.pay_frequency = 'SM'
                                AND tch.work_period_sm = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'M'
+                           OR (emp.pay_frequency = 'M'
                                AND tch.work_period_m = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Q'
+                           OR (emp.pay_frequency = 'Q'
                                AND tch.work_period_q = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'SA'
+                           OR (emp.pay_frequency = 'SA'
                                AND tch.work_period_sa = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'A'
+                           OR (emp.pay_frequency = 'A'
                                AND tch.work_period_a = @P_Work_Period))
       END Try
 

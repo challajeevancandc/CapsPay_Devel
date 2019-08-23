@@ -179,8 +179,7 @@ AS
 					  t1.is_allow_special_character_tk_values AS isAllowSpecialCharacterTKValues,
                       t1.CC_Project AS ccProjectNumber,
 					  NULL AS offsetRecordCount,
-                      '01-details' AS detail_type,
-					  t1.Pay_Frequency AS payFrequency
+                      '01-details' AS detail_type
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -552,8 +551,7 @@ AS
 			 0 AS isPL1InUse,
 			 0 AS isPL2InUse,
 			 0 AS isPL3InUse,
-			 0 AS isPL4InUse,
-			 '' AS payFrequency
+			 0 AS isPL4InUse
       FROM   #tmp_pre_results;
 
       SELECT *
