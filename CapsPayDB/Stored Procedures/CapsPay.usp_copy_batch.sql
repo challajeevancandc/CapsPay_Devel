@@ -1276,7 +1276,9 @@ AS
                        project_location_id,
                        expense_location,
                        occupation_id,
-                       location_id)
+                       location_id,
+					   G_Pension_Gross,
+					   G_Pension_Units)
           SELECT          Zz.timecard_header_id_new AS Idtimecard_header,
                           Tcdnew.timecard_day_id AS Idtimecard_day,
                           Tcg.tk1_val,
@@ -1366,7 +1368,9 @@ AS
                           Proj_loc_new.project_location_id,
                           Tcg.expense_location,
                           Tcg.occupation_id,
-                          Tcg.location_id
+                          Tcg.location_id,
+						  Tcg.G_pension_gross,
+						  Tcg.G_Pension_Units
           FROM            Capspay.Tc_Timecard_Header Tchnew
           INNER JOIN      #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                 AND ISNULL(Tchnew.timecard_type_id, 0) = 5
