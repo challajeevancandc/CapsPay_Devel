@@ -224,7 +224,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 
 	onDataSelect : function() {
 		var me = this;
-		me.getPayrollHistory();
+		if (!Ext.isEmpty(me.lookupReference('txtEorEmployeeId').getValue())) {
+			me.getPayrollHistory();
+		}
 	},
 	loadEorEmployeeList : function() {
 		var me = this;

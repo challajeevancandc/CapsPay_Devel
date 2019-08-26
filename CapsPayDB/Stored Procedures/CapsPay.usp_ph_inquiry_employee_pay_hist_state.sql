@@ -216,7 +216,7 @@ AS
             a.paysheetid,a.Timecard_Header_Id,
             A.work_state
 
-			UPDATE sg SET sg.stategrosspercent=ISNULL(sg.taxablewages/paygross.totalwages,0.00)
+			UPDATE sg SET sg.stategrosspercent=ISNULL(iif (ISNULL(paygross.totalwages, 0.00) = 0, 0, sg.taxablewages/paygross.totalwages),0.00)
 			FROM #state_gross sg
 			INNER JOIN (
 			SELECT paysheetid,SUM(ISNULL(taxablewages,0)+ISNULL(nontaxablewages,0)) AS totalwages
