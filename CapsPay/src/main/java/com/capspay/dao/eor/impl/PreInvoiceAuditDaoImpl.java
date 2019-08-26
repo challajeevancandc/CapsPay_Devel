@@ -299,7 +299,12 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		logger.info("PreInvoiceAuditDaoImpl -> checkInvoiceGroupLocked");
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroupId);
-		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkInvoiceGroupLocked", parameters);
+		String result = sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkInvoiceGroupLocked", parameters);
+		if (result == null || result.isEmpty()) {
+			return 0;
+		} else {
+			return Integer.parseInt(result);
+		}
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
