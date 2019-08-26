@@ -1132,7 +1132,8 @@ AS
                        hg_rest_violation_rule_id,
                        night_premium_id,
 					   g_pension_gross,
-					   g_pension_units)
+					   g_pension_units,
+					   is_disallow_inout_times)
           SELECT     DISTINCT
                      Tch_new.timecard_header_id,
                      Tcd.g_grid_index,
@@ -1268,7 +1269,8 @@ AS
                      tcd.hg_rest_violation_rule_id,
                      tcd.night_premium_id,
 					 tcd.g_pension_gross,
-					 tcd.g_pension_units
+					 tcd.g_pension_units,
+					 tcd.is_disallow_inout_times
           FROM       Capspay.Tc_Timecard_Day tcd
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcd.timecard_header_id
                                                        AND Tch.is_deleted = 0
@@ -1368,7 +1370,9 @@ AS
                        expense_location,
                        occupation_id,
                        location_id,
-                       is_split)
+                       is_split,
+					   g_pension_gross,
+					   g_pension_units)
           SELECT     DISTINCT
                      Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
@@ -1455,7 +1459,9 @@ AS
                      Tcg.expense_location,
                      proj_mapping.occupation_id_new,
                      Tcg.location_id,
-                     0 AS is_split
+                     0 AS is_split,
+					 tcg.g_pension_gross,
+					 tcg.g_pension_units
           FROM       Capspay.Tc_Timecard_Gross tcg
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                        AND Tch.is_deleted = 0
@@ -2240,7 +2246,8 @@ AS
                        hg_rest_violation_rule_id,
                        night_premium_id,
 					   g_pension_gross,
-					   g_pension_units)
+					   g_pension_units,
+					   is_disallow_inout_times)
           SELECT     DISTINCT
                      Tch_new.timecard_header_id,
                      Tcd.g_grid_index,
@@ -2376,7 +2383,8 @@ AS
                      tcd.hg_rest_violation_rule_id,
                      tcd.night_premium_id,
 					 tcd.g_pension_gross,
-					 tcd.g_pension_units
+					 tcd.g_pension_units,
+					 tcd.is_disallow_inout_times
           FROM       Capspay.Tc_Timecard_Day tcd
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcd.timecard_header_id
                                                        AND Tch.is_deleted = 0
@@ -2474,7 +2482,9 @@ AS
                        project_location_id,
                        expense_location,
                        occupation_id,
-                       location_id)
+                       location_id,
+					   g_pension_gross,
+					   g_pension_units)
           SELECT     DISTINCT
                      Tch_new.timecard_header_id,
                      Tcd_new.timecard_day_id,
@@ -2560,7 +2570,9 @@ AS
                      Tcg.project_location_id,
                      Tcg.expense_location,
                      Tcg.occupation_id,
-                     Tcg.location_id
+                     Tcg.location_id,
+					 tcg.g_pension_gross,
+					 tcg.g_pension_units
           FROM       Capspay.Tc_Timecard_Gross tcg
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                        AND Tch.is_deleted = 0
