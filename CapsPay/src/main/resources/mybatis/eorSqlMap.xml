@@ -126,10 +126,11 @@
       paydate DESC 
   	  </select>
   	  
-  	  <select id="fetchFileRefByCheck" resultType="java.lang.String" parameterType="java.lang.String">
+  	  <select id="fetchFileRefByCheck" resultType="java.lang.String" parameterType="java.util.Map">
 			SELECT ps.file_reference_id FROM  CapsPay.Ps_Pay_Sheet AS ps 
    				 WHERE ps.is_deleted = 0
                AND  ps.check_number=#{checkNumber}
+               AND ps.Eor_Employee_Id=#{eorEmployeeId}
   	  </select>
     
 </mapper>

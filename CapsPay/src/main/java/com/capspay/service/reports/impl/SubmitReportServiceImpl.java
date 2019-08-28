@@ -3037,8 +3037,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public String fetchFileReferenceIdByCheckNumber(String checkNumber) {
-		return submitReportDao.fetchFileReferenceIdByCheckNumber(checkNumber);
+	public String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId) {
+		return submitReportDao.fetchFileReferenceIdByCheckNumber(checkNumber, eorEmployeeId);
 	}
 	
 	

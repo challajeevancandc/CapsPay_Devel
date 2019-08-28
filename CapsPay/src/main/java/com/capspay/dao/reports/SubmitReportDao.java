@@ -61,5 +61,5 @@ public interface SubmitReportDao {
 
 	ReportAuditDto getReportAuditDataByFuzzyName(String fuzzyName);
 
-	String fetchFileReferenceIdByCheckNumber(String checkNumber);
+	String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId);
 }

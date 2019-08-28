@@ -66,5 +66,5 @@ public interface SubmitReportService {
 
 	public Map<String, String> buildReportForFMS(Map<String, String> parameters) throws Exception;
 
-	String fetchFileReferenceIdByCheckNumber(String checkNumber);
+	String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId);
 }
