@@ -131,7 +131,7 @@ AS
       SELECT    DISTINCT
                 tch.timecard_header_id,
                 tch.eor_employee_id,
-				tcha.Is_Negative_Adjustment
+				ISNULL(tcha.Is_Negative_Adjustment , 0) AS Is_Negative_Adjustment
       FROM      CapsPay.Tc_Timecard_Deduction timecard_ded
       JOIN      CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = timecard_ded.timecard_header_id
                                                   AND tch.is_deleted = 0
