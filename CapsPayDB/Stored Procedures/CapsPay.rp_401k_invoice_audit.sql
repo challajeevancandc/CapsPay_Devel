@@ -58,6 +58,9 @@ AS
       IF OBJECT_ID('tempdb..#deductions') IS NOT NULL
         DROP TABLE #deductions
 
+	  IF OBJECT_ID('tempdb..#dedkeys') IS NOT NULL
+        DROP TABLE #dedkeys
+
       SET @P_Invoice_Date_To=isnull(@P_Invoice_Date_To, @P_Invoice_Date_From);
 
       CREATE TABLE #tmp_client_id
@@ -84,7 +87,8 @@ AS
 
       SELECT DISTINCT
              tch.timecard_header_id,
-             ps.eor_employee_id
+             ps.eor_employee_id,
+			 ISNULL(tcha.Is_Negative_Adjustment , 0) AS Is_Negative_Adjustment
       INTO   #tmp_timecards
       FROM   CapsPay.Tc_Timecard_Header tch
       JOIN   CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -103,6 +107,8 @@ AS
                                                   AND ded.is_deleted = 0
       JOIN   CapsPay.Pr_Deduction_Type dedtype ON dedtype.deduction_type_id = ded.deduction_type_id
                                                   AND dedtype.is_deleted = 0
+	  LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                            AND tcha.is_deleted = 0
       WHERE  dedtype.is_401k_deduction = 1
              AND cl.eor_id = @P_Eor_Id
              AND (@P_Client_Id IS NULL
@@ -124,7 +130,8 @@ AS
       UNION ALL
       SELECT    DISTINCT
                 tch.timecard_header_id,
-                tch.eor_employee_id
+                tch.eor_employee_id,
+				tcha.Is_Negative_Adjustment
       FROM      CapsPay.Tc_Timecard_Deduction timecard_ded
       JOIN      CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = timecard_ded.timecard_header_id
                                                   AND tch.is_deleted = 0
@@ -140,6 +147,8 @@ AS
                                                      AND ded.is_deleted = 0
       JOIN      CapsPay.Pr_Deduction_Type dedtype ON dedtype.deduction_type_id = ded.deduction_type_id
                                                      AND dedtype.is_deleted = 0
+	  LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                            AND tcha.is_deleted = 0
       WHERE     dedtype.is_401k_deduction = 1
                 AND cl.eor_id = @P_Eor_Id
                 AND inv.invoice_id IS NULL
@@ -161,7 +170,8 @@ AS
              tcg.g_gross AS gross,
              sch_occ.description AS occupation,
              sch_occ.schedule_occupation_id,
-             tch.eor_employee_id
+             tch.eor_employee_id,
+			 tch.Is_Negative_Adjustment
       INTO   #tmp_tc_gross
       FROM   CapsPay.Tc_Timecard_Gross tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
@@ -176,7 +186,8 @@ AS
              tcg.expense_amount AS gross,
              sch_occ.description AS occupation,
              sch_occ.schedule_occupation_id,
-             tch.eor_employee_id
+             tch.eor_employee_id,
+			 tch.Is_Negative_Adjustment
       FROM   CapsPay.Tc_Expense tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
@@ -190,7 +201,8 @@ AS
              tcg.other_pay_total_gross AS gross,
              sch_occ.description AS occupation,
              sch_occ.schedule_occupation_id,
-             tch.eor_employee_id
+             tch.eor_employee_id,
+			 tch.Is_Negative_Adjustment
       FROM   CapsPay.Tc_Other_Pay tcg
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
@@ -201,6 +213,7 @@ AS
              MAX(schedule_occupation_id) AS Schedule_Occupation_Id,
              work_start_date AS min_work_date,
              work_end_date AS max_work_date,
+			 Is_Negative_Adjustment,
              row_number()
                OVER(
                  ORDER BY timecard_header_id) AS rownum
@@ -210,12 +223,14 @@ AS
         eor_employee_id,
         timecard_header_id,
         work_start_date,
-        work_end_date
+        work_end_date,
+		Is_Negative_Adjustment
 
       CREATE TABLE #generic_gross_dates_stuff
         (
            eor_employee_id        INT,
            schedule_occupation_id INT,
+		   Is_Negative_Adjustment BIT,
            work_start_date        DATE,
            dt                     INT,
            dm                     INT,
@@ -240,6 +255,7 @@ AS
                   SELECT DISTINCT
                          eor_employee_id,
                          schedule_occupation_id,
+						 Is_Negative_Adjustment,
                          DATEADD(DAY, @I, @V_Min_Work_Date),
                          DATENAME(DAY, DATEADD(DAY, @I, @V_Min_Work_Date)) AS dt,
                          MONTH(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dm,
@@ -262,6 +278,7 @@ AS
       SELECT DISTINCT
              t2.eor_employee_id,
              t2.schedule_occupation_id,
+			 Is_Negative_Adjustment,
              dense_rank()
                OVER(
                  ORDER BY dy, dm) AS rk,
@@ -269,7 +286,7 @@ AS
              concat(' ', dm, '/', STUFF((SELECT concat(', ', dt)
                                          FROM   #generic_dates_stuff AS t1
                                          WHERE  t1.eor_employee_id = t2.eor_employee_id
-                                                AND t1.schedule_occupation_id = t2.schedule_occupation_id
+                                                AND t1.schedule_occupation_id = t2.schedule_occupation_id AND t1.Is_Negative_Adjustment =  t2.Is_Negative_Adjustment
                                                 AND t1.dm = t2.dm
                                                 AND t1.dy = t2.dy
                                          GROUP  BY
@@ -283,6 +300,7 @@ AS
       SELECT DISTINCT
              t2.eor_employee_id,
              t2.schedule_occupation_id,
+			 Is_Negative_Adjustment,
              dense_rank()
                OVER(
                  ORDER BY dy) AS rk,
@@ -290,6 +308,7 @@ AS
                            FROM   #generic_dates_stuff2 t1
                            WHERE  t1.eor_employee_id = t2.eor_employee_id
                                   AND t1.schedule_occupation_id = t2.schedule_occupation_id
+								  AND t1.Is_Negative_Adjustment = t2.Is_Negative_Adjustment
                                   AND t1.dy = t2.dy
                            ORDER  BY
                             rk
@@ -300,10 +319,11 @@ AS
       SELECT DISTINCT
              t2.eor_employee_id,
              t2.schedule_occupation_id,
+			 Is_Negative_Adjustment,
              STUFF((SELECT concat(',', t1.returnval)
                     FROM   #generic_dates_stuff3 t1
                     WHERE  t1.eor_employee_id = t2.eor_employee_id
-                           AND t1.schedule_occupation_id = t2.schedule_occupation_id
+                           AND t1.schedule_occupation_id = t2.schedule_occupation_id AND t1.Is_Negative_Adjustment = t2.Is_Negative_Adjustment
                     ORDER  BY
                      rk
                     FOR XML PATH('')), 1, 1, '') AS returnval
@@ -319,7 +339,8 @@ AS
              MAX(tcg.schedule_occupation_id) AS schedule_occupation_id,
              em.last_name,
              em.first_name,
-             CONVERT(DECIMAL(18, 2), 0) AS ded_amount
+             CONVERT(DECIMAL(18, 2), 0) AS ded_amount,
+			 tcg.Is_Negative_Adjustment
       INTO   #tmp_results
       FROM   #tmp_tc_gross tcg
       JOIN   CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
@@ -327,14 +348,17 @@ AS
       JOIN   CapsPay.Eo_Eor_Employee_Master em ON em.eor_employee_master_id = emp.eor_employee_master_id
                                                   AND em.is_deleted = 0
       JOIN   #generic_dates_stuff4 wokdays ON wokdays.eor_employee_id = tcg.eor_employee_id
-                                              AND wokdays.schedule_occupation_id = tcg.schedule_occupation_id
+                                              AND wokdays.schedule_occupation_id = tcg.schedule_occupation_id AND wokdays.Is_Negative_Adjustment = tcg.Is_Negative_Adjustment
       GROUP  BY
         tcg.eor_employee_id,
         tcg.timecard_header_id,
         em.ssn,
         wokdays.returnval,
         em.last_name,
-        em.first_name
+        em.first_name,
+		tcg.Is_Negative_Adjustment
+
+
 
       SELECT MAX(dedres.schedule_occupation_id) AS schedule_occupation_id,
              dedres.eor_employee_id,
@@ -382,7 +406,8 @@ AS
              workdays AS workDays,
              SUM(gross) AS gross,
              isnull(SUM(ded_amount), 0.00) AS ded_amount,
-             eor_employee_id
+             eor_employee_id,
+			 Is_Negative_Adjustment
       FROM   #tmp_results
       GROUP  BY
         ssn,
@@ -390,7 +415,8 @@ AS
         last_name,
         first_name,
         occupation,
-        workdays
+        workdays,
+		Is_Negative_Adjustment
       ORDER  BY
         last_name,
         first_name,
