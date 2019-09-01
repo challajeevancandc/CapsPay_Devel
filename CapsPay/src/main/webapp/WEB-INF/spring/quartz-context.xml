@@ -42,7 +42,11 @@
         <property name="jobDetail" ref="ddJobDetails" />
         <property name="cronExpression" value="0 0 18 ? * MON-FRI *" />
     </bean>
-    
+      <!-- Run the job every day 7PM -->
+    <bean id="cronTrigger7PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="ddJobDetails" />
+        <property name="cronExpression" value="0 0 19 ? * MON-FRI *" />
+    </bean>
     <!-- Run the job every day 8PM  -->
     <bean id="cronTrigger8PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
@@ -74,6 +78,7 @@
                <ref bean="cronTrigger10AM" />
                <ref bean="cronTrigger4PM" />
                 <ref bean="cronTrigger6PM" />
+                <ref bean="cronTrigger7PM"/>
                 <ref bean="cronTrigger8PM" />
                 <ref bean="cronTriggerHourly" />
               <!-- <ref bean="cronTrigger1Min"/> --> 
