@@ -3,6 +3,7 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
+import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.lang.StringUtils;
@@ -153,12 +154,12 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		return result;
 	}
 	
-	public void updateInvoiceGroup(InvoiceGroup invoice) throws Exception {
-		invoiceDao.updateInvoiceGroup(invoice);
+	public void updateInvoiceGroup(String invoiceGroupIds , Date date, Integer userId) throws Exception {
+		invoiceDao.updateInvoiceGroup(invoiceGroupIds, date, userId);
 	}
 	@Override
-	public InvoiceGroup getInvoiceGroupByInvoiceGroupID(Long invoiceGroupId) throws Exception {
-		InvoiceGroup invoiceGroup = invoiceDao.getInvoiceGroupByInvoiceNumber(invoiceGroupId);
+	public List<String> getInvoiceGroupByInvoiceGroupID(String invoiceGroups) throws Exception {
+		List<String> invoiceGroup = invoiceDao.getInvoiceGroupByInvoiceNumber(invoiceGroups);
 		return invoiceGroup;
 	}
 }

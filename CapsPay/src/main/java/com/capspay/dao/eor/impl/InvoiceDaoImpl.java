@@ -1,5 +1,6 @@
 package com.capspay.dao.eor.impl;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -132,11 +133,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
-	public InvoiceGroup updateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception {
+	public int updateInvoiceGroup(String invoiceGroupIds, Date date, Integer userId) throws Exception {
 		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");
-		System.out.println(invoiceGroup.toString());
-		invoiceGroup = entityManager.merge(invoiceGroup);
-		return invoiceGroup;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupIds", invoiceGroupIds);
+		params.put("date", date);
+		params.put("userId", userId);
+		return sessionTemplate.update("invoiceSqlMap.updateDdEffectiveDate", params);
 	}
 
 	
@@ -230,9 +233,14 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
-	public InvoiceGroup getInvoiceGroupByInvoiceNumber(Long invoiceGroupId) throws Exception {
-		InvoiceGroup invoice  = entityManager.find(InvoiceGroup.class, invoiceGroupId);
-		return invoice;
+	public List<String> getInvoiceGroupByInvoiceNumber(String invoiceGroups) throws Exception {
+		logger.info("InvoiceDaoImpl -> getInvoiceGroupByInvoiceNumber");
+		List<String> result;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroups", invoiceGroups);
+		result = sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupData", params);
+		return result;
+
 	}
 
 }

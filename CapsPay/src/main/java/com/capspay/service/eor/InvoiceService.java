@@ -1,12 +1,11 @@
 package com.capspay.service.eor;
 
+import java.util.Date;
 import java.util.List;
 
-import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.model.gtn.InvoiceGroup;
 
 public interface InvoiceService {
 	
@@ -24,7 +23,7 @@ public interface InvoiceService {
 	
 	public String checkACHDebitToConfirmOrNot(String invoiceGroups) throws Exception;
 
-	public void updateInvoiceGroup(InvoiceGroup invoice)throws Exception;
+	public void updateInvoiceGroup(String invoiceGroupIds , Date date, Integer userId)throws Exception;
 
-	public InvoiceGroup getInvoiceGroupByInvoiceGroupID(Long invoiceGroupId) throws Exception;
+	public List<String> getInvoiceGroupByInvoiceGroupID(String invoiceGroups) throws Exception;
 }

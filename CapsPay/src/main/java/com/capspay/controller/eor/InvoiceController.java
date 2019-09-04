@@ -118,24 +118,23 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/invoiceController/addDDEffectiveDate", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String addDDEffectiveDate(@RequestParam("ddEffectiveDate") String ddEffectiveDate,  @RequestParam("invoiceGroupId") Long invoiceGroupId) throws Exception {
+	String addDDEffectiveDate(@RequestParam("ddEffectiveDate") String ddEffectiveDate,  @RequestParam("invoiceGroups") String invoiceGroupIds, @RequestParam("userId") Integer userId) throws Exception {
 		logger.info("InvoiceController -> checkACHDebitConfirmForSelectedInvoices");
-		if(invoiceGroupId == null) {
+		if (invoiceGroupIds == null) {
 			throw new Exception("Invoice id is required");
 		}
-		if(ddEffectiveDate == null) {
+		if (ddEffectiveDate == null) {
 			throw new Exception("DD Effective Date id is required");
 		}
+
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		Date date = formatter.parse(ddEffectiveDate);
 		this.validateDate(date);
-		InvoiceGroup invoice = invoiceService.getInvoiceGroupByInvoiceGroupID(invoiceGroupId);
-		if(invoice == null) {
+		List<String> invoice = invoiceService.getInvoiceGroupByInvoiceGroupID(invoiceGroupIds);
+		if (invoice == null) {
 			throw new Exception("No Invoice found with given id");
 		}
-		
-		invoice.setDdEffectiveDate(date);
-		invoiceService.updateInvoiceGroup(invoice);
+		invoiceService.updateInvoiceGroup(invoiceGroupIds, date, userId);
 		return "Success";
 	}
 	private void validateDate(Date date) throws Exception {

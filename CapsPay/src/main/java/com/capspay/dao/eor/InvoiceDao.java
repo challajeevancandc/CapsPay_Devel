@@ -1,11 +1,11 @@
 package com.capspay.dao.eor;
 
+import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 
 public interface InvoiceDao {
@@ -20,7 +20,7 @@ public interface InvoiceDao {
 
 	public Integer getReportGroupByProjectId(Integer projectId);
 
-	public InvoiceGroup updateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception;
+	public int updateInvoiceGroup(String invoiceGroupIds, Date date, Integer userId) throws Exception;
 
 	public int updateInvoiceGroupPayDate(long invoiceGroupId, String payDate, long userId);
 
@@ -38,7 +38,7 @@ public interface InvoiceDao {
 
 	public String checkACHDebitToConfirmOrNot(String invoiceGroups);
 
-	public InvoiceGroup getInvoiceGroupByInvoiceNumber(Long invoiceNumber) throws Exception;
+	public List<String> getInvoiceGroupByInvoiceNumber(String invoiceGroups) throws Exception;
 	
 	public Integer checkInvoiceGroupLocked(String checkInvoiceGrpLocked);
 }

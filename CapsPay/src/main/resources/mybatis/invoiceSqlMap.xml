@@ -147,4 +147,20 @@
 				AND inv.Status = 'Processed'
 				AND inv.Invoice_Group_Id IN ${checkInvoiceGrpLocked}
 	</select>
+	<select id="getInvoiceGroupData" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT Invoice_Group_Id
+		FROM   CapsPay.Pr_Invoice_Group
+		WHERE  invoice_group_id IN (${invoiceGroups})
+		       AND is_deleted = 0
+		       AND is_checks_printed = 1 
+	</select>
+	<update id="updateDdEffectiveDate" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET    dd_effective_date = #{date},
+		       Updated_By = #{userId}
+		WHERE  invoice_group_id IN (${invoiceGroupIds})
+		       AND is_checks_printed = 1
+		       AND is_deleted = 0 
+	
+	</update>
 </mapper>

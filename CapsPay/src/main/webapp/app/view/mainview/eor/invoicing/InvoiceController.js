@@ -137,11 +137,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('achDebitApprovedBtn').disable();
 				me.lookupReference('achDebitNoteBtn').disable();
 				me.lookupReference('btnRemapFringes').disable();
-				me.lookupReference('btnAddDDEffectiveDate').disable();
+				me.lookupReference('btnAddDDEffectiveDate').enable();
 			}
 
+			var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 			if (!Permission.isUserAuthorized("InvoiceAllowOutstandingAmountCheckPrinting", null)) {
-				var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				for (var i = 0; i < selectedRecord.length; i++ ) {
 					if (selectedRecord[i].get('hasOutstandingBalance') == 1) {
 						me.lookupReference('btnPrintChecks').disable();
@@ -150,7 +150,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 			
 			if (!Permission.getIsMasterAdmin()) {
-				var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				for (var i = 0; i < selectedRecord.length; i++ ) {
 					if (selectedRecord[i].get('isInvoiceLockedForACHDebit') == 1 
 							&& (selectedRecord[i].get('invoiceGroupStatus') == 'Processed' 
@@ -158,6 +157,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								|| selectedRecord[i].get('invoiceGroupStatus') == 'Processed-cp')) {
 						me.lookupReference('btnUnFinalize').disable();
 					}
+				}
+			}
+			
+			for (var i = 0; i < selectedRecord.length; i++ ) {
+				if (selectedRecord[i].get('isChecksPrinted') == 0 
+						&& selectedRecord[i].get('invoiceGroupStatus') == 'Processed') {
+					me.lookupReference('btnAddDDEffectiveDate').disable();
 				}
 			}
 		}
@@ -181,6 +187,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				holdGL = true;
 			} else {
 				holdGL = false;
+				releaseGL = false;
 				break;
 			}
 		}
@@ -200,6 +207,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnPrintReports').enable();
 				me.lookupReference('btnExportReports').enable();
 				me.lookupReference('btnNotes').disable();
+				me.lookupReference('btnAddDDEffectiveDate').enable();
 			} else if (holdGL) {
 				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
 				me.lookupReference('holdFromGLBtn').enable();
@@ -215,6 +223,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnPrintReports').enable();
 				me.lookupReference('btnExportReports').enable();
 				me.lookupReference('btnNotes').disable();
+				me.lookupReference('btnAddDDEffectiveDate').enable();
 			} else {
 				me.lookupReference('btnUnFinalize').enable();
 				me.lookupReference('btnRegenerateReports').enable();
@@ -229,6 +238,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnExportReports').enable();
 				me.lookupReference('btnNotes').disable();
 				me.lookupReference('holdFromGLBtn').disable();
+				me.lookupReference('btnAddDDEffectiveDate').disable();
 			}
 		} else {
 			me.enableDisablebuttons(null);
@@ -1323,38 +1333,46 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 	}, 
 	onAddDDEffectiveDateBtnClick : function() {
-		var me = this;
-		var invoiceGroupData = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
-		var ddEffectiveDate = me.lookupReference('ddEffectiveDate').getValue();
-		if(ddEffectiveDate == null || ddEffectiveDate == "" ){
-			Ext.Msg.alert('Error', "Invalid date");
-			return;
-		}
-		Helper.showProgressWin('Saving...', 'Please wait...');
-		Ext.Ajax.setTimeout(6000000);
-		Ext.Ajax.request({
-			url : 'invoiceController/addDDEffectiveDate',
-			headers : {
-				"Accept" : "application/json"
-			},
-			method : 'POST',
-			jsonData: true,
-			params: {
-				'ddEffectiveDate' : ddEffectiveDate,
-				'invoiceGroupId' : invoiceGroupData.invoiceGroupId
-		    },
-			success : function(response) {
-				//Ext.Msg.alert('Message', response.responseText);
-				me.onRefreshBtnClick();
-				me.lookupReference('btnAddDDEffectiveDate').disable();
-				Ext.MessageBox.hide();
-				view.destroy();
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
-			}
-		});
-	}
+        var me = this;
+        var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+        var ddEffectiveDate = me.lookupReference('ddEffectiveDate').getValue();
+        if(ddEffectiveDate == null || ddEffectiveDate == "" ){
+            Ext.Msg.alert('Error', "Invalid date");
+            return;
+        }
+        var invoiceGroups = "";
+        for (var i = 0; i < selectedRecord.length; i++ ) {
+            if (invoiceGroups.length > 1){
+                invoiceGroups += ',';
+                }
+            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
+        }
+        Helper.showProgressWin('Saving...', 'Please wait...');
+        Ext.Ajax.setTimeout(6000000);
+        Ext.Ajax.request({
+            url : 'invoiceController/addDDEffectiveDate',
+            headers : {
+                "Accept" : "application/json"
+            },
+            method : 'POST',
+            jsonData: true,
+            params: {
+                'ddEffectiveDate' : ddEffectiveDate,
+                'invoiceGroups' : invoiceGroups,
+                'userId' : Helper.getLoginUserId()
+            },
+            success : function(response) {
+                //Ext.Msg.alert('Message', response.responseText);
+                me.onRefreshBtnClick();
+                me.lookupReference('btnAddDDEffectiveDate').disable();
+                Ext.MessageBox.hide();
+                view.destroy();
+            },
+            failure : function(response) {
+                if (response.responseText) {
+                    Ext.Msg.alert('Error', response.responseText);
+                }
+            }
+        });
+    }
 });
