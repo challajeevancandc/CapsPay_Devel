@@ -52,7 +52,7 @@ AS
                        iif(pp.payment_status = 'V', 'true', 'false') AS isVoided,
                        ps.eor_employee_id AS employeeId,
                        ps.pay_sheet_id AS paySheetId,
-                       pp.payment_status AS checkStatus,
+                       iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
                        GETDATE() AS weekEndingDate
@@ -112,7 +112,7 @@ AS
                        iif(pp.payment_status = 'V', 'true', 'false') AS isVoided,
                        ps.eor_employee_id AS employeeId,
                        ps.pay_sheet_id AS paySheetId,
-                       pp.payment_status AS checkStatus,
+                       iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
                        GETDATE() AS weekEndingDate
