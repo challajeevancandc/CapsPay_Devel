@@ -177,7 +177,7 @@ AS
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0
-      WHERE  tcg.is_deleted = 0
+      WHERE  tcg.is_deleted = 0 AND tcg.Is_Taxable=1
 
       INSERT INTO #tmp_tc_gross
       SELECT tcg.timecard_header_id,
@@ -192,7 +192,7 @@ AS
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0
-      WHERE  tcg.is_deleted = 0
+      WHERE  tcg.is_deleted = 0 AND tcg.Is_Taxable=1
 
       INSERT INTO #tmp_tc_gross
       SELECT tcg.timecard_header_id,
@@ -207,7 +207,7 @@ AS
       JOIN   #tmp_timecards tch ON tcg.timecard_header_id = tch.timecard_header_id
       JOIN   CapsPay.Hg_Schedule_Occupation sch_occ ON sch_occ.schedule_occupation_id = tcg.schedule_occupation_id
                                                        AND sch_occ.is_deleted = 0
-      WHERE  tcg.is_deleted = 0
+      WHERE  tcg.is_deleted = 0 AND tcg.Is_Taxable=1
 
       SELECT eor_employee_id,
              MAX(schedule_occupation_id) AS Schedule_Occupation_Id,
