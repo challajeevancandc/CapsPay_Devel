@@ -169,14 +169,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 				if (selectedRecord[i].get('isChecksPrinted') == 1 
 						&& (selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp(H)'
-						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp'
-						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL')) {
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp')) {
 					me.lookupReference('btnAddDDEffectiveDate').disable();
 				}
 			}
 		}
 	},
-	
 
 	onSelectInvoiceGridRow : function(model, record, index, eOpts) {
 		/* Ext.Msg.alert('', "You've clicked " + index.toString()); */
