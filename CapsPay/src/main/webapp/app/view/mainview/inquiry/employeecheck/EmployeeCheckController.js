@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.inquiry-employeecheck-viewctrl',
-	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch'],
+	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', 'CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckSearch'],
 	eorEmployeeId : null,
 
 	onEmployeeCheckRender : function() {
@@ -36,7 +36,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				isCheckStub : 1,
 				userId : Helper.getLoginUserId(),
 				eorId : eorId,
-				userName : Helper.getLoginData().userId
+				userName : Helper.getLoginData().userId,
+				ssn : selectedCheck.get('payeeSSN')
 			};
 			me.sendAjaxRequestForReport('submitReportController/checkStubReport', paramsObject);
 		} else {
@@ -61,8 +62,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 						var param = {
 							auditReportId : result.reportAuditId,
 							userId : Helper.getLoginUserId()
-						};
-						me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
+							};
+							me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -395,6 +396,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 
 			employeeCheckListStore.load(function(records, operation, success) {
 				if (success) {
+					var checkNum = me.lookupReference('checkNum').getValue();
+					if(checkNum != null && records.length > 1) {
+						var eorEmployeeCheckSearchWindow = Ext.create('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckSearch');
+						var eorEmployeeCheckSearchViewController = eorEmployeeCheckSearchWindow.getController();
+						eorEmployeeCheckSearchWindow.down('#employeeCheckDetailWinGridItemId').getStore().loadData(records);
+						me.getStore('employeeCheckList').removeAll();
+						eorEmployeeCheckSearchViewController.parentViewController = me;
+					}
 					var employeeSearchView = Ext.ComponentQuery.query('eorEmployeeSearchWindow')[0];
 					if (employeeSearchView != undefined) {
 						employeeSearchView.destroy();
@@ -402,12 +411,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 					Ext.MessageBox.hide();
 					var result = Ext.decode(operation._response.responseText);
 					me.lookupReference('paidAmmount').setValue(result.totalsData.paid);
-					if (currentForm.checkNumber != '' && result.dataList.length > 0) {
-						me.lookupReference('txtSSN').setValue(result.dataList[0].payeeSSN);
-						me.lookupReference('dspCurrentEmployee').setValue(result.dataList[0].payeeName);
-						me.lookupReference('dspCurrentCorporation').setValue(result.dataList[0].payeeCorp);
-						me.lookupReference('txtEorEmployeeId').setValue(result.dataList[0].eorEmployeeId);
-					}
+//					if (currentForm.checkNumber != '' && result.dataList.length > 0) {
+//						me.lookupReference('txtSSN').setValue(result.dataList[0].payeeSSN);
+//						me.lookupReference('dspCurrentEmployee').setValue(result.dataList[0].payeeName);
+//						me.lookupReference('dspCurrentCorporation').setValue(result.dataList[0].payeeCorp);
+//						me.lookupReference('txtEorEmployeeId').setValue(result.dataList[0].eorEmployeeId);
+//					}
 				}
 			});
 		} else {

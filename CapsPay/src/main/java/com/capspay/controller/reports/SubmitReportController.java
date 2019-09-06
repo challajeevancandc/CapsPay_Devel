@@ -177,7 +177,7 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/submitReportController/checkStubReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName) throws Exception {
+	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, String ssn) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
 
@@ -187,6 +187,8 @@ public class SubmitReportController extends ErrorHandlingController {
 		params.put("pCheckNumber_from", checkNumber.toString());
 		params.put("pCheckNumber_to", checkNumber.toString());
 		params.put("pUserId", userId + EMPTY_STRING);
+		params.put("pSSN_from", ssn);
+		params.put("pSSN_to", ssn);
 		params.put("peor", eorId + EMPTY_STRING);
 		params.put("pCheckStub", isCheckStub + EMPTY_STRING);
 		params.put("reportId", reportId + EMPTY_STRING);
