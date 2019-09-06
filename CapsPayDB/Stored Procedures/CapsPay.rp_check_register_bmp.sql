@@ -1633,8 +1633,6 @@ AS
                  ORDER BY pay_sheet_id) AS rownum
       INTO   #tmp_pay_sheet_emp_work_dates
       FROM   #tmp_gross_lines
-      GROUP  BY
-        pay_sheet_id
 
       CREATE TABLE #generic_dates_stuff
         (
