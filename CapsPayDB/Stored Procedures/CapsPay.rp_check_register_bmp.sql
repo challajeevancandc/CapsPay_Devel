@@ -1626,8 +1626,8 @@ AS
       FROM   #tmpcrkeys O_icr_keys
 
       SELECT pay_sheet_id,
-             MIN(work_start_date) AS min_work_date,
-             MAX(work_end_date) AS max_work_date,
+             work_start_date AS min_work_date,
+             work_end_date AS max_work_date,
              row_number()
                OVER(
                  ORDER BY pay_sheet_id) AS rownum
