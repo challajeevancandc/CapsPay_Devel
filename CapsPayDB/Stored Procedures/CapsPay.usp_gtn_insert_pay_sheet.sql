@@ -20,6 +20,61 @@ AS
   BEGIN
       SET NOCOUNT ON;
 
+		IF OBJECT_ID('tempdb..#tmp_employee_pf') IS NOT NULL
+			DROP TABLE #tmp_employee_pf;
+
+		CREATE TABLE #tmp_employee_pf
+			(
+				Eor_Employee_Id BIGINT PRIMARY KEY ,
+				Pay_Frequency VARCHAR(20) NULL
+			);
+
+		INSERT INTO #tmp_employee_pf
+            SELECT DISTINCT emp.Eor_Employee_Id ,
+                   COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+                                NULL ,
+                                tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency) AS Pay_Frequency
+            FROM   CapsPay.Pr_Invoice_Group ig
+                   JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+                                                  AND inv.Is_Deleted = 0
+                   JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+                                               AND pb.Is_Deleted = 0
+                   JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+                                                   AND pb.Is_Deleted = 0
+                   JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+                                                          AND tch.Is_Deleted = 0
+                   JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+                                                       AND emp.Is_Deleted = 0
+                   LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                                                                           AND tcha.Is_Deleted = 0
+            WHERE  ig.Is_Deleted = 0
+                   AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                   AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0;
+
+		INSERT INTO #tmp_employee_pf
+		SELECT tch.Eor_Employee_Id,NULL
+		FROM   CapsPay.Pr_Invoice_Group ig
+				JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+												AND inv.Is_Deleted = 0
+				JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+											AND pb.Is_Deleted = 0
+				JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+														AND tch.Is_Deleted = 0
+				LEFT JOIN #tmp_employee_pf empf ON empf.Eor_Employee_Id = tch.Eor_Employee_Id
+				WHERE empf.Eor_Employee_Id IS NULL AND ig.Is_Deleted=0 AND ig.Invoice_Group_Id=@P_Invoice_Group_Id;
+
+		UPDATE pf SET pf.Pay_Frequency=COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+										NULL ,
+										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+		FROM CapsPay.Pr_Invoice_Group ig
+		JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+		JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+		JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
+		JOIN #tmp_employee_pf pf ON pf.Eor_Employee_Id = tch.Eor_Employee_Id
+		JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id AND emp.Is_Deleted=0
+		WHERE pf.Pay_Frequency IS NULL AND ig.Invoice_Group_Id=@P_Invoice_Group_Id
+
       INSERT INTO Capspay.Ps_Pay_Sheet
                   (invoice_group_id,
                    eor_employee_id,
@@ -88,26 +143,20 @@ AS
 
                  CASE
                    WHEN bat.batch_type = 'Extras' THEN
-                     COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency)
-                   WHEN (SELECT COUNT(DISTINCT tch_pf.pay_freq)
-                         FROM   CapsPay.Tc_Timecard_Header tch_pf
-                         WHERE  tch_pf.batch_id = tch.batch_id
-                                AND tch_pf.is_deleted = 0
-                                AND tch.eor_employee_id = tch_pf.eor_employee_id) > 1 THEN
-                      COALESCE(proj.pay_frequency, emp.pay_frequency)
+                     emppf.Pay_Frequency
                    ELSE
-                     (CASE
-                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Bi-Weekly' THEN
+                      (CASE
+                        WHEN emppf.Pay_Frequency = 'Bi-Weekly' THEN
                           'BW'
-                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Monthly' THEN
+                        WHEN emppf.Pay_Frequency = 'Monthly' THEN
                           'M'
-                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Semi-Mthly' THEN
+                        WHEN emppf.Pay_Frequency = 'Semi-Mthly' THEN
                           'SM'
-                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Weekly'
-                              OR COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'W' THEN
+                        WHEN emppf.Pay_Frequency = 'Weekly'
+                              OR emppf.Pay_Frequency = 'W' THEN
                           'W'
                         ELSE
-                          COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency)
+                          emppf.Pay_Frequency
                       END)
                  END,
                  emp_m.last_name,
@@ -163,7 +212,8 @@ AS
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                          AND emp_m.is_deleted = 0
 		
-      WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
+      INNER JOIN #tmp_employee_pf emppf ON emppf.Eor_Employee_Id = emp.Eor_Employee_Id
+	  WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
                  AND ig.is_deleted = 0
                  AND tch.eor_employee_id IS NOT NULL
 

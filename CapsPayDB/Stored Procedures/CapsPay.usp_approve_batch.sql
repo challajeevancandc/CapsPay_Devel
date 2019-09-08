@@ -1036,6 +1036,45 @@ AS
             RETURN;
         END;
 
+		-- Multiple pay-frequencies
+		INSERT INTO @V_Error_Msg
+		SELECT   CONCAT(
+				'Can not approve the batch. SSN - ' ,
+				empm.Ssn + ' ' + empm.First_Name + ', ' + empm.Last_Name
+				+ ' has multiple pay-frequencies.') AS  error_message,
+				0
+		FROM     CapsPay.Pa_Batch pb
+					INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+																AND tch.Is_Deleted = 0
+					INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+														AND proj.Is_Deleted = 0
+					INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+															AND emp.Is_Deleted = 0
+					INNER JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
+					LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+		WHERE    pb.Batch_Id=@P_Batch_Id
+		AND pb.Is_Deleted=0 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+		AND ISNULL(pb.Batch_Type,'') IN ('Adjustment','Reissue-Checks')
+		GROUP BY empm.SSN ,
+					empm.First_Name ,
+					empm.Last_Name ,
+					emp.Eor_Employee_Id
+		HAVING   COUNT(DISTINCT
+							COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+										NULL ,
+										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+						) > 1;
+
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
+
 	  IF EXISTS (SELECT 1
                  FROM   @V_Error_Msg
                  WHERE  iswarning = 1)
@@ -1048,4 +1087,4 @@ AS
         @P_Batch_Id;
   END;
 
-GO 
+GO
