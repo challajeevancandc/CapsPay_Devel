@@ -30,9 +30,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			var clientId = selectedCheck.get('clientId');
+			var projectId = selectedCheck.get('projectId');
 			var paramsObject = {
 				checkNumber : selectedCheck.get('checkNumber'),
 				clientId : clientId,
+				projectId : projectId,
 				isCheckStub : 1,
 				userId : Helper.getLoginUserId(),
 				eorId : eorId,

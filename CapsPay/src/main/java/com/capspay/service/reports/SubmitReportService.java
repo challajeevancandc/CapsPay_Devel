@@ -35,7 +35,7 @@ public interface SubmitReportService {
 
 	File pointZeroReport(int batchId, HttpServletResponse response);
 	
-	Integer getCheckStubReportId (Integer clientId);
+	Integer getCheckStubReportId (Integer projectId);
 	
 	String getBatchEntryAuditReportName (Integer projectId);
 

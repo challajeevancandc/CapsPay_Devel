@@ -37,7 +37,7 @@ public interface SubmitReportDao {
 
 	List<PointZeroDto> getPointZeroData(int batchId);
 	
-	Integer getCheckStubReportId (Integer reportCode);
+	Integer getCheckStubReportId (Integer projectId);
 	
 	public SubmitReportAudit getAuditRowByIdForSubmitReports(Integer auditReportId);
 	

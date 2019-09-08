@@ -168,12 +168,15 @@
     </select>
     
     <select id="getCheckStubReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-		SELECT  Rp.Report_Id
-		FROM    Capspay.Rp_report rp WITH (NOLOCK) 
-		        INNER JOIN Capspay.Rp_report_group_detail rpd WITH (NOLOCK) ON Rpd.Report_id = Rp.Report_id AND rpd.Is_Deleted = 0
-		        INNER JOIN Capspay.Cl_client cl WITH (NOLOCK) ON Cl.Report_group_id = Rpd.Report_group_id
-		WHERE   Cl.Client_id = #{clientId}
-		        AND Rp.Is_check = 1;     
+		SELECT rpt.Report_Id
+		FROM   CapsPay.Cl_Project proj WITH (NOLOCK)
+		       INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = proj.Client_Id
+		                                          AND cl.Is_Deleted = 0
+		       INNER JOIN CapsPay.Rp_Report_Group_Detail rpd WITH (NOLOCK) ON ISNULL(proj.Report_Group_Id ,cl.Report_Group_Id) = rpd.Report_Group_Id
+		       INNER JOIN CapsPay.Rp_Report rpt WITH (NOLOCK) ON rpt.Report_Id = rpd.Report_Id
+		                                           AND rpt.Is_Deleted = 0
+		WHERE  proj.Project_Id = #{projectId}
+		       AND rpt.Is_Check = 1;
     </select>
     
     <select id="getBatchEntryAuditReportName" parameterType="java.lang.Integer" resultType="java.lang.String">
