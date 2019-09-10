@@ -24,7 +24,23 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						Ext.Ajax.setDefaultHeaders ({
 							'securedToken' : ''
 						});
-						Ext.widget('login');
+						Ext.Ajax.request({
+						    url : 'loginController/logout',
+							timeout : 360000,
+							method : 'GET',
+							success : function(response) {							
+								console.log("external  logout");
+								console.clear();
+								window.localStorage.clear();
+								window.location.reload();
+								
+							},
+							failure : function(response) {
+								window.localStorage.clear();
+								window.location.reload();
+			            		return;
+							}
+						});
 					} else {
 						Helper.setIsAdminApp(true);
 						Ext.Ajax.setDefaultHeaders ({
@@ -71,7 +87,35 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							failure : function(response) {
 								window.localStorage.clear();
 								location.href = oktaLoginUrl;
+								Ext.Ajax.request({
+								    url : 'loginController/logout',
+									timeout : 360000,
+									method : 'GET',
+									success : function(response) {							
+										console.log("external  logout");
+										console.clear();
+										window.localStorage.clear();
+									},
+									failure : function(response) {
+										window.localStorage.clear();
+					            		return;
+									}
+								});
 			            		return;
+							}
+						});
+						Ext.Ajax.request({
+						    url : 'loginController/logout',
+							timeout : 360000,
+							method : 'GET',
+							success : function(response) {							
+								console.log("external  logout");
+								console.clear();
+								window.localStorage.clear();
+							},
+							failure : function(response) {
+								window.localStorage.clear();
+								location.href = oktaLogoutUrl;
 							}
 						});
 					}

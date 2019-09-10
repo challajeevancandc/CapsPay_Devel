@@ -3,7 +3,6 @@
  * calls Ext.application(). This is the ideal place to handle application launch and
  * initialization details.
  */
-
 if (!String.prototype.startsWith) {
   String.prototype.startsWith = function(searchString, position) {
     position = position || 0;
@@ -335,6 +334,7 @@ Ext.define('CapsPay.Application', {
 					params : accessToken,
 					success : function(response) {
 						try {
+							Helper.pwd = accessToken;
 							var result = Ext.decode(response.responseText);
 							if (result.length > 1) {
 								var loginUsers = Ext.create('CapsPay.view.loginusers.LoginUsers');
@@ -567,8 +567,30 @@ Ext.define('CapsPay.Application', {
     	}
     	
     	Ext.Ajax.on('beforerequest', function(conn, response, options, e) {
+    		var x = document.getElementsByTagName("META");
+            var token = "";
+            var headerVal = "";
+            var i;
+            for(i = 0; i < x.length; i++) {
+                if(x[i].name =="_csrf") {
+                    token = x[i].content;
+                } else if (x[i].name=="_csrf_header") {
+                    headerVal = x[i].content;
+                }
+            }
+    		var auth = null;
+    		if(Helper.getLoginData() != null) {
+    			var userName = Helper.getLoginData().userId;
+    			var pass = Helper.pwd;
+    			var tok = userName + ':' + pass +'#PWD#'+ new Date();
+    			var hash = Ext.util.Base64.encode(tok);
+    			  //return "Basic " + hash;
+    			auth = "Basic " + hash;
+    		} 
     		Ext.Ajax.setDefaultHeaders({
-				'securedToken' : localStorage.getItem('securedToken')
+    			 'X-XSRF-TOKEN' : token,
+    			 'isExternal' : window.isExternal==0?false:true,
+				'Authorization' : auth
 			});
     	});    	
     	

@@ -57,6 +57,37 @@
 	          AND (usr.project_id IS NULL OR (usr.project_id IS NOT NULL AND pr.is_active=1 AND pr.is_deleted = 0)); 
     </select>
     
+    <select id="getUserDataByUserName" resultType="com.capspay.dto.security.UserDto" parameterType="java.lang.String">
+		SELECT  usr.security_user_id AS securityUserId,
+				usr.user_id AS userId,
+				usr.is_active AS isActive,
+				usr.email AS email,
+				COALESCE(usr.office_id, 0) AS officeId,
+				COALESCE(usr.client_id, 0) AS clientId,
+				COALESCE(usr.project_id, 0) AS projectId,
+				usr.is_enforce_password_expire AS isEnforcePasswordExpire,
+				usr.is_internal_ops AS isInternalOps,
+				usr.is_locked AS isLocked,
+				usr.num_of_failed_attempts AS numOfFailedAttempts,
+				usr.last_pwd_updated_date AS lastPasswordUpdatedDate,
+				usr.salt AS salt,
+				usr.password_hash AS passwordHash,
+				DATEDIFF(day, COALESCE(usr.last_pwd_updated_date, '1900-01-01'), GETDATE()) AS lastPwdChangedDays,
+				DATEDIFF(minute, COALESCE(password_expiry_date, GETDATE()), GETDATE()) passwordResetTime,
+				password_expiry_date passwordExpiryDate,
+				DATEDIFF(minute, COALESCE(usr.updated_on, GETDATE()), GETDATE()) passwordLockedTime,
+				security_answer_salt securityAnswerSalt,
+				COALESCE(security_question_1_id, 0) securityQuestionId1,
+				COALESCE(security_question_2_id, 0) securityQuestionId2,
+				COALESCE(security_question_3_id, 0) securityQuestionId3,
+				security_answer_1_hash securityAnswer1,
+				security_answer_2_hash securityAnswer2,
+				security_answer_3_hash securityAnswer3
+		FROM	capspay.sys_security_user usr
+		WHERE	usr.user_id = #{userName}
+	          AND usr.is_deleted = 0 and is_active = 1
+    </select>
+    
     <update id="updateFailedAttempt" parameterType="java.util.Map">
 		UPDATE capspay.sys_security_user
 			SET num_of_failed_attempts= #{numberOfFailedAttempt},
