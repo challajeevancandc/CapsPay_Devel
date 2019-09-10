@@ -17,7 +17,7 @@
 		FROM      Capspay.Pr_Invoice inv
 		LEFT JOIN CapsPay.Pr_Invoice_Group invgrp ON invgrp.invoice_group_id = inv.invoice_group_id AND invgrp.is_deleted = 0
 		LEFT JOIN Capspay.Sys_Security_User sys ON sys.security_user_id = inv.updated_by
-		WHERE     inv.is_deleted = 0
+		WHERE     inv.is_deleted = 0 AND invgrp.Status NOT IN ('Errored', 'Running')
 		          AND inv.invoice_num = #{invoiceNumber}
     </select>
        
