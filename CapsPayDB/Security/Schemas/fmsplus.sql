@@ -1,0 +1,3 @@
+CREATE SCHEMA [fmsplus]
+AUTHORIZATION [dbo]
+GO
