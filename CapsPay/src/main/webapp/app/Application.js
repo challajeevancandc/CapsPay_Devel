@@ -605,6 +605,10 @@ Ext.define('CapsPay.Application', {
    				message = 'Un-authorized access.';
    			} else if (response.status == 400) {
    				message = "Invalid operation. Please contact capspay system support.";
+   			} else if (response.status == 500 && response.responseText.indexOf("Token expired") == -1) {
+   				message = "Session expired";
+   			} else {
+   				message = "Internal server error";
    			}
         	
         	// show message if any thing happend wrong
