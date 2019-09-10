@@ -397,7 +397,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			employeeCheckListStore.load(function(records, operation, success) {
 				if (success) {
 					var checkNum = me.lookupReference('checkNum').getValue();
-					if(checkNum != null && records.length > 1) {
+					if(checkNum != null && records.length > 1 && currentForm.ssn == "") {
 						var eorEmployeeCheckSearchWindow = Ext.create('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckSearch');
 						var eorEmployeeCheckSearchViewController = eorEmployeeCheckSearchWindow.getController();
 						eorEmployeeCheckSearchWindow.down('#employeeCheckDetailWinGridItemId').getStore().loadData(records);
