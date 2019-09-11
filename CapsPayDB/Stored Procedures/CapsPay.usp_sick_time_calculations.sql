@@ -667,66 +667,19 @@ AS
                                           Srls.accrual_min_hours
                                       END
       FROM   #tmp_sick_rls srls
-             INNER JOIN #tmp_sick_accrual_rule sr ON srls.pool_sick_time_accrual_rule_id = sr.pool_sick_time_accrual_rule_id
-                                                     AND srls.rule_id = sr.rule_id
-                                                     AND srls.clientid = sr.clientid
-                                                     AND record_type = 'client_sick_pool'
-
-      UPDATE Srls
-      SET    srls.max_accrual_per_year = CASE
-                                           WHEN Srls.max_accrual_per_year IS NULL THEN
-                                             sr.max_accrual_per_year
-                                           ELSE
-                                             Srls.max_accrual_per_year
-                                         END
-      FROM   #tmp_sick_rls srls
-             INNER JOIN #tmp_sick_accrual_rule sr ON srls.client_employee_sick_time_accrual_id = sr.client_employee_sick_time_accrual_id
-                                                     AND srls.rule_id = sr.rule_id
-
-      UPDATE Srls
-      SET    srls.max_accrual_per_year = CASE
-                                           WHEN Srls.max_accrual_per_year IS NULL THEN
-                                             sr.max_accrual_per_year
-                                           ELSE
-                                             Srls.max_accrual_per_year
-                                         END,
-             srls.accrual_rate = CASE
-                                   WHEN Srls.accrual_rate IS NULL THEN
-                                     sr.accrual_rate
-                                   ELSE
-                                     Srls.accrual_rate
-                                 END,
-             srls.accrual_min_hours = CASE
-                                        WHEN Srls.accrual_min_hours IS NULL THEN
-                                          sr.accrual_min_hours
-                                        ELSE
-                                          Srls.accrual_min_hours
-                                      END
-      FROM   #tmp_sick_rls srls
-             INNER JOIN #tmp_sick_accrual_rule sr ON srls.client_sick_time_rule_id = sr.client_sick_time_rule_id
-                                                     AND srls.rule_id = sr.rule_id
-
-      UPDATE Srls
-      SET    srls.max_accrual_per_year = CASE
-                                           WHEN Srls.max_accrual_per_year IS NULL THEN
-                                             sr.max_accrual_per_year
-                                           ELSE
-                                             Srls.max_accrual_per_year
-                                         END,
-             srls.accrual_rate = CASE
-                                   WHEN Srls.accrual_rate IS NULL THEN
-                                     sr.accrual_rate
-                                   ELSE
-                                     Srls.accrual_rate
-                                 END,
-             srls.accrual_min_hours = CASE
-                                        WHEN Srls.accrual_min_hours IS NULL THEN
-                                          sr.accrual_min_hours
-                                        ELSE
-                                          Srls.accrual_min_hours
-                                      END
-      FROM   #tmp_sick_rls srls
-             INNER JOIN #tmp_sick_accrual_rule sr ON srls.rule_id = sr.rule_id
+                 JOIN      #tmp_sick_accrual_rule sr ON sr.state = srls.workstate
+                                                        AND ((sr.pool_sick_time_accrual_rule_id IS NOT NULL
+                                                              AND srls.clientId = sr.clientid)
+                                                              OR (srls.eorEmployeeId = sr.eoremployeeid
+                                                                  AND srls.clientId = sr.clientid
+                                                                  AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
+                                                              OR (srls.clientId = sr.clientid
+                                                                  AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
+                                                              OR (sr.eoremployeeid IS NULL
+                                                                  AND sr.clientid IS NULL))-- Standard sick rule
+                                                        AND ISNULL(sr.city,'') = ISNULL(srls.city,'')
+                                                        AND sr.is_deleted = 0
+                                                        AND sr.is_active = 1
 
       SELECT DISTINCT /*CONVERT(DECIMAL(18,6),empDetail.totalWorkedHours) +*/
              sick.workedhours,
@@ -3255,4 +3208,4 @@ AS
         DROP TABLE #tmp_final_data;
   END;
 
-GO 
+GO
