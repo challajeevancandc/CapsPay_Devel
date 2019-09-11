@@ -1,104 +1,107 @@
-//package com.capspay.config;
-//
-//import javax.servlet.http.HttpServletRequest;
-//import javax.servlet.http.HttpServletResponse;
-//
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.context.annotation.PropertySource;
-//import org.springframework.core.env.Environment;
-//import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
-//
-//@PropertySource("file:///var/capspay/login.properties")
-//public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
-//	
-//	@Autowired
-//	Environment environment;
-//	
-//	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-//		boolean validRequest = true;
-//		
-//		boolean isMainServer = "Y".equals(environment.getProperty("MAIN_SERVER"));
-//		
-//		
-//		// No security for Java scripts and login page.
-////		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
-////				&& !request.getRequestURL().toString().contains("/loginController/")
-////				&& !request.getRequestURL().toString().contains("/loginController/changePassword")	
-////				&& !request.getRequestURL().toString().contains("/logout")) {
-////			boolean isSecured = false;
-////			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
-////			String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
-////			if(sessionToken != null) {
-////				isSecured = true;
-////			}
-////			// Check whether request contains token or not.
-////			String securedToken = request.getHeader("securedtoken");
-////			
-////			if(securedToken == null) {
-////				securedToken = request.getParameter("securedToken");
-////			}
-////			if(sessionToken == null ) {
-////				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
-////				return false;
-////			}
-////			if (securedToken != null && !securedToken.isEmpty()) {
-////				isSecured = true;
-////				//System.out.println("cache  : " + sessionToken);
-////				if (sessionToken == null || sessionToken.isEmpty() || !sessionToken.equals(securedToken)) {
-////					if(CapsPayOktaCache.securedTokenCache != null && CapsPayOktaCache.securedTokenCache.containsKey(securedToken)) {
-////						//System.out.println(" Toke exist in okta :::: " + request.getRequestURL());
-////					} else {
-////						//System.out.println(" Security token is not null but securedTokenCache not have token" + request.getRequestURL());
-////						validRequest = false;
-////					}
-////				} else {
-////					
-////					// Valid request and update the time
-////					Long currentTime = new Date().getTime();
-////					Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
-////					//System.out.println("timeLogin after calc :::: "  + timeLogin);
-////					String oktaExpireDate = LoginServiceImpl.oktaExpireDate;
-////					//System.out.println("Okta session expire time : " + oktaExpireDate);
-////					if (oktaExpireDate != null && !oktaExpireDate.isEmpty() && securedToken.length() > 128) {
-////						SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
-////						Date date = inputFormat.parse(oktaExpireDate);
-////						if (currentTime <= date.getTime()) {
-////							request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
-////							validRequest = true;
-////						} else {
-////							System.out.println("Okta session expired");
-////							validRequest = false;
-////						}
-////					}
-////					// 240 min session
-////					else if ( timeLogin.intValue() <= 240) {
-////						request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
-////						validRequest = true;
-////					} else {
-////						System.out.println("****************Session expired for timeout******************");
-////						request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
-////						request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
-////						validRequest = false;
-////					}
-////				}
-////			}	
-////			// If token is not exists, it is un-authorized request.
-////			if (!isSecured) {
-////				System.out.println("User not authorize this API");
-////				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
-////				return false;
-////			}
-////			// check token expire
-////			if (!validRequest) {
-////				System.out.println("Request is not a valid one");
-////				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
-////				return false;
-////			}
-////			return validRequest;
-////		} else {
-////		}
-//		return true;
-//
-//	}
-//
-//}
+package com.capspay.config;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.util.Date;
+import java.util.ResourceBundle;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
+import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.Base64Util;
+import com.okta.jwt.AccessTokenVerifier;
+import com.okta.jwt.Jwt;
+import com.okta.jwt.JwtVerificationException;
+import com.okta.jwt.JwtVerifiers;
+
+@PropertySource("file:///var/capspay/login.properties")
+public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
+	
+	@Autowired
+	Environment environment;
+	
+	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+		boolean validRequest = true;
+		Boolean isNonOktaRequest = true;
+		if(request.getHeader("isExternal") != null) {
+    		isNonOktaRequest = Boolean.parseBoolean(request.getHeader("isExternal") );
+    	}
+		try {
+			if(isNonOktaRequest == false) {
+				this.getUserFromOktaToken(request);
+			} else {
+				this.validateToken(request);
+			}
+		} catch (Exception e) {
+			throw new Exception("Session Expired");
+		}
+		
+		if (!validRequest) {
+			System.out.println("Request is not a valid one");
+			response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+			return false;
+		}
+		return true;
+
+	}
+	
+	private void validateToken(HttpServletRequest request) throws  ParseException {
+		Date date = null;
+		if(request.getHeader("Authorization") != null ) {
+			String token = request.getHeader("Authorization").split(" ")[1];
+
+			String decoded = Base64Util.decode(token);
+			String dateStr = decoded.split(ApplicationConstants.PWD_ENCRYPT_KEY)[1];
+			SimpleDateFormat formatter =new SimpleDateFormat("E MMM dd yyyy HH:mm:ss");  
+			date = formatter.parse(dateStr);
+			if(request.getSession().getAttribute("expiredTime") != null) {
+				Date date1 = (Date) request.getSession().getAttribute("expiredTime");
+				long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date1);
+				System.out.println(minutes);
+				if(minutes >= 240) {
+					throw new RuntimeException("Token expired");
+				} 
+			}
+
+		}
+		request.getSession().setAttribute("expiredTime", date);
+
+	}
+	
+	
+	private String getUserFromOktaToken(HttpServletRequest request) throws RuntimeException  {
+    	try {
+    		if(request.getHeader("Authorization") != null ) {
+    			String token = request.getHeader("Authorization").split(" ")[1];
+    			String decoded = Base64Util.decode(token);
+    			String acessTokenWithUname = decoded.split(ApplicationConstants.PWD_ENCRYPT_KEY)[0];
+    			String accessToken = acessTokenWithUname.split(":")[1];
+    			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+        		String issuer = resource.getString("issuer");
+                AccessTokenVerifier jwtVerifier = JwtVerifiers.accessTokenVerifierBuilder()
+                		.setIssuer(issuer).setAudience("api://capspay")
+                		.setConnectionTimeout(Duration.ofSeconds(100)) // defaults to 1000ms
+                		.setReadTimeout(Duration.ofSeconds(1)) // defaults to 1000ms
+                		.build();
+                Jwt jwt = jwtVerifier.decode(accessToken);
+                String oktaExpireDate = jwt.getExpiresAt().toString();
+                String oktaUserId = (String) jwt.getClaims().get("sub");
+                return oktaUserId;
+    		}
+    		return null;
+    		
+		} catch (JwtVerificationException e) {
+			throw new RuntimeException("Token expired");
+		}
+		
+	}
+
+
+}
