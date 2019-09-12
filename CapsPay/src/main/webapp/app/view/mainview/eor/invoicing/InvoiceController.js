@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 				
 				if (!Permission.getIsMasterAdmin() && invoiceGroupData.isInvoiceLockedForACHDebit == 1 
-						&& (invoiceGroupStatus == 'Processed' || invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp')) {
+						&& (invoiceGroupStatus == 'Processed' || invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') || invoiceGroupStatus == 'Sent to GL') {
 					me.lookupReference('btnUnFinalize').disable();
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
