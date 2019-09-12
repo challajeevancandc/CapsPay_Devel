@@ -285,6 +285,7 @@ Ext.define('CapsPay.Application', {
 	    return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
 	},
 	
+	
     launch: function () {
     	//initialize the tooltip
     	Ext.tip.QuickTipManager.init();
@@ -567,6 +568,59 @@ Ext.define('CapsPay.Application', {
     	}
     	
     	Ext.Ajax.on('beforerequest', function(conn, response, options, e) {
+    		if(window.isExternal == 0 && window.regenerateToken == 1) {
+    			// used by okta auth.js
+				var currentHost = window.location.href;
+		      	window.currentHost=currentHost;
+				var n = currentHost.indexOf('?');
+				if (n > 0) {
+					currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
+				}
+				var oktaAuthConfig = {		
+					url:  window.issuerUrl, //issuerUrl
+					// Optional config
+					issuer: window.issuer,
+					clientId: window.clientId,
+					redirectUri: currentHost, //redirectUri	
+					// TokenManager config
+					tokenManager: {
+						storage: 'sessionStorage'
+					}
+				}
+				console.log("***********generating new token");
+				var authClient = new OktaAuth(oktaAuthConfig);
+				window.authClient = authClient;
+			    authClient.token.getWithoutPrompt({
+			    	responseType: ['token'],
+			    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
+			    }).then(function(tokenOrTokens) {
+			    	console.log(tokenOrTokens);
+			    	var accessToken = tokenOrTokens[0].accessToken;
+			    	//To access globally in Application 
+			    	Helper.pwd = accessToken;
+			    	console.log("***********generated new token");
+			    	window.regenerateToken = 0;
+			    	//To decode access token
+			    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
+				    console.log(playload);
+			    }).catch(function(err) {
+			    	console.log('err', err);
+			    });
+		
+    		}
+    		      
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
     		var x = document.getElementsByTagName("META");
             var token = "";
             var headerVal = "";
