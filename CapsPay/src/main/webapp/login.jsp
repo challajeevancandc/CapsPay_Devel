@@ -204,6 +204,7 @@
 	    window.issuerUrl="<%=issuerUrl%>";
 	    window.issuer =  "<%=issuer%>";
 	    window.clientId = "<%=clientId%>";
+	    window.isSessionExpired = 0;
 		var n = currentHost.indexOf('?');
 		if (n > 0) {
 			currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
@@ -226,12 +227,14 @@
 	    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
 	    }).then(function(tokenOrTokens) {
 	    	console.log(tokenOrTokens);
+	    	//console.log(tokenOrTokens);
 	    	var accessToken = tokenOrTokens[0].accessToken;
 	    	//To access globally in Application 
 	    	window.myvar = accessToken;
 	    	//To decode access token
 	    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
 		    console.log(playload);
+		    //console.log(playload);
 	    }).catch(function(err) {
 	    	console.log('err', err);
 	    });
@@ -258,8 +261,12 @@
         var $j = jQuery.noConflict();
         
         setInterval(function() {
-        	window.regenerateToken = 1;
-           }, 1800000);
+        	if(window.regenerateToken != 1) {
+        		window.regenerateToken = 1;
+        	} else {
+        		window.isSessionExpired = 1;
+        	}
+           }, 2700000);
 
         
        
