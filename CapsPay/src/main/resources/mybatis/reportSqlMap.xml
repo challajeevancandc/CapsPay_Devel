@@ -173,6 +173,7 @@
 		       INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = proj.Client_Id
 		                                          AND cl.Is_Deleted = 0
 		       INNER JOIN CapsPay.Rp_Report_Group_Detail rpd WITH (NOLOCK) ON ISNULL(proj.Report_Group_Id ,cl.Report_Group_Id) = rpd.Report_Group_Id
+			   AND rpd.is_deleted=0
 		       INNER JOIN CapsPay.Rp_Report rpt WITH (NOLOCK) ON rpt.Report_Id = rpd.Report_Id
 		                                           AND rpt.Is_Deleted = 0
 		WHERE  proj.Project_Id = #{projectId}
