@@ -67,6 +67,9 @@ public class AutomateDDService {
 							List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							
 							for (DirectDepositAutomationDto DirectDepositAutomationDto : directDepositAutomationList) {
+								if(DirectDepositAutomationDto.getDdEffectiveDate() == null) {
+									continue;
+								}
 								DirectDepositAutomationDto.setEmployerBankRouteNumber(bankAccountComboDto.getBankRouteNumber());
 								updatedDirectDepositAutomationList.add(DirectDepositAutomationDto);
 							}
