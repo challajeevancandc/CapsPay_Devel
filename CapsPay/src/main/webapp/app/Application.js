@@ -601,9 +601,6 @@ Ext.define('CapsPay.Application', {
 			    	window.regenerateToken = 0;
 			    	//To decode access token
 			    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
-				   // console.log(playload);
-			    }).catch(function(err) {
-			    	console.log('err', err);
 			    });
 		
     		} else {
