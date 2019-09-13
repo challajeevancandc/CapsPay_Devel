@@ -587,22 +587,21 @@ Ext.define('CapsPay.Application', {
 						storage: 'sessionStorage'
 					}
 				}
-				console.log("***********generating new token");
 				var authClient = new OktaAuth(oktaAuthConfig);
 				window.authClient = authClient;
 			    authClient.token.getWithoutPrompt({
 			    	responseType: ['token'],
 			    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
 			    }).then(function(tokenOrTokens) {
-			    	console.log(tokenOrTokens);
+			    	//console.log(tokenOrTokens);
 			    	var accessToken = tokenOrTokens[0].accessToken;
 			    	//To access globally in Application 
 			    	Helper.pwd = accessToken;
-			    	console.log("***********generated new token");
+			    	//console.log("*");
 			    	window.regenerateToken = 0;
 			    	//To decode access token
 			    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
-				    console.log(playload);
+				   // console.log(playload);
 			    }).catch(function(err) {
 			    	console.log('err', err);
 			    });
@@ -672,12 +671,8 @@ Ext.define('CapsPay.Application', {
 	    			buttons : Ext.Msg.OK,
 	    			icon : Ext.Msg.Error,
 	    			fn : function(btn) {
-	    				console.log(response.status);
+	    				//console.log(response.status);
 	    				if (response.status != 400) {
-		    				var mainView = Ext.ComponentQuery.query('app-main')[0];
-		    				if (mainView) {
-		    					mainView.destroy();
-		    				}
 		    				Ext.WindowManager.each(function(cmp) {
 		    					cmp.destroy(); 
 		    				});
@@ -693,6 +688,10 @@ Ext.define('CapsPay.Application', {
 							} else	{
 								if (window.isExternal == 1) {
 									// Open login window
+									var mainView = Ext.ComponentQuery.query('app-main')[0];
+				    				if (mainView) {
+				    					mainView.destroy();
+				    				}
 									window.localStorage.clear();
 									window.location.reload();
 				            		return;
