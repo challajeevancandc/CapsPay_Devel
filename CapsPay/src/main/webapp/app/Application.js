@@ -683,8 +683,8 @@ Ext.define('CapsPay.Application', {
 		    				// Open login window
 							if (window && window.location && response.status == 440){
 								Ext.getCmp('headerPanel').getController().onLogOffBtnClick();
-								window.localStorage.clear();
-								window.location.reload();
+								//window.localStorage.clear();
+								//window.location.reload();
 							} else	{
 								if (window.isExternal == 1) {
 									// Open login window
@@ -697,8 +697,8 @@ Ext.define('CapsPay.Application', {
 				            		return;
 								} else {
 									Ext.getCmp('headerPanel').getController().onLogOffBtnClick();
-									window.localStorage.clear();
-									window.location.reload();
+									//window.localStorage.clear();
+									//window.location.reload();
 								}
 							}				
 								
