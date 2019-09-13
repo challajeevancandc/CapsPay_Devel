@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckSearch', {
 			}, 
 			listeners : {
 				itemdblclick : 'onEmployeeCheckRecordSelect'
-			},
+			}
 		}]
 	}]
 });
