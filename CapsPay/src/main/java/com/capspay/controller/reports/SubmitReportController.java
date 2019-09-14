@@ -182,7 +182,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		Integer reportId = 0;
 
 		reportId = submitReportService.getCheckStubReportId(projectId);
-		
+		if (reportId==null) {
+			reportId=-1;
+		}
 		Map<String, String> params = new HashMap<String, String>();
 		params.put("pCheckNumber_from", checkNumber.toString());
 		params.put("pCheckNumber_to", checkNumber.toString());
