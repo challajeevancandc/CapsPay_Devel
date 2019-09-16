@@ -249,14 +249,19 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					fieldLabel : 'Allow for Batch',
 					width : '50%',
 					margin : '0 0 0 10',
-					maxWidth : 200,
+					maxWidth : 185,
 					labelWidth : 150,
 					bind : {
 						disabled : '{cbIsUnionDeduction.checked}'
 					},
 					reference : 'cbIsAllowForBatch',
 					name : 'isAllowForBatch'
-				}]
+				},{
+                    xtype : 'checkbox',
+                    fieldLabel : '401K',
+                    labelWidth : 60,
+                    name : 'is401kDeduction'
+                }]
 			}, {
 				xtype : 'container',
 				margin : '0 0 5 0',

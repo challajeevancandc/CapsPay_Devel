@@ -42,6 +42,7 @@ public class DeductionTypeDto implements Serializable {
 	private Integer isRestrictToClient;
 	private Integer isRecoup;
 	private Integer is401K;
+	private Integer is401kDeduction;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -307,4 +308,11 @@ public class DeductionTypeDto implements Serializable {
 		this.isAgentFee = isAgentFee;
 	}
 
+	public Integer getIs401kDeduction() {
+		return is401kDeduction;
+	}
+
+	public void setIs401kDeduction(Integer is401kDeduction) {
+		this.is401kDeduction = is401kDeduction;
+	}
 }

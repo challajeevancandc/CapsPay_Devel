@@ -80,6 +80,9 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 		name : 'isAgentFee',
 		type : 'int'
 	},{
+		name : 'is401kDeduction',
+		type : 'int'
+	},{
 		name : 'deleted',
 		type : 'int'
 	}, {
