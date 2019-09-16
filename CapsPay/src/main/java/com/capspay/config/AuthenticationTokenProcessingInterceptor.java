@@ -28,7 +28,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	Environment environment;
 	
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-		boolean validRequest = true;
 		Boolean isNonOktaRequest = true;
 		if(request.getHeader("isExternal") != null) {
     		isNonOktaRequest = Boolean.parseBoolean(request.getHeader("isExternal") );
@@ -40,12 +39,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				this.validateToken(request);
 			}
 		} catch (Exception e) {
-			throw new Exception("Session Expired");
-		}
-		
-		if (!validRequest) {
-			System.out.println("Request is not a valid one");
-			response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+			response.sendError(440, "Session Expired");
 			return false;
 		}
 		return true;
