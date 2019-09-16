@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 				
 				if (!Permission.getIsMasterAdmin() && invoiceGroupData.isInvoiceLockedForACHDebit == 1 
-						&& (invoiceGroupStatus == 'Processed' || invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') || invoiceGroupStatus == 'Sent to GL') {
+						&& (invoiceGroupStatus == 'Processed' || invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp')) {
 					me.lookupReference('btnUnFinalize').disable();
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
@@ -169,12 +169,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 				if (selectedRecord[i].get('isChecksPrinted') == 1 
 						&& (selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp(H)'
-						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp')) {
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp'
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL')) {
 					me.lookupReference('btnAddDDEffectiveDate').disable();
 				}
 			}
 		}
 	},
+	
 
 	onSelectInvoiceGridRow : function(model, record, index, eOpts) {
 		/* Ext.Msg.alert('', "You've clicked " + index.toString()); */
