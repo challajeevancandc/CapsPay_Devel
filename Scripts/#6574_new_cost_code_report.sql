@@ -1,3 +1,8 @@
+UPDATE rpt SET rpt.File_Name='cost_code_new.jasper'
+FROM CapsPay.Rp_Report rpt
+WHERE Report_Id=835
+/*
+--below script not required
 INSERT INTO [CapsPay].[Rp_Report]
            ([Report_Code]
            ,[Report_Name]
@@ -75,11 +80,4 @@ SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_CO
 FROM         CapsPay.Rp_Report_Param
 WHERE        Report_Id = (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_COSTCD')
              AND Is_Deleted = 0
-
-/*added below scripts to merge cost code reports*/
-UPDATE CapsPay.Rp_Report SET Is_Deleted=1 WHERE Report_Id=835
-
-
-UPDATE CapsPay.Rp_Report
-SET Report_Name='Cost Code Report',Report_Code='TJ_COSTCD'
-WHERE Report_Name='Cost Code Report Perf'
+			 */
