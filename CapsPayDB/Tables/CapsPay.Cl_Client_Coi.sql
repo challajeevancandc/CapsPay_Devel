@@ -9,7 +9,13 @@ CREATE TABLE [CapsPay].[Cl_Client_Coi]
 [Updated_On] [datetime] NULL CONSTRAINT [DF__Cl_Client__Updat__7E277467] DEFAULT (getdate()),
 [Updated_By] [int] NULL,
 [Update_Count] [int] NOT NULL CONSTRAINT [DF__Cl_Client__Updat__7F1B98A0] DEFAULT ((0)),
-[Is_Deleted] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Is_De__000FBCD9] DEFAULT ((0))
+[Is_Deleted] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Is_De__000FBCD9] DEFAULT ((0)),
+[GL_Expiration_Start_Date] [date] NULL,
+[Auto_Expiration_Start_Date] [date] NULL,
+[Umbrella_Expiration_Start_Date] [date] NULL,
+[Is_GL_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_GL_Expiration] DEFAULT ((0)),
+[Is_Auto_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_Auto_Expiration] DEFAULT ((0)),
+[Is_Umbrella_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_Umbrella_Expiration] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coi] ADD CONSTRAINT [PK_Cl_Client_Coi] PRIMARY KEY CLUSTERED  ([Client_Coi_Id]) ON [PRIMARY]

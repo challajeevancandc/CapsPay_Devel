@@ -46,22 +46,34 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOI', {
 			dataIndex : 'policyHolderBroker',
 			filterField : true
 		}, {
-			text : 'GL Expiration Date',
-			flex : 1,
+			text : 'GL Expiration Start Date',
 			minWidth : 200,
-			dataIndex : 'glExpirationDate',
+			dataIndex : 'glExpirationStartDate',
 			filterField : true
 		}, {
-			text : 'Auto Expiration Date',
-			flex : 1,
+			text : 'GL Expiration End Date',
 			minWidth : 200,
-			dataIndex : 'autoExpirationDate',
+			dataIndex : 'glExpirationEndDate',
 			filterField : true
 		}, {
-			text : 'Umbrella Expiration Date',
-			flex : 1,
+			text : 'Auto Expiration Start Date',
 			minWidth : 200,
-			dataIndex : 'umbrellaExpirationDate',
+			dataIndex : 'autoExpirationStartDate',
+			filterField : true
+		}, {
+			text : 'Auto Expiration End Date',
+			minWidth : 200,
+			dataIndex : 'autoExpirationEndDate',
+			filterField : true
+		}, {
+			text : 'Umbrella Expiration Start Date',
+			minWidth : 200,
+			dataIndex : 'umbrellaExpirationStartDate',
+			filterField : true
+		}, {
+			text : 'Umbrella Expiration End Date',
+			minWidth : 200,
+			dataIndex : 'umbrellaExpirationEndDate',
 			filterField : true
 		}],
 		region : 'center',

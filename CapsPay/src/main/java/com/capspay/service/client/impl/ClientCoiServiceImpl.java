@@ -46,14 +46,23 @@ public class ClientCoiServiceImpl extends ConcurrencyControllServiceUtility impl
 				clientCoi = getEntityById(ClientCoi.class, clientCoiDto.getClientCoiId());
 				checkConcurrencyControl(clientCoi.getUpdateCount(), clientCoiDto.getUpdateCount());
 			}
-			if (clientCoiDto.getGlExpirationDate().isEmpty()) {
-				clientCoiDto.setGlExpirationDate(null);
+			if (clientCoiDto.getGlExpirationStartDate().isEmpty()) {
+				clientCoiDto.setGlExpirationStartDate(null);
 			}
-			if (clientCoiDto.getAutoExpirationDate().isEmpty()) {
-				clientCoiDto.setAutoExpirationDate(null);
+			if (clientCoiDto.getGlExpirationEndDate().isEmpty()) {
+				clientCoiDto.setGlExpirationEndDate(null);
 			}
-			if (clientCoiDto.getUmbrellaExpirationDate().isEmpty()) {
-				clientCoiDto.setUmbrellaExpirationDate(null);
+			if (clientCoiDto.getAutoExpirationStartDate().isEmpty()) {
+				clientCoiDto.setAutoExpirationStartDate(null);
+			}
+			if (clientCoiDto.getAutoExpirationEndDate().isEmpty()) {
+				clientCoiDto.setAutoExpirationEndDate(null);
+			}
+			if (clientCoiDto.getUmbrellaExpirationStartDate().isEmpty()) {
+				clientCoiDto.setUmbrellaExpirationStartDate(null);
+			}
+			if (clientCoiDto.getUmbrellaExpirationEndDate().isEmpty()) {
+				clientCoiDto.setUmbrellaExpirationEndDate(null);
 			}
 			BeanUtils.copyProperties(clientCoiDto, clientCoi);
 			if (clientCoi.getClientCoiId() == null || clientCoi.getClientCoiId() < 1) {

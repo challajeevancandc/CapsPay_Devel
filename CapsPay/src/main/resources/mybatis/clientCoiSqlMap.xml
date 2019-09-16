@@ -4,20 +4,26 @@
 
 <mapper namespace="clientCoiSqlMap">
     <select id="getClientCOIList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientCoiDto">
-    	SELECT     cc.client_coi_id AS clientCoiId,
-		           cc.client_id AS clientId,
-		           cc.policy_holder_broker AS policyHolderBroker,
-		           cc.gl_expiration_date AS glExpirationDate,
-		           cc.auto_expiration_date AS autoExpirationDate,
-		           cc.umbrella_expiration_date AS umbrellaExpirationDate,
-		           cc.updated_on AS updateDatetime,
-		           cc.update_count AS updateCount,
-		           cc.updated_by AS updateUser,
-		           sys.user_id AS userId
-		FROM       capspay.Cl_Client_Coi cc
-		INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = cc.updated_by
-		                                            AND sys.is_deleted = 0
-		WHERE      cc.is_deleted = 0
-		           AND cc.client_id = #{clientId}
+    	SELECT  cc.client_coi_id AS clientCoiId,
+		        cc.client_id AS clientId,
+		        cc.policy_holder_broker AS policyHolderBroker,
+		        cc.GL_Expiration_Start_Date AS glExpirationStartDate,
+		        cc.gl_expiration_date AS glExpirationEndDate,
+		        cc.Auto_Expiration_Start_Date AS autoExpirationStartDate,
+		        cc.auto_expiration_date AS autoExpirationEndDate,
+		        cc.Umbrella_Expiration_Start_Date AS umbrellaExpirationStartDate,
+		        cc.umbrella_expiration_date AS umbrellaExpirationEndDate,
+		        cc.Is_GL_Expiration AS isGlExpiration,
+		        cc.Is_Auto_Expiration AS isAutoExpiration,
+		        cc.Is_Umbrella_Expiration AS isUmbrellaExpiration,
+		        cc.updated_on AS updateDatetime,
+		        cc.update_count AS updateCount,
+		        cc.updated_by AS updateUser,
+		        sys.user_id AS userId
+		FROM    capspay.Cl_Client_Coi cc
+		        INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = cc.updated_by
+		                                                    AND sys.is_deleted = 0
+		WHERE   cc.is_deleted = 0
+		        AND cc.client_id = #{clientId};
     </select>
 </mapper>

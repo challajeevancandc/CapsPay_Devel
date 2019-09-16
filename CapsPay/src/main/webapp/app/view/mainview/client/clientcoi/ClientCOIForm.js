@@ -16,19 +16,17 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 		pack : 'start'
 	},
 	items : [{
-		xtype : 'customtextfield',
+		xtype : 'hiddenfield',
 		fieldLabel : 'Client COI Id',
-		hidden : true,
 		name : 'clientCoiId'
 	}, {
-		xtype : 'customtextfield',
+		xtype : 'hiddenfield',
 		fieldLabel : 'UpdateCount',
-		hidden : true,
 		name : 'updateCount'
 	}, {
 		xtype : 'container',
 		defaults : {
-			width : '100%'
+//			width : '100%'
 		},
 		layout : {
 			type : 'hbox',
@@ -46,11 +44,93 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 			name : 'policyHolderBroker'
 		}, {
 			xtype : 'fieldcontainer',
-			margin : '0 0 0 20',
+			layout : {
+				type : 'vbox'
+			},
+			items : [{
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox'
+				},
+				defaults : {
+					xtype : 'datefield',
+					labelSeparator : '',
+					margin : '0 0 0 10'
+				},
+				items : [{
+					xtype : 'displayfield',
+					labelWidth : 140,
+					fieldLabel : 'GL Expiration Date'
+				}, {
+					reference : 'glExpirationStartDateField',
+					maxWidth : 100,
+					format : Helper.getDefaultDateFormat(),
+					name : 'glExpirationStartDate'
+				}, {
+					reference : 'glExpirationEndDateField',
+					maxWidth : 100,
+					format : Helper.getDefaultDateFormat(),
+					name : 'glExpirationEndDate'
+				}]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox'
+				},
+				defaults : {
+					xtype : 'datefield',
+					labelSeparator : '',
+					margin : '0 0 0 10'
+				},
+				items : [{
+					xtype : 'displayfield',
+					labelWidth : 140,
+					fieldLabel : 'Auto Expiration Date'
+				}, {
+					reference : 'autoExpirationStartDateField',
+					maxWidth : 100,
+					format : Helper.getDefaultDateFormat(),
+					name : 'autoExpirationStartDate'
+				}, {
+					reference : 'autoExpirationEndDateField',
+					maxWidth : 100,
+					format : Helper.getDefaultDateFormat(),
+					name : 'autoExpirationEndDate'
+				}]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox'
+				},
+				defaults : {
+					xtype : 'datefield',
+					labelSeparator : '',
+					margin : '0 0 0 10'
+				},
+				items : [{
+					xtype : 'displayfield',
+					labelWidth : 140,
+					fieldLabel : 'Umbrella Expiration Date'
+				}, {
+					reference : 'umbrellaExpirationStartDateField',
+					maxWidth : 100,
+					format : Helper.getDefaultDateFormat(),
+					name : 'umbrellaExpirationStartDate'
+				}, {
+					reference : 'umbrellaExpirationEndDateField',
+					maxWidth : 100,
+					format : Helper.getDefaultDateFormat(),
+					name : 'umbrellaExpirationEndDate'
+				}]
+			}]
+		}, {
+			xtype : 'fieldcontainer',
+			margin : '0 0 0 10',
 			defaults : {
-				xtype : 'datefield',
-				labelWidth : 140,
-				width : '100%'
+				xtype : 'checkbox',
+				labelWidth : 160,
+				inputValue : 1,
+				uncheckedValue : 0
 			},
 			layout : {
 				type : 'vbox',
@@ -58,20 +138,19 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 				pack : 'start'
 			},
 			items : [{
-				fieldLabel : 'GL Expiration Date',
-				maxWidth : 260,
-				format : Helper.getDefaultDateFormat(),
-				name : 'glExpirationDate'
+				fieldLabel : 'Validate GL Expiration',
+				width : 200,
+				name : 'isGlExpiration'
 			}, {
-				fieldLabel : 'Auto Expiration Date',
-				maxWidth : 260,
-				format : Helper.getDefaultDateFormat(),
-				name : 'autoExpirationDate'
+				fieldLabel : 'Validate Auto Expiration',
+				margin : '5 0 0 0',
+				width : 200,
+				name : 'isAutoExpiration'
 			}, {
-				fieldLabel : 'Umbrella Expiration Date',
-				maxWidth : 260,
-				format : Helper.getDefaultDateFormat(),
-				name : 'umbrellaExpirationDate'
+				fieldLabel : 'Validate Umbrella Expiration',
+				margin : '5 0 0 0',
+				width : 200,
+				name : 'isUmbrellaExpiration'
 			}]
 		}]
 	}, {

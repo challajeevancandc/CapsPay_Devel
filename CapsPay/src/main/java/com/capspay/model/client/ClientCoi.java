@@ -27,14 +27,32 @@ public class ClientCoi implements Serializable {
 	@Column(name = "Policy_Holder_Broker")
 	private String policyHolderBroker;
 
+	@Column(name = "GL_Expiration_Start_Date")
+	private String glExpirationStartDate;
+	
 	@Column(name = "GL_Expiration_Date")
-	private String glExpirationDate;
+	private String glExpirationEndDate;
 
+	@Column(name = "Auto_Expiration_Start_Date")
+	private String autoExpirationStartDate;
+	
 	@Column(name = "Auto_Expiration_Date")
-	private String autoExpirationDate;
+	private String autoExpirationEndDate;
 
+	@Column(name = "Umbrella_Expiration_Start_Date")
+	private String umbrellaExpirationStartDate;
+	
 	@Column(name = "Umbrella_Expiration_Date")
-	private String umbrellaExpirationDate;
+	private String umbrellaExpirationEndDate;
+	
+	@Column(name = "Is_GL_Expiration")
+	private Integer isGlExpiration;
+	
+	@Column(name = "Is_Auto_Expiration")
+	private Integer isAutoExpiration;
+	
+	@Column(name = "Is_Umbrella_Expiration")
+	private Integer isUmbrellaExpiration;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -72,28 +90,76 @@ public class ClientCoi implements Serializable {
 		this.policyHolderBroker = policyHolderBroker;
 	}
 
-	public String getGlExpirationDate() {
-		return glExpirationDate;
+	public String getGlExpirationStartDate() {
+		return glExpirationStartDate;
 	}
 
-	public void setGlExpirationDate(String glExpirationDate) {
-		this.glExpirationDate = glExpirationDate;
+	public void setGlExpirationStartDate(String glExpirationStartDate) {
+		this.glExpirationStartDate = glExpirationStartDate;
 	}
 
-	public String getAutoExpirationDate() {
-		return autoExpirationDate;
+	public String getGlExpirationEndDate() {
+		return glExpirationEndDate;
 	}
 
-	public void setAutoExpirationDate(String autoExpirationDate) {
-		this.autoExpirationDate = autoExpirationDate;
+	public void setGlExpirationEndDate(String glExpirationEndDate) {
+		this.glExpirationEndDate = glExpirationEndDate;
 	}
 
-	public String getUmbrellaExpirationDate() {
-		return umbrellaExpirationDate;
+	public String getAutoExpirationStartDate() {
+		return autoExpirationStartDate;
 	}
 
-	public void setUmbrellaExpirationDate(String umbrellaExpirationDate) {
-		this.umbrellaExpirationDate = umbrellaExpirationDate;
+	public void setAutoExpirationStartDate(String autoExpirationStartDate) {
+		this.autoExpirationStartDate = autoExpirationStartDate;
+	}
+
+	public String getAutoExpirationEndDate() {
+		return autoExpirationEndDate;
+	}
+
+	public void setAutoExpirationEndDate(String autoExpirationEndDate) {
+		this.autoExpirationEndDate = autoExpirationEndDate;
+	}
+
+	public String getUmbrellaExpirationStartDate() {
+		return umbrellaExpirationStartDate;
+	}
+
+	public void setUmbrellaExpirationStartDate(String umbrellaExpirationStartDate) {
+		this.umbrellaExpirationStartDate = umbrellaExpirationStartDate;
+	}
+
+	public String getUmbrellaExpirationEndDate() {
+		return umbrellaExpirationEndDate;
+	}
+
+	public void setUmbrellaExpirationEndDate(String umbrellaExpirationEndDate) {
+		this.umbrellaExpirationEndDate = umbrellaExpirationEndDate;
+	}
+
+	public Integer getIsGlExpiration() {
+		return isGlExpiration;
+	}
+
+	public void setIsGlExpiration(Integer isGlExpiration) {
+		this.isGlExpiration = isGlExpiration;
+	}
+
+	public Integer getIsAutoExpiration() {
+		return isAutoExpiration;
+	}
+
+	public void setIsAutoExpiration(Integer isAutoExpiration) {
+		this.isAutoExpiration = isAutoExpiration;
+	}
+
+	public Integer getIsUmbrellaExpiration() {
+		return isUmbrellaExpiration;
+	}
+
+	public void setIsUmbrellaExpiration(Integer isUmbrellaExpiration) {
+		this.isUmbrellaExpiration = isUmbrellaExpiration;
 	}
 
 	public Integer getDeleted() {

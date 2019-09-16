@@ -35,13 +35,44 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIController', {
 		formFieldValues.userId = Helper.getLoginData().userId;
 
 		// Mixin - function to save the form/update the record
-		if (me.currentForm.isValid()) {
+		if (me.currentForm.isValid() && me.isValidateExpirationDates()) {
 			if (formFieldValues.clientCoiId != null && formFieldValues.clientCoiId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	
+	isValidateExpirationDates : function() {
+		var me = this;
+		var glExpirationStartDateField = me.lookupReference('glExpirationStartDateField').getValue();
+		var glExpirationEndDateField = me.lookupReference('glExpirationEndDateField').getValue();
+		var autoExpirationStartDateField = me.lookupReference('autoExpirationStartDateField').getValue();
+		var autoExpirationEndDateField = me.lookupReference('autoExpirationEndDateField').getValue();
+		var umbrellaExpirationStartDateField = me.lookupReference('umbrellaExpirationStartDateField').getValue();
+		var umbrellaExpirationEndDateField = me.lookupReference('umbrellaExpirationEndDateField').getValue();
+		
+		if (!Ext.isEmpty(glExpirationStartDateField) && !Ext.isEmpty(glExpirationEndDateField)) {
+			if (glExpirationStartDateField > glExpirationEndDateField) {
+				Helper.showMessage('Error', 'GL Expiration Start Date should be before End Date', null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		if (!Ext.isEmpty(autoExpirationStartDateField) && !Ext.isEmpty(autoExpirationEndDateField)) {
+			if (autoExpirationStartDateField > autoExpirationEndDateField) {
+				Helper.showMessage('Error', 'Auto Expiration Start Date should be before End Date', null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		
+		if (!Ext.isEmpty(umbrellaExpirationStartDateField) && !Ext.isEmpty(umbrellaExpirationEndDateField)) {
+			if (umbrellaExpirationStartDateField > umbrellaExpirationEndDateField) {
+				Helper.showMessage('Error', 'Umbrella Expiration Start Date should be before End Date', null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		return true;
 	}
 
 });

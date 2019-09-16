@@ -18,14 +18,32 @@ Ext.define('CapsPay.model.client.ClientCOI', {
 		name : 'policyHolderBroker',
 		type : 'string'
 	}, {
-		name : 'glExpirationDate',
+		name : 'glExpirationStartDate',
 		type : 'string'
 	}, {
-		name : 'autoExpirationDate',
+		name : 'glExpirationEndDate',
 		type : 'string'
 	}, {
-		name : 'umbrellaExpirationDate',
+		name : 'autoExpirationStartDate',
 		type : 'string'
+	}, {
+		name : 'autoExpirationEndDate',
+		type : 'string'
+	}, {
+		name : 'umbrellaExpirationStartDate',
+		type : 'string'
+	}, {
+		name : 'umbrellaExpirationEndDate',
+		type : 'string'
+	}, {
+		name : 'isGlExpiration',
+		type : 'int'
+	}, {
+		name : 'isAutoExpiration',
+		type : 'int'
+	}, {
+		name : 'isUmbrellaExpiration',
+		type : 'int'
 	}, {
 		name : 'deleted',
 		type : 'int'
