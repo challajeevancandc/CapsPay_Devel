@@ -49,48 +49,51 @@ public class AutomateDDService {
 	Environment environment;
 	
 	public void processDirectDepositGeneration() {
-		try {
-			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
-			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
-			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
-			if(scheduleStatus != null && scheduleStatus.equals("true")) {
-				
-				List<EorDto> eorList = eorDao.getEorList();
-				for (EorDto eorDto : eorList) {
-					//Reading Bank Account List For Combo
-					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
-					logger.info("Bank account list size  : " + bankAccountList.size());
-					if(bankAccountList != null && !bankAccountList.isEmpty()) {
-						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-							List<DirectDepositAutomationDto> updatedDirectDepositAutomationList = new ArrayList<DirectDepositAutomationDto>();
-							List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
-							
-							for (DirectDepositAutomationDto DirectDepositAutomationDto : directDepositAutomationList) {
-								if(DirectDepositAutomationDto.getDdEffectiveDate() != null) {
-									DirectDepositAutomationDto.setEmployerBankRouteNumber(bankAccountComboDto.getBankRouteNumber());
-									updatedDirectDepositAutomationList.add(DirectDepositAutomationDto);
+		synchronized (AutomateDDService.class) {
+			try {
+				String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
+				String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
+				String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
+				if(scheduleStatus != null && scheduleStatus.equals("true")) {
+					
+					List<EorDto> eorList = eorDao.getEorList();
+					for (EorDto eorDto : eorList) {
+						//Reading Bank Account List For Combo
+						List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
+						logger.info("Bank account list size  : " + bankAccountList.size());
+						if(bankAccountList != null && !bankAccountList.isEmpty()) {
+							for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
+								List<DirectDepositAutomationDto> updatedDirectDepositAutomationList = new ArrayList<DirectDepositAutomationDto>();
+								List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
+								
+								for (DirectDepositAutomationDto DirectDepositAutomationDto : directDepositAutomationList) {
+									if(DirectDepositAutomationDto.getDdEffectiveDate() != null) {
+										DirectDepositAutomationDto.setEmployerBankRouteNumber(bankAccountComboDto.getBankRouteNumber());
+										updatedDirectDepositAutomationList.add(DirectDepositAutomationDto);
+									}
 								}
-							}
-							if(updatedDirectDepositAutomationList != null && !updatedDirectDepositAutomationList.isEmpty()) {
-								logger.info("Data dd generation  found " + directDepositAutomationList.size());
-								this.generateDDFile(updatedDirectDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail, bankAccountComboDto.getBankNumber());
-							} else {
-								logger.info("Data dd generation not found " + directDepositAutomationList.size());
-							}
+								if(updatedDirectDepositAutomationList != null && !updatedDirectDepositAutomationList.isEmpty()) {
+									logger.info("Data dd generation  found " + directDepositAutomationList.size());
+									this.generateDDFile(updatedDirectDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail, bankAccountComboDto.getBankNumber());
+								} else {
+									logger.info("Data dd generation not found " + directDepositAutomationList.size());
+								}
 
+							}
+						} else {
+							logger.info("No Checks found to generate to DD");
 						}
-					} else {
-						logger.info("No Checks found to generate to DD");
 					}
+					
+				} else {
+					logger.info("No schedule");
 				}
 				
-			} else {
-				logger.info("No schedule");
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
-			
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
+	
 
 	}
 
