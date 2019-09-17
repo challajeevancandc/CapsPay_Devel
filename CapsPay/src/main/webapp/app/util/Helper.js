@@ -791,7 +791,11 @@ Ext.define('CapsPay.util.Helper', {
 			},
 			failure : function(response) {
 				window.localStorage.clear();
-				location.href = "index";
+				if (window.isExternal == 1) {
+					location.href = "index";
+				} else {
+					location.href = oktaLoginUrl;
+				}
 			}
 		});
 	}
