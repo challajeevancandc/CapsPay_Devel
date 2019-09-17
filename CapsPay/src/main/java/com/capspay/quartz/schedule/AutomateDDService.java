@@ -53,7 +53,6 @@ public class AutomateDDService {
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
-			
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				
 				List<EorDto> eorList = eorDao.getEorList();
@@ -67,13 +66,12 @@ public class AutomateDDService {
 							List<DirectDepositAutomationDto> directDepositAutomationList =  directDepositAutomationService.getDirectDepositAutomationList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
 							
 							for (DirectDepositAutomationDto DirectDepositAutomationDto : directDepositAutomationList) {
-								if(DirectDepositAutomationDto.getDdEffectiveDate() == null) {
-									continue;
+								if(DirectDepositAutomationDto.getDdEffectiveDate() != null) {
+									DirectDepositAutomationDto.setEmployerBankRouteNumber(bankAccountComboDto.getBankRouteNumber());
+									updatedDirectDepositAutomationList.add(DirectDepositAutomationDto);
 								}
-								DirectDepositAutomationDto.setEmployerBankRouteNumber(bankAccountComboDto.getBankRouteNumber());
-								updatedDirectDepositAutomationList.add(DirectDepositAutomationDto);
 							}
-							if(directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
+							if(updatedDirectDepositAutomationList != null && !updatedDirectDepositAutomationList.isEmpty()) {
 								logger.info("Data dd generation  found " + directDepositAutomationList.size());
 								this.generateDDFile(updatedDirectDepositAutomationList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail, bankAccountComboDto.getBankNumber());
 							} else {
