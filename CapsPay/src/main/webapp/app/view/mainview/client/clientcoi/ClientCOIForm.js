@@ -25,9 +25,6 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 		name : 'updateCount'
 	}, {
 		xtype : 'container',
-		defaults : {
-//			width : '100%'
-		},
 		layout : {
 			type : 'hbox',
 			align : 'stretch'
