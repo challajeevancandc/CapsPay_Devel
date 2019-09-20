@@ -22,16 +22,17 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.capspay.dto.login.AuthDto;
 import com.capspay.dto.login.ForgotPasswordDto;
 import com.capspay.dto.login.LoginCredentialsDto;
 import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.ResetPasswordStrDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.AuthResponseDTO;
-import com.capspay.dto.security.CSRFVO;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.Base64Util;
 
 @RestController
 public class LoginController implements Serializable {
@@ -70,6 +71,15 @@ public class LoginController implements Serializable {
 		responseDTO.setStatus("error");
 		responseDTO.setMessage("Authentication failed");
 		return responseDTO;
+	}
+	
+	@RequestMapping(value = "/auth", method = RequestMethod.POST, headers = "Accept=application/json")
+	public AuthDto auth(@RequestBody LoginCredentialsDto loginDetails, HttpSession session, HttpServletRequest request) throws Exception {
+		logger.info("LoginController -> auth");
+		AuthDto dto = new AuthDto();
+		String token = Base64Util.generateToken(loginDetails.getUserId(), loginDetails.getPassword());
+		dto.setToken(token);
+		return dto;	
 	}
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
