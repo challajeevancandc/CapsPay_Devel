@@ -1,1 +1,0 @@
-DELETE FROM CapsPay.Sick_Time_City_Zip_Code_Mapping WHERE Sick_Time_City_Zip_Code_Mapping_Id=716

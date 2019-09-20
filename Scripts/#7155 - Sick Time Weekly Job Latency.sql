@@ -1,1 +1,0 @@
-UPDATE CapsPay.Sick_Time_City_Zip_Code_Mapping SET is_deleted=1,updated_on=GETDATE(),updated_by=10347 WHERE Sick_Time_City_Zip_Code_Mapping_Id=716
