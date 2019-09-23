@@ -14,7 +14,6 @@
 	http://www.springframework.org/schema/aop/spring-aop.xsd">
 	<sec:http pattern="/loginController/**" security="none"></sec:http>
 	<sec:http pattern="/login/**" security="none"></sec:http>
-	<sec:http pattern="/auth/**" security="none"></sec:http>
 	<sec:http pattern="https://ok1static.oktacdn.com/assets/js/sdk/okta-auth-js/2.0.1/okta-auth-js.min.js" security="none"></sec:http>
 	<sec:http pattern="/index" security="none"></sec:http>
 	<sec:http pattern="/ext" security="none"></sec:http>
