@@ -15,7 +15,6 @@
 	String externalOktaSessionCloseUrl= resource.getString("externalOktaSessionCloseUrl");
 	String oktaLogoutUrl= resource.getString("oktaLogoutUrl");
 	String issuerUrl= resource.getString("issuerUrl");
-
 	String issuer= resource.getString("issuer");
 	String clientId= resource.getString("clientId");
 
@@ -201,9 +200,6 @@
 	    window.internalOktaSessionCloseUrl = "<%=internalOktaSessionCloseUrl%>";
 	    window.externalOktaSessionCloseUrl = "<%=externalOktaSessionCloseUrl%>";
 	    window.oktaLogoutUrl = "<%=oktaLogoutUrl%>";
-	    window.issuerUrl="<%=issuerUrl%>";
-	    window.issuer =  "<%=issuer%>";
-	    window.clientId = "<%=clientId%>";
 		var n = currentHost.indexOf('?');
 		if (n > 0) {
 			currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
@@ -252,17 +248,9 @@
       
 	<script type="text/javascript">
 		window.isExternal = 0;
-		window.regenerateToken=0;
         var Ext = Ext || {}; // Ext namespace won't be defined yet...
 
         var $j = jQuery.noConflict();
-        
-        setInterval(function() {
-        	window.regenerateToken = 1;
-           }, 1800000);
-
-        
-       
         
         // This function is called by the Microloader after it has performed basic
         // device detection. The results are provided in the "tags" object. You can
