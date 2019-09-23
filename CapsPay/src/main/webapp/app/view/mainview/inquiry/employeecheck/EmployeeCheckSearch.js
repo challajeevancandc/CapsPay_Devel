@@ -8,8 +8,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckSearch', {
 	},
 	modal : true,
 	autoShow : true,
-	width : 700,
-	height : 300,
+	width : 650,
+	height : 250,
 	title : 'Employee Detail',
 	layout : 'fit',
 	items : [{
@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckSearch', {
 			}, {
 				text : 'SSN #',
 				dataIndex : 'payeeSSN',
-				minWidth : 150
+				minWidth : 100
 			}, {
 				text : 'Payee Name',
 				dataIndex : 'payeeName',
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckSearch', {
 			}, {
 				text : 'Client Name',
 				dataIndex : 'clientName',
-				minWidth : 150
+				minWidth : 362
 			}],
 			store : {
 				model : 'CapsPay.model.inquiry.EmployeeCheck'
