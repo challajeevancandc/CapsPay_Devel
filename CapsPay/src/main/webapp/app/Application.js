@@ -568,7 +568,7 @@ Ext.define('CapsPay.Application', {
     	}
     	
     	Ext.Ajax.on('beforerequest', function(conn, response, options, e) {
-    		if(window.isExternal == 0 && window.regenerateToken == 1 && window.isSessionExpired == 0) {
+    		if(window.isExternal == 0 && window.regenerateToken == 1) {
     			// used by okta auth.js
 				var currentHost = window.location.href;
 		      	window.currentHost=currentHost;
@@ -607,14 +607,20 @@ Ext.define('CapsPay.Application', {
 			    	console.log('err', err);
 			    });
 		
-    		} else {
-    			if(window.isSessionExpired == 1) {
-    				Ext.getCmp('headerPanel').getController().onLogOffBtnClick();
-    			}
-    			//var controllerInstance = CapsPay.app.getController('CapsPay.view.header.HeaderController');
-    			
     		}
     		      
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
+    		
     		var x = document.getElementsByTagName("META");
             var token = "";
             var headerVal = "";
@@ -685,9 +691,9 @@ Ext.define('CapsPay.Application', {
 		    				sessionStorage.removeItem("CapsPayLoggedIn");
 		    				//resetting the params on error
 		    				Helper.setIsAdminApp(true);
+		    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
 		    				// Open login window
 							if (window && window.location && response.status == 440){
-								Ext.getCmp('headerPanel').getController().onLogOffBtnClick();
 								window.localStorage.clear();
 								window.location.reload();
 							} else	{
@@ -697,7 +703,6 @@ Ext.define('CapsPay.Application', {
 									window.location.reload();
 				            		return;
 								} else {
-									Ext.getCmp('headerPanel').getController().onLogOffBtnClick();
 									window.localStorage.clear();
 									window.location.reload();
 								}

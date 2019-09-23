@@ -7,26 +7,14 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	clientSearch : false,
 	// Log off button code
 	onLogOffBtnClick : function(btn, event, eOpts) {
-		var bn = Ext.Msg.YESNO;
-        var icn = Ext.Msg.QUESTION;
-        var msg = 'Are you sure you want to logoff?';
-        var title = 'Confirm';
-        
-        if (window.isSessionExpired == 1) {
-            bn = Ext.Msg.OK;
-            icn = Ext.Msg.WARNING;
-            msg = 'Your Sesion has timeout';
-            title = 'Error';
-        }
 		// remove the main view to the viewport
 		Ext.Msg.show({
-			title : title,
-			msg : msg,
-            buttons : bn,
-            icon : icn,
+			title : 'Confirm',
+			msg : 'Are you sure you want to logoff?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
-				
-			    if (btn === 'yes' || (btn == 'ok' && window.isSessionExpired == 1)) {
+				if (btn === 'yes') {
 					if (window.isExternal == 1) {
 						var mainView = Ext.ComponentQuery.query('app-main')[0];
 						mainView.destroy();
