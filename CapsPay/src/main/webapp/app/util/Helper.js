@@ -24,7 +24,6 @@ Ext.define('CapsPay.util.Helper', {
 	CURRENT_YEAR: '',
 	SHOW_LOGGERS: false,
 	pwd : null,
-	isServerNotFound : false,
 	/* end */
 
 	config : {
@@ -718,82 +717,6 @@ Ext.define('CapsPay.util.Helper', {
 			value = "";
 		}
 		return !Ext.isNumeric(value) ? "" : Ext.util.Format.number(value, "0.00");
-	},
-	
-	oktaLogout : function() {
-		Ext.WindowManager.each(function(cmp) {
-			cmp.destroy(); 
-		});
-		// clear the session storage
-		sessionStorage.removeItem("CapsPayLoggedIn");
-		//resetting the params on error
-		Helper.setIsAdminApp(true);
-
-		Helper.setIsAdminApp(true);
-		var oktaLoginUrl = window.oktaLoginUrl;
-        var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
-        var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
-        var oktaLogoutUrl = window.oktaLogoutUrl;
-		Ext.Ajax.on("beforerequest",function(con) {
-		  	con.setUseDefaultXhrHeader(false);
-		  	con.setWithCredentials(true);
-		}); 
-
-		Ext.Ajax.request({
-		    url : internalOktaSessionCloseUrl,
-			timeout : 360000,
-			method : 'DELETE',
-			success : function(response) {							
-				console.log("internal okta logout");
-			},
-			failure : function(response) {
-				window.localStorage.clear();
-				location.href = oktaLoginUrl;
-				this.capspayLogout();
-        		return;
-			}
-		});
-		Ext.Ajax.request({
-		    url : externalOktaSessionCloseUrl,
-			timeout : 360000,
-			method : 'DELETE',
-			success : function(response) {
-				var authClient= window.authClient;
-				authClient.signOut()
-				.then(function() {
-					console.log('successfully logged out');
-				})
-				.fail(function(err) {
-					console.error(err);
-				});
-				window.localStorage.clear();
-				location.href = oktaLogoutUrl;
-			},
-			failure : function(response) {
-				window.localStorage.clear();
-				location.href = oktaLoginUrl;
-				this.capspayLogout();
-				return;
-			}
-		});
-		this.capspayLogout();
-	},
-	
-	capspayLogout : function() {
-		Ext.Ajax.request({
-		    url : 'loginController/logout',
-			timeout : 360000,
-			method : 'GET',
-			success : function(response) {							
-				console.log("external  logout");
-				console.clear();
-				window.localStorage.clear();
-			},
-			failure : function(response) {
-				window.localStorage.clear();
-				location.href = "index";
-			}
-		});
 	}
 
 });

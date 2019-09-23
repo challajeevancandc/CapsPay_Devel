@@ -603,6 +603,10 @@ Ext.define('CapsPay.Application', {
 			    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
 			    });
 		
+    		} else {
+    			if(window.isSessionExpired == 1) {
+    				Ext.getCmp('headerPanel').getController().onLogOffBtnClick();
+    			}
     		}
     		      
     		var x = document.getElementsByTagName("META");
@@ -669,7 +673,7 @@ Ext.define('CapsPay.Application', {
         	// show message if any thing happend wrong
         	if (window.isExternal == 0 && window.isSessionExpired == 1) {
         		window.isSessionExpired = 0;
-        		if(response.status != -1 && ! Ext.isEmpty(message) && !Helper.isServerNotFound) {
+        		if(response.status != -1 && ! Ext.isEmpty(message)) {
 		        	Ext.Msg.show({
 		    			title : 'Error',
 		    			msg : message,
@@ -678,15 +682,96 @@ Ext.define('CapsPay.Application', {
 		    			fn : function(btn) {
 		    				//console.log(response.status);
 		    				if (response.status != 400) {
-		    					Helper.oktaLogout();
-		    					return;
+			    				Ext.WindowManager.each(function(cmp) {
+			    					cmp.destroy(); 
+			    				});
+			    				// clear the session storage
+			    				sessionStorage.removeItem("CapsPayLoggedIn");
+			    				//resetting the params on error
+			    				Helper.setIsAdminApp(true);
+
+								Helper.setIsAdminApp(true);
+								Ext.Ajax.setDefaultHeaders ({
+									'securedToken' : ''
+								});
+								var oktaLoginUrl = window.oktaLoginUrl;
+		                        var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
+		                        var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
+		                        var oktaLogoutUrl = window.oktaLogoutUrl;
+								Ext.Ajax.on("beforerequest",function(con) {
+								  	con.setUseDefaultXhrHeader(false);
+								  	con.setWithCredentials(true);
+								}); 
+
+								Ext.Ajax.request({
+								    url : internalOktaSessionCloseUrl,
+									timeout : 360000,
+									method : 'DELETE',
+									success : function(response) {							
+										console.log("internal okta logout");
+									},
+									failure : function(response) {
+										window.localStorage.clear();
+										location.href = oktaLoginUrl;
+					            		return;
+									}
+								});
+								Ext.Ajax.request({
+								    url : externalOktaSessionCloseUrl,
+									timeout : 360000,
+									method : 'DELETE',
+									success : function(response) {
+										var authClient= window.authClient;
+										authClient.signOut()
+										.then(function() {
+											console.log('successfully logged out');
+										})
+										.fail(function(err) {
+											console.error(err);
+										});
+										window.localStorage.clear();
+										location.href = oktaLogoutUrl;
+									},
+									failure : function(response) {
+										window.localStorage.clear();
+										location.href = oktaLoginUrl;
+										Ext.Ajax.request({
+										    url : 'loginController/logout',
+											timeout : 360000,
+											method : 'GET',
+											success : function(response) {							
+												console.log("external  logout");
+												console.clear();
+												window.localStorage.clear();
+											},
+											failure : function(response) {
+												window.localStorage.clear();
+							            		return;
+											}
+										});
+					            		return;
+									}
+								});
+								Ext.Ajax.request({
+								    url : 'loginController/logout',
+									timeout : 360000,
+									method : 'GET',
+									success : function(response) {							
+										console.log("external  logout");
+										console.clear();
+										window.localStorage.clear();
+									},
+									failure : function(response) {
+										window.localStorage.clear();
+										location.href = oktaLogoutUrl;
+									}
+								});
 		    				}
 		    			}
 		    		});
-		        	Helper.isServerNotFound = true;
 	        	}
         	} else if(window.isExternal == 1) {
-	        	if(response.status != -1 && ! Ext.isEmpty(message) && !Helper.isServerNotFound) {
+	        	if(response.status != -1 && ! Ext.isEmpty(message)) {
 		        	Ext.Msg.show({
 		    			title : 'Error',
 		    			msg : message,
@@ -695,11 +780,23 @@ Ext.define('CapsPay.Application', {
 		    			fn : function(btn) {
 		    				//console.log(response.status);
 		    				if (response.status != 400 && window.isSessionExpired == 1) {
-		    					Helper.capspayLogout();
+		    					Ext.Ajax.request({
+								    url : 'loginController/logout',
+									timeout : 360000,
+									method : 'GET',
+									success : function(response) {							
+										console.log("external  logout");
+										console.clear();
+										window.localStorage.clear();
+									},
+									failure : function(response) {
+										window.localStorage.clear();
+										location.href = oktaLogoutUrl;
+									}
+								});
 		    				}
 		    			}
 		    		});
-		        	Helper.isServerNotFound = true;
 	        	}
         	}
         });
