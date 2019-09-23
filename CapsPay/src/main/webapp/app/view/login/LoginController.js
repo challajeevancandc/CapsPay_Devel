@@ -16,15 +16,12 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]').getValue();
 		var pass = formPanel.down('textfield[name=password]').getValue();
-		Helper.pwd = pass;
-		var encrypted = this.encryptData(pass);
-		console.log("encrypted :: " + encrypted);
-		
+
 		if (formPanel.isValid()) {
 			var me = this;
 			Ext.Ajax.request({
 				url : 'loginController/login',
-				jsonData : {'userId':user,'password':encrypted},
+				jsonData : formPanel.getValues(),
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
@@ -40,6 +37,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 						var currentDate = new Date();
 						Helper.CURRENT_YEAR = currentDate.getFullYear();
 						// store secured token for timecard communications
+						localStorage.setItem('securedToken', result.securedToken);
 						// store user and header information in local storage
 						me.setLocalStorageValue(result);
 						// for permission
@@ -123,24 +121,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 
 		}
 	},
-	
-	encryptData : function(str) {
-		    if (!str) str = "";
-		    str = (str == "undefined" || str == "null") ? "" : str;
-		    try {
-		        var key = 146;
-		        var pos = 0;
-		        ostr = '';
-		        while (pos < str.length) {
-		            ostr = ostr + String.fromCharCode(str.charCodeAt(pos) ^ key);
-		            pos += 1;
-		        }
-
-		        return ostr;
-		    } catch (ex) {
-		        return '';
-		    }
-	},
 
 	// setting local storage value
 	setLocalStorageValue : function(result) {
@@ -191,13 +171,12 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]').getValue();
 		var pass = formPanel.down('textfield[name=password]').getValue();
-		Helper.pwd = pass;
-		var encrypted = this.encryptData(pass);
+
 		if (formPanel.isValid()) {
 			var me = this;
 			Ext.Ajax.request({
 				url : 'loginController/login',
-				jsonData : {'userId':user,'password':encrypted},
+				jsonData : formPanel.getValues(),
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1

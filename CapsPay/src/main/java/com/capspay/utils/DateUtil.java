@@ -41,22 +41,4 @@ public class DateUtil {
 		String date = formatter.format(dt);
 		return date;
 	}
-	
-	public static int getHour24HourFormat() {
-		Date date = new Date();
-		// date.setHours(date.getHours() + 8);
-		System.out.println(date);
-		SimpleDateFormat simpDate;
-		simpDate = new SimpleDateFormat("kk");
-		String dateStr = simpDate.format(date);
-		int hour = Integer.parseInt(dateStr);
-		return hour;
-	}
-	
-	public static long differenceTwoDatesInMinutes(Date d2, Date d1) {
-		long diff = d2.getTime() - d1.getTime();
-		long diffMinutes = diff / (60 * 1000);
-		return diffMinutes;
-	}
-	
 }

@@ -5,7 +5,6 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import java.util.ResourceBundle;
@@ -361,11 +360,8 @@ public class LoginServiceImpl implements LoginService {
 		// Get Securables
 		userDto.setUserSecurables(loginDao.getSecurablesByUserName(userDto.getUserId()));
 		userDto.setSecuredToken(PasswordEncryptionService.getSHA512SecurePassword(RandomStringUtils.random(10, true, true), PasswordEncryptionService.getSalt()));
-		if(CapsPayCache.securedTokenCache == null) {
-			CapsPayCache.securedTokenCache = new HashMap<String, Long>();
-		}
-		CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
 		
+		CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
 	}
 	
 	void oktaAssignRoles(UserDto userDto) throws NoSuchAlgorithmException {

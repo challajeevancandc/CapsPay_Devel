@@ -100,6 +100,27 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 					}
 
 					if (result.loginSuccess) {
+						Helper.setLoginData(result);
+						// store secured token
+						localStorage.setItem('securedToken', result.securedToken);
+						// store user and header information in local storage
+						me.setLocalStorageValue(result);
+						// Helper.setLoginUserId(result.securityUserId);
+						// for permission
+						if (result.userSecurables) {
+							Permission.setUserSecurablesList(result.userSecurables);
+						}
+						if (result.userRoles) {
+							Permission.setUserRolesList(result.userRoles);
+							// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+						}
+						if (result.admin) {
+							Permission.setIsMasterAdmin(result.admin);
+						} else {
+							Permission.setIsMasterAdmin(false);
+						}
+						// end
+						// Remove Login Window
 						me.getView().destroy();
 						Ext.Msg.show({
 							title : 'Status',
@@ -107,15 +128,28 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 							buttons : Ext.Msg.OK,
 							icon : Ext.Msg.INFO,
 							fn : function(btn) {
-								window.localStorage.clear();
-								var isExternal = window.isExternal==0?false:true
-								if(isExternal == false) {
-									location.href = "login";
-								} else {
-									location.href = "index";
+								Ext.widget('app-main');
+								// Display login user
+								var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + result.systemMessage + '</span></p>';
+								Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
+
+								Ext.Ajax.setDefaultHeaders({
+									'securedToken' : result.securedToken
+								});
+								if (result.systemMessage != undefined && result.systemMessage != "") {
+									Ext.get('prodMaintenanceMessage').update(systemMsg);
+									Ext.Msg.show({
+										title : 'Info',
+										msg : result.systemMessage,
+										icon : Ext.Msg.INFO,
+										buttons : Ext.Msg.OK
+									});
 								}
 							}
 						});
+						// Add the main view to the viewport
+						// Ext.widget('app-main');
+
 					} else if (result.loginSuccess == false) {
 						Ext.Msg.show({
 							title : 'Error',
@@ -123,7 +157,14 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 							icon : Ext.Msg.ERROR,
 							buttons : Ext.Msg.OK
 						});
-					} 
+					} else if (result.systemDown == true) {
+						Ext.Msg.show({
+							title : 'Error',
+							msg : result.systemMessage,
+							icon : Ext.Msg.ERROR,
+							buttons : Ext.Msg.OK
+						});
+					}
 				},
 				failure : function(conn, response, options, eOpts) {
 

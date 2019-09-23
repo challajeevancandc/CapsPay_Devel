@@ -94,12 +94,7 @@ public class LoginDaoImpl implements LoginDao {
 		logger.info("LoginDaoImpl -> getCapsPayUserId");
 		return sessionTemplate.selectList("userSqlMap.getCapsPayUserId", oktaLoginId);
 	}
-	@Override
-	public UserDto getUserDataByUserName(final String userName) {
-		logger.info("LoginDaoImpl -> getUserByUserName");
-		UserDto dto = sessionTemplate.selectOne("userSqlMap.getUserDataByUserName", userName);
-		return dto;
-	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

@@ -85,6 +85,4 @@ public class ApplicationConstants {
 	public static final String MATCH = "MATCH";
 	public static final String CLEMP = "CL_EMP";
 	public static final String US_ZIP_REGEX = "^[0-9]{5}(?:-[0-9]{4})?$";
-	public static final String TOKEN_TIME="TOKEN_TIME";
-	public static final String PWD_ENCRYPT_KEY="#PWD#";
 }

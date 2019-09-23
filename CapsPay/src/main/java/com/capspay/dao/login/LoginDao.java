@@ -18,6 +18,5 @@ public interface LoginDao {
 	UserDto forgotPassword(String userName);
 	Integer forgetPassword(UserDto userdto);
 	List<String> getCapsPayUserId(String oktaLoginId);
-	UserDto getUserDataByUserName(String userName);
 	
 }
