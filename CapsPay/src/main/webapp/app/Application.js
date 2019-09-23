@@ -572,7 +572,7 @@ Ext.define('CapsPay.Application', {
     			// used by okta auth.js
 				var currentHost = window.location.href;
 		      	window.currentHost=currentHost;
-				var n = currentHost.indexOf('#');
+				var n = currentHost.indexOf('?');
 				if (n > 0) {
 					currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
 				}
