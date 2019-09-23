@@ -410,7 +410,9 @@ Ext.define('CapsPay.Application', {
 		    						// Display login user
 		    						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + result[0].systemMessage + '</span></p>';
 		    						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(result[0].userId, 25, false));
-		    						
+		    						Ext.Ajax.setDefaultHeaders({
+		    							'securedToken' : result[0].securedToken
+		    						});
 		    						
 		    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
 		    							Ext.get('prodMaintenanceMessage').update(systemMsg);
@@ -658,8 +660,7 @@ Ext.define('CapsPay.Application', {
    					});
    					return;
    				}
-   			} else if ((response.status == 500 && response.responseText.indexOf("Session Expired") == -1 ) ||
-   					(response.status == 500 && response.responseText.indexOf("Token Expired") == -1)) {
+   			} else if ((response.status == 500 && response.responseText.indexOf("Session Expired") == -1 ) ) {
    				window.isSessionExpired = 1;
    				message = "Session expired";
    			} else {
