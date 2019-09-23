@@ -7,27 +7,45 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	clientSearch : false,
 	// Log off button code
 	onLogOffBtnClick : function(btn, event, eOpts) {
+		var bn = Ext.Msg.YESNO;
+        var icn = Ext.Msg.QUESTION;
+        var msg = 'Are you sure you want to logoff?';
+        var title = 'Confirm';
+        
+        if (window.isSessionExpired == 1) {
+            bn = Ext.Msg.OK;
+            icn = Ext.Msg.WARNING;
+            msg = 'Your Sesion has timeout';
+            title = 'Error';
+        }
 		// remove the main view to the viewport
 		Ext.Msg.show({
-			title : 'Confirm',
-			msg : 'Are you sure you want to logoff?',
-			buttons : Ext.Msg.YESNO,
-			icon : Ext.Msg.QUESTION,
+			title : title,
+			msg : msg,
+            buttons : bn,
+            icon : icn,
 			fn : function(btn) {
-				if (btn === 'yes') {
+				
+			    if (btn === 'yes' || (btn == 'ok' && window.isSessionExpired == 1)) {
 					if (window.isExternal == 1) {
 						var mainView = Ext.ComponentQuery.query('app-main')[0];
 						mainView.destroy();
 						// clear the session storage
 						sessionStorage.removeItem("CapsPayLoggedIn");
 						Helper.setIsAdminApp(true);
+						Ext.Ajax.setDefaultHeaders ({
+							'securedToken' : ''
+						});
 						Ext.Ajax.request({
 						    url : 'loginController/logout',
 							timeout : 360000,
 							method : 'GET',
 							success : function(response) {							
+								console.log("external  logout");
+								console.clear();
 								window.localStorage.clear();
-								window.location.reload();								
+								window.location.reload();
+								
 							},
 							failure : function(response) {
 								window.localStorage.clear();
@@ -37,6 +55,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						});
 					} else {
 						Helper.setIsAdminApp(true);
+						Ext.Ajax.setDefaultHeaders ({
+							'securedToken' : ''
+						});
 						var oktaLoginUrl = window.oktaLoginUrl;
                         var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
                         var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
@@ -84,6 +105,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 									method : 'GET',
 									success : function(response) {							
 										console.log("external  logout");
+										console.clear();
 										window.localStorage.clear();
 									},
 									failure : function(response) {
@@ -100,6 +122,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							method : 'GET',
 							success : function(response) {							
 								console.log("external  logout");
+								console.clear();
 								window.localStorage.clear();
 							},
 							failure : function(response) {
