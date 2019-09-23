@@ -46,43 +46,41 @@ public class AutomatePositivePayService {
 	EorDao eorDao;
 
 	public void processPositivePayDataAutomation() {
-		synchronized (AutomateDDService.class) {
-			try {
-				String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
-				String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
-				String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
-				List<EorDto> eorList = eorDao.getEorList();
-				for (EorDto eorDto : eorList) {
-					if(scheduleStatus != null && scheduleStatus.equals("true")) {
-						List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
-						logger.info("Bank account list size  : " + bankAccountList.size());
-						if(bankAccountList != null && !bankAccountList.isEmpty()) {
-							for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
-								List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
-								if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
-									List<PositivePayAutomationFileDto> updatedPositivePayAutomationFileDtoList  = new ArrayList<PositivePayAutomationFileDto>();
-									for(PositivePayAutomationFileDto positivePayAutomationFileDto : positivePayAutomationFileDtoList) {
-										positivePayAutomationFileDto.setBankName(bankAccountComboDto.getBankNumber());
-										updatedPositivePayAutomationFileDtoList.add(positivePayAutomationFileDto);
-									}
-									logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
-									this.generatePositivePayFile(updatedPositivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
-									Thread.sleep(2000);
-								} else {
-									logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
-								}
-							}
-						} else {
-							logger.info("No Checks found to generate to paychecks");
-						}
-					}
-					
-				}
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
 		
+		try {
+			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
+			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
+			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
+			List<EorDto> eorList = eorDao.getEorList();
+			for (EorDto eorDto : eorList) {
+				if(scheduleStatus != null && scheduleStatus.equals("true")) {
+					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
+					logger.info("Bank account list size  : " + bankAccountList.size());
+					if(bankAccountList != null && !bankAccountList.isEmpty()) {
+						for (BankAccountComboDto bankAccountComboDto : bankAccountList) {
+							List<PositivePayAutomationFileDto> positivePayAutomationFileDtoList =  positivePayAutomationService.getPositivePayAutomationDataList(bankAccountComboDto.getBankAccountId(), 0, null, null, 5000, null, eorDto.getEorId());
+							if(positivePayAutomationFileDtoList != null && !positivePayAutomationFileDtoList.isEmpty()) {
+								List<PositivePayAutomationFileDto> updatedPositivePayAutomationFileDtoList  = new ArrayList<PositivePayAutomationFileDto>();
+								for(PositivePayAutomationFileDto positivePayAutomationFileDto : positivePayAutomationFileDtoList) {
+									positivePayAutomationFileDto.setBankName(bankAccountComboDto.getBankNumber());
+									updatedPositivePayAutomationFileDtoList.add(positivePayAutomationFileDto);
+								}
+								logger.info("Data pay checks generation  found " + positivePayAutomationFileDtoList.size());
+								this.generatePositivePayFile(updatedPositivePayAutomationFileDtoList ,  bankAccountComboDto.getBankAccountId(), email, ccEmail);
+								Thread.sleep(2000);
+							} else {
+								logger.info("Data paychecks generation not found " + positivePayAutomationFileDtoList.size());
+							}
+						}
+					} else {
+						logger.info("No Checks found to generate to paychecks");
+					}
+				}
+				
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
 	}
 
