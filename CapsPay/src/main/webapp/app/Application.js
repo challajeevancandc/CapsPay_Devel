@@ -604,13 +604,8 @@ Ext.define('CapsPay.Application', {
    			} else if (response.status == 401) {
    				message = 'Un-authorized access.';
    			} else if (response.status == 400) {
-   				if(response.responseText=="Session Expired"){
-   					response.status = 500;
-   					message = "Session expired";
-   				} else {
-   					message = "Invalid operation. Please contact capspay system support.";
-   				}
-   			} else if (response.status == 500 && response.responseText.indexOf("Session Expired") == -1) {
+   				message = "Invalid operation. Please contact capspay system support.";
+   			} else if (response.status == 500 && response.responseText.indexOf("Token expired") == -1) {
    				message = "Session expired";
    			} else {
    				message = "Internal server error";
@@ -639,21 +634,15 @@ Ext.define('CapsPay.Application', {
 		    				Helper.setIsAdminApp(true);
 		    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
 		    				// Open login window
-							if (window && window.location && response.status == 440){
-								window.localStorage.clear();
+							if (window && window.location && response.status == 440)
 								window.location.reload();
-							} else	{
+							else					
 								if (window.isExternal == 1) {
 									// Open login window
-									window.localStorage.clear();
-									window.location.reload();
-				            		return;
+									Ext.widget('login');
 								} else {
-									window.localStorage.clear();
 									window.location.reload();
 								}
-							}				
-								
 	    				}
 	    			}
 	    		});

@@ -141,7 +141,5 @@
 		</property>
 	</bean> 
 	
-     <mvc:interceptors>
-      <bean class="com.capspay.config.AuthenticationTokenProcessingInterceptor" />
-    </mvc:interceptors> 
+    
 </beans>
