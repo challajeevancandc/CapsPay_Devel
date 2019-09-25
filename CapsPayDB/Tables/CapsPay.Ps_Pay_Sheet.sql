@@ -73,6 +73,8 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Payee_Is_Deleted] ON [CapsPay].[Ps_Pa
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Ssn_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Ssn], [Is_Deleted]) INCLUDE ([Employee_Type_Id], [Eor_Employee_Id], [Invoice_Group_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Is_Deleted_File_Reference_Id] ON [CapsPay].[Ps_Pay_Sheet] ([Is_Deleted],[File_Reference_Id]) INCLUDE ([Pay_Sheet_Id],[Invoice_Group_Id],[Eor_Employee_Id],[Pay_Date],[Ssn],[Last_Name],[First_Name],[Net_Amount],[Check_Number],[Updated_By])
+GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Agent_Id_Ax_Agent] FOREIGN KEY ([Agent_Id]) REFERENCES [CapsPay].[Ax_Agent] ([Agent_Id])
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Employee_Type_Id_Aa_Employee_Type] FOREIGN KEY ([Employee_Type_Id]) REFERENCES [CapsPay].[Aa_Employee_Type] ([Employee_Type_Id])

@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number BIGINT
+CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number BIGINT, @P_SSN VARCHAR(20), @P_Start_Date DATE, @P_End_Date DATE--, @P_Report_Id TINYINT --1 - Caps Pay, 2 - FMS
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -29,13 +29,13 @@ AS
            checkstatus    VARCHAR(50),
            prodconame     VARCHAR(100),
            projecttitle   VARCHAR(50),
-           weekendingdate DATE
+           weekendingdate DATE,
+		   File_Reference_Id VARCHAR(200)
         );
-
-      IF (@P_Check_Number IS NOT NULL)
+      IF (@P_Check_Number IS NOT NULL OR @P_SSN IS NOT NULL OR @P_Start_Date IS NOT NULL)
         BEGIN
             INSERT INTO #tmp_results
-            SELECT     ps.check_number AS checkNumber,
+            SELECT     DISTINCT ps.check_number AS checkNumber,
                        ig.eor_id AS eorId,
                        ps.ssn AS ssn,
                        ps.pay_date AS payDate,
@@ -55,11 +55,12 @@ AS
                        iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
-                       GETDATE() AS weekEndingDate
+                       GETDATE() AS weekEndingDate,
+					   ps.File_Reference_Id
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
-            INNER JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id
-            INNER JOIN CapsPay.Tc_Timecard_Gross AS tcg ON tcg.timecard_header_id = tch.timecard_header_id
+            --INNER JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id
+            --INNER JOIN CapsPay.Tc_Timecard_Gross AS tcg ON tcg.timecard_header_id = tch.timecard_header_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
@@ -68,28 +69,12 @@ AS
                        AND ig.is_checks_printed = 1
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
-                       AND tch.is_deleted = 0
-                       AND tcg.is_deleted = 0
+                       --AND tch.is_deleted = 0
+                       --AND tcg.is_deleted = 0
                        AND pp.is_deleted = 0
-                       AND ps.check_number = @P_Check_Number
-            GROUP      BY
-              ps.check_number,
-              ig.eor_id,
-              ps.ssn,
-              ps.pay_date,
-              ig.client_id,
-              ig.project_id,
-              ps.updated_by,
-              ps.first_name,
-              ps.last_name,
-              YEAR(ps.pay_date),
-              ps.net_amount,
-              iif(pp.payment_status = 'V', 'true', 'false'),
-              ps.eor_employee_id,
-              ps.pay_sheet_id,
-              pp.payment_status,
-              tca.production_company_name,
-              proj.proj_name;
+                       AND (@P_Check_Number IS NULL OR ps.check_number = @P_Check_Number)
+					   AND (@P_SSN IS NULL OR ps.Ssn=@P_SSN)
+					   AND (@P_Start_Date IS NULL OR ps.Pay_Date BETWEEN @P_Start_Date AND @P_End_Date)
         END;
       ELSE
         BEGIN
@@ -115,7 +100,8 @@ AS
                        iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
-                       GETDATE() AS weekEndingDate
+                       GETDATE() AS weekEndingDate,
+					   ps.File_Reference_Id
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -145,9 +131,6 @@ AS
                          GROUP  BY
                           res.paysheetid) AS a ON a.paysheetid = rs.paysheetid;
         END;
-
-      SELECT *
-      FROM   #tmp_results
 
       SELECT tmp_tcg.pay_sheet_id AS pay_sheet_id,
              SUM(tmp_tcg.pay_amount) AS pay_amount
@@ -184,7 +167,7 @@ AS
       SET    res.checkgross = tcg.pay_amount
       FROM   #tmp_results res
              INNER JOIN #tmp_gross tcg ON res.paysheetid = tcg.pay_sheet_id
-
+	  
       SELECT *
       FROM   #tmp_results
 
@@ -194,4 +177,3 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross') IS NOT NULL
         DROP TABLE #tmp_gross;
   END;
-
