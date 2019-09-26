@@ -52,7 +52,7 @@ AS
                    AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0;
 
 		INSERT INTO #tmp_employee_pf
-		SELECT tch.Eor_Employee_Id,NULL
+		SELECT distinct tch.Eor_Employee_Id,NULL
 		FROM   CapsPay.Pr_Invoice_Group ig
 				JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
 												AND inv.Is_Deleted = 0
