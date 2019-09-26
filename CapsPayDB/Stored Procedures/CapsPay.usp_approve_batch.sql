@@ -1054,7 +1054,7 @@ AS
 					LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
 		WHERE    pb.Batch_Id=@P_Batch_Id
 		AND pb.Is_Deleted=0 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
-		AND ISNULL(pb.Batch_Type,'') IN ('Adjustment','Reissue-Checks')
+		--AND ISNULL(pb.Batch_Type,'') IN ('Adjustment','Reissue-Checks')
 		GROUP BY empm.SSN ,
 					empm.First_Name ,
 					empm.Last_Name ,
