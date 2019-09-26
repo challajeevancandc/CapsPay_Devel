@@ -689,7 +689,9 @@ AS
                      AND invg.is_deleted = 0
                      AND invg.invoice_group_id = @P_Invoice_Group_Id
 
-				-- Multiple pay-frequencies
+/*	
+			-- Moved this validation to pre gtn level
+			-- Multiple pay-frequencies
 				IF OBJECT_ID('tempdb..#tmp_multiple_pay_frequencies') IS NOT NULL
 					DROP TABLE #tmp_multiple_pay_frequencies;
 
@@ -749,7 +751,7 @@ AS
 								   @P_User_Id AS Created_by ,
 								   Invoice_Group_Id ,
 								   'E' AS Severity
-							FROM   #tmp_multiple_pay_frequencies;
+							FROM   #tmp_multiple_pay_frequencies;*/
 
           --canada taxes exempt
           INSERT INTO Capspay.Pr_Invoice_Messages
@@ -2715,4 +2717,4 @@ AS
       BEGIN CATCH
           THROW;
       END CATCH
-  END 
+  END
