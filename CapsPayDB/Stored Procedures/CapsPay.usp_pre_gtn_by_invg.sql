@@ -2536,42 +2536,113 @@ AS
                        created_by,
                        invoice_group_id,
                        severity)
-		  SELECT     NULL AS Invoice_id,
-                     NULL AS Invoice_sheet_id,
-                     'GTN' AS Message_type,
-                     'Client COI is expired, please contact Sales' AS [Message],
-                     0 AS Deleted,
-                     GETDATE() AS Created_on,
-                     @P_User_Id AS Created_by,
-                     ig.invoice_group_id,
-                     'E' AS Severity
-          FROM       Capspay.Pr_Invoice_Group ig
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                AND ps.is_deleted = 0
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-                                            AND pb.is_deleted = 0
-          INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-                                                AND proj.is_deleted = 0
-          INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
-                                             AND cl.is_deleted = 0
-          INNER JOIN CapsPay.Cl_Client_Coi coi ON coi.client_id = cl.client_id
-                                                  AND coi.is_deleted = 0
-          INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-          WHERE      ig.is_deleted = 0
-                     AND ig.invoice_group_id = @P_Invoice_Group_Id
-                     AND ((coi.is_gl_expiration = 1
-                           AND (tcg.work_start_date NOT BETWEEN COALESCE(coi.gl_expiration_start_date, '1900-01-01') AND COALESCE(coi.gl_expiration_date, '2099-12-31')
-                                 OR tcg.work_end_date NOT BETWEEN COALESCE(coi.gl_expiration_start_date, '1900-01-01') AND COALESCE(coi.gl_expiration_date, '2099-12-31')))
-                           OR (coi.is_auto_expiration = 1
-                               AND (tcg.work_start_date NOT BETWEEN COALESCE(coi.auto_expiration_start_date, '1900-01-01') AND COALESCE(coi.auto_expiration_date, '2099-12-31')
-                                     OR tcg.work_end_date NOT BETWEEN COALESCE(coi.auto_expiration_start_date, '1900-01-01') AND COALESCE(coi.auto_expiration_date, '2099-12-31')))
-                           OR (coi.is_umbrella_expiration = 1
-                               AND (tcg.work_start_date NOT BETWEEN COALESCE(coi.umbrella_expiration_start_date, '1900-01-01') AND COALESCE(coi.umbrella_expiration_date, '2099-12-31')
-                                     OR tcg.work_end_date NOT BETWEEN COALESCE(coi.umbrella_expiration_start_date, '1900-01-01') AND COALESCE(coi.umbrella_expiration_date, '2099-12-31'))))
-          GROUP      BY
-            ig.invoice_group_id; 
+		  SELECT DISTINCT
+                 *
+          FROM   (SELECT     DISTINCT
+                             NULL AS Invoice_id,
+                             NULL AS Invoice_sheet_id,
+                             'GTN' AS Message_type,
+                             'Client COI is expired, please contact Sales' AS [Message],
+                             0 AS Deleted,
+                             GETDATE() AS Created_on,
+                             @P_User_Id AS Created_by,
+                             ig.invoice_group_id,
+                             'E' AS Severity
+                  FROM       Capspay.Pr_Invoice_Group ig
+                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                        AND ps.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                        AND proj.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+                                                     AND cl.is_deleted = 0
+                  INNER JOIN CapsPay.Cl_Client_Coi coi ON coi.client_id = cl.client_id
+                                                          AND coi.is_deleted = 0
+                  INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                  WHERE      ig.is_deleted = 0
+                             AND ig.invoice_group_id = @P_Invoice_Group_Id
+                             AND (coi.is_gl_expiration = 1)
+                             AND NOT EXISTS (SELECT 1
+                                             FROM   CapsPay.Cl_Client_Coi icoi
+                                             WHERE  icoi.client_id = cl.client_id
+                                                    AND icoi.is_deleted = 0
+                                                    AND (icoi.is_gl_expiration = 1
+                                                         AND (tcg.work_start_date BETWEEN COALESCE(icoi.gl_expiration_start_date, '1900-01-01') AND COALESCE(icoi.gl_expiration_date, '2099-12-31')
+                                                               OR tcg.work_end_date BETWEEN COALESCE(icoi.gl_expiration_start_date, '1900-01-01') AND COALESCE(icoi.gl_expiration_date, '2099-12-31'))))
+                  UNION ALL
+                  SELECT     DISTINCT
+                             NULL AS Invoice_id,
+                             NULL AS Invoice_sheet_id,
+                             'GTN' AS Message_type,
+                             'Client COI is expired, please contact Sales' AS [Message],
+                             0 AS Deleted,
+                             GETDATE() AS Created_on,
+                             @P_User_Id AS Created_by,
+                             ig.invoice_group_id,
+                             'E' AS Severity
+                  FROM       Capspay.Pr_Invoice_Group ig
+                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                        AND ps.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                        AND proj.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+                                                     AND cl.is_deleted = 0
+                  INNER JOIN CapsPay.Cl_Client_Coi coi ON coi.client_id = cl.client_id
+                                                          AND coi.is_deleted = 0
+                  INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                  WHERE      ig.is_deleted = 0
+                             AND ig.invoice_group_id = @P_Invoice_Group_Id
+                             AND (coi.is_auto_expiration = 1)
+                             AND NOT EXISTS (SELECT 1
+                                             FROM   CapsPay.Cl_Client_Coi icoi
+                                             WHERE  icoi.client_id = cl.client_id
+                                                    AND icoi.is_deleted = 0
+                                                    AND (icoi.is_auto_expiration = 1
+                                                         AND (tcg.work_start_date BETWEEN COALESCE(icoi.auto_expiration_start_date, '1900-01-01') AND COALESCE(icoi.auto_expiration_date, '2099-12-31')
+                                                               OR tcg.work_end_date BETWEEN COALESCE(icoi.auto_expiration_start_date, '1900-01-01') AND COALESCE(icoi.auto_expiration_date, '2099-12-31'))))
+                  UNION ALL
+                  SELECT     DISTINCT
+                             NULL AS Invoice_id,
+                             NULL AS Invoice_sheet_id,
+                             'GTN' AS Message_type,
+                             'Client COI is expired, please contact Sales' AS [Message],
+                             0 AS Deleted,
+                             GETDATE() AS Created_on,
+                             @P_User_Id AS Created_by,
+                             ig.invoice_group_id,
+                             'E' AS Severity
+                  FROM       Capspay.Pr_Invoice_Group ig
+                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                        AND ps.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                    AND pb.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                        AND proj.is_deleted = 0
+                  INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+                                                     AND cl.is_deleted = 0
+                  INNER JOIN CapsPay.Cl_Client_Coi coi ON coi.client_id = cl.client_id
+                                                          AND coi.is_deleted = 0
+                  INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                  WHERE      ig.is_deleted = 0
+                             AND ig.invoice_group_id = @P_Invoice_Group_Id
+                             AND (coi.is_umbrella_expiration = 1)
+                             AND NOT EXISTS (SELECT 1
+                                             FROM   CapsPay.Cl_Client_Coi icoi
+                                             WHERE  icoi.client_id = cl.client_id
+                                                    AND icoi.is_deleted = 0
+                                                    AND (icoi.is_umbrella_expiration = 1
+                                                         AND (tcg.work_start_date BETWEEN COALESCE(icoi.umbrella_expiration_start_date, '1900-01-01') AND COALESCE(icoi.umbrella_expiration_date, '2099-12-31')
+                                                               OR tcg.work_end_date BETWEEN COALESCE(icoi.umbrella_expiration_start_date, '1900-01-01') AND COALESCE(icoi.umbrella_expiration_date, '2099-12-31'))
+                                                        ))) AS a
           
 		  SELECT @V_Bad_Rows = COUNT(invoice_group_id)
           FROM   Capspay.Pr_Invoice_Messages
