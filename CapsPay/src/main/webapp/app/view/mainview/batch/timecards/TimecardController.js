@@ -2632,6 +2632,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.batchStatus = batchInformation.get('batchStatus');
 		}
 
+		if (Helper.isClientUser()) {
+			me.lookupReference('timecardGrid').columnManager.headerCt.enableColumnHide = false;
+		}
 		if (!Helper.isClientUser()) {
 			me.lookupReference('tbReceivedByCapsBtn').setText('Received by CAPS');
 		}

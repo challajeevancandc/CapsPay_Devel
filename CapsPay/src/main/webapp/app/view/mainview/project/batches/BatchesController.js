@@ -239,6 +239,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		if (Helper.isClientUser()) {
+			me.lookupReference('batchesGrid').columnManager.headerCt.enableColumnHide = false;
 			me.lookupReference('txtDueDate').hide();
 			me.lookupReference('txtSubmittedDate').hide();
 			me.lookupReference('txtArrivalDate').hide();
