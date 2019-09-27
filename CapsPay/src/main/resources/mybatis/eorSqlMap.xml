@@ -87,7 +87,7 @@
     </select>
     
     <select id="fetchCheckstubEmpDetails" resultType="com.capspay.dto.eor.CheckstubFmsDto" parameterType="java.lang.String">
-			EXEC CapsPay.usp_checkstub_employee_details_fms #{checkNumber};
+			EXEC CapsPay.usp_checkstub_employee_details_fms #{checkNumber}, null, null, null;
   	 </select>
   	  
   	    <select id="fetchCheckstubEmpDetailsByCheck" resultType="com.capspay.dto.eor.CheckstubFmsDto" parameterType="java.lang.String" >
