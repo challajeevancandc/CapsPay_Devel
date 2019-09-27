@@ -19,6 +19,34 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_insert_pay_sheet]
 AS
   BEGIN
       SET NOCOUNT ON;
+	  
+	  If exists(
+		SELECT   1
+		FROM     CapsPay.Pa_Batch pb
+					INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+																AND tch.Is_Deleted = 0
+					INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+														AND proj.Is_Deleted = 0
+					INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+															AND emp.Is_Deleted = 0
+					INNER JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
+					LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+					join capspay.pr_invoice inv on inv.invoice_id=pb.invoice_id and inv.is_deleted=0
+		WHERE    inv.invoice_group_id=@P_Invoice_Group_Id
+		AND pb.Is_Deleted=0 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+		--AND ISNULL(pb.Batch_Type,'') IN ('Adjustment','Reissue-Checks')
+		GROUP BY empm.SSN ,
+					empm.First_Name ,
+					empm.Last_Name ,
+					emp.Eor_Employee_Id
+		HAVING   COUNT(DISTINCT
+							COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+										NULL ,
+										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+						) > 1)
+		Begin
+			Return;
+		END
 
 		IF OBJECT_ID('tempdb..#tmp_employee_pf') IS NOT NULL
 			DROP TABLE #tmp_employee_pf;
@@ -377,4 +405,4 @@ AS
                                                   AND Pt.is_deleted = 0
       WHERE  ig.is_deleted = 0
              AND ig.invoice_group_id = @P_Invoice_Group_Id
-  END 
+  END

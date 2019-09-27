@@ -689,45 +689,11 @@ AS
                      AND invg.is_deleted = 0
                      AND invg.invoice_group_id = @P_Invoice_Group_Id
 
-/*	
-			-- Moved this validation to pre gtn level
 			-- Multiple pay-frequencies
-				IF OBJECT_ID('tempdb..#tmp_multiple_pay_frequencies') IS NOT NULL
-					DROP TABLE #tmp_multiple_pay_frequencies;
+				--IF OBJECT_ID('tempdb..#tmp_multiple_pay_frequencies') IS NOT NULL
+				--	DROP TABLE #tmp_multiple_pay_frequencies;
 
-				SELECT   ps.Ssn ,
-						 ps.First_Name ,
-						 ps.Last_Name ,
-						 ps.Eor_Employee_Id ,
-						 ig.Invoice_Group_Id
-				INTO     #tmp_multiple_pay_frequencies
-				FROM     CapsPay.Pr_Invoice_Group ig
-						 INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
-															  AND inv.Is_Deleted = 0
-						 INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
-														   AND pb.Is_Deleted = 0
-						 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
-																	  AND tch.Is_Deleted = 0
-						 INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-															   AND ps.Is_Deleted = 0
-						 INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
-															   AND proj.Is_Deleted = 0
-						 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
-																   AND emp.Is_Deleted = 0
-				WHERE    ig.Invoice_Group_Id = @P_Invoice_Group_Id
-				AND ISNULL(pb.Batch_Type,'') NOT IN ('Adjustment','Reissue-Checks')
-				GROUP BY ps.Ssn ,
-						 ps.First_Name ,
-						 ps.Last_Name ,
-						 ps.Eor_Employee_Id ,
-						 ig.Invoice_Group_Id
-				HAVING   COUNT(DISTINCT
-								  COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
-											   NULL ,
-											   tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
-							  ) > 1;
-
-				INSERT INTO CapsPay.Pr_Invoice_Messages (   Invoice_Id ,
+						INSERT INTO CapsPay.Pr_Invoice_Messages (   Invoice_Id ,
 															Invoice_Sheet_Id ,
 															Message_Type , -- AS Process_Type,
 															[Message] ,    -- AS compute_msg,
@@ -742,16 +708,36 @@ AS
 								   'GTN' AS Message_type ,
 								   CONCAT(
 											 'SSN - ' ,
-											 Ssn + ' ' + First_Name + ', ' + Last_Name
+											 empm.Ssn + ' ' + empm.First_Name + ', ' + empm.Last_Name
 											 + ' has multiple pay-frequencies in Invoice Group id # '
-											 + CONVERT(VARCHAR(20), Invoice_Group_Id)
+											 + CONVERT(VARCHAR(20), @P_Invoice_Group_Id)
 										 ) AS [Message] ,
 								   0 AS Deleted ,
 								   GETDATE() AS Created_on ,
 								   @P_User_Id AS Created_by ,
-								   Invoice_Group_Id ,
+								   @P_Invoice_Group_Id as Invoice_Group_Id ,
 								   'E' AS Severity
-							FROM   #tmp_multiple_pay_frequencies;*/
+							FROM     CapsPay.Pa_Batch pb
+					INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+																AND tch.Is_Deleted = 0
+					INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+														AND proj.Is_Deleted = 0
+					INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+															AND emp.Is_Deleted = 0
+					INNER JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
+					LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+					join capspay.pr_invoice inv on inv.invoice_id=pb.invoice_id and inv.is_deleted=0
+		WHERE    inv.invoice_group_id=@P_Invoice_Group_Id
+		AND pb.Is_Deleted=0 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+		GROUP BY empm.SSN ,
+					empm.First_Name ,
+					empm.Last_Name ,
+					emp.Eor_Employee_Id
+		HAVING   COUNT(DISTINCT
+							COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+										NULL ,
+										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+						) > 1
 
           --canada taxes exempt
           INSERT INTO Capspay.Pr_Invoice_Messages
