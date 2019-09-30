@@ -40,7 +40,7 @@ AS
 					empm.Last_Name ,
 					emp.Eor_Employee_Id
 		HAVING   COUNT(DISTINCT
-							COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+							COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = ''  or tch.pay_freq='0.00',
 										NULL ,
 										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
 						) > 1)
@@ -59,7 +59,7 @@ AS
 
 		INSERT INTO #tmp_employee_pf
             SELECT DISTINCT emp.Eor_Employee_Id ,
-                   COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+                   COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' or tch.pay_freq='0.00',
                                 NULL ,
                                 tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency) AS Pay_Frequency
             FROM   CapsPay.Pr_Invoice_Group ig
@@ -91,7 +91,7 @@ AS
 				LEFT JOIN #tmp_employee_pf empf ON empf.Eor_Employee_Id = tch.Eor_Employee_Id
 				WHERE empf.Eor_Employee_Id IS NULL AND ig.Is_Deleted=0 AND ig.Invoice_Group_Id=@P_Invoice_Group_Id;
 
-		UPDATE pf SET pf.Pay_Frequency=COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
+		UPDATE pf SET pf.Pay_Frequency=COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = ''  or tch.pay_freq='0.00',
 										NULL ,
 										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
 		FROM CapsPay.Pr_Invoice_Group ig
