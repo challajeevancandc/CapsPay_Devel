@@ -1384,7 +1384,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										if ((timecardDay.get('gridDate') == records[j].get('shootDate'))) {
 											timecardDay.set("isProduction", 1);
 											timecardDay.set("workStatus", "Work");
-											timecardDay.set("workStatusDescription", "Shoot");
+											timecardDay.set("workStatusDescription", "SHOOT");
 											timecardDay.set("workZone", records[j].get('workZone'));
 											timecardDay.set("isNdb", records[j].get('isNdbFlag'));
 											timecardDay.set("ndbTimeIn", records[j].get('crewCallTime'));
@@ -1442,7 +1442,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										if ((timecardDay.get('gridDate') == records[j].get('shootDate'))) {
 											timecardDay.set("isProduction", 1);
 											timecardDay.set("workStatus", "Work");
-											timecardDay.set("workStatusDescription", "Shoot");
+											timecardDay.set("workStatusDescription", "SHOOT");
 											timecardDay.set("workZone", records[j].get('workZone'));
 											timecardDay.set("isNdb", records[j].get('isNdbFlag'));
 											timecardDay.set("ndbTimeIn", records[j].get('crewCallTime'));
