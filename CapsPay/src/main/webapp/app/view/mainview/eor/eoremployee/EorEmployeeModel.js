@@ -121,6 +121,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"genderId" : "F",
 				"genderName" : "Female"
+			}, {
+				"genderId" : "N",
+				"genderName" : "None Given"
 			}]
 		},
 		// For Employee Citizen Status Combo List
