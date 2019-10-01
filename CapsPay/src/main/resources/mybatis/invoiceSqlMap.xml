@@ -98,8 +98,9 @@
 	
 	<select id="getReportGroupByProjectId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT TOP 1
-        		project.report_group_id
+        		ISNULL(IIF(project.report_group_id=0,NULL,project.Report_Group_Id),cl.Report_Group_Id) AS Report_Group_Id
 		FROM    CapsPay.cl_project project
+		INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = project.Client_Id AND cl.Is_Deleted=0
 		WHERE   project.project_id = #{projectId}
         		AND project.is_deleted = 0; 
 	</select>
