@@ -238,7 +238,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			text : 'EEO1 Code',
 			dataIndex : 'eeo1Code',
 			hidden : true,
-			minWidth : 100
+			minWidth : 200
 		}],
 		region : 'center',
 		bind : {
