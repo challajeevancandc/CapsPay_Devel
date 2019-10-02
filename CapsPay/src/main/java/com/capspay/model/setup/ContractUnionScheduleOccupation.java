@@ -85,7 +85,10 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
-
+	
+	@Column(name = "EEO1_Code")
+	private String eeo1Code;
+	
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
@@ -263,7 +266,12 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
-	
-	
-	
+
+	public String getEeo1Code() {
+		return eeo1Code;
+	}
+
+	public void setEeo1Code(String eeo1Code) {
+		this.eeo1Code = eeo1Code;
+	}
 }

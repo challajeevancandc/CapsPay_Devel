@@ -33,6 +33,7 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	private String contractName;
 	private String unionId;
 	private String message = "";
+	private String eeo1Code;
 	
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
@@ -186,5 +187,11 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	public void setUnionId(String unionId) {
 		this.unionId = unionId;
 	}
-	
+
+	public String getEeo1Code() {
+		return eeo1Code;
+	}
+	public void setEeo1Code(String eeo1Code) {
+		this.eeo1Code = eeo1Code;
+	}	
 }

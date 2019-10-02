@@ -155,6 +155,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				uncheckedValue : 0,
 				checked : true,
 				name : 'isActive'
+			}, {
+				xtype : 'textfield',
+				fieldLabel : 'EEO1 Code',
+				maxWidth : 300,
+				maxLength : 20,
+				name : 'eeo1Code'
 			}]
 		}, {
 			columnWidth : 0.5,
