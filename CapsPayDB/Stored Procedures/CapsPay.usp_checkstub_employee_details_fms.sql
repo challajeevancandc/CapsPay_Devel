@@ -59,18 +59,13 @@ AS
 					   ps.File_Reference_Id
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
-            --INNER JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id
-            --INNER JOIN CapsPay.Tc_Timecard_Gross AS tcg ON tcg.timecard_header_id = tch.timecard_header_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
             INNER JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
-            WHERE      ps.file_reference_id IS NULL
-                       AND ig.is_checks_printed = 1
+            WHERE       ig.is_checks_printed = 1
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
-                       --AND tch.is_deleted = 0
-                       --AND tcg.is_deleted = 0
                        AND pp.is_deleted = 0
                        AND (@P_Check_Number IS NULL OR ps.check_number = @P_Check_Number)
 					   AND (@P_SSN IS NULL OR ps.Ssn=@P_SSN)
