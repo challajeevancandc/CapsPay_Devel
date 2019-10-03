@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				var currentDate = new Date();
 				Helper.CURRENT_YEAR = currentDate.getFullYear();
 				// store secured token for timecard communications
-				localStorage.setItem('securedToken', selectedRecord.data.securedToken);
+				//localStorage.setItem('securedToken', selectedRecord.data.securedToken);
 				// store user and header information in local storage    						
 				localStorage.setItem('userId', selectedRecord.data.userId);
 				localStorage.setItem('securityUserId', selectedRecord.data.securityUserId);
@@ -89,6 +89,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				Ext.Ajax.setDefaultHeaders({
 					'securedToken' : selectedRecord.data.securedToken
 				});
+				Ext.util.Cookies.set("CNC", selectedRecord.data.securedToken);
 				if (selectedRecord.data.systemMessage != undefined && selectedRecord.data.systemMessage != "") {
 					Ext.get('prodMaintenanceMessage').update(systemMsg);
 					Ext.Msg.show({

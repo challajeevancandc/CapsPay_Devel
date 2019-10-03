@@ -23,6 +23,7 @@ Ext.define('CapsPay.util.Helper', {
 	DELETING_MSG : "Deleting...",
 	CURRENT_YEAR: '',
 	SHOW_LOGGERS: false,
+	pwd : null,
 	/* end */
 
 	config : {
@@ -716,6 +717,48 @@ Ext.define('CapsPay.util.Helper', {
 			value = "";
 		}
 		return !Ext.isNumeric(value) ? "" : Ext.util.Format.number(value, "0.00");
+	} , 
+	
+	capsPayLogout : function(){
+		Ext.Ajax.request({
+			url : 'loginController/logout',
+			timeout : 360000,
+			method : 'GET',
+			success : function(response) {							
+				console.log("capspay  logout");
+				//console.clear();
+				//window.localStorage.clear();
+				//	window.location.reload();
+
+			},
+			failure : function(response) {
+				console.log("capspay  logout fail");
+				//window.localStorage.clear();
+				//window.location.reload();
+			}
+		});
+	},
+	
+	
+	
+	
+	
+	otherServicesLogout : function() {
+		Ext.Ajax.request({
+			url : 'gtnController/logout',
+			method : 'GET',
+			success : function(conn, response, options, eOpts) {
+				console.log('logout from gtn');
+			}
+		});
+	
+		Ext.Ajax.request({
+			url : 'submitReportController/logout',
+			method : 'GET',
+			success : function(conn, response, options, eOpts) {
+				console.log('logout from reports');
+			}
+		});
 	}
 
 });

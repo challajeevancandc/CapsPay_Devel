@@ -6,11 +6,15 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -20,6 +24,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,10 +32,12 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintType;
 
@@ -286,4 +293,28 @@ public class GtnController  extends ErrorHandlingController {
 	}
 	
 	
+	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
+	@ResponseBody
+	public void logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
+		logger.info("LoginController -> logout");
+		HttpSession session= request.getSession(false);
+		logger.info("Session from logout : " + session);
+		if(session != null) {
+			session.invalidate();
+		}
+		request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
+		request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+		this.eraseCookie(request, response);
+		
+	}
+	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
+	    Cookie[] cookies = req.getCookies();
+	    if (cookies != null)
+	        for (Cookie cookie : cookies) {
+	            cookie.setValue("");
+	            cookie.setPath("/");
+	            cookie.setMaxAge(0);
+	            resp.addCookie(cookie);
+	        }
+	}
 }

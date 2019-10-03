@@ -4,6 +4,12 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
+
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,14 +20,18 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.login.AuthDto;
 import com.capspay.dto.login.ForgotPasswordDto;
 import com.capspay.dto.login.LoginCredentialsDto;
 import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.ResetPasswordStrDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
+import com.capspay.dto.security.OktaValidateRequest;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
-import com.capspay.utils.CapsPayCache;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.Base64Util;
+import com.capspay.utils.CommonUtil;
 
 @RestController
 public class LoginController implements Serializable {
@@ -34,33 +44,70 @@ public class LoginController implements Serializable {
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public UserDto login(@RequestBody LoginCredentialsDto loginDetails) throws Exception {
+	public UserDto login(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> login");
 		UserDto userDto = new UserDto();
+		loginDetails.setPassword(CommonUtil.Decrypt(loginDetails.getPassword()));
 		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
-		if(userDto.getSecuredToken() != null && !CapsPayCache.securedTokenCache.containsKey(userDto.getSecuredToken())) {
-			CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
+		
+		HttpSession session= request.getSession(false);
+		if(session != null) {
+			session.invalidate();
+		}
+		if(userDto.isLoginSuccess() == true) {
+			session = request.getSession(true);
+			session.setAttribute(ApplicationConstants.SECURED_TOKEN, userDto.getSecuredToken());
+			session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
+		} else {
+			logger.error("Login failed");
 		}
 		return userDto;
 	}
 	
 	@RequestMapping(value = "/loginController/oktaValidate", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public List<UserDto> oktaValidate(@RequestBody String acessToken) throws Exception {
+	public List<UserDto> oktaValidate(@RequestBody OktaValidateRequest oktaValidateRequest, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> oktaValidate");
 		List<UserDto> userDto = new ArrayList<UserDto>();
-		userDto = loginService.verifyUserOktaCredentials(acessToken);
+		String accessToken = oktaValidateRequest.getAccessToken();
+		userDto = loginService.verifyUserOktaCredentials(accessToken);
+		HttpSession session= request.getSession(false);
+		if(session != null) {
+			session.invalidate();
+		}
+		
+		session = request.getSession(true);
+		session.setAttribute(ApplicationConstants.SECURED_TOKEN, accessToken);
+		session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
 		return userDto;
 	}
 
-	@RequestMapping(value = "/loginController/logout", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/loginController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
-	public UserDto logout(@RequestBody LoginCredentialsDto loginDetails) throws Exception {
-		logger.info("LoginController -> login");
-		
+	public UserDto logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
+		logger.info("LoginController -> logout");
+		HttpSession session= request.getSession(false);
+		logger.info("Session from logout : " + session);
+		if(session != null) {
+			session.invalidate();
+		}
+		request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
+		request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+		this.eraseCookie(request, response);
 		UserDto userDto = new UserDto();
 		return userDto;
 	}
+	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
+	    Cookie[] cookies = req.getCookies();
+	    if (cookies != null)
+	        for (Cookie cookie : cookies) {
+	            cookie.setValue("");
+	            cookie.setPath("/");
+	            cookie.setMaxAge(0);
+	            resp.addCookie(cookie);
+	        }
+	}
+	
 	
 	@RequestMapping(value = "/loginController/getSystemSecurityQuestionList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -108,5 +155,20 @@ public class LoginController implements Serializable {
 	public boolean forgetPassword(@RequestBody ForgotPasswordDto forgotPasswordDto) throws Exception {
 	    logger.info("LoginController -> forgetPassword");
 		return loginService.forgotPassword(forgotPasswordDto);
+	}
+	
+	@RequestMapping(value = "/auth", method = RequestMethod.POST, headers = "Accept=application/json")
+	public AuthDto auth(@RequestBody LoginCredentialsDto loginDetails, HttpSession session, HttpServletRequest request) throws Exception {
+		logger.info("LoginController -> auth");
+		AuthDto dto = new AuthDto();
+		UserDto userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
+		String token = null;
+		if(userDto.isLoginSuccess() == true) {
+			token = Base64Util.generateToken(loginDetails.getUserId(), loginDetails.getPassword());
+			dto.setToken(token);
+		} else {
+			dto.setError(ApplicationConstants.INVALID_USER);
+		}
+		return dto;	
 	}
 }

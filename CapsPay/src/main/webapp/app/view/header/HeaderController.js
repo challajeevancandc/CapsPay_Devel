@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Header Section view controller
  */
 Ext.define('CapsPay.view.header.HeaderController', {
@@ -24,54 +24,84 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						Ext.Ajax.setDefaultHeaders ({
 							'securedToken' : ''
 						});
-						Ext.widget('login');
-					} else {
-						Helper.setIsAdminApp(true);
-						Ext.Ajax.setDefaultHeaders ({
-							'securedToken' : ''
-						});
-						var oktaLoginUrl = window.oktaLoginUrl;
-                        var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
-                        var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
-                        var oktaLogoutUrl = window.oktaLogoutUrl;
-						Ext.Ajax.on("beforerequest",function(con) {
-						  	con.setUseDefaultXhrHeader(false);
-						  	con.setWithCredentials(true);
-						}); 
-
 						Ext.Ajax.request({
-						    url : internalOktaSessionCloseUrl,
+						    url : 'loginController/logout',
 							timeout : 360000,
-							method : 'DELETE',
+							method : 'GET',
 							success : function(response) {							
-								console.log("internal okta logout");
+								console.log("external  logout");
+								window.myvar='';
+								Helper.otherServicesLogout();
+								console.clear();
+								window.localStorage.clear();
+							//	window.location.reload();
+								
 							},
 							failure : function(response) {
 								window.localStorage.clear();
-								location.href = oktaLoginUrl;
+								//window.location.reload();
 			            		return;
 							}
 						});
+						Ext.widget('login');
+					} else {
+						//Helper.capsPayLogout();
+						
 						Ext.Ajax.request({
-						    url : externalOktaSessionCloseUrl,
+							url : 'loginController/logout',
 							timeout : 360000,
-							method : 'DELETE',
-							success : function(response) {
-								var authClient= window.authClient;
-								authClient.signOut()
-								.then(function() {
-									console.log('successfully logged out');
-								})
-								.fail(function(err) {
-									console.error(err);
+							method : 'GET',
+							success : function(response) {							
+								console.log("capspay  logout");
+								Helper.otherServicesLogout();
+								Helper.setIsAdminApp(true);
+								Ext.Ajax.setDefaultHeaders ({
+									'securedToken' : ''
 								});
-								window.localStorage.clear();
-								location.href = oktaLogoutUrl;
-							},
-							failure : function(response) {
-								window.localStorage.clear();
+								var oktaLoginUrl = window.oktaLoginUrl;
+		                        var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
+		                        var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
+		                        var oktaLogoutUrl = window.oktaLogoutUrl;
+								Ext.Ajax.on("beforerequest",function(con) {
+								  	con.setUseDefaultXhrHeader(false);
+								  	con.setWithCredentials(true);
+								}); 
+
+								Ext.Ajax.request({
+								    url : internalOktaSessionCloseUrl,
+									timeout : 360000,
+									method : 'DELETE',
+									success : function(response) {							
+										console.log("internal okta logout");
+									},
+									failure : function(response) {
+										console.error("Failed internalOktaSessionCloseUrl");
+									}
+								});
+								Ext.Ajax.request({
+								    url : externalOktaSessionCloseUrl,
+									timeout : 360000,
+									method : 'DELETE',
+									success : function(response) {
+										var authClient= window.authClient;
+										authClient.signOut()
+										.then(function() {
+											console.log('successfully logged out');
+										})
+										.fail(function(err) {
+											console.error(err);
+										});
+									},
+									failure : function(response) {
+										console.error("error occurred external session close");
+									}
+								});
+								//window.localStorage.clear();
 								location.href = oktaLoginUrl;
 			            		return;
+							},
+							failure : function(response) {
+								console.log("capspay  logout fail");
 							}
 						});
 					}
@@ -79,6 +109,26 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			}
 		});
 	},
+	
+	gtnAccessRemove : function() {
+		Ext.Ajax.request({
+			url : 'gtnController/logout',
+			method : 'GET',
+			success : function(conn, response, options, eOpts) {
+				
+			}
+		});
+	},
+	
+	rptAccessRemove : function() {
+		Ext.Ajax.request({
+			url : 'submitReportController/logout',
+			method : 'GET',
+			success : function(conn, response, options, eOpts) {
+			}
+		});
+	},
+	
 	// Help button code
 	onHelpBtnClick : function(btn, event, eOpts) {
 		var me = this;
@@ -134,6 +184,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		me.clientSearch = false;
 		// populate the client header combo based upon eor selection in header section
 		me.getClientList(cmb.getValue(), "", 0);
+		Helper.setCurrentTrackingKeyData(null);
 	},
 	// Client Selection Code
 	onClientSelect : function(cmb, record, eOpts) {
@@ -247,6 +298,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			}
 		} else {
 			if (Helper.getEorId() > 0) {
+				Helper.setCurrentTrackingKeyData(null);
 				me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), clientCombo.getValue());
 			}
 		}
@@ -446,9 +498,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	 					headerClientCombo.expand();
 					}
 				}
-				 
 			}
-
 		});
 	},
 	// Project Selection Code

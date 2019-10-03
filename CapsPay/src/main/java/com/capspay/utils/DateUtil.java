@@ -41,4 +41,13 @@ public class DateUtil {
 		String date = formatter.format(dt);
 		return date;
 	}
+
+	
+	public static long differenceTwoDatesInMinutes(Date d2, Date d1) {
+		long diff = d2.getTime() - d1.getTime();
+		long diffMinutes = diff / (60 * 1000);
+		return diffMinutes;
+	}
+	
+	
 }

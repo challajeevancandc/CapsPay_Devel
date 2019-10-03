@@ -324,7 +324,6 @@ Ext.define('CapsPay.Application', {
             		}
             	}
             	
-            	
             	Ext.Ajax.request({
             		url : 'loginController/oktaValidate',
 					timeout : 360000,
@@ -332,7 +331,7 @@ Ext.define('CapsPay.Application', {
 					headers : {
 						"Accept" : "application/json"
 					},
-					params : accessToken,
+					jsonData : {'accessToken' : accessToken},
 					success : function(response) {
 						try {
 							var result = Ext.decode(response.responseText);
@@ -347,7 +346,7 @@ Ext.define('CapsPay.Application', {
 		    						var currentDate = new Date();
 		    						Helper.CURRENT_YEAR = currentDate.getFullYear();
 		    						// store secured token for timecard communications
-		    						localStorage.setItem('securedToken', result[0].securedToken);
+		    					//	localStorage.setItem('securedToken', result[0].securedToken);
 		    						// store user and header information in local storage    						
 		    						localStorage.setItem('userId', result[0].userId);
 		    						localStorage.setItem('securityUserId', result[0].securityUserId);
@@ -412,7 +411,7 @@ Ext.define('CapsPay.Application', {
 		    						Ext.Ajax.setDefaultHeaders({
 		    							'securedToken' : result[0].securedToken
 		    						});
-		    						
+		    						Ext.util.Cookies.set("CNC", result[0].securedToken);
 		    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
 		    							Ext.get('prodMaintenanceMessage').update(systemMsg);
 		    							Ext.Msg.show({
@@ -451,9 +450,9 @@ Ext.define('CapsPay.Application', {
             }
     	} else {
     		// added secured token
-			Ext.Ajax.setDefaultHeaders({
-				'securedToken': localStorage.getItem('securedToken')
-			});
+//			Ext.Ajax.setDefaultHeaders({
+//				'securedToken': window.myvar//localStorage.getItem('securedToken')
+//			});
     		var payCardId = sessionStorage.getItem("tc_payCardId");
 			var timecardSearchEorEmployee = (sessionStorage.getItem("tc_timecardSearchEorEmployee") == null)? "Y" : sessionStorage.getItem("tc_timecardSearchEorEmployee");
     		var isEmployeePunches = (sessionStorage.getItem("tc_allowEmployeePunches") == "1") ? true : false;
@@ -567,8 +566,9 @@ Ext.define('CapsPay.Application', {
     	}
     	
     	Ext.Ajax.on('beforerequest', function(conn, response, options, e) {
+    		
     		Ext.Ajax.setDefaultHeaders({
-				'securedToken' : localStorage.getItem('securedToken')
+				'securedToken' : window.myvar
 			});
     	});    	
     	
@@ -608,19 +608,34 @@ Ext.define('CapsPay.Application', {
 		    				});
 		    				// clear the session storage
 		    				sessionStorage.removeItem("CapsPayLoggedIn");
-		    				//resetting the params on error
-		    				Helper.setIsAdminApp(true);
-		    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
-		    				// Open login window
-							if (window && window.location && response.status == 440)
-								window.location.reload();
-							else					
-								if (window.isExternal == 1) {
-									// Open login window
-									Ext.widget('login');
-								} else {
-									window.location.reload();
+		    				Ext.Ajax.request({
+							    url : 'loginController/logout',
+								timeout : 360000,
+								method : 'GET',
+								success : function(response) {							
+									console.log("external  logout");
+									window.myvar='';
+									Helper.otherServicesLogout();
+									console.clear();
+									window.localStorage.clear();
+								//	window.location.reload();
+									
+								},
+								failure : function(response) {
+									window.localStorage.clear();
+									//window.location.reload();
+				            		return;
 								}
+							});
+		    				
+		    				//re-setting the parameters on error
+		    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
+		    				if (window.isExternal == 1) {
+		    					// Open login window
+		    					Ext.widget('login');
+		    				} else {
+		    					window.location.reload();
+		    				}
 	    				}
 	    			}
 	    		});

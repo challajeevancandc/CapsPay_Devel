@@ -4,19 +4,25 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,9 +42,11 @@ import com.capspay.dto.inquiry.MonthlyWageCountDto;
 import com.capspay.dto.inquiry.PayTypeComboDto;
 import com.capspay.dto.inquiry.PayrollHistoryDetailDto;
 import com.capspay.dto.inquiry.ProjectInquiryDto;
+import com.capspay.dto.login.LoginCredentialsDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.service.inquiry.BatchInquiryService;
 import com.capspay.service.inquiry.DuplicatePaymentService;
 import com.capspay.service.inquiry.EmployeeCheckService;
@@ -47,6 +55,8 @@ import com.capspay.service.inquiry.EmployeeWorkedByStateService;
 import com.capspay.service.inquiry.MonthlyWageCountService;
 import com.capspay.service.inquiry.PayrollHistoryService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
 import com.capspay.utils.ExcelExportService;
@@ -1322,4 +1332,32 @@ public class SubmitReportController extends ErrorHandlingController {
 	public void setSubmitReportService(SubmitReportService submitReportService) {
 		this.submitReportService = submitReportService;
 	}
+	
+	
+	@RequestMapping(value = "/submitReportController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
+	@ResponseBody
+	public void logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
+		logger.info("LoginController -> logout");
+		HttpSession session= request.getSession(false);
+		logger.info("Session from logout : " + session);
+		if(session != null) {
+			session.invalidate();
+		}
+		request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
+		request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+		this.eraseCookie(request, response);
+	}
+	
+	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
+	    Cookie[] cookies = req.getCookies();
+	    if (cookies != null)
+	        for (Cookie cookie : cookies) {
+	            cookie.setValue("");
+	            cookie.setPath("/");
+	            cookie.setMaxAge(0);
+	            resp.addCookie(cookie);
+	        }
+	}
+	
+	
 }
