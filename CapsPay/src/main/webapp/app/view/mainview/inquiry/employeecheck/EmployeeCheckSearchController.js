@@ -18,7 +18,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckSearchContr
 		var me = this;
 		if (selectedRecord != undefined) {
 			me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
-			me.parentViewController.lookupReference('checkNum').setValue(selectedRecord.get('checkNumber'));
 			me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('payeeSSN'));
 			me.parentViewController.lookupReference('dspCurrentEmployee').setValue(selectedRecord.get('payeeName'));
 			me.parentViewController.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('payeeCorp'));
