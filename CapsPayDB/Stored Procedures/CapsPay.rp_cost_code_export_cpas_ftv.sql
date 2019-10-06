@@ -23,7 +23,7 @@ AS
       --
       /*
       
-      EXEC [CapsPay].[rp_cost_code_export_cpas_bmp] @P_Invoice_Number_From = '1000615399',
+      EXEC [CapsPay].[rp_cost_code_export_cpas_ftv] @P_Invoice_Number_From = '1000615399',
                                                          @P_Invoice_Number_To = '1000615399'  ,
                                                          @P_Rpt_Format       = 'TXT',
                                                          @P_User_Id         =  707,
@@ -281,7 +281,7 @@ AS
                        WHERE  is_deleted = 0
                               AND security_user_id = @P_User_Id)
 
-      EXECUTE Capspay.rp_stt_cost_code_export_ftv_cpas
+      EXECUTE Capspay.rp_stt_cost_code_export_ftv_cpas_new
         NULL,
         NULL,
         NULL,
