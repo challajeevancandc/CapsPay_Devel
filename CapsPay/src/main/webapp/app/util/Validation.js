@@ -34,6 +34,14 @@ Ext.define('CapsPay.util.Validation', {
 				};
 			}(),
 			'alphaNemericWithSpecialCharText' : 'First and last characters could not be space',
+			
+			'onlyAlphaNumericChar' : function() {
+				var re = /^[a-z0-9]+$/i;
+				return function(v) {
+					return re.test(v);
+				};
+			}(),
+			'onlyAlphaNumericCharText' : 'Only Alpha Numeric characters allowed',
 
 			'password' : function() {
 				var re = /((?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*\W).{8,16})/;

@@ -159,6 +159,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				xtype : 'textfield',
 				fieldLabel : 'EEO1 Code',
 				maxWidth : 300,
+				vtype : 'onlyAlphaNumericChar',
 				maxLength : 20,
 				name : 'eeo1Code'
 			}]
