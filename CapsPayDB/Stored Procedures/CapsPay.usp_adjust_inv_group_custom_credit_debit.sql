@@ -241,7 +241,7 @@ AS
                     SELECT  tmp.adj_timecard_header_id AS positive_timecard_header_id,
                             tcb_tax.Tax_Type_Id,
                             tcb_tax.Schedule_Occupation_Id,
-                            tcb_tax.Work_Date,
+                            NULL AS Work_Date,
                             tcb_tax.Work_State,
                             tcb_tax.Is_Flat,
                             tcb_tax.Amount_Billed_On,
