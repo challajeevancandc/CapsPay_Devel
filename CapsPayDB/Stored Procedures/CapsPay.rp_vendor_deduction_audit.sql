@@ -1,4 +1,4 @@
-ALTER PROCEDURE [CapsPay].[rp_vendor_deduction_audit] @P_Client_Id       VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[rp_vendor_deduction_audit] @P_Client_Id       VARCHAR(MAX),
                                                 @P_Project_Id      VARCHAR(MAX),
                                                 @P_Vendor_Code     VARCHAR(MAX),
 												@P_Invoice_Num_From       BIGINT,

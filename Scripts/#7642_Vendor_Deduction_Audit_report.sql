@@ -36,7 +36,7 @@ VALUES      ( 'TJ_VENDOR_DEDUCTION_AUDIT',-- Report_Code - varchar(50)
               GETDATE(),-- Updated_On - datetime
               6736,-- Updated_By - int
               0,-- Is_Crystal - bit
-              'Vendor_deduction_report_audit.jasper',-- File_Name - varchar(100)
+              'Vendor_Deduction_Audit_Report.jasper',-- File_Name - varchar(100)
               0,-- Output_File_Name_Style - smallint
               0,-- Is_Database_Connection - bit
               'XLS,CSV',-- Report_Formats - varchar(45)
