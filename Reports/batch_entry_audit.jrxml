@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.4200000000000097"/>
-	<property name="ireport.x" value="499"/>
-	<property name="ireport.y" value="624"/>
+	<property name="ireport.x" value="121"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -200,6 +200,9 @@ $P{pIsGtnProcess}
 	<field name="client_prod_job_num_id" class="java.lang.String"/>
 	<field name="Params" class="java.lang.String"/>
 	<field name="errors_count" class="java.lang.Integer"/>
+	<field name="phone1" class="java.lang.String"/>
+	<field name="phone2" class="java.lang.String"/>
+	<field name="email" class="java.lang.String"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -924,7 +927,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<band height="12">
 				<printWhenExpression><![CDATA[$F{employee_type}.toUpperCase().equals("CORPORATION") ? true : false]]></printWhenExpression>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="308859c3-43a5-45a7-a270-c9d053506cb4" x="268" y="0" width="311" height="12">
+					<reportElement uuid="308859c3-43a5-45a7-a270-c9d053506cb4" x="268" y="0" width="264" height="12">
 						<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -1027,7 +1030,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     "No"]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="dfbb2cdd-a147-4e53-8c05-9d7c41802df2" x="0" y="13" width="750" height="10"/>
+					<reportElement uuid="dfbb2cdd-a147-4e53-8c05-9d7c41802df2" x="0" y="13" width="496" height="10"/>
 					<textElement verticalAlignment="Middle" markup="html">
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
@@ -1068,6 +1071,34 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
 				</textField>
+				<staticText>
+					<reportElement uuid="7a59765e-c72f-44c6-bbb5-4ac45e408466" x="496" y="13" width="55" height="10"/>
+					<textElement>
+						<font fontName="Arial" size="7" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Phone Number 1:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="7053addb-da26-4062-90f6-7fb56f10ab42" x="557" y="13" width="68" height="10"/>
+					<textElement>
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{phone1}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="4490a5be-4d1f-4e42-be55-7b53a1bb93dc" x="625" y="13" width="56" height="10"/>
+					<textElement>
+						<font fontName="Arial" size="7" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Phone Number 2:]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="16a9712f-6346-4a12-8fe9-648759469083" x="683" y="13" width="69" height="10"/>
+					<textElement>
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{phone2}]]></textFieldExpression>
+				</textField>
 			</band>
 			<band height="12">
 				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 ?
@@ -1075,11 +1106,25 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     :
     new Boolean(false)]]></printWhenExpression>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="18e2ec5a-01b8-4c8f-94e2-8fbc00846d29" x="0" y="0" width="750" height="12"/>
+					<reportElement uuid="18e2ec5a-01b8-4c8f-94e2-8fbc00846d29" x="0" y="0" width="496" height="12"/>
 					<textElement verticalAlignment="Middle" markup="html">
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{other_stateTaxFiling}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="d4dc4148-8db2-4964-a5e1-484e1e8e6c7a" x="497" y="0" width="54" height="10"/>
+					<textElement>
+						<font fontName="Arial" size="7" isBold="false"/>
+					</textElement>
+					<text><![CDATA[Email: ]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="5faea9e5-5e41-401d-9858-72193c2933e4" x="557" y="0" width="87" height="10"/>
+					<textElement>
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{email}]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="11">

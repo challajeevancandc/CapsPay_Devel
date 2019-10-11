@@ -17,7 +17,7 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARC
                                                   @P_Report_Id              TINYINT,--1 - Batch Entry Audit, 2 - Features, 3 - BMP
                                                   @P_Is_Gtn_Process         BIT
 AS
-  BEGIN
+   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -2449,6 +2449,10 @@ AS
                  emp_keys.project_employee_id AS idproject_employee,
                  emp_keys.eor_employee_id AS ideor_employee,
                  (isnull(emp_keys.eor_last_name + ', ', '')) + isnull(emp_keys.eor_first_name, '') + (isnull(' ' + emp_keys.eor_middle_initial, '')) AS employee_name,
+				 em_master.email AS email,
+				 em_master.Phone1 AS phone1,
+				 em_master.Phone2 AS phone2,
+				 
                  CASE
                    WHEN LEN(isnull(emp_keys.eor_ssn, '')) > 8 THEN
                      STUFF((STUFF(emp_keys.eor_ssn, 4, 0, '-')), 7, 0, '-')
@@ -2661,6 +2665,7 @@ AS
       INNER JOIN Capspay.Ax_Office ofc ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = Ofc.office_id
       INNER JOIN #beaagg ON #beakeys.aggregate_by = #beaagg.aggregate_by
       INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
+	  INNER JOIN CapsPay.Eo_Eor_Employee_Master em_master ON em_master.Eor_Employee_Master_Id = emp_keys.Eor_Employee_Master_Id AND em_master.Is_Deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp_keys.eor_employee_id = Emp.eor_employee_id
       INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp.employee_type_id = Emp_type.employee_type_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Emp.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
@@ -2745,6 +2750,9 @@ AS
              idproject_employee,
              ideor_employee,
              employee_name,
+			 ISNULL(email, '') AS email,
+			 ISNULL(phone1, '') AS phone1,
+			 ISNULL(phone2, '') AS phone2,
              ssn,
              ssn_masked,
              employee_number,
@@ -2888,6 +2896,9 @@ AS
              idproject_employee,
              ideor_employee,
              employee_name,
+			 email,
+			 phone1,
+			 phone2,
              ssn,
              ssn_masked,
              employee_number,
@@ -2992,6 +3003,9 @@ AS
         idproject_employee,
         ideor_employee,
         employee_name,
+		email,
+		phone1,
+		phone2,
         ssn,
         ssn_masked,
         employee_number,
