@@ -363,6 +363,7 @@ BEGIN
            CONVERT(DECIMAL(18, 2), 0) AS ded_amount,
            CONVERT(NVARCHAR(MAX), '') AS deduction_code,
            CONVERT(NVARCHAR(MAX), '') AS vendor_name,
+		   CONVERT(NVARCHAR(MAX), '') AS vendor_code,
            tcg.is_negative_adjustment
     INTO   #tmp_results
     FROM   #tmp_tc_gross tcg
@@ -423,7 +424,8 @@ BEGIN
            dedkeys.schedule_occupation_id AS Schedule_Occupation_Id,
            SUM(tcded.amount) AS Amount,
            dtype.deduction_type,
-           ven.vendor_name
+           ven.vendor_name,
+		   ven.Am_Vendor_No AS vendor_code
     INTO   #deductions
     FROM   #tmp_results res
     JOIN   #dedkeys dedkeys ON dedkeys.eor_employee_id = res.eor_employee_id
@@ -440,12 +442,14 @@ BEGIN
       res.timecard_header_id,
       dedkeys.schedule_occupation_id,
       dtype.deduction_type,
-      ven.vendor_name
+      ven.vendor_name,
+	  ven.Am_Vendor_No
 
     UPDATE Res
     SET    res.ded_amount = ded.amount,
            res.deduction_code = ded.deduction_type,
-           res.vendor_name = ded.vendor_name
+           res.vendor_name = ded.vendor_name,
+		   res.vendor_code = ded.vendor_code
     FROM   #tmp_results res
            JOIN #deductions ded ON ded.eor_employee_id = res.eor_employee_id
                                    AND res.schedule_occupation_id = ded.schedule_occupation_id
@@ -468,6 +472,7 @@ BEGIN
            is_negative_adjustment,
            deduction_code AS deduction_type,
 		   vendor_name,
+		   vendor_code,
 		     CASE
                WHEN @P_Aggregate_By = 'Vendor' THEN
                  vendor_name            
@@ -491,6 +496,7 @@ BEGIN
       occupation,
       workdays,
       vendor_name,
+	  vendor_code,
       deduction_code,
       is_negative_adjustment
     ORDER  BY
