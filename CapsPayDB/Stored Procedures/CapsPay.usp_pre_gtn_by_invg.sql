@@ -2571,7 +2571,7 @@ AS
                                                     AND icoi.is_deleted = 0
                                                     AND (icoi.is_gl_expiration = 1
                                                          AND (tcg.work_start_date BETWEEN COALESCE(icoi.gl_expiration_start_date, '1900-01-01') AND COALESCE(icoi.gl_expiration_date, '2099-12-31')
-                                                               OR tcg.work_end_date BETWEEN COALESCE(icoi.gl_expiration_start_date, '1900-01-01') AND COALESCE(icoi.gl_expiration_date, '2099-12-31'))))
+                                                               AND tcg.work_end_date BETWEEN COALESCE(icoi.gl_expiration_start_date, '1900-01-01') AND COALESCE(icoi.gl_expiration_date, '2099-12-31'))))
                   UNION ALL
                   SELECT     DISTINCT
                              NULL AS Invoice_id,
@@ -2606,7 +2606,7 @@ AS
                                                     AND icoi.is_deleted = 0
                                                     AND (icoi.is_auto_expiration = 1
                                                          AND (tcg.work_start_date BETWEEN COALESCE(icoi.auto_expiration_start_date, '1900-01-01') AND COALESCE(icoi.auto_expiration_date, '2099-12-31')
-                                                               OR tcg.work_end_date BETWEEN COALESCE(icoi.auto_expiration_start_date, '1900-01-01') AND COALESCE(icoi.auto_expiration_date, '2099-12-31'))))
+                                                               AND tcg.work_end_date BETWEEN COALESCE(icoi.auto_expiration_start_date, '1900-01-01') AND COALESCE(icoi.auto_expiration_date, '2099-12-31'))))
                   UNION ALL
                   SELECT     DISTINCT
                              NULL AS Invoice_id,
@@ -2641,7 +2641,7 @@ AS
                                                     AND icoi.is_deleted = 0
                                                     AND (icoi.is_umbrella_expiration = 1
                                                          AND (tcg.work_start_date BETWEEN COALESCE(icoi.umbrella_expiration_start_date, '1900-01-01') AND COALESCE(icoi.umbrella_expiration_date, '2099-12-31')
-                                                               OR tcg.work_end_date BETWEEN COALESCE(icoi.umbrella_expiration_start_date, '1900-01-01') AND COALESCE(icoi.umbrella_expiration_date, '2099-12-31'))
+                                                               AND tcg.work_end_date BETWEEN COALESCE(icoi.umbrella_expiration_start_date, '1900-01-01') AND COALESCE(icoi.umbrella_expiration_date, '2099-12-31'))
                                                         ))) AS a
           
 		  SELECT @V_Bad_Rows = COUNT(invoice_group_id)
