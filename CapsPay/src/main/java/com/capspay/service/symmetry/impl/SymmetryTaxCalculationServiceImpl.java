@@ -836,9 +836,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					BigDecimal partialDecimalValue = preTaxDeductions.get(deductionType).subtract(totalPreTax);
 					
-					if (preTaxStates.containsKey(state)) {
-						preTaxStates.put(state, preTaxStates.get(state).add(partialDecimalValue));
-					}
+//					if (preTaxStates.containsKey(state)) {
+//						preTaxStates.put(state, preTaxStates.get(state).add(partialDecimalValue));
+//					}
 					
 					while (preTaxIterator.hasNext()) {
 						String key = preTaxIterator.next();
