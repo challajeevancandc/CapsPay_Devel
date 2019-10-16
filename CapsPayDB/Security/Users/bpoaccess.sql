@@ -1,2 +1,2 @@
-CREATE USER [bpoaccess] WITHOUT LOGIN
-GO
+-- CREATE USER [bpoaccess] WITHOUT LOGIN
+-- GO

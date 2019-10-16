@@ -1,2 +1,2 @@
-CREATE USER [readonlytableau] WITHOUT LOGIN
-GO
+-- CREATE USER [readonlytableau] WITHOUT LOGIN
+-- GO

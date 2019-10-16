@@ -1,3 +1,3 @@
-CREATE ROLE [db_update]
-AUTHORIZATION [dbo]
-GO
+-- CREATE ROLE [db_update]
+-- AUTHORIZATION [dbo]
+-- GO

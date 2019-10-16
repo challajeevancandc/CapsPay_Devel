@@ -1,2 +1,2 @@
-CREATE USER [dbilka_su] WITHOUT LOGIN
-GO
+-- CREATE USER [dbilka_su] WITHOUT LOGIN
+-- GO

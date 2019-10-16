@@ -1,5 +1,5 @@
-IF NOT EXISTS (SELECT * FROM master.dbo.syslogins WHERE loginname = N'CAPSOP\dlee')
-CREATE LOGIN [CAPSOP\dlee] FROM WINDOWS
-GO
-CREATE USER [CAPSOP\dlee] FOR LOGIN [CAPSOP\dlee]
-GO
+-- IF NOT EXISTS (SELECT * FROM master.dbo.syslogins WHERE loginname = N'CAPSOP\dlee')
+-- CREATE LOGIN [CAPSOP\dlee] FROM WINDOWS
+-- GO
+-- CREATE USER [CAPSOP\dlee] FOR LOGIN [CAPSOP\dlee]
+-- GO
