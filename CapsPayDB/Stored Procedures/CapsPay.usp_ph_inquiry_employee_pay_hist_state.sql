@@ -73,6 +73,41 @@ AS
 			   grossExclPreTax  DECIMAL(18, 2)
             )
 
+			IF OBJECT_ID('tempdb..#nontaxablestates') IS NOT NULL
+			DROP TABLE #nontaxablestates;
+			
+			CREATE TABLE #nontaxablestates
+			(nst VARCHAR(2) NULL);
+
+			INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ( 'FL');
+			INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ('AK'); 
+			INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ('NV');
+			INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ('NH');
+						INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ('SD');
+			INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ('TN');
+			INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ('TX');
+			INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ('WA');
+			INSERT INTO #nontaxablestates
+			        ( nst )
+			VALUES  ('WY')  -- nst - varchar(2)
+			          
+
           INSERT INTO #state_gross
           SELECT A.eoremployeeid,
                  a.paysheetid,a.timecard_header_id,
@@ -98,7 +133,7 @@ AS
                             END AS nontaxablewages,
                             Ps.eor_employee_id AS Eoremployeeid,
                             ps.Pay_Sheet_Id Paysheetid,
-                            tcg.work_state,tcg.timecard_header_id
+                            IIF(projloc.country!='US',addr.state,tcg.work_state) AS work_state,tcg.timecard_header_id
                  FROM       Capspay.Tc_Timecard_Gross tcg
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                               AND Tch.is_deleted = 0
@@ -113,7 +148,11 @@ AS
                                                              OR Ps.pay_sheet_id = @P_Pay_Sheet_Id)
                  INNER JOIN Capspay.Pr_Invoice_Group ig ON Ps.invoice_group_id = Ig.invoice_group_id
                                                            AND Ig.is_checks_printed = 1
+				 INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+				 INNER JOIN CapsPay.cl_project_location projloc on projloc.project_location_id=ISNULL(tcg.project_location_id,tch.project_location_id) and projloc.is_deleted=0
+				 LEFT JOIN #nontaxablestates nst ON nst.nst=tcg.Work_State
                  WHERE      Cl_emp.eor_employee_id = @P_Eor_Employee_Id
+				 AND tcg.Is_Taxable=1
                             AND Tcg.is_deleted = 0
                             AND (@P_All_Chk_Dates = 1
                                   OR (@P_Chk_Date_From IS NULL
@@ -139,7 +178,7 @@ AS
                             END AS nontaxablewages,
                             Ps.eor_employee_id AS Eoremployeeid,
                             ps.Pay_Sheet_Id Paysheetid,
-                            Tce.work_state,tce.timecard_header_id
+                            IIF(projloc.country!='US',addr.state,tce.work_state) AS work_state,tce.timecard_header_id
                  FROM       Capspay.Tc_Expense Tce
                  INNER JOIN Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = Tce.timecard_header_id
                                                               AND Tch.is_deleted = 0
@@ -157,7 +196,11 @@ AS
                                                            AND Ig.is_checks_printed = 1
                  INNER JOIN Capspay.As_Expense_Definition Exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
                                                                      AND Exp_def.is_deleted = 0
+				 INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+				 LEFT JOIN CapsPay.cl_project_location projloc on projloc.project_location_id=coalesce(Tce.project_location_id,tch.project_location_id) and projloc.is_deleted=0
+				 LEFT JOIN #nontaxablestates nst ON nst.nst=Tce.Work_State
                  WHERE      Cl_emp.eor_employee_id = @P_Eor_Employee_Id
+				 AND Tce.Is_Taxable=1
                             AND Tce.is_deleted = 0
                             AND (@P_All_Chk_Dates = 1
                                   OR (@P_Chk_Date_From IS NULL
@@ -170,7 +213,7 @@ AS
                   UNION ALL
                   --Other Pay
                   SELECT     CASE
-                               WHEN tco.is_taxable = 1 THEN
+                               WHEN tco.is_taxable = 1  THEN
                                  Tco.other_pay_total_gross
                                ELSE
                                  0
@@ -183,7 +226,7 @@ AS
                             END AS nontaxablewages,
                              Ps.eor_employee_id AS Eoremployeeid,
                              ps.Pay_Sheet_Id Paysheetid,
-                             tco.work_state,tco.timecard_header_id
+                             IIF(projloc.country!='US',addr.state,tco.work_state) AS work_state,tco.timecard_header_id
                   FROM       Capspay.Tc_Other_Pay tco
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
                                                                AND Tch.is_deleted = 0
@@ -201,7 +244,11 @@ AS
                                                             AND Ig.is_checks_printed = 1
                   INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON Other_pay_def.other_pay_definition_id = Tco.other_pay_definition_id
                                                                               AND Other_pay_def.is_deleted = 0
+				 INNER JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND addr.Is_Deleted=0
+				 LEFT JOIN CapsPay.cl_project_location projloc on projloc.project_location_id=tch.project_location_id and projloc.is_deleted=0
+				 LEFT JOIN #nontaxablestates nst ON nst.nst=tco.Work_State
                   WHERE      Cl_emp.eor_employee_id = @P_Eor_Employee_Id
+				  AND tco.Is_Taxable=1
                              AND Tco.is_deleted = 0
                              AND (@P_All_Chk_Dates = 1
                                    OR (@P_Chk_Date_From IS NULL
@@ -221,6 +268,7 @@ AS
 			INNER JOIN (
 			SELECT paysheetid,SUM(ISNULL(taxablewages,0)+ISNULL(nontaxablewages,0)) AS totalwages
 			FROM #state_gross
+			WHERE work_state NOT IN (SELECT * FROM #nontaxablestates)
 			GROUP BY paysheetid) AS paygross ON paygross.paysheetid = sg.paysheetid			
 
 			
@@ -241,6 +289,7 @@ AS
 			LEFT JOIN (SELECT pd.Timecard_Header_Id,SUM(pd.Amount) AS Amount
 			FROM #pre_ded_details pd
 			GROUP BY pd.Timecard_Header_Id) AS pd ON pd.Timecard_Header_Id = sg.timecard_header_id
+			AND sg.work_state NOT IN (SELECT * FROM #nontaxablestates)
 
 			UPDATE sg SET sg.res_state=addr.state
 			FROM #state_gross sg
