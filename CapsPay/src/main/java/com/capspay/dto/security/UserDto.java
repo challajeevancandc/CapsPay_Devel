@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class UserDto implements Serializable {
 
 	private static final long serialVersionUID = 5563404975730575354L;
@@ -35,6 +37,7 @@ public class UserDto implements Serializable {
 	private String passwordHash;
 	private Integer deleted;
 	private Integer updateCount;
+	@JsonIgnore
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String updatedUserId;

@@ -88,4 +88,5 @@ public class ApplicationConstants {
 	public static final String TOKEN_TIME = "TOKEN_TIME";
 	public static final String PWD_ENCRYPT_KEY="#PWD#";
 	public static final String INVALID_USER = "User not found";
+	public static final String USER_INFO = "USER_INFO";
 }

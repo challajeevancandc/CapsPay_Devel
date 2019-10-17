@@ -3,8 +3,9 @@ package com.capspay.controller.login;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
+import java.util.Map;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -57,6 +58,7 @@ public class LoginController implements Serializable {
 		if(userDto.isLoginSuccess() == true) {
 			session = request.getSession(true);
 			session.setAttribute(ApplicationConstants.SECURED_TOKEN, userDto.getSecuredToken());
+			session.setAttribute(ApplicationConstants.USER_INFO, userDto);
 			session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
 		} else {
 			logger.error("Login failed");
@@ -75,9 +77,12 @@ public class LoginController implements Serializable {
 		if(session != null) {
 			session.invalidate();
 		}
+		Map<String, String> map = new HashMap<String, String>();
+		
 		
 		session = request.getSession(true);
 		session.setAttribute(ApplicationConstants.SECURED_TOKEN, accessToken);
+		session.setAttribute(ApplicationConstants.USER_INFO, userDto.get(0));
 		session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
 		return userDto;
 	}
@@ -93,6 +98,7 @@ public class LoginController implements Serializable {
 		}
 		request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 		request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+		request.getSession().removeAttribute(ApplicationConstants.USER_INFO);
 		this.eraseCookie(request, response);
 		UserDto userDto = new UserDto();
 		return userDto;
@@ -170,5 +176,38 @@ public class LoginController implements Serializable {
 			dto.setError(ApplicationConstants.INVALID_USER);
 		}
 		return dto;	
+	}
+	
+	@RequestMapping(value = "/loginController/checkSession", method = RequestMethod.GET)
+	public UserDto auth(HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> checkSession");
+		Map<String, Object> map = new HashMap<String, Object>();
+		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
+		UserDto dto = new UserDto();
+		if(secureToken == null) {
+			map.put("securedToken", null);
+		} else {
+			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
+			Long currentTime = new Date().getTime();
+
+			Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
+			if ( timeLogin.intValue() <= 120) {
+				request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
+				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
+				return dto;
+			} else {
+				return dto;
+			}
+		}
+		return dto;
+	}
+	@RequestMapping(value = "/loginController/addUserInfo", method = RequestMethod.POST)
+	public void addUserInfo(@RequestBody UserDto userDto, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> addUserInfo");
+		if(userDto != null && userDto.getSecuredToken() != null) {
+			request.getSession().setAttribute(ApplicationConstants.USER_INFO, userDto);
+		} else {
+			logger.info("Error in request");
+		}
 	}
 }

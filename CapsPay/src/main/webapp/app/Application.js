@@ -286,7 +286,7 @@ Ext.define('CapsPay.Application', {
 	    return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
 	},
 	
-    launch: function () {
+	launch: function () {
     	//initialize the tooltip
     	Ext.tip.QuickTipManager.init();
     	var windowName = this.getParameterByName("windowName");
@@ -299,154 +299,263 @@ Ext.define('CapsPay.Application', {
     	if(windowName == "") {
     		// Check to see the current value of the localStorage key
             var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
-            
             if(window.isExternal == 1) {
             	var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
-                // This ternary operator determines the value of the TutorialLoggedIn key.
-                // If TutorialLoggedIn isn't true, we display the login window,
-                // otherwise, we display the main view
-        		//Ext.widget(true ? 'app-main' : 'login');
-                 Ext.widget(loggedIn ? 'app-main' : 'login');
-            } else {
-            	var accessToken = window.myvar;
-            	var secureOktaToken = localStorage.getItem('securedToken');
-            		//window.myvar;
-            	if(!accessToken && secureOktaToken){
-            		accessToken = secureOktaToken;
-            	} 
-            	
-            	if(!accessToken){
-            		var accessToken = localStorage.getItem('access_token');
-            		if(!accessToken) {
-            			console.log("No accessToken");
-            			location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
-            			return;
-            		}
-            	}
             	
             	Ext.Ajax.request({
-            		url : 'loginController/oktaValidate',
-					timeout : 360000,
-					method : 'POST',
-					headers : {
-						"Accept" : "application/json"
-					},
-					jsonData : {'accessToken' : accessToken},
-					success : function(response) {
-						try {
-							var result = Ext.decode(response.responseText);
-							if (result.length > 1) {
-								var loginUsers = Ext.create('CapsPay.view.loginusers.LoginUsers');
-								var loginUsersController = loginUsers.getController();
-								loginUsersController.parentViewController = this;
-								loginUsers.down('#loginUsersGridItemId').getStore().loadData(result);    						
-							} else {
-		    					if (result[0].loginSuccess) {
-		    						Helper.setLoginData(result[0]);
-		    						var currentDate = new Date();
-		    						Helper.CURRENT_YEAR = currentDate.getFullYear();
-		    						// store secured token for timecard communications
-		    					//	localStorage.setItem('securedToken', result[0].securedToken);
-		    						// store user and header information in local storage    						
-		    						localStorage.setItem('userId', result[0].userId);
-		    						localStorage.setItem('securityUserId', result[0].securityUserId);
-		    						Helper.setLoginUserId(result[0].securityUserId);
-		    						if (result[0].eorId != 0 || result[0].clientId != 0) {
-		    							localStorage.setItem('eorId', result[0].eorId);
-		    							localStorage.setItem('clientId', result[0].clientId);
-		    							localStorage.setItem('clientName', result[0].clientName);
-		    							localStorage.setItem('projectId', result[0].projectId);
-		    							localStorage.setItem('batchId', 0);
-		    							localStorage.setItem('batchType', '');
-		    						} else {
-		    							if (localStorage.getItem('eorId')) {
-		    								localStorage.setItem('eorId', localStorage.getItem('eorId'));
-		    							} else {
-		    								localStorage.setItem('eorId', 0);
-		    							}
-		    							if (localStorage.getItem('clientId')) {
-		    								localStorage.setItem('clientId', localStorage.getItem('clientId'));
-		    							} else {
-		    								localStorage.setItem('clientId', 0);
-		    							}
-		    							if (localStorage.getItem('clientName')) {
-		    								localStorage.setItem('clientName', localStorage.getItem('clientName'));
-		    							} else {
-		    								localStorage.setItem('clientName', '');
-		    							}
-		    							if (localStorage.getItem('projectId')) {
-		    								localStorage.setItem('projectId', localStorage.getItem('projectId'));
-		    							} else {
-		    								localStorage.setItem('projectId', 0);
-		    							}
-		    							if (localStorage.getItem('batchId')) {
-		    								localStorage.setItem('batchId', localStorage.getItem('batchId'));
-		    							} else {
-		    								localStorage.setItem('batchId', 0);
-		    							}
-		    							if (localStorage.getItem('batchType')) {
-		    								localStorage.setItem('batchType', localStorage.getItem('batchType'));
-		    							} else {
-		    								localStorage.setItem('batchType', '');
-		    							}
-		    						}
-		    						// for permission
-		    						if (result[0].userSecurables) {
-		    							Permission.setUserSecurablesList(result[0].userSecurables);
-		    						}
-		    						if (result[0].userRoles) {
-		    							Permission.setUserRolesList(result[0].userRoles);
-		    							// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
-		    						}
-		    						if (result[0].admin) {
-		    							Permission.setIsMasterAdmin(result[0].admin);
-		    						} else {
-		    							Permission.setIsMasterAdmin(false);
-		    						}
-		    						// Add the main view to the viewport
-		    						Ext.widget('app-main');
-		    						// Display login user
-		    						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + result[0].systemMessage + '</span></p>';
-		    						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(result[0].userId, 25, false));
-		    						Ext.Ajax.setDefaultHeaders({
-		    							'securedToken' : result[0].securedToken
-		    						});
-		    						Ext.util.Cookies.set("CNC", result[0].securedToken);
-		    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
-		    							Ext.get('prodMaintenanceMessage').update(systemMsg);
-		    							Ext.Msg.show({
-		    								title : 'Info',
-		    								msg : result[0].systemMessage,
-		    								icon : Ext.Msg.INFO,
-		    								buttons : Ext.Msg.OK
-		    							});
-		    						}
-
-		    					} else if (result[0].systemDown == true) {
-	    							Ext.Msg.show({
-	    								title : 'Error',
-	    								msg : result[0].systemMessage,
-	    								icon : Ext.Msg.ERROR,
-	    								buttons : Ext.Msg.OK
-	    							});
-	    						}
-							}
-						} catch (ex) {
-							// Hide the progress bar upon success of operation
-							Ext.MessageBox.hide();
-							if (ex.Message) {
-								Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-							}
+        			url : 'loginController/checkSession',
+        			timeout : 360000,
+        			method : 'GET',
+        			success : function(response) {
+        				var result = Ext.decode(response.responseText);
+        				console.log('success');
+        				if(result.securedToken == null){
+        					loggedIn = true;
+        					status =  true;
+        					Ext.widget('login');
+        					return;
+        				}
+        				
+        				Helper.setLoginData(result);
+						var currentDate = new Date();
+						Helper.CURRENT_YEAR = currentDate.getFullYear();
+						// store secured token for timecard communications
+						//localStorage.setItem('securedToken', result.securedToken);
+						// store user and header information in local storage
+						//this.setLocalStorageValue(result);
+						// for permission
+						if (result.userSecurables) {
+							Permission.setUserSecurablesList(result.userSecurables);
 						}
-					},
-					failure : function(response) {
-						console.log("No accessToken");
-						window.localStorage.clear();
-						//Ext.Msg.alert('Status', 'Internal server error, Please try later');
-	            	    location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
-	            		return;
-					}
-            	});
+						if (result.userRoles) {
+							Permission.setUserRolesList(result.userRoles);
+							// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+						}
+						if (result.admin) {
+							Permission.setIsMasterAdmin(result.admin);
+						} else {
+							Permission.setIsMasterAdmin(false);
+						}
+						// end
+						// Remove Login Window
+//						if (this.getView() != undefined) {
+//							this.getView().destroy();
+//						}
+						// end
+						// Remove Login Window
+        				Ext.widget('app-main');
+        				// Display login user
+						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + result.systemMessage + '</span></p>';
+						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(result.userId, 25, false));
+						window.myvar = result.securedToken;
+						Ext.Ajax.setDefaultHeaders({
+							'securedToken' : result.securedToken
+						});
+						if (result.systemMessage != undefined && result.systemMessage != "") {
+							Ext.get('prodMaintenanceMessage').update(systemMsg);
+							Ext.Msg.show({
+								title : 'Info',
+								msg : result.systemMessage,
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
+						}
+        			},
+        			failure : function(response){
+        				console.log('fail check session from gtn');
+        				status = false;
+        				 // This ternary operator determines the value of the TutorialLoggedIn key.
+                        // If TutorialLoggedIn isn't true, we display the login window,
+                        // otherwise, we display the main view
+                		//Ext.widget(true ? 'app-main' : 'login');
+                         Ext.widget('login');
+        			}
+        		});
+            
+               
+            } else {
+            	
+            	Ext.Ajax.request({
+        			url : 'loginController/checkSession',
+        			timeout : 360000,
+        			method : 'GET',
+        			success : function(response) {
+        				var result = Ext.decode(response.responseText);
+        				console.log('success');
+        				if(result.securedToken == null){
+        					var accessToken = window.myvar;
+        					if(!accessToken){
+        						console.log("No accessToken");
+        						location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
+        						return;
+        					}
+        	            	
+        	            	Ext.Ajax.request({
+        	            		url : 'loginController/oktaValidate',
+        						timeout : 360000,
+        						method : 'POST',
+        						headers : {
+        							"Accept" : "application/json"
+        						},
+        						jsonData : {'accessToken' : accessToken},
+        						success : function(response) {
+        							try {
+        								var result = Ext.decode(response.responseText);
+        								if (result.length > 1) {
+        									var loginUsers = Ext.create('CapsPay.view.loginusers.LoginUsers');
+        									var loginUsersController = loginUsers.getController();
+        									loginUsersController.parentViewController = this;
+        									loginUsers.down('#loginUsersGridItemId').getStore().loadData(result);    						
+        								} else {
+        			    					if (result[0].loginSuccess) {
+        			    						Helper.setLoginData(result[0]);
+        			    						var currentDate = new Date();
+        			    						Helper.CURRENT_YEAR = currentDate.getFullYear();
+        			    						// store secured token for timecard communications
+        			    					//	localStorage.setItem('securedToken', result[0].securedToken);
+        			    						// store user and header information in local storage    						
+        			    						localStorage.setItem('userId', result[0].userId);
+        			    						localStorage.setItem('securityUserId', result[0].securityUserId);
+        			    						Helper.setLoginUserId(result[0].securityUserId);
+        			    						if (result[0].eorId != 0 || result[0].clientId != 0) {
+        			    							localStorage.setItem('eorId', result[0].eorId);
+        			    							localStorage.setItem('clientId', result[0].clientId);
+        			    							localStorage.setItem('clientName', result[0].clientName);
+        			    							localStorage.setItem('projectId', result[0].projectId);
+        			    							localStorage.setItem('batchId', 0);
+        			    							localStorage.setItem('batchType', '');
+        			    						} else {
+        			    							if (localStorage.getItem('eorId')) {
+        			    								localStorage.setItem('eorId', localStorage.getItem('eorId'));
+        			    							} else {
+        			    								localStorage.setItem('eorId', 0);
+        			    							}
+        			    							if (localStorage.getItem('clientId')) {
+        			    								localStorage.setItem('clientId', localStorage.getItem('clientId'));
+        			    							} else {
+        			    								localStorage.setItem('clientId', 0);
+        			    							}
+        			    							if (localStorage.getItem('clientName')) {
+        			    								localStorage.setItem('clientName', localStorage.getItem('clientName'));
+        			    							} else {
+        			    								localStorage.setItem('clientName', '');
+        			    							}
+        			    							if (localStorage.getItem('projectId')) {
+        			    								localStorage.setItem('projectId', localStorage.getItem('projectId'));
+        			    							} else {
+        			    								localStorage.setItem('projectId', 0);
+        			    							}
+        			    							if (localStorage.getItem('batchId')) {
+        			    								localStorage.setItem('batchId', localStorage.getItem('batchId'));
+        			    							} else {
+        			    								localStorage.setItem('batchId', 0);
+        			    							}
+        			    							if (localStorage.getItem('batchType')) {
+        			    								localStorage.setItem('batchType', localStorage.getItem('batchType'));
+        			    							} else {
+        			    								localStorage.setItem('batchType', '');
+        			    							}
+        			    						}
+        			    						// for permission
+        			    						if (result[0].userSecurables) {
+        			    							Permission.setUserSecurablesList(result[0].userSecurables);
+        			    						}
+        			    						if (result[0].userRoles) {
+        			    							Permission.setUserRolesList(result[0].userRoles);
+        			    							// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+        			    						}
+        			    						if (result[0].admin) {
+        			    							Permission.setIsMasterAdmin(result[0].admin);
+        			    						} else {
+        			    							Permission.setIsMasterAdmin(false);
+        			    						}
+        			    						// Add the main view to the viewport
+        			    						Ext.widget('app-main');
+        			    						// Display login user
+        			    						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + result[0].systemMessage + '</span></p>';
+        			    						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(result[0].userId, 25, false));
+        			    						Ext.Ajax.setDefaultHeaders({
+        			    							'securedToken' : result[0].securedToken
+        			    						});
+        			    						Ext.util.Cookies.set("CNC", result[0].securedToken);
+        			    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
+        			    							Ext.get('prodMaintenanceMessage').update(systemMsg);
+        			    							Ext.Msg.show({
+        			    								title : 'Info',
+        			    								msg : result[0].systemMessage,
+        			    								icon : Ext.Msg.INFO,
+        			    								buttons : Ext.Msg.OK
+        			    							});
+        			    						}
+
+        			    					} else if (result[0].systemDown == true) {
+        		    							Ext.Msg.show({
+        		    								title : 'Error',
+        		    								msg : result[0].systemMessage,
+        		    								icon : Ext.Msg.ERROR,
+        		    								buttons : Ext.Msg.OK
+        		    							});
+        		    						}
+        								}
+        							} catch (ex) {
+        								// Hide the progress bar upon success of operation
+        								Ext.MessageBox.hide();
+        								if (ex.Message) {
+        									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+        								}
+        							}
+        						},
+        						failure : function(response) {
+        							console.log("No accessToken");
+        							window.localStorage.clear();
+        							//Ext.Msg.alert('Status', 'Internal server error, Please try later');
+        		            	    location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
+        		            		return;
+        						}
+        	            	});
+        				} else {
+        					Helper.setUserData(result);
+        					Helper.setLoginData(result);
+    						// end
+    						// Remove Login Window
+    						
+            				Ext.widget('app-main');
+    						
+    						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + result.systemMessage + '</span></p>';
+    						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(result.userId, 25, false));
+    						Ext.Ajax.setDefaultHeaders({
+    							'securedToken' : result.securedToken
+    						});
+    						window.myvar=result.securedToken
+    						if (result.systemMessage != undefined && result.systemMessage != "") {
+    							Ext.get('prodMaintenanceMessage').update(systemMsg);
+    							Ext.Msg.show({
+    								title : 'Info',
+    								msg : result.systemMessage,
+    								icon : Ext.Msg.INFO,
+    								buttons : Ext.Msg.OK
+    							});
+    						}
+        				}
+        				
+        				
+        			},
+        			failure : function(response){
+        				console.log('fail check session from server');
+        				status = false;
+        				 // This ternary operator determines the value of the TutorialLoggedIn key.
+                        // If TutorialLoggedIn isn't true, we display the login window,
+                        // otherwise, we display the main view
+                		//Ext.widget(true ? 'app-main' : 'login');
+        				 location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
+        				 return;
+        			}
+        		});
+            	/// ***********
+            	
+
+            	
+            
             }
     	} else {
     		// added secured token
@@ -583,9 +692,7 @@ Ext.define('CapsPay.Application', {
    				message = 'Un-authorized access.';
    			} else if (response.status == 400) {
    				message = "Invalid operation. Please contact capspay system support.";
-   			} else if (response.status == 500 && response.responseText.indexOf("Token expired") == -1) {
-   				message = "Session expired";
-   			} else {
+   			} else if (response.status == 500) {
    				message = "Internal server error";
    			}
         	
@@ -634,7 +741,7 @@ Ext.define('CapsPay.Application', {
 		    					// Open login window
 		    					Ext.widget('login');
 		    				} else {
-		    					window.location.reload();
+		    					location.href = oktaLoginUrl;
 		    				}
 	    				}
 	    			}

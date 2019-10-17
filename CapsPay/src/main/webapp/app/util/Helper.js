@@ -759,6 +759,104 @@ Ext.define('CapsPay.util.Helper', {
 				console.log('logout from reports');
 			}
 		});
+	},
+	checkSession : function() {
+		var status = false;
+		Ext.Ajax.request({
+			url : 'loginController/checkSession',
+			method : 'GET',
+			success : function(response) {
+				var result = Ext.decode(response.responseText);
+				console.log('success');
+				if(result.securedToken != null){
+					status =  true;
+				}
+				window.myvar = result.securedToken;
+				
+			},
+			failure : function(response){
+				console.log('fail check session from gtn');
+				status = false;
+			}
+		});
+		return status;
+	} ,
+	
+	setUserData : function(result) {
+		localStorage.setItem('userId', result.userId);
+		localStorage.setItem('securityUserId', result.securityUserId);
+		Helper.setLoginUserId(result.securityUserId);
+		if (result.eorId != 0 || result.clientId != 0) {
+			localStorage.setItem('eorId', result.eorId);
+			localStorage.setItem('clientId', result.clientId);
+			localStorage.setItem('clientName', result.clientName);
+			localStorage.setItem('projectId', result.projectId);
+			localStorage.setItem('batchId', 0);
+			localStorage.setItem('batchType', '');
+		} else {
+			if (localStorage.getItem('eorId')) {
+				localStorage.setItem('eorId', localStorage.getItem('eorId'));
+			} else {
+				localStorage.setItem('eorId', 0);
+			}
+			if (localStorage.getItem('clientId')) {
+				localStorage.setItem('clientId', localStorage.getItem('clientId'));
+			} else {
+				localStorage.setItem('clientId', 0);
+			}
+			if (localStorage.getItem('clientName')) {
+				localStorage.setItem('clientName', localStorage.getItem('clientName'));
+			} else {
+				localStorage.setItem('clientName', '');
+			}
+			if (localStorage.getItem('projectId')) {
+				localStorage.setItem('projectId', localStorage.getItem('projectId'));
+			} else {
+				localStorage.setItem('projectId', 0);
+			}
+			if (localStorage.getItem('batchId')) {
+				localStorage.setItem('batchId', localStorage.getItem('batchId'));
+			} else {
+				localStorage.setItem('batchId', 0);
+			}
+			if (localStorage.getItem('batchType')) {
+				localStorage.setItem('batchType', localStorage.getItem('batchType'));
+			} else {
+				localStorage.setItem('batchType', '');
+			}
+		}
+		// for permission
+		if (result.userSecurables) {
+			Permission.setUserSecurablesList(result.userSecurables);
+		}
+		if (result.userRoles) {
+			Permission.setUserRolesList(result.userRoles);
+			// Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+		}
+		if (result.admin) {
+			Permission.setIsMasterAdmin(result.admin);
+		} else {
+			Permission.setIsMasterAdmin(false);
+		}
+	},
+	addUserInfo : function(userDto) {
+		var status = false;
+		Ext.Ajax.request({
+			url : 'loginController/addUserInfo',
+			method : 'POST',
+			jsonData : userDto,
+			headers : {
+				"Content-Type" : "application/json"
+			},
+			success : function(response) {
+				console.log("Successfuly updated user info");
+			},
+			failure : function(response){
+				console.log('fail check session from gtn');
+				status = false;
+			}
+		});
+		return status;
 	}
-
+	
 });

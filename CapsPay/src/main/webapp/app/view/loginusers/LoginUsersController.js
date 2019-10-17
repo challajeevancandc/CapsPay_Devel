@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 		var me = this;
 		if (selectedRecord != undefined) {
 			if (selectedRecord.data.loginSuccess) {
+				Helper.addUserInfo(selectedRecord.data);
 				// Helper.setLoginUserId(result.securityUserId);
 				Helper.setLoginData(selectedRecord.data);	
 				var currentDate = new Date();

@@ -46,61 +46,73 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						Ext.widget('login');
 					} else {
 						//Helper.capsPayLogout();
+						Helper.setIsAdminApp(true);
+						Ext.Ajax.setDefaultHeaders ({
+							'securedToken' : ''
+						});
+						var oktaLoginUrl = window.oktaLoginUrl;
+                        var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
+                        var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
+                        var oktaLogoutUrl = window.oktaLogoutUrl;
+						Ext.Ajax.on("beforerequest",function(con) {
+						  	con.setUseDefaultXhrHeader(false);
+						  	con.setWithCredentials(true);
+						}); 
+
+						Ext.Ajax.request({
+						    url : internalOktaSessionCloseUrl,
+							timeout : 360000,
+							method : 'DELETE',
+							cors : true,
+							headers : {
+								'Access-Control-Allow-Origin': "*"
+							},
+							success : function(response) {							
+								console.log("internal okta logout");
+							},
+							failure : function(response) {
+								console.error("Failed internalOktaSessionCloseUrl");
+							}
+						});
 						
+						
+						Ext.Ajax.request({
+						    url : externalOktaSessionCloseUrl,
+							timeout : 360000,
+							method : 'DELETE',
+							headers : {
+								'Access-Control-Allow-Origin': "*"
+							},
+							cors : true,
+							success : function(response) {
+								console.log('external logout success');
+							},
+							failure : function(response) {
+								console.error("error occurred external session close");
+							}
+						});
 						Ext.Ajax.request({
 							url : 'loginController/logout',
 							timeout : 360000,
 							method : 'GET',
-							success : function(response) {							
+							success : function(response) {	
 								console.log("capspay  logout");
 								Helper.otherServicesLogout();
-								Helper.setIsAdminApp(true);
-								Ext.Ajax.setDefaultHeaders ({
-									'securedToken' : ''
-								});
-								var oktaLoginUrl = window.oktaLoginUrl;
-		                        var internalOktaSessionCloseUrl = window.internalOktaSessionCloseUrl;
-		                        var externalOktaSessionCloseUrl = window.externalOktaSessionCloseUrl;
-		                        var oktaLogoutUrl = window.oktaLogoutUrl;
-								Ext.Ajax.on("beforerequest",function(con) {
-								  	con.setUseDefaultXhrHeader(false);
-								  	con.setWithCredentials(true);
-								}); 
-
-								Ext.Ajax.request({
-								    url : internalOktaSessionCloseUrl,
-									timeout : 360000,
-									method : 'DELETE',
-									success : function(response) {							
-										console.log("internal okta logout");
-									},
-									failure : function(response) {
-										console.error("Failed internalOktaSessionCloseUrl");
-									}
-								});
-								Ext.Ajax.request({
-								    url : externalOktaSessionCloseUrl,
-									timeout : 360000,
-									method : 'DELETE',
-									success : function(response) {
-										var authClient= window.authClient;
-										authClient.signOut()
-										.then(function() {
-											console.log('successfully logged out');
-										})
-										.fail(function(err) {
-											console.error(err);
-										});
-									},
-									failure : function(response) {
-										console.error("error occurred external session close");
-									}
+								
+								var authClient= window.authClient;
+								authClient.signOut()
+								.then(function() {
+									console.log('successfully logged out');
+								})
+								.fail(function(err) {
+									console.error(err);
 								});
 								//window.localStorage.clear();
 								location.href = oktaLoginUrl;
 			            		return;
 							},
 							failure : function(response) {
+								Helper.otherServicesLogout();
 								console.log("capspay  logout fail");
 							}
 						});
