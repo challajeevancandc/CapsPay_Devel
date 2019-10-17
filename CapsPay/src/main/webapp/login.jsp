@@ -25,6 +25,7 @@
 	if (buildNumber.startsWith("$")) {
 		buildNumber = "0";
 	}
+	String securedToken = (String)request.getSession().getAttribute("securedToken"); 
 %>
 
 <c:set var="serverEnvironment" scope="session" value="<%=serverEnvironment %>" />
@@ -192,58 +193,66 @@
     
     <script src="https://ok1static.oktacdn.com/assets/js/sdk/okta-auth-js/2.0.1/okta-auth-js.min.js" type="text/javascript"></script>
 	<script>
-      	// used by okta auth.js
-		var currentHost = window.location.href;
-      	window.currentHost=currentHost;
-	    var oktaLoginUrl ="<%=oktaLoginUrl%>";
-        window.oktaLoginUrl = oktaLoginUrl;
-	    window.internalOktaSessionCloseUrl = "<%=internalOktaSessionCloseUrl%>";
-	    window.externalOktaSessionCloseUrl = "<%=externalOktaSessionCloseUrl%>";
-	    window.oktaLogoutUrl = "<%=oktaLogoutUrl%>";
-		var n = currentHost.indexOf('?');
-		if (n > 0) {
-			currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
-		}
-		var oktaAuthConfig = {		
-			url: "<%=issuerUrl%>", //issuerUrl
-			// Optional config
-			issuer: "<%=issuer%>",
-			clientId: "<%=clientId%>",
-			redirectUri: currentHost, //redirectUri	
-			// TokenManager config
-			tokenManager: {
-				storage: 'sessionStorage'
+	
+		var currentToken = "<%=securedToken%>";
+		
+		 if(currentToken === null || currentToken.length === 0 || currentToken == "null"){
+			// used by okta auth.js
+			var currentHost = window.location.href;
+	      	window.currentHost=currentHost;
+		    var oktaLoginUrl ="<%=oktaLoginUrl%>";
+	        window.oktaLoginUrl = oktaLoginUrl;
+		    window.internalOktaSessionCloseUrl = "<%=internalOktaSessionCloseUrl%>";
+		    window.externalOktaSessionCloseUrl = "<%=externalOktaSessionCloseUrl%>";
+		    window.oktaLogoutUrl = "<%=oktaLogoutUrl%>";
+			var n = currentHost.indexOf('?');
+			if (n > 0) {
+				currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
 			}
-		}
-		var authClient = new OktaAuth(oktaAuthConfig);
-		window.authClient = authClient;
-	    authClient.token.getWithoutPrompt({
-	    	responseType: ['token'],
-	    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
-	    }).then(function(tokenOrTokens) {
-	    	console.log(tokenOrTokens);
-	    	var accessToken = tokenOrTokens[0].accessToken;
-	    	//To access globally in Application 
-	    	window.myvar = accessToken;
-	    	//To decode access token
-	    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
-		    console.log(playload);
-	    }).catch(function(err) {
-	    	console.log('err', err);
-	    });
-		authClient.session.exists()
-		.then(function(exists) {
-			if (exists) {
-				if (accessToken === "undefined") {
-					location.href =	oktaLoginUrl+"?fromURI="+currentHost;
-				} else {
-					console.log('session exists: ', exists);
+			var oktaAuthConfig = {		
+				url: "<%=issuerUrl%>", //issuerUrl
+				// Optional config
+				issuer: "<%=issuer%>",
+				clientId: "<%=clientId%>",
+				redirectUri: currentHost, //redirectUri	
+				// TokenManager config
+				tokenManager: {
+					storage: 'sessionStorage'
 				}
-		  	} else {
-		  		console.log('no okta session');
-		  		location.href =	oktaLoginUrl+"?fromURI="+currentHost;
-		  	}
-		});
+			}
+			var authClient = new OktaAuth(oktaAuthConfig);
+			window.authClient = authClient;
+		    authClient.token.getWithoutPrompt({
+		    	responseType: ['token'],
+		    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
+		    }).then(function(tokenOrTokens) {
+		    	console.log(tokenOrTokens);
+		    	var accessToken = tokenOrTokens[0].accessToken;
+		    	//To access globally in Application 
+		    	window.myvar = accessToken;
+		    	//To decode access token
+		    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
+			    console.log(playload);
+		    }).catch(function(err) {
+		    	console.log('err', err);
+		    });
+			authClient.session.exists()
+			.then(function(exists) {
+				if (exists) {
+					if (accessToken === "undefined") {
+						location.href =	oktaLoginUrl+"?fromURI="+currentHost;
+					} else {
+						console.log('session exists: ', exists);
+					}
+			  	} else {
+			  		console.log('no okta session');
+			  		location.href =	oktaLoginUrl+"?fromURI="+currentHost;
+			  	}
+			});
+		} else {
+			window.myvar=currentToken;
+		}
+      	
     </script>
       
 	<script type="text/javascript">
