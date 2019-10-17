@@ -196,7 +196,7 @@
 	
 		var currentToken = "<%=securedToken%>";
 		
-		 if(currentToken === null || currentToken.length === 0 || currentToken == "null"){
+		
 			// used by okta auth.js
 			var currentHost = window.location.href;
 	      	window.currentHost=currentHost;
@@ -209,6 +209,7 @@
 			if (n > 0) {
 				currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
 			}
+		 if(currentToken === null || currentToken.length === 0 || currentToken == "null"){
 			var oktaAuthConfig = {		
 				url: "<%=issuerUrl%>", //issuerUrl
 				// Optional config
