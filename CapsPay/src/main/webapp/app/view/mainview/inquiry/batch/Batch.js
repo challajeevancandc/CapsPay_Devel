@@ -430,13 +430,17 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			dataIndex : 'batchId',
 			minWidth : 40
 		}, {
+			text : 'Timecard Count',
+			dataIndex : 'timecardCount',
+			minWidth : 40
+		}, {
 			text : 'Batch Status',
 			dataIndex : 'batchStatus',
 			minWidth : 80
 		}, {
 			text : 'Batch Created',
 			dataIndex : 'batchCreatedDate',
-			minWidth : 120
+			minWidth : 135
 		}, {
 			text : 'Invoice Date',
 			dataIndex : 'invoiceDateFrom',

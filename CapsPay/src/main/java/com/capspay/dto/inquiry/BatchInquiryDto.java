@@ -49,6 +49,7 @@ public class BatchInquiryDto implements Serializable {
 	private Integer offsetRecordsCount;
 	private String jobProduct;
 	private String signatory;
+	private Integer timecardCount;
 
 	public Integer getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -377,4 +378,13 @@ public class BatchInquiryDto implements Serializable {
 	public void setSignatory(String signatory) {
 		this.signatory = signatory;
 	}
+
+	public Integer getTimecardCount() {
+		return timecardCount;
+	}
+
+	public void setTimecardCount(Integer timecardCount) {
+		this.timecardCount = timecardCount;
+	}
+	
 }

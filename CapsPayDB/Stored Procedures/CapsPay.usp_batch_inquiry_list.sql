@@ -73,6 +73,9 @@ AS
           IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
             DROP TABLE #tmp_result
 
+		  IF OBJECT_ID('tempdb..#tmp_tc_count') IS NOT NULL
+            DROP TABLE #tmp_tc_count
+			
           CREATE TABLE #tmp_tc_list
             (
                Batch_id           BIGINT,
@@ -241,14 +244,23 @@ AS
           GROUP      BY
             Pb_billing.Batch_id
 
-          SELECT          DISTINCT
+          --No. of Timecard in Batches
+		  SELECT batch_id,
+                 COUNT(timecard_header_id) AS num_cards
+          INTO   #tmp_tc_count
+          FROM   #tmp_tc_list
+          GROUP  BY
+            batch_id 
+		  
+		  SELECT          DISTINCT
                           Proj.Proj_name AS Projectname,
                           Pb.Batch_id AS Batchid,
                           iif(Ig.Is_finalized = 1
                               AND Ig.Is_sent_to_accounting = 0, 'Invoiced', iif(Ig.Is_finalized = 0, 'Pre-Invoiced', iif(Ig.Is_sent_to_accounting = 1, 'Sent to GL',
                                                                                                                      iif(Pb.Batch_status = 'Submitted', 'Submitted to CAPS',
                           iif(Pb.Batch_status = 'Sent', 'Imported', Pb.Batch_status))))) AS Batchstatus,
-                          format(Pb.Created_on, 'yyyy-MM-dd') AS Batchcreateddate,
+						  tcc.num_cards AS timecardCount,
+                          format(Pb.Created_On, 'yyyy-MM-dd hh:mm:ss') AS Batchcreateddate,
                           format(Ig.Pay_date, 'yyyy-MM-dd') AS Invoicedatefrom,
                           format(Pb.Due_date, 'yyyy-MM-dd') AS Duedatefrom,
                           Cl.Am_customer_num AS Customernumber,
@@ -291,7 +303,8 @@ AS
                                                     AND Inv.Is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Inv.Invoice_group_id
                                                          AND Ig.Is_deleted = 0
-          LEFT OUTER JOIN #tmp_batch_gross bg ON Bg.Batch_id = Ttc.Batch_id
+          LEFT OUTER JOIN #tmp_tc_count tcc ON tcc.Batch_id = ttc.Batch_id
+		  LEFT OUTER JOIN #tmp_batch_gross bg ON Bg.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_expenses be ON Be.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_other_pay bo ON Bo.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_bill bb ON Bb.Batch_id = Ttc.Batch_id
@@ -307,6 +320,7 @@ AS
                           NULL AS Project_name,
                           0 AS Batch_id,
                           NULL AS Batch_status,
+						  0 AS timecardCount,
                           NULL AS Batch_created_date,
                           NULL AS Invoice_date,
                           NULL AS Batch_due_date,
@@ -376,6 +390,9 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
             DROP TABLE #tmp_result
+		  
+		  IF OBJECT_ID('tempdb..#tmp_tc_count') IS NOT NULL
+            DROP TABLE #tmp_tc_count
       -----------------------------------------------------
       END Try
 

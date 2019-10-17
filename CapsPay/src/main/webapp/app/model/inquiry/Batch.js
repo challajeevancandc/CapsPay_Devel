@@ -26,6 +26,9 @@ Ext.define('CapsPay.model.inquiry.Batch', {
 		name : 'batchStatus',
 		type : 'string'
 	}, {
+		name : 'timecardCount',
+		type : 'int'
+	}, {
 		name : 'batchCreated',
 		type : 'string'
 	}, {

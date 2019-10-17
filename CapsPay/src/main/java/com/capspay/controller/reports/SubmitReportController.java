@@ -740,6 +740,11 @@ public class SubmitReportController extends ErrorHandlingController {
 			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Timecard Count");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Batch Status");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
@@ -841,6 +846,12 @@ public class SubmitReportController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.LONG);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(batchInquiryDto.getBatchId() == null ? null : batchInquiryDto.getBatchId().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.INTEGER);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(batchInquiryDto.getTimecardCount().toString());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
