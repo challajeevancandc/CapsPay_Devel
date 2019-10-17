@@ -209,7 +209,6 @@
 			if (n > 0) {
 				currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
 			}
-		 if(currentToken === null || currentToken.length === 0 || currentToken == "null"){
 			var oktaAuthConfig = {		
 				url: "<%=issuerUrl%>", //issuerUrl
 				// Optional config
@@ -223,6 +222,7 @@
 			}
 			var authClient = new OktaAuth(oktaAuthConfig);
 			window.authClient = authClient;
+		 if(currentToken === null || currentToken.length === 0 || currentToken == "null"){
 		    authClient.token.getWithoutPrompt({
 		    	responseType: ['token'],
 		    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
