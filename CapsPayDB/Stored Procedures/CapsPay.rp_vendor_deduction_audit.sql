@@ -445,16 +445,35 @@ BEGIN
       ven.vendor_name,
 	  ven.Am_Vendor_No
 
-    UPDATE Res
-    SET    res.ded_amount = ded.amount,
-           res.deduction_code = ded.deduction_type,
-           res.vendor_name = ded.vendor_name,
-		   res.vendor_code = ded.vendor_code
-    FROM   #tmp_results res
-           JOIN #deductions ded ON ded.eor_employee_id = res.eor_employee_id
-                                   AND res.schedule_occupation_id = ded.schedule_occupation_id
-                                   AND ded.timecard_header_id = res.timecard_header_id
+	SELECT     res.*,
+			   ded.amount AS ded_amount,
+			   ded.deduction_type AS deduction_type,
+			   ded.vendor_name AS vendor_name,
+			   ded.vendor_code AS vendor_code
+	INTO       #tmp_gross_results
+	FROM       (SELECT eor_employee_id,
+					   timecard_header_id,
+					   client_name,
+					   proj_name,
+					   pay_date,
+					   check_number,
+					   batch_id,
+					   invoice_num,
+					   ssn,
+					   workdays,
+					   gross,
+					   occupation,
+					   schedule_occupation_id,
+					   last_name,
+					   first_name,
+					   is_negative_adjustment
+				FROM   #tmp_results) res
+	INNER JOIN #deductions ded ON ded.eor_employee_id = res.eor_employee_id
+								  AND res.schedule_occupation_id = ded.schedule_occupation_id
+								  AND ded.timecard_header_id = res.timecard_header_id 
 
+
+		  
     SELECT ssn,
            Last_Name + ', ' + First_Name AS employeeName,
            client_name,
@@ -470,7 +489,7 @@ BEGIN
            isnull(SUM(ded_amount), 0.00) AS amount,
            eor_employee_id,
            is_negative_adjustment,
-           deduction_code AS deduction_type,
+           deduction_type AS deduction_type,
 		   vendor_name,
 		   vendor_code,
 		     CASE
@@ -482,7 +501,7 @@ BEGIN
                  Proj_Name
              END AS Aggregate_by,
              @P_Aggregate_By AS Aggregate_by_header
-    FROM   #tmp_results
+    FROM   #tmp_gross_results
     GROUP  BY
       ssn,
       eor_employee_id,
@@ -497,10 +516,55 @@ BEGIN
       workdays,
       vendor_name,
 	  vendor_code,
-      deduction_code,
+      deduction_type,
       is_negative_adjustment
     ORDER  BY
 	Aggregate_by,
     Last_Name + ', ' + First_Name,
     eor_employee_id
+
+	    IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+      DROP TABLE #tmp_client_id
+
+    IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+      DROP TABLE #tmp_project_id
+
+    IF OBJECT_ID('tempdb..#tmp_timecards') IS NOT NULL
+      DROP TABLE #tmp_timecards
+
+    IF OBJECT_ID('tempdb..#tmp_tc_gross') IS NOT NULL
+      DROP TABLE #tmp_tc_gross
+
+    IF OBJECT_ID('tempdb..#tmp_vendor_code') IS NOT NULL
+      DROP TABLE #tmp_vendor_code
+
+    IF OBJECT_ID('tempdb..#tmp_pay_sheet_emp_work_dates') IS NOT NULL
+      DROP TABLE #tmp_pay_sheet_emp_work_dates
+
+    IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
+      DROP TABLE #generic_gross_dates_stuff
+
+    IF OBJECT_ID('tempdb..#generic_dates_stuff') IS NOT NULL
+      DROP TABLE #generic_dates_stuff
+
+    IF OBJECT_ID('tempdb..#generic_dates_stuff2') IS NOT NULL
+      DROP TABLE #generic_dates_stuff2
+
+    IF OBJECT_ID('tempdb..#generic_dates_stuff3') IS NOT NULL
+      DROP TABLE #generic_dates_stuff3
+
+    IF OBJECT_ID('tempdb..#generic_dates_stuff4') IS NOT NULL
+      DROP TABLE #generic_dates_stuff4
+
+    IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+      DROP TABLE #tmp_results
+
+    IF OBJECT_ID('tempdb..#deductions') IS NOT NULL
+      DROP TABLE #deductions
+
+    IF OBJECT_ID('tempdb..#dedkeys') IS NOT NULL
+      DROP TABLE #dedkeys
+
+	IF OBJECT_ID('tempdb..#tmp_deduction_code_id') IS NOT NULL
+      DROP TABLE #tmp_deduction_code_id
 END 
