@@ -196,6 +196,9 @@ public class LoginController implements Serializable {
 				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
 				return dto;
 			} else {
+				request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
+				request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+				request.getSession().removeAttribute(ApplicationConstants.USER_INFO);
 				return dto;
 			}
 		}
