@@ -811,9 +811,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							BigDecimal taxableWagesForDeduction = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
 							BigDecimal stateWages = stateGrossDetail.getStateWages();
 							
-							if (gtnData.getResStateCode().equals(stateGrossDetail.getStateCode())) {
+							/*if (gtnData.getResStateCode().equals(stateGrossDetail.getStateCode())) {
 								stateWages = stateWages.add(gtnData.getTotalNonTaxableStateWages());
-							}
+							}*/
 							
 							if (deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) {
 								// Exclude PA wages & NJ wages
