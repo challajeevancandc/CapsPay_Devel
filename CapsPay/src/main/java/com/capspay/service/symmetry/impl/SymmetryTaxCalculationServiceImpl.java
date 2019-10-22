@@ -789,6 +789,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					BigDecimal totalPreTax = BigDecimal.ZERO;
 					
+					BigDecimal dcStateWages = BigDecimal.ZERO;
+					for (GtnStateGrossDataDetails stateGrossDetail : gtnData.getStateGrossDetails()) {
+						if (!gtnData.getResStateCode().equals(stateGrossDetail.getStateCode()) && "11".equals(stateGrossDetail.getStateCode())) {
+							dcStateWages = stateGrossDetail.getStateWages();
+							break;
+						}
+					}
+					
 					for (GtnStateGrossDataDetails stateGrossDetail : gtnData.getStateGrossDetails()) {
 						
 						// Assign prorated pre-tax deduction only taxable states						
@@ -811,7 +819,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							/*if (gtnData.getResStateCode().equals(stateGrossDetail.getStateCode())) {
 								stateWages = stateWages.add(gtnData.getTotalNonTaxableStateWages());
 							}*/
-							
+							taxableWagesForDeduction = taxableWagesForDeduction.subtract(dcStateWages);
 							taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNonTaxableStateWages());
 							
 							if (deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) {
