@@ -788,7 +788,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					Map<String, BigDecimal> preTaxStates = new HashMap<String, BigDecimal>();
 					
 					BigDecimal totalPreTax = BigDecimal.ZERO;
-					String state = EMPTY_STRING;
 					
 					for (GtnStateGrossDataDetails stateGrossDetail : gtnData.getStateGrossDetails()) {
 						
@@ -806,14 +805,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								continue;
 							}
 							
-							state = stateGrossDetail.getStateCode();
-							
 							BigDecimal taxableWagesForDeduction = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
 							BigDecimal stateWages = stateGrossDetail.getStateWages();
 							
 							/*if (gtnData.getResStateCode().equals(stateGrossDetail.getStateCode())) {
 								stateWages = stateWages.add(gtnData.getTotalNonTaxableStateWages());
 							}*/
+							
+							taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNonTaxableStateWages());
 							
 							if (deductionType.equals(com.symmetry.ste.BenefitType._401K) || "NQDC".equalsIgnoreCase(deductionType.toString())) {
 								// Exclude PA wages & NJ wages
@@ -833,12 +832,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 					
 					Iterator<String> preTaxIterator = preTaxStates.keySet().iterator();
-					
-					BigDecimal partialDecimalValue = preTaxDeductions.get(deductionType).subtract(totalPreTax);
-					
-//					if (preTaxStates.containsKey(state)) {
-//						preTaxStates.put(state, preTaxStates.get(state).add(partialDecimalValue));
-//					}
 					
 					while (preTaxIterator.hasNext()) {
 						String key = preTaxIterator.next();
@@ -877,7 +870,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 	}
 	
-	@SuppressWarnings("unchecked")
 	private List<GtnCalculatedTaxData> retrieveEmployeeResSutaTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
@@ -966,7 +958,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		return calculatedTaxes;
 	}
 	
-	@SuppressWarnings("unchecked")
 	private List<GtnCalculatedTaxData> retrievePopAndHeadTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
@@ -1124,7 +1115,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		return calculatedTaxes;
 	}
 	
-	@SuppressWarnings("unchecked")
 	private List<GtnCalculatedTaxData> retrieveTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
@@ -1298,7 +1288,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		gtnData.setCalculatedTaxes(calculatedTaxes);
 		return calculatedTaxes;
 	}
-	@SuppressWarnings("unchecked")
+	
 	private List<GtnCalculatedTaxData> retrieveFLITaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
@@ -1734,7 +1724,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 	}
 	
-	@SuppressWarnings({"unchecked" })
 	private void loadLocalTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		ArrayList<TaxItem> taxList = ste.getTaxList();
 		String localTaxCode = EMPTY_STRING;
