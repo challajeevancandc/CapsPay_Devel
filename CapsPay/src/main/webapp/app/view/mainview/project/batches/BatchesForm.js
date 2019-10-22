@@ -712,7 +712,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					},
 					value : 'Crew',
 					reference : 'BatchTypeCmb',
-					name : 'batchType'
+					name : 'batchType',
+					listeners : {
+						select : 'onSelectBatchType'
+					}
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,

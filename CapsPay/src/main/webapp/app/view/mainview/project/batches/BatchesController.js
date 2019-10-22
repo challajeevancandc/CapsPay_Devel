@@ -770,7 +770,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		me.lookupReference('BatchTypeCmb').enable();
 		
-//		me.lookupReference('txtSubmittedDate').enable();
+		me.lookupReference('txtSubmittedDate').disable();
 		me.lookupReference('txtArrivalDate').enable();
 		me.lookupReference('payrollSourceCmb').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
@@ -893,7 +893,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('txtNoteMessage').setText('');
 			}
-			
+			if (selectedRecord.get('batchStatus') == 'Open' && (selectedRecord.get('batchType') == 'Adjustment' || selectedRecord.get('batchType') == 'Reissue-Checks')) {
+				me.lookupReference('txtSubmittedDate').enable();
+			} else {
+				me.lookupReference('txtSubmittedDate').disable();
+			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
@@ -1237,5 +1241,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 		return true;
+	},
+	
+	onSelectBatchType : function(cmb, record, eOpts) {
+		var me = this;
+		if (cmb.getValue() == 'Adjustment' || cmb.getValue() == 'Reissue-Checks') {
+			me.lookupReference('txtSubmittedDate').enable();
+		} else {
+			me.lookupReference('txtSubmittedDate').disable();
+		}
 	}
 });
