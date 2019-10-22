@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
+					
 					if (window.isExternal == 1) {
 						var mainView = Ext.ComponentQuery.query('app-main')[0];
 						mainView.destroy();
@@ -45,6 +46,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						});
 						Ext.widget('login');
 					} else {
+						
 						//Helper.capsPayLogout();
 						Helper.setIsAdminApp(true);
 						Ext.Ajax.setDefaultHeaders ({
@@ -64,6 +66,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							timeout : 360000,
 							method : 'DELETE',
 							cors : true,
+							async : false,
 							headers : {
 								'Access-Control-Allow-Origin': "*"
 							},
@@ -80,6 +83,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						    url : externalOktaSessionCloseUrl,
 							timeout : 360000,
 							method : 'DELETE',
+							async : false,
 							headers : {
 								'Access-Control-Allow-Origin': "*"
 							},
@@ -95,6 +99,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							url : 'loginController/logout',
 							timeout : 360000,
 							method : 'GET',
+							async : false,
 							success : function(response) {	
 								console.log("capspay  logout");
 								Helper.otherServicesLogout();
