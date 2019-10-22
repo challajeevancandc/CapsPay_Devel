@@ -263,13 +263,21 @@ AS
             a.paysheetid,a.Timecard_Header_Id,
             A.work_state
 
+			UPDATE sg SET sg.res_state=addr.state
+			FROM #state_gross sg
+			JOIN CapsPay.Ps_Pay_Sheet ps ON sg.paysheetid=ps.Pay_Sheet_Id AND ps.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
+
 			UPDATE sg SET sg.stategrosspercent=ISNULL(iif (ISNULL(paygross.totalwages, 0.00) = 0, 0, sg.taxablewages/paygross.totalwages),0.00)
 			FROM #state_gross sg
 			INNER JOIN (
 			SELECT paysheetid,SUM(ISNULL(taxablewages,0)+ISNULL(nontaxablewages,0)) AS totalwages
 			FROM #state_gross
 			WHERE work_state NOT IN (SELECT * FROM #nontaxablestates)
-			GROUP BY paysheetid) AS paygross ON paygross.paysheetid = sg.paysheetid			
+			AND work_state != (CASE WHEN work_state='DC' AND res_state!='DC' THEN 'DC' ELSE '' END)
+			GROUP BY paysheetid) AS paygross ON paygross.paysheetid = sg.paysheetid
+			WHERE sg.work_state NOT IN (SELECT * FROM #nontaxablestates)
+			AND sg.work_state != (CASE WHEN sg.work_state='DC' AND sg.res_state!='DC' THEN 'DC' ELSE '' END)
 
 			
 			IF OBJECT_ID('tempdb..#pre_ded_details') IS NOT NULL
