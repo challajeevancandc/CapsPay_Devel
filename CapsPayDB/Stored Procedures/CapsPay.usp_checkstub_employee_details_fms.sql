@@ -30,7 +30,9 @@ AS
            prodconame     VARCHAR(100),
            projecttitle   VARCHAR(50),
            weekendingdate DATE,
-		   File_Reference_Id VARCHAR(200)
+		   File_Reference_Id VARCHAR(200),
+		   Fms_File_Uploaded_On	DATETIME	NULL,
+		   Is_Override	BIT	NULL
         );
       IF (@P_Check_Number IS NOT NULL OR @P_SSN IS NOT NULL OR @P_Start_Date IS NOT NULL)
         BEGIN
@@ -56,7 +58,9 @@ AS
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
                        GETDATE() AS weekEndingDate,
-					   ps.File_Reference_Id
+					   ps.File_Reference_Id,
+					   ps.Fms_File_Uploaded_On,
+					   ps.Is_Override
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -96,7 +100,9 @@ AS
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
                        GETDATE() AS weekEndingDate,
-					   ps.File_Reference_Id
+					   ps.File_Reference_Id,
+					   ps.Fms_File_Uploaded_On,
+					   ps.Is_Override
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
