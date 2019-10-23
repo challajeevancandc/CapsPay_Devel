@@ -121,7 +121,6 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 						}
 						// end
 						// Remove Login Window
-						me.getView().destroy();
 						Ext.Msg.show({
 							title : 'Status',
 							msg : "Change Password Updated Successfully",
