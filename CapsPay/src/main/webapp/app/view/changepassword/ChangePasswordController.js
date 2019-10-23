@@ -128,23 +128,9 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 							buttons : Ext.Msg.OK,
 							icon : Ext.Msg.INFO,
 							fn : function(btn) {
-								Ext.widget('app-main');
-								// Display login user
-								var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>' + result.systemMessage + '</span></p>';
-								Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
-
-								Ext.Ajax.setDefaultHeaders({
-									'securedToken' : result.securedToken
-								});
-								if (result.systemMessage != undefined && result.systemMessage != "") {
-									Ext.get('prodMaintenanceMessage').update(systemMsg);
-									Ext.Msg.show({
-										title : 'Info',
-										msg : result.systemMessage,
-										icon : Ext.Msg.INFO,
-										buttons : Ext.Msg.OK
-									});
-								}
+								me.getView().destroy();
+								Helper.capsPayLogout();
+								Ext.widget('login');
 							}
 						});
 						// Add the main view to the viewport

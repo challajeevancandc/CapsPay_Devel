@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						});
 						Ext.widget('login');
 					} else {
-						
+
 						//Helper.capsPayLogout();
 						Helper.setIsAdminApp(true);
 						Ext.Ajax.setDefaultHeaders ({
@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 									console.error(err);
 								});
 								//window.localStorage.clear();
-								location.href = oktaLoginUrl;
+								location.href = oktaLoginUrl+"?fromURI="+window.currentHost;
 			            		return;
 							},
 							failure : function(response) {
