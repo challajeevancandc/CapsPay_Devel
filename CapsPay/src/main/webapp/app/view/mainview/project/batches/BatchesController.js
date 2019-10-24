@@ -893,7 +893,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('txtNoteMessage').setText('');
 			}
-			if (selectedRecord.get('batchStatus') == 'Open' && (selectedRecord.get('batchType') == 'Adjustment' || selectedRecord.get('batchType') == 'Reissue-Checks')) {
+			if (selectedRecord.get('batchStatus') != 'Sent to GL' && (selectedRecord.get('batchType') == 'Adjustment' || selectedRecord.get('batchType') == 'Reissue-Checks')) {
 				me.lookupReference('txtSubmittedDate').enable();
 			} else {
 				me.lookupReference('txtSubmittedDate').disable();
