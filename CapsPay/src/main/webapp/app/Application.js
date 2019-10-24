@@ -741,7 +741,7 @@ Ext.define('CapsPay.Application', {
 		    					// Open login window
 		    					Ext.widget('login');
 		    				} else {
-		    					location.href = oktaLoginUrl;
+		    					location.href = oktaLoginUrl+"?fromURI="+window.currentHost;
 		    				}
 	    				}
 	    			}
