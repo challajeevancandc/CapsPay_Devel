@@ -260,7 +260,7 @@ AS
                                                                                                                      iif(Pb.Batch_status = 'Submitted', 'Submitted to CAPS',
                           iif(Pb.Batch_status = 'Sent', 'Imported', Pb.Batch_status))))) AS Batchstatus,
 						  tcc.num_cards AS timecardCount,
-                          format(Pb.Created_On, 'yyyy-MM-dd hh:mm:ss') AS Batchcreateddate,
+                          format(Pb.Created_On, 'yyyy-MM-dd HH:mm:ss') AS Batchcreateddate,
                           format(Ig.Pay_date, 'yyyy-MM-dd') AS Invoicedatefrom,
                           format(Pb.Due_date, 'yyyy-MM-dd') AS Duedatefrom,
                           Cl.Am_customer_num AS Customernumber,
