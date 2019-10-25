@@ -39,7 +39,9 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Paper_Less] [tinyint] NULL,
-[Check_Memo] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Check_Memo] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Display_Check] [bit] NOT NULL CONSTRAINT [DF_Ps_Pay_Sheet_Is_Display_Check] DEFAULT ((1)),
+[Check_Effective_Date] [DATE] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
