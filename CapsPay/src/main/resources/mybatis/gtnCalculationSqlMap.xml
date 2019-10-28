@@ -372,9 +372,22 @@
 	 </update>
 	 
 	<update id="updateInvoiceGroupPayDate" parameterType="java.util.Map">
-		UPDATE CapsPay.Pr_Invoice_Group
-		SET pay_date = #{payDate}
-		WHERE Invoice_Group_Id = #{invoiceGroupId};
+		 UPDATE Capspay.Pr_Invoice_Group
+		 SET    pay_date = CASE
+		                     WHEN ISNULL(tcha.adjustment_type, '') = 'REISSUE_CHECK_PRIOR' THEN
+		                       CONVERT(DATE, DATEADD(dd, -1, DATEADD(yy, DATEDIFF(yy, 0, GETDATE()), 0)))
+		                     ELSE
+		                       #{payDate}
+		                   END
+		 FROM   CapsPay.Pr_Invoice_Group invg
+		        JOIN CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = invg.invoice_group_id
+		                                        AND invg.is_deleted = 0
+		        JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+		                                               AND tch.is_deleted = 0
+		        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+		                                                                AND tcha.is_deleted = 0
+		 WHERE  invg.is_deleted = 0
+				AND invg.Invoice_Group_Id = #{invoiceGroupId};
 	 </update>
 	 
 	 <select id="reIssueChecks" parameterType="java.util.Map" resultType="java.lang.String">

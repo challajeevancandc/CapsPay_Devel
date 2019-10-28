@@ -162,7 +162,11 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("batchNotes", batchNotes);
 		params.put("customerNotes", customerNotes);
 		params.put("isPensionAdjustment", isPensionAdjustment);
-		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performReissueCheck", params);
+		if (adjustmentType.equals("REISSUE_CHECK_PRIOR_YEAR")) {
+			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performReissueCheckForPriorYear", params);
+		} else {
+			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performReissueCheck", params);
+		}
 		return message;
 	}
 	

@@ -20,6 +20,10 @@
 	    EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
 	</select>
 	
+	<select id="performReissueCheckForPriorYear" parameterType="java.util.Map" resultType="java.lang.String">
+	    EXEC CAPSPAY.usp_reissue_check_prior_year_timecards #{batchId}, #{paySheetIds}, #{userId}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
+	</select>
+	
 	<select id="performVoidAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
 		EXEC CAPSPAY.usp_void_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{isNegativeOnly}, 
 				#{negativeType}, #{adjustmentType}, 1, 1, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, 

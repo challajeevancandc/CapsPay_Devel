@@ -218,7 +218,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 								return;
 							}
 							
-							if (adjustmentType != 'REISSUE_CHECK' && selectedRecord[i].get('eorStatus') == 'Closed') {
+							if ((adjustmentType != 'REISSUE_CHECK' || adjustmentType != 'REISSUE_CHECK_PRIOR_YEAR') && selectedRecord[i].get('eorStatus') == 'Closed') {
 								Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
 								return;
 							}
@@ -286,7 +286,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		} else if (rdCheckCashedWrong == 1) {
 			voidType = 'ChkCashedW';
 		}
-		if (adjustmentType == 'REISSUE_CHECK') {
+		if (adjustmentType == 'REISSUE_CHECK' || adjustmentType == 'REISSUE_CHECK_PRIOR_YEAR') {
 			isCheckReissue = 1;
 		}
 		if (adjustmentType == 'WAGE_MOVE') {
@@ -559,7 +559,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		var cbDoNotReCalculateWorkersComp = me.lookupReference('cbDoNotReCalculateWorkersComp');
 		var cbDoNotReCalculateHandlingFees = me.lookupReference('cbDoNotReCalculateHandlingFees');
 
-		if (adjustmentType == 'CUSTOMER_VOID' || adjustmentType == 'CREDIT_DEBIT' || adjustmentType == 'REISSUE_CHECK' || adjustmentType == 'WRONG_EMPLOYEE' || adjustmentType == 'CUSTOM_CREDIT_DEBIT') {
+		if (adjustmentType == 'CUSTOMER_VOID' || adjustmentType == 'CREDIT_DEBIT' || adjustmentType == 'REISSUE_CHECK' || adjustmentType == 'REISSUE_CHECK_PRIOR_YEAR' || adjustmentType == 'WRONG_EMPLOYEE' || adjustmentType == 'CUSTOM_CREDIT_DEBIT') {
 			cmbAdjustmentBatch.show();
 			dspAdjustmentBatch.hide();
 			targetSSNAllowed.hide();
@@ -682,7 +682,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			cbDoNotReCalculateWorkersComp.enable();
 			cbDoNotReCalculateHandlingFees.enable();
 
-		} else if (adjustmentType == 'REISSUE_CHECK') {
+		} else if (adjustmentType == 'REISSUE_CHECK' || adjustmentType == 'REISSUE_CHECK_PRIOR_YEAR') {
 			/*
 			 * cbBilling.disable(); cbBilling.setValue(false); cbEOR.disable(); cbEOR.setValue(false);
 			 */
@@ -876,7 +876,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				'checkNumberTo' : currentForm.checkNumberTo,
 				'payDateFrom' : currentForm.payDateFrom,
 				'payDateTo' : currentForm.payDateTo,
-				'isReIssuechecks' : adjustmentType == "REISSUE_CHECK" ? 1 : 0
+				'isReIssuechecks' : (adjustmentType == "REISSUE_CHECK" || adjustmentType == "REISSUE_CHECK_PRIOR_YEAR") ? 1 : 0
 			});
 			voidAdjustmentListStore.load(function(records, operation, success) {
 				if (success) {
