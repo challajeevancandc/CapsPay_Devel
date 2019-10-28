@@ -942,7 +942,7 @@ public class SubmitReportController extends ErrorHandlingController {
 				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
 				columnData.setColumnValue(batchInquiryDto.getTaxableWages());
 				columnDataList.add(columnData);
-				
+				 
 				columnData = new ExcelColumnData();
 				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
 				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
@@ -1364,7 +1364,7 @@ public class SubmitReportController extends ErrorHandlingController {
 			System.out.println("fileReferenceId : "  + fileReferenceId);
 			if(fileReferenceId == null) {
 				//generate report and get file ref id
-				fileReferenceId = automateCheckStubService.processCheckstubGenerateAutomation(checkNumber);
+				fileReferenceId = automateCheckStubService.processCheckstubGenerateAutomation(checkNumber, eorEmployeeId);
 				if(fileReferenceId == null) {
 					throw new Exception("File generation failed due to internal error");
 				}
