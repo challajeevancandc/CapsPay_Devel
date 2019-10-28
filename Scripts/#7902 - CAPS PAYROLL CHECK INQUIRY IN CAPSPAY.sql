@@ -349,3 +349,10 @@ update tcd set tcd.is_deleted=0
 From capspay.tc_timecard_billing_deduction tcd
 where tcd.Timecard_Billing_Deduction_Id in (734809,	734808,	734811,	734812,	734813,	734814,	734815,	734816,	734817,	734818,	734819,	734820,	734821,	734807,	735235)
 GO
+
+UPDATE tch SET tch.Is_Deleted=0
+FROM CapsPay.Ps_Pay_Sheet ps
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=1
+JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+WHERE YEAR(ps.Pay_Date)<2018 AND ps.Is_Deleted=0
+GO
