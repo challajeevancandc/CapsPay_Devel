@@ -93,12 +93,10 @@ public class AutomateCheckStubService {
 							System.out.println("Schedular process terminated ");
 							return null;
 						}
-
 						Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
 						if(reportMap.isEmpty()) {
 							continue;
 						}
-
 						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), checkstubFmsDto.getCheckNumber() + ".pdf");
 						File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), checkstubFmsDto.getCheckNumber() + ".jprint" );
 						JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
@@ -195,6 +193,8 @@ public class AutomateCheckStubService {
 		}
 		params.put("pCheckNumber_from", checkstubFmsDto.getCheckNumber().toString());
 		params.put("pCheckNumber_to", checkstubFmsDto.getCheckNumber().toString());
+		params.put("pSSN_from", checkstubFmsDto.getSsn());
+		params.put("pSSN_to", checkstubFmsDto.getSsn());
 		params.put("pUserId", checkstubFmsDto.getUpdatedBy() + EMPTY_STRING);
 		params.put("peor", checkstubFmsDto.getEorId() + EMPTY_STRING);
 		params.put("pCheckStub", isCheckStub + EMPTY_STRING);
