@@ -30,18 +30,16 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			var clientId = selectedCheck.get('clientId');
-			var projectId = selectedCheck.get('projectId');
 			var paramsObject = {
 				checkNumber : selectedCheck.get('checkNumber'),
 				clientId : clientId,
-				projectId : projectId,
 				isCheckStub : 1,
 				userId : Helper.getLoginUserId(),
 				eorId : eorId,
 				userName : Helper.getLoginData().userId,
-				ssn : selectedCheck.get('payeeSSN')
+				eorEmployeeId : selectedCheck.get('eorEmployeeId')
 			};
-			me.sendAjaxRequestForReport('submitReportController/checkStubReport', paramsObject);
+			me.sendAjaxRequestForReport('submitReportController/fetchFileFromFMS', paramsObject);
 		} else {
 			Helper.showMessage("No Selection", "Please select a check in the list below", btn, Ext.MessageBox.INFO);
 		}
@@ -59,14 +57,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			params : paramsObject,
 			success : function(response) {
 				try {
-					var result = Ext.decode(response.responseText);
-					if (result.reportAuditId) {
-						var param = {
-							auditReportId : result.reportAuditId,
-							userId : Helper.getLoginUserId()
-							};
-							me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
-					}
+					me.sendAjaxRequestforDisplayReportFromFMS(response.responseText);
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -82,7 +73,24 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			}
 		});
 	},
-
+	sendAjaxRequestforDisplayReportFromFMS : function(serviceUrl) {
+		window.open(serviceUrl);
+		return;
+		var win = Ext.create('Ext.window.Window', {
+			title : 'Reports',
+			items : [{
+				xtype : 'panel',
+				layout : 'fit',
+				id : 'reportPanel',
+				height : '100%',
+				width : '100%',
+				html : '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'
+			}]
+		});
+		win.show();
+		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
+		return;
+	},
 	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
 		window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
 		return;

@@ -53,12 +53,13 @@ public class AutomateCheckStubService {
 
 	@Autowired
 	UploadAPIService UploadAPIService;
-	
+
 	@Autowired
 	EmailService emailService;
 
 	public String processCheckstubGenerateAutomation()  {
 		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
+		
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
 			int hour = DateUtil.getHour24HourFormat();
@@ -74,7 +75,7 @@ public class AutomateCheckStubService {
 				return null;
 			}
 
-			
+
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			List<CheckstubFmsDto>  checkstubList = null;
 			Map<String , FMSDataVO> responseMap = new HashMap<String, FMSDataVO>();
@@ -87,7 +88,7 @@ public class AutomateCheckStubService {
 						//System.out.println(checkstubFmsDto.toString());
 						System.out.println("hour    :  " + hour + " isHoliday : " + isHoliday);
 						hour = DateUtil.getHour24HourFormat();
-						
+
 						if(hour >= 4  && hour < 20 && isHoliday == false) {
 							System.out.println("Schedular process terminated ");
 							return null;
@@ -97,7 +98,7 @@ public class AutomateCheckStubService {
 						if(reportMap.isEmpty()) {
 							continue;
 						}
-						
+
 						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), checkstubFmsDto.getCheckNumber() + ".pdf");
 						File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), checkstubFmsDto.getCheckNumber() + ".jprint" );
 						JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
@@ -115,12 +116,14 @@ public class AutomateCheckStubService {
 						if(jprintFile.exists()) {
 							jprintFile.delete();
 						}
-					
+
 					} catch (Exception e) {
 						e.printStackTrace();
-						errorMessagesList.append(e.getMessage()).append(" \n");
+						if(e.getMessage() != null && !e.getMessage().isEmpty()) {
+							errorMessagesList.append(e.getMessage()).append(" \n");
+						}
 					}
-					
+
 				}
 				if(errorMessagesList.length() > 0) {
 					SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
@@ -138,44 +141,47 @@ public class AutomateCheckStubService {
 		}
 		return null;
 	}
-	
-	public String processCheckstubGenerateAutomation(String checkNumber)  {
+
+	public String processCheckstubGenerateAutomation(String checkNumber, Integer eorEmployeeId)  {
 		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
 		try {
 			Calendar cal = Calendar.getInstance(Locale.getDefault());
 
-			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
+			//String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			List<CheckstubFmsDto>  checkstubList = null;
-			if(scheduleStatus != null && scheduleStatus.equals("true")) {
-				checkstubList = eorDao.fetchCheckstubEmpDetails(checkNumber);
-				for(CheckstubFmsDto checkstubFmsDto : checkstubList) {
-					logger.info(checkstubFmsDto.toString());
-					Map reportMap = this.checkStubReport( 1, "SCHEDULE_USER", checkstubFmsDto);
-					if(reportMap.isEmpty()) {
-						break;
-					}
-					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), checkstubFmsDto.getCheckNumber() + ".pdf");
-					File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), checkstubFmsDto.getCheckNumber() + ".jprint" );
-					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
-					FileDataVO fileDetailsVo = new FileDataVO();
-					fileDetailsVo.setFileName(checkstubFmsDto.getCheckNumber().toString());
-					fileDetailsVo.setProjectOrganizationId(Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
-					fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
-					Map<String, Object> map = prepareUploadMetaData(checkstubFmsDto);
-					String fileId = UploadAPIService.uploadCall(fileDetailsVo, map);
-
-					if(resultFile.exists()) {
-						resultFile.delete();
-					}
-					if(jprintFile.exists()) {
-						jprintFile.delete();
-					}
-					return fileId;
+			//if(scheduleStatus != null && scheduleStatus.equals("true")) {
+			checkstubList = eorDao.fetchCheckstubEmpDetails(checkNumber);
+			for(CheckstubFmsDto checkstubFmsDto : checkstubList) {
+				if(eorEmployeeId.intValue() != checkstubFmsDto.getEmployeeId().intValue()) {
+					continue;
 				}
+				System.out.println(checkstubFmsDto.toString());
+				Map<String, String> reportMap = this.checkStubReport( 1, "SCHEDULE_USER", checkstubFmsDto);
+				if(reportMap.isEmpty()) {
+					break;
+				}
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), checkstubFmsDto.getCheckNumber() + ".pdf");
+				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), checkstubFmsDto.getCheckNumber() + ".jprint" );
+				JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
+				FileDataVO fileDetailsVo = new FileDataVO();
+				fileDetailsVo.setFileName(checkstubFmsDto.getCheckNumber().toString());
+				fileDetailsVo.setProjectOrganizationId(Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
+				fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
+				Map<String, Object> map = prepareUploadMetaData(checkstubFmsDto);
+				String fileId = UploadAPIService.uploadCall(fileDetailsVo, map);
+
+				if(resultFile.exists()) {
+					resultFile.delete();
+				}
+				if(jprintFile.exists()) {
+					jprintFile.delete();
+				}
+				return fileId;
 			}
+			//}
 		} catch (Exception e) {
 			e.printStackTrace();
-			}
+		}
 		return null;
 	}
 
