@@ -12,6 +12,7 @@ import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
+import com.capspay.model.system.FMSErrorLog;
 
 public interface SubmitReportService {
 
@@ -67,4 +68,6 @@ public interface SubmitReportService {
 	public Map<String, String> buildReportForFMS(Map<String, String> parameters) throws Exception;
 
 	String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId);
+
+	void saveFmsData(FMSErrorLog fmsErrorLog);
 }
