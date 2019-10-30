@@ -15,6 +15,4 @@ public interface FMSErrorLogDao {
 
 	public void saveFmsData(FMSErrorLog fmsErrorLog);
 
-	public void saveFmsBulkData(Map<Long, String> errorMap);
-
 }

@@ -53,30 +53,4 @@ public class FMSErrorLogDaoImpl implements FMSErrorLogDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
-	@Override
-	public void saveFmsBulkData(Map<Long, String> errorMap) {
-		Iterator<Entry<Long, String>> iterator = errorMap.entrySet().iterator();
-		//EntityTransaction entityTransaction = entityManager.getTransaction();
-		try {
-			//entityTransaction.begin();
-			while(iterator.hasNext()) {
-				System.out.println("*****HHHHH****)");
-				//entityTransaction.commit();
-				//entityTransaction.begin();
-				Entry<Long, String> entry = iterator.next();
-				FMSErrorLog fmsErrorLog = new FMSErrorLog();
-				fmsErrorLog.setCheckNumber(String.valueOf(entry.getKey()));
-				fmsErrorLog.setErrorMessage(entry.getValue());
-				fmsErrorLog.setUpdateDatetime(new Date());
-				fmsErrorLog.setDeleted(0);
-				entityManager.merge(fmsErrorLog);
-			}
-			//entityTransaction.commit();
-		 } catch (RuntimeException e) {
-		    throw e;
-		} finally {
-		    entityManager.close();
-		}
-	}
-
 }
