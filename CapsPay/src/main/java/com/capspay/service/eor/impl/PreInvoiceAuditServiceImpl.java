@@ -191,7 +191,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, payDate, isFinalized);
 				}
 				
-				if(batchInfo.getAdjustmentType().equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
+				if(batchInfo.getAdjustmentType() != null && batchInfo.getAdjustmentType().equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
 					Calendar now = Calendar.getInstance();
 					int year = now.get(Calendar.YEAR);
 					String yearInString = String.valueOf(year-1);
@@ -370,7 +370,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
 					runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 				}
-				if(adjustmentType.equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
+				if(adjustmentType != null && adjustmentType.equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
 					Calendar now = Calendar.getInstance();
 					int year = now.get(Calendar.YEAR);
 					String yearInString = String.valueOf(year-1);
