@@ -2,12 +2,11 @@ package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.ERRORED;
+import static com.capspay.utils.GtnConstants.INVOICED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
-import static com.capspay.utils.GtnConstants.INVOICED;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -192,10 +191,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				
 				if(batchInfo.getAdjustmentType() != null && batchInfo.getAdjustmentType().equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
-					Calendar now = Calendar.getInstance();
-					int year = now.get(Calendar.YEAR);
-					String yearInString = String.valueOf(year-1);
-					final String reissuePayDate = yearInString+"-12-31";	
+					String previousInvoceDate = gtnService.getPreviousInvoicePayDate(batchId);
+					String str[] = previousInvoceDate.split("-");
+			        String year = str[0];
+					final String reissuePayDate = year+"-12-31";	
 					System.out.println("reissuePayDate: "+reissuePayDate);
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, reissuePayDate, result.getStatus(), isFinalized);
 					result.setPayDate(reissuePayDate);
@@ -330,15 +329,17 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
-		if (StringUtils.isBlank(payDate)) {
-			payDate = DateUtil.getCurrentDate();
-		}
-		
-		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
-			payDate = DateUtil.getCurrentDate();
-		}
+
 		
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
+		
+		if (StringUtils.isBlank(payDate) && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
+			payDate = DateUtil.getCurrentDate();
+		}
+		
+		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate()) && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
+			payDate = DateUtil.getCurrentDate();
+		}
 		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();				
 		result.setInvoiceGroupId(invoiceGroupId);
@@ -370,18 +371,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
 					runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 				}
-				if(adjustmentType != null && adjustmentType.equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
-					Calendar now = Calendar.getInstance();
-					int year = now.get(Calendar.YEAR);
-					String yearInString = String.valueOf(year-1);
-					final String reissuePayDate = yearInString+"-12-31";	
-					System.out.println("reissuePayDate: "+reissuePayDate);
-					gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, reissuePayDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
-					result.setPayDate(reissuePayDate);
-				}
-				else {
-					gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
-				}
+
+				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 				
 			}
 		}

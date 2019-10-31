@@ -752,4 +752,10 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("paySheetId", paySheetId);
 		sessionTemplate.selectList("gtnCalculationSqlMap.updatePaySheetForFMSIsOverride", params);
 	}
+
+	public String getPreviousInvoicePayDate(Long batchId) {
+		logger.info("getPreviousInvoicePayDate");
+		String invoiceDate = sessionTemplate.selectOne("gtnCalculationSqlMap.getPreviousInvoicePayDate", batchId);
+		return invoiceDate;
+	}
 }

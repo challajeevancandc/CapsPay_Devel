@@ -201,4 +201,6 @@ public interface GtnCalculationDao {
 
 	void updatePaySheetForFMSIsOverride(Long paySheetId);
 
+	String getPreviousInvoicePayDate(Long batchId);
+
 }

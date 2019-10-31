@@ -900,6 +900,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		return checkPrintDao.updateBankNextCheckNumber(checkNumberDto);
 	}
 	
+	public String getPreviousInvoicePayDate(Long batchId) throws Exception {
+		logger.info("getPreviousInvoicePayDate - Started");
+		return gtnCalculationDao.getPreviousInvoicePayDate(batchId);
+	}
 	@Override
 	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
 		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");

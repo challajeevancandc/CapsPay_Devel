@@ -74,6 +74,26 @@
 		
 	</select>
 	
+	<select id="getPreviousInvoicePayDate" parameterType="java.lang.Long" resultType="java.lang.String">
+	
+		SELECT TOP 1 invg.pay_date
+		FROM   CapsPay.Pa_Batch pb
+		JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+		                                         AND tch.is_deleted = 0
+		JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+		                                                     AND tcha.is_deleted = 0
+		JOIN   CapsPay.Tc_Timecard_Header tch_prev ON tch_prev.timecard_header_id = tch.timecard_header_adjusted_from_id
+		                                              AND tch_prev.is_deleted = 0
+		JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch_prev.pay_sheet_id
+		                                  AND ps.is_deleted = 0
+		JOIN   CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+		                                        AND invg.is_deleted = 0
+		WHERE  pb.is_deleted = 0
+		       AND tcha.adjustment_type = 'REISSUE_CHECK_PRIOR'
+		       AND tch.batch_id = #{batchId} 
+		
+	</select>
+	
 	
 	
 	<select id="getTaxableGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.TaxableGrossDto">
@@ -372,22 +392,28 @@
 	 </update>
 	 
 	<update id="updateInvoiceGroupPayDate" parameterType="java.util.Map">
-		 UPDATE Capspay.Pr_Invoice_Group
-		 SET    pay_date = CASE
-		                     WHEN ISNULL(tcha.adjustment_type, '') = 'REISSUE_CHECK_PRIOR' THEN
-		                       CONVERT(DATE, DATEADD(dd, -1, DATEADD(yy, DATEDIFF(yy, 0, GETDATE()), 0)))
-		                     ELSE
-		                       #{payDate}
-		                   END
-		 FROM   CapsPay.Pr_Invoice_Group invg
-		        JOIN CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = invg.invoice_group_id
-		                                        AND invg.is_deleted = 0
-		        JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
-		                                               AND tch.is_deleted = 0
-		        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-		                                                                AND tcha.is_deleted = 0
-		 WHERE  invg.is_deleted = 0
-				AND invg.Invoice_Group_Id = #{invoiceGroupId};
+		UPDATE Capspay.Pr_Invoice_Group
+		SET    pay_date = CASE
+		                    WHEN isnull(tcha.adjustment_type, '') = 'REISSUE_CHECK_PRIOR' THEN
+		                      CONVERT(DATE, CONVERT(VARCHAR, YEAR(ps_prev.pay_date))
+		                                    + '-12-31')
+		                    ELSE
+		                      #{payDate}
+		                  END
+		FROM   CapsPay.Pr_Invoice_Group invg
+		       JOIN CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = invg.invoice_group_id
+		                                       AND invg.is_deleted = 0
+		       JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+		                                              AND tch.is_deleted = 0
+		       LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+		                                                               AND tcha.is_deleted = 0
+		       LEFT JOIN Capspay.Tc_Timecard_Header tch_pre ON tch_pre.timecard_header_id = tch.timecard_header_adjusted_from_id
+		                                                       AND tch_pre.is_deleted = 0
+		       LEFT JOIN CapsPay.Ps_Pay_Sheet ps_prev ON ps_prev.pay_sheet_id = tch_pre.pay_sheet_id
+		                                                 AND ps_prev.is_deleted = 0
+		WHERE  invg.is_deleted = 0
+		       AND invg.invoice_group_id = #{invoiceGroupId}; 
+	
 	 </update>
 	 
 	 <select id="reIssueChecks" parameterType="java.util.Map" resultType="java.lang.String">
