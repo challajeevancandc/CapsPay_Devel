@@ -70,136 +70,135 @@ $F{vendor_name} :
 ($F{Aggregate_by_header}.equals( "Client" ) ? $F{client_name} :
    ($F{Aggregate_by_header}.equals( "Project" ) ? $F{proj_name}: $F{deduction_type}))]]></groupExpression>
 		<groupHeader>
-			<band height="31">
-				<staticText>
-					<reportElement uuid="575a0fde-cf12-4c28-8de6-da61c0662385" x="0" y="0" width="169" height="15"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Customer#]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="64b8a978-13fb-4205-9162-1e40ae50863d" x="169" y="0" width="146" height="15"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Project/Job]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="e796d126-09aa-4c38-b9b4-6d0e6bb02a6b" x="315" y="0" width="102" height="15"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Vendor Name]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="24a505de-8976-45cc-b4b6-f3fe46d4fd2f" x="487" y="0" width="74" height="28" isPrintWhenDetailOverflows="true"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Invoice Number]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="b460ab4a-2c94-4ec0-a694-35c9f6ec42f7" x="561" y="0" width="71" height="15" isPrintWhenDetailOverflows="true"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Batch Number]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="c4ac6cb3-db9d-453d-bae6-7fd0a9d8a144" x="632" y="0" width="100" height="15"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Employee Name]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="d89ba8e4-6c9f-4a57-8a3e-d5dc084ce8f3" x="732" y="0" width="75" height="15" isPrintWhenDetailOverflows="true"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Employee SSN]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="6e417fc4-6d56-4ead-b28d-8f7191eba5df" x="807" y="0" width="123" height="15"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Job Title ]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="970f2f1b-187e-4af3-929e-e49a95a22a85" x="930" y="0" width="83" height="28"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Employee Check Number]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="ce169d70-88c6-4a3c-a27e-e9eab5cc0cab" x="1013" y="0" width="58" height="28"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Employee Check Date]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="ee11a639-23d4-4579-baa6-ea3f57604721" x="1071" y="0" width="108" height="15"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Work dates]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="3869859b-b3c5-4d27-8dfb-89452e21b7da" x="1179" y="0" width="39" height="15"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Days]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="a95cb2e9-7f73-4de9-9ffa-75feebbf1103" x="1218" y="0" width="64" height="15" isPrintWhenDetailOverflows="true"/>
-					<textElement textAlignment="Right">
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Gross wages]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="e25cf67a-e696-4819-8f3e-6d5d0db1afa4" x="1282" y="0" width="76" height="28" isPrintWhenDetailOverflows="true"/>
-					<textElement>
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Deduction Code]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="73a219a9-5b81-408d-9e22-26943f532c6e" x="1358" y="0" width="112" height="15"/>
-					<textElement textAlignment="Right">
-						<font fontName="Arial" size="10" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Deduction Amount]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="e844c28e-47f5-4ad4-8322-b51b2b670c7f" x="417" y="0" width="70" height="28"/>
-					<textElement>
-						<font fontName="Arial" isBold="true"/>
-					</textElement>
-					<text><![CDATA[Vendor Code]]></text>
-				</staticText>
-			</band>
+			<band height="3" splitType="Stretch"/>
 		</groupHeader>
 	</group>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
-	<pageHeader>
-		<band height="21" splitType="Stretch">
+	<title>
+		<band height="52" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="a9985e0b-25e5-4994-b138-3d5787ededd6" x="561" y="0" width="369" height="20"/>
+				<reportElement uuid="466a34e1-eca3-4eb1-9441-043f898d009e" x="561" y="0" width="369" height="20"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="12" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Vendor Deduction Audit Report]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="5c0d2757-743d-4e69-9cb3-35032ba8196c" x="0" y="21" width="169" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Customer#]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="43efbbcb-6d3b-4cc5-82e2-3130dd2c38c5" x="169" y="21" width="146" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Project/Job]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1dc89d12-9052-4eef-8f11-2d539cefbb5e" x="315" y="21" width="102" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Vendor Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d442f081-cf62-4791-bb6d-6f61bd51dd3b" x="487" y="21" width="74" height="28" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Invoice Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="31c1b325-904d-46ec-bfb8-b9c37cde4ff4" x="561" y="21" width="71" height="15" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Batch Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="66233195-0557-47a4-bc6c-fa0cf6319d7c" x="632" y="21" width="100" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Employee Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="498ead53-5710-4770-a659-a44180cf4555" x="732" y="21" width="75" height="15" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Employee SSN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="4819cc5e-c151-4025-9df7-2e1f4f9859fb" x="807" y="21" width="123" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Job Title ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="73b79da2-393c-455f-8811-5bbc467ab9d3" x="930" y="21" width="83" height="28"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Employee Check Number]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e7f76768-10db-469a-916b-649304bf28b5" x="1013" y="21" width="58" height="28"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Employee Check Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="80aa0db0-2fb5-4489-bd0a-506c476feb05" x="1071" y="21" width="108" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Work Dates]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e1deb856-720d-447f-b04f-6ba17b4efa5e" x="1179" y="21" width="39" height="15"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Days]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="da6aca25-050e-4be9-88d5-f0bed14cdf0e" x="1218" y="21" width="64" height="28" isPrintWhenDetailOverflows="true"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Gross Wages]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="47dbf39c-dc7a-4ed9-85f6-439aa1a6c303" x="1282" y="21" width="76" height="28" isPrintWhenDetailOverflows="true"/>
+				<textElement>
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Deduction Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="155a4ff7-50ba-4f61-a8a1-68fb01ed3512" x="1358" y="21" width="112" height="15"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Deduction Amount]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="e77eb37b-5ef5-486b-8623-40702eb30b9f" x="417" y="21" width="70" height="28"/>
+				<textElement>
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Vendor Code]]></text>
+			</staticText>
 		</band>
-	</pageHeader>
+	</title>
 	<detail>
 		<band height="21" splitType="Stretch">
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
