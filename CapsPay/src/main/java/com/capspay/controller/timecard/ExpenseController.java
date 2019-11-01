@@ -54,6 +54,7 @@ public class ExpenseController extends ErrorHandlingController  {
 	ExpenseDto saveOrUpdateExpense(@RequestBody ExpenseDto expenseDto) throws Exception {
 		logger.info("ExpenseController -> saveOrUpdateExpense");
 		try {
+			expenseDto = encodeClass(ExpenseDto.class, expenseDto);
 			expenseDto = expenseService.saveOrUpdateExpense(expenseDto);
 			expenseDto = expenseService.updateTimecardHeaderExpenseTotals(expenseDto);
 			return expenseDto;

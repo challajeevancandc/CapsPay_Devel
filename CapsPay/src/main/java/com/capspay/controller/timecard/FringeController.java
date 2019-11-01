@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.service.timecard.FringeService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class FringeController extends ErrorHandlingController {
@@ -42,6 +43,8 @@ public class FringeController extends ErrorHandlingController {
 	List<FringeDto> saveOrUpdateFringes(@RequestBody List<FringeDto> fringeList) throws Exception {
 		logger.info("FringeController -> saveOrUpdateFringes");
 		try {
+			
+			fringeList = this.encodeClassList(new TypeReference<List<FringeDto>>() {}, fringeList) ;
 			return fringeService.saveOrUpdateFringes(fringeList);
 		} catch (Exception e) {
 			throw e;

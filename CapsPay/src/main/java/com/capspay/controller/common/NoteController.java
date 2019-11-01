@@ -39,6 +39,7 @@ public class NoteController extends ErrorHandlingController {
     public @ResponseBody
     NoteDto saveOrUpdateNote(@RequestBody NoteDto noteDto) throws Exception {
 		logger.info("NoteController -> saveOrUpdateNote");
+		noteDto = encodeClass(NoteDto.class, noteDto);
 		return noteService.saveOrUpdateNote(noteDto);
     }
 	

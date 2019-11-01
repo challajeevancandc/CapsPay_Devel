@@ -30,6 +30,7 @@ import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class InvoiceController extends ErrorHandlingController {
@@ -66,6 +67,7 @@ public class InvoiceController extends ErrorHandlingController {
 	@ResponseBody
 	public Integer unFinalizeInvoice(@RequestBody List<UnfinalizeInvoiceDto> unfinalizeInvoiceList, boolean isAdmin) throws Exception {
 		logger.info("InvoiceController -> unFinalizeInvoice");
+		unfinalizeInvoiceList = encodeClassList( new TypeReference<List<UnfinalizeInvoiceDto>>() {}, unfinalizeInvoiceList);
 		return invoiceService.unFinalizeInvoice(unfinalizeInvoiceList, isAdmin);
 	}
 

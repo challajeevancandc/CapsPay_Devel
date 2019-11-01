@@ -44,6 +44,7 @@ public class BatchGrossCostCodeController extends ErrorHandlingController {
 	BatchGrossCostCodeDto saveOrUpdateBatchGrossCostCode(@RequestBody BatchGrossCostCodeDto batchGrossCostCodeDto) throws Exception {
 		logger.info("BatchGrossCostCodeController -> saveOrUpdateBatchGrossCostCode");
 		try {
+			batchGrossCostCodeDto = encodeClass(BatchGrossCostCodeDto.class, batchGrossCostCodeDto);
 			batchGrossCostCodeDto = batchGrossCostCodeService.saveOrUpdateBatchGrossCostCode(batchGrossCostCodeDto);
 			return batchGrossCostCodeDto;
 		} catch (Exception e) {

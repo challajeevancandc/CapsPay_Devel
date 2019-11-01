@@ -52,6 +52,7 @@ public class FringeTypeController extends ErrorHandlingController {
 	public @ResponseBody
 	FringeTypeDto saveOrUpdateFringeType(@RequestBody FringeTypeDto fringeTypeDto) throws Exception {
 		logger.info("FringeTypeController -> saveOrUpdateFringeType");
+		fringeTypeDto = encodeClass(FringeTypeDto.class, fringeTypeDto);
 		return this.fringeTypeService.saveOrUpdateFringeType(fringeTypeDto);
 	}
 	

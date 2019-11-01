@@ -43,6 +43,7 @@ public class WcCodeController extends ErrorHandlingController {
 	WcCodeDto saveOrUpdateWcCode(@RequestBody WcCodeDto wcCodeDto) throws Exception {
 		logger.info("WcCodeController -> saveOrUpdateWcCode");
 		try {
+			wcCodeDto = encodeClass(WcCodeDto.class, wcCodeDto);
 			wcCodeDto = this.wcCodeService.saveOrUpdateWcCode(wcCodeDto);
 			wcCodeDto.setSuccess(true);
 			return wcCodeDto;

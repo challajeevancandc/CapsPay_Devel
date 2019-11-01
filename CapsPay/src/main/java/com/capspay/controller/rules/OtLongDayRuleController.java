@@ -75,6 +75,7 @@ public class OtLongDayRuleController extends ErrorHandlingController {
 	@ResponseBody
 	public OtLongDayRuleDto saveOrUpdateOtLongDayRule(@RequestBody OtLongDayRuleDto otLongDayRuleDto) throws Exception {
 		logger.info("OTLongDayRuleController -> saveOrUpdateOtLongDayRule");
+		otLongDayRuleDto = encodeClass(OtLongDayRuleDto.class, otLongDayRuleDto);
 		return this.otLongDayRuleService.saveOrUpdateOtLongDayRule(otLongDayRuleDto);
 		
 	}

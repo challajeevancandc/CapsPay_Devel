@@ -50,6 +50,8 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 	public @ResponseBody
 	FringeRuleLineDto saveOrUpdateFringeRuleLines(@RequestBody FringeRuleLineDto fringeRuleLineDto) throws Exception {
 		logger.info("FringeRuleLinesController -> saveOrUpdateFringeRuleLines");
+		fringeRuleLineDto = encodeClass(FringeRuleLineDto.class, fringeRuleLineDto);
+		fringeRuleLineDto = encodeClass(FringeRuleLineDto.class, fringeRuleLineDto);
 		return fringeRuleLineService.saveOrUpdateFringeRuleLine(fringeRuleLineDto);
 	}
 

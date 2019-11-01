@@ -1,0 +1,46 @@
+package com.capspay.utils;
+
+import java.util.Hashtable;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Map.Entry;
+
+public class StringUtils
+{
+
+	static Map<String,String> html_specialchars_table = new Hashtable<String,String>();
+	static Map<String,String> encode_specialchars_table = new Hashtable<String,String>();
+	static {
+		html_specialchars_table.put("&lt;","<");
+		html_specialchars_table.put("&gt;",">");
+		html_specialchars_table.put("&amp;","&");
+		
+		//encode_specialchars_table.put("&", "&amp;");
+		encode_specialchars_table.put("<", "&lt;");
+		encode_specialchars_table.put(">", "&gt;");
+		
+	}
+	
+	
+	public static String htmlspecialcharsDecode(String s){
+		Iterator<Entry<String,String>> en = html_specialchars_table.entrySet().iterator();
+		while(en.hasNext()){
+			Entry<String,String> entry = en.next();
+			String key = entry.getKey();
+			String val = html_specialchars_table.get(key);
+			s = s.replaceAll(key, val);
+		}
+		return s;
+	}
+
+	public static String htmlspecialcharsEncode(String s) {
+		Iterator<Entry<String,String>> en = encode_specialchars_table.entrySet().iterator();
+		while(en.hasNext()){
+			Entry<String,String> entry = en.next();
+			String key = entry.getKey();
+			String val = encode_specialchars_table.get(key);
+			s = s.replaceAll(key, val);
+		}
+		return s;
+	}
+}

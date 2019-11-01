@@ -25,6 +25,7 @@ import com.capspay.utils.ExcelStyleTypeEnum;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * This controller is used to perform CRUD operation on cl_client_sui(eor
@@ -68,6 +69,7 @@ public class BillingSuiController extends ErrorHandlingController {
 	BillingSuiDto saveOrUpdateBillingSui(@RequestBody BillingSuiDto billingSuiDto) throws Exception {
 		try {
 			logger.info("BillingSuiController -> saveOrUpdateBillingSui");
+			billingSuiDto = encodeClass(BillingSuiDto.class, billingSuiDto);
 			billingSuiDto = this.billingSuiService.saveOrUpdateBillingSui(billingSuiDto);
 			billingSuiDto.setSuccess(true);
 			return billingSuiDto;
@@ -180,6 +182,7 @@ public class BillingSuiController extends ErrorHandlingController {
 	@RequestMapping(value = "/billingSUIController/importBillingSui", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody String importBillingSui(@RequestBody List<BillingSuiDto> BillingSuiList) throws Exception {
 		try {
+			BillingSuiList = encodeClassList(new TypeReference<List<BillingSuiDto>>() {}, BillingSuiList);
 			billingSuiService.saveOrUpdateBillingSuiList(BillingSuiList);
 		} catch(Exception e) {
 			e.printStackTrace();

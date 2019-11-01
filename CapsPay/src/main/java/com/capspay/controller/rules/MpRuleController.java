@@ -82,6 +82,7 @@ public class MpRuleController extends ErrorHandlingController {
 	public @ResponseBody
 	MpRuleDto saveOrUpdateMpRule(@RequestBody MpRuleDto mpRuleDto) throws Exception {
 		logger.info("MpRuleController -> saveOrUpdateMpRule");
+		mpRuleDto = encodeClass(MpRuleDto.class, mpRuleDto);
 		return mpRuleService.saveOrUpdateMpRule(mpRuleDto);
 	}
 	

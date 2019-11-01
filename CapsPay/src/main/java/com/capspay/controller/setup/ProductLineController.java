@@ -38,6 +38,7 @@ public class ProductLineController extends ErrorHandlingController {
 	ProductLineDto saveOrUpdateProductLine(@RequestBody ProductLineDto productLineDto) throws Exception {
 		try {
 			logger.info("ProductLineController -> saveOrUpdateProductLine");
+			productLineDto = encodeClass(ProductLineDto.class, productLineDto);
 			productLineDto = this.productLineService.saveOrUpdateProductLine(productLineDto);
 			return productLineDto;
 		} catch (Exception e) {

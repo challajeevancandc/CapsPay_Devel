@@ -12,11 +12,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.InvoiceBalanceDto;
 import com.capspay.service.eor.InvoiceBalanceService;
 
 @RestController
-public class InvoiceBalanceController {
+public class InvoiceBalanceController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(InvoiceBalanceController.class);
 	
@@ -40,6 +41,7 @@ public class InvoiceBalanceController {
 	public @ResponseBody InvoiceBalanceDto updateInvoiceBalance(@RequestBody InvoiceBalanceDto invoiceBalanceDto) throws Exception {
 		logger.info("InvoiceBalanceController -> updateInvoiceBalance");
 		try {			
+			invoiceBalanceDto = encodeClass(InvoiceBalanceDto.class, invoiceBalanceDto	);
 			invoiceBalanceDto = this.invoiceBalanceService.updateInvoiceBalance(invoiceBalanceDto);
 			return invoiceBalanceDto;
 		} catch (Exception e) {

@@ -37,6 +37,7 @@ public class DepartmentController extends ErrorHandlingController {
 	public @ResponseBody
 	DepartmentDto saveOrUpdateDepartment(@RequestBody DepartmentDto departmentDto) throws Exception {
 		logger.info("DepartmentController -> saveOrUpdateDepartment");
+		departmentDto = encodeClass(DepartmentDto.class, departmentDto);
 		return this.departmentService.saveOrUpdateDepartment(departmentDto);
 	}
 	

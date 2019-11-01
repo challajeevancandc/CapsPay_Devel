@@ -3,6 +3,9 @@ package com.capspay.controller.security;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +20,7 @@ import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.security.UserService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.ResponseList;
 
 /**
@@ -67,9 +71,15 @@ public class UserController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/userController/saveOrUpdateUserRoles", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	SecurityUserDto saveOrUpdateUserRoles(@RequestBody SecurityUserDto securityUserDto) throws Exception {
+	SecurityUserDto saveOrUpdateUserRoles(@RequestBody SecurityUserDto securityUserDto, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
 		logger.info("UserController -> saveOrUpdateUserRoles");
-		return this.userService.saveOrUpdateUserRoles(securityUserDto);
+		if(userDto != null && userDto.isAdmin()== true) {
+			securityUserDto = encodeClass(SecurityUserDto.class, securityUserDto);
+			return this.userService.saveOrUpdateUserRoles(securityUserDto);
+		} else {
+			throw new Exception("Invalid access");
+		}
 	}
 
 	public void setUserService(UserService userService) {

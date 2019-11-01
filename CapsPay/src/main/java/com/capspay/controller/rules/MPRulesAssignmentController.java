@@ -54,6 +54,7 @@ public class MPRulesAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	MPRuleAssignmentDto saveOrUpdateMPRuleAssignment(@RequestBody MPRuleAssignmentDto mpRuleAssignmentDto) throws Exception {
 		logger.info("MPRulesAssignmentController -> saveOrUpdateMPRuleAssignment");
+		mpRuleAssignmentDto = encodeClass(MPRuleAssignmentDto.class, mpRuleAssignmentDto);
 		return this.mpRuleAssignmentService.saveOrUpdateMPRuleAssignment(mpRuleAssignmentDto);
 	}
 }

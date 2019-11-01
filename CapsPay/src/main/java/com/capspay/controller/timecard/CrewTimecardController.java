@@ -95,6 +95,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		int isMinWageError = 0;
 		Map<String, Object> params = new HashMap<String, Object>();
 		try {
+			crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
 			} else {

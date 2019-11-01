@@ -35,6 +35,7 @@ public class ProjectBatchFeeController extends ErrorHandlingController {
 	public @ResponseBody
 	ProjectBatchFeeDto saveOrUpdateProjectBatchFee(@RequestBody ProjectBatchFeeDto projectBatchFeeDto) throws Exception {
 		logger.info("ProjectBatchFeeController -> saveOrUpdateProjectBatchFee");
+		projectBatchFeeDto = encodeClass(ProjectBatchFeeDto.class, projectBatchFeeDto);
 		return this.projectBatchFeeService.saveOrUpdateProjectBatchFee(projectBatchFeeDto);
 
 	}

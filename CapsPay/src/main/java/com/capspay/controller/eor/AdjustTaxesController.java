@@ -50,6 +50,7 @@ public class AdjustTaxesController extends ErrorHandlingController {
 		logger.info("adjustTaxesController -> updateEorTaxes");
 		List<EorTaxDto> eorTaxDtoList = new ArrayList<EorTaxDto>();
 		try {
+			invoiceGroupTaxDto = encodeClass(InvoiceGroupTaxDto.class, invoiceGroupTaxDto);
 			eorTaxDtoList = this.adjustTaxesService.updateEorTaxes(invoiceGroupTaxDto.getEorTaxDtoList());
 			// update Invoice Total amounts
 			adjustTaxesService.updateInvoiceTotals(invoiceGroupTaxDto.getInvoiceGroupId(), invoiceGroupTaxDto.getEorTaxDtoList().get(0).getUpdateUser());

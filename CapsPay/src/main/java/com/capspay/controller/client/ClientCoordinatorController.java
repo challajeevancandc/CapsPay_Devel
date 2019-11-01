@@ -62,6 +62,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 	ClientCoordinatorDto saveOrUpdateClientCoordinator(@RequestBody ClientCoordinatorDto clientCoordinatorDto) throws Exception {
 		logger.info("ClientCoordinatorController -> saveOrUpdateClientCoordinator");
 		try {
+			clientCoordinatorDto = encodeClass(ClientCoordinatorDto.class, clientCoordinatorDto);
 			clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
 			return clientCoordinatorDto;
 		} catch (Exception e) {

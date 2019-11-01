@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientProdJobNumberDto;
+import com.capspay.dto.client.ClientProtocolsDto;
 import com.capspay.service.client.ClientProdJobNumberService;
 
 /**
@@ -54,6 +55,7 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 	ClientProdJobNumberDto saveOrUpdateclientProdJobNumber(@RequestBody ClientProdJobNumberDto clientProdJobNumberDto) throws Exception {
 		logger.info("clientProdJobNumberController -> saveOrUpdateclientProdJobNumber");
 		try {
+			clientProdJobNumberDto = encodeClass(ClientProdJobNumberDto.class, clientProdJobNumberDto);
 			clientProdJobNumberDto = this.clientProdJobNumberService.saveOrUpdateClientProdJobNumber(clientProdJobNumberDto);
 			return clientProdJobNumberDto;
 		} catch (Exception e) {

@@ -42,6 +42,7 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 	public @ResponseBody
 	ContractUnionBenefitDto saveOrUpdateContractUnionBenefit(@RequestBody ContractUnionBenefitDto contractUnionBenefitDto) throws Exception {
 		logger.info("ContractUnionBenefitController -> saveOrUpdateContractUnionBenefit" + contractUnionBenefitDto.getXmlContractTypeName());
+		contractUnionBenefitDto = encodeClass(ContractUnionBenefitDto.class, contractUnionBenefitDto);
 		contractUnionBenefitDto = this.contractUnionBenefitService.saveOrUpdateContractUnionBenefit(contractUnionBenefitDto);
 		return contractUnionBenefitDto;
 	}

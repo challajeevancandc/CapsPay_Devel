@@ -53,6 +53,7 @@ public class AgentMaintenanceController extends ErrorHandlingController {
 	AgentMaintenanceDto saveOrUpdateAgentMaintenance(@RequestBody AgentMaintenanceDto agentMaintenanceDto) throws Exception {
 		logger.info("AgentMaintenanceController -> saveOrUpdateAgentMaintenance");
 		try {
+			agentMaintenanceDto = encodeClass(AgentMaintenanceDto.class, agentMaintenanceDto);
 			agentMaintenanceDto = agentMaintenanceService.saveOrUpdateAgentMaintenance(agentMaintenanceDto);
 			return agentMaintenanceDto;
 		} catch (Exception e) {

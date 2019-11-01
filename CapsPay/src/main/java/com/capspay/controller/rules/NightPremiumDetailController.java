@@ -51,6 +51,7 @@ public class NightPremiumDetailController extends ErrorHandlingController {
 	public @ResponseBody
 	NightPremiumDetailDto saveOrUpdateNightPremiumDetail(@RequestBody NightPremiumDetailDto nightPremiumDetailDto) throws Exception {
 		logger.info("NightPremiumDetailController -> saveOrUpdateNightPremiumDetail");
+		nightPremiumDetailDto = encodeClass(NightPremiumDetailDto.class, nightPremiumDetailDto);
 		nightPremiumDetailDto = this.nightPremiumDetailService.saveOrUpdateNightPremiumDetail(nightPremiumDetailDto);
 		return nightPremiumDetailDto;
 	}

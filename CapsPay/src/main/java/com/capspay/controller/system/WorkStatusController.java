@@ -49,6 +49,7 @@ public class WorkStatusController extends ErrorHandlingController {
 	WorkStatusDto saveOrUpdateWorkStatus(@RequestBody WorkStatusDto workStatusDto) throws Exception {
 		try {
 			logger.info("WorkStatusController -> saveOrUpdateWorkStatus");
+			workStatusDto = encodeClass(WorkStatusDto.class, workStatusDto);
 			workStatusDto = this.workStatusService.saveOrUpateWorkStatus(workStatusDto);
 			return workStatusDto;
 		} catch (Exception e) {

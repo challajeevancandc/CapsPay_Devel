@@ -51,6 +51,7 @@ public class ClientSickTimeAccrualRulesController  extends ErrorHandlingControll
 	public @ResponseBody
 	ClientSickTimeAccrualRulesDto saveOrUpdateClientSickTimeAccrualRules(@RequestBody ClientSickTimeAccrualRulesDto clientSickTimeAccrualRulesDto) throws Exception {
 		logger.info("ClientSickTimeAccrualRulesController -> saveOrUpdateSickTimeAccrualRules");
+		clientSickTimeAccrualRulesDto = encodeClass(ClientSickTimeAccrualRulesDto.class, clientSickTimeAccrualRulesDto);
 		return this.clientSickTimeAccrualRulesService.saveOrUpdateClientSickTimeAccrualRules(clientSickTimeAccrualRulesDto);
 	}
 

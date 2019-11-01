@@ -56,6 +56,7 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	public @ResponseBody
 	ClientEmployeeDto saveOrUpdateClientEmployee(@RequestBody ClientEmployeeDto clientEmployeeDto) throws Exception {
 		logger.info("ClientEmployeeController -> saveOrUpdateClientEmployee");
+		clientEmployeeDto = encodeClass(ClientEmployeeDto.class, clientEmployeeDto);
 		return this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
 	}
 

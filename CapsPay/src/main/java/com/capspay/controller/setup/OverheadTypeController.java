@@ -49,6 +49,7 @@ public class OverheadTypeController extends ErrorHandlingController {
 	OverheadTypeDto saveOrUpdateOverheadType(@RequestBody OverheadTypeDto overheadTypeDto) throws Exception {
 		logger.info("OverheadTypeController -> saveOrUpdateOverheadType");
 		try {
+			overheadTypeDto = encodeClass(OverheadTypeDto.class, overheadTypeDto);
 			overheadTypeDto = this.overheadTypeService.saveOrUpdateOverheadType(overheadTypeDto);
 			return overheadTypeDto;
 		} catch (Exception e) {

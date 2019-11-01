@@ -26,6 +26,7 @@ import com.capspay.utils.ExcelStyleTypeEnum;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * 
@@ -63,6 +64,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 	WcGroupDetailDto saveOrUpateWcGroupDetail(@RequestBody WcGroupDetailDto wcGroupDetailDto) throws Exception {
 		logger.info("WcGroupDetailController -> saveOrUpateWcGroupDetail");
 		try {
+			wcGroupDetailDto = this.encodeClass(WcGroupDetailDto.class, wcGroupDetailDto);
 			wcGroupDetailDto = this.wcGroupDetailService.saveOrUpateWcGroupDetail(wcGroupDetailDto);
 			return wcGroupDetailDto;
 		} catch (Exception e) {
@@ -201,6 +203,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 	@RequestMapping(value = "/wcGroupDetailsController/importWcGroupDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody String importWcGroupDetail(@RequestBody List<WcGroupDetailDto> wcGroupDetailList) throws Exception {
 		try {
+			wcGroupDetailList = encodeClassList(new TypeReference< List<WcGroupDetailDto>>() {}, wcGroupDetailList);
 			wcGroupDetailService.saveOrUpdateImportedWcGroupDetails(wcGroupDetailList);
 		} catch(Exception e) {
 			e.printStackTrace();

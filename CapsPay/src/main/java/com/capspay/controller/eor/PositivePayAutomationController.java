@@ -16,6 +16,7 @@ import com.capspay.dto.eor.PositivePayAutomationFileDto;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.service.eor.PositivePayAutomationService;
 import com.capspay.utils.ResponseList;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class PositivePayAutomationController  extends ErrorHandlingController {
@@ -45,7 +46,7 @@ public class PositivePayAutomationController  extends ErrorHandlingController {
 	@ResponseBody
 	public PositivePayAutomationFileDto generatePositivePayFile(@RequestBody List<PositivePayAutomationFileDto> positivePayAutomationData) throws Exception {
 		PositivePayAutomationFileDto positivePayAutomationFileDto = new PositivePayAutomationFileDto(); 
-		
+		positivePayAutomationData = encodeClassList(new TypeReference<List<PositivePayAutomationFileDto>>() {}, positivePayAutomationData);
 		positivePayAutomationFileDto = positivePayAutomationService.generatePositivePayFile(positivePayAutomationData);
 		
 		if (positivePayAutomationFileDto != null) {

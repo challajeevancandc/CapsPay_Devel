@@ -34,6 +34,7 @@ import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.utils.ResponseList;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * EOR controller
@@ -134,6 +135,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
+			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
 		} catch (Exception e) {
@@ -183,6 +185,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 	EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
 		try {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDeduction");
+			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			return eorEmployeeDeductionDto;
 		} catch (Exception e) {
@@ -207,6 +210,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 	EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(@RequestBody EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
 		try {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
+			eorEmployeeDirectDepositDto = encodeClass(EorEmployeeDirectDepositDto.class, eorEmployeeDirectDepositDto);
 			eorEmployeeDirectDepositDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 			return eorEmployeeDirectDepositDto;
 		} catch (Exception e) {
@@ -255,6 +259,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 	EorEmployeeGarnishmentDto saveOrUpdateEorEmployeeGarnishment(@RequestBody EorEmployeeGarnishmentDto eorEmployeeGarnishmentDto) throws Exception {
 		try {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeGarnishment");
+			eorEmployeeGarnishmentDto = encodeClass(EorEmployeeGarnishmentDto.class, eorEmployeeGarnishmentDto);
 			eorEmployeeGarnishmentDto = this.eorEmployeeService.saveOrUpdateEorEmployeeGarnishment(eorEmployeeGarnishmentDto);
 			return eorEmployeeGarnishmentDto;
 		} catch (Exception e) {
@@ -280,6 +285,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 			throws Exception {
 		try {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeMinorTrustFund");
+			eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 			eorEmployeeMinorTrustFundDto = this.eorEmployeeService
 					.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 			return eorEmployeeMinorTrustFundDto;
@@ -353,6 +359,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
 		try {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeW4State");
+			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 			eorEmployeeW4StateList = this.eorEmployeeService .saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
 			return eorEmployeeW4StateList;
 		} catch (Exception e) {
@@ -401,6 +408,7 @@ public class EorEmployeeController extends ErrorHandlingController {
     EorEmployeeHeadTaxOptOutDto saveOrUpdateEorEmployeeHeadTaxOptOut(@RequestBody EorEmployeeHeadTaxOptOutDto eorEmployeeHeadTaxOptOutDto) throws Exception {
 		try {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeHeadTaxOptOut");
+			eorEmployeeHeadTaxOptOutDto = encodeClass(EorEmployeeHeadTaxOptOutDto.class, eorEmployeeHeadTaxOptOutDto);
 			eorEmployeeHeadTaxOptOutDto = this.eorEmployeeService.saveOrUpdateEorEmployeeHeadTaxOptOut(eorEmployeeHeadTaxOptOutDto);
 			return eorEmployeeHeadTaxOptOutDto;
 		} catch (Exception e) {

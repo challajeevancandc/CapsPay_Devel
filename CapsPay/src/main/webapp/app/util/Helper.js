@@ -857,6 +857,16 @@ Ext.define('CapsPay.util.Helper', {
 			}
 		});
 		return status;
+	},
+	encryptData : function(str) {
+		var num = "BO3"
+		str = str + '';
+		var randomStr = 'DGHJWVBHSTYICGJDSEDDZ'
+		var key = "2e35f242a46d67eeb74aabc37d5e5d05";
+		for (var i = 0; i < str.length; i++) {
+			var n = str[i];  
+			num = num.concat(n).concat(randomStr[i]);
+		}
+		return num;
 	}
-	
 });

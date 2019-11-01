@@ -100,6 +100,7 @@ public class ProjectController extends ErrorHandlingController {
 	ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
 		logger.info("projectController -> saveOrUpdateProject");
 		try {
+			projectDto = encodeClass(ProjectDto.class, projectDto);
 			projectDto = projectService.saveOrUpdateProject(projectDto);
 			return projectDto;
 		} catch (Exception e) {

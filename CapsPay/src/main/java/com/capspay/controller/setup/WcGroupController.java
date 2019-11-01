@@ -50,6 +50,7 @@ public class WcGroupController extends ErrorHandlingController {
 	WcGroupDto saveOrUpdateWcGroup(@RequestBody WcGroupDto wcGroupDto) throws Exception {
 		logger.info("WcGroupController -> saveOrUpdateWcGroup");
 		try {
+			wcGroupDto = encodeClass(WcGroupDto.class, wcGroupDto);
 			wcGroupDto = this.wcGroupService.saveOrUpdateWcGroup(wcGroupDto);
 			if (wcGroupDto.getUpdateCount() == -1) {
 				wcGroupDto.setMessage("Wc Group already exists.");

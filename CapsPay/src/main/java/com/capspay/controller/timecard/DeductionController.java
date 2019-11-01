@@ -56,6 +56,7 @@ public class DeductionController extends ErrorHandlingController  {
 	public @ResponseBody
 	TimecardDeductionDto saveOrUpdateTimecardDeduction(@RequestBody TimecardDeductionDto timecardDeductionDto) throws Exception {
 		logger.info("DeductionController -> saveOrUpdateTimecardDeduction");
+		timecardDeductionDto = encodeClass(TimecardDeductionDto.class, timecardDeductionDto);
 		return this.deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
 	}
 	

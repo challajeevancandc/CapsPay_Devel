@@ -48,6 +48,7 @@ public class ContractController extends ErrorHandlingController {
 	ContractDto saveOrUpdateContract(@RequestBody ContractDto contractDto) throws Exception {
 		logger.info("ContractController -> saveOrUpdateContract");
 		try {
+			contractDto = encodeClass(ContractDto.class, contractDto);
 			contractDto = this.contractService.saveOrUpdateContract(contractDto);
 			if (contractDto.getUpdateCount() == -1) {
 				contractDto.setMessage("The contract already exists in the contract list - can not add.");

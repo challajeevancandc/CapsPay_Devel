@@ -12,11 +12,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientCoiDto;
 import com.capspay.service.client.ClientCoiService;
 
 @RestController
-public class ClientCoiController {
+public class ClientCoiController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(ClientCoiController.class);
 	
@@ -42,6 +43,7 @@ public class ClientCoiController {
 	ClientCoiDto saveOrUpdateClientCOI(@RequestBody ClientCoiDto clientCoiDto) throws Exception {
 		logger.info("ClientCoiController -> saveOrUpdateClientCOI");
 		try {
+			clientCoiDto = encodeClass(ClientCoiDto.class, clientCoiDto);
 			clientCoiDto = clientCoiService.saveOrUpdateClientCOI(clientCoiDto);
 			return clientCoiDto;
 		} catch (Exception e) {

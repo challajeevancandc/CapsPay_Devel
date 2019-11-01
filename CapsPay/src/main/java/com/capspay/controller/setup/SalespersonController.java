@@ -49,6 +49,7 @@ public class SalespersonController extends ErrorHandlingController {
 	SalespersonDto saveOrUpdateSalesperson(@RequestBody SalespersonDto salespersonDto) throws Exception {
 		logger.info("SalespersonController -> saveOrUpdateSalesperson");
 		try {
+			salespersonDto = encodeClass(SalespersonDto.class, salespersonDto);
 			salespersonDto = salespersonService.saveOrUpdateSalesperson(salespersonDto);
 			return salespersonDto;
 		} catch (Exception e) {

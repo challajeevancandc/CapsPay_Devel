@@ -41,6 +41,7 @@ public class OtherPayDefinitionController extends ErrorHandlingController {
 	public @ResponseBody
 	OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(@RequestBody OtherPayDefinitionDto otherPayDefinitionDto) throws Exception {
 		logger.info("OtherPayDefinitionController -> saveOrUpdateOtherPayDefinition");
+		otherPayDefinitionDto = encodeClass(OtherPayDefinitionDto.class, otherPayDefinitionDto);
 		return this.otherPayDefinitionService.saveOrUpdateOtherPayDefinition(otherPayDefinitionDto);
 	}
 

@@ -57,6 +57,7 @@ public class ClientOtPremiumMultiplierController extends ErrorHandlingController
 	ClientOtPremiumMultiplierDto saveOrUpdateClientOtPremiumMultiplier(@RequestBody ClientOtPremiumMultiplierDto clientOtPremiumMultiplierDto) throws Exception {
 		logger.info("ClientOtPremiumMultiplierController -> saveOrUpdateClientOtPremiumMultiplier");
 		try {
+			clientOtPremiumMultiplierDto = encodeClass(ClientOtPremiumMultiplierDto.class, clientOtPremiumMultiplierDto);
 			clientOtPremiumMultiplierDto = this.clientOtPremiumMultiplierService.saveOrUpdateClientOtPremiumMultiplier(clientOtPremiumMultiplierDto);
 			return clientOtPremiumMultiplierDto;
 		} catch (Exception e) {

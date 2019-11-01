@@ -43,6 +43,7 @@ public class BatchOtherPayCostCodeController extends ErrorHandlingController {
 	BatchOtherPayCostCodeDto saveOrUpdateBatchOtherPayCostCode(@RequestBody BatchOtherPayCostCodeDto batchOtherPayCostCodeDto) throws Exception {
 		logger.info("BatchOtherPayCostCodeController -> saveOrUpdateBatchOtherPayCostCode");
 		try {
+			batchOtherPayCostCodeDto = this.encodeClass(BatchOtherPayCostCodeDto.class, batchOtherPayCostCodeDto);	
 			batchOtherPayCostCodeDto = batchOtherPayCostCodeService.saveOrUpdateBatchOtherPayCostCode(batchOtherPayCostCodeDto);
 			return batchOtherPayCostCodeDto;
 		} catch (Exception e) {

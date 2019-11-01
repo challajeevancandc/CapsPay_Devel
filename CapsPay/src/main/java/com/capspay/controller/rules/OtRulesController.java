@@ -77,6 +77,7 @@ public class OtRulesController extends ErrorHandlingController {
 	public @ResponseBody
 	OtRuleDto saveOrUpdateOtRule(@RequestBody OtRuleDto otRuleDto) throws Exception {
 		logger.info("OTRulesController -> saveOrUpdateOtRule");
+		otRuleDto = encodeClass(OtRuleDto.class, otRuleDto);
 		return otRuleService.saveOrUpdateOtRule(otRuleDto);
 	}
 

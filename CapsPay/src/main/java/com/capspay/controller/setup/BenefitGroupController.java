@@ -42,6 +42,7 @@ public class BenefitGroupController extends ErrorHandlingController {
 	public @ResponseBody
 	BenefitGroupDto saveOrUpdateBenefitGroup(@RequestBody BenefitGroupDto benefitGroupDto) throws Exception {
 		logger.info("BenefitGroupController -> saveOrUpdateBenefitGroup");
+		benefitGroupDto = encodeClass(BenefitGroupDto.class, benefitGroupDto);
 		benefitGroupDto = this.benefitGroupService.saveOrUpdateBenefitGroup(benefitGroupDto);
 		benefitGroupDto.setSuccess(true);
 		return benefitGroupDto;

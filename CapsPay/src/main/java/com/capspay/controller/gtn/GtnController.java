@@ -40,6 +40,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintType;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class GtnController  extends ErrorHandlingController {
@@ -61,7 +62,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
-		
+		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 		return invoiceGroupDto;
 	}
@@ -116,6 +117,7 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	PreInvoiceAuditDto finalizeInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
 		logger.info("GtnController -> finalizeInvoiceGroup");
+		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return invoiceGroupDto;
 	}
@@ -124,6 +126,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
+		preInvoiceAudit = encodeClass(PreInvoiceAuditDto.class, preInvoiceAudit);
 		submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
 		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
 		return preInvoiceAudit;
@@ -133,7 +136,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public String generateInvoiceReports(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
 		logger.info("gtnController -> generateInvoiceReports");
-
+		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 			/*executor.execute(new Runnable() {
 				@Override
@@ -168,6 +171,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
+		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		
@@ -217,6 +221,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public String exportToDirectory(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
 		logger.info("gtnController -> exportToDirectory");
+		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		submitReportService.exportReportToClientDisk(printJobs, response);
 		return "success";
 	}
@@ -225,6 +230,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/exportToEmail", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String exportToEmail(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
+		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		submitReportService.exportReportToEmail(printJobs, response);
 		return "success";
 	}
@@ -235,6 +241,7 @@ public class GtnController  extends ErrorHandlingController {
 	public String printReports(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
 		logger.info("Re-generating Reports after checks printed");
+		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		for (PrintJobDto job : printJobs) {
 			// Get report Id
 			job.setPrintType(PrintType.REPORT);

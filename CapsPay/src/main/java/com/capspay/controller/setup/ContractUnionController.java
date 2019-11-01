@@ -51,6 +51,7 @@ public class ContractUnionController extends ErrorHandlingController {
 	ContractUnionDto saveOrUpdateContractUnion(@RequestBody ContractUnionDto contractUnionDto) throws Exception {
 		logger.info("ContractUnionController -> saveOrUpdateContractUnion");
 		try {
+			contractUnionDto = encodeClass(ContractUnionDto.class, contractUnionDto);
 			contractUnionDto = contractUnionService.saveOrUpdateContractUnion(contractUnionDto);
 			if (contractUnionDto.getUpdateCount() == -1) {
 				// Message if record already exists

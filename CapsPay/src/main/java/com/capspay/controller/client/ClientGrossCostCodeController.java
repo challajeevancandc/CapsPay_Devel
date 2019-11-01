@@ -57,6 +57,7 @@ public class ClientGrossCostCodeController extends ErrorHandlingController {
 	ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(@RequestBody ClientGrossCostCodeDto clientGrossCostCodeDto) throws Exception {
 		logger.info("ClientGrossCostCodeController -> saveOrUpdateClientGrossCostCode");
 		try {
+			clientGrossCostCodeDto = encodeClass(ClientGrossCostCodeDto.class, clientGrossCostCodeDto);
 			clientGrossCostCodeDto = clientGrossCostCodeService.saveOrUpdateClientGrossCostCode(clientGrossCostCodeDto);
 			return clientGrossCostCodeDto;
 		} catch (Exception e) {

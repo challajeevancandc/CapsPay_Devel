@@ -49,6 +49,7 @@ public class HireLocationController extends ErrorHandlingController {
 	HireLocationDto saveOrUpdateHireLocation(@RequestBody HireLocationDto hireLocationDto) throws Exception {
 		logger.info("HireLocationController -> saveOrUpdateHireLocation");
 		try {
+			hireLocationDto = encodeClass(HireLocationDto.class, hireLocationDto);
 			hireLocationDto = this.hireLocationService.saveOrUpdateHireLocation(hireLocationDto);
 		} catch (Exception e) {
 			throw e;

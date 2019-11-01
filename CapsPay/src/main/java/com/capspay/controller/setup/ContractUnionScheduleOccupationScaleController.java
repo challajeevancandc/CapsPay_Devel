@@ -25,6 +25,7 @@ import com.capspay.utils.ExcelStyleTypeEnum;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * 
@@ -62,6 +63,7 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 			throws Exception {
 		logger.info("ContractUnionScheduleOccupationScaleController -> saveOrUpdateContractUnionScheduleOccupationScale");
 		try {
+			occupationScaleDto = this.encodeClass(ContractUnionScheduleOccupationScaleDto.class, occupationScaleDto);
 			occupationScaleDto = this.occupationScaleService.saveOrUpdateContractUnionScheduleOccupationScale(occupationScaleDto);
 			return occupationScaleDto;
 		} catch (Exception e) {
@@ -72,6 +74,7 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/importScaleRates", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody String importScaleRates(@RequestBody List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList) throws Exception {
 		try {
+			occupationScaleDtoList = encodeClassList(new TypeReference<List<ContractUnionScheduleOccupationScaleDto>>() {}, occupationScaleDtoList);
 			occupationScaleService.saveImportedScaleRates(occupationScaleDtoList);
 		} catch(Exception e) {
 			e.printStackTrace();

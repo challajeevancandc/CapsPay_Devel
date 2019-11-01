@@ -94,7 +94,7 @@ public class AutomateDDService {
 
 	}
 
-	public DirectDepositAutomationDto generateDDFile(@RequestBody List<DirectDepositAutomationDto> directDepositData, Integer bankId, String email, String ccEmail, String bankName) throws Exception {
+	public DirectDepositAutomationDto generateDDFile(List<DirectDepositAutomationDto> directDepositData, Integer bankId, String email, String ccEmail, String bankName) throws Exception {
 		directDepositData =  this.prepareDirectDepositData(directDepositData, bankId, bankName);
 		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();

@@ -45,6 +45,7 @@ public class AdjustBillingController extends ErrorHandlingController {
 		logger.info("AdjustBillingController -> saveOrUpdateBilling");
 		
 		BillingDto timecardBillingDto = new BillingDto();
+		timecardBillingTaxDto = encodeClass(BillingDto.class, timecardBillingTaxDto);
 		timecardBillingDto = adjustBillingService.saveOrUpdateBilling(timecardBillingTaxDto);
 		
 		// update Invoice Total amounts

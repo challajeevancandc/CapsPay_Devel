@@ -41,6 +41,7 @@ public class OfficeController extends ErrorHandlingController {
 	public @ResponseBody
 	OfficeDto saveOrUpdateOffice(@RequestBody OfficeDto officeDto) throws Exception {
 		logger.info("OfficeController -> saveOrUpdateOffice");
+		officeDto = encodeClass(OfficeDto.class, officeDto);
 		officeDto = this.officeService.saveOrUpdateOffice(officeDto);
 		officeDto.setSuccess(true);
 		return officeDto;

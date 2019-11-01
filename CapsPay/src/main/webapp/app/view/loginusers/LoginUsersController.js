@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				Ext.Ajax.setDefaultHeaders({
 					'securedToken' : selectedRecord.data.securedToken
 				});
-				Ext.util.Cookies.set("CNC", selectedRecord.data.securedToken);
+				Ext.util.Cookies.set("CNC", Helper.encryptData(new Date().getTime()));
 				if (selectedRecord.data.systemMessage != undefined && selectedRecord.data.systemMessage != "") {
 					Ext.get('prodMaintenanceMessage').update(systemMsg);
 					Ext.Msg.show({

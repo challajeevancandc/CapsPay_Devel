@@ -43,6 +43,7 @@ public class BatchExpenseCostCodeController extends ErrorHandlingController {
 	BatchExpenseCostCodeDto saveOrUpdateBatchExpenseCostCode(@RequestBody BatchExpenseCostCodeDto batchExpenseCostCodeDto) throws Exception {
 		logger.info("BatchExpenseCostCodeController -> saveOrUpdateBatchExpenseCostCode");
 		try {
+			batchExpenseCostCodeDto = this.encodeClass(BatchExpenseCostCodeDto.class, batchExpenseCostCodeDto);
 			batchExpenseCostCodeDto = batchExpenseCostCodeService.saveOrUpdateBatchExpenseCostCode(batchExpenseCostCodeDto);
 			return batchExpenseCostCodeDto;
 		} catch (Exception e) {

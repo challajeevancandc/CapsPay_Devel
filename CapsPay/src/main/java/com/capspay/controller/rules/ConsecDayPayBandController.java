@@ -94,6 +94,7 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	public @ResponseBody
 	ConsecDayPayBandDto saveOrUpdateConsecDayPayBand(@RequestBody ConsecDayPayBandDto consecDayPayBandDto) throws Exception {
 		logger.info("ConsecDayPayBandController -> saveOrUpdateConsecDayPayBand");
+		consecDayPayBandDto = encodeClass(ConsecDayPayBandDto.class, consecDayPayBandDto);
 		return consecDayPayBandService.saveOrUpdateConsecDayPayBand(consecDayPayBandDto);
 	}
 	

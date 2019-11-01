@@ -65,6 +65,7 @@ public class ReportGroupDetailController extends ErrorHandlingController {
 	public @ResponseBody
 	ReportGroupDetailDto saveOrUpateReportGroupDetail(@RequestBody ReportGroupDetailDto reportGroupDetailDto) throws Exception {
 		logger.info("ReportGroupDetailController -> saveOrUpateReportGroupDetail");
+		reportGroupDetailDto = encodeClass(ReportGroupDetailDto.class, reportGroupDetailDto);
 		return this.reportGroupDetailService.saveOrUpateReportGroupDetail(reportGroupDetailDto);
 	}
 

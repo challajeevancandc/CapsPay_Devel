@@ -56,6 +56,7 @@ public class ClientBillingContactController extends ErrorHandlingController {
 	ClientBillingContactDto saveOrUpdateClientBillingContact(@RequestBody ClientBillingContactDto clientBillingContactDto) throws Exception {
 		logger.info("ClientBillingContactController -> saveOrUpdateClientBillingContact");
 		try {
+			clientBillingContactDto = encodeClass(ClientBillingContactDto.class, clientBillingContactDto);
 			clientBillingContactDto = this.clientBillingContactService.saveOrUpdateClientBillingContact(clientBillingContactDto);
 			return clientBillingContactDto;
 		} catch (Exception e) {

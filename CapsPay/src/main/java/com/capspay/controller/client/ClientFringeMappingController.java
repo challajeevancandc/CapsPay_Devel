@@ -62,6 +62,7 @@ public class ClientFringeMappingController extends ErrorHandlingController {
 	ClientFringeMappingDto saveOrUpdateClientFringeMapping(@RequestBody ClientFringeMappingDto clientFringeMappingDto) throws Exception {
 		logger.info("ClientFringeMappingController -> saveOrUpdateClientFringeMapping");
 		try {
+			clientFringeMappingDto = encodeClass(ClientFringeMappingDto.class, clientFringeMappingDto);
 			clientFringeMappingDto = clientFringeMappingService.saveOrUpdateClientFringeMapping(clientFringeMappingDto);
 			return clientFringeMappingDto;
 		} catch (Exception e) {

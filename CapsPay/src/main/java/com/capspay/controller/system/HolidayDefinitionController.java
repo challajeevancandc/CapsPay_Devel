@@ -45,6 +45,7 @@ public class HolidayDefinitionController extends ErrorHandlingController {
 	HolidayDefinitionDto saveOrUpdateHolidayDefinition(@RequestBody HolidayDefinitionDto holidayDefinitionDto) throws Exception {
 		logger.info("HolidayDefinitionController -> saveOrUpdateHolidayDefinition");
 		try {
+			holidayDefinitionDto = encodeClass(HolidayDefinitionDto.class, holidayDefinitionDto);
 			holidayDefinitionDto = this.holidayDefinitionService.saveOrUpdateHolidayDefinition(holidayDefinitionDto);
 			return holidayDefinitionDto;
 		} catch (Exception e) {

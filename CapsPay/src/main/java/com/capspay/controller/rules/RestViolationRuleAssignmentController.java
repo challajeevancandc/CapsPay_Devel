@@ -52,6 +52,7 @@ public class RestViolationRuleAssignmentController extends ErrorHandlingControll
 	public @ResponseBody
 	RestViolationRuleAssignmentDto saveOrUpdateRestViolationRuleAssignment(@RequestBody RestViolationRuleAssignmentDto restViolationRuleAssignmentDto) throws Exception {
 		logger.info("RestViolationRuleAssignmentController -> saveOrUpdateRestViolationRuleAssignment");
+		restViolationRuleAssignmentDto = this.encodeClass(RestViolationRuleAssignmentDto.class, restViolationRuleAssignmentDto);
 		return this.restViolationRuleAssignmentService.saveOrUpdateRestViolationRuleAssignment(restViolationRuleAssignmentDto);
 	}
 }

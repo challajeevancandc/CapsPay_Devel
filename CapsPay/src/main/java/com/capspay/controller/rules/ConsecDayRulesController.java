@@ -92,6 +92,7 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 	public @ResponseBody
 	ConsecDayRuleDto saveOrUpdateConsecDayRule(@RequestBody ConsecDayRuleDto consecDayRulesDto) throws Exception {
 		logger.info("ConsecDayRulesController -> saveOrUpdateConsecDayRule");
+		consecDayRulesDto = encodeClass(ConsecDayRuleDto.class, consecDayRulesDto);
 		return this.consecDayRulesService.saveOrUpdateConsecDayRules(consecDayRulesDto);
 	}
 

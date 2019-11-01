@@ -41,6 +41,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	public @ResponseBody
 	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(@RequestBody ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> saveOrUpdateContractUnionScheduleOccupation");
+		contractUnionScheduleOccupationDto = this.encodeClass(ContractUnionScheduleOccupationDto.class, contractUnionScheduleOccupationDto);
 		return contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
 	}
 

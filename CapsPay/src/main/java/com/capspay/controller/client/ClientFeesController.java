@@ -57,6 +57,7 @@ public class ClientFeesController extends ErrorHandlingController {
 	ClientFeesDto saveOrUpdateClientFees(@RequestBody ClientFeesDto clientFeesDto) throws Exception {
 		logger.info("ClientFeesController -> saveOrUpdateClientFees");
 		try {
+			clientFeesDto = encodeClass(ClientFeesDto.class, clientFeesDto);
 			clientFeesDto = clientFeesService.saveOrUpdateClientFees(clientFeesDto);
 			return clientFeesDto;
 		} catch (Exception e) {

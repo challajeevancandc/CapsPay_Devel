@@ -51,6 +51,7 @@ public class PoolSickTimeAccrualRulesController  extends ErrorHandlingController
 	public @ResponseBody
 	PoolSickTimeAccrualRulesDto saveOrUpdatePoolSickTimeAccrualRules(@RequestBody PoolSickTimeAccrualRulesDto poolSickTimeAccrualRulesDto) throws Exception {
 		logger.info("PoolSickTimeAccrualRulesController -> saveOrUpdateSickTimeAccrualRules");
+		poolSickTimeAccrualRulesDto = encodeClass(PoolSickTimeAccrualRulesDto.class, poolSickTimeAccrualRulesDto);
 		return this.poolSickTimeAccrualRulesService.saveOrUpdatePoolSickTimeAccrualRules(poolSickTimeAccrualRulesDto);
 	}
 

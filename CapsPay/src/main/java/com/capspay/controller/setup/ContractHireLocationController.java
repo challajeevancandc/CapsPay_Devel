@@ -43,6 +43,7 @@ public class ContractHireLocationController extends ErrorHandlingController {
 	ContractHireLocationDto saveOrUpdateContractHireLocation(@RequestBody ContractHireLocationDto contractHireLocationDto) throws Exception {
 		logger.info("ContractHireLocationController -> saveOrUpdateContractHireLocation");
 		try {
+			contractHireLocationDto = encodeClass(ContractHireLocationDto.class, contractHireLocationDto);
 			contractHireLocationDto = this.contractHireLocationService.saveOrUpdateContractHireLocation(contractHireLocationDto);
 			return contractHireLocationDto;
 		} catch (Exception e) {

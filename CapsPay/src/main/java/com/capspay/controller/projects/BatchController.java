@@ -98,6 +98,7 @@ public class BatchController extends ErrorHandlingController {
 	BatchDto saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
 		logger.info("BatchController -> saveOrUpdateBatch");
 		try {
+			batchDto = encodeClass(BatchDto.class, batchDto);
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
 			return batchDto;
 		} catch (Exception e) {

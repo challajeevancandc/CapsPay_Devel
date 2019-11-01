@@ -49,6 +49,7 @@ public class NightPremiumAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	NightPremiumAssignmentDto saveOrUpdateNightPremiumAssignment(@RequestBody NightPremiumAssignmentDto nightPremiumAssignmentDto) throws Exception {
 		logger.info("NightPremiumAssignmentController -> saveOrUpdateNightPremiumAssignment");
+		nightPremiumAssignmentDto = encodeClass(NightPremiumAssignmentDto.class, nightPremiumAssignmentDto);
 		nightPremiumAssignmentDto = this.nightPremiumAssignmentService.saveOrUpdateNightPremiumAssignment(nightPremiumAssignmentDto);
 		return nightPremiumAssignmentDto;
 	}

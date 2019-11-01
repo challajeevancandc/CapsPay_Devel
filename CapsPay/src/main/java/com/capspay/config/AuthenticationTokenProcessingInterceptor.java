@@ -16,6 +16,8 @@ import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Base64Util;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
 
 @PropertySource("file:///var/capspay/login.properties")
 public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
@@ -66,7 +68,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					// Valid session expire time
 					Long currentTime = new Date().getTime();
 					Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
-
 					if ( timeLogin.intValue() <= 120) {
 						request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 						validRequest = true;
@@ -121,11 +122,22 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				//builder.append(cookie.getName()).append(":").append(cookie.getValue()).append(",");
 				if (cookie.getName().equals("CNC") ) {
 					if(cookie.getValue() != null && cookie.getValue().length() > 0) {
-						status = true;
+						String value = CommonUtil.fetchLongTimeFromCookie(cookie.getValue());
+						if(value != null) {
+							Date date = new Date(Long.parseLong(value));
+							long minutes = DateUtil.differenceTwoDatesInMinutes(new Date(), date);
+							if(minutes >= 120) {
+								return false;
+							} else {
+								return true;
+							}
+						} else {
+							status = false;
+						}
 					}
 				}
 			}
-		//	System.out.println(builder.toString());
+			//	System.out.println(builder.toString());
 		}
 		//System.out.println("Cookie not found");
 		return status;

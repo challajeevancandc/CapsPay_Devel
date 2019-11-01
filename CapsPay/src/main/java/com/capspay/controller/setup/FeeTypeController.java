@@ -53,6 +53,7 @@ public class FeeTypeController extends ErrorHandlingController {
 	FeeTypeDto saveOrUpdateFeeType(@RequestBody FeeTypeDto feeTypeDto) throws Exception {
 		logger.info("FeeTypeController -> saveOrUpdateFeeType");
 		try {
+			feeTypeDto = encodeClass(FeeTypeDto.class, feeTypeDto);
 			feeTypeDto = this.feeTypeService.saveOrUpdateFeeType(feeTypeDto);
 		} catch (Exception e) {
 			e.printStackTrace();

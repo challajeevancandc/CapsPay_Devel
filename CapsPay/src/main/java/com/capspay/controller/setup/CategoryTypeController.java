@@ -49,6 +49,7 @@ public class CategoryTypeController extends ErrorHandlingController {
 	CategoryTypeDto saveOrUpdateCategoryType(@RequestBody CategoryTypeDto categoryTypeDto) throws Exception {
 		logger.info("CategoryTypeController -> saveOrUpdateCategoryType");
 		try {
+			categoryTypeDto = encodeClass(CategoryTypeDto.class, categoryTypeDto);
 			categoryTypeDto = this.categoryTypeService.saveOrUpdateCategoryType(categoryTypeDto);
 			return categoryTypeDto;
 		} catch (Exception e) {

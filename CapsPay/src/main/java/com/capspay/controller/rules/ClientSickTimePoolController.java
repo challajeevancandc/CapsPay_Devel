@@ -16,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientSickTimePoolComboDto;
 import com.capspay.dto.rules.ClientSickTimePoolDto;
+import com.capspay.dto.rules.ConsecDayPayBandDto;
 import com.capspay.service.rules.ClientSickTimePoolService;
 
 /**
@@ -49,6 +50,7 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 	ClientSickTimePoolDto saveOrUpdateClientSickTimePool(@RequestBody ClientSickTimePoolDto clientSickTimePoolDto) throws Exception {
 		logger.info("ClientSickTimePoolController -> saveOrUpdateClientSickTimePool");
 		try {
+			clientSickTimePoolDto = encodeClass(ClientSickTimePoolDto.class, clientSickTimePoolDto);
 			clientSickTimePoolDto = this.clientSickTimePoolService.saveOrUpdateClientSickTimePool(clientSickTimePoolDto);
 		} catch (Exception e) {
 			e.printStackTrace();

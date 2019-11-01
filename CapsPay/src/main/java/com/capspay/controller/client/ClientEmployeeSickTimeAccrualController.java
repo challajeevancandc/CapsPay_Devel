@@ -50,6 +50,7 @@ public class ClientEmployeeSickTimeAccrualController extends ErrorHandlingContro
 	ClientEmployeeSickTimeAccrualDto saveOrUpdateClientEmployeeSickTimeAccrual(@RequestBody ClientEmployeeSickTimeAccrualDto clientEmployeeSickTimeAccrualDto) throws Exception {
 		logger.info("ClientEmployeeSickTimeAccrualController -> saveOrUpdateClientEmployeeSickTimeAccrual");
 		try {
+			clientEmployeeSickTimeAccrualDto = encodeClass(ClientEmployeeSickTimeAccrualDto.class, clientEmployeeSickTimeAccrualDto);
 			clientEmployeeSickTimeAccrualDto = this.clientEmployeeSickTimeAccrualService.saveOrUpdateClientEmployeeSickTimeAccrual(clientEmployeeSickTimeAccrualDto);
 			return clientEmployeeSickTimeAccrualDto;
 		} catch (Exception e) {

@@ -42,6 +42,7 @@ public class DiskFormatController extends ErrorHandlingController {
 	DiskFormatDto saveOrUpdateDiskFormat(@RequestBody DiskFormatDto diskFormatDto) throws Exception {
 		logger.info("DiskFormatController -> saveOrUpdateDiskFormat");
 		try {
+			diskFormatDto = encodeClass(DiskFormatDto.class, diskFormatDto);
 			diskFormatDto = this.diskFormatService.saveOrUpdateDiskFormat(diskFormatDto);
 			return diskFormatDto;
 		} catch (Exception e) {

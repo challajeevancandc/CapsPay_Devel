@@ -21,6 +21,18 @@ public class CommonUtil {
 		} catch (Exception ex) {
 			return ex.getMessage();
 		}
+		
+	}
+	
+	public static String fetchLongTimeFromCookie(String str) {
+		String num = str.split("BO3")[1];
+		StringBuilder strBuilder =new StringBuilder();
+		for (int i = 0; i < num.length(); i++) {
+			if(i== 0 || (i%2 == 0)) {
+				strBuilder.append(num.charAt(i));
+			}
+		}
+		return strBuilder.toString();
 	}
 	
 	private static String fromCharCode(int... codePoints) {

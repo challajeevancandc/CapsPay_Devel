@@ -19,6 +19,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.DirectDepositAutomationDto;
 import com.capspay.service.eor.DirectDepositAutomationService;
 import com.capspay.utils.ResponseList;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class DirectDepositAutomationController extends ErrorHandlingController {
@@ -48,6 +49,7 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 		DirectDepositAutomationDto directDepositAutomationDto = new DirectDepositAutomationDto();
 		List<DirectDepositAutomationDto> directDepositAutomationDtoList = new ArrayList<DirectDepositAutomationDto>();
 		Map<String, List<DirectDepositAutomationDto>> splitMapByEffectiveDate = new HashMap<>();
+		directDepositData = encodeClassList(new TypeReference<List<DirectDepositAutomationDto>>() {} , directDepositData);
 		int batchNumber = 0;
 		int bankId = 0;
 		batchNumber = directDepositAutomationService.getLatestBatchNumber();

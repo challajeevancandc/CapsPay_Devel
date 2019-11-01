@@ -43,6 +43,7 @@ public class ContractUnionDeductionController extends ErrorHandlingController {
 	public @ResponseBody
 	ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(@RequestBody ContractUnionDeductionDto contractUnionDeductionDto) throws Exception {
 		logger.info("ContractUnionDeductionController -> saveOrUpdateContractUnionDeduction");
+		contractUnionDeductionDto = encodeClass(ContractUnionDeductionDto.class, contractUnionDeductionDto);
 		contractUnionDeductionDto = this.contractUnionDeductionService.saveOrUpdateContractUnionDeduction(contractUnionDeductionDto);
 		return contractUnionDeductionDto;
 	}

@@ -45,6 +45,7 @@ public class OTRuleAssignmentController extends ErrorHandlingController {
 	@ResponseBody
 	public OTRuleAssignmentDto saveOrUpdateOTRuleAssignment(@RequestBody OTRuleAssignmentDto otRuleAssignmentDto) throws Exception {
 		logger.info("OTRuleAssignmentController -> saveOrUpdateOTRuleAssignment");
+		otRuleAssignmentDto = encodeClass(OTRuleAssignmentDto.class, otRuleAssignmentDto);
 		otRuleAssignmentDto = this.otRuleAssignmentService.saveOrUpdateOTRuleAssignment(otRuleAssignmentDto);
 		return otRuleAssignmentDto;
 	}

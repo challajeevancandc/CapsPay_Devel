@@ -52,6 +52,7 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 			throws Exception {
 		logger.info("ContractUnionScheduleController -> saveOrUpdateContractUnionSchedule");
 		try {
+			contractUnionScheduleDto = encodeClass(ContractUnionScheduleDto.class, contractUnionScheduleDto);
 			contractUnionScheduleDto = contractUnionScheduleService.saveOrUpdateContractUnionSchedule(contractUnionScheduleDto);
 			if (contractUnionScheduleDto.getUpdateCount() == -1) {
 				// Message if record already exists

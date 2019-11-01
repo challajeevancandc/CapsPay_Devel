@@ -50,6 +50,7 @@ public class WorkZoneController extends ErrorHandlingController {
 	WorkZoneDto saveOrUpdateWorkZone(@RequestBody WorkZoneDto workZoneDto) throws Exception {
 		try {
 			logger.info("WorkZoneController -> saveOrUpdateWorkZone");
+			workZoneDto = this.encodeClass(WorkZoneDto.class, workZoneDto);
 			workZoneDto = this.workZoneService.saveOrUpateWorkZone(workZoneDto);
 			return workZoneDto;
 		} catch (Exception e) {

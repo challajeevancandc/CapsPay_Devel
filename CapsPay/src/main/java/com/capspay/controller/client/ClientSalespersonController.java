@@ -54,7 +54,8 @@ public class ClientSalespersonController extends ErrorHandlingController {
 	@RequestMapping(value = "/clientSalespersonController/saveOrUpdateClientSalesperson", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody ClientSalespersonDto saveOrUpdateClientSalesperson(@RequestBody ClientSalespersonDto clientSalespersonDto) throws Exception {
 		logger.info("ClientSalespersonController -> saveOrUpdateClientSalesperson");
-		try {			
+		try {		
+			clientSalespersonDto = encodeClass(ClientSalespersonDto.class, clientSalespersonDto);
 			clientSalespersonDto = this.clientSalespersonService.saveOrUpdateClientSalesperson(clientSalespersonDto);
 			return clientSalespersonDto;
 		} catch (Exception e) {

@@ -58,6 +58,7 @@ public class ClientOtherPayCostCodeController extends ErrorHandlingController {
 	ClientOtherPayCostCodeDto saveOrUpdateClientOtherPayCostCode(@RequestBody ClientOtherPayCostCodeDto clientOtherPayCostCodeDto) throws Exception {
 		logger.info("ClientOtherPayCostCodeController -> saveOrUpdateClientOtherPayCostCode");
 		try {
+			clientOtherPayCostCodeDto = encodeClass(ClientOtherPayCostCodeDto.class, clientOtherPayCostCodeDto);
 			clientOtherPayCostCodeDto = clientOtherPayCostCodeService.saveOrUpdateClientExpenseCostCode(clientOtherPayCostCodeDto);
 			return clientOtherPayCostCodeDto;
 		} catch (Exception e) {

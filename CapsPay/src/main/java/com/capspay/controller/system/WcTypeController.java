@@ -48,6 +48,7 @@ public class WcTypeController extends ErrorHandlingController {
 	WcTypeDto saveOrUpdateWcType(@RequestBody WcTypeDto wcTypeDto) throws Exception {
 		try {
 			logger.info("WcTypeController -> saveOrUpdateWcType");
+			wcTypeDto = encodeClass(WcTypeDto.class, wcTypeDto);	
 			wcTypeDto = this.wcTypeService.saveOrUpdateWcType(wcTypeDto);
 			return wcTypeDto;
 		} catch (Exception e) {

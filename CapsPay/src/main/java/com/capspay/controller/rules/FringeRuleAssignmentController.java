@@ -51,6 +51,7 @@ public class FringeRuleAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	FringeRuleAssignmentDto saveOrUpdateFringeRuleAssignment(@RequestBody FringeRuleAssignmentDto fringeRuleAssignmentDto) throws Exception {
 		logger.info("FringeRuleAssignmentController -> saveOrUpdateFringeRuleAssignment");
+		fringeRuleAssignmentDto = encodeClass(FringeRuleAssignmentDto.class, fringeRuleAssignmentDto);
 		return this.fringeRuleAssignmentService.saveOrUpdateFringeRuleAssignment(fringeRuleAssignmentDto);
 	}
 }

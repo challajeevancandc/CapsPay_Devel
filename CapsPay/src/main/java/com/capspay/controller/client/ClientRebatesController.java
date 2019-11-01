@@ -12,11 +12,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientRebatesDto;
 import com.capspay.service.client.ClientRebatesService;
 
 @RestController
-public class ClientRebatesController {
+public class ClientRebatesController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(ClientRebatesController.class);
 	
@@ -42,6 +43,7 @@ public class ClientRebatesController {
 	ClientRebatesDto saveOrUpdateClientRebates(@RequestBody ClientRebatesDto clientRebatesDto) throws Exception {
 		logger.info("ClientRebatesController -> saveOrUpdateClientRebates");
 		try {
+			clientRebatesDto = encodeClass(ClientRebatesDto.class, clientRebatesDto);
 			clientRebatesDto = clientRebatesService.saveOrUpdateClientRebates(clientRebatesDto);
 			return clientRebatesDto;
 		} catch (Exception e) {

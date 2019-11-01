@@ -40,6 +40,7 @@ public class WcMappingController extends ErrorHandlingController {
 	WcMappingDto saveOrUpdateWcMapping(@RequestBody WcMappingDto wcMappingDto) throws Exception {
 		try {
 			logger.info("WcTypeController -> saveOrUpdateWcMapping");
+			wcMappingDto = encodeClass(WcMappingDto.class, wcMappingDto);
 			wcMappingDto = this.wcMappingService.saveOrUpdateWcMapping(wcMappingDto);
 			return wcMappingDto;
 		} catch (Exception e) {

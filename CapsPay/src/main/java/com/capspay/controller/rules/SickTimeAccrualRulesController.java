@@ -53,6 +53,7 @@ public class SickTimeAccrualRulesController  extends ErrorHandlingController {
 	public @ResponseBody
 	SickTimeAccrualRulesDto saveOrUpdateSickTimeAccrualRules(@RequestBody SickTimeAccrualRulesDto sickTimeAccrualRulesDto) throws Exception {
 		logger.info("SickTimeAccrualRulesController -> saveOrUpdateSickTimeAccrualRules");
+		sickTimeAccrualRulesDto = encodeClass(SickTimeAccrualRulesDto.class, sickTimeAccrualRulesDto);
 		return this.sickTimeAccrualRulesService.saveOrUpdateSickTimeAccrualRules(sickTimeAccrualRulesDto);
 	}
 

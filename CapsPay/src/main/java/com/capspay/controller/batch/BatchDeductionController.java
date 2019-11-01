@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.BatchDeductionDto;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.service.batch.BatchDeductionService;
 
@@ -43,6 +44,7 @@ public class BatchDeductionController extends ErrorHandlingController {
 	public @ResponseBody
 	BatchDeductionDto saveOrUpdateBatchDeduction(@RequestBody BatchDeductionDto batchDeductionDto) throws Exception {
 		logger.info("BatchDeductionController -> saveOrUpdateBatchDeduction");
+		batchDeductionDto = encodeClass(BatchDeductionDto.class, batchDeductionDto);
 		return this.batchDeductionService.saveOrUpdateBatchDeduction(batchDeductionDto);
 	}
 	

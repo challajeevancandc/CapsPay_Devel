@@ -50,6 +50,7 @@ public class UnionController extends ErrorHandlingController {
 	UnionDto saveOrUpdateUnion(@RequestBody UnionDto unionDto) throws Exception {
 		logger.info("UnionController -> saveOrUpdateUnion");
 		try {
+			unionDto = encodeClass(UnionDto.class, unionDto);
 			unionDto = this.unionService.saveOrUpdateUnion(unionDto);
 			if (unionDto.getUpdateCount() == -1) {
 				unionDto.setMessage("The union already exists in the union list - can not add.");

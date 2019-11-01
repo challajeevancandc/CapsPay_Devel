@@ -60,6 +60,7 @@ public class ClientBankingInformationController extends ErrorHandlingController 
 	ClientBankingInformationDto saveOrUpdateClientBankingInformation(@RequestBody ClientBankingInformationDto clientBankingInformationDto) throws Exception {
 		logger.info("ClientBankingInformationController -> saveOrUpdateClientBankingInformation");
 		try {
+			clientBankingInformationDto = encodeClass(ClientBankingInformationDto.class, clientBankingInformationDto);
 			clientBankingInformationDto = this.clientBankingInformationService.saveOrUpdateClientBankingInformation(clientBankingInformationDto);
 			return clientBankingInformationDto;
 		} catch (Exception e) {

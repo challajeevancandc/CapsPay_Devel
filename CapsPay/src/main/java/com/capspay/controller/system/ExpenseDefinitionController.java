@@ -41,6 +41,7 @@ public class ExpenseDefinitionController extends ErrorHandlingController {
 	public @ResponseBody
 	ExpenseDefinitionDto saveOrUpdateExpenseDefinition(@RequestBody ExpenseDefinitionDto expenseDefinitionDto) throws Exception {
 		logger.info("ExpenseDefinitionController -> saveOrUpdateExpenseDefinition");
+		expenseDefinitionDto = encodeClass(ExpenseDefinitionDto.class, expenseDefinitionDto);
 		return this.expenseDefinitionService.saveOrUpdateExpenseDefinition(expenseDefinitionDto);
 	}
 	

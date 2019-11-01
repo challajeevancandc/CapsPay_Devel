@@ -49,6 +49,7 @@ public class ClientBillingPoolController extends ErrorHandlingController {
 	ClientBillingPoolDto saveOrUpdateClientBillingPool(@RequestBody ClientBillingPoolDto clientBillingPoolDto) throws Exception {
 		logger.info("ClientBillingPoolController -> saveOrUpdateClientBillingPool");
 		try {
+			clientBillingPoolDto = encodeClass(ClientBillingPoolDto.class, clientBillingPoolDto);
 			clientBillingPoolDto = this.clientBillingPoolService.saveOrUpdateClientBillingPool(clientBillingPoolDto);
 		} catch (Exception e) {
 			e.printStackTrace();

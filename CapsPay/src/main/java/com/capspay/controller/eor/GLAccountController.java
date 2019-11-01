@@ -71,6 +71,7 @@ public class GLAccountController extends ErrorHandlingController {
 	GLAccountDto saveOrUpdateGLAccount(@RequestBody GLAccountDto glAccountDto) throws Exception {
 		logger.info("GLAccountController -> saveOrUpdateGLAccount");
 		try {
+			glAccountDto = encodeClass(GLAccountDto.class, glAccountDto);
 			glAccountDto = this.glAccountService.saveOrUpdateGLAccount(glAccountDto);
 			return glAccountDto;
 		} catch (Exception e) {

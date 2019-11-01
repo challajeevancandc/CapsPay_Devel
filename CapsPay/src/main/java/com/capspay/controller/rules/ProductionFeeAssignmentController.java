@@ -51,6 +51,7 @@ public class ProductionFeeAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	ProductionFeeAssignmentDto saveOrUpdateProductionFeeAssignment(@RequestBody ProductionFeeAssignmentDto productionFeeAssignmentDto) throws Exception {
 		logger.info("ProductionFeeAssignmentController -> saveOrUpdateProductionFeeAssignment");
+		productionFeeAssignmentDto = encodeClass(ProductionFeeAssignmentDto.class, productionFeeAssignmentDto);
 		return this.productionFeeAssignmentService.saveOrUpdateProductionFeeAssignment(productionFeeAssignmentDto);
 	}
 }

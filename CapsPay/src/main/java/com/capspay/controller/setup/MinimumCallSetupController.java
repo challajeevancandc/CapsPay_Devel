@@ -47,6 +47,7 @@ public class MinimumCallSetupController extends ErrorHandlingController {
 	MinimumCallSetupDto saveOrUpdateMinimumCallSetup(@RequestBody MinimumCallSetupDto minimumCallSetupDto) throws Exception {
 		logger.info("MinimumCallSetupController -> saveOrUpdateMinimumCallSetup");
 		try {
+			minimumCallSetupDto = encodeClass(MinimumCallSetupDto.class, minimumCallSetupDto);
 			minimumCallSetupDto = this.minimumCallSetupService.saveOrUpdateMinimumCallSetup(minimumCallSetupDto);
 			return minimumCallSetupDto;
 		} catch (Exception e) {

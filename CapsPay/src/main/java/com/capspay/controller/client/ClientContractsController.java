@@ -46,6 +46,7 @@ public class ClientContractsController extends ErrorHandlingController {
 	public @ResponseBody
 	ClientContractDto saveOrUpdateClientContracts(@RequestBody ClientContractDto clientContractDto) throws Exception {
 		logger.info("ClientContractsController -> saveOrUpdateClientContracts");
+		clientContractDto = encodeClass(ClientContractDto.class, clientContractDto);
 		return clientContractService.saveOrUpdateClientContracts(clientContractDto);
 	}
 	
@@ -56,6 +57,7 @@ public class ClientContractsController extends ErrorHandlingController {
 	public @ResponseBody
 	ClientContractDto checkTargetClientContracts(@RequestBody ClientContractDto clientContractDto) throws Exception {
 		logger.info("ClientContractsController -> checkTargetClientContracts");
+		clientContractDto = encodeClass(ClientContractDto.class, clientContractDto);
 		return clientContractService.checkTargetClientContracts(clientContractDto);
 	}
 	
@@ -63,6 +65,7 @@ public class ClientContractsController extends ErrorHandlingController {
 	public @ResponseBody
 	ClientContractDto copyClientContracts(@RequestBody ClientContractDto clientContractDto) throws Exception {
 		logger.info("ClientContractsController -> copyClientContracts");
+		clientContractDto = encodeClass(ClientContractDto.class, clientContractDto);
 		return clientContractService.copyClientContracts(clientContractDto);
 	}
 

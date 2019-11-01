@@ -48,6 +48,7 @@ public class DeductionLimitController extends ErrorHandlingController {
 	DeductionLimitDto saveOrUpdateDeductionLimit(@RequestBody DeductionLimitDto deductionLimitDto) throws Exception {
 		logger.info("DeductionLimitController -> saveOrUpdateDeductionLimit");
 		try {
+			deductionLimitDto = encodeClass(DeductionLimitDto.class, deductionLimitDto);
 			deductionLimitDto = this.deductionLimitService.saveOrUpateDeductionLimit(deductionLimitDto);
 			return deductionLimitDto;
 		} catch (Exception e) {

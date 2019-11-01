@@ -42,6 +42,7 @@ public class LookupTableController extends ErrorHandlingController {
 	public @ResponseBody
 	LookupDto addLookupForm(@RequestBody LookupDto lookupDto) throws Exception {
 		logger.info("LookupTableController -> addLookupForm");
+		lookupDto = encodeClass(LookupDto.class, lookupDto);
 		lookupDto = this.lookupService.addLookupForm(lookupDto);
 		return lookupDto;
 	}

@@ -35,6 +35,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.quartz.schedule.AutomateCheckStubService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.reports.SubmitReportService;
@@ -84,9 +85,13 @@ public class EtcController extends ErrorHandlingController {
 	@Autowired
 	private TimecardIoService timecardIoService;
 	
+	@Autowired
+	AutomateCheckStubService automateCheckStubService;
+	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
 		AddressVerificationData avd = new AddressVerificationData();
+		etcAddress = encodeClass(EtcAddressVerficationDto.class, etcAddress);
 		if (StringUtils.isBlank(etcAddress.getCity())) {
 			String zipCode = etcAddress.getZip();
 			
@@ -130,7 +135,7 @@ public class EtcController extends ErrorHandlingController {
 	@RequestMapping(value = "/etcController/getInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, String> getInvoice(@RequestBody EtcReportParameters etcReportParams) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
-		
+		etcReportParams = encodeClass(EtcReportParameters.class, etcReportParams);
 		parameters.put("pOffice", null);
 		parameters.put("pClient_from", null);
 		parameters.put("pClient_to", null);
@@ -167,7 +172,7 @@ public class EtcController extends ErrorHandlingController {
 	public byte[] getEmpoyeeCheck(@RequestBody EtcReportParameters etcReportParams, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
-
+		etcReportParams = encodeClass(EtcReportParameters.class, etcReportParams);
 		reportId = submitReportService.getCheckStubReportId(Integer.parseInt(etcReportParams.getProjectId()));
 		
 		Map<String, String> params = new HashMap<String, String>();
@@ -203,7 +208,7 @@ public class EtcController extends ErrorHandlingController {
 	@RequestMapping(value = "/etcController/getEmployeeEarningReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody byte[] getEmployeeEarningReport(@RequestBody EtcReportParameters etcReportParams, HttpServletResponse response) throws Exception {
 		Map<String, String> params = new HashMap<String, String>();
-		
+		etcReportParams = encodeClass(EtcReportParameters.class, etcReportParams);
 		params.put("pOffice", null);
 		
 		if (StringUtils.isNotBlank(etcReportParams.getClientIds())) {
@@ -374,6 +379,7 @@ public class EtcController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/etcController/generatePointZeroReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody byte[] generatePointZeroReport(@RequestBody  EtcTimecardDto etcTimecardDto, HttpServletResponse response) throws Exception {
+		etcTimecardDto = encodeClass(EtcTimecardDto.class, etcTimecardDto);
 		File report = submitReportService.pointZeroReport(Integer.parseInt(etcTimecardDto.getBatchId()), response);
 		return getBytesFromFile(report);
 	}
@@ -383,7 +389,7 @@ public class EtcController extends ErrorHandlingController {
 	CrewTimecardHeaderDto computeTimeCard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
-		
+		crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
@@ -470,5 +476,11 @@ public class EtcController extends ErrorHandlingController {
 		}
 		return b;
 	}
+	
+	@RequestMapping(value = "/etcController/automateChecks", method = RequestMethod.POST, headers = "Accept=application/json")
+	public void processCheckstubGenerateAutomation(HttpServletResponse response) throws Exception {
+		automateCheckStubService.processCheckstubGenerateAutomation();
+	}
+	
 	
 }

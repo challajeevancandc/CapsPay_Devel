@@ -51,6 +51,7 @@ public class ChangeOfDayAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	ChangeOfDayAssignmentDto saveOrUpdateChangeOfDayAssignment(@RequestBody ChangeOfDayAssignmentDto changeOfDayAssignmentDto) throws Exception {
 		logger.info("ChangeOfDayAssignmentController -> saveOrUpdateChangeOfDayAssignment");
+		changeOfDayAssignmentDto = encodeClass(ChangeOfDayAssignmentDto.class, changeOfDayAssignmentDto);
 		return this.changeOfDayAssignmentService.saveOrUpdateChangeOfDayAssignment(changeOfDayAssignmentDto);
 	}
 }

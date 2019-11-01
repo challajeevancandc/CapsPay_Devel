@@ -81,6 +81,7 @@ public class ChangeOfDayController extends ErrorHandlingController {
 	public @ResponseBody
 	ChangeOfDayDto saveOrUpdateChangeOfDay(@RequestBody ChangeOfDayDto changeOfDayDto) throws Exception {
 		logger.info("ChangeOfDayController -> saveOrUpdateChangeOfDay");
+		changeOfDayDto = encodeClass(ChangeOfDayDto.class, changeOfDayDto);
 		changeOfDayDto = this.changeOfDayService.saveOrUpdateChangeOfDay(changeOfDayDto);
 		return changeOfDayDto;
 	}

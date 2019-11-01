@@ -47,6 +47,7 @@ public class PayTypeMappingController extends ErrorHandlingController {
 	PayTypeMappingDto saveOrUpdatePayTypeMapping(@RequestBody PayTypeMappingDto payTypeMappingDto) throws Exception {
 		try {
 			logger.info("PayTypeMappingController -> saveOrUpdatePayTypeMapping");
+			payTypeMappingDto = encodeClass(PayTypeMappingDto.class, payTypeMappingDto);
 			payTypeMappingDto = this.payTypeMappingService.saveOrUpdatePayTypeMapping(payTypeMappingDto);
 
 		} catch (Exception e) {

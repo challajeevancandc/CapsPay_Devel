@@ -54,6 +54,7 @@ public class EorController extends ErrorHandlingController {
 	EorDto saveOrUpdateEor(@RequestBody EorDto eorDto) throws Exception {
 		logger.info("EorController -> saveOrUpdateEor");
 		try {
+			eorDto = encodeClass(EorDto.class, eorDto);
 			eorDto = this.eorService.saveOrUpdateEor(eorDto);
 			return eorDto;
 		} catch (Exception e) {

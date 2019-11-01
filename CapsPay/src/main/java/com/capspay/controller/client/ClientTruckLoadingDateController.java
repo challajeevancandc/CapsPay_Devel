@@ -59,6 +59,7 @@ public class ClientTruckLoadingDateController extends ErrorHandlingController {
 	ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(@RequestBody ClientTruckLoadingDateDto clientTruckLoadingDateDto) throws Exception {
 		logger.info("ClientTruckLoadingDateController -> saveOrUpdateClientTruckLoadingDate");
 		try {
+			clientTruckLoadingDateDto = encodeClass(ClientTruckLoadingDateDto.class, clientTruckLoadingDateDto);
 			clientTruckLoadingDateDto = this.clientTruckLoadingDateService.saveOrUpdateClientTruckLoadingDate(clientTruckLoadingDateDto);
 			return clientTruckLoadingDateDto;
 		} catch (Exception e) {

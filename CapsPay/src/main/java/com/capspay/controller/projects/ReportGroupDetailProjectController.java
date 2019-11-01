@@ -33,6 +33,7 @@ public class ReportGroupDetailProjectController extends ErrorHandlingController 
 	public @ResponseBody
 	ReportGroupDetailProjectDto saveOrUpateReportGroupDetail(@RequestBody ReportGroupDetailProjectDto reportGroupDetailProjectDto) throws Exception {
 		logger.info("ReportGroupDetailProjectController -> saveOrUpateReportGroupDetail");
+		reportGroupDetailProjectDto = encodeClass(ReportGroupDetailProjectDto.class, reportGroupDetailProjectDto);
 		return this.reportGroupDetailProjectService.saveOrUpateReportGroupDetail(reportGroupDetailProjectDto);
 	}
 	

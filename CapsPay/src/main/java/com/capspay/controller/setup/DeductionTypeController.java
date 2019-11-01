@@ -49,6 +49,7 @@ public class DeductionTypeController extends ErrorHandlingController {
 	DeductionTypeDto saveOrUpdateDeductionType(@RequestBody DeductionTypeDto deductionTypeDto) throws Exception {
 		logger.info("DeductionTypeController -> saveOrUpdateDeductionType");
 		try {
+			deductionTypeDto = encodeClass(DeductionTypeDto.class, deductionTypeDto);
 			deductionTypeDto = this.deductionTypeService.saveOrUpateDeductionType(deductionTypeDto);
 			return deductionTypeDto;
 		} catch (Exception e) {

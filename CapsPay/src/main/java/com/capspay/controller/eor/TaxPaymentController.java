@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.TaxPaymentDto;
 import com.capspay.service.eor.TaxPaymentService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 
 
@@ -24,7 +26,7 @@ import com.capspay.service.eor.TaxPaymentService;
  */
 
 @RestController
-public class TaxPaymentController {
+public class TaxPaymentController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(TaxPaymentController.class);
 	
@@ -61,6 +63,7 @@ public class TaxPaymentController {
 	List<TaxPaymentDto> saveOrUpdateTaxPayment(@RequestBody List<TaxPaymentDto> taxPaymentList) {
 		List<TaxPaymentDto> savedTaxPaymentList = new ArrayList<TaxPaymentDto>();
 		try {
+			taxPaymentList = encodeClassList(new TypeReference<List<TaxPaymentDto>>() {}, taxPaymentList);
 			logger.info("TaxPaymentController -> saveOrUpdateTaxPayment");
 			savedTaxPaymentList = taxPaymentService.saveOrUpdateTaxPayment(taxPaymentList);
 		} catch (Exception e) {

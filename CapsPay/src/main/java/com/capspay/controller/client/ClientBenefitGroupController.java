@@ -54,6 +54,7 @@ public class ClientBenefitGroupController extends ErrorHandlingController {
 	ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(@RequestBody ClientBenefitGroupDto clientBenefitGroupDto) throws Exception {
 		logger.info("clientBenefitGroupController -> saveOrUpdateClientBenefitGroup");
 		try {
+			clientBenefitGroupDto = encodeClass(ClientBenefitGroupDto.class, clientBenefitGroupDto);
 			clientBenefitGroupDto = this.clientBenefitGroupService.saveOrUpdateClientBenefitGroup(clientBenefitGroupDto);
 			return clientBenefitGroupDto;
 		} catch (Exception e) {

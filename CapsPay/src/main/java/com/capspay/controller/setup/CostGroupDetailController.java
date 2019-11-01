@@ -42,6 +42,7 @@ import com.capspay.dto.setup.OverheadExportDataVO;
 import com.capspay.service.setup.CategoryTypeService;
 import com.capspay.service.setup.CostGroupDetailService;
 import com.capspay.utils.DateUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 /**
  * 
@@ -94,6 +95,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	public @ResponseBody CostGroupDetailDto saveOrUpdateCostGroupDetail(@RequestBody CostGroupDetailDto costGroupDetailDto) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupDetail");
 		try {
+			costGroupDetailDto = encodeClass(CostGroupDetailDto.class, costGroupDetailDto);
 			costGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(costGroupDetailDto);
 			if (costGroupDetailDto.getUpdateCount() == -1) {
 				costGroupDetailDto.setMessage("Cost Code and Cost Group cannot be the same as an existing record");
@@ -109,6 +111,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	CostGroupOverHeadDto saveOrUpdateCostGroupOverheadType(@RequestBody CostGroupOverHeadDto costGroupOverHeadDto) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
+			costGroupOverHeadDto = encodeClass(CostGroupOverHeadDto.class, costGroupOverHeadDto);
 			costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
 			return costGroupOverHeadDto;
 		} catch (Exception e) {
@@ -126,6 +129,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			throw new Exception("Invalid file data");
 		}
 		try {
+			costGroupDetailDtos = encodeClassList(new TypeReference<List<CostCodeDetailsImportVO>>() {}, costGroupDetailDtos);
 			boolean duplicateCheck = false;
 			boolean invalidCategory = false;
 			List<CategoryTypeComboDto> categoryTypeComboDtoList  = this.categoryTypeService.getCategoryTypeComboList(eorId);
@@ -280,6 +284,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	String saveOrUpdateCostGroupOverheadType(@RequestBody List<CostGroupOverHeadDto> costGroupOverHeadDtos, @RequestParam Integer eorId) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
+			costGroupOverHeadDtos = encodeClassList(new TypeReference<List<CostGroupOverHeadDto>>() {}, costGroupOverHeadDtos);
 			boolean duplicateCheck = false;
 			List<String> duplicateFilter = new ArrayList<String>();
 			Map<String, Integer> mapData = costGroupDetailService.getOverheadTypeData(eorId);

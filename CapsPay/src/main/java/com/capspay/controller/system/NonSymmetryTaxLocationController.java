@@ -50,6 +50,7 @@ public class NonSymmetryTaxLocationController extends ErrorHandlingController {
 	NonSymmetryTaxLocationDto saveOrUpdateNonSymmetryTaxLocation(@RequestBody NonSymmetryTaxLocationDto nonSymmetryTaxLocationDto) throws Exception {
 		try {
 			logger.info("NonSymmetryTaxLocationController -> saveOrUpdateNonSymmetryTaxLocation");
+			nonSymmetryTaxLocationDto = encodeClass(NonSymmetryTaxLocationDto.class, nonSymmetryTaxLocationDto);
 			nonSymmetryTaxLocationDto = this.nonSymmetryTaxLocationService.saveOrUpdateNonSymmetryTaxLocation(nonSymmetryTaxLocationDto);
 		} catch (Exception e) {
 			e.printStackTrace();

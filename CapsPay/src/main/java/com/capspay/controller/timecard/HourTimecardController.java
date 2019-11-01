@@ -90,6 +90,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		HomeStateDto homeStateDto = new HomeStateDto();
 		Map<String, Object> params = new HashMap<String, Object>();
 		try {
+			hourTimecardDto = this.encodeClass(HourTimecardDto.class, hourTimecardDto);
 			if (hourTimecardDto.getTimecardHeaderId() != null  && hourTimecardDto.getTimecardHeaderId() != 0) {
 				// Delete all error or warning message
 				params = new HashMap<String, Object>();

@@ -477,7 +477,7 @@ Ext.define('CapsPay.Application', {
         			    						Ext.Ajax.setDefaultHeaders({
         			    							'securedToken' : result[0].securedToken
         			    						});
-        			    						Ext.util.Cookies.set("CNC", result[0].securedToken);
+        			    						Ext.util.Cookies.set("CNC", Helper.encryptData(new Date().getTime()));
         			    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
         			    							Ext.get('prodMaintenanceMessage').update(systemMsg);
         			    							Ext.Msg.show({
@@ -679,7 +679,13 @@ Ext.define('CapsPay.Application', {
     		Ext.Ajax.setDefaultHeaders({
 				'securedToken' : window.myvar
 			});
-    	});    	
+    	});   
+    	
+    	Ext.Ajax.on('requestcomplete', function(conn, response, options, e) {
+    		if(response.status == 200 && conn._defaultHeaders.securedToken != null) {
+    			Ext.util.Cookies.set("CNC", Helper.encryptData(new Date().getTime()));
+    		}
+    	});   
     	
         Ext.Ajax.on('requestexception', function(conn, response, options, e) {
         	  // do stuff

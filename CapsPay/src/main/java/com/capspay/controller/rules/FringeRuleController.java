@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.FringeRuleComboDto;
 import com.capspay.dto.rules.FringeRuleDto;
 import com.capspay.dto.rules.FringeRuleLineDetailDto;
@@ -26,7 +27,7 @@ import com.capspay.service.rules.FringeRuleService;
  * 
  */
 @RestController
-public class FringeRuleController {
+public class FringeRuleController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(FringeRuleController.class);
 
 	@Autowired
@@ -63,7 +64,8 @@ public class FringeRuleController {
 		List<FringeRuleLineDto> fringeRuleLineList = new ArrayList<FringeRuleLineDto>();
 		int isDuplicate = fringeRuleDto.getIsDuplicate();
 		Integer originalFringeRuleId = fringeRuleDto.getOriginalFringeRuleId();
-		
+		fringeRuleDto = encodeClass(FringeRuleDto.class, fringeRuleDto);
+				
 		fringeRuleDto = fringeRuleService.saveOrUpdateFringeRule(fringeRuleDto);
 		
 		List<FringeRuleLineDetailDto> fringeRuleLineDetailList;

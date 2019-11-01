@@ -48,6 +48,7 @@ public class SystemPrinterController extends ErrorHandlingController {
 	SystemPrinterDto saveOrUpateSystemPrinters(@RequestBody SystemPrinterDto systemPrinterDto) throws Exception {
 		logger.info("SystemPrinterController -> saveOrUpdateSystemPrinter");
 		try {
+			systemPrinterDto = encodeClass(SystemPrinterDto.class, systemPrinterDto);
 			systemPrinterDto = this.systemPrinterService.saveOrUpateSystemPrinters(systemPrinterDto);
 			return systemPrinterDto;
 		} catch (Exception e) {

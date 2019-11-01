@@ -44,6 +44,7 @@ public class TrackingKeySetController extends ErrorHandlingController {
 	TrackingKeySetDto saveOrUpdateTrackingKeySet(@RequestBody TrackingKeySetDto trackingKeySetDto) throws Exception {
 		logger.info("TrackingKeySetController -> saveOrUpdateTrackingKeySet");
 		try {
+			trackingKeySetDto = encodeClass(TrackingKeySetDto.class, trackingKeySetDto);
 			trackingKeySetDto = this.trackingKeySetService.saveOrUpdateTrackingKeySet(trackingKeySetDto);
 			trackingKeySetDto.setSuccess(true);
 			return trackingKeySetDto;

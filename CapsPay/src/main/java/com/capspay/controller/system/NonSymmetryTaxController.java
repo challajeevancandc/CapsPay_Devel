@@ -67,6 +67,7 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 	NonSymmetryTaxDto saveOrUpdateNonSymmetryTax(@RequestBody NonSymmetryTaxDto nonSymmetryTaxDto) throws Exception {
 		try {
 			logger.info("NonSymmetryTaxController -> saveOrUpdateNonSymmetryTax");
+			nonSymmetryTaxDto = encodeClass(NonSymmetryTaxDto.class, nonSymmetryTaxDto);
 			nonSymmetryTaxDto = this.nonSymmetryTaxService.saveOrUpdateNonSymmetryTax(nonSymmetryTaxDto);
 			return nonSymmetryTaxDto;
 		} catch (Exception e) {

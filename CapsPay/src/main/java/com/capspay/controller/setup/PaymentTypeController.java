@@ -50,6 +50,7 @@ public class PaymentTypeController extends ErrorHandlingController {
 	PaymentTypeDto saveOrUpdatePaymentType(@RequestBody PaymentTypeDto paymentTypeDto) throws Exception {
 		logger.info("PaymentTypeController -> saveOrUpdatePaymentType");
 		try {
+			paymentTypeDto = encodeClass(PaymentTypeDto.class, paymentTypeDto);
 			paymentTypeDto = this.paymentTypeService.saveOrUpdatePaymentType(paymentTypeDto);
 			return paymentTypeDto;
 		} catch (Exception e) {

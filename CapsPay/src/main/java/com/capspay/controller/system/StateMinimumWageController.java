@@ -45,6 +45,7 @@ public class StateMinimumWageController extends ErrorHandlingController {
 	StateMinimumWageDto saveOrUpdateStateMinimumWage(@RequestBody StateMinimumWageDto stateMinimumWageDto) throws Exception {
 		try {
 			logger.info("StateMinimumWageController -> saveOrUpdateStateMinimumWage");
+			stateMinimumWageDto = encodeClass(StateMinimumWageDto.class, stateMinimumWageDto);
 			stateMinimumWageDto = this.stateMinimumWageService.saveOrUpdateStateMinimumWage(stateMinimumWageDto);
 			return stateMinimumWageDto;
 

@@ -48,6 +48,7 @@ public class LocationController extends ErrorHandlingController {
 	LocationDto saveOrUpdateLocation(@RequestBody LocationDto locationDto) throws Exception {
 		logger.info("LocationController -> saveOrUpdateLocation");
 		try {
+			locationDto = encodeClass(LocationDto.class, locationDto);
 			locationDto = this.locationService.saveOrUpdateLocation(locationDto);
 			return locationDto;
 		} catch (Exception e) {

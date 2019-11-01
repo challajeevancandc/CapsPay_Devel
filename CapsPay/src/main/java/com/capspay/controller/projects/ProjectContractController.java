@@ -35,6 +35,7 @@ public class ProjectContractController extends ErrorHandlingController {
 	public @ResponseBody
 	ProjectContractDto saveOrUpdateProjectContract(@RequestBody ProjectContractDto projectContractDto) throws Exception {
 		logger.info("ProjectContractController -> saveOrUpdateProjectContract");
+		projectContractDto = encodeClass(ProjectContractDto.class, projectContractDto);
 		return projectContractService.saveOrUpdateProjectContract(projectContractDto);
 		
 	}

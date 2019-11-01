@@ -42,7 +42,7 @@ public class ClientProtocolsController extends ErrorHandlingController {
 	@RequestMapping(value = "/clientProtocolsController/saveOrUpdateClientProtocols", method = RequestMethod.POST)
 	public @ResponseBody ClientProtocolsDto saveReportProtocolDetails(@RequestBody ClientProtocolsDto clientProtocolsDto) throws Exception {
 		logger.info("ClientProtocolsController -> saveReportProtocolDetailList");
-		
+		clientProtocolsDto = encodeClass(ClientProtocolsDto.class, clientProtocolsDto);
 		if(clientProtocolsDto.getClientProtocolDescription() == null || clientProtocolsDto.getClientProtocolDescription().trim().isEmpty()) {
 			throw new Exception("Invalid client protocol description");
 		}

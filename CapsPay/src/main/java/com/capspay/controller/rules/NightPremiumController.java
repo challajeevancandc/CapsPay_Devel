@@ -53,6 +53,7 @@ public class NightPremiumController extends ErrorHandlingController {
 	public @ResponseBody
 	NightPremiumDto saveOrUpdateNightPremium(@RequestBody NightPremiumDto nightPremiumDto) throws Exception {
 		logger.info("NightPremiumController -> saveOrUpdateNightPremium");
+		nightPremiumDto = encodeClass(NightPremiumDto.class, nightPremiumDto);
 		nightPremiumDto = this.nightPremiumService.saveOrUpdateNightPremium(nightPremiumDto);
 		return nightPremiumDto;
 	}

@@ -41,6 +41,7 @@ public class HolidayDateController extends ErrorHandlingController {
 	HolidayDateDto saveOrUpdateHolidayDate(@RequestBody HolidayDateDto holidayDateDto) throws Exception {
 		logger.info("HolidayDateController -> saveOrUpdateHolidayDate");
 		try {
+			holidayDateDto = encodeClass(HolidayDateDto.class, holidayDateDto);
 			holidayDateDto = this.holidayDateService.saveOrUpdateHolidayDate(holidayDateDto);
 			return holidayDateDto;
 		} catch (Exception e) {

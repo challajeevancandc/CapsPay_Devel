@@ -36,6 +36,7 @@ public class BatchFeeController extends ErrorHandlingController {
 	public @ResponseBody
 	BatchFeeDto saveOrUpdateBatchFee(@RequestBody BatchFeeDto batchFeeDto) throws Exception {
 		logger.info("BatchFeeController -> saveOrUpdateBatchFee");
+		batchFeeDto = encodeClass(BatchFeeDto.class, batchFeeDto);
 		return batchFeeService.saveOrUpdateBatchFee(batchFeeDto);
 	}
 	

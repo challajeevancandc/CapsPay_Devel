@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.login.AuthDto;
 import com.capspay.dto.login.ForgotPasswordDto;
 import com.capspay.dto.login.LoginCredentialsDto;
@@ -35,7 +37,7 @@ import com.capspay.utils.Base64Util;
 import com.capspay.utils.CommonUtil;
 
 @RestController
-public class LoginController implements Serializable {
+public class LoginController extends ErrorHandlingController implements Serializable {
 	private static final long serialVersionUID = -8733116295783141191L;
 
 	private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
@@ -166,6 +168,7 @@ public class LoginController implements Serializable {
 	@RequestMapping(value = "/auth", method = RequestMethod.POST, headers = "Accept=application/json")
 	public AuthDto auth(@RequestBody LoginCredentialsDto loginDetails, HttpSession session, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> auth");
+		loginDetails = encodeClass(LoginCredentialsDto.class, loginDetails);
 		AuthDto dto = new AuthDto();
 		UserDto userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
 		String token = null;

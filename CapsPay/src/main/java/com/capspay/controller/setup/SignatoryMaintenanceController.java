@@ -48,6 +48,7 @@ public class SignatoryMaintenanceController extends ErrorHandlingController {
 	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) throws Exception {
 		logger.info("SignatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
 		try {
+			signatoryMaintenanceDto = encodeClass(SignatoryMaintenanceDto.class, signatoryMaintenanceDto);	
 			signatoryMaintenanceDto = this.signatoryMaintenanceService.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);
 			signatoryMaintenanceDto.setSuccess(true);
 			return signatoryMaintenanceDto;

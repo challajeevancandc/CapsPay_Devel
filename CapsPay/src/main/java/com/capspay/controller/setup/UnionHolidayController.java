@@ -49,6 +49,7 @@ public class UnionHolidayController extends ErrorHandlingController {
 	UnionHolidayDto saveOrUpdateUnionHoliday(@RequestBody UnionHolidayDto unionHolidayDto) throws Exception {
 		logger.info("UnionHolidayController -> saveOrUpdateUnionHoliday");
 		try {
+			unionHolidayDto = encodeClass(UnionHolidayDto.class, unionHolidayDto);
 			unionHolidayDto = unionHolidayService.saveOrUpdateUnionHoliday(unionHolidayDto);
 			return unionHolidayDto;
 		} catch (Exception e) {

@@ -74,6 +74,7 @@ public class RestViolationRuleController  extends ErrorHandlingController {
 	public @ResponseBody
 	RestViolationRuleDto saveOrUpdateRestViolationRule(@RequestBody RestViolationRuleDto restViolationRuleDto) throws Exception {
 		logger.info("RestViolationRuleController -> saveOrUpdateRestViolationRule");
+		restViolationRuleDto = encodeClass(RestViolationRuleDto.class, restViolationRuleDto);
 		return restViolationRuleService.saveOrUpdatRestViolationRule(restViolationRuleDto);
 	}
 	

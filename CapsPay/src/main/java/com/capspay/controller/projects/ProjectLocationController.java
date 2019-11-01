@@ -38,6 +38,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 	public @ResponseBody
 	ProjectLocationDto saveOrUpdateProjectLocation(@RequestBody ProjectLocationDto projectLocationDto) throws Exception {
 		logger.info("ProjectLocationController -> saveOrUpdateProjectLocation");
+		projectLocationDto = encodeClass(ProjectLocationDto.class, projectLocationDto);
 		projectLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 		return projectLocationDto;
 	}

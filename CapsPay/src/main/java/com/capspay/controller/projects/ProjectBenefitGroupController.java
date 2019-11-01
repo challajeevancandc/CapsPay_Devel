@@ -36,6 +36,7 @@ public class ProjectBenefitGroupController extends ErrorHandlingController {
 	public @ResponseBody
 	ProjectBenefitGroupDto saveOrUpdateProjectBenefitGroup(@RequestBody ProjectBenefitGroupDto projectBenefitGroupDto) throws Exception {
 		logger.info("ProjectBenefitGroupController -> saveOrUpdateProjectBenefitGroup");
+		projectBenefitGroupDto = encodeClass(ProjectBenefitGroupDto.class, projectBenefitGroupDto);
 		return projectBenefitGroupService.saveOrUpdateProjectBenefitGroup(projectBenefitGroupDto);
 	}
 	
