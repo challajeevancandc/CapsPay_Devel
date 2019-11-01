@@ -17,7 +17,7 @@ CREATE PROCEDURE [CapsPay].[rp_vendor_deduction_audit] @P_Client_Id           VA
                                                        @P_Work_Date_To        DATE,
                                                        @P_Aggregate_BY        VARCHAR(10)
 AS
-  BEGIN
+ BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -504,7 +504,6 @@ AS
         ven.vendor_name,
         tcg.is_negative_adjustment
 
-      --SELECT * FROM #tmp_results
       SELECT MAX(dedres.schedule_occupation_id) AS schedule_occupation_id,
              dedres.pay_sheet_id,
              tcded.timecard_deduction_id,
@@ -545,7 +544,7 @@ AS
              SUM(tcded.amount) AS Amount,
              dtype.deduction_type,
              ven.vendor_name,
-             ven.am_vendor_no AS vendor_code
+             res.vendor_code AS vendor_code
       INTO   #deductions
       FROM   #tmp_results res
       JOIN   #dedkeys dedkeys ON dedkeys.pay_sheet_id = res.pay_sheet_id
@@ -557,7 +556,7 @@ AS
                                  AND dedkeys.deduction_code = res.deduction_code
                                  AND dedkeys.vendor_code = res.vendor_code
                                  AND dedkeys.vendor_name = res.vendor_name
-      JOIN   CapsPay.Tc_Timecard_Deduction tcded ON tcded.timecard_deduction_id = dedkeys.timecard_deduction_id
+      JOIN   CapsPay.Tc_Timecard_Deduction tcded ON tcded.timecard_deduction_id = dedkeys.timecard_deduction_id AND tcded.Timecard_Header_Id = res.Timecard_Header_Id
                                                     AND tcded.is_deleted = 0
       JOIN   CapsPay.Pr_Deduction_Type dtype ON dtype.deduction_type_id = tcded.deduction_type_id
                                                 AND res.deduction_code = dtype.deduction_type
@@ -570,14 +569,12 @@ AS
         dedkeys.schedule_occupation_id,
         dtype.deduction_type,
         ven.vendor_name,
-        ven.am_vendor_no,
-        ven.am_vendor_no,
+        res.vendor_code,
         res.batch_id,
         res.invoice_num,
         res.proj_name,
         res.client_name
 
-      --SELECT * FROM #deductions
       SELECT     res.*,
                  ded.amount AS ded_amount
       INTO       #tmp_gross_results
@@ -612,7 +609,6 @@ AS
                                     AND ded.vendor_name = res.vendor_name
                                     AND ded.vendor_code = res.vendor_code
 
-      -- SELECT * FROM #tmp_gross_results
       SELECT ssn,
              last_name + ', ' + first_name AS employeeName,
              client_name,
