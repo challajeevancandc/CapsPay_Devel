@@ -317,6 +317,7 @@ Ext.define('CapsPay.Application', {
         				}
         				
         				Helper.setLoginData(result);
+        				Helper.setUserData(result);
 						var currentDate = new Date();
 						Helper.CURRENT_YEAR = currentDate.getFullYear();
 						// store secured token for timecard communications
@@ -409,6 +410,7 @@ Ext.define('CapsPay.Application', {
         								} else {
         			    					if (result[0].loginSuccess) {
         			    						Helper.setLoginData(result[0]);
+        			    						Helper.setUserData(result[0]);
         			    						var currentDate = new Date();
         			    						Helper.CURRENT_YEAR = currentDate.getFullYear();
         			    						// store secured token for timecard communications
@@ -682,7 +684,7 @@ Ext.define('CapsPay.Application', {
     	});   
     	
     	Ext.Ajax.on('requestcomplete', function(conn, response, options, e) {
-    		if(response.status == 200 && conn._defaultHeaders.securedToken != null) {
+    		if(response.status == 200 && conn._defaultHeaders && conn._defaultHeaders.securedToken) {
     			Ext.util.Cookies.set("CNC", Helper.encryptData(new Date().getTime()));
     		}
     	});   
