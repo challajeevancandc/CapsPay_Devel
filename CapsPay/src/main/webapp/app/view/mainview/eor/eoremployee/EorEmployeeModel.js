@@ -203,6 +203,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"filingStatusDesc" : "Non-resident Alien"
 			}]
 		},
+		// For Filing Status Combo List for current W4
+		currentFilingStatusList : {
+			fields : ['filingStatus', 'filingStatusDesc'],
+			data : [{
+				"filingStatus" : "1",
+				"filingStatusDesc" : "Single"
+			}, {
+				"filingStatus" : "2",
+				"filingStatusDesc" : "Married"
+			}, {
+				"filingStatus" : "5",
+				"filingStatusDesc" : "Head of Household"
+			}, {
+				"filingStatus" : "4",
+				"filingStatusDesc" : "Non-resident Alien"
+			}]
+		},
 
 		// For Country combo list
 		countryList : {

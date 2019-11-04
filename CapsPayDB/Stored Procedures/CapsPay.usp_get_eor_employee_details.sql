@@ -111,6 +111,26 @@ AS
                       Emp_w4_fed.update_count AS w4FederalUpdateCount,
                       Emp_w4_fed_usr.[user_id] AS w4FederalUserId,
                       Emp_w4_fed.updated_on AS w4FederalUpdateDatetime,
+					  --Current W4 Fed Fields
+                      Cur_Emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeCurrentW4FederalId,
+                      Cur_Emp_w4_fed.filing_status AS currentW4FederalFilingStatus,
+                      Cur_Emp_w4_fed.additional_wh AS currentW4FederalExtraWithholding,
+					  Cur_Emp_w4_fed.dependent_amounts AS currentW4FederalDependentAmounts,
+					  Cur_Emp_w4_fed.other_income AS currentW4FederalOtherIncome,
+					  Cur_Emp_w4_fed.deductions AS currentW4FederalDeductions,
+					  ISNULL(Cur_Emp_w4_fed.is_multiple_jobs, 0) AS currentW4FederalIsMultipleJobs,
+                      ISNULL(Cur_Emp_w4_fed.is_fwt_exempt, 0) AS currentW4FederalIsFwtExempt,
+                      Cur_Emp_w4_fed.exempt_expiry AS currentW4FederalExemptExpiry,
+                      ISNULL(Cur_Emp_w4_fed.is_sui_res_state, 0) AS currentW4FederalIsSuiResState,
+                      ISNULL(Cur_Emp_w4_fed.is_specify_sui_state, 0) AS currentW4FederalIsSpecifySuiState,
+                      IIF(Cur_Emp_w4_fed.sui_state = '' OR Cur_Emp_w4_fed.sui_state = ' ', NULL, Cur_Emp_w4_fed.sui_state) AS currentW4FederalSuiState,
+                      Cur_Emp_w4_fed.effective_date AS currentW4FederalEffectiveDate,
+                      COALESCE(Cur_Emp_w4_fed.is_irs_status_lock, Emp_w4_fed.is_irs_status_lock,0) AS currentW4FederalIsIrsStatusLock,
+                      Cur_Emp_w4_fed.is_deleted AS currentW4FederalDeleted,
+                      Cur_Emp_w4_fed.update_count AS currentW4FederalUpdateCount,
+                      Cur_Emp_w4_fed_usr.[user_id] AS currentW4FederalUserId,
+                      Cur_Emp_w4_fed.updated_on AS currentW4FederalUpdateDatetime,
+					  Cur_Emp_w4_fed.is_current_w4_federal AS isCurrentW4Federal,
 				  COALESCE(emp.Is_Direct_Deposit,0) AS isDirectDeposit,
 				  IIF(ps.Pay_Sheet_Id IS NOT NULL,1,0) AS isEmployeePaid
 
@@ -141,9 +161,16 @@ AS
                                                                     AND Mailing_addr_usr.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed Emp_w4_fed ON Emp_w4_fed.eor_employee_id = Emp.eor_employee_id
                                                                    AND Emp_w4_fed.is_deleted = 0
+																   AND Emp_w4_fed.is_current_w4_federal = 0
                                                                    AND Emp_w4_fed.is_latest = 1
       LEFT OUTER JOIN Capspay.Sys_Security_User Emp_w4_fed_usr ON Emp_w4_fed_usr.security_user_id = Emp_w4_fed.updated_by
                                                                   AND Emp_w4_fed_usr.is_deleted = 0
+	  LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed Cur_Emp_w4_fed ON Cur_Emp_w4_fed.eor_employee_id = Emp.eor_employee_id
+                                                                   AND Cur_Emp_w4_fed.is_deleted = 0
+																   AND Cur_Emp_w4_fed.is_current_w4_federal = 1
+                                                                   AND Cur_Emp_w4_fed.is_latest = 1
+      LEFT OUTER JOIN Capspay.Sys_Security_User Cur_Emp_w4_fed_usr ON Cur_Emp_w4_fed_usr.security_user_id = Cur_Emp_w4_fed.updated_by
+                                                                  AND Cur_Emp_w4_fed_usr.is_deleted = 0
 	  LEFT JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = Emp.Eor_Employee_Id AND ps.Is_Deleted = 0  AND ps.Eor_Employee_Id = @P_Eor_Employee_Id
       WHERE           emp.eor_id = @P_Eor_Id
                       AND emp.eor_employee_id = @P_Eor_Employee_Id

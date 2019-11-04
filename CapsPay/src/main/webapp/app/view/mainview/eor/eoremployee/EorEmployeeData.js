@@ -857,171 +857,361 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				}]
 			}]
 		},
-		// W4 Federal Data
+		// W4 Federal Data		
 		{
 			xtype : 'fieldset',
 			title : 'W4 Federal data',
-			reference : 'feldsetW4Federal',
+			reference : 'w4FederalfieldSet',
 			items : [{
-				xtype : 'form',
-				border : false,
-				reference : 'eorEmployeeDataFederalForm',
-				items : [{
-					xtype : 'container',
-					margin : 5,
-					layout : {
-						type : 'column',
-						pack : 'start'
+					xtype : 'checkbox',
+					fieldLabel : 'Lock IRS Status',
+					inputValue : 1,
+					uncheckedValue : 0,
+					labelSeparator : '',
+					hideLabel: true,
+				    boxLabel: 'Lock IRS Status',
+					reference : 'rfLookIRSStatus',
+					name : 'currentW4FederalIsIrsStatusLock',
+					listeners : {
+						change : 'onLookIRSStatusChange'
 					},
+					tabIndex : 16
+				}, {
+					// Previous W4 Federal Data
+					xtype : 'fieldset',
+					title : 'Previous W4 Federal data',
+					reference : 'feldsetW4Federal',
 					items : [{
-						xtype : 'container',
-						layout : 'vbox',
-						defaults : {
-							labelWidth : 100,
-							labelSeparator : ''
-						},
+						xtype : 'form',
+						border : false,
+						reference : 'eorEmployeeDataFederalForm',
 						items : [{
-							xtype : 'hiddenfield',
-							fieldLabel : 'EorEmployee W4Fed Id',
-							name : 'eorEmployeeW4FederalId'
-						}, {
-							xtype : 'combo',
-							selectOnFocus : true,
-							fieldLabel : 'Filing Status',
-							forceSelection : true,
-							maxWidth : 320,
-							bind : {
-								store : '{filingStatusList}',
-								disabled : '{rfLookIRSStatus.checked}'
+							xtype : 'container',
+							margin : 5,
+							layout : {
+								type : 'column',
+								pack : 'start'
 							},
-							valueField : 'filingStatus',
-							displayField : 'filingStatusDesc',
-							value : '1',
-							queryMode : 'local',
-							name : 'w4FederalFilingStatus',
-							reference : 'cmbFilingStatus',
-							listeners : {
-								select : 'onFilingComboSelect'
-							},
-							tabIndex : 16
-						}, {
-							xtype : 'customnumberfield',
-							fieldLabel : 'Additional Wh',
-							maxWidth : 210,
-							reference : 'nfAdditionalWh',
-							name : 'w4FederalAdditionalWh',
-							tabIndex : 17
-						}, {
-							xtype : 'checkbox',
-							fieldLabel : 'Sui Res State',
-							inputValue : 1,
-							uncheckedValue : 0,
-							reference : 'cbSuiResState',
-							name : 'w4FederalIsSuiResState',
-							tabIndex : 18
-						}, {
-							xtype : 'displayfield',
-							fieldLabel : 'Effective Date',
-							value : Ext.util.Format.date(new Date(), 'm/d/Y'),
-							maxWidth : 320,
-							name : 'w4FederalEffectiveDate'
+							items : [{
+								xtype : 'container',
+								layout : 'vbox',
+								defaults : {
+									labelWidth : 100,
+									labelSeparator : ''
+								},
+								items : [{
+									xtype : 'hiddenfield',
+									fieldLabel : 'EorEmployee W4Fed Id',
+									reference : 'eorEmployeeW4FederalId',
+									name : 'eorEmployeeW4FederalId'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									fieldLabel : 'Filing Status',
+									forceSelection : true,
+									maxWidth : 320,
+									bind : {
+										store : '{filingStatusList}'
+									},
+									valueField : 'filingStatus',
+									displayField : 'filingStatusDesc',
+									value : '1',
+									queryMode : 'local',
+									name : 'w4FederalFilingStatus',
+									reference : 'cmbFilingStatus',
+									listeners : {
+										select : 'onFilingComboSelect'
+									},
+									tabIndex : 16
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Additional Wh',
+									maxWidth : 210,
+									reference : 'nfAdditionalWh',
+									name : 'w4FederalAdditionalWh',
+									tabIndex : 17
+								}, {
+									xtype : 'checkbox',
+									fieldLabel : 'Sui Res State',
+									inputValue : 1,
+									uncheckedValue : 0,
+									reference : 'cbSuiResState',
+									name : 'w4FederalIsSuiResState',
+									tabIndex : 18
+								}, {
+									xtype : 'displayfield',
+									fieldLabel : 'Effective Date',
+									value : Ext.util.Format.date(new Date(), 'm/d/Y'),
+									maxWidth : 320,
+									name : 'w4FederalEffectiveDate'
+								}]
+							}, {
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : 'vbox',
+								defaults : {
+									labelWidth : 120,
+									labelSeparator : ''
+								},
+								items : [{
+									xtype : 'customnumberfield',
+									fieldLabel : 'Num Allowances',
+									hideTrigger : true,
+									maxWidth : 220,
+									decimalPrecision : 0,
+									reference : 'nfNumAllowances',
+									name : 'w4FederalNumAllowances',
+									tabIndex : 16
+								}, {
+									xtype : 'checkbox',
+									fieldLabel : 'Fwt Exempt',
+									inputValue : 1,
+									uncheckedValue : 0,
+									reference : 'cbFwtExempt',
+									name : 'w4FederalIsFwtExempt',
+									tabIndex : 17,
+									listeners : {
+										change : 'onSelectFwtExpirty'
+									}
+								}, {
+									xtype : 'checkbox',
+									fieldLabel : 'Specify Sui State',
+									inputValue : 1,
+									uncheckedValue : 0,
+									reference : 'cbSpecifySuiState',
+									name : 'w4FederalIsSpecifySuiState',
+									tabIndex : 18
+								}, {
+									xtype : 'displayfield',
+									fieldLabel : 'Update UserId',
+									maxWidth : 320,
+									name : 'w4FederalUserId'
+								}]
+							}, {
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : 'vbox',
+								defaults : {
+									labelWidth : 100,
+									labelSeparator : ''
+								},
+								items : [{
+									xtype : 'displayfield',
+									fieldLabel : 'Blank',
+									style : 'visibility : hidden'
+								}, {
+									xtype : 'datefield',
+									fieldLabel : 'Exempt Expiry',
+									maxWidth : 210,
+									format : Helper.getDefaultDateFormat(),
+									reference : 'dtExemptExpiry',
+									name : 'w4FederalExemptExpiry',
+									tabIndex : 17
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									fieldLabel : 'Sui State',
+									valueField : 'state',
+									displayField : 'name',
+									queryMode : 'local',
+									maxWidth : 210,
+									bind : {
+										store : '{stateList}'
+									},
+									listConfig : {
+										minWidth : 200
+									},
+									reference : 'cmbSuiState',
+									name : 'w4FederalSuiState',
+									tabIndex : 18
+								}, {
+									xtype : 'displayfield',
+									fieldLabel : 'Update Date',
+									maxWidth : 320,
+									name : 'w4FederalUpdateDatetime'
+								}]
+							}]
 						}]
-					}, {
-						xtype : 'container',
-						margin : '0 0 0 10',
-						layout : 'vbox',
-						defaults : {
-							labelWidth : 100,
-							labelSeparator : ''
-						},
+					}]
+				}, {
+					// Current W4 Federal Data
+					xtype : 'fieldset',
+					title : 'Current W4 Federal data',
+					reference : 'feldsetCurrentW4Federal',
+					items : [{
+						xtype : 'form',
+						border : false,
+						reference : 'eorEmployeeDataCurrentFederalForm',
 						items : [{
-							xtype : 'customnumberfield',
-							fieldLabel : 'Num Allowances',
-							hideTrigger : true,
-							maxWidth : 210,
-							decimalPrecision : 0,
-							reference : 'nfNumAllowances',
-							name : 'w4FederalNumAllowances',
-							tabIndex : 16
-						}, {
-							xtype : 'checkbox',
-							fieldLabel : 'Fwt Exempt',
-							inputValue : 1,
-							uncheckedValue : 0,
-							reference : 'cbFwtExempt',
-							name : 'w4FederalIsFwtExempt',
-							tabIndex : 17,
-							listeners : {
-								change : 'onSelectFwtExpirty'
-							}
-						}, {
-							xtype : 'checkbox',
-							fieldLabel : 'Specify Sui State',
-							inputValue : 1,
-							uncheckedValue : 0,
-							reference : 'cbSpecifySuiState',
-							name : 'w4FederalIsSpecifySuiState',
-							tabIndex : 18
-						}, {
-							xtype : 'displayfield',
-							fieldLabel : 'Update UserId',
-							maxWidth : 320,
-							name : 'w4FederalUserId'
-						}]
-					}, {
-						xtype : 'container',
-						margin : '0 0 0 10',
-						layout : 'vbox',
-						defaults : {
-							labelWidth : 100,
-							labelSeparator : ''
-						},
-						items : [{
-							xtype : 'checkbox',
-							fieldLabel : 'Lock IRS Status',
-							inputValue : 1,
-							uncheckedValue : 0,
-							reference : 'rfLookIRSStatus',
-							name : 'w4FederalIsIrsStatusLock',
-							listeners : {
-								change : 'onLookIRSStatusChange'
+							xtype : 'container',
+							margin : 5,
+							layout : {
+								type : 'column',
+								pack : 'start'
 							},
-							tabIndex : 16
-						}, {
-							xtype : 'datefield',
-							fieldLabel : 'Exempt Expiry',
-							maxWidth : 210,
-							format : Helper.getDefaultDateFormat(),
-							reference : 'dtExemptExpiry',
-							name : 'w4FederalExemptExpiry',
-							tabIndex : 17
-						}, {
-							xtype : 'combo',
-							selectOnFocus : true,
-							fieldLabel : 'Sui State',
-							valueField : 'state',
-							displayField : 'name',
-							queryMode : 'local',
-							maxWidth : 210,
-							bind : {
-								store : '{stateList}'
-							},
-							listConfig : {
-								minWidth : 200
-							},
-							reference : 'cmbSuiState',
-							name : 'w4FederalSuiState',
-							tabIndex : 18
-						}, {
-							xtype : 'displayfield',
-							fieldLabel : 'Update Date',
-							maxWidth : 320,
-							name : 'w4FederalUpdateDatetime'
+							items : [{
+								xtype : 'container',
+								layout : 'vbox',
+								defaults : {
+									labelWidth : 100,
+									labelSeparator : ''
+								},
+								items : [{
+									xtype : 'hiddenfield',
+									fieldLabel : 'EorEmployee W4Fed Id',
+									reference : 'eorEmployeeCurrentW4FederalId',
+									name : 'eorEmployeeCurrentW4FederalId'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									fieldLabel : 'Filing Status',
+									forceSelection : true,
+									maxWidth : 320,
+									bind : {
+										store : '{currentFilingStatusList}'
+									},
+									valueField : 'filingStatus',
+									displayField : 'filingStatusDesc',
+									value : '1',
+									queryMode : 'local',
+									name : 'currentW4FederalFilingStatus',
+									reference : 'cmbCurrentFilingStatus',
+									listeners : {
+										select : 'onCurrentFilingComboSelect'
+									},
+									tabIndex : 16
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Extra Withholding',
+									maxWidth : 210,
+									reference : 'nfExtraWithholding',
+									name : 'currentW4FederalExtraWithholding',
+									tabIndex : 17
+								}, {
+									xtype : 'checkbox',
+									fieldLabel : 'Multiple Jobs',
+									reference : 'nfMultipleJobs',
+									inputValue : 1,
+									uncheckedValue : 0,
+									name : 'currentW4FederalIsMultipleJobs',
+									tabIndex : 17
+								}, {
+									xtype : 'checkbox',
+									fieldLabel : 'Fwt Exempt',
+									inputValue : 1,
+									uncheckedValue : 0,
+									reference : 'cbCurrentFwtExempt',
+									name : 'currentW4FederalIsFwtExempt',
+									tabIndex : 17,
+									listeners : {
+										change : 'onSelectCurrentFwtExpirty'
+									}
+								}, {
+									xtype : 'displayfield',
+									fieldLabel : 'Effective Date',
+									value : Ext.util.Format.date(new Date(), 'm/d/Y'),
+									maxWidth : 320,
+									name : 'currentW4FederalEffectiveDate'
+								}]
+							}, {
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : 'vbox',
+								defaults : {
+									labelWidth : 120,
+									labelSeparator : ''
+								},
+								items : [{
+									xtype : 'customnumberfield',
+									fieldLabel : 'Dependent Amounts',
+									maxWidth : 220,
+									reference : 'nfCurrentDependentAmount',
+									name : 'currentW4FederalDependentAmounts',
+									tabIndex : 16
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Other Income',
+									maxWidth : 220,
+									reference : 'nfCurrentOtherIncome',
+									name : 'currentW4FederalOtherIncome',
+									tabIndex : 16
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Deductions',
+									maxWidth : 220,
+									reference : 'nfCurrentDeductions',
+									name : 'currentW4FederalDeductions',
+									tabIndex : 16
+								}, {
+									xtype : 'datefield',
+									fieldLabel : 'Exempt Expiry',
+									maxWidth : 220,
+									format : Helper.getDefaultDateFormat(),
+									reference : 'dtCurrentExemptExpiry',
+									name : 'currentW4FederalExemptExpiry',
+									tabIndex : 17
+								}, {
+									xtype : 'displayfield',
+									fieldLabel : 'Update UserId',
+									maxWidth : 320,
+									name : 'currentW4FederalUserId'
+								}]
+							}, {
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : 'vbox',
+								defaults : {
+									labelWidth : 100,
+									labelSeparator : ''
+								},
+								items : [{
+									xtype : 'displayfield',
+									fieldLabel : 'Blank',
+									style : 'visibility : hidden'
+								}, {
+									xtype : 'checkbox',
+									fieldLabel : 'Sui Res State',
+									inputValue : 1,
+									uncheckedValue : 0,
+									reference : 'cbCurrentSuiResState',
+									name : 'currentW4FederalIsSuiResState',
+									tabIndex : 18
+								}, {
+									xtype : 'checkbox',
+									fieldLabel : 'Specify Sui State',
+									inputValue : 1,
+									uncheckedValue : 0,
+									reference : 'cbCurrentSpecifySuiState',
+									name : 'currentW4FederalIsSpecifySuiState',
+									tabIndex : 18
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									fieldLabel : 'Sui State',
+									valueField : 'state',
+									displayField : 'name',
+									queryMode : 'local',
+									maxWidth : 210,
+									bind : {
+										store : '{stateList}'
+									},
+									listConfig : {
+										minWidth : 200
+									},
+									reference : 'cmbCurrentSuiState',
+									name : 'currentW4FederalSuiState',
+									tabIndex : 18
+								}, {
+									xtype : 'displayfield',
+									fieldLabel : 'Last Updated Date',
+									maxWidth : 320,
+									name : 'currentW4FederalUpdateDatetime'
+								}]
+							}]
 						}]
 					}]
 				}]
 			}]
-		}]
 	}, {
 		xtype : 'fieldset',
 		title : 'Notes',
@@ -1059,7 +1249,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				itemclick : 'onEorEmployeeDataNoteSelection'
 			}
 		}, {
-
 			xtype : 'form',
 			border : false,
 			reference : 'eorEmployeeDataNoteForm',

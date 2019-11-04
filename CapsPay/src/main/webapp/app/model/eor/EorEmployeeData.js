@@ -296,9 +296,6 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		name : 'w4FederalEffectiveDate',
 		type : 'string'
 	}, {
-		name : 'w4FederalIsIrsStatusLock',
-		type : 'int'
-	}, {
 		name : 'w4FederalDeleted',
 		type : 'int'
 	}, {
@@ -309,6 +306,65 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		type : 'string'
 	}, {
 		name : 'w4FederalUpdateDatetime',
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.w4FederalUpdateDatetime), Helper.getDefaultDateTimeFormat());
+		}
+	},
+	//Current W4 Federal fields
+	{
+		name : 'eorEmployeeCurrentW4FederalId',
+		type : 'int'
+	}, {
+		name : 'currentW4FederalFilingStatus',
+		type : 'string'
+	}, {
+		name : 'currentW4FederalExtraWithholding',
+		type : 'float'
+	}, {
+		name : 'currentW4FederalIsMultipleJobs',
+		type : 'int'
+	}, {
+		name : 'currentW4FederalDependentAmounts',
+		type : 'float'
+	}, {
+		name : 'currentW4FederalOtherIncome',
+		type : 'float'
+	}, {
+		name : 'currentW4FederalDeductions',
+		type : 'float'
+	}, {
+		name : 'currentW4FederalIsFwtExempt',
+		type : 'int'
+	}, {
+		name : 'currentW4FederalExemptExpiry',
+		type : 'string'
+	}, {
+		name : 'currentW4FederalIsSuiResState',
+		type : 'int'
+	}, {
+		name : 'currentW4FederalIsSpecifySuiState',
+		type : 'int'
+	}, {
+		name : 'currentW4FederalSuiState',
+		type : 'string'
+	}, {
+		name : 'currentW4FederalEffectiveDate',
+		type : 'string'
+	}, {
+		name : 'currentW4FederalIsIrsStatusLock',
+		type : 'int'
+	}, {
+		name : 'currentW4FederalDeleted',
+		type : 'int'
+	}, {
+		name : 'currentW4FederalUpdateCount',
+		type : 'int'
+	}, {
+		name : 'currentW4FederalUserId',
+		type : 'string'
+	}, {
+		name : 'currentW4FederalUpdateDatetime',
 		type : 'date',
 		convert : function(v, record) {
 			return Ext.util.Format.date(new Date(record.data.w4FederalUpdateDatetime), Helper.getDefaultDateTimeFormat());

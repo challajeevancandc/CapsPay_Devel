@@ -18,7 +18,12 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Latest] [bit] NULL CONSTRAINT [DF__eo_eor_em__Is_La__02EB5E2D] DEFAULT ((1))
+[Is_Latest] [bit] NULL CONSTRAINT [DF__eo_eor_em__Is_La__02EB5E2D] DEFAULT ((1)),
+[Is_Multiple_Jobs] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Is_Multiple_Jobs] DEFAULT ((0)),
+[Dependent_Amounts] [decimal] (9, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Dependent_Amounts] DEFAULT ((0.00)),
+[Other_Income] [decimal] (9, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Other_Income] DEFAULT ((0.00)),
+[Deductions] [decimal] (9, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Deductions] DEFAULT ((0.00)),
+[Is_Current_W4_Federal] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Is_Current_W4_Federal_In_Use] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed] ADD CONSTRAINT [PK_Eo_Eor_Employee_W4_Fed] PRIMARY KEY CLUSTERED  ([Eor_Employee_W4_Fed_Id]) ON [PRIMARY]

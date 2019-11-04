@@ -288,9 +288,15 @@
 		UPDATE Capspay.Eo_Eor_Employee_W4_Fed
 		SET    is_latest = 0
 		WHERE  eor_employee_id = #{eorEmployeeId}
+			   AND is_current_w4_federal = 0
     </update>
     
-    
+    <update id="updateEorEmployeeCurrentW4Federal" parameterType="java.lang.Integer">
+		UPDATE Capspay.Eo_Eor_Employee_W4_Fed
+		SET    is_latest = 0
+		WHERE  eor_employee_id = #{eorEmployeeId}
+			   AND is_current_w4_federal = 1
+    </update>
     
     <select id="getEorEmployeeClientByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeClientDto">
     	SELECT     t1.eor_employee_id AS eorEmployeeId,

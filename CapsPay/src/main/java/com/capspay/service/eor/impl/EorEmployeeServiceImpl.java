@@ -43,6 +43,7 @@ import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeCorporationState;
+import com.capspay.model.eor.EorEmployeeCurrentW4Federal;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
@@ -632,6 +633,64 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeW4Federal(eorEmployeeW4Federal);
 					}
 					BeanUtils.copyProperties(eorEmployeeW4Federal, eorEmployeeDataDto);
+				}
+				
+				// Current W4 Federal
+				if (eorEmployeeDataDto.getCurrentW4FederalIsLatest() == 1) {
+					EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
+					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+					Date today = Calendar.getInstance().getTime();
+					String effctiveDate = df.format(today);
+					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeCurrentW4Federal);
+
+					if (eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() != null) {
+						this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
+					}
+					
+					if (eorEmployeeCurrentW4Federal.getCurrentW4FedEorEmployeeId() == null) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+                    }
+					
+					if (StringUtils.isBlank(eorEmployeeCurrentW4Federal.getCurrentW4FederalExemptExpiry())) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FederalExemptExpiry(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeCurrentW4Federal.getCurrentW4FederalSuiState())) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FederalSuiState(null);
+					}
+					
+					if (StringUtils.isBlank(eorEmployeeCurrentW4Federal.getCurrentW4FederalFilingStatus())) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FederalFilingStatus(null);
+					}
+					
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate(effctiveDate);
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateDatetime(new Date());
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalCreateDatetime(new Date());
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateCount(0);
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateUser(eorEmployeeDataDto.getUpdateUser());
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalDeleted(0);
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalIsLatest(1);
+					eorEmployeeCurrentW4Federal.setIsCurrentW4Federal(1);
+					
+					if (eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() == null || eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() == 0) {
+						EorEmployeeCurrentW4Federal defaultEorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
+						List<EorEmployeeCurrentW4Federal> eorEmployeeCurrentW4List = new ArrayList<EorEmployeeCurrentW4Federal>();
+						BeanUtils.copyProperties(eorEmployeeCurrentW4Federal, defaultEorEmployeeCurrentW4Federal);
+						defaultEorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate("2014-01-01");
+						defaultEorEmployeeCurrentW4Federal.setCurrentW4FederalIsLatest(0);
+						eorEmployeeCurrentW4List.add(eorEmployeeCurrentW4Federal);
+						eorEmployeeCurrentW4List.add(defaultEorEmployeeCurrentW4Federal);
+						if (eorEmployeeCurrentW4List.size() > 0) {
+							for (EorEmployeeCurrentW4Federal newEorEmployeeCurrentW4Federal : eorEmployeeCurrentW4List) {
+								newEorEmployeeCurrentW4Federal.setEorEmployeeCurrentW4FederalId(null);
+								eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(newEorEmployeeCurrentW4Federal);
+							}
+						}
+					} else {
+						eorEmployeeCurrentW4Federal.setEorEmployeeCurrentW4FederalId(null);
+						eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(eorEmployeeCurrentW4Federal);
+					}
+					BeanUtils.copyProperties(eorEmployeeCurrentW4Federal, eorEmployeeDataDto);
 				}
 
 				// Corp

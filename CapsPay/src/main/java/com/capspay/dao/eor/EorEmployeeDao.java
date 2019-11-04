@@ -23,6 +23,7 @@ import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeCorporationState;
+import com.capspay.model.eor.EorEmployeeCurrentW4Federal;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
@@ -153,4 +154,8 @@ public interface EorEmployeeDao {
 	List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId);
 	
 	EorEmployeeHeadTaxOptOut saveOrUpdateEorEmployeeHeadTaxOptOut(EorEmployeeHeadTaxOptOut eorEmployeeHeadTaxOptOut);
+	
+	void updateEorEmployeeCurrentW4Federal(Integer eorEmployeeId);
+	
+	EorEmployeeCurrentW4Federal saveOrUpdateEorEmployeeCurrentW4Federal(EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal);
 }

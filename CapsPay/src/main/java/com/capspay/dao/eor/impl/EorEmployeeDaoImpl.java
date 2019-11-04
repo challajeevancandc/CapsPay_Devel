@@ -37,6 +37,7 @@ import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeCorporationState;
+import com.capspay.model.eor.EorEmployeeCurrentW4Federal;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
@@ -563,6 +564,19 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeHeadTaxOptOut");
 		eorEmployeeHeadTaxOptOut = entityManager.merge(eorEmployeeHeadTaxOptOut);
 		return eorEmployeeHeadTaxOptOut;
+    }
+	
+	@Override
+    public void updateEorEmployeeCurrentW4Federal(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> updateEorEmployeeCurrentW4Federal");
+		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeCurrentW4Federal", eorEmployeeId);
+    }
+	
+	@Override
+    public EorEmployeeCurrentW4Federal saveOrUpdateEorEmployeeCurrentW4Federal(EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeCurrentW4Federal");
+		eorEmployeeCurrentW4Federal = entityManager.merge(eorEmployeeCurrentW4Federal);
+		return eorEmployeeCurrentW4Federal;
     }
 	
 	public void setEntityManager(EntityManager entityManager) {

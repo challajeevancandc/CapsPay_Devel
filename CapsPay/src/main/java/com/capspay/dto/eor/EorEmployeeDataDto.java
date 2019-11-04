@@ -117,6 +117,27 @@ public class EorEmployeeDataDto implements Serializable {
 	private String w4FederalUserId;
 	private Date w4FederalUpdateDatetime;
 	private Integer w4FederalIsLatest;
+	
+	/* Current W4 Federal fields */
+	private Long eorEmployeeCurrentW4FederalId;
+	private String currentW4FederalFilingStatus;
+	private BigDecimal currentW4FederalExtraWithholding;	
+	private Integer currentW4FederalIsMultipleJobs;	
+	private BigDecimal currentW4FederalDependentAmounts;
+	private BigDecimal currentW4FederalOtherIncome;
+	private BigDecimal currentW4FederalDeductions;	
+	private Integer currentW4FederalIsFwtExempt;
+	private String currentW4FederalExemptExpiry;	
+	private Integer currentW4FederalIsSuiResState;
+	private Integer currentW4FederalIsSpecifySuiState;
+	private String currentW4FederalSuiState;
+	private String currentW4FederalEffectiveDate;
+	private Integer currentW4FederalIsIrsStatusLock;
+	private Integer currentW4FederalDeleted;
+	private Integer currentW4FederalUpdateCount;
+	private String currentW4FederalUserId;
+	private Date currentW4FederalUpdateDatetime;
+	private Integer currentW4FederalIsLatest;
 
 	private EorEmployeeCorporationDto eorEmployeeCorporationDto;
 	private EorEmployeeI9Dto eorEmployeeI9Dto;
@@ -935,6 +956,158 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setW4FederalIsLatest(Integer w4FederalIsLatest) {
 		this.w4FederalIsLatest = w4FederalIsLatest;
+	}
+
+	public Long getEorEmployeeCurrentW4FederalId() {
+		return eorEmployeeCurrentW4FederalId;
+	}
+
+	public void setEorEmployeeCurrentW4FederalId(Long eorEmployeeCurrentW4FederalId) {
+		this.eorEmployeeCurrentW4FederalId = eorEmployeeCurrentW4FederalId;
+	}
+
+	public String getCurrentW4FederalFilingStatus() {
+		return currentW4FederalFilingStatus;
+	}
+
+	public void setCurrentW4FederalFilingStatus(String currentW4FederalFilingStatus) {
+		this.currentW4FederalFilingStatus = currentW4FederalFilingStatus;
+	}
+
+	public BigDecimal getCurrentW4FederalExtraWithholding() {
+		return currentW4FederalExtraWithholding;
+	}
+
+	public void setCurrentW4FederalExtraWithholding(BigDecimal currentW4FederalExtraWithholding) {
+		this.currentW4FederalExtraWithholding = currentW4FederalExtraWithholding;
+	}
+
+	public Integer getCurrentW4FederalIsMultipleJobs() {
+		return currentW4FederalIsMultipleJobs;
+	}
+
+	public void setCurrentW4FederalIsMultipleJobs(Integer currentW4FederalIsMultipleJobs) {
+		this.currentW4FederalIsMultipleJobs = currentW4FederalIsMultipleJobs;
+	}
+
+	public BigDecimal getCurrentW4FederalDependentAmounts() {
+		return currentW4FederalDependentAmounts;
+	}
+
+	public void setCurrentW4FederalDependentAmounts(BigDecimal currentW4FederalDependentAmounts) {
+		this.currentW4FederalDependentAmounts = currentW4FederalDependentAmounts;
+	}
+
+	public BigDecimal getCurrentW4FederalOtherIncome() {
+		return currentW4FederalOtherIncome;
+	}
+
+	public void setCurrentW4FederalOtherIncome(BigDecimal currentW4FederalOtherIncome) {
+		this.currentW4FederalOtherIncome = currentW4FederalOtherIncome;
+	}
+
+	public BigDecimal getCurrentW4FederalDeductions() {
+		return currentW4FederalDeductions;
+	}
+
+	public void setCurrentW4FederalDeductions(BigDecimal currentW4FederalDeductions) {
+		this.currentW4FederalDeductions = currentW4FederalDeductions;
+	}
+
+	public Integer getCurrentW4FederalIsFwtExempt() {
+		return currentW4FederalIsFwtExempt;
+	}
+
+	public void setCurrentW4FederalIsFwtExempt(Integer currentW4FederalIsFwtExempt) {
+		this.currentW4FederalIsFwtExempt = currentW4FederalIsFwtExempt;
+	}
+
+	public String getCurrentW4FederalExemptExpiry() {
+		return currentW4FederalExemptExpiry;
+	}
+
+	public void setCurrentW4FederalExemptExpiry(String currentW4FederalExemptExpiry) {
+		this.currentW4FederalExemptExpiry = currentW4FederalExemptExpiry;
+	}
+
+	public Integer getCurrentW4FederalIsSuiResState() {
+		return currentW4FederalIsSuiResState;
+	}
+
+	public void setCurrentW4FederalIsSuiResState(Integer currentW4FederalIsSuiResState) {
+		this.currentW4FederalIsSuiResState = currentW4FederalIsSuiResState;
+	}
+
+	public Integer getCurrentW4FederalIsSpecifySuiState() {
+		return currentW4FederalIsSpecifySuiState;
+	}
+
+	public void setCurrentW4FederalIsSpecifySuiState(Integer currentW4FederalIsSpecifySuiState) {
+		this.currentW4FederalIsSpecifySuiState = currentW4FederalIsSpecifySuiState;
+	}
+
+	public String getCurrentW4FederalSuiState() {
+		return currentW4FederalSuiState;
+	}
+
+	public void setCurrentW4FederalSuiState(String currentW4FederalSuiState) {
+		this.currentW4FederalSuiState = currentW4FederalSuiState;
+	}
+
+	public String getCurrentW4FederalEffectiveDate() {
+		return currentW4FederalEffectiveDate;
+	}
+
+	public void setCurrentW4FederalEffectiveDate(String currentW4FederalEffectiveDate) {
+		this.currentW4FederalEffectiveDate = currentW4FederalEffectiveDate;
+	}
+
+	public Integer getCurrentW4FederalIsIrsStatusLock() {
+		return currentW4FederalIsIrsStatusLock;
+	}
+
+	public void setCurrentW4FederalIsIrsStatusLock(Integer currentW4FederalIsIrsStatusLock) {
+		this.currentW4FederalIsIrsStatusLock = currentW4FederalIsIrsStatusLock;
+	}
+
+	public Integer getCurrentW4FederalDeleted() {
+		return currentW4FederalDeleted;
+	}
+
+	public void setCurrentW4FederalDeleted(Integer currentW4FederalDeleted) {
+		this.currentW4FederalDeleted = currentW4FederalDeleted;
+	}
+
+	public Integer getCurrentW4FederalUpdateCount() {
+		return currentW4FederalUpdateCount;
+	}
+
+	public void setCurrentW4FederalUpdateCount(Integer currentW4FederalUpdateCount) {
+		this.currentW4FederalUpdateCount = currentW4FederalUpdateCount;
+	}
+
+	public String getCurrentW4FederalUserId() {
+		return currentW4FederalUserId;
+	}
+
+	public void setCurrentW4FederalUserId(String currentW4FederalUserId) {
+		this.currentW4FederalUserId = currentW4FederalUserId;
+	}
+
+	public Date getCurrentW4FederalUpdateDatetime() {
+		return currentW4FederalUpdateDatetime;
+	}
+
+	public void setCurrentW4FederalUpdateDatetime(Date currentW4FederalUpdateDatetime) {
+		this.currentW4FederalUpdateDatetime = currentW4FederalUpdateDatetime;
+	}
+
+	public Integer getCurrentW4FederalIsLatest() {
+		return currentW4FederalIsLatest;
+	}
+
+	public void setCurrentW4FederalIsLatest(Integer currentW4FederalIsLatest) {
+		this.currentW4FederalIsLatest = currentW4FederalIsLatest;
 	}
 
 	public EorEmployeeCorporationDto getEorEmployeeCorporationDto() {
