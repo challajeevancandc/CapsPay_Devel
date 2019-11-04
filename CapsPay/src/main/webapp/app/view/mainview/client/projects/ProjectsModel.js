@@ -398,6 +398,29 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				"payFrequencyValue" : "Annual"
 			}
 			]
+		},
+		extrasProjectTypeList : {
+			fields : ['extrasProjectTypeId', 'extrasProjectType'],
+			data : [{
+				"extrasProjectTypeId" : "1",
+				"extrasProjectType" : "Commercial"
+			}, {
+				"extrasProjectTypeId" : "2",
+				"extrasProjectType" : "Feature"
+			}, {
+				"extrasProjectTypeId" : "3",
+				"extrasProjectType" : "OTT"
+			}, {
+				"extrasProjectTypeId" : "4",
+				"extrasProjectType" : "Television"
+			}, {
+				"extrasProjectTypeId" : "5",
+				"extrasProjectType" : "Promo"
+			}, {
+				"extrasProjectTypeId" : "6",
+				"extrasProjectType" : "Other"
+			}
+			]
 		}
 	}
 

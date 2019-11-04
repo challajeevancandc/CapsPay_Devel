@@ -241,6 +241,17 @@ public class Project implements Serializable {
 	@Column(name= "Pay_Frequency")
 	private String payFrequency;
 	
+	@Column(name = "Extras_Project_Type_Id")
+	private Integer extrasProjectTypeId;
+	
+	public Integer getExtrasProjectTypeId() {
+		return extrasProjectTypeId;
+	}
+
+	public void setExtrasProjectTypeId(Integer extrasProjectTypeId) {
+		this.extrasProjectTypeId = extrasProjectTypeId;
+	}
+
 	public Integer getProjectId() {
 		return projectId;
 	}

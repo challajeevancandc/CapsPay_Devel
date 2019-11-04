@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		// pass parent controller to pop up window
 		projectSignatorySearchViewController.parentViewController = me;
 	},
+	
 
 	initViewModel : function(viewModel) {
 		var me = this;
@@ -40,13 +41,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 
 		var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
+		
+	
 		if (Helper.isClientUser()) {
 			me.lookupReference('projectForm2').setVisible(false);
-
 			me.lookupReference('cmbGarnishmentWorkWeek').hide();
 			me.lookupReference('txtCreditTerms').hide();
 			me.lookupReference('creditTermsHiddenDsp').show();
 			me.lookupReference('productLineCmb').hide();
+			me.lookupReference('extrasProjectTypeCmb').hide();
 			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 			if (deleteBtn != undefined) {
 				deleteBtn.hide();

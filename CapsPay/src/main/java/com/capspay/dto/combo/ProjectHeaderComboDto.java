@@ -99,6 +99,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private String signatoryNumber;
 	private String reportGroupName;
 	private Integer isAllowSpecialCharacterTKValues;
+	private Integer extrasProjectTypeId;
 	
 	public String getDescription() {
 		return description;
@@ -834,6 +835,14 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
 		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
+	}
+
+	public Integer getExtrasProjectTypeId() {
+		return extrasProjectTypeId;
+	}
+
+	public void setExtrasProjectTypeId(Integer extrasProjectTypeId) {
+		this.extrasProjectTypeId = extrasProjectTypeId;
 	}
 
 }

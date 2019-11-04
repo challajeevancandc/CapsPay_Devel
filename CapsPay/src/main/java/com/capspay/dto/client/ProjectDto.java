@@ -146,9 +146,18 @@ public class ProjectDto implements Serializable {
 	private String message;
 	private Integer offsetRecordCount;
 	private String payFrequency;
+	private Integer extrasProjectTypeId;
 
 	public Integer getProjectId() {
 		return projectId;
+	}
+
+	public Integer getExtrasProjectTypeId() {
+		return extrasProjectTypeId;
+	}
+
+	public void setExtrasProjectTypeId(Integer extrasProjectTypeId) {
+		this.extrasProjectTypeId = extrasProjectTypeId;
 	}
 
 	public void setProjectId(Integer projectId) {

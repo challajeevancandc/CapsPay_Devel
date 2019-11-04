@@ -690,6 +690,21 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'defaultWorkZoneCmb',
 				name : 'defaultWorkZone'
+			},{
+				fieldLabel : 'Extras Project Type',
+				selectOnFocus : true,
+				labelWidth : 120,
+				width : '30%',
+				maxWidth : 300,
+				margin : '0 0 0 10',
+				valueField : 'extrasProjectTypeId',
+				displayField : 'extrasProjectType',
+				queryMode : 'local',
+				bind : {
+					store : '{extrasProjectTypeList}'
+				},
+				reference : 'extrasProjectTypeCmb',
+				name : 'extrasProjectTypeId'
 			}]
 		}, {
 			xtype : 'fieldcontainer',

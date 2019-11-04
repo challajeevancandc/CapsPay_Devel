@@ -72,7 +72,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [CC_Project] [bigint] NULL,
 [Product_Line_Id] [tinyint] NULL CONSTRAINT [DF__Cl_Projec__Produ__7CDE4A73] DEFAULT (NULL),
 [is_Allow_Special_Character_TK_Values] [bit] NOT NULL CONSTRAINT [DF__Cl_Projec__is_Al__71F6A7AC] DEFAULT ((0)),
-[Pay_Frequency] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Pay_Frequency] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Extras_Project_Type_Id] INT DEFAULT 0
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
