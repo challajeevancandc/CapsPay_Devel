@@ -337,7 +337,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			payDate = DateUtil.getCurrentDate();
 		}
 		
-		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate()) && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
+		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate()) && adjustmentType != null && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
 			payDate = DateUtil.getCurrentDate();
 		}
 		
