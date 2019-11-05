@@ -12,6 +12,13 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
+	
+	initViewModel : function() {
+		var me = this;
+		if (!Permission.isUserAuthorized("PrDeductionType_W2_Code", null)) {
+			me.lookupReference('deductionTypeClassCmb').hide();
+		}
+	},
 	onDeductionClassSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('deductionTypeForm'));
@@ -36,6 +43,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 			var gridStore = me.lookupReference('deductionTypeGrid').getStore();
 			gridStore.getProxy().setExtraParams({});
 		}
+		
 		me.reloadGrid(me.lookupReference('deductionTypeGrid'), me.lookupReference('deductionTypeForm'));
 	},
 
@@ -46,6 +54,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 		me.currentGrid = me.lookupReference('deductionTypeGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.deductionClass = me.lookupReference('deductionClassCmb').getRawValue();
+		formFieldValues.w2Code = me.lookupReference('deductionTypeClassCmb').getRawValue();
 		// update the record
 		if (formFieldValues.deductionTypeId != null && formFieldValues.deductionTypeId != '') {
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);

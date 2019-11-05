@@ -21,7 +21,8 @@
 		        ded_type.cap_month_amt AS capMonthAmount,
 		        ded_type.cap_check_amt AS capCheckAmount,
 		        ded_type.is_union_deduction AS isUnionDeduction,
-		        ded_type.is_billable_deduction AS isBillableDeduction
+		        ded_type.is_billable_deduction AS isBillableDeduction,
+		        ded_type.w2_code AS w2Code
 		FROM    CapsPay.pr_deduction_type ded_type
 		        LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = ded_type.updated_by
 		WHERE   ded_type.is_deleted = 0
@@ -29,7 +30,7 @@
 		ORDER BY ded_type.deduction_type ASC; 
     	
     </select>
-    <select id="getPrDeductionTypeRows" parameterType="java.util.Map"  resultType = "com.capspay.dto.combo.DeductionTypeComboDto">
-     
+    <select id="getW2CodeTypeDtoList" parameterType="java.util.Map"  resultType = "com.capspay.dto.combo.W2CodeTypeDto">
+     SELECT W2_Code_Id AS w2CodeId,W2_Code AS w2Code, Description AS description  FROM CapsPay.Pr_W2_Code WHERE Is_Deleted = 0
     </select>
 </mapper>

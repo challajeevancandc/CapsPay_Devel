@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
+import com.capspay.dto.combo.W2CodeTypeDto;
 import com.capspay.service.timecard.DeductionService;
 
 @RestController
@@ -56,6 +57,13 @@ public class DeductionController extends ErrorHandlingController  {
 	TimecardDeductionDto saveOrUpdateTimecardDeduction(@RequestBody TimecardDeductionDto timecardDeductionDto) throws Exception {
 		logger.info("DeductionController -> saveOrUpdateTimecardDeduction");
 		return this.deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
+	}
+	
+	@RequestMapping(value = "/deductionController/getW2CodeTypeDtoList", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	List<W2CodeTypeDto> getW2CodeTypeDtoList() throws Exception {
+		logger.info("DeductionController -> getW2CodeTypeDtoList");
+		return this.deductionService.getW2CodeTypeDtoList();
 	}
 
 	

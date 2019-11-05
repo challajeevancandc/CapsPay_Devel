@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
+import com.capspay.dto.combo.W2CodeTypeDto;
 import com.capspay.model.eor.BillingDeduction;
 
 public interface DeductionService {
@@ -17,5 +18,7 @@ public interface DeductionService {
 	void saveOrUpdateBillingDeduction(BillingDeduction billingDeduction);
 
 	public TimecardDeductionDto saveOrUpdateTimecardDeduction(TimecardDeductionDto timecardDeductionDto, boolean skipConcurrencyCheck) throws Exception;
+
+	public List<W2CodeTypeDto> getW2CodeTypeDtoList();
 	
 }

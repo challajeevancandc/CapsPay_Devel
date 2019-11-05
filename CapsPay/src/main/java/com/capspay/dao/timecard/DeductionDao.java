@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
+import com.capspay.dto.combo.W2CodeTypeDto;
 import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
 
@@ -16,5 +17,7 @@ public interface DeductionDao {
 	public TimecardDeduction saveOrUpdateTimecardDeduction(TimecardDeduction timecardDeduction);
 
 	void saveOrUpdateBillingDeduction(BillingDeduction billingDeduction);
+
+	public List<W2CodeTypeDto> getW2CodeTypeDtoList();
 	
 }

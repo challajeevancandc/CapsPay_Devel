@@ -293,6 +293,21 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					reference : 'cbIsSendtoAP',
 					name : 'isSendToAP'
 				}]
+			},
+			{
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'W2 Code',
+				maxWidth : 300,
+				bind : {
+					store : '{prDeductionTypeComboList}'
+				},
+				valueField : 'w2Code',
+				displayField : 'w2Code',
+				queryMode : 'local',
+				allowBlank : true,
+				reference : 'deductionTypeClassCmb',
+				name : 'w2Code'
 			}, {
 				xtype : 'container',
 				layout : 'hbox',

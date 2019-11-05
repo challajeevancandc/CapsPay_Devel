@@ -203,6 +203,11 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			minWidth : 130,
 			hidden : true,
 			dataIndex : 'updateCount'
+		} ,{
+			text : 'W2 Code',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'w2Code'
 		}],
 		bind : {
 			store : '{setupDeductionTypeList}'

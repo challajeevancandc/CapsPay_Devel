@@ -28,6 +28,7 @@ public class DeductionTypeComboDto implements Serializable {
 	private Integer isRestrictToClient;
 	private Integer is401K;
 	private Integer isRecoup;
+	private String w2Code;
 	
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -195,6 +196,14 @@ public class DeductionTypeComboDto implements Serializable {
 
 	public void setIsRecoup(Integer isRecoup) {
 		this.isRecoup = isRecoup;
+	}
+
+	public String getW2Code() {
+		return w2Code;
+	}
+
+	public void setW2Code(String w2Code) {
+		this.w2Code = w2Code;
 	}
 	
 }

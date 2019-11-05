@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.timecard.DeductionDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
+import com.capspay.dto.combo.W2CodeTypeDto;
 import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -142,5 +143,11 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		
 		BeanUtils.copyProperties(timecardDeduction, timecardDeductionDto);
 		return timecardDeductionDto;
+	}
+	
+	@Override
+	public List<W2CodeTypeDto> getW2CodeTypeDtoList() {
+		logger.info("DeductionServiceImpl -> getW2CodeTypeDtoList");
+		return deductionDao.getW2CodeTypeDtoList();
 	}
 }

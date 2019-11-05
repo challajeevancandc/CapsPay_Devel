@@ -105,6 +105,9 @@ public class DeductionType implements Serializable {
 	
 	@Column(name = "Is_401k_Deduction")
 	private Integer is401kDeduction;
+	
+	@Column(name = "W2_Code")
+	private String w2Code;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -338,4 +341,11 @@ public class DeductionType implements Serializable {
 		this.is401kDeduction = is401kDeduction;
 	}
 
+	public String getW2Code() {
+		return w2Code;
+	}
+
+	public void setW2Code(String w2Code) {
+		this.w2Code = w2Code;
+	}
 }

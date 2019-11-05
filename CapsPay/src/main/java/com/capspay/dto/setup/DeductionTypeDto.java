@@ -43,6 +43,7 @@ public class DeductionTypeDto implements Serializable {
 	private Integer isRecoup;
 	private Integer is401K;
 	private Integer is401kDeduction;
+	private String w2Code;
 
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -315,4 +316,13 @@ public class DeductionTypeDto implements Serializable {
 	public void setIs401kDeduction(Integer is401kDeduction) {
 		this.is401kDeduction = is401kDeduction;
 	}
+
+	public String getW2Code() {
+		return w2Code;
+	}
+
+	public void setW2Code(String w2Code) {
+		this.w2Code = w2Code;
+	}
+	
 }

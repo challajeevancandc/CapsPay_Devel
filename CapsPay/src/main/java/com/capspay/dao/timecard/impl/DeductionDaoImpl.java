@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.DeductionDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
+import com.capspay.dto.combo.W2CodeTypeDto;
 import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
 
@@ -61,6 +62,15 @@ public class DeductionDaoImpl implements DeductionDao {
 		logger.info("DeductionDaoImpl -> saveOrUpdateTimecardDeduction");
 		entityManager.merge(billingDeduction);
 		entityManager.flush();
+	}
+	
+	@Override
+	public List<W2CodeTypeDto> getW2CodeTypeDtoList() {
+		logger.info("DeductionDaoImpl -> getW2CodeTypeDtoList");
+		List<W2CodeTypeDto> deductionTypeList = new ArrayList<W2CodeTypeDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		deductionTypeList = sessionTemplate.selectList("deductionSqlMap.getW2CodeTypeDtoList", params);
+		return deductionTypeList;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

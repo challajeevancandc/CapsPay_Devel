@@ -122,7 +122,29 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeModel', {
 			}
 			// ...
 			]
+		},
+		prDeductionTypeComboList : {
+			fields : [{
+				name : 'w2CodeId',
+				type : 'int'
+			}, {
+				name : 'description',
+				type : 'string'
+			}, {
+				name : 'w2Code',
+				type : 'string'
+			}],
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'deductionController/getW2CodeTypeDtoList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
-	}
+	} 
 });
