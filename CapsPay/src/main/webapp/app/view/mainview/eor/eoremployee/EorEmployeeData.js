@@ -1094,7 +1094,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									inputValue : 1,
 									uncheckedValue : 0,
 									name : 'currentW4FederalIsMultipleJobs',
-									tabIndex : 17
+									tabIndex : 18
 								}, {
 									xtype : 'checkbox',
 									fieldLabel : 'Fwt Exempt',
@@ -1105,7 +1105,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									tabIndex : 17,
 									listeners : {
 										change : 'onSelectCurrentFwtExpirty'
-									}
+									},
+									tabIndex : 19
 								}, {
 									xtype : 'displayfield',
 									fieldLabel : 'Effective Date',
@@ -1134,14 +1135,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									maxWidth : 220,
 									reference : 'nfCurrentOtherIncome',
 									name : 'currentW4FederalOtherIncome',
-									tabIndex : 16
+									tabIndex : 17
 								}, {
 									xtype : 'customnumberfield',
 									fieldLabel : 'Deductions',
 									maxWidth : 220,
 									reference : 'nfCurrentDeductions',
 									name : 'currentW4FederalDeductions',
-									tabIndex : 16
+									tabIndex : 18
 								}, {
 									xtype : 'datefield',
 									fieldLabel : 'Exempt Expiry',
@@ -1149,7 +1150,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									format : Helper.getDefaultDateFormat(),
 									reference : 'dtCurrentExemptExpiry',
 									name : 'currentW4FederalExemptExpiry',
-									tabIndex : 17
+									tabIndex : 19
 								}, {
 									xtype : 'displayfield',
 									fieldLabel : 'Update UserId',
@@ -1175,7 +1176,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									uncheckedValue : 0,
 									reference : 'cbCurrentSuiResState',
 									name : 'currentW4FederalIsSuiResState',
-									tabIndex : 18
+									tabIndex : 17
 								}, {
 									xtype : 'checkbox',
 									fieldLabel : 'Specify Sui State',
@@ -1200,7 +1201,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									},
 									reference : 'cmbCurrentSuiState',
 									name : 'currentW4FederalSuiState',
-									tabIndex : 18
+									tabIndex : 19
 								}, {
 									xtype : 'displayfield',
 									fieldLabel : 'Last Updated Date',
@@ -1298,7 +1299,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				maxWidth : 1000,
 				height : '20',
 				name : 'note',
-				tabIndex : 18
+				tabIndex : 20
 			}, {
 				xtype : 'container',
 				layout : 'hbox',

@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	prevPermanentAddress : null,
 	prevW4Federal : null,
 	prevCurrentW4Federal : null,
+	prevIrsStatusLock : null,
 	prevEorEmployeeI9 : null,
 	deleteCorpState : [],
 
@@ -380,7 +381,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentW4FedList.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 			currentW4FedList.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 			currentW4FedList.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
-			currentW4FedList.currentW4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 			if (me.prevCurrentW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 				if (currentW4FedList.eorEmployeeCurrentW4FederalId == null || currentW4FedList.eorEmployeeCurrentW4FederalId == '') {
 					currentW4FedList.eorEmployeeCurrentW4FederalId = null;
@@ -434,12 +434,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					} else {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 						me.lookupReference('eorEmployeeDataForm').loadRecord(me.eorEmployeeDataDetail);
-						if (me.eorEmployeeDataDetail.get('eorEmployeeW4FederalId')) {
-							me.lookupReference('eorEmployeeDataFederalForm').reset();
-						}
-						if (me.eorEmployeeDataDetail.get('eorEmployeeCurrentW4FederalId')) {
-							me.lookupReference('eorEmployeeDataCurrentFederalForm').reset();
-						}
 					}
 				} else {
 					if (tabpanel == 'i9') {
@@ -1012,12 +1006,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
-					if (eorEmployeeDataRecord.get('eorEmployeeW4FederalId') == null) {
-						me.lookupReference('eorEmployeeDataFederalForm').reset();
-					}
-					if (eorEmployeeDataRecord.get('eorEmployeeCurrentW4FederalId') == null) {
-						me.lookupReference('eorEmployeeDataCurrentFederalForm').reset();
-					}
 					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
 						txtAlternateID.setDisabled(false);
 					} else if (!Permission.getIsMasterAdmin()) {
@@ -1130,10 +1118,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentW4FederalIsMultipleJobs : record.currentW4FederalIsMultipleJobs,
 				currentW4FederalDependentAmounts : record.currentW4FederalDependentAmounts,
 				currentW4FederalOtherIncome : record.currentW4FederalOtherIncome,
-				currentW4FederalDeductions : record.currentW4FederalDeductions,
-				currentW4FederalIsIrsStatusLock : record.currentW4FederalIsIrsStatusLock
+				currentW4FederalDeductions : record.currentW4FederalDeductions
 			};
 		}
+		me.prevIrsStatusLock = record.currentW4FederalIsIrsStatusLock;
 
 		me.prevEorEmployeeData = {
 			eorEmployeeMasterId : record.eorEmployeeMasterId,
@@ -1554,7 +1542,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		currentW4FedList.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 		currentW4FedList.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 		currentW4FedList.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
-		currentW4FedList.currentW4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 		if (me.prevCurrentW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 			if (currentW4FedList.eorEmployeeCurrentW4FederalId == null || currentW4FedList.eorEmployeeCurrentW4FederalId == '') {
 				currentW4FedList.eorEmployeeCurrentW4FederalId = null;
@@ -1675,6 +1662,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			
 			currentForm.currentW4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 			
+			if (me.prevIrsStatusLock != null && me.prevIrsStatusLock != currentForm.currentW4FederalIsIrsStatusLock) {
+				if (!currentW4FederalIsLatest) {
+					if (currentForm.eorEmployeeCurrentW4FederalId == null || currentForm.eorEmployeeCurrentW4FederalId == '') {
+						w4FederalIsLatest = true;
+						currentForm.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
+					} else {
+						currentW4FederalIsLatest = true;
+					}
+				}
+			}
+			
 			currentForm.deleted = 0;
 			currentForm.employeeDeleted = 0;
 			if (currentForm.isSsnVerified == "" || me.lookupReference('unlockSSN').getValue()) {
@@ -1690,7 +1688,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
 			currentForm.currentW4FederalIsLatest = currentW4FederalIsLatest ? 1 : 0;
 			currentForm.updateUser = Helper.getLoginUserId();
-			this.showProgressWindow('Updating, please wait...', 'Updating...');
+			me.showProgressWindow('Updating, please wait...', 'Updating...');
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
 				timeout : 360000,
@@ -2254,6 +2252,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
 				
 				currentForm.currentW4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
+				
+				if (me.prevIrsStatusLock != null && me.prevIrsStatusLock != currentForm.currentW4FederalIsIrsStatusLock) {
+					if (!currentW4FederalIsLatest) {
+						if (currentForm.eorEmployeeCurrentW4FederalId == null || currentForm.eorEmployeeCurrentW4FederalId == '') {
+							w4FederalIsLatest = true;
+							currentForm.w4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
+						} else {
+							currentW4FederalIsLatest = true;
+						}
+					}
+				}
 				
 				currentForm.deleted = 0;
 				currentForm.employeeDeleted = 0;
