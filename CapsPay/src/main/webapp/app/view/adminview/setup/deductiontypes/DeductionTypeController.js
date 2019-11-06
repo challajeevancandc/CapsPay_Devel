@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 	initViewModel : function() {
 		var me = this;
 		if (!Permission.isUserAuthorized("PrDeductionType_W2_Code", null)) {
-			me.lookupReference('deductionTypeClassCmb').hide();
+			me.lookupReference('deductionTypeClassCmb').disable();
 		}
 	},
 	onDeductionClassSelect : function(cmb, rec, eOpts) {
