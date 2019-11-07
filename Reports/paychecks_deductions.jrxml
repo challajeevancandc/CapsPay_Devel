@@ -9,6 +9,7 @@
 	<parameter name="pvoid_status" class="java.lang.Integer"/>
 	<parameter name="pDeductionsDisplay" class="java.lang.String"/>
 	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
+	<parameter name="pis_reissue_prior_year_check" class="java.lang.Boolean" isForPrompting="false"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_print_pr_checks_deductions $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 10, $P{pcheck_page}, $P{pcolumn}, $P{pDeductionsDisplay}]]>
 	</queryString>
@@ -45,7 +46,9 @@
 				<text><![CDATA[Deductions]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b81f6894-a433-4f86-9120-a7a1adec399f" x="171" y="0" width="45" height="11"/>
+				<reportElement uuid="b81f6894-a433-4f86-9120-a7a1adec399f" x="171" y="0" width="45" height="11">
+					<printWhenExpression><![CDATA[!$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right">
 					<font size="7" isBold="true"/>
 				</textElement>
@@ -86,7 +89,9 @@
 				<textFieldExpression><![CDATA[$F{current_deduction_amount}.compareTo(new BigDecimal(0)) == 0 ? "" : $F{current_deduction_amount}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="d5c8cc54-88ea-44fd-b7ca-58694c6fa3de" x="171" y="0" width="45" height="9"/>
+				<reportElement uuid="d5c8cc54-88ea-44fd-b7ca-58694c6fa3de" x="171" y="0" width="45" height="9">
+					<printWhenExpression><![CDATA[!$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right">
 					<font size="7"/>
 				</textElement>

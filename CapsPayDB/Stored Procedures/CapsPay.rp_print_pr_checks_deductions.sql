@@ -43,6 +43,7 @@ AS
            Deduction_description    VARCHAR(100),
            Current_deduction_amount DECIMAL(18, 2),
            Ytd_deduction_amount     DECIMAL(18, 2),
+		   is_reissue_prior_year_check   BIT,
            Is_ytd                   SMALLINT
         )
 
@@ -420,6 +421,15 @@ AS
                  AND (@P_Void_Status IS NULL
                        OR @P_Void_Status = isnull(Ded.Is_void_check, 0))
 
+	  UPDATE #tworkingded
+	  SET    is_reissue_prior_year_check = 1
+	  FROM   #tworkingded tw
+	  	   JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tw.pay_sheet_id
+	  											  AND tch.is_deleted = 0
+	  	   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+	  														  AND tcha.is_deleted = 0
+	  WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' 
+
       INSERT INTO #tresultded
                   (Sort_order,
                    Pay_sheet_id,
@@ -437,8 +447,9 @@ AS
       WHERE  ((isnull(@P_Display_Deductions, 1) = 1)
                OR (isnull(@P_Display_Deductions, 1) = 0
                    AND isnull(#tworkingded.Current_deduction_amount, 0) <> 0))
-             AND (COALESCE(Ytd_deduction_amount, 0) != 0
-                   OR COALESCE(Current_deduction_amount, 0) < 0)
+             AND ((COALESCE(Ytd_deduction_amount, 0) != 0 AND COALESCE(is_reissue_prior_year_check, 0) != 1)
+                   OR (COALESCE(Current_deduction_amount, 0) < 0 AND COALESCE(is_reissue_prior_year_check, 0) != 1)
+				   OR (COALESCE(is_reissue_prior_year_check, 0) = 1 AND COALESCE(Current_deduction_amount, 0) > 0))
              AND (@P_Is_Separate_Expense_Check IS NULL
                    OR @P_Is_Separate_Expense_Check = 0)-- Don't print any deductions if it is a seperate expense check
       GROUP  BY
@@ -493,7 +504,7 @@ PRINT @V_Return_Rows
              Deduction_description,
              Current_deduction_amount,
              Ytd_deduction_amount
-      FROM   #tresultded
+      FROM   #tresultded 
       ORDER  BY
         CASE
           WHEN Current_deduction_amount != 0 THEN

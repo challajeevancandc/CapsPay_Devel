@@ -280,6 +280,7 @@ AS
            work_site_employer_address    VARCHAR(255),
            productioncompany             VARCHAR(150),
            controlling_employer_address  VARCHAR(255),
+		   is_reissue_prior_year_check   BIT,
            is_lastpage                   BIT,
 		   worked_hours					DECIMAL(9,2),
 		   non_worked_hours				DECIMAL(9,2)
@@ -2145,9 +2146,9 @@ AS
                       AND (ISNULL(@P_Check_Number_To, '') = ''
                             OR @P_Check_Number_To >= pp.check_number)
                       AND (ISNULL(@P_Check_Date_From, '') = ''
-                            OR @P_Check_Date_From <= ps.pay_date)
+                            OR @P_Check_Date_From <= ISNULL(ps_reprint.Pay_Date,ps.pay_date))
                       AND (ISNULL(@P_Check_Date_To, '') = ''
-                            OR @P_Check_Date_To >= ps.pay_date);
+                            OR @P_Check_Date_To >= ISNULL(ps_reprint.Pay_Date,ps.pay_date));
 
       --    allowances for res state, work states
       CREATE TABLE #zz_ig_employee_states
@@ -4518,6 +4519,15 @@ AS
                                        AND s.check_page = #tworking.check_page
                                        AND s.ps_payment_id = #tworking.ps_payment_id;
 
+		UPDATE #tworking
+		SET    is_reissue_prior_year_check = 1
+		FROM   #tworking tw
+			   JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tw.pay_sheet_id
+													  AND tch.is_deleted = 0
+			   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+																  AND tcha.is_deleted = 0
+		WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR'
+
       -- Return final recordset
       SELECT invoice_group_id AS idinvoice_group,
              finalized_date,
@@ -4652,10 +4662,10 @@ AS
              work_site_employer_address,
              productioncompany,
              controlling_employer_address,
+			 ISNULL(is_reissue_prior_year_check, 0) AS is_reissue_prior_year_check,
              is_lastpage,
 			 worked_hours,
-			 non_worked_hours,
-			 0 AS is_reissue_prior_year_check
+			 non_worked_hours
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
       ORDER  BY

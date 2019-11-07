@@ -9,6 +9,7 @@
 	<parameter name="pvoid_status" class="java.lang.Integer"/>
 	<parameter name="pDeductionsDisplay" class="java.lang.String"/>
 	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
+	<parameter name="pis_reissue_prior_year_check" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_print_pr_checks_deductions $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 10, $P{pcheck_page}, $P{pcolumn}, $P{pDeductionsDisplay}]]>
 	</queryString>
@@ -38,21 +39,23 @@
 		<band height="14" splitType="Stretch">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 			<staticText>
-				<reportElement x="0" y="0" width="126" height="11" uuid="f55467d5-62a2-4307-9802-7fb53fb91041"/>
+				<reportElement uuid="f55467d5-62a2-4307-9802-7fb53fb91041" x="0" y="0" width="126" height="11"/>
 				<textElement>
 					<font size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Deductions]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="171" y="0" width="45" height="11" uuid="b81f6894-a433-4f86-9120-a7a1adec399f"/>
+				<reportElement uuid="b81f6894-a433-4f86-9120-a7a1adec399f" x="171" y="0" width="45" height="11">
+					<printWhenExpression><![CDATA[!$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right">
 					<font size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[YTD Amt]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="126" y="0" width="45" height="11" uuid="c2c90ced-29a5-414e-be8f-7e2e4d5f29b9"/>
+				<reportElement uuid="c2c90ced-29a5-414e-be8f-7e2e4d5f29b9" x="126" y="0" width="45" height="11"/>
 				<textElement textAlignment="Right">
 					<font size="7" isBold="true"/>
 				</textElement>
@@ -63,7 +66,7 @@
 	<detail>
 		<band height="10" splitType="Stretch">
 			<staticText>
-				<reportElement mode="Opaque" x="0" y="0" width="216" height="9" backcolor="#F5F2F2" uuid="b4a48f37-8be1-43c7-9de9-f14fdb0a340e">
+				<reportElement uuid="b4a48f37-8be1-43c7-9de9-f14fdb0a340e" mode="Opaque" x="0" y="0" width="216" height="9" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[new java.lang.Boolean(   ($V{shading}.intValue() % 2)==1   )]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -72,21 +75,23 @@
 				<text><![CDATA[]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement x="-1" y="0" width="126" height="9" uuid="871e04a5-0a20-41e6-9c52-35737f4d946b"/>
+				<reportElement uuid="871e04a5-0a20-41e6-9c52-35737f4d946b" x="-1" y="0" width="126" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{deduction_description}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement x="126" y="0" width="45" height="9" uuid="934bcd10-7e9e-4229-9109-d1c463d5ff55"/>
+				<reportElement uuid="934bcd10-7e9e-4229-9109-d1c463d5ff55" x="126" y="0" width="45" height="9"/>
 				<textElement textAlignment="Right">
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{current_deduction_amount}.compareTo(new BigDecimal(0)) == 0 ? "" : $F{current_deduction_amount}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement x="171" y="0" width="45" height="9" uuid="d5c8cc54-88ea-44fd-b7ca-58694c6fa3de"/>
+				<reportElement uuid="d5c8cc54-88ea-44fd-b7ca-58694c6fa3de" x="171" y="0" width="45" height="9">
+					<printWhenExpression><![CDATA[!$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Right">
 					<font size="7"/>
 				</textElement>
