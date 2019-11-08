@@ -80,7 +80,7 @@ AS
 			 Payee = #tmp_gen.payee,
 	         check_number = #tmp_Gen.check_number,
              expense_check_number = #tmp_Gen.check_number,
-		     Pay_Date = ig.Pay_Date,
+		     --Pay_Date = ig.Pay_Date,
 		     Check_Memo = #tmp_Gen.check_memo
       FROM   Capspay.Ps_Pay_Sheet
 		   INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = Ps_Pay_Sheet.Invoice_Group_Id AND ig.Is_Deleted = 0

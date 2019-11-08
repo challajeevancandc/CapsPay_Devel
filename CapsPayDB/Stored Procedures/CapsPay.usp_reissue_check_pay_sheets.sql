@@ -1067,6 +1067,19 @@ AS
                            AND Ps.is_deleted = 0
                            AND Pt.orig_pay_year_month IS NOT NULL
                            AND Pt.is_employee_tax = 1
+
+				UPDATE CapsPay.Pr_Invoice_Group
+				SET    is_prior_year_w2 = 1,
+					   is_adjusted_pre_close_w2 = 1
+				FROM   CapsPay.Pr_Invoice_Group invg
+					   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = invg.invoice_group_id
+													   AND ps.is_deleted = 0
+					   JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+															  AND tch.is_deleted = 0
+					   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+																		  AND tcha.is_deleted = 0
+				WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' AND invg.Invoice_Group_Id = @P_Invoice_Group_Id
+
 				-- For CORP employyes who does not have employee taxes and doing adjustment.
                 -- Will remove below if block after Jan 31.
                 IF @V_Previous_Year IS NULL
