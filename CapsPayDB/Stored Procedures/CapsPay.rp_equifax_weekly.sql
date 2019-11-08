@@ -30,26 +30,82 @@ AS
       SET @end_date = @P_Invoice_Date_To;
 
   /*
-  DECLARE @RC int
-  DECLARE @P_Invoice_Group_From bigint
-  DECLARE @P_Invoice_Group_To bigint
-  DECLARE @P_Invoice_Date_From date = '2018-07-08'
-  DECLARE @P_Invoice_Date_To date = '2018-07-14'
-  DECLARE @P_User_Id bigint = 707
-  DECLARE @P_Eor_Id bigint =  1
-  
-  
-  EXECUTE @RC = [CapsPay].[Rp_Equifax_Weekly] 
-     @P_Invoice_Group_From
-    ,@P_Invoice_Group_To
-    ,@P_Invoice_Date_From
-    ,@P_Invoice_Date_To
-    ,@P_User_Id
-    ,@P_Eor_Id
-  
-  
-  
-  
+
+
+
+SELECT ig.pay_date, ps.check_number, tch.timecard_header_id, ps.payee, tcha.adjustment_type
+FROM capspay.pr_invoice_group ig
+join capspay.ps_pay_sheet ps
+on ig.invoice_group_id = ps.invoice_group_id
+and ig.is_deleted = 0
+and ps.is_deleted = 0
+and ig.pay_date between @P_invoice_date_from and @p_invoice_date_to
+join capspay.tc_timecard_header tch
+on ps.pay_sheet_id = tch.pay_sheet_id
+and tch.is_deleted = 0
+left join capspay.tc_timecard_header_adjustment tcha
+on tch.timecard_header_id = tcha.timecard_header_id
+and tcha.is_deleted = 0
+WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+order by tcha.adjustment_type
+
+
+DECLARE @RC int
+DECLARE @P_Invoice_Group_From bigint
+DECLARE @P_Invoice_Group_To bigint
+DECLARE @P_Invoice_Date_From date='2019-09-15'
+DECLARE @P_Invoice_Date_To date='2019-09-21'
+DECLARE @P_Rpt_Fmt varchar(50)
+DECLARE @P_User_Id bigint=707
+DECLARE @P_Eor_Id bigint=1
+
+SELECT ig.pay_date, ps.check_number, tch.timecard_header_id, ps.payee, ps.ssn, tcha.adjustment_type
+FROM capspay.pr_invoice_group ig
+join capspay.ps_pay_sheet ps
+on ig.invoice_group_id = ps.invoice_group_id
+and ig.is_deleted = 0
+and ps.is_deleted = 0
+and ig.pay_date between @P_invoice_date_from and @p_invoice_date_to
+join capspay.tc_timecard_header tch
+on ps.pay_sheet_id = tch.pay_sheet_id
+and tch.is_deleted = 0
+left join capspay.tc_timecard_header_adjustment tcha
+on tch.timecard_header_id = tcha.timecard_header_id
+and tcha.is_deleted = 0
+-- WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+WHERE (tcha.adjustment_type  IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+order by tcha.adjustment_type
+
+
+SELECT distinct ig.pay_date, chk.payment_status, chk.check_number, chk.amount, tch.timecard_header_id, ps.payee, ps.ssn, tcha.timecard_header_id, tcha.timecard_header_adjustment_id, tcha.adjustment_type
+FROM capspay.pr_invoice_group ig
+join capspay.ps_pay_sheet ps
+on ig.invoice_group_id = ps.invoice_group_id
+and ig.is_deleted = 0
+and ps.is_deleted = 0
+join capspay.tc_timecard_header tch
+on ps.pay_sheet_id = tch.pay_sheet_id
+and tch.is_deleted = 0
+join capspay.ps_payment chk
+on ps.pay_sheet_id = chk.pay_sheet_id
+and chk.is_deleted = 0
+left join capspay.tc_timecard_header_adjustment tcha
+on tch.timecard_header_id = tcha.timecard_header_id
+and tcha.is_deleted = 0
+where tch.timecard_header_id in (6715130, 6715131)
+
+
+EXECUTE @RC = [CapsPay].[rp_equifax_weekly] 
+   @P_Invoice_Group_From
+  ,@P_Invoice_Group_To
+  ,@P_Invoice_Date_From
+  ,@P_Invoice_Date_To
+  ,@P_Rpt_Fmt
+  ,@P_User_Id
+  ,@P_Eor_Id
+GO
+
+
   
   */
       -- FILE: caps202_emp_info.sql
@@ -945,14 +1001,17 @@ AS
                                                  AND hed.is_deleted = 0
     INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                 AND tcg.is_deleted = 0
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
     WHERE      igrp.eor_id = @P_Eor_Id
                AND (@P_Invoice_Group_From IS NULL
                      OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
                AND (@P_Invoice_Date_From IS NULL
                      OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+			   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
       paysht.eor_employee_id;
-
+-- SELECT DISTINCT adjustment_type from capspay.tc_timecard_header_adjustment where is_deleted = 0;
     -- core query
     SELECT     zz.eor_employee_id,
                emas.last_name,
@@ -1050,6 +1109,8 @@ AS
                 INNER JOIN capspay.Su_Location loc ON tcg.location_id = loc.location_id
                 INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
                 INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
+				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
                 WHERE      igrp.eor_id = @P_Eor_Id
                            AND (@P_Invoice_Group_From IS NULL
                                  OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
@@ -1057,6 +1118,7 @@ AS
                                  OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                            AND emas.ssn NOT LIKE '9%'
                            AND loc.country = 'US'
+						   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                 --and paysht.eor_employee_id = 1617623
                 GROUP      BY
                  paysht.eor_employee_id) zz
@@ -1077,7 +1139,9 @@ AS
                                       AND pb.is_deleted = 0
     INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                           AND proj.is_deleted = 0
-    WHERE      eadd.country = 'US';
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
+    WHERE      eadd.country = 'US' AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'));
 
     -- final query
     INSERT INTO #t_out
@@ -1199,6 +1263,8 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE      (@P_Invoice_Group_From IS NULL
                          OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
                        AND (@P_Invoice_Date_From IS NULL
@@ -1206,6 +1272,7 @@ AS
                        AND igrp.eor_id = @P_Eor_Id
                        AND eadd.country = 'us'
                        AND emas.ssn NOT LIKE '9%'
+					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id
             UNION ALL
@@ -1226,10 +1293,13 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
                        AND eadd.country = 'us'
                        AND emas.ssn NOT LIKE '9%'
+					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id
             UNION ALL
@@ -1250,10 +1320,13 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
                        AND eadd.country = 'us'
                        AND emas.ssn NOT LIKE '9%'
+					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id) zz
     GROUP  BY
@@ -1320,10 +1393,13 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
                        AND eadd.country = 'us'
                        AND emas.ssn NOT LIKE '9%'
+					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id
             UNION ALL
@@ -1380,10 +1456,13 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
                        AND eadd.country = 'us'
                        AND emas.ssn NOT LIKE '9%'
+					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id
             UNION ALL
@@ -1440,10 +1519,13 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
                        AND eadd.country = 'us'
                        AND emas.ssn NOT LIKE '9%'
+					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id) zz
     GROUP  BY
@@ -1474,6 +1556,8 @@ AS
                 INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON paysht.eor_employee_id = eadd.eor_employee_id
                                                                    AND eadd.is_latest = 1
                                                                    AND eadd.addr_type = 'P'
+				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
                 WHERE
                  -- 	igrp.pay_date BETWEEN @start_date AND @end_date
                  (@P_Invoice_Group_From IS NULL
@@ -1485,6 +1569,7 @@ AS
                  AND eadd.country = 'us'
                  AND loc.country = 'us'
                  AND emas.ssn NOT LIKE '9%'
+				 AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                 GROUP      BY
                  paysht.eor_employee_id) zz
     INNER JOIN capspay.Tc_Timecard_Gross tcg ON zz.tcgid = tcg.timecard_gross_id
@@ -1492,6 +1577,9 @@ AS
                                                  AND hed.is_deleted = 0
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON hed.pay_sheet_id = paysht.pay_sheet_id
                                               AND paysht.is_deleted = 0
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
+    WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
       zz.eor_employee_id,
       tcg.g_calc_pay_rate,
@@ -1522,6 +1610,8 @@ AS
                 INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON paysht.eor_employee_id = eadd.eor_employee_id
                                                                    AND eadd.is_latest = 1
                                                                    AND eadd.addr_type = 'P'
+				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
                 WHERE
                  -- 	igrp.pay_date BETWEEN @start_date AND @end_date
                  (@P_Invoice_Group_From IS NULL
@@ -1535,6 +1625,7 @@ AS
                  AND paysht.eor_employee_id NOT IN (SELECT DISTINCT
                                                            eor_employee_id
                                                     FROM   #rate1)
+				AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                 GROUP      BY
                  paysht.eor_employee_id) zz
     INNER JOIN capspay.Tc_Expense tce ON zz.tceid = tce.timecard_expense_id
@@ -1542,6 +1633,9 @@ AS
                                                  AND hed.is_deleted = 0
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON hed.pay_sheet_id = paysht.pay_sheet_id
                                               AND paysht.is_deleted = 0
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
+	WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
       zz.eor_employee_id,
       tce.expense_rate,
@@ -1572,6 +1666,8 @@ AS
                 INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON paysht.eor_employee_id = eadd.eor_employee_id
                                                                    AND eadd.is_latest = 1
                                                                    AND eadd.addr_type = 'P'
+				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
                 WHERE
                  -- 	igrp.pay_date BETWEEN @start_date AND @end_date
                  (@P_Invoice_Group_From IS NULL
@@ -1588,6 +1684,7 @@ AS
                  AND paysht.eor_employee_id NOT IN (SELECT DISTINCT
                                                            eor_employee_id
                                                     FROM   #rate2)
+				AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                 GROUP      BY
                  paysht.eor_employee_id) zz
     INNER JOIN capspay.Tc_Other_Pay tco ON zz.tcoid = tco.timecard_other_pay_id
@@ -1595,6 +1692,9 @@ AS
                                                  AND hed.is_deleted = 0
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON hed.pay_sheet_id = paysht.pay_sheet_id
                                               AND paysht.is_deleted = 0
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
+    WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
       zz.eor_employee_id,
       tco.other_pay_rate,
@@ -1695,6 +1795,8 @@ AS
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                        AND eadd.is_latest = 1
                                                        AND eadd.addr_type = 'P'
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
     WHERE
       --	igrp.pay_date BETWEEN @start_date AND @end_date
       (@P_Invoice_Group_From IS NULL
@@ -1705,6 +1807,7 @@ AS
       AND eadd.country = 'us'
       AND emas.ssn NOT LIKE '9%'
       AND tcg.work_end_date IS NOT NULL
+	  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
       paysht.eor_employee_id,
       paysht.pay_sheet_id
@@ -1730,6 +1833,8 @@ AS
                 INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                    AND eadd.is_latest = 1
                                                                    AND eadd.addr_type = 'P'
+				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
                 WHERE
                  --	igrp.pay_date BETWEEN @start_date AND @end_date
                  (@P_Invoice_Group_From IS NULL
@@ -1739,7 +1844,9 @@ AS
                  AND igrp.eor_id = @P_Eor_Id
                  AND eadd.country = 'us'
                  AND emas.ssn NOT LIKE '9%'
-                 AND tcg.work_end_date IS NULL) zz
+                 AND tcg.work_end_date IS NULL
+				 AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+				 ) zz
     INNER JOIN capspay.Tc_Timecard_Header hed ON zz.pay_sheet_id = hed.pay_sheet_id
                                                  AND hed.is_deleted = 0
     INNER JOIN capspay.Tc_Timecard_Day tcd ON hed.timecard_header_id = tcd.timecard_header_id
@@ -1780,6 +1887,8 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE
               --	igrp.pay_date BETWEEN @start_date AND @end_date
               (@P_Invoice_Group_From IS NULL
@@ -1789,6 +1898,7 @@ AS
               AND igrp.eor_id = @P_EOR_ID
               AND eadd.country = 'us'
               AND emas.ssn NOT LIKE '9%'
+			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
               paysht.pay_sheet_id,
@@ -1825,6 +1935,8 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE
               --	igrp.pay_date BETWEEN @start_date AND @end_date
               (@P_Invoice_Group_From IS NULL
@@ -1834,6 +1946,7 @@ AS
               AND igrp.eor_id = @P_EOR_ID
               AND eadd.country = 'us'
               AND emas.ssn NOT LIKE '9%'
+			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
               paysht.pay_sheet_id,
@@ -1870,6 +1983,8 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE
               --	igrp.pay_date BETWEEN @start_date AND @end_date
               (@P_Invoice_Group_From IS NULL
@@ -1879,6 +1994,7 @@ AS
               AND igrp.eor_id = @P_EOR_ID
               AND eadd.country = 'us'
               AND emas.ssn NOT LIKE '9%'
+			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
               paysht.pay_sheet_id,
@@ -1965,6 +2081,8 @@ AS
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                        AND eadd.is_latest = 1
                                                        AND eadd.addr_type = 'P'
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
     WHERE
       --	igrp.pay_date between @start_date and @end_date
       (@P_Invoice_Group_From IS NULL
@@ -1975,6 +2093,7 @@ AS
       AND paysht.check_number IS NOT NULL
       AND eadd.country = 'us'
       AND emas.ssn NOT LIKE '9%'
+	  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
       paysht.eor_employee_id,
       paysht.pay_sheet_id,
@@ -2118,6 +2237,8 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE
               --	igrp.pay_date between @start_date and @end_date
               (@P_Invoice_Group_From IS NULL
@@ -2128,6 +2249,7 @@ AS
               AND eadd.country = 'us'
               AND paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
+  			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
               paysht.pay_sheet_id,
@@ -2271,6 +2393,8 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE
               --	igrp.pay_date between @start_date and @end_date
               (@P_Invoice_Group_From IS NULL
@@ -2281,6 +2405,7 @@ AS
               AND eadd.country = 'us'
               AND paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
+  			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
               paysht.pay_sheet_id,
@@ -2424,6 +2549,8 @@ AS
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
                                                                AND eadd.addr_type = 'P'
+			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
             WHERE
               --	igrp.pay_date between @start_date and @end_date
               (@P_Invoice_Group_From IS NULL
@@ -2434,6 +2561,7 @@ AS
               AND eadd.country = 'us'
               AND paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
+  			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
               paysht.eor_employee_id,
               paysht.pay_sheet_id,
@@ -2568,6 +2696,8 @@ AS
                     INNER JOIN capspay.Cl_Client cli ON igrp.client_id = cli.client_id
                     INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
                     INNER JOIN capspay.Hg_Schedule sch ON occ.schedule_id = sch.schedule_id
+					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
                     WHERE
                      --	igrp.pay_date between @start_date and @end_date
                      (@P_Invoice_Group_From IS NULL
@@ -2577,7 +2707,10 @@ AS
                      AND igrp.eor_id = @P_EOR_ID
                      AND paysht.check_number IS NOT NULL
                      AND eadd.country = 'us'
-                     AND MONTH(work_start_date) = MONTH(work_end_date))zz)yy
+                     AND MONTH(work_start_date) = MONTH(work_end_date)
+   	 			     AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+					 )zz
+					 )yy
     GROUP  BY
       eor_employee_id,
       pay_sheet_id,
@@ -2662,6 +2795,8 @@ AS
                     INNER JOIN capspay.Cl_Client cli ON igrp.client_id = cli.client_id
                     INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
                     INNER JOIN capspay.Hg_Schedule sch ON occ.schedule_id = sch.schedule_id
+					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
                     WHERE
                       --	igrp.pay_date between @start_date and @end_date
                       (@P_Invoice_Group_From IS NULL
@@ -2672,6 +2807,7 @@ AS
                       AND paysht.check_number IS NOT NULL
                       AND eadd.country = 'us'
                       AND MONTH(work_start_date) != MONTH(work_end_date)
+					  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                     UNION
                     SELECT     paysht.eor_employee_id,
                                paysht.pay_sheet_id,
@@ -2726,6 +2862,8 @@ AS
                     INNER JOIN capspay.Cl_Client cli ON igrp.client_id = cli.client_id
                     INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
                     INNER JOIN capspay.Hg_Schedule sch ON occ.schedule_id = sch.schedule_id
+					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
                     WHERE
                       --	igrp.pay_date between @start_date and @end_date
                       (@P_Invoice_Group_From IS NULL
@@ -2735,7 +2873,10 @@ AS
                       AND igrp.eor_id = @P_EOR_ID
                       AND paysht.check_number IS NOT NULL
                       AND eadd.country = 'us'
-                      AND MONTH(work_start_date) != MONTH(work_end_date))zz)yy
+                      AND MONTH(work_start_date) != MONTH(work_end_date)
+		  			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+					  )zz
+					  )yy
     GROUP  BY
       eor_employee_id,
       pay_sheet_id,
@@ -2765,6 +2906,9 @@ AS
                                       AND pb.is_deleted = 0
     INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                           AND proj.is_deleted = 0
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON tch.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
+	WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 
     -- Final query
     SELECT     DISTINCT
