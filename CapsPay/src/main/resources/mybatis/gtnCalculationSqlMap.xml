@@ -662,6 +662,54 @@
 	 
 	  <select id="processPensionAdjustments" parameterType="java.util.Map" resultType="java.lang.String">
 	 	EXEC Capspay.usp_process_pension_adjustments #{invoiceGroupId}, #{payDate}, #{updateUser};
-	 </select> 	
+	 </select>
+	 
+	 <select id="getCurrentFedW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnStateW4Dto">
+		EXEC CapsPay.usp_gtn_get_state_withholding_certificate_by_state_list #{eorEmployeeId}, #{stateCode}, #{payDate};
+		
+		SELECT  sym.stateabbrev AS [state],
+		        sym.stateno AS stateNum,
+		        Sym.internalparmname AS internalParmName,
+		        CASE WHEN Sym.internalparmname = '2020_W4'
+		             THEN CASE WHEN sym.taxactivationdate > #{payDate} THEN 'TRUE'
+		                       ELSE 'FALSE'
+		                  END
+		             WHEN Sym.internalparmname = 'DEDUCTIONS'
+		             THEN CASE WHEN w4_fed.deductions IS NOT NULL
+		                       THEN CONCAT('', w4_fed.deductions)
+		                       ELSE '0.00'
+		                  END
+		             WHEN Sym.internalparmname = 'OTHER_INCOME'
+		             THEN CASE WHEN w4_fed.other_income IS NOT NULL
+		                       THEN CONCAT('', w4_fed.other_income)
+		                       ELSE '0.00'
+		                  END
+		             WHEN Sym.internalparmname = 'DEPENDENTS_AMT'
+		             THEN CASE WHEN w4_fed.dependent_amounts IS NOT NULL
+		                       THEN CONCAT('', w4_fed.dependent_amounts)
+		                       ELSE '0.00'
+		                  END
+		             WHEN Sym.internalparmname = 'TWO_JOBS'
+		             THEN CASE WHEN w4_fed.is_multiple_jobs = 1 THEN 'TRUE'
+		                       ELSE 'FALSE'
+		                  END
+		             ELSE '0'
+		        END AS parmValue,
+		        W4_fed.effective_date AS stateW4EffectiveDate,
+		        'EOR FEDERAL' AS w4Source
+		FROM    Capspay.Eo_Eor_Employee eor_emp
+		        INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON Eor_emp.eor_employee_id = W4_fed.eor_employee_id
+		                                                            AND W4_fed.is_deleted = 0
+		                                                            AND w4_fed.is_latest = 1
+		                                                            AND w4_fed.is_current_w4_federal = 1
+		        INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON sym.stateno = '00'
+		                                                             AND ( Sym.internalparmname = '2020_W4'
+		                                                              OR Sym.internalparmname = 'DEDUCTIONS'
+		                                                              OR Sym.internalparmname = 'DEPENDENTS_AMT'
+		                                                              OR Sym.internalparmname = 'OTHER_INCOME'
+		                                                              OR Sym.internalparmname = 'TWO_JOBS'
+		                                                              )
+		WHERE   eor_emp.eor_employee_id = #{eorEmployeeId};
+	</select>
 	 
 </mapper>

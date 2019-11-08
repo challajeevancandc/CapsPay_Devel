@@ -1585,6 +1585,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private void loadStateMiscellaneousParams(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) throws STEException {
 
 		List<GtnStateW4Dto> stateParmsList = gtnData.getStateW4InfoList().get(stateCode);
+		List<GtnStateW4Dto> fedParmsList = gtnData.getStateW4InfoList().get("00");
+		if (fedParmsList != null && !fedParmsList.isEmpty()) {
+			for (GtnStateW4Dto fedParam : fedParmsList) {
+				logger.info("Loaded miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue()) ;
+				try {
+					ste.setStateMiscellaneousParameters(fedParam.getStateNum() + DEFAULT_TAX_CODE, fedParam.getInternalParmName(), fedParam.getParmValue());
+				} catch (Exception e) {
+					// No need to report. as it is vary rare case 
+				}
+			}
+		}
 		
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			for (GtnStateW4Dto stateParam : stateParmsList) {

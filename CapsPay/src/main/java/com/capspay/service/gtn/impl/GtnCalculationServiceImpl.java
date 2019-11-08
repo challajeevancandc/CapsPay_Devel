@@ -324,6 +324,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("loadStateW4Info - Started");
 		if (stateHasSwt(stateCode)) {
 			List<GtnStateW4Dto> stateW4List = null;
+			List<GtnStateW4Dto> currentFedW4List = null;
 			
 			if (gtnData.getIsAdjustOrigFedStateW4() == 1 && StringUtils.isNotBlank(gtnData.getOrigW4PayDate())) {
 				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getOrigW4PayDate());
@@ -352,6 +353,14 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 			gtnData.getStateW4InfoList().put(stateCode, stateW4List);
+			
+			//get Current 2020 w4 federal data
+			if (gtnData.getIsCurrentW4Federal() == 1) {
+				logger.info("loadCurrentFederalW4Info - Started");
+				currentFedW4List = gtnCalculationDao.getCurrentFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate());
+				gtnData.getStateW4InfoList().put("00", currentFedW4List);
+				logger.info("loadCurrentFederalW4Info - Completed");
+			}
 		}
 		logger.info("loadStateW4Info - Completed");
 	}
@@ -389,6 +398,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				gtnData.setSutaStateCode(GtnConstants.STR_ZERO);
 				gtnData.setIsSuiResState(federalWhCertificateDto.getIsSuiResState());
 				gtnData.setIsSpecifySuiState(federalWhCertificateDto.getIsSpecifySuiState());
+				gtnData.setIsCurrentW4Federal(federalWhCertificateDto.getIsCurrentW4Federal());
 				
 				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
 					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
@@ -417,6 +427,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			gtnData.setSutaStateCode(GtnConstants.STR_ZERO);						 
 			gtnData.setIsSuiResState(0);
 			gtnData.setIsSpecifySuiState(0);
+			gtnData.setIsCurrentW4Federal(0);
 		}
 		
 		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());

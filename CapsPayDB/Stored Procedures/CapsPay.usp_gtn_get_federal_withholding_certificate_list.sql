@@ -55,7 +55,8 @@ AS
                           emp_w4_fed.is_specify_sui_state AS isSpecifySuiState,
                           COALESCE(res_tax_states.state_num, '00') AS resState,
                           COALESCE(tax_states.state_num, COALESCE(res_tax_states.state_num, '00')) AS suiState,
-                          emp_w4_fed.effective_date AS effectiveDate
+                          emp_w4_fed.effective_date AS effectiveDate,
+						  COALESCE(emp_w4_fed.Is_Current_W4_Federal, 0) AS isCurrentW4Federal
           FROM            Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed
           LEFT OUTER JOIN Capspay.Pr_Tax_States tax_states ON emp_w4_fed.sui_state = tax_states.state_code
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_perm_addr ON emp_perm_addr.eor_employee_id = @P_Eor_Employee_Id

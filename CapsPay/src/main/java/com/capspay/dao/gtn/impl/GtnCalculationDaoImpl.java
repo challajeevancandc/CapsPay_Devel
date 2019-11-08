@@ -726,4 +726,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		}
 		return result;
 	}
+	
+	@Override
+	public List<GtnStateW4Dto> getCurrentFedW4Info(final Integer eorEmployeeId, final String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getStateW4Info");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getCurrentFedW4Info", params);
+	}
 }

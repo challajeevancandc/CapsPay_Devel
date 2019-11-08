@@ -47,6 +47,7 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal prevNYPFLAmount = BigDecimal.ZERO;
 	private int isFLIwages;
 	private int isFLIProcess;
+	private int isCurrentW4Federal;
 	
 
 	// Employee Information
@@ -2157,6 +2158,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setCalculatedTaxes(List<GtnCalculatedTaxData> calculatedTaxes) {
 		this.calculatedTaxes = calculatedTaxes;
+	}
+
+	public int getIsCurrentW4Federal() {
+		return isCurrentW4Federal;
+	}
+
+	public void setIsCurrentW4Federal(int isCurrentW4Federal) {
+		this.isCurrentW4Federal = isCurrentW4Federal;
 	}
 	
 }

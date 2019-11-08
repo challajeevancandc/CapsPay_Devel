@@ -3,6 +3,7 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -661,6 +662,22 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					if (StringUtils.isBlank(eorEmployeeCurrentW4Federal.getCurrentW4FederalFilingStatus())) {
 						eorEmployeeCurrentW4Federal.setCurrentW4FederalFilingStatus(null);
+					}
+					
+					if (eorEmployeeCurrentW4Federal.getCurrentW4FederalDependentAmounts() == null) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FederalDependentAmounts(BigDecimal.ZERO);
+					}
+					
+					if (eorEmployeeCurrentW4Federal.getCurrentW4FederalOtherIncome() == null) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FederalOtherIncome(BigDecimal.ZERO);
+					}
+					
+					if (eorEmployeeCurrentW4Federal.getCurrentW4FederalDeductions() == null) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FederalDeductions(BigDecimal.ZERO);
+					}
+					
+					if (eorEmployeeCurrentW4Federal.getCurrentW4FederalExtraWithholding() == null) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
 					}
 					
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate(effctiveDate);

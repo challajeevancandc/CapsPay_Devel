@@ -26,6 +26,7 @@ public class GtnFederalWhCertificateDto implements Serializable {
 	private int isSpecifySuiState;
 	private String resState;
 	private String suiState;
+	private int isCurrentW4Federal;
 
 	// State
 
@@ -162,6 +163,14 @@ public class GtnFederalWhCertificateDto implements Serializable {
 
 	public void setSuiState(String suiState) {
 		this.suiState = suiState;
+	}
+
+	public int getIsCurrentW4Federal() {
+		return isCurrentW4Federal;
+	}
+
+	public void setIsCurrentW4Federal(int isCurrentW4Federal) {
+		this.isCurrentW4Federal = isCurrentW4Federal;
 	}
 
 	public String getSearchStates() {
