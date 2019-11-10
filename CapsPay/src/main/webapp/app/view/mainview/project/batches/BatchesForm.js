@@ -235,7 +235,29 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				format : 'Y-m-d H:i:s',
 				reference : 'txtArrivalDate',
 				name : 'arrivalDate'
-			}]
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Do Not Display Check(s)',
+				labelWidth : 130,
+				margin : '0 0 0 10',
+				inputValue : 1,
+				uncheckedValue : 0,
+				reference : 'isDisplayChecks',
+				name : 'isDisplayChecks',
+				listeners : {
+					change : 'onDisplaychecks'
+				}
+			}, {
+				xtype : 'datefield',
+				fieldLabel : 'ECAD',
+				labelWidth : 40,
+				margin : '0 0 0 30',
+				width : '30%',
+				maxWidth : 145,
+				format : 'Y-m-d',
+				reference : 'eCAD',
+				name : 'eCAD'
+			}] 
 		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',

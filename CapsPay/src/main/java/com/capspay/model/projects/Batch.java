@@ -182,6 +182,12 @@ public class Batch implements Serializable {
 	
 	@Column(name = "Payroll_Soruce_Id")
 	private Integer payrollSourceId;
+	
+	@Column(name = "Is_Display_Checks")
+	private Integer isDisplayChecks;
+	
+	@Column(name = "ECAD")
+	private String eCAD;
 
 	public Long getBatchId() {
 		return batchId;
@@ -613,6 +619,22 @@ public class Batch implements Serializable {
 
 	public void setPayrollSourceId(Integer payrollSourceId) {
 		this.payrollSourceId = payrollSourceId;
+	}
+
+	public Integer getIsDisplayChecks() {
+		return isDisplayChecks;
+	}
+
+	public void setIsDisplayChecks(Integer isDisplayChecks) {
+		this.isDisplayChecks = isDisplayChecks;
+	}
+
+	public String geteCAD() {
+		return eCAD;
+	}
+
+	public void seteCAD(String eCAD) {
+		this.eCAD = eCAD;
 	}
 	
 }

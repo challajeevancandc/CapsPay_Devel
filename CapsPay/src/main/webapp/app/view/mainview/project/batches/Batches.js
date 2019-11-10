@@ -357,6 +357,16 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			minWidth : 100,
 			hidden : true
 		}, {
+			text : 'isDisplayChecks',
+			dataIndex : 'isDisplayChecks',
+			minWidth : 100,
+			hidden : true
+		}, {
+			text : 'eCAD',
+			dataIndex : 'eCAD',
+			minWidth : 100,
+			hidden : true
+		}, {
 			text : '',
 			dataIndex : '',
 			minWidth : 70

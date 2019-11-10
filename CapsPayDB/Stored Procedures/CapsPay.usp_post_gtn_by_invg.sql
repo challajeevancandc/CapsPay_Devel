@@ -53,30 +53,10 @@ AS
           IF @P_Is_Check_Printing = 0
               OR @P_IsAdjust_Taxes_Billing = 1
             BEGIN
-                -- update totals
-                UPDATE invg
-                SET    invg.Net_Amount = a.netamount,
-                       invg.Check_Count = a.checkscount
-                FROM   CapsPay.Pr_Invoice_Group invg
-                       JOIN (SELECT          ISNULL(SUM(Ps.net_amount), 0.00) AS netAmount,
-                                             ps.invoice_group_id,
-                                             COALESCE(COUNT(*)
-                                                      + SUM(COALESCE(Pp.is_sep_expense, 0)), 0) AS checksCount
-                             FROM            CapsPay.Ps_Pay_Sheet ps
-                             LEFT OUTER JOIN CapsPay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
-                                                                      AND pp.is_deleted = 0
-                                                                      AND pp.is_sep_expense = 1
-                                                                      AND pp.amount >= 0
-                                                                      AND pp.payment_status != 'V'
-                             WHERE           ps.is_deleted = 0
-                                             AND ps.invoice_group_id = @P_Invoice_Group_Id
-                                             AND Ps.net_amount >= 0
-                             GROUP           BY
-                              ps.invoice_group_id) AS a ON a.invoice_group_id = invg.invoice_group_id
-                                                           AND invg.is_deleted = 0
-                                                           AND invg.invoice_group_id = @P_Invoice_Group_Id;
+		
+		EXEC CapsPay.usp_update_invoice_net @P_Invoice_Group_Id;
 
-		EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id
+		EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id;
 
       --          -- Update Invoice Balance 
       --          UPDATE inv

@@ -119,7 +119,10 @@ AS
 					  format(Pb.Submitted_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS submittedDate,
 					  format(Pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS arrivalDate,
 					  pb.Payroll_Soruce_Id AS payrollSourceId,
-					  ps.Payroll_Source AS payrollSource
+					  ps.Payroll_Source AS payrollSource,
+					  pb.Is_Display_Checks AS isDisplayChecks,
+					  pb.ECAD AS eCAD,
+					  ig.Net_Amount AS netAmount
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
                                                              AND Psr.is_deleted = 0

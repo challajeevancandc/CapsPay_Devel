@@ -1328,6 +1328,8 @@ EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_Invoice_group @P_Invoic
 
 EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id
 
+EXEC CapsPay.usp_update_invoice_net @P_Invoice_Group_Id;
+
       END TRY
 
       BEGIN CATCH

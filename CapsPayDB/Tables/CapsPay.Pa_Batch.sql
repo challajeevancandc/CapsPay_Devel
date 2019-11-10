@@ -54,7 +54,9 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Submitted_Date_Time] [datetime] NULL CONSTRAINT [DF__Pa_Batch__Submit__48206971] DEFAULT (NULL),
 [Created_By] [int] NULL CONSTRAINT [DF__Pa_Batch__Create__6A758175] DEFAULT (NULL),
 [First_PreInvoiced_Date_Time] [datetime] NULL,
-[Payroll_Soruce_Id] [tinyint] NULL
+[Payroll_Soruce_Id] [tinyint] NULL,
+[Is_Display_Checks] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Display_Checks] DEFAULT ((0)),
+ECAD DATE NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]

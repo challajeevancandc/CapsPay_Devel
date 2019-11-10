@@ -1135,6 +1135,9 @@ AS
                              AND ps.is_deleted = 0
                              AND Tax.is_deleted = 0
 					END
+
+--update net
+EXEC CapsPay.usp_update_invoice_net @P_Invoice_Group_Id;
 ------------------------------------------------------------------------------------------------------------------------------------------------
 /*consolidate payment lines*/
 EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_Invoice_group @P_Invoice_Group_Id

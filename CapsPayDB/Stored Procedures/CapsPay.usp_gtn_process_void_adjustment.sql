@@ -377,6 +377,8 @@ AS
                     END;
             END;
 
+			EXEC CapsPay.usp_update_invoice_net @P_Invoice_Group_Id;
+
 			EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id
 			    
 ------------------------------------------------------------------------------------------------------------------------------------------------

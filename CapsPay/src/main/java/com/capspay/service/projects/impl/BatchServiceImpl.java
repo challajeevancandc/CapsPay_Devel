@@ -158,6 +158,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (StringUtils.isBlank(batchDto.getWorkStartDate())) {
 					batchDto.setWorkStartDate(null);
 				}
+				if (StringUtils.isBlank(batchDto.geteCAD())) {
+					batchDto.seteCAD(null);
+				}
 				if (StringUtils.isBlank(batchDto.getFrenchHoursDay1())) {
 					batchDto.setFrenchHoursDay1(null);
 				}

@@ -325,6 +325,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			'unionLocalId' : 0
 		});
 		workZoneStore.load();
+		
+		if (Permission.getIsMasterAdmin()) {
+			me.lookupReference('isDisplayChecks').show();
+			me.lookupReference('eCAD').show();
+		} else {
+			me.lookupReference('isDisplayChecks').hide();
+			me.lookupReference('eCAD').hide();
+		}
 	},
 
 	onBatchStatusSelect : function() {
@@ -603,6 +611,33 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 		txtWorkStartDate.setVisible(true);
+	},
+
+	onDisplaychecks : function(checkbox, newValue, oldValue){
+
+		var me = this;
+		me.currentForm = me.lookupReference('batchesForm');
+		me.currentGrid = me.lookupReference('batchesGrid');
+
+		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
+		var batchesForm2 = me.lookupReference('batchesForm2').getValues();
+		var formValues = batchesForm2;
+		formValues.batchType = me.lookupReference('BatchTypeCmb').getValue();
+		formValues.batchId = me.lookupReference('batchNumber').getValue();
+		formValues.batchStatus = me.lookupReference('batchStatus').getValue();
+		
+		if (newValue){
+			if (formValues.batchId!=null && formValues.batchId != undefined && formValues.batchStatus != 'Sent to GL'){
+				me.lookupReference('eCAD').reset();
+				me.lookupReference('eCAD').setDisabled(true);
+			}
+			else {
+				me.lookupReference('eCAD').setDisabled(false);
+			}		
+		}
+		else {
+			me.lookupReference('eCAD').setDisabled(false);
+		}
 	},
 
 	onWorkStartDateChange : function(field, newValue, oldValue) {
@@ -894,6 +929,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('txtNoteMessage').setText('');
 			}
+			
+			if (selectedRecord.get('batchStatus') == 'Sent to GL') {
+				me.lookupReference('isDisplayChecks').disable();
+				me.lookupReference('eCAD').disable();
+			} else {
+				me.lookupReference('isDisplayChecks').enable();
+				if (SelectedRecord.get('isDisplayChecks')==1){
+					me.lookupReference('eCAD').disable();
+				}
+				else {
+					me.lookupReference('eCAD').enable();
+				}				
+			}
+			
 			if (selectedRecord.get('batchStatus') != 'Sent to GL' && (selectedRecord.get('batchType') == 'Adjustment' || selectedRecord.get('batchType') == 'Reissue-Checks')) {
 				me.lookupReference('txtSubmittedDate').enable();
 			} else {
@@ -1098,6 +1147,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
 		formValues.arrivalDate = me.lookupReference('txtArrivalDate').getValue();
 		formValues.payrollSourceId = me.lookupReference('payrollSourceCmb').getValue();
+		formValues.isDisplayChecks = batchesForm1.isDisplayChecks;
+		formValues.eCAD = batchesForm1.eCAD;
+		
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
 			formValues.locationId = locationCmb.getSelectedRecord().get('locationId');

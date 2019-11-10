@@ -1100,6 +1100,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						if (viewController.lookupReference('holdFromGLBtn').getText() == "Release Hold")
 							viewController.lookupReference('holdFromGLBtn').setText('Hold from GL');
 					}*/
+					
+					var batchView = Ext.ComponentQuery.query('project-batches')[0];
+                    if (batchView != undefined) {
+                        var batchController = batchView.getController();
+                        batchController.onRefreshBtnClick();
+                    }
+                    
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

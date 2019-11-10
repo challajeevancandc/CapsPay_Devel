@@ -1,6 +1,7 @@
 package com.capspay.dto.projects;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -90,6 +91,9 @@ public class BatchDto implements Serializable {
 	private String message;
 	private Integer payrollSourceId;
 	private String payrollSource;
+	private Integer isDisplayChecks;
+	private String eCAD;
+	private BigDecimal netAmount;
 
 	public Long getBatchId() {
 		return batchId;
@@ -657,6 +661,30 @@ public class BatchDto implements Serializable {
 
 	public void setPayrollSource(String payrollSource) {
 		this.payrollSource = payrollSource;
+	}
+
+	public Integer getIsDisplayChecks() {
+		return isDisplayChecks;
+	}
+
+	public void setIsDisplayChecks(Integer isDisplayChecks) {
+		this.isDisplayChecks = isDisplayChecks;
+	}
+
+	public String geteCAD() {
+		return eCAD;
+	}
+
+	public void seteCAD(String eCAD) {
+		this.eCAD = eCAD;
+	}
+
+	public BigDecimal getNetAmount() {
+		return netAmount;
+	}
+
+	public void setNetAmount(BigDecimal netAmount) {
+		this.netAmount = netAmount;
 	}
 
 }
