@@ -1586,18 +1586,18 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 		List<GtnStateW4Dto> stateParmsList = gtnData.getStateW4InfoList().get(stateCode);
 		List<GtnStateW4Dto> fedParmsList = gtnData.getStateW4InfoList().get("00");
-		if (fedParmsList != null && !fedParmsList.isEmpty()) {
-			for (GtnStateW4Dto fedParam : fedParmsList) {
-				logger.info("Loaded miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue()) ;
-				try {
-					ste.setStateMiscellaneousParameters(fedParam.getStateNum() + DEFAULT_TAX_CODE, fedParam.getInternalParmName(), fedParam.getParmValue());
-				} catch (Exception e) {
-					// No need to report. as it is vary rare case 
-				}
-			}
-		}
 		
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
+			if (fedParmsList != null && !fedParmsList.isEmpty()) {
+				for (GtnStateW4Dto fedParam : fedParmsList) {
+					logger.info("Loaded miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue()) ;
+					try {
+						ste.setStateMiscellaneousParameters(fedParam.getStateNum() + DEFAULT_TAX_CODE, fedParam.getInternalParmName(), fedParam.getParmValue());
+					} catch (Exception e) {
+						// No need to report. as it is vary rare case 
+					}
+				}
+			}
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 				logger.info("Loaded miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {

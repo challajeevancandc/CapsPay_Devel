@@ -664,16 +664,11 @@
 	 	EXEC Capspay.usp_process_pension_adjustments #{invoiceGroupId}, #{payDate}, #{updateUser};
 	 </select>
 	 
-	 <select id="getCurrentFedW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnStateW4Dto">
-		EXEC CapsPay.usp_gtn_get_state_withholding_certificate_by_state_list #{eorEmployeeId}, #{stateCode}, #{payDate};
-		
+	 <select id="getCurrentFedW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnStateW4Dto">		
 		SELECT  sym.stateabbrev AS [state],
 		        sym.stateno AS stateNum,
 		        Sym.internalparmname AS internalParmName,
-		        CASE WHEN Sym.internalparmname = '2020_W4'
-		             THEN CASE WHEN sym.taxactivationdate > #{payDate} THEN 'TRUE'
-		                       ELSE 'FALSE'
-		                  END
+		        CASE WHEN Sym.internalparmname = '2020_W4' THEN 'TRUE'
 		             WHEN Sym.internalparmname = 'DEDUCTIONS'
 		             THEN CASE WHEN w4_fed.deductions IS NOT NULL
 		                       THEN CONCAT('', w4_fed.deductions)
