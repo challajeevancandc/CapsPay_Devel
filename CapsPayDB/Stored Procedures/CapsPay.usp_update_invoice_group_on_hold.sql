@@ -44,12 +44,11 @@ AS
                 AND is_sent_to_accounting = 0
                 AND is_deleted = 0;
 
-		UPDATE pb SET pb.ECAD=CASE WHEN ((pb.Batch_Type='Adjustment' OR pb.Batch_Type='Reissue-Checks') AND ig.Net_Amount=0) THEN NULL ELSE CONVERT(DATE,ig.Hold_Release_On) END,
-		pb.Is_Display_Checks=CASE WHEN ((pb.Batch_Type='Adjustment' OR pb.Batch_Type='Reissue-Checks') AND ig.Net_Amount=0) THEN 0 ELSE 1 END
+		UPDATE pb SET pb.ECAD=CASE WHEN ((pb.Batch_Type='Adjustment' OR pb.Batch_Type='Reissue-Checks') AND ig.Net_Amount=0) THEN NULL ELSE CONVERT(DATE,ig.Hold_Release_On) END
 		FROM CapsPay.Pr_Invoice_Group ig
 		JOIN CapsPay.Pr_Invoice inv ON Inv.Invoice_Group_Id = Ig.Invoice_Group_Id AND inv.Is_Deleted=0
 		JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = Inv.Invoice_Id AND pb.Is_Deleted=0
-		WHERE ig.Invoice_Group_Id IN (SELECT * FROM #tmp_invg_id) --AND pb.Is_Display_Checks=1;
+		WHERE ig.Invoice_Group_Id IN (SELECT * FROM #tmp_invg_id)
 		AND ISNULL(pb.ECAD,'')=''
 
 		UPDATE ps SET ps.Check_Effective_Date=pb.ECAD,
