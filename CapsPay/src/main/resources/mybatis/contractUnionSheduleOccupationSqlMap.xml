@@ -113,7 +113,7 @@
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        t1.updated_on AS updateDatetime,
-		        t1.is_nymtf AS isNyMtf
+		        t1.is_nymtf AS isNyMtf,
 		        t1.eeo1_code AS eeo1Code
 		FROM    capspay.hg_schedule_occupation t1 WITH (NOLOCK) 
 		        INNER JOIN capspay.hg_schedule s  WITH (NOLOCK) ON t1.schedule_id = s.schedule_id
