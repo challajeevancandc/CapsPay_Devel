@@ -935,7 +935,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('eCAD').disable();
 			} else {
 				me.lookupReference('isDisplayChecks').enable();
-				if (SelectedRecord.get('isDisplayChecks')==1){
+				if (selectedRecord.get('isDisplayChecks')==1){
 					me.lookupReference('eCAD').disable();
 				}
 				else {
