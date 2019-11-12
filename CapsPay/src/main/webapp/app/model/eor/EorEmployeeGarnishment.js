@@ -178,5 +178,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 	}, {
 		name : 'outstandingCredit',
 		type : 'string'
+	}, {
+		name : 'fipsCode',
+		type : 'string'
 	}]
 });

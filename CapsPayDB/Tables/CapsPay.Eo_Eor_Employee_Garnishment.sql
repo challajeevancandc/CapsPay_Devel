@@ -42,7 +42,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Garnishment]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Credit_Garnishment_Type_Id] [tinyint] NULL,
-[Garnishment_Type_Id] [tinyint] NULL
+[Garnishment_Type_Id] [tinyint] NULL,
+[FIPS_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Garnishment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Garnishment] PRIMARY KEY CLUSTERED  ([Eor_Employee_Garnishment_Id]) ON [PRIMARY]

@@ -4254,7 +4254,83 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDatetime = null;
-		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+		me.deleteEorEmployeeGarnishmentFormDetails(me.currentGrid, me.currentForm, selectedRecord, false);
+	},
+
+	deleteEorEmployeeGarnishmentFormDetails : function(currentGrid, currentForm, formFieldValues, isGarnishmentNotes) {
+		var me = this;
+		if (!currentForm.isValid()) {
+			return;
+		}
+		formFieldValues.deleted = 1;
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					// Showing the progress bar
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					// submiting the record
+					me.deletingEorEmployeeGarnishmentFormDetails(Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false, isGarnishmentNotes);
+				} else {
+					return;
+				}
+			}
+		});
+	},
+	
+	deletingEorEmployeeGarnishmentFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh, isGarnishmentNotes) {
+		var me = this;
+		formValues.updateUser = Helper.getLoginUserId();
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if (currentGrid.modelName != undefined) {
+								if (isGridListRefresh == null || !isGridListRefresh) {
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data, record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									if (record.updateCount != undefined && record.updateCount >= 0) {
+										me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
+									}
+								} else {
+									me.reloadGrid(currentGrid, currentForm);
+								}
+							} else {
+								Ext.MessageBox.hide();
+							}
+						}
+					}
+					if (isGarnishmentNotes) {
+						me.lookupReference('deleteEorEmployeeGarnishmentNote').disable();
+					} else {
+						me.lookupReference('deleteEorEmployeeGarnishment').disable();
+					}
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	},
 
 	// To get note list in Garnishment tab
@@ -4299,7 +4375,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.currentGrid = me.lookupReference('eorEmployeeGarnishmentNoteGrid');
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
-		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+		me.deleteEorEmployeeGarnishmentFormDetails(me.currentGrid, me.currentForm, selectedRecord, true);
 	},
 	onEorEmployeeGarnishmentNoteSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;

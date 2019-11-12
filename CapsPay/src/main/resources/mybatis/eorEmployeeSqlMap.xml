@@ -481,7 +481,8 @@
 		                                                               AND igp.is_finalized = 1
 		                                                               AND igp.is_deleted = 0
 		                    WHERE      eegc.eor_employee_garnishment_id = t1.eor_employee_garnishment_id
-		                               AND eegc.is_deleted = 0), 0) AS outstandingCredit
+		                               AND eegc.is_deleted = 0), 0) AS outstandingCredit,
+		          t1.fips_code AS fipsCode
 		FROM      Capspay.Eo_Eor_Employee_Garnishment t1
 		LEFT JOIN Capspay.Pr_Garnishment_Type gt ON gt.garnishment_type_id = t1.garnishment_type_id
 		LEFT JOIN Capspay.Pr_Vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id

@@ -63,6 +63,7 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 	private String zip;
 	private String country;
 	private String outstandingCredit;
+	private String fipsCode;
 
 	public Integer getEorEmployeeGarnishmentId() {
 		return eorEmployeeGarnishmentId;
@@ -494,6 +495,14 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 
 	public void setOutstandingCredit(String outstandingCredit) {
 		this.outstandingCredit = outstandingCredit;
+	}
+
+	public String getFipsCode() {
+		return fipsCode;
+	}
+
+	public void setFipsCode(String fipsCode) {
+		this.fipsCode = fipsCode;
 	}
 
 }
