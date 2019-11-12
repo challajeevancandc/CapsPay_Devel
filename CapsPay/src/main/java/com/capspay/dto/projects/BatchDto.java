@@ -93,7 +93,6 @@ public class BatchDto implements Serializable {
 	private String payrollSource;
 	private Integer isDisplayChecks;
 	private String eCAD;
-	private BigDecimal netAmount;
 
 	public Long getBatchId() {
 		return batchId;
@@ -678,13 +677,4 @@ public class BatchDto implements Serializable {
 	public void seteCAD(String eCAD) {
 		this.eCAD = eCAD;
 	}
-
-	public BigDecimal getNetAmount() {
-		return netAmount;
-	}
-
-	public void setNetAmount(BigDecimal netAmount) {
-		this.netAmount = netAmount;
-	}
-
 }

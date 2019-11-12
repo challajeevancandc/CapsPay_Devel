@@ -326,10 +326,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		});
 		workZoneStore.load();
 		
-		if (Permission.getIsMasterAdmin()) {
-			me.lookupReference('isDisplayChecks').show();
-			me.lookupReference('eCAD').show();
-		} else {
+		if (!Permission.getIsMasterAdmin()) {
 			me.lookupReference('isDisplayChecks').hide();
 			me.lookupReference('eCAD').hide();
 		}
@@ -616,26 +613,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onDisplaychecks : function(checkbox, newValue, oldValue){
 
 		var me = this;
-		me.currentForm = me.lookupReference('batchesForm');
-		me.currentGrid = me.lookupReference('batchesGrid');
 
-		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
-		var batchesForm2 = me.lookupReference('batchesForm2').getValues();
-		var formValues = batchesForm2;
-		formValues.batchType = me.lookupReference('BatchTypeCmb').getValue();
-		formValues.batchId = me.lookupReference('batchNumber').getValue();
-		formValues.batchStatus = me.lookupReference('batchStatus').getValue();
+		var batchId = me.lookupReference('batchNumber').getValue();
+		var batchStatus = me.lookupReference('batchStatus').getValue();
 		
-		if (newValue){
-			if (formValues.batchId!=null && formValues.batchId != undefined && formValues.batchStatus != 'Sent to GL'){
+		if (newValue) {
+			if (batchId!=null && batchStatus != 'Sent to GL'){
 				me.lookupReference('eCAD').reset();
 				me.lookupReference('eCAD').setDisabled(true);
-			}
-			else {
+			} else {
 				me.lookupReference('eCAD').setDisabled(false);
 			}		
-		}
-		else {
+		} else {
 			me.lookupReference('eCAD').setDisabled(false);
 		}
 	},
