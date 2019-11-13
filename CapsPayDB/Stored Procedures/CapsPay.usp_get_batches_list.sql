@@ -120,7 +120,7 @@ AS
 					  format(Pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS arrivalDate,
 					  pb.Payroll_Soruce_Id AS payrollSourceId,
 					  ps.Payroll_Source AS payrollSource,
-					  pb.Is_Do_Not_Display_Checks AS isDisplayChecks,
+					  pb.Is_Do_Not_Display_Checks AS isDoNotDisplayChecks,
 					  pb.ECAD AS eCAD,
 					  ig.Net_Amount AS netAmount
       FROM            Capspay.Pa_Batch pb
