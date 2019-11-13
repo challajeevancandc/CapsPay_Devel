@@ -221,7 +221,7 @@ Ext.define('CapsPay.model.project.Batches', {
 		name : 'payrollSource',
 		type : 'string'
 	}, {
-		name : 'isDisplayChecks',
+		name : 'isDoNotDisplayChecks',
 		type : 'int'
 	}, {
 		name : 'eCAD',

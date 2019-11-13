@@ -327,7 +327,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		workZoneStore.load();
 		
 		if (!Permission.getIsMasterAdmin()) {
-			me.lookupReference('isDisplayChecks').hide();
+			me.lookupReference('isDoNotDisplayChecks').hide();
 			me.lookupReference('eCAD').hide();
 		}
 	},
@@ -354,6 +354,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.resetFormFields(me.lookupReference('batchesForm'));
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 		me.lookupReference('shootDaysCmb').reset();
+		me.lookupReference('isDoNotDisplayChecks').enable();
+		me.lookupReference('eCAD').enable();
 		if (isClear == true) {
 			me.enableOrDisableButtons(false, true, true, true, true, true);
 		} 
@@ -618,7 +620,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var batchStatus = me.lookupReference('batchStatus').getValue();
 		
 		if (newValue) {
-			if (batchId!=null && batchStatus != 'Sent to GL'){
+			if (batchStatus != 'Sent to GL'){
 				me.lookupReference('eCAD').reset();
 				me.lookupReference('eCAD').setDisabled(true);
 			} else {
@@ -794,6 +796,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('cbIsCfwtExempt').setValue(Helper.getCurrentProjectData().isCFWTExempt);
 		}
 		me.lookupReference('BatchTypeCmb').enable();
+		me.lookupReference('isDoNotDisplayChecks').enable();
+		me.lookupReference('eCAD').enable();
 		
 		me.lookupReference('txtSubmittedDate').disable();
 		me.lookupReference('txtArrivalDate').enable();
@@ -920,11 +924,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 			
 			if (selectedRecord.get('batchStatus') == 'Sent to GL') {
-				me.lookupReference('isDisplayChecks').disable();
+				me.lookupReference('isDoNotDisplayChecks').disable();
 				me.lookupReference('eCAD').disable();
 			} else {
-				me.lookupReference('isDisplayChecks').enable();
-				if (selectedRecord.get('isDisplayChecks')==1){
+				me.lookupReference('isDoNotDisplayChecks').enable();
+				if (selectedRecord.get('isDoNotDisplayChecks')==1){
 					me.lookupReference('eCAD').disable();
 				}
 				else {
@@ -1136,7 +1140,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
 		formValues.arrivalDate = me.lookupReference('txtArrivalDate').getValue();
 		formValues.payrollSourceId = me.lookupReference('payrollSourceCmb').getValue();
-		formValues.isDisplayChecks = batchesForm1.isDisplayChecks;
+		formValues.isDoNotDisplayChecks = batchesForm1.isDoNotDisplayChecks;
 		formValues.eCAD = batchesForm1.eCAD;
 		
 		var locationCmb = me.lookupReference('locationCmb');

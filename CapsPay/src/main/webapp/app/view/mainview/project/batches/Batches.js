@@ -357,8 +357,8 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			minWidth : 100,
 			hidden : true
 		}, {
-			text : 'isDisplayChecks',
-			dataIndex : 'isDisplayChecks',
+			text : 'isDoNotDisplayChecks',
+			dataIndex : 'isDoNotDisplayChecks',
 			minWidth : 100,
 			hidden : true
 		}, {

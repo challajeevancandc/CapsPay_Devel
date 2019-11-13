@@ -91,7 +91,7 @@ public class BatchDto implements Serializable {
 	private String message;
 	private Integer payrollSourceId;
 	private String payrollSource;
-	private Integer isDisplayChecks;
+	private Integer isDoNotDisplayChecks;
 	private String eCAD;
 
 	public Long getBatchId() {
@@ -662,12 +662,12 @@ public class BatchDto implements Serializable {
 		this.payrollSource = payrollSource;
 	}
 
-	public Integer getIsDisplayChecks() {
-		return isDisplayChecks;
+	public Integer getisDoNotDisplayChecks() {
+		return isDoNotDisplayChecks;
 	}
 
-	public void setIsDisplayChecks(Integer isDisplayChecks) {
-		this.isDisplayChecks = isDisplayChecks;
+	public void setisDoNotDisplayChecks(Integer isDoNotDisplayChecks) {
+		this.isDoNotDisplayChecks = isDoNotDisplayChecks;
 	}
 
 	public String geteCAD() {

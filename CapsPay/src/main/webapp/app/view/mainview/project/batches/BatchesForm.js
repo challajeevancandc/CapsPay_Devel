@@ -246,18 +246,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				labelWidth : 130,
 				inputValue : 1,
 				uncheckedValue : 0,
-				reference : 'isDisplayChecks',
-				name : 'isDisplayChecks',
+				reference : 'isDoNotDisplayChecks',
+				name : 'isDoNotDisplayChecks',
 				listeners : {
 					change : 'onDisplaychecks'
 				}
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'ECAD',
-				labelWidth : 70,
-				margin : '0 0 0 10',
+				labelWidth : 73,
+				margin : '0 0 0 110',
 				width : '30%',
-				maxWidth : 180,
+				maxWidth : 185,
 				format : Helper.getDefaultDateFormat(),
 				reference : 'eCAD',
 				name : 'eCAD'
