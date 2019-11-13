@@ -55,7 +55,7 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Created_By] [int] NULL CONSTRAINT [DF__Pa_Batch__Create__6A758175] DEFAULT (NULL),
 [First_PreInvoiced_Date_Time] [datetime] NULL,
 [Payroll_Soruce_Id] [tinyint] NULL,
-[Is_Display_Checks] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Display_Checks] DEFAULT ((0)),
+[Is_Do_Not_Display_Checks] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Do_Not_Display_Checks] DEFAULT ((0)),
 ECAD DATE NULL
 ) ON [PRIMARY]
 GO
