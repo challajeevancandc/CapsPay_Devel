@@ -31,6 +31,6 @@
     	
     </select>
     <select id="getW2CodeTypeDtoList" parameterType="java.util.Map"  resultType = "com.capspay.dto.combo.W2CodeTypeDto">
-     SELECT W2_Code_Id AS w2CodeId,W2_Code AS w2Code, Description AS description  FROM CapsPay.Pr_W2_Code WHERE Is_Deleted = 0
+     SELECT W2_Code_Id AS w2CodeId,W2_Code AS w2Code, Description AS description  FROM CapsPay.Pr_W2_Code WHERE Is_Deleted = 0 ORDER BY w2Code
     </select>
 </mapper>
