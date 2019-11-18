@@ -3,13 +3,7 @@
  */
 package com.capspay.dao.system.impl;
 
-import java.util.Date;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Map.Entry;
-
 import javax.persistence.EntityManager;
-import javax.persistence.EntityTransaction;
 import javax.persistence.PersistenceContext;
 
 import org.mybatis.spring.SqlSessionTemplate;
@@ -19,8 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.system.FMSErrorLogDao;
-import com.capspay.model.system.FMSErrorLog;
+import com.capspay.dao.system.ScheduleCheckstubLogDao;
+import com.capspay.model.system.ScheduleCheckstubLog;
 
 /**
  * @author vyella
@@ -28,9 +22,9 @@ import com.capspay.model.system.FMSErrorLog;
  */
 @Repository
 @Transactional
-public class FMSErrorLogDaoImpl implements FMSErrorLogDao {
+public class ScheduleCheckstubLogDaoImpl implements ScheduleCheckstubLogDao {
 	
-	private static final Logger logger = LoggerFactory.getLogger(FMSErrorLogDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ScheduleCheckstubLogDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -39,7 +33,7 @@ public class FMSErrorLogDaoImpl implements FMSErrorLogDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public void saveFmsData(FMSErrorLog fmsErrorLog) {
+	public void saveFmsData(ScheduleCheckstubLog fmsErrorLog) {
 		System.out.println("Entry into saveFmsData " + fmsErrorLog.toString());
 		fmsErrorLog = entityManager.merge(fmsErrorLog);
 		System.out.println(fmsErrorLog.getAuditId());

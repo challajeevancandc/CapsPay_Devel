@@ -12,7 +12,7 @@ import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
-import com.capspay.model.system.FMSErrorLog;
+import com.capspay.model.system.ScheduleCheckstubLog;
 
 public interface SubmitReportService {
 
@@ -69,5 +69,5 @@ public interface SubmitReportService {
 
 	String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId);
 
-	void saveFmsData(FMSErrorLog fmsErrorLog);
+	void saveFmsData(ScheduleCheckstubLog fmsErrorLog);
 }

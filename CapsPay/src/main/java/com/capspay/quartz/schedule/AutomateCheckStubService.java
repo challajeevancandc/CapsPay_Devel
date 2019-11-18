@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.CheckstubFmsDto;
-import com.capspay.model.system.FMSErrorLog;
+import com.capspay.model.system.ScheduleCheckstubLog;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.EorEmployeeService;
@@ -118,7 +118,7 @@ public class AutomateCheckStubService {
 					} catch (Exception e) {
 						if(e.getMessage() != null && !e.getMessage().isEmpty()) {
 							errorMessagesList.append(e.getMessage()).append(" \n");
-							FMSErrorLog fmsErrorLog = new FMSErrorLog();
+							ScheduleCheckstubLog fmsErrorLog = new ScheduleCheckstubLog();
 							if(checkstubFmsDto.getCheckNumber() !=  null) {
 								fmsErrorLog.setCheckNumber(checkstubFmsDto.getCheckNumber().intValue());
 							}

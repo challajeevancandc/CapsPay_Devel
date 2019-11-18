@@ -11,8 +11,8 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "FMS_Audit_Error_Log")
-public class FMSErrorLog implements Serializable {
+@Table(name = "Schedule_Checkstub_Log")
+public class ScheduleCheckstubLog implements Serializable {
 	/**
 	 * 
 	 */
@@ -20,7 +20,7 @@ public class FMSErrorLog implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Fms_Audit_Id")
+	@Column(name = "Audit_Id")
 	private Integer auditId;
 	
 	@Column(name = "Check_Number")

@@ -67,7 +67,7 @@ import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.reports.SubmitReportDao;
-import com.capspay.dao.system.FMSErrorLogDao;
+import com.capspay.dao.system.ScheduleCheckstubLogDao;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -79,7 +79,7 @@ import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
-import com.capspay.model.system.FMSErrorLog;
+import com.capspay.model.system.ScheduleCheckstubLog;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SagEcFileService;
@@ -173,7 +173,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	ProjectDao projectDao;
 	
 	@Autowired
-	FMSErrorLogDao fmsErrorLogDao;
+	ScheduleCheckstubLogDao fmsErrorLogDao;
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
 	private  static String crystalSchema;
@@ -3047,7 +3047,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public void saveFmsData(FMSErrorLog fmsErrorLog) {
+	public void saveFmsData(ScheduleCheckstubLog fmsErrorLog) {
 		fmsErrorLogDao.saveFmsData(fmsErrorLog);
 	}
 	
