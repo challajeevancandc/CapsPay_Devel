@@ -208,10 +208,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			fields : ['filingStatus', 'filingStatusDesc'],
 			data : [{
 				"filingStatus" : "1",
-				"filingStatusDesc" : "Single"
+				"filingStatusDesc" : "Single or Married filing separately"
 			}, {
 				"filingStatus" : "2",
-				"filingStatusDesc" : "Married"
+				"filingStatusDesc" : "Married filing jointly"
 			}, {
 				"filingStatus" : "5",
 				"filingStatusDesc" : "Head of Household"

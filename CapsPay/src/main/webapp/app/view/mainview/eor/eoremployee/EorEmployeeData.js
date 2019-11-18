@@ -1070,6 +1070,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									bind : {
 										store : '{currentFilingStatusList}'
 									},
+									listConfig : {
+										minWidth : 200
+									},
 									valueField : 'filingStatus',
 									displayField : 'filingStatusDesc',
 									value : '1',
