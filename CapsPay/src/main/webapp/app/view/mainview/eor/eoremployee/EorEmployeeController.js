@@ -484,7 +484,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var stateStore = me.getStore('stateComboList');
 		stateStore.filter('iso', 'US');
 		var tbEorEmployeeTab = me.lookupReference('tbEorEmployeeTab');
-		me.lookupReference('feldsetW4Federal').disable();
+		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
+			me.lookupReference('feldsetW4Federal').disable();
+		}
 		if (!Permission.isUserAuthorized('EorEmployee', null) && tbEorEmployeeTab) {
 			tbEorEmployeeTab.hide();
 			me.lookupReference('addEorEmployeeW4State').disable();
@@ -3294,10 +3296,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			employeeType = cmb.getSelectedRecord().get('employeeType');
 		}
 
-//		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
-//		var nfNumAllowances = me.lookupReference('nfNumAllowances');
-//		var cbFwtExempt = me.lookupReference('cbFwtExempt');
-//		var dtExemptExpiry = me.lookupReference('dtExemptExpiry');
+		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
+		var nfNumAllowances = me.lookupReference('nfNumAllowances');
+		var cbFwtExempt = me.lookupReference('cbFwtExempt');
+		var dtExemptExpiry = me.lookupReference('dtExemptExpiry');
 		
 		var cmbCurrentFilingStatus = me.lookupReference('cmbCurrentFilingStatus');
 		var cbCurrentFwtExempt = me.lookupReference('cbCurrentFwtExempt');
@@ -3322,7 +3324,46 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (me.lookupReference('eorEmployeeCorporation') != undefined) {
 				me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeCorporation'), true);
 			}
-//			me.lookupReference('feldsetW4Federal').enable();
+			//2019 W4 Fed
+			if (Ext.util.Format.date(new Date(), 'Y-m-d') < '2020-01-01') {
+				me.lookupReference('feldsetW4Federal').enable();
+				if (cmb.getSelectedRecord()) {
+					if (cmb.getSelectedRecord().get('allowFedW4Override')) {
+						if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
+							if (!cmb.getRawValue().startsWith("NRA")) {
+								cmbFilingStatus.enable();
+							} else {
+								cmbFilingStatus.setValue('4');
+								cmbFilingStatus.disable();
+							}
+							nfNumAllowances.enable();
+							if (cmb.getSelectedRecord().get('employeeType') == 'W2') {
+								cbFwtExempt.enable();
+							} else {
+								cbFwtExempt.disable();
+							}
+							dtExemptExpiry.enable();
+						}
+					} else {
+						if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
+							if (!cmb.getRawValue().startsWith("NRA")) {
+								cmbFilingStatus.setValue('1');
+							} else {
+								cmbFilingStatus.setValue('4');
+								nfNumAllowances.setValue('1');
+							}
+							cbFwtExempt.setValue(false);
+							dtExemptExpiry.setValue(null);
+						}
+						cmbFilingStatus.disable();
+						nfNumAllowances.disable();
+						cbFwtExempt.disable();
+						dtExemptExpiry.disable();
+					}
+				}
+			}
+			
+			//Current 2020 W4 Federal
 			if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
 				me.lookupReference('feldsetCurrentW4Federal').enable();
 			}
@@ -3330,44 +3371,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				if (cmb.getSelectedRecord().get('allowFedW4Override')) {
 					if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
 						if (!cmb.getRawValue().startsWith("NRA")) {
-//							cmbFilingStatus.enable();
 							cmbCurrentFilingStatus.enable();
 						} else {
-//							cmbFilingStatus.setValue('4');
-//							cmbFilingStatus.disable();
 							cmbCurrentFilingStatus.setValue('4');
 							cmbCurrentFilingStatus.disable();
 						}
-//						nfNumAllowances.enable();
 						if (cmb.getSelectedRecord().get('employeeType') == 'W2') {
-//							cbFwtExempt.enable();
 							cbCurrentFwtExempt.enable();
 						} else {
-//							cbFwtExempt.disable();
 							cbCurrentFwtExempt.disable();
 						}
-//						dtExemptExpiry.enable();
 						dtCurrentExemptExpiry.enable();
 					}
 				} else {
 					if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
 						if (!cmb.getRawValue().startsWith("NRA")) {
-//							cmbFilingStatus.setValue('1');
 							cmbCurrentFilingStatus.setValue('1');
 						} else {
-//							cmbFilingStatus.setValue('4');
 							cmbCurrentFilingStatus.setValue('4');
-//							nfNumAllowances.setValue('1');
 						}
-//						cbFwtExempt.setValue(false);
-//						dtExemptExpiry.setValue(null);
 						cbCurrentFwtExempt.setValue(false);
 						dtCurrentExemptExpiry.setValue(null);
 					}
-//					cmbFilingStatus.disable();
-//					nfNumAllowances.disable();
-//					cbFwtExempt.disable();
-//					dtExemptExpiry.disable();
 					
 					cmbCurrentFilingStatus.disable();
 					cbCurrentFwtExempt.disable();
@@ -3386,20 +3411,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onLookIRSStatusChange : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
-//		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
+		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
 		var cmbCurrentFilingStatus = me.lookupReference('cmbCurrentFilingStatus');
-//		var nfNumAllowances = me.lookupReference('nfNumAllowances');
+		var nfNumAllowances = me.lookupReference('nfNumAllowances');
 		var rfLookIRSStatus = me.lookupReference('rfLookIRSStatus');
 		var feldsetCurrentW4Federal = me.lookupReference('feldsetCurrentW4Federal');
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 			if (newValue) {
-//				cmbFilingStatus.setDisabled(true);
-//				nfNumAllowances.setDisabled(true);
+				if (Ext.util.Format.date(new Date(), 'Y-m-d') < '2020-01-01') {
+					cmbFilingStatus.setDisabled(true);
+					nfNumAllowances.setDisabled(true);
+				}
 				feldsetCurrentW4Federal.setDisabled(true);
 				cmbCurrentFilingStatus.setDisabled(true);
 			} else {
-//				cmbFilingStatus.setDisabled(false);
-//				nfNumAllowances.setDisabled(false);
+				if (Ext.util.Format.date(new Date(), 'Y-m-d') < '2020-01-01') {
+					cmbFilingStatus.setDisabled(false);
+					nfNumAllowances.setDisabled(false);
+				}
 				feldsetCurrentW4Federal.setDisabled(false);
 				cmbCurrentFilingStatus.setDisabled(false);
 			}
