@@ -12,9 +12,9 @@ CREATE TABLE [CapsPay].[Su_Work_Status]
 [Contract_Type_Id] [smallint] NULL,
 [Is_Hide_From_Internal_Users] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__is_Hi__679914CA] DEFAULT ((0)),
 [Is_Hide_From_External_Users] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__is_Hi__688D3903] DEFAULT ((0)),
-[Is_Show_Pension_Gross] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__Is_Sh__215B0632] DEFAULT ((0)),
-[Is_Show_Pension_Units] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__Is_Sh__5546826] DEFAULT ((0)),
-[Is_Disallow_InOut_Times] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__Is_Di__14E17C01] DEFAULT ((0))
+[Is_Show_Pension_Gross] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__Is_Sh__61220807] DEFAULT ((0)),
+[Is_Show_Pension_Units] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__Is_Sh__7885536E] DEFAULT ((0)),
+[Is_Disallow_InOut_Times] [bit] NOT NULL CONSTRAINT [DF__Su_Work_S__Is_Di__736B1404] DEFAULT ((0))
 
 ) ON [PRIMARY]
 GO
