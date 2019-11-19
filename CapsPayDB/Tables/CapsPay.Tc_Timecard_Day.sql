@@ -136,7 +136,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 [Night_Premium_Id] [int] NULL,
 [G_Pension_Gross] [decimal] (9, 2) NULL,
 [G_Pension_Units] [decimal] (9, 2) NULL,
-[Is_Disallow_InOut_Times] [bit] NULL DEFAULT 0
+[Is_Disallow_InOut_Times] [bit] NULL CONSTRAINT [DF__Tc_Timeca__Is_Di__65F41283] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] ADD CONSTRAINT [PK_Tc_Timecard_Day] PRIMARY KEY CLUSTERED  ([Timecard_Day_Id]) ON [PRIMARY]
