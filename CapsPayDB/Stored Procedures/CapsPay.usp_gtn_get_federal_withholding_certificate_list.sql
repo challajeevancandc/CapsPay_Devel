@@ -56,7 +56,7 @@ AS
                           COALESCE(res_tax_states.state_num, '00') AS resState,
                           COALESCE(tax_states.state_num, COALESCE(res_tax_states.state_num, '00')) AS suiState,
                           emp_w4_fed.effective_date AS effectiveDate,
-						  COALESCE(emp_w4_fed.Is_Current_W4_Federal, 0) AS isCurrentW4Federal
+                          COALESCE(emp_w4_fed.is_current_w4_federal, 0) AS isCurrentW4Federal
           FROM            Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed
           LEFT OUTER JOIN Capspay.Pr_Tax_States tax_states ON emp_w4_fed.sui_state = tax_states.state_code
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_perm_addr ON emp_perm_addr.eor_employee_id = @P_Eor_Employee_Id
@@ -67,6 +67,13 @@ AS
                            WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
                                   AND iemp_w4_fed.is_deleted = 0
                                   AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Effective_Date
+                                  AND iemp_w4_fed.is_current_w4_federal = CASE
+                                                                            WHEN ('2020-01-01' <= @P_Effective_Date
+                                                                                  AND iemp_w4_fed.is_current_w4_federal = 1) THEN
+                                                                              1
+                                                                            ELSE
+                                                                              0
+                                                                          END
                            ORDER  BY
                             iemp_w4_fed.effective_date DESC) x1 ON emp_w4_fed.eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id
           INNER JOIN      (SELECT TOP(1) iemp_perm_addr.eor_employee_address_id
