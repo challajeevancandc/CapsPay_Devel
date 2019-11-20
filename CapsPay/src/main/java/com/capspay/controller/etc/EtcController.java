@@ -35,7 +35,6 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.quartz.schedule.AutomateCheckStubService;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.reports.SubmitReportService;
@@ -84,9 +83,6 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	private TimecardIoService timecardIoService;
-	
-	@Autowired
-	AutomateCheckStubService automateCheckStubService;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -476,11 +472,5 @@ public class EtcController extends ErrorHandlingController {
 		}
 		return b;
 	}
-	
-	@RequestMapping(value = "/etcController/automateChecks", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void processCheckstubGenerateAutomation(HttpServletResponse response) throws Exception {
-		automateCheckStubService.processCheckstubGenerateAutomation();
-	}
-	
 	
 }
