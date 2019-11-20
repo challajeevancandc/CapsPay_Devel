@@ -93,6 +93,7 @@ public class BatchDto implements Serializable {
 	private String payrollSource;
 	private Integer isDoNotDisplayChecks;
 	private String eCAD;
+	private Integer isErrored;
 
 	public Long getBatchId() {
 		return batchId;
@@ -677,4 +678,13 @@ public class BatchDto implements Serializable {
 	public void seteCAD(String eCAD) {
 		this.eCAD = eCAD;
 	}
+
+	public Integer getIsErrored() {
+		return isErrored;
+	}
+
+	public void setIsErrored(Integer isErrored) {
+		this.isErrored = isErrored;
+	}	
+	
 }

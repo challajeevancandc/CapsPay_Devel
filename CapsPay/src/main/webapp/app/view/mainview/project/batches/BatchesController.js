@@ -923,7 +923,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('txtNoteMessage').setText('');
 			}
 			
-			if (selectedRecord.get('batchStatus') == 'Sent to GL' || selectedRecord.get('batchStatus') == 'Errored') {
+			if (selectedRecord.get('batchStatus') == 'Sent to GL' || selectedRecord.get('isErrored') == 1) {
 				me.lookupReference('isDoNotDisplayChecks').disable();
 				me.lookupReference('eCAD').disable();
 			} else {

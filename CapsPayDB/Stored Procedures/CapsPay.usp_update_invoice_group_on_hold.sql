@@ -49,7 +49,7 @@ AS
 		JOIN CapsPay.Pr_Invoice inv ON Inv.Invoice_Group_Id = Ig.Invoice_Group_Id AND inv.Is_Deleted=0
 		JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = Inv.Invoice_Id AND pb.Is_Deleted=0
 		WHERE ig.Invoice_Group_Id IN (SELECT * FROM #tmp_invg_id)
-		AND ISNULL(pb.ECAD,'')='';
+		AND ISNULL(pb.ECAD,'')='' AND ISNULL(pb.Is_Do_Not_Display_Checks,0)=0;
 
         UPDATE  capspay.Pr_Invoice
         SET     pr_invoice.credit_terms = COALESCE(CASE WHEN LEN(LTRIM(RTRIM(ISNULL(proj.credit_terms,
