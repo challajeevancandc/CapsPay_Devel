@@ -1437,7 +1437,8 @@ AS
            am_creportuser   VARCHAR(50),
            am_ccompany      VARCHAR(100),
            am_ctitle        VARCHAR(50),
-           paramstr         VARCHAR(255)
+           paramstr         VARCHAR(255),
+		   is_reissue_prior_year_check BIT
         );
 
       INSERT INTO #treport
@@ -1543,28 +1544,38 @@ AS
                  am_creportuser,
                  am_ccompany,
                  am_ctitle,
-                 paramstr
+                 paramstr,
+				 0 AS is_reissue_prior_year_check
       FROM       #tmpregister
       INNER JOIN #tmpchkseq ON #tmpregister.pay_sheet_id = #tmpchkseq.idpay_sheet
       LEFT JOIN  #tmpctab ON #tmpregister.pay_sheet_id = #tmpctab.idpay_sheet
                              AND #tmpregister.payment_number = #tmpchkseq.payment_number;
 
-      SELECT *
-      FROM   #treport
-      ORDER  BY
-        caggregate,
-        CASE
-          WHEN isnull(@Porderby, 'Check') = 'Check' THEN
-            cchkno
-          WHEN @Porderby = 'Employee Number' THEN
-            cssn
-          ELSE
-            cempname
-        END,
-        dcheck,
-        idpay_sheet,
-        payment_number,
-        rownum;
+	    UPDATE #treport
+		SET    is_reissue_prior_year_check = 0
+		FROM   #treport tw
+			   JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tw.idPay_sheet
+													  AND tch.is_deleted = 0
+			   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+																  AND tcha.is_deleted = 0
+		WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' 
+		SELECT *
+		FROM   #treport
+		ORDER  BY
+		  caggregate,
+		  CASE
+			WHEN is_reissue_prior_year_check = 1 THEN
+			  idpay_sheet
+		  END,
+		  dcheck,
+		  idpay_sheet,
+		  payment_number,
+		  CASE
+			WHEN is_reissue_prior_year_check = 1 THEN
+			  rownum
+			ELSE
+			  1
+		  END 
 
       --  ------------------------------
       --  cleanup

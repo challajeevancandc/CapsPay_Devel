@@ -29,8 +29,7 @@ CREATE PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-  BEGIN
+BEGIN
       DECLARE @V_User_Name VARCHAR(250)
       DECLARE @V_Eor VARCHAR(45)
       DECLARE @V_Pay_Sheets INT
@@ -272,6 +271,7 @@ AS
            res_statetaxfiling     VARCHAR(MAX),
            other_statetaxfiling   VARCHAR(MAX),
            pay_date               DATE DEFAULT NULL,
+		   check_date             DATE DEFAULT NULL,
            invoice_group_id       BIGINT DEFAULT '0' NOT NULL,
            client_prod_job_num_id INT NULL,
            prod_job_num           VARCHAR(15) DEFAULT '' NOT NULL,
@@ -1809,6 +1809,7 @@ AS
       --  ---------------------------------
       --  pay sheet header data
       --  ---------------------------------
+
       INSERT #tmp_iwr_register
       SELECT     DISTINCT
                  #tmp_Iwr_Keys.pay_sheet_id AS Pay_sheet_id,
@@ -1923,6 +1924,7 @@ AS
                      CONCAT('<SPAN STYLE="white-space: pre">', conc_fields.res_state_w4_parms, '</SPAN>')
                  END AS Other_statetaxfiling,
                  Ig.pay_date Pay_date,
+				 ps.pay_date AS check_date,
                  Ig.invoice_group_id AS Invoice_group_id,
                  NULL AS Client_Prod_Job_Num_Id,
                  CASE
@@ -2052,6 +2054,7 @@ AS
 
       --  payments (much better perf. as a separate update)
       --  find first payment for each pay_sheet (incl reissue)
+
       INSERT #tmp_chk_seq
       SELECT     #tmp_Iwr_Keys.pay_sheet_id,
                  MIN(COALESCE(Paymentreissue.ps_payment_id, Payment.ps_payment_id)) AS Ps_payment_id
@@ -2086,6 +2089,7 @@ AS
                  #tmp_Iwr_Register.ssn,
                  #tmp_Iwr_Register.payee,
                  #tmp_Iwr_Register.pay_date,
+				 #tmp_Iwr_Register.check_date,
                  Payment.ps_payment_id,
                  Payment.payment_type,
                  ISNULL(CONVERT(VARCHAR, Payment.check_number), 'N/A') AS Check_number,
@@ -2137,6 +2141,7 @@ AS
                 #tmp_Iwr_Register.res_statetaxfiling,
                 #tmp_Iwr_Register.other_statetaxfiling,
                 #tmp_Iwr_Register.pay_date,
+				#tmp_Iwr_Register.check_date,
                 #tmp_Iwr_Register.invoice_group_id AS idinvoice_group,
                 #tmp_Iwr_Register.client_prod_job_num_id,
                 #tmp_Iwr_Register.prod_job_num,

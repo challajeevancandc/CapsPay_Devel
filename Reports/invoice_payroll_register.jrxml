@@ -217,6 +217,7 @@ $P{pIsGtnProcess}]]>
 	<field name="ded_gross" class="java.math.BigDecimal"/>
 	<field name="Client_Prod_Job_Num_Id" class="java.lang.String"/>
 	<field name="prev_garn_amnt" class="java.math.BigDecimal"/>
+	<field name="check_date" class="java.util.Date"/>
 	<variable name="employee_count" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[($P{pAggregateBy} == new String("Invoice")) ? "Invoice" : "Other"]]></variableExpression>
 	</variable>
@@ -912,15 +913,15 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<text><![CDATA[Check Date:]]></text>
 				</staticText>
-				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
-					<reportElement uuid="b41782d4-80f7-4e1c-a325-bc924394f9fc" x="398" y="0" width="63" height="12">
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+					<reportElement uuid="b41782d4-80f7-4e1c-a325-bc924394f9fc" x="398" y="0" width="47" height="12">
 						<printWhenExpression><![CDATA[$F{check_number} == null || $F{check_number}.equals("0") ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 						<paragraph leftIndent="1"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{check_date}]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true">
 					<reportElement uuid="9ff87346-84f7-4478-b6be-9a7e63cf56a6" x="54" y="0" width="282" height="12"/>
