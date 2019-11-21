@@ -58,22 +58,14 @@ AS
 
 		EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id;
 
-      --          -- Update Invoice Balance 
-      --          UPDATE inv
-      --          SET    inv.invoice_balance = invt.pay_amount
-      --          FROM   CapsPay.Pr_Invoice inv
-      --                 JOIN (   SELECT   Invoice_Id ,
-						--			 SUM(Pay_amount) AS pay_amount
-						--	FROM     (   SELECT Invoice_Id ,
-						--						Pay_amount
-						--				 FROM   #tmp_invoicetotals
-						--				 UNION ALL
-						--				 SELECT Invoice_Id ,
-						--						amount AS pay_amount
-						--				 FROM   #invoice_details
-						--			 ) AS a
-						--	GROUP BY Invoice_Id
-						--) invt ON inv.invoice_id = invt.invoice_id;
+	DECLARE @netamount DECIMAL(18,2) = (SELECT Net_Amount FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK) WHERE Invoice_Group_Id=@P_Invoice_Group_Id);
+
+	UPDATE pb SET pb.Is_Do_Not_Display_Checks=1, pb.ECAD=NULL
+	FROM CapsPay.Pr_Invoice_Group ig
+	JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+	JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+	WHERE ig.Is_Deleted=0 AND ig.Invoice_Group_Id=@P_Invoice_Group_Id AND @netamount=0
+	AND pb.Batch_Type IN ('Adjustment','Reissue-Checks');
 
                 IF @P_IsAdjust_Taxes_Billing = 0
                   BEGIN
