@@ -13,9 +13,10 @@ AS
 
   BEGIN
       /*
+
           EXEC [CapsPay].[rp_create_stop_payment_file]
-            @P_Request_date = '2019-03-22',
-			@P_File_Name ='stop_20190329_1600.txt',
+            @P_Request_date = '2019-11-22',
+			@P_File_Name ='stop_20191122_1035.txt',
             @P_Rpt_Format = 'TXT',
             @P_User_Id = 707,
             @P_Eor_Id = 1
@@ -89,7 +90,7 @@ AS
 	LEFT(CONCAT(#tResult.bank_Account, SPACE(10)), 10),
 	'S',
 	SUBSTRING(#tResult.Stop_Payment_Action_Type, 1, 2),
-	RIGHT(CONCAT('00000000000', CONVERT(VARCHAR(20), #tResult.Amount)), 11),
+	RIGHT(CONCAT('00000000000', REPLACE(CONVERT(VARCHAR(20), #tResult.Amount), '.', '')), 11),
 	SPACE(8),
 	RIGHT(CONCAT("0000000000", (CONVERT(VARCHAR(10), #tResult.Check_Number))), 10),
 	SUBSTRING(CONCAT(#tResult.Payee, SPACE(30)), 1, 21),
@@ -103,9 +104,9 @@ AS
 	SUBSTRING(
 		CONCAT('3', CASE State WHEN 'CA' THEN '355' WHEN 'TX' THEN '101' WHEN 'GA' THEN '172' ELSE '355' END,
 		SPACE(3), 
-		'999999999 ',
+		'9999999999',
 		RIGHT(CONCAT('0000000000', CONVERT(VARCHAR(10), COUNT(*))), 5), 
-		RIGHT(CONCAT('0000000000', CONVERT(VARCHAR(10), SUM(#tresult.Amount) )), 13), 
+		RIGHT(CONCAT('0000000000', REPLACE(CONVERT(VARCHAR(10), SUM(#tresult.Amount) ), '.', '')), 13), 
 		SPACE(45)), 1, 80
 	)
 	FROM #tResult
