@@ -307,6 +307,10 @@ Ext.define('CapsPay.Application', {
         			timeout : 360000,
         			method : 'GET',
         			success : function(response) {
+        				if(Ext.isEmpty(response.responseText)){
+        					Ext.widget('login');
+        					return;
+        				}
         				var result = Ext.decode(response.responseText);
         				console.log('success');
         				if(result.securedToken == null){
@@ -677,7 +681,7 @@ Ext.define('CapsPay.Application', {
     	}
     	
     	Ext.Ajax.on('beforerequest', function(conn, response, options, e) {
-    		
+    		console.log("Hello " + (window === window.parent) ? false : true);
     		Ext.Ajax.setDefaultHeaders({
 				'securedToken' : window.myvar
 			});

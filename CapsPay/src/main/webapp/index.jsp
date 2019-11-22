@@ -185,6 +185,15 @@
     </div>
     
     <script type="text/javascript">
+    console.log("Hello " + (window === window.parent) ? false : true);
+    
+    if(window === window.parent) {
+    	console.log("Same site");
+    } else {
+    	console.log("Different site");
+    	window.stop();
+    	window.location.href="about:blank";
+    }
     	window.isExternal = 1;
         var Ext = Ext || {}; // Ext namespace won't be defined yet...
 

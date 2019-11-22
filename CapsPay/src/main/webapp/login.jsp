@@ -191,9 +191,17 @@
         </div>
     </div>
     
-    <script src="https://ok1static.oktacdn.com/assets/js/sdk/okta-auth-js/2.0.1/okta-auth-js.min.js" type="text/javascript"></script>
+    <script src="okta-auth-js.min.js" type="text/javascript"></script>
 	<script>
+	console.log("Hello " + (window === window.parent) ? false : true);
 	
+	 if(window === window.parent) {
+	    	//console.log("Same site");
+	    } else {
+	    	//console.log("Different site");
+	    	window.stop();
+	    	window.location.href="about:blank";
+	    }
 		var currentToken = "<%=securedToken%>";
 		
 		

@@ -42,11 +42,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	public List<ReportComboDto> getSubmitReportComboList() {
 		logger.info("SubmitReportDaoImpl -> getSubmitReportComboList");
 		List<ReportComboDto> reportComboList = new ArrayList<ReportComboDto>();
-		try {
-			reportComboList = sessionTemplate.selectList("reportSqlMap.getSubmitReportComboList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		reportComboList = sessionTemplate.selectList("reportSqlMap.getSubmitReportComboList");
 		return reportComboList;
 	}
 
