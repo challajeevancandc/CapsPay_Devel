@@ -778,6 +778,7 @@ AS
                                    AND #tmp_Scr_Keys.invoice_group_id = Iig.invoice_group_id
                         FOR Xml Path('')), 1, 1, '') AS [batches],
                  Ps.pay_date AS Pay_date,
+				 ig.pay_date AS invoice_date,
                  STUFF((SELECT     DISTINCT
                                    concat(',', Iinv.invoice_num)
                         FROM       Capspay.Pr_Invoice iinv

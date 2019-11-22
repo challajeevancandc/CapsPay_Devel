@@ -72,6 +72,7 @@ $P{pPrintParams}]]>
 	<field name="am_ccompany" class="java.lang.String"/>
 	<field name="am_ctitle" class="java.lang.String"/>
 	<field name="paramstr" class="java.lang.String"/>
+	<field name="check_date" class="java.lang.String"/>
 	<variable name="deduction_amount_total" class="java.math.BigDecimal" resetType="Group" resetGroup="cdeddesc" calculation="Sum">
 		<variableExpression><![CDATA[$F{ndedamt}]]></variableExpression>
 	</variable>
@@ -452,7 +453,7 @@ $P{pPrintParams}]]>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{dinvoice}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{check_date}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6d8e0823-0d8f-44c9-914c-211e48b8a75c" x="494" y="13" width="77" height="10"/>

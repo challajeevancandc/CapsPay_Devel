@@ -23,7 +23,7 @@ AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-  BEGIN
+BEGIN
       IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
         DROP TABLE #tfinal
 
@@ -246,7 +246,8 @@ AS
            am_creportuser VARCHAR(100),
            am_ccompany    VARCHAR(100),
            am_ctitle      VARCHAR(100),
-           paramstr       VARCHAR(255)
+           paramstr       VARCHAR(255),
+		   pay_date       DATE
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -262,13 +263,15 @@ AS
       CREATE TABLE #tfilterpaysheet
         (
            idpay_sheet BIGINT,
+		   pay_date DATE,
            PRIMARY KEY(idpay_sheet)
         )
 
       INSERT INTO #tfilterpaysheet
-                  (idpay_sheet)
+                  (idpay_sheet,pay_date)
       SELECT     DISTINCT
-                 paysht.pay_sheet_id AS idpay_sheet
+                 paysht.pay_sheet_id AS idpay_sheet,
+				 paysht.Pay_Date AS Pay_Date
       FROM       Capspay.Ps_pay_sheet paysht
       INNER JOIN Capspay.Pr_invoice_group inv_grp ON paysht.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
@@ -310,6 +313,7 @@ AS
                  AND (isnull(@Pssn_To, '') = ''
                        OR @Pssn_To >= mast.ssn)
 
+
       CREATE TABLE #tdeductions
         (
            ideor                           BIGINT,
@@ -334,7 +338,8 @@ AS
            invoice_number  VARCHAR(255),
            idbatch         VARCHAR(255),
            work_start_date DATE,
-           work_end_date   DATE
+           work_end_date   DATE,
+		   pay_date DATE
         )
 
       INSERT INTO #tdeductions
@@ -470,7 +475,8 @@ AS
              invoice_num,
              idbatch,
              MIN(work_start_date) AS work_start_date,
-             MAX(work_end_date) AS work_end_date
+             MAX(work_end_date) AS work_end_date,
+			 pay_date
       INTO   #tearnings1
       FROM   (SELECT     inv_grp.eor_id AS ideor,
                          tcHed.pay_sheet_id AS idPay_Sheet,
@@ -479,7 +485,8 @@ AS
                          inv.invoice_num AS invoice_num,
                          batch.batch_id AS idbatch,
                          MIN(tcGross.work_start_date) AS work_start_date,
-                         MAX(tcGross.work_end_date) AS work_end_date
+                         MAX(tcGross.work_end_date) AS work_end_date,
+						 #tfilterpaysheet.pay_date AS pay_date
               FROM       Capspay.Tc_timecard_header tcHed
               INNER JOIN Capspay.Tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
                                                               AND tcGross.is_deleted = 0
@@ -497,7 +504,8 @@ AS
                 inv_grp.invoice_group_id,
                 tcHed.eor_employee_id,
                 inv.invoice_num,
-                batch.batch_id
+                batch.batch_id,
+				#tfilterpaysheet.pay_date
               UNION ALL
               SELECT     inv_grp.eor_id AS ideor,
                          tcHed.pay_sheet_id AS idPay_Sheet,
@@ -506,7 +514,8 @@ AS
                          inv.invoice_num AS invoice_num,
                          batch.batch_id AS idbatch,
                          MIN(expense.expense_date) AS work_start_date,
-                         MAX(expense.expense_date) AS work_end_date
+                         MAX(expense.expense_date) AS work_end_date,
+						 #tfilterpaysheet.pay_date AS pay_date
               FROM       Capspay.Tc_timecard_header tcHed
               INNER JOIN Capspay.Tc_expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
                                                        AND expense.is_deleted = 0
@@ -524,7 +533,8 @@ AS
                 inv_grp.invoice_group_id,
                 tcHed.eor_employee_id,
                 inv.invoice_num,
-                batch.batch_id
+                batch.batch_id,
+				#tfilterpaysheet.pay_date
               UNION ALL
               SELECT     inv_grp.eor_id AS ideor,
                          tcHed.pay_sheet_id AS idPay_Sheet,
@@ -533,7 +543,8 @@ AS
                          inv.invoice_num AS invoice_num,
                          batch.batch_id AS idbatch,
                          MIN(other.other_pay_date) AS work_start_date,
-                         MAX(other.other_pay_date) AS work_end_date
+                         MAX(other.other_pay_date) AS work_end_date,
+						 #tfilterpaysheet.pay_date AS pay_date
               FROM       Capspay.Tc_timecard_header tcHed
               INNER JOIN Capspay.Tc_other_pay other ON tcHed.timecard_header_id = other.timecard_header_id
                                                        AND other.is_deleted = 0
@@ -551,14 +562,16 @@ AS
                 inv_grp.invoice_group_id,
                 tcHed.eor_employee_id,
                 inv.invoice_num,
-                batch.batch_id)zz
+                batch.batch_id,
+				#tfilterpaysheet.pay_date)zz
       GROUP  BY
         ideor,
         idpay_sheet,
         idinvoice_group,
         ideor_employee,
         invoice_num,
-        idbatch
+        idbatch,
+		pay_date
 
       SELECT ideor,
              idpay_sheet,
@@ -580,7 +593,8 @@ AS
                            --AND i.ideor_employee = o.ideor_employee
                     FOR XML PATH('')), 1, 1, '') AS idbatch,
              work_start_date,
-             work_end_date
+             work_end_date,
+			 pay_date
       INTO   #tearnings2
       FROM   #tearnings1 o
 
@@ -608,7 +622,8 @@ AS
                    invoice_number,
                    idbatch,
                    work_start_date,
-                   work_end_date)
+                   work_end_date,
+				   pay_date)
       SELECT ideor,
              idpay_sheet,
              idinvoice_group,
@@ -616,7 +631,8 @@ AS
              invoice_number,
              idbatch,
              MIN(work_start_date) AS work_start_date,
-             MAX(work_end_date) AS work_end_date
+             MAX(work_end_date) AS work_end_date,
+			 pay_date
       FROM   #tearnings2
       GROUP  BY
         ideor,
@@ -624,7 +640,8 @@ AS
         idinvoice_group,
         ideor_employee,
         invoice_number,
-        idbatch
+        idbatch,
+		pay_date
 
       -- pr_invoice_group.ideor
       INSERT INTO #tfinal
@@ -652,7 +669,8 @@ AS
                    am_creportuser,
                    am_ccompany,
                    am_ctitle,
-                   paramstr)
+                   paramstr,
+				   pay_date)
       SELECT     CONVERT(VARCHAR(25), #tearnings.invoice_number) AS caggregate,
                  proj.job_number AS cjobno,
                  tdate.idbatch AS cjobtrans,
@@ -679,6 +697,7 @@ AS
                   END) AS cssn,
                  #tdeductions.amount AS ndedamt,
                  #tdeductions.ytd_amount AS nytdded,
+
                  (CASE RTRIM(LTRIM(@Paggregateby))
                     WHEN 'Invoice' THEN
                       'Invoice'
@@ -693,7 +712,8 @@ AS
                      @Paramstr
                    ELSE
                      ''
-                 END AS paramStr
+                 END AS paramStr,
+				 #tearnings.pay_date AS pay_date
       FROM       #tdeductions
       INNER JOIN #tearnings ON #tearnings.ideor = #tdeductions.ideor
                                AND #tearnings.idpay_sheet = #tdeductions.idpay_sheet
@@ -734,7 +754,8 @@ AS
              am_creportuser,
              am_ccompany,
              am_ctitle,
-             paramstr
+             paramstr,
+			 format(pay_date, 'M/d/yy') AS check_date
       FROM   #tfinal
       ORDER  BY
         caggregate,
