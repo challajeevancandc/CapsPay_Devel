@@ -717,7 +717,7 @@ Ext.define('CapsPay.Application', {
 	    			icon : Ext.Msg.Error,
 	    			fn : function(btn) {
 	    				console.log(response.status);
-	    				if (response.status != 400) {
+	    				if (response.status != 400 && response.status != 500) {
 		    				var mainView = Ext.ComponentQuery.query('app-main')[0];
 		    				if (mainView) {
 		    					mainView.destroy();
