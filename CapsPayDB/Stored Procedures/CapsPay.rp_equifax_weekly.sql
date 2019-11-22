@@ -30,26 +30,6 @@ AS
       SET @end_date = @P_Invoice_Date_To;
 
   /*
-
-
-
-SELECT ig.pay_date, ps.check_number, tch.timecard_header_id, ps.payee, tcha.adjustment_type
-FROM capspay.pr_invoice_group ig
-join capspay.ps_pay_sheet ps
-on ig.invoice_group_id = ps.invoice_group_id
-and ig.is_deleted = 0
-and ps.is_deleted = 0
-and ig.pay_date between @P_invoice_date_from and @p_invoice_date_to
-join capspay.tc_timecard_header tch
-on ps.pay_sheet_id = tch.pay_sheet_id
-and tch.is_deleted = 0
-left join capspay.tc_timecard_header_adjustment tcha
-on tch.timecard_header_id = tcha.timecard_header_id
-and tcha.is_deleted = 0
-WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
-order by tcha.adjustment_type
-
-
 DECLARE @RC int
 DECLARE @P_Invoice_Group_From bigint
 DECLARE @P_Invoice_Group_To bigint
@@ -58,41 +38,6 @@ DECLARE @P_Invoice_Date_To date='2019-09-21'
 DECLARE @P_Rpt_Fmt varchar(50)
 DECLARE @P_User_Id bigint=707
 DECLARE @P_Eor_Id bigint=1
-
-SELECT ig.pay_date, ps.check_number, tch.timecard_header_id, ps.payee, ps.ssn, tcha.adjustment_type
-FROM capspay.pr_invoice_group ig
-join capspay.ps_pay_sheet ps
-on ig.invoice_group_id = ps.invoice_group_id
-and ig.is_deleted = 0
-and ps.is_deleted = 0
-and ig.pay_date between @P_invoice_date_from and @p_invoice_date_to
-join capspay.tc_timecard_header tch
-on ps.pay_sheet_id = tch.pay_sheet_id
-and tch.is_deleted = 0
-left join capspay.tc_timecard_header_adjustment tcha
-on tch.timecard_header_id = tcha.timecard_header_id
-and tcha.is_deleted = 0
--- WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
-WHERE (tcha.adjustment_type  IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
-order by tcha.adjustment_type
-
-
-SELECT distinct ig.pay_date, chk.payment_status, chk.check_number, chk.amount, tch.timecard_header_id, ps.payee, ps.ssn, tcha.timecard_header_id, tcha.timecard_header_adjustment_id, tcha.adjustment_type
-FROM capspay.pr_invoice_group ig
-join capspay.ps_pay_sheet ps
-on ig.invoice_group_id = ps.invoice_group_id
-and ig.is_deleted = 0
-and ps.is_deleted = 0
-join capspay.tc_timecard_header tch
-on ps.pay_sheet_id = tch.pay_sheet_id
-and tch.is_deleted = 0
-join capspay.ps_payment chk
-on ps.pay_sheet_id = chk.pay_sheet_id
-and chk.is_deleted = 0
-left join capspay.tc_timecard_header_adjustment tcha
-on tch.timecard_header_id = tcha.timecard_header_id
-and tcha.is_deleted = 0
-where tch.timecard_header_id in (6715130, 6715131)
 
 
 EXECUTE @RC = [CapsPay].[rp_equifax_weekly] 
