@@ -41,6 +41,7 @@ AS
                           AND iemp_w4_fed.is_deleted = 0
                           AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Effective_Date
                           AND YEAR(@P_Effective_Date) < 2020
+						  AND iemp_w4_fed.Is_Current_W4_Federal = 0
                    ORDER  BY
                      iemp_w4_fed.effective_date DESC
                    UNION
