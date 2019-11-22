@@ -51,6 +51,7 @@ AS
 		WHERE ig.Invoice_Group_Id IN (SELECT * FROM #tmp_invg_id)
 		AND ISNULL(pb.ECAD,'')='' AND ISNULL(pb.Is_Do_Not_Display_Checks,0)=0;
 
+		/* moving functionality to:  CapsPay.usp_update_invoice_total
         UPDATE  capspay.Pr_Invoice
         SET     pr_invoice.credit_terms = COALESCE(CASE WHEN LEN(LTRIM(RTRIM(ISNULL(proj.credit_terms,
                                                               '')))) = 0
@@ -84,4 +85,5 @@ AS
                                                               cli.credit_terms)
                                                     AND Terms.is_deleted = 0
         WHERE   ig.invoice_group_id IN ( SELECT * FROM #tmp_invg_id ); 
+		*/
     END; 
