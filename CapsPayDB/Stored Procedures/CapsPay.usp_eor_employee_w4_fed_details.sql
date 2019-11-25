@@ -40,6 +40,7 @@ AS
                                             AND CAST(iemp_w4_fed.Effective_Date AS DATE) <= @P_Pay_Date
                                             AND YEAR(@P_Pay_Date) < 2020
                                             AND iemp_w4_fed.Is_Current_W4_Federal = 0
+											AND iemp_w4_fed.Is_Latest = 1
                                    ORDER BY iemp_w4_fed.Effective_Date DESC
                                    UNION
                                    SELECT TOP ( 1 )
@@ -50,6 +51,7 @@ AS
                                             AND CAST(iemp_w4_fed.Effective_Date AS DATE) <= @P_Pay_Date
                                             AND YEAR(@P_Pay_Date) >= 2020
                                             AND iemp_w4_fed.Is_Current_W4_Federal = 1
+											AND iemp_w4_fed.Is_Latest = 1
                                    ORDER BY iemp_w4_fed.Effective_Date DESC
                                    UNION
                                    SELECT TOP ( 1 )
@@ -124,6 +126,7 @@ AS
                                             AND CAST(iemp_w4_fed.Effective_Date AS DATE) <= @P_Pay_Date
                                             AND YEAR(@P_Pay_Date) < 2020
                                             AND iemp_w4_fed.Is_Current_W4_Federal = 0
+											AND iemp_w4_fed.Is_Latest = 1
                                    ORDER BY iemp_w4_fed.Effective_Date DESC
                                    UNION
                                    SELECT TOP ( 1 )
@@ -145,6 +148,7 @@ AS
                                             AND CAST(iemp_w4_fed.Effective_Date AS DATE) <= @P_Pay_Date
                                             AND YEAR(@P_Pay_Date) >= 2020
                                             AND iemp_w4_fed.Is_Current_W4_Federal = 1
+											AND iemp_w4_fed.Is_Latest = 1
                                    ORDER BY iemp_w4_fed.Effective_Date DESC
                                    UNION
                                    SELECT TOP ( 1 )

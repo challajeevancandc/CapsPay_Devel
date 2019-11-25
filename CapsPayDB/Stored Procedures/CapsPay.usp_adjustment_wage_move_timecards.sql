@@ -100,10 +100,7 @@ AS
                  AND eor_employee_id = @P_Eor_Employee_Id_To
 
           SELECT @V_Eor_Employee_W4_Fed_Id = eor_employee_w4_fed_id
-          FROM   Capspay.Eo_Eor_Employee_W4_Fed
-          WHERE  eor_employee_id = @P_Eor_Employee_Id_To
-                 AND is_deleted = 0
-                 AND is_latest = 1
+          FROM   Capspay.#emp_fed_id
 
           UPDATE cl_emp
           SET    cl_emp.First_name = @V_First_Name,

@@ -207,13 +207,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		currentFilingStatusList : {
 			fields : ['filingStatus', 'filingStatusDesc'],
 			data : [{
-				"filingStatus" : "1",
+				"filingStatus" : "5",
 				"filingStatusDesc" : "Single or Married filing separately"
 			}, {
-				"filingStatus" : "2",
+				"filingStatus" : "6",
 				"filingStatusDesc" : "Married filing jointly"
 			}, {
-				"filingStatus" : "5",
+				"filingStatus" : "7",
 				"filingStatusDesc" : "Head of Household"
 			}, {
 				"filingStatus" : "4",
