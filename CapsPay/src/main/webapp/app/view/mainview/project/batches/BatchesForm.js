@@ -258,7 +258,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				margin : '0 0 0 110',
 				width : '30%',
 				maxWidth : 185,
-				format : 'Y-m-d',
+				format : Helper.getDefaultDateFormat(),
 				reference : 'eCAD',
 				name : 'eCAD'
 			}]
