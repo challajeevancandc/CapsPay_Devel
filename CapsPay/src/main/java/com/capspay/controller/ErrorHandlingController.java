@@ -4,9 +4,9 @@ import java.sql.SQLException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.StringUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,20 +16,16 @@ public class ErrorHandlingController {
 	
 	@ExceptionHandler({Exception.class, SQLException.class, NullPointerException.class})
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
-	@ResponseBody
-	public ErrorResponseVO handleAllException(Exception ex) {
+	public String handleAllException(Exception ex) {
 		System.out.println("InSide handleAllException " + ex.getMessage());
 		ex.printStackTrace();
-		ErrorResponseVO vo = new ErrorResponseVO();
 		if(ex.getMessage() == null 
 				|| ex.getMessage().equals("null") 
 				|| ex.getMessage().toLowerCase().contains("exception") 
 				|| ex.getMessage().toLowerCase().contains("unexpected")) {
-			vo.setMessage(HttpStatus.INTERNAL_SERVER_ERROR.name());
-			return vo;
+			return ApplicationConstants.INTERNAL_ERROR;
 		}
-		vo.setMessage(ex.getLocalizedMessage());
-		return vo;
+		return ex.getLocalizedMessage();
 	}
 	
 	
@@ -62,16 +58,4 @@ public class ErrorHandlingController {
 		return null;
 	}
 	/******* Changes for encoding post body in CapsPay end here*************/
-	
-	private class ErrorResponseVO {
-		private String message;
-
-		public String getMessage() {
-			return message;
-		}
-
-		public void setMessage(String message) {
-			this.message = message;
-		}
-	}
 }
