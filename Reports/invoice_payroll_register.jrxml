@@ -913,7 +913,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</textElement>
 					<text><![CDATA[Check Date:]]></text>
 				</staticText>
-				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
 					<reportElement uuid="b41782d4-80f7-4e1c-a325-bc924394f9fc" x="398" y="0" width="47" height="12">
 						<printWhenExpression><![CDATA[$F{check_number} == null || $F{check_number}.equals("0") ? false : true]]></printWhenExpression>
 					</reportElement>

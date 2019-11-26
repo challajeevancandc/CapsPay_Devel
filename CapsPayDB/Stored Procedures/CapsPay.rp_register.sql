@@ -2081,6 +2081,16 @@ BEGIN
              INNER JOIN Capspay.Ps_Payment payment ON #tmp_Chk_Seq.ps_payment_id = Payment.ps_payment_id
                                                       AND Payment.is_deleted = 0
 
+	   UPDATE #tmp_iwr_register
+	   SET    check_number = ps.Check_Number
+	   FROM   #tmp_iwr_register tw
+			   JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tw.pay_sheet_id
+													  AND tch.is_deleted = 0
+			   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted= 0
+			   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+																  AND tcha.is_deleted = 0
+	   WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' 
+
       --  additional checks 
       SELECT     #tmp_Iwr_Register.pay_sheet_id,
                  aggregate_by,
