@@ -1857,8 +1857,8 @@ AS
                      'NVARCHAR(MAX)'), 1, 0, '')
                      + '</SPAN>'
                  END AS other_stateTaxFiling,
-                 ps.pay_date AS pay_date,
-				 ig.Pay_Date AS check_date,
+                 ps.pay_date AS check_date,
+				 ig.Pay_Date AS pay_date,
                  ig.invoice_group_id AS invoice_group_id,
                  #tmp_Concated_Fields.invoices AS invoices,
                  #tmp_Concated_Fields.batches AS batches,
