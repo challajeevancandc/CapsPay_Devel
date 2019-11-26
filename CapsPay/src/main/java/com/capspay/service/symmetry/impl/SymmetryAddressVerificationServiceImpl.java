@@ -142,5 +142,35 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 		
 		return addressVerificationData;
 	}
+	
+	@Override
+	public AddressVerificationData psdCode(AddressVerificationData addressVerificationData) throws STEException {
+		
+			STEPayrollCalculator ste = steObjectPool.checkOut();
+			ste.setWebService (WebServiceType.STE_LOC_CODE, "https://lcs2.symmetry.com", null,  "capspr" , "582QTZ", null);
+			
+			WebServiceLocationCodeV2 serviceLocationCodeV2 = ste.webServiceLocationCodeV2(
+					addressVerificationData.getOriginalAddress1(),
+					addressVerificationData.getOriginalAddress2(),
+					addressVerificationData.getOriginalCity(),
+					addressVerificationData.getOriginalState(),
+					addressVerificationData.getOriginalZip(),
+					addressVerificationData.getOriginalLatitude(),
+					addressVerificationData.getOriginalLongitude());
+
+			if (serviceLocationCodeV2.getHttpStatus() == 200) {
+				addressVerificationData.setpSDCode(serviceLocationCodeV2.getPSDcode());
+				addressVerificationData.setpSDRate(serviceLocationCodeV2.getPSDrate());				
+				
+			} else {
+				steObjectPool.checkIn(ste);
+				throw new STEException("Symmetry service is down. Please try later.");
+			}
+			
+			steObjectPool.checkIn(ste);
+		
+		
+		return addressVerificationData;
+	}
 
 }

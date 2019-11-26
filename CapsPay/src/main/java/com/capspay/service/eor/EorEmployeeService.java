@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.eor.CnCAddressDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -91,4 +92,6 @@ public interface EorEmployeeService {
 	List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception;
 	
 	EorEmployeeHeadTaxOptOutDto saveOrUpdateEorEmployeeHeadTaxOptOut(EorEmployeeHeadTaxOptOutDto eorEmployeeHeadTaxOptOutDto) throws Exception;
+
+	CnCAddressDto getPSDcode(CnCAddressDto cncAddressDto) throws Exception;
 }

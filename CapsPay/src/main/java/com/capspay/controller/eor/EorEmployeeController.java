@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.eor.CnCAddressDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -411,6 +412,19 @@ public class EorEmployeeController extends ErrorHandlingController {
 			eorEmployeeHeadTaxOptOutDto = encodeClass(EorEmployeeHeadTaxOptOutDto.class, eorEmployeeHeadTaxOptOutDto);
 			eorEmployeeHeadTaxOptOutDto = this.eorEmployeeService.saveOrUpdateEorEmployeeHeadTaxOptOut(eorEmployeeHeadTaxOptOutDto);
 			return eorEmployeeHeadTaxOptOutDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
+    @RequestMapping(value = "/eorEmployeeController/getPSDCode", method = RequestMethod.POST)
+    public @ResponseBody
+    CnCAddressDto getPSDCode(@RequestBody CnCAddressDto cncAddressDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> getPSDCode");
+			cncAddressDto = encodeClass(CnCAddressDto.class, cncAddressDto);
+			cncAddressDto = this.eorEmployeeService.getPSDcode(cncAddressDto);
+			return cncAddressDto;
 		} catch (Exception e) {
 			throw e;
 		}

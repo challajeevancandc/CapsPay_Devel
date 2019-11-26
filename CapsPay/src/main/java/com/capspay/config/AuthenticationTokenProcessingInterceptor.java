@@ -156,7 +156,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	 */
 	private Boolean validateAPIFromEtcVenue(HttpServletRequest request, HttpServletResponse response) throws ParseException, IOException {
 		if(request.getRequestURL().toString().contains("/venueInterfaceController/")
-				|| request.getRequestURL().toString().contains("/etcController/")) {
+				|| request.getRequestURL().toString().contains("/etcController/")
+				|| request.getRequestURL().toString().contains("/eorEmployeeController/getPSDCode")) {
 			String authHeader = request.getHeader("Authorization");
 			Date date = null;
 			if(authHeader == null) {

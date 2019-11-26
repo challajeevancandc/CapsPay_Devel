@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.eor.CnCAddressDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -157,6 +158,38 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+	
+	@Override
+	public CnCAddressDto getPSDcode(CnCAddressDto cncAddressDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getPSDcode");
+		try {
+			AddressVerificationData avd = new AddressVerificationData();
+			avd.setOriginalAddress1(cncAddressDto.getAddress1());
+			avd.setOriginalAddress2(cncAddressDto.getAddress2());
+			avd.setOriginalCity(cncAddressDto.getCity());
+			avd.setOriginalState(cncAddressDto.getState());
+			avd.setOriginalZip(cncAddressDto.getZip());
+
+			cncAddressDto.setAddress1(getFormattedAddress(cncAddressDto.getAddress1()));
+			
+			avd.setOriginalAddress(cncAddressDto.getAddress1()
+					+ STR_COMMA_SPACE + cncAddressDto.getAddress2()
+					+ STR_COMMA_SPACE + cncAddressDto.getCity()
+					+ STR_COMMA_SPACE + cncAddressDto.getState()
+					+ STR_COMMA_SPACE + cncAddressDto.getZip());
+
+			avd = addressVerificationService.psdCode(avd);
+			
+				cncAddressDto.setpSDCode(avd.getpSDCode());
+				cncAddressDto.setpSDRate(avd.getpSDRate());
+				
+			return cncAddressDto;
+		}
+		catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	} 
 
 	@Override
 	public EorEmployeeDataDto saveOrUpdateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {

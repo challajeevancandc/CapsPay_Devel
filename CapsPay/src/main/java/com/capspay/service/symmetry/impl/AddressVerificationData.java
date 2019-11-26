@@ -1,5 +1,7 @@
 package com.capspay.service.symmetry.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.io.Serializable;
 
 public class AddressVerificationData implements Serializable {
@@ -43,6 +45,9 @@ public class AddressVerificationData implements Serializable {
 	
 	String addressGeocode;
 	String country;
+	
+	String pSDCode;	
+	String pSDRate;
 	
 	public String getOriginalAddress() {
 		return originalAddress;
@@ -298,6 +303,22 @@ public class AddressVerificationData implements Serializable {
 
 	public void setCountry(String country) {
 		this.country = country;
+	}
+
+	public String getpSDCode() {
+		return pSDCode;
+	}
+
+	public void setpSDCode(String pSDCode) {
+		this.pSDCode = pSDCode;
+	}
+
+	public String getpSDRate() {
+		return pSDRate;
+	}
+
+	public void setpSDRate(String pSDRate) {
+		this.pSDRate = pSDRate;
 	}
 
 }
