@@ -1858,6 +1858,7 @@ AS
                      + '</SPAN>'
                  END AS other_stateTaxFiling,
                  ps.pay_date AS pay_date,
+				 ig.Pay_Date AS check_date,
                  ig.invoice_group_id AS invoice_group_id,
                  #tmp_Concated_Fields.invoices AS invoices,
                  #tmp_Concated_Fields.batches AS batches,
@@ -1980,7 +1981,8 @@ AS
                  payment.payment_type,
                  payment.check_number,
                  payment.payment_status AS check_status,
-                 payment.amount AS check_amount
+                 payment.amount AS check_amount,
+				 check_date
       INTO       #tmpcrpayments
       FROM       #tmpcrregister
       INNER JOIN #tmpcrkeys tmpKeys ON #tmpcrregister.pay_sheet_id = tmpKeys.pay_sheet_id
@@ -1998,6 +2000,7 @@ AS
               ssn,
               payee,
               pay_date,
+			  check_date,
               payment_number,
               payment_type,
               check_number,
@@ -2010,6 +2013,7 @@ AS
              ssn,
              payee,
              pay_date,
+			 check_date,
              payment_number,
              payment_type,
              check_number,
@@ -2054,6 +2058,7 @@ AS
                 #tmpcrregister.res_statetaxfiling AS res_stateTaxFiling,
                 #tmpcrregister.other_statetaxfiling AS other_stateTaxFiling,
                 #tmpcrregister.pay_date AS pay_date,
+				#tmpcrregister.check_date AS check_date,
                 #tmpcrregister.invoice_group_id AS idInvoice_group,
                 #tmpcrregister.invoices AS invoices,
                 #tmpcrregister.batches AS batches,

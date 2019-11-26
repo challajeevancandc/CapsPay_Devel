@@ -1346,6 +1346,16 @@ AS
              paramstr
       FROM   #tmppayments;
 
+
+	   UPDATE #tmpregister
+	   SET    cchkno = ps.Check_Number
+	   FROM   #tmpregister tw
+			   JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tw.pay_sheet_id
+													  AND tch.is_deleted = 0
+			   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted= 0
+			   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+																  AND tcha.is_deleted = 0
+	   WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' 
       --  -------------------------
       --  final resultset
       --  -------------------------
@@ -1551,14 +1561,6 @@ AS
       LEFT JOIN  #tmpctab ON #tmpregister.pay_sheet_id = #tmpctab.idpay_sheet
                              AND #tmpregister.payment_number = #tmpchkseq.payment_number;
 
-	    UPDATE #treport
-		SET    is_reissue_prior_year_check = 0
-		FROM   #treport tw
-			   JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tw.idPay_sheet
-													  AND tch.is_deleted = 0
-			   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-																  AND tcha.is_deleted = 0
-		WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' 
 		SELECT *
 		FROM   #treport
 		ORDER  BY
