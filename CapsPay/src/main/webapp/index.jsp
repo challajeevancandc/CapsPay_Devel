@@ -185,12 +185,12 @@
     </div>
     
     <script type="text/javascript">
-    console.log("Hello " + (window === window.parent) ? false : true);
+  //  console.log("Hello " + (window === window.parent) ? false : true);
     
     if(window === window.parent) {
-    	console.log("Same site");
+    	//console.log("Same site");
     } else {
-    	console.log("Different site");
+    	//console.log("Different site");
     	window.stop();
     	window.location.href="about:blank";
     }

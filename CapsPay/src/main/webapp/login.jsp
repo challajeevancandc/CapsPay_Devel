@@ -193,7 +193,7 @@
     
     <script src="okta-auth-js.min.js" type="text/javascript"></script>
 	<script>
-	console.log("Hello " + (window === window.parent) ? false : true);
+	//console.log("Hello " + (window === window.parent) ? false : true);
 	
 	 if(window === window.parent) {
 	    	//console.log("Same site");
@@ -235,7 +235,7 @@
 		    	responseType: ['token'],
 		    	scopes: [ 'openid', 'profile', 'email', 'phone' ]
 		    }).then(function(tokenOrTokens) {
-		    	console.log(tokenOrTokens);
+		    	//console.log(tokenOrTokens);
 		    	var accessToken = tokenOrTokens[0].accessToken;
 		    	//To access globally in Application 
 		    	window.myvar = accessToken;
@@ -251,10 +251,10 @@
 					if (accessToken === "undefined") {
 						location.href =	oktaLoginUrl+"?fromURI="+currentHost;
 					} else {
-						console.log('session exists: ', exists);
+						//console.log('session exists: ', exists);
 					}
 			  	} else {
-			  		console.log('no okta session');
+			  		//console.log('no okta session');
 			  		location.href =	oktaLoginUrl+"?fromURI="+currentHost;
 			  	}
 			});
