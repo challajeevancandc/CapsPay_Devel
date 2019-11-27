@@ -23,5 +23,18 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeController', {
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
-	}
+	},
+	isPtNonWorkedHoursChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('isPtWorkedHours').setValue(false);
+		}
+	},
+	
+	isPtWorkedHoursChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('isPtNonWorkedHours').setValue(false);
+		}
+	},
 });

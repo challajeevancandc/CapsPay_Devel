@@ -220,6 +220,18 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isRegularPay'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Worked Hours',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isPtWorkedHours',
+			reference :'isPtWorkedHours',
+			listeners : {
+				change : 'isPtWorkedHoursChange'
+			}
 		}]
 	}, {
 		xtype : 'container',
@@ -268,6 +280,18 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isOvertimePay'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Non Worked Hours',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isPtNonWorkedHours',
+			reference :'isPtNonWorkedHours',
+			listeners : {
+				change : 'isPtNonWorkedHoursChange'
+			}
 		}]
 	}, {
 		xtype : 'container',
