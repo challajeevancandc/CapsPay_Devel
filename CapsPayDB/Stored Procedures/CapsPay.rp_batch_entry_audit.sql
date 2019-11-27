@@ -642,6 +642,24 @@ AS
                                                  AND Pp.payment_type = 'D'
                                                  AND Pp.is_deleted = 0;
 
+		IF OBJECT_ID('tempdb..#fedemployeelist') IS NOT NULL
+		DROP TABLE #fedemployeelist;
+
+		SELECT DISTINCT eor_employee_id,as_of_date, CONVERT(BIGINT,NULL) AS Eor_Employee_W4_Fed_Id
+			INTO #fedemployeelist
+		FROM #beakeys;
+
+		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+		DROP TABLE #emp_fed_id
+
+		CREATE TABLE #emp_fed_id
+		(Eor_Employee_W4_Fed_Id BIGINT,
+		 Eor_Employee_Id BIGINT,
+		 Effective_DATE DATE);
+
+		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id, Effective_DATE)
+		EXEC CapsPay.usp_eor_employee_w4_fed_details NULL,NULL,NULL,NULL;
+
       SELECT gl.*,
              dense_rank()
                OVER(
@@ -2676,7 +2694,9 @@ AS
                              MAX(W4_fed_max.effective_date) AS Max_effective_date
                   FROM       #beakeys pcg
                   INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed_max ON Pcg.eor_employee_id = W4_fed_max.eor_employee_id
+				  INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = w4_fed_max.Eor_Employee_W4_Fed_Id
                   WHERE      CONVERT(DATE, W4_fed_max.effective_date) <= Pcg.as_of_date
+							 AND fedid.Effective_DATE<=pcg.as_of_date
                              AND W4_fed_max.is_deleted = 0
                   GROUP      BY
                    Pcg.timecard_header_id,
