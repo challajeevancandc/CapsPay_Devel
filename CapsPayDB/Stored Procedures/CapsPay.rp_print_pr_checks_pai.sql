@@ -282,7 +282,9 @@ AS
            work_site_employer_address    VARCHAR(255),
            productioncompany             VARCHAR(150),
            controlling_employer_address  VARCHAR(255),
-           is_lastpage                   BIT
+           is_lastpage                   BIT,
+		   worked_hours                  DECIMAL(9,2),
+		   non_worked_hours              DECIMAL(9,2)
         );
 
       CREATE INDEX Idx_tworking_pay_sheet_id
@@ -706,7 +708,9 @@ AS
            work_states             VARCHAR(2000),
            gross_amount            DECIMAL(18, 2),
            taxable_gross_amount    DECIMAL(18, 2),
-           nontaxable_gross_amount DECIMAL(18, 2)
+           nontaxable_gross_amount DECIMAL(18, 2),
+		   worked_hours      DECIMAL(9,2),
+		   non_worked_hours  DECIMAL(9,2)
         );
 
       CREATE INDEX Idx_cur_grs_pay_sheet_id
@@ -1004,7 +1008,19 @@ AS
                               tcg.pay_amount
                             ELSE
                               0
-                          END) AS nontaxable_gross_amount
+                          END) AS nontaxable_gross_amount,
+					 SUM(CASE
+                            WHEN pt.Is_Pt_Worked_Hours = 1 THEN
+                              tcg.pay_units
+                            ELSE
+                              0
+                          END) worked_hours,
+						  					 SUM(CASE
+                            WHEN pt.Is_Pt_Non_Worked_Hours = 1 THEN
+                              tcg.pay_units
+                            ELSE
+                              0
+                          END) non_worked_hours
       FROM            #tmp_gross_lines tcg
       INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tcg.pay_sheet_id
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tcg.timecard_header_id
@@ -1619,7 +1635,9 @@ AS
                    billing_client_name,
                    work_site_employer_address,
                    productioncompany,
-                   controlling_employer_address)
+                   controlling_employer_address,
+				   worked_hours,
+				   non_worked_hours)
       SELECT          DISTINCT
                       ig.client_id,
                       ig.invoice_group_id,
@@ -1973,7 +1991,9 @@ AS
       ', ', '')
       , ISNULL(cl_billing_contact.city, ''), IIF(ISNULL(cl_billing_contact.city, '') != '', ', ', ''), ISNULL(cl_billing_contact.state, ''), IIF(ISNULL(cl_billing_contact.state, '') != '', ', ', ''),
                       ISNULL
-      (cl_billing_contact.zip, '')) AS controlling_employer_Address
+      (cl_billing_contact.zip, '')) AS controlling_employer_Address,
+	  grs.worked_hours,
+	  grs.non_worked_hours
       FROM            Capspay.Ps_Payment pp
       LEFT JOIN       Capspay.Ps_Pay_Sheet ps_reprint ON ps_reprint.pay_sheet_id = pp.pay_sheet_id
                                                          AND ps_reprint.is_deleted = 0
@@ -3409,7 +3429,9 @@ AS
                                      billing_client_name,
                                      work_site_employer_address,
                                      productioncompany,
-                                     controlling_employer_address)
+                                     controlling_employer_address,
+									 worked_hours,
+									 non_worked_hours)
                         SELECT idclient,
                                invoice_group_id,
                                finalized_date,
@@ -3533,7 +3555,9 @@ AS
                                billing_client_name,
                                work_site_employer_address,
                                productioncompany,
-                               controlling_employer_address
+                               controlling_employer_address,
+							   worked_hours,
+							   non_worked_hours
                         FROM   #tworkingclone t
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
                         WHERE  check_pages_total >= @V_Counter
@@ -3678,7 +3702,9 @@ AS
                                      billing_client_name,
                                      work_site_employer_address,
                                      productioncompany,
-                                     controlling_employer_address)
+                                     controlling_employer_address,
+									 worked_hours,
+									 non_worked_hours)
                         SELECT idclient,
                                invoice_group_id,
                                finalized_date,
@@ -3802,7 +3828,9 @@ AS
                                billing_client_name,
                                work_site_employer_address,
                                productioncompany,
-                               controlling_employer_address
+                               controlling_employer_address,
+							   worked_hours,
+							   non_worked_hours
                         FROM   #tworkingclone t
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
                         WHERE  check_pages_total >= @V_Counter
@@ -3939,7 +3967,9 @@ AS
                                billing_client_name,
                                work_site_employer_address,
                                productioncompany,
-                               controlling_employer_address)
+                               controlling_employer_address,
+							   worked_hours,
+							   non_worked_hours)
                   SELECT idclient,
                          invoice_group_id,
                          finalized_date,
@@ -4063,7 +4093,9 @@ AS
                          billing_client_name,
                          work_site_employer_address,
                          productioncompany,
-                         controlling_employer_address
+                         controlling_employer_address,
+						 worked_hours,
+                         non_worked_hours
                   FROM   #tworkingclone t
                   JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
                   WHERE  check_pages_total >= @V_Counter
@@ -4398,7 +4430,9 @@ AS
                                billing_client_name,
                                work_site_employer_address,
                                productioncompany,
-                               controlling_employer_address)
+                               controlling_employer_address,
+							   worked_hours,
+                               non_worked_hours)
                   SELECT idclient,
                          invoice_group_id,
                          finalized_date,
@@ -4525,7 +4559,9 @@ AS
                          billing_client_name,
                          work_site_employer_address,
                          productioncompany,
-                         controlling_employer_address
+                         controlling_employer_address,
+						 worked_hours,
+                         non_worked_hours
                   FROM   #tworking
                   JOIN   #tmpagecheck1 t ON t.check_number = #tworking.check_number
                                             AND t.rownum = @J
@@ -4752,7 +4788,9 @@ AS
              work_site_employer_address,
              productioncompany,
              controlling_employer_address,
-             is_lastpage
+             is_lastpage,
+			 worked_hours,
+			 non_worked_hours
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
       ORDER  BY
