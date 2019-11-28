@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
+import com.capspay.dto.setup.TimecardWorkendDateDetails;
 import com.capspay.dto.timecard.ExpenseAsignmentDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.timecard.Expense;
@@ -36,10 +37,18 @@ public class ExpenseDaoImpl implements ExpenseDao {
 	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) {
 		logger.info("ExpenseDaoImpl -> getTimecardExpenseList");
 		List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
+		List<TimecardWorkendDateDetails> timecardWorkendDateDetails = new ArrayList<TimecardWorkendDateDetails>();
+		timecardWorkendDateDetails = sessionTemplate.selectList("expenseSqlMap.getMaxWorkEndDateByTimecardId", timecardHeaderId);
 		if (isOtherExpenseOnly != null && isOtherExpenseOnly == 1) {
 			expenseList = sessionTemplate.selectList("expenseSqlMap.getTimecardOtherExpenseList", timecardHeaderId);
 		} else {
 			expenseList = sessionTemplate.selectList("expenseSqlMap.getTimecardExpenseList", timecardHeaderId);
+		}
+		
+		for(ExpenseDto expenseDto: expenseList) {
+			if(timecardWorkendDateDetails != null && !timecardWorkendDateDetails.isEmpty()) {
+				expenseDto.setExpenseDate(timecardWorkendDateDetails.get(0).getWorkEndDate());
+			}
 		}
 		return expenseList;
 	}
