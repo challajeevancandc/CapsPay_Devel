@@ -95,6 +95,9 @@ public class AutomateCheckStubService {
 							return null;
 						}
 						Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
+						if (reportMap.containsKey("ERROR")) {
+							throw new Exception(reportMap.get("ERROR").toString());
+						}
 						if(reportMap.isEmpty()) {
 							continue;
 						}
@@ -162,6 +165,9 @@ public class AutomateCheckStubService {
 				}
 				System.out.println(checkstubFmsDto.toString());
 				Map<String, String> reportMap = this.checkStubReport( 1, "SCHEDULE_USER", checkstubFmsDto);
+				if (reportMap.containsKey("ERROR")) {
+					throw new Exception(reportMap.get("ERROR").toString());
+				}
 				if(reportMap.isEmpty()) {
 					break;
 				}
