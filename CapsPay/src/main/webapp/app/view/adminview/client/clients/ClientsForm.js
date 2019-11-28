@@ -868,6 +868,39 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					reference : 'majorClientNameField',
 					name : 'majorClientName'
 				}]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 160,
+					width : '50%'
+				},
+				items : [{
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'TrainingTrustLimitYear',
+					margin : '0 30 0 0',
+					valueField : 'value',
+					multiSelect : true,
+					displayField : 'trainingTrustLimitMetYear',
+					queryMode : 'local',
+					bind : {
+						store : '{trainingTrustLimitYearList}'
+					},
+					name : 'trainingTrustLimitYear',
+					reference : 'trainingTrustLimitYearCmb',
+					maxWidth : 250,
+					listConfig : {
+						minWidth : 80,
+						getInnerTpl : function() {
+							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {trainingTrustLimitMetYear} </div>';
+						}
+					}
+				}]
 			}]
 		}]
 	}]
